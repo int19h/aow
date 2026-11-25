@@ -2821,7 +2821,7 @@ begin
 end;
 
 procedure TCombatUnitSelectionControl.CalculateMovePath(Index: Integer; X, Y, L: Shortint);
-const ClimbFlag: Byte = 1; var
+const WallCrushingFlag: Byte = 1; var
   UnitHS: TTacticalCombatUnitHS;
   I: Integer;
   Temporary: TList;
@@ -2848,7 +2848,7 @@ begin
   FPathMovePoints := 0;
   UnitHS := TTacticalCombatUnitHS(FMoveObject);
   if (GetTCUnitHS <> nil) and ((GetTCUnitHS.FSelectedAbility = $75) or (GetTCUnitHS.FSelectedAbility = $41)) then
-    TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := TCombatMoveMode(Byte(FPathInvalid)) + [mmClimbing]
+    TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := TCombatMoveMode(Byte(FPathInvalid)) + [mmWallCrushing]
   else TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := TCombatMoveMode(Byte(FPathInvalid));
   FMoveControlSettings.Reset;
   FMoveControlSettings.SetSourcePos(UnitHS.GetXhx, UnitHS.GetYhx, UnitHS.GetLhx);
