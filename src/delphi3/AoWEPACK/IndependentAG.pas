@@ -632,7 +632,7 @@ begin
       begin
         Raze := TAIGroupRazeControl.Create(nil);
         Raze.Setup(Self);
-        Raze.FMode := [];
+        Raze.FMode := [rcmAlways];
         ActivatePlugin(Raze);
         Raze.Release;
         FState := 1;

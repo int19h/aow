@@ -170,7 +170,8 @@ programs (`hosts/misc.dpr`, `hosts/ui.dpr`) and alias files (`aliases/*.json`); 
 - Delphi 3 ignores a missing `{$L file.obj}` silently: the error is an unsatisfied external.
 - A `case` jump table follows `jmp dword ptr [reg*4 + table]`, with a byte index table in front when
   the case values are sparse; the table base is entry 0 even if the lowest value is higher.
-  `match.py` compares the tables as lists of offsets into the function.
+  `match.py` compares every bounded address entry as an offset into the function and
+  every sparse index byte verbatim. Invalid entries are reported, not skipped.
 
 - A multi-line `Assert` records the line where the statement ends.
 - A `TLargeInteger(C)` typecast of a local forces an EBP frame; `PLargeInteger(@C)^` keeps the
@@ -319,6 +320,20 @@ matches. This happened: a near-miss rewrite of `ShowProductionInfo` matched whil
 text (reverted in 3cac2e4). The first run of the address check found 337 suspect references over
 the game modules; in a sample of 20, 15 were real (`TLeader` for `THero`, swapped VMTs,
 "Holy Woods" for "Holy Ground", `CompareStr` for `CompareText`).
+
+Case dispatch data and scalar constant loads are also part of MATCH. The shared decoder
+uses the selector's `cmp`/unsigned-branch bound to read every dword address entry, including
+entry zero, and compares sparse byte-index tables without masking. Direct memory reads
+of initialized read-only cells with no overlapping relocations compare their contents at
+the operand's width. Mutable globals, pointer cells with relocations, indexed arrays and
+data reached through pointers still need separate checks; equal scalar bytes do not prove
+the identity of the object being read.
+
+`tools/casecheck.py` takes the same arguments as `match.py` and audits tables even in
+functions whose instructions differ. Optional `--json FILE` writes the inventory and
+findings. Target offsets are strict, so existing compiler layout differences are reported
+alongside routing defects. The tool exits nonzero for either kind of difference or an
+incomplete table. Scalar constant comparisons require corresponding reachable instructions.
 
 Two tools close the gap. Both take the arguments of `tools/match.py`:
 

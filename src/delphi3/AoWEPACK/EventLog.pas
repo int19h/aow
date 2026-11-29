@@ -485,7 +485,7 @@ begin
   inherited MainReadWrite(Stream);
   if smRead in Stream.StorageMode then
   begin
-    if Stream.StorageMode * [smRead, smCompare, smTranslate] = [smRead] then
+    if Stream.StorageMode * [smRead, smTextOnly, smCompare] = [smRead] then
       for I := 0 to FChildren.Count - 1 do TEObject(FChildren.List^[I]).Release;
     EndUpdate;
   end;

@@ -1999,7 +1999,7 @@ end;
 
 function TWallCrushingAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
 begin
-  Result := StatisticsToLimitedDV(6, 6, [dtWall], A2.GetHitPoints,
+  Result := StatisticsToLimitedDV(6, 6, [dtFire, dtWall], A2.GetHitPoints,
     A2.GetDefense, A2.GetResistance, A2.GetImmunityTypes, A2.GetProtectionTypes);
 end;
 
@@ -2808,7 +2808,7 @@ begin
   inherited Create(AOwner);
   FAbilityID := 27;
   FAbilityName := TranslateRStr(WebRStr);
-  FSelectionTypes := [astUnit];
+  FSelectionTypes := [astUnit, astUseItem];
 end;
 
 function TWebAbility.GetTouchAttack(A1: Integer): Shortint;
@@ -5088,7 +5088,7 @@ end;
 constructor TCommandAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSelectionTypes := [astUnit, astUseItem];
+  FSelectionTypes := [astUnit, astEditor];
 end;
 class function TCommandAbility.AbilityDataClass: TEObjectClass;
 begin

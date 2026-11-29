@@ -1962,7 +1962,7 @@ begin
       if (Animation.FFrameCounter >= (200-I) shr 2) and
          (Animation.FFrameCounter <= (I shr 4) + 68) then
       begin
-        Radius := Round((2.997 - Ln(I * 19 * 0.005 + 1)) * 35) + 18;
+        Radius := Round((2.997 - Ln(I * 19 * 0.005 + 1)) * 25) + 18;
         Height := -16;
         XShift := 16;
         Angle := -(Direction + FAngle) * Pi / 180;

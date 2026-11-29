@@ -2437,7 +2437,7 @@ var I: Integer;
 begin
   inherited ReadWrite(Stream);
   Stream.rwEObject(FHeroes, 20);
-  if Stream.StorageMode * [smRead, smTextOnly, smSetupCompare, smCompare] = [smRead] then
+  if Stream.StorageMode * [smRead, smSetupCompare, smCompare] = [smRead] then
     for I := FHeroes.GetCount - 1 downto 0 do FHeroes.GetHero(I).FRegistered := True;
 end;
 

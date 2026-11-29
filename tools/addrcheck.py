@@ -5,7 +5,8 @@ Usage: addrcheck.py [--show Method] [--alias aliases.json] [--quiet]
                     original signatures.json [OrigClass[=NewClass] ...]
 
 Function selection, sizes, normalization and embedded-table handling follow
-match.py. Equal normalized instruction runs are aligned even in differing
+match.py, including sparse index bytes, bounded address tables and directly
+loaded scalar constants. Equal normalized instruction runs are aligned even in differing
 functions. References are compared by unit-qualified names and by their
 module-wide, bidirectional usage counts. Unknown names stay unknown: a
 majority correspondence is evidence for an inconsistency, never a name.

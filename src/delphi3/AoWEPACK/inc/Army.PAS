@@ -4084,7 +4084,7 @@ begin
     end;
     AoWEngine.OutputDebugStr(Text);
   end;
-  AoWEngine.OutputDebugStr('Army strength: ' + IntToStr(GetArmyHS.FArmy.GetStrengthMax(dtAll - [dtNone])));
+  AoWEngine.OutputDebugStr('Army strength: ' + IntToStr(GetArmyHS.FArmy.GetStrengthMax(dtAll - [dtWall])));
 end;
 
 procedure TSelectedArmy.SetArmyHS(ArmyHS: TArmyHS);

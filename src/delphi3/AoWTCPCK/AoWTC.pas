@@ -534,7 +534,7 @@ type
     F_RndTacHsm_09: array[0..2] of Byte;
     FNeighborWeights: array[0..19] of Integer; { $0C }
     FTerrainWeights: array[0..304] of Integer; { $5C }
-    FTagWeights: array[0..307] of Integer; { $520 }
+    FTagWeights: array[0..285] of Integer; F_RndTacHsm_998: array[0..87] of Byte; { $520; bound at 00426634; preserve $9F0 }
     FTerrain: array[0..6] of Shortint; { $9F0 }
     FTags: array[0..6] of Shortint; { $9F7 }
     F_RndTacHsm_9FE: array[0..1] of Byte;
@@ -1234,7 +1234,7 @@ begin
             case SpellTypes[Spell] of
               fxArrow, fxRock, fxComet, fxBreath, fxCometBall, fxEffect, fxScreenNESW, fxScreenNS,
               fxRay, fxChain, fxSwarm, fxScreenSwarm, fxSacredWrath, fxSWComet, fxDispel,
-              fxBlood, fxAltArrow, fxTremors, fxHailImpact, fxHighPrayer, fxMindDecay, fxShockWave, fxSacFlame, fxWinds: begin
+              fxGeyser, fxAltArrow, fxTremors, fxCloud, fxHighPrayer, fxMindDecay, fxShockWave, fxSacFlame, fxWinds: begin
                 AoWHSSet.FSpellControl.GetSpell(Spell).GetCombatInfo(U.FUnit, SpellInfo);
                 AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(U, Target, Values);
                 if Values.SourceDamage > 0 then begin
@@ -1508,7 +1508,7 @@ begin
             end;
           fxArrow, fxRock, fxComet, fxBreath, fxCometBall, fxEffect, fxScreenNESW, fxScreenNS,
           fxRay, fxChain, fxSwarm, fxScreenSwarm, fxSacredWrath, fxSWComet, fxDispel,
-          fxBlood, fxAltArrow, fxTremors, fxHailImpact, fxHighPrayer: begin
+          fxGeyser, fxAltArrow, fxTremors, fxCloud, fxHighPrayer: begin
             try
               Cost := AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValue(U, Target);
               if Cost > 0 then begin
@@ -2676,9 +2676,9 @@ begin
           Effect.FPath[0].X := X + 16;
           Effect.FPath[0].Y := Y + 8;
           for J := 0 to 10 do begin
-            Speed := (Random(50) + 50) * 0.05;
+            Speed := (Random(50) + 50) * 0.1;
             Gravity := 1.5;
-            VZ := (Random(25) + 25) * 0.05;
+            VZ := (Random(25) + 25) * 0.1;
             Z := 0;
             MakeArcPath(Effect.FPath[Effect.FPath.Count - 1].X,
               Effect.FPath[Effect.FPath.Count - 1].Y - Effect.FPath[Effect.FPath.Count - 1].Z,
@@ -4061,9 +4061,9 @@ begin
           Effect := AoWCombatMap.AddEffect(fxGeyserWater);
           Effect.FAbilityIndex := $34;
           Effect.FSpellIndex := Msg.Param[1];
-          Speed := (Random(10) + 10) * 0.05; { Original uses this smaller value for horizontal speed. }
+          Speed := (Random(10) + 10) * 0.1; { Original horizontal and vertical speed scale is 0.1. }
           Gravity := 0.5;
-          VZ := (Random(50) + 50) * 0.05;
+          VZ := (Random(50) + 50) * 0.1;
           Z := 0;
           MakeArcPath(X + 16, Y + 16, I * 360 div N, Z, Speed, VZ, Gravity, Effect.FPath);
         end;
@@ -4894,14 +4894,14 @@ begin
       end; else
         case FSelection.GetTCUnitHS.FSelectedAbility of $34:
           case FSelection.GetTCUnitHS.FSelectedSpell of
-            $68, $6A, $74, $75, $78, $81, $82: for I := 0 to 18 do begin
+            $7C, $80: for I := 0 to 18 do begin
               HPtoHX(FSelection.FRangedPath[FSelection.FRangedPath.Count - 1].X,
                 FSelection.FRangedPath[FSelection.FRangedPath.Count - 1].Y, X, Y);
               CenterHNtoHX(X, Y, I, NX, NY);
               HXtoHP(NX, NY, PX, PY);
               FTargetImages[0].ShowClipped(PX - 8 - XhpSurf, PY + 2 - YhpSurf, SurfaceDesc);
             end;
-            $7C, $80: for I := 0 to 6 do begin
+            $68, $6A, $74, $75, $78, $81, $82: for I := 0 to 6 do begin
               HPtoHX(FSelection.FRangedPath[FSelection.FRangedPath.Count - 1].X,
                 FSelection.FRangedPath[FSelection.FRangedPath.Count - 1].Y, X, Y);
               CenterHNtoHX(X, Y, I, NX, NY);

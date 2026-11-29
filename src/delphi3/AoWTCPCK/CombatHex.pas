@@ -19,8 +19,8 @@ type
   { TCombatHexagon (instance size 20, VMT 0040340C) }
   TCombatHexagon = class(TAbstractHexagon)
   public
-    FImageVariant: Byte; { $10 }
-    FTransitions: array[1..3] of Byte; { $11..$13 }
+    FTransitions: array[0..3] of Byte; { $10..$13; [0] is the image variant }
+    { Transition sides 1..3 share the array with image variant 0. }
     class function ClassID: Integer; override;
     procedure TerrainChanged(const Msg: HSEngine.THSTerrainInfo); override;
     procedure NeighbourTerrainChanged(HN: Integer; const Info: HSEngine.THSTerrainInfo); override;
@@ -157,7 +157,7 @@ begin
     Xhp := Xhp - XhpSurf - 8;
     Yhp := Yhp - YhpSurf;
     Images := FResource.ImageSequenceList.GetImageSequence(0).ImageLibrary;
-    Images[FImageVariant].Show(Xhp, Yhp, SurfaceDesc);
+    Images[FTransitions[0]].Show(Xhp, Yhp, SurfaceDesc);
     Images := TCombatHexagonResource(FResource).FTransitionLibrary;
     for Side := 1 to 3 do
       if FTransitions[Side] <> 255 then
@@ -168,7 +168,7 @@ end;
 procedure TCombatHexagon.Activate;
 begin
   inherited Activate;
-  FImageVariant := Random(12);
+  FTransitions[0] := Random(12);
 end;
 
 procedure TCombatHexagon.TerrainChanged(const Msg: HSEngine.THSTerrainInfo);

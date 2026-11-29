@@ -2131,7 +2131,7 @@ begin
         end;
       ptInitializing:
         begin
-          Total := Progress.Percent + Progress.Level * 100; Percent := Round((Total) / 4.5 / MapContainer.LevelCount + 100 / 3);
+          Total := Progress.Percent + Progress.Level * 100; Percent := Round((Total) / 4.5 / MapContainer.LevelCount + 33.333333333333333336);
           if AoWEngine.FDebug then Text := TranslateRStr(InitializingLevelRStr) + IntToStr(Progress.Level)
           else Text := DefaultText;
           OnProgress(Self, Text, Percent);

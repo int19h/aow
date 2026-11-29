@@ -42,7 +42,7 @@ check() {  # check <name> <dir> <dpr> <-U> <module> <units> <aliases...>
         data/signatures/$mod.json $cl 2>&1 | tail -1
 }
 
-ALL=${*:-Gfxepack Dcpack Ilpack Enginep EngineGrids EngineSmall aowDPlay VideoP Network SoundP Adcpack aowFXpck aowInt HSEPack}
+ALL=${*:-Gfxepack Dcpack Ilpack Enginep EngineGrids EngineSmall aowDPlay VideoP Network SoundP Adcpack aowFXpck aowInt HSEPack AoWTCPCK}
 for p in $ALL; do
   case $p in
     Gfxepack) check Gfxepack Gfxepack matchtest . Gfxepack.dpl GFXE,GFXDiag Gfxepack/match-aliases.json ;;
@@ -59,5 +59,6 @@ for p in $ALL; do
     aowFXpck) check aowFXpck aowFXpck matchtest . aowFXpck.dpl aowFX aowFXpck/match-aliases.json ;;
     aowInt) check aowInt aowInt matchtest "..\\Dcpack;..\\Gfxepack;..\\Ilpack" aowInt.dpl AoWComp,AOWInterfaceImgLib,AoWWinControl,AoWWinGeneric,AOWToolTip,AOWWinManager,AoWBaseWin,AoWControl,AoWVScroll,AoWHScroll,AOWMenu,AOWMenuBar,AoWMemo,AoWComboBox,AoWListBox,AoWPanel,AOWGauge,AoWTabPanel,AoWHTMLMemo,AoWButton,AoWEdit,AoWImage,AoWFrame,AoWDialogForm,AoWLabel,AoWWindow,aowUserDrawBox,AoWCheckBox,AOWInterfaceEditor aowInt/match-aliases.json ;;
     HSEPack) check HSEPack HSEPack matchtest "..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP" HSEPack.dpl HSEngine,HSMEdit,IsoHex,ILTer,HSLib,Terrain,HSSEdit,Hexagon,Bridge,Road,BorderHx,TerCBox,RndHex,ProgDlg,HSEdMod,HSEdData HSEPack/match-aliases.json ;;
+    AoWTCPCK) check AoWTCPCK AoWTCPCK matchtest "..;..\AoWEPACK;..\HSEPack;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize" AoWTCPCK.dpl AoWTC,AoWTCPCK,AoWTCReg,CMapCtrl,CenterViewLoc,CityWall,CombatFire,CombatHex,CombatILTer,CombatObstacle,CombatRoad,CombatStructure,CombatTE,CombatTerrain,FleeLoc,House,IsoCombatHex,MainStructure,OverviewUnit,SingleCombatHex,Townhall,WorkShop AoWTCPCK/match-aliases.json ;;
   esac
 done

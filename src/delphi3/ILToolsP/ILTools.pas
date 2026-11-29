@@ -178,7 +178,7 @@ begin
     begin
       if Layer = 0 then LayerName := 'Ground Layer'
       else LayerName := 'Layer ' + IntToStr(Layer);
-      if MessageDlg('Remove ' + LayerName + '?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+      if MessageDlg('Remove ' + LayerName + '?', mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
       begin
         FImageSequenceList.Delete(FCurrentSequenceIndex, FCurrentImageSequence);
         FCurrentImageSequence.Free;

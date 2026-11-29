@@ -21,8 +21,9 @@ function that Ghidra did not create (for example the tiny sort comparison functi
 
 --show Method prints the two instruction streams side by side for that method.
 --quiet prints only the methods that differ and the totals.
-A case jump table after 'jmp dword ptr [reg*4 + table]' is compared as one pseudo-instruction that
-lists the entries as offsets into the function. Local transfers and typed exception tables
+A case jump table after 'jmp dword ptr [reg*4 + table]' is compared as function-relative
+targets plus the exact sparse byte-index table, using the selector bound. Direct reads of
+read-only, relocation-free constant cells compare the loaded bytes. Local transfers and typed exception tables
 are checked as relative offsets on decoded instruction boundaries; incomplete flow differs.
 External address identity remains a separate address-checking obligation.
 --units Unit1,Unit2 also compares every unit-level function of those units (original name "Unit.Name")
@@ -119,58 +120,9 @@ def normalize(ins, img):
 
 
 def disasm_skipping_tables(md, img, va, size, on_exception):
-    """Disassemble, but after 'jmp @HandleOnException' skip the table that follows it (a count and
-    count pairs of class pointer and handler address): data that must not be compared as code."""
-    out = []
-    code = img.bytes_at(va, size)
-    pos = 0
-    while pos < size:
-        insns = list(md.disasm(code[pos:], va + pos))
-        if not insns:
-            break
-        for ins in insns:
-            out.append(normalize(ins, img))
-            pos = ins.address - va + ins.size
-            m = None
-            if ins.mnemonic == 'jmp':
-                m = re.fullmatch(r'dword ptr \[(?:e[a-z]{2})\*4 \+ (0x[0-9a-f]+)\]', ins.op_str)
-            if m and va <= int(m.group(1), 16) < va + size:
-                # a case jump table: dwords pointing into this function, after alignment padding;
-                # compared as one pseudo-instruction holding the entries' offsets in the function.
-                # The base is entry 0; with a byte index table in front the first slots can be unused.
-                tpos = int(m.group(1), 16) - va
-                skip = 0
-                while skip < 8 and tpos + 4 <= size and \
-                        not va <= struct.unpack('<I', code[tpos:tpos + 4])[0] < va + size:
-                    tpos += 4
-                    skip += 1
-                entries = []
-                while tpos + 4 <= size:
-                    t = struct.unpack('<I', code[tpos:tpos + 4])[0]
-                    if not va <= t < va + size:
-                        break
-                    entries.append(t - va)
-                    tpos += 4
-                if entries and tpos > pos:
-                    out.append(('.table', ' '.join('%x' % e for e in entries)))
-                    pos = tpos
-                    break
-            if ins.mnemonic == 'jmp' and on_exception is not None:
-                try:
-                    if int(ins.op_str, 16) == on_exception:
-                        if pos + 4 > size:
-                            return out          # the table is cut off by the function size
-                        n = struct.unpack('<I', code[pos:pos + 4])[0]
-                        if n < 16:
-                            pos += 4 + 8 * n
-                            if pos >= size:
-                                return out
-                            break
-                except ValueError:
-                    pass
-        else:
-            break
-    return out
+    """Use the shared decoder so case data cannot differ between check layers."""
+    return [norm for norm, _ in decode_stream(md, img, va, size, on_exception)
+            if norm[0] != '.handlers']
 
 
 def decode_stream(md, img, va, size, on_exception):

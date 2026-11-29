@@ -1256,7 +1256,7 @@ type
     function GetRoadControl: TRoadControl; virtual;
   end;
   PXYLArray = ^TXYLArray;
-  TXYLArray = array[0..MaxListSize - 1] of TXYL;
+  TXYLArray = array[0..$1FFFFFF] of TXYL; { Original checked-index bound. }
   TXYLSortCompare = function(Item1, Item2: TXYL): Integer;
 
   { TXYLList (instance size 20): Engine's value list (Classes.TList adapted to a value type, with

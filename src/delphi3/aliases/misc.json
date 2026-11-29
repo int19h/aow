@@ -5,5 +5,8 @@
  "55502698:8": "zlibFreeMem",
  "FUN_555026a0": "CCheck",
  "FUN_555026d0": "DCheck",
+ "FUN_55504c9c": "inflate",
+ "FUN_55509104": "inflate_blocks",
+ "FUN_5550a4b0": "inflate_codes",
  "FUN_555214b4": "SearchDir<TPlugInManager.ExecutePlugInSearch"
 }

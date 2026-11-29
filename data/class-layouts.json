@@ -42990,23 +42990,6 @@
     ]
    },
    {
-    "name": "TCaveLevel",
-    "module": "AoWEPACK",
-    "unit": "Cave",
-    "file": "src/delphi3/AoWEPACK/Cave.pas",
-    "line": 116,
-    "parent": "TAoWMapLevel",
-    "size": 128,
-    "size_source": "computed",
-    "classes_json_size": null,
-    "computed_size": 128,
-    "comment_size": null,
-    "base_offset": 128,
-    "base_offset_source": "classes.json",
-    "default_visibility": "public",
-    "fields": []
-   },
-   {
     "name": "TCityProductionControl",
     "module": "AoWEPACK",
     "unit": "City",
@@ -51148,28 +51131,11 @@
     "fields": []
    },
    {
-    "name": "TCrystalLog",
-    "module": "AoWEPACK",
-    "unit": "ManaCrystals",
-    "file": "src/delphi3/AoWEPACK/ManaCrystals.pas",
-    "line": 51,
-    "parent": "TLocationTextEventLog",
-    "size": 32,
-    "size_source": "computed",
-    "classes_json_size": null,
-    "computed_size": 32,
-    "comment_size": null,
-    "base_offset": 32,
-    "base_offset_source": "classes.json",
-    "default_visibility": "public",
-    "fields": []
-   },
-   {
     "name": "TCrystalMagic",
     "module": "AoWEPACK",
     "unit": "ManaCrystals",
     "file": "src/delphi3/AoWEPACK/ManaCrystals.pas",
-    "line": 54,
+    "line": 51,
     "parent": "TPlayerMagicControl",
     "size": 76,
     "size_source": "computed",
@@ -58963,13 +58929,25 @@
      {
       "name": "FTagWeights",
       "offset": 1312,
-      "size": 1232,
-      "type": "array[0..307] of Integer",
+      "size": 1144,
+      "type": "array[0..285] of Integer",
       "visibility": "public",
       "offset_source": "both-agree",
       "computed_offset": 1312,
       "comment_offset": 1312,
-      "comment": "$520",
+      "comment": "$520; bound at 00426634; preserve $9F0",
+      "line": 537
+     },
+     {
+      "name": "F_RndTacHsm_998",
+      "offset": 2456,
+      "size": 88,
+      "type": "array[0..87] of Byte",
+      "visibility": "public",
+      "offset_source": "computed",
+      "computed_offset": 2456,
+      "comment_offset": null,
+      "comment": null,
       "line": 537
      },
      {
@@ -59604,28 +59582,16 @@
     "default_visibility": "public",
     "fields": [
      {
-      "name": "FImageVariant",
+      "name": "FTransitions",
       "offset": 16,
-      "size": 1,
-      "type": "Byte",
+      "size": 4,
+      "type": "array[0..3] of Byte",
       "visibility": "public",
       "offset_source": "both-agree",
       "computed_offset": 16,
       "comment_offset": 16,
-      "comment": "$10",
+      "comment": "$10..$13; [0] is the image variant",
       "line": 22
-     },
-     {
-      "name": "FTransitions",
-      "offset": 17,
-      "size": 3,
-      "type": "array[1..3] of Byte",
-      "visibility": "public",
-      "offset_source": "both-agree",
-      "computed_offset": 17,
-      "comment_offset": 17,
-      "comment": "$11..$13",
-      "line": 23
      }
     ]
    },

@@ -196,7 +196,7 @@ var
   DictionaryFile: string;
 begin
   inherited MainReadWrite(Stream);
-  if Stream.StorageMode * [smRead, smTextOnly, smCompare] = [smRead] then
+  if Stream.StorageMode * [smRead, smTextOnly, smPreview] = [smRead] then
   begin
     DictionaryFile := AoWEngine.StartupDirectory + 'Dict\' + 'Release' + '.mld';
     AoWEngine.TranslateEObjectFromFile(Self, DictionaryFile);

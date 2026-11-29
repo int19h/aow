@@ -509,7 +509,7 @@ end;
 
 procedure TAIGroup.NewTurn(Player: Shortint);
 begin
-  if Player = FPlayer then FStatus := FStatus - [agsDone];
+  if Player = FPlayer then FStatus := FStatus - [agsDone, agsSplit];
 end;
 
 procedure TAIGroup.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); { Tried receiver/parameter identity casts and typed field access; still differs. }
@@ -1808,7 +1808,7 @@ constructor TAIGroupDefenseControl.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FSelector := TGroupDefenseSelector.Create;
-  FMode := [];
+  FMode := [gdmProduce, gdmOptimizeLocation];
   FDefendMode := gdmWait;
   FState := 0;
 end;

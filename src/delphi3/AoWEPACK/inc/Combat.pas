@@ -1383,7 +1383,7 @@ procedure TCombatUnit.ReadWrite(Stream: Engine.TEStorageStream);
 var U: TAbstractUnit;
 begin
   inherited ReadWrite(Stream);
-  if Stream.StorageMode * [smRead, smTranslate] = [smRead] then
+  if Stream.StorageMode * [smRead, smCompare] = [smRead] then
   begin
     Stream.rwCreateEObject(TEObject(U), nil, $14);
     SetUnit(U);

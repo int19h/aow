@@ -1465,7 +1465,7 @@ begin
   WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(WorldSet^.FSpellControl.GetSpell(61).FCastImages.ImageSequences[0],
-    [tmRotate], 100, 64, 50, 30);
+    [tmImplode], 100, 64, 50, 30);
   WorldMap^.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);

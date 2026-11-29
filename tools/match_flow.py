@@ -1,8 +1,8 @@
 """Shared conservative MATCH control-flow/table checks; external identities are separate."""
 import bisect
-import re
 import struct
 import capstone
+from match_data import case_table, table_stream, compare_constants
 
 
 def u32(image, address):
@@ -21,31 +21,20 @@ def decode(md, img, va, size, on_exception, normalize):
     out = []
     code = img.bytes_at(va, size)
     pos = 0
+    instructions = []
     while pos < size:
         insns = list(md.disasm(code[pos:], va + pos))
         if not insns:
             break
         for ins in insns:
             out.append((normalize(ins, img), ins))
+            instructions.append(ins)
             pos = ins.address - va + ins.size
-            m = re.fullmatch(r'dword ptr \[(?:e[a-z]{2})\*4 \+ (0x[0-9a-f]+)\]', ins.op_str) if ins.mnemonic == 'jmp' else None
-            if m and va <= int(m.group(1), 16) < va + size:
-                tpos = int(m.group(1), 16) - va
-                skip = 0
-                while (skip < 8 and tpos + 4 <= len(code) and
-                       not va <= struct.unpack_from('<I', code, tpos)[0] < va + size):
-                    tpos += 4
-                    skip += 1
-                entries = []
-                while tpos + 4 <= len(code):
-                    target = struct.unpack_from('<I', code, tpos)[0]
-                    if not va <= target < va + size:
-                        break
-                    entries.append(target - va)
-                    tpos += 4
-                if entries and tpos > pos:
-                    out.append((('.table', ' '.join('%x' % e for e in entries)), None))
-                    pos = tpos
+            table = case_table(img, va, size, instructions, code)
+            if table is not None:
+                out.extend(table_stream(table))
+                if table['end'] > va + pos:
+                    pos = table['end'] - va
                     break
             if ins.mnemonic == 'jmp' and on_exception is not None:
                 try:
@@ -212,12 +201,21 @@ def compare_cfg(a, b, ova, nva, osize, nsize, old=None, new=None, handlers=(None
     jump_tables = [[norm for norm, _ in stream if norm[0] == '.table'] for stream in (a, b)]
     if jump_tables[0] != jump_tables[1]:
         problems.append(issue('changed_edge', original_tables=jump_tables[0], compiled_tables=jump_tables[1]))
+    index_tables = [[norm for norm, _ in stream if norm[0] == '.index'] for stream in (a, b)]
+    if index_tables[0] != index_tables[1]:
+        problems.append(issue('changed_case_index', original=index_tables[0], compiled=index_tables[1]))
+    for side, stream in enumerate((a, b)):
+        for norm, _ in stream:
+            if norm[0] == '.table_error':
+                problems.append(issue('invalid_case_table', side=side, reason=norm[1]))
     if at != bt:
         problems.append(issue('changed_exception_table', original=at, compiled=bt,
                               class_identity='address-layer obligation'))
     reached = [{g[3][pc] for pc in g[0]} for g in (ga, gb)]
     if reached_out is not None:
         reached_out.extend(reached)
+    if old is not None and new is not None:
+        problems.extend(compare_constants(a, b, old, new, reached[0] & reached[1]))
     for k in sorted(reached[0] | reached[1]):
         if k not in reached[0] or k not in reached[1]:
             problems.append(issue('changed_reachability', index=k,
@@ -276,6 +274,12 @@ def helper_addresses(inp):
 
 
 def primary_classification(classes):
+    if 'unverified_constant' in classes:
+        return 'incomplete_constant_data'
+    if 'changed_constant' in classes:
+        return 'changed_constant_data'
+    if 'invalid_case_table' in classes:
+        return 'invalid_case_table'
     if any(c in classes for c in ('coverage_gap', 'incomplete_exception_table', 'extent_truncated_by_next_signature')):
         return 'incomplete_decode_or_extent'
     if 'unresolved_indirect_jump' in classes:
@@ -283,7 +287,7 @@ def primary_classification(classes):
     if 'invalid_target_boundary' in classes:
         return 'invalid_target_boundary'
     if any(c in classes for c in ('changed_edge', 'changed_target_locality', 'changed_successor_count',
-                                  'changed_reachability', 'reachable_suffix_shape', 'control_operand_size', 'changed_exception_table')):
+                                  'changed_reachability', 'reachable_suffix_shape', 'control_operand_size', 'changed_exception_table', 'changed_case_index')):
         return 'changed_control_flow'
     return 'layout_only' if classes else 'retained'
 
