@@ -1,0 +1,146 @@
+"""Call identities must be checked even when the surrounding code differs."""
+import unittest
+from unittest.mock import patch
+from types import SimpleNamespace as NS
+
+import addrcheck
+import callcheck
+import match
+from .support import Image, p32
+
+
+class Names:
+    def __init__(self, old, new):
+        self.symbols = old, new
+
+    def get(self, side, target):
+        return self.symbols[side].get(target, set())
+
+    def destination(self, side, image, target):
+        return target
+
+
+class CallCheckTests(unittest.TestCase):
+    def audit(self, a, b, old_names=None, new_names=None):
+        inp = NS(old=Image(a), new=Image(b), sigs={'test': (0x401000, len(a)), 'next': (0x401000 + len(a), 1)},
+                 syms={}, text=0x401000, functions=[addrcheck.Function('test', 'test', 0x401000, len(a), 0x401000, len(b))],
+                 original_path=callcheck.Path('fixture.exe'))
+        return callcheck.audit(inp, Names(old_names or {}, new_names or {}))
+
+    def direct(self, target, pc=0x401000):
+        return b'\xe8' + p32(target - pc - 5)
+
+    def test_wrong_direct_call_in_nonmatching_function(self):
+        a = b'\x53' + self.direct(0x402000, 0x401001) + b'\x5b\xc3'
+        b = b'\x56' + self.direct(0x402100, 0x401001) + b'\x5e\xc3'
+        result = self.audit(a, b, {0x402000: {'Video.SetSceneSize'}}, {0x402100: {'Video.ChangeResolution'}})
+        self.assertIn('changed_call_target', [r['classification'] for r in result['findings']])
+
+    def test_relocated_named_direct_call(self):
+        a, b = self.direct(0x402000) + b'\xc3', self.direct(0x402100) + b'\xc3'
+        self.assertEqual([], self.audit(a, b, {0x402000: {'Unit.Work'}}, {0x402100: {'unit.work'}})['findings'])
+
+    def test_changed_vmt_slot(self):
+        a, b = bytes.fromhex('8b10ff5220c3'), bytes.fromhex('8b10ff5224c3')
+        self.assertIn('changed_call_target', [r['classification'] for r in self.audit(a, b)['findings']])
+
+    def test_register_choice_does_not_change_slot(self):
+        a, b = bytes.fromhex('8b10ff5220c3'), bytes.fromhex('8b08ff5120c3')
+        self.assertEqual([], self.audit(a, b)['findings'])
+
+    def test_dynamic_index_is_not_hidden_by_same_helper(self):
+        a = bytes.fromhex('66bbffff') + self.direct(0x402000, 0x401004) + b'\xc3'
+        b = bytes.fromhex('66bbfeff') + self.direct(0x402000, 0x401004) + b'\xc3'
+        names = {0x402000: {'System.@CallDynaInst'}}
+        result = self.audit(a, b, names, names)
+        self.assertIn('changed_call_target', [r['classification'] for r in result['findings']])
+
+    def test_unknown_direct_calls_fail_closed(self):
+        a = self.direct(0x402000) + b'\xc3'
+        self.assertIn('unresolved_call', [r['classification'] for r in self.audit(a, a)['findings']])
+
+    def test_opaque_register_calls_fail_closed(self):
+        result = self.audit(bytes.fromhex('ffd0c3'), bytes.fromhex('ffd1c3'))
+        self.assertIn('unresolved_call', [r['classification'] for r in result['findings']])
+
+    def test_reordered_calls_remain_unsettled(self):
+        def call(name, pc):
+            return callcheck.Call(pc, 'direct', pc, names=(name,))
+        a = [call('A', 1), call('B', 2)]
+        b = [call('B', 3), call('A', 4)]
+        findings = callcheck.compare_calls(a, b, set())
+        self.assertTrue(findings)
+        self.assertEqual({'call_sequence_difference'}, {r['classification'] for r in findings})
+
+    def test_data_after_return_is_not_a_call(self):
+        a = b'\xc3' + self.direct(0x402000, 0x401001)
+        self.assertEqual(0, self.audit(a, a)['counts']['calls'])
+
+    def test_unknown_dynamic_selector_is_unsettled(self):
+        a = self.direct(0x402000) + b'\xc3'
+        names = {0x402000: {'System.@CallDynaInst'}}
+        self.assertIn('unresolved_call', [r['classification'] for r in self.audit(a, a, names, names)['findings']])
+
+    def test_changed_target_survives_another_call_order_edit(self):
+        a = [callcheck.Call(1, 'direct', 10, names=('A',)), callcheck.Call(2, 'direct', 20, names=('Expected',))]
+        b = [callcheck.Call(3, 'direct', 30, names=('Extra',)), callcheck.Call(4, 'direct', 40, names=('Wrong',))]
+        result = callcheck.compare_calls(a, b, set(), [(2, 4)])
+        self.assertTrue(any(r['classification'] == 'changed_call_target' and r['original']['pc'] == '0x2' for r in result))
+
+    def test_conflicting_names_override_an_address_binding(self):
+        a = callcheck.Call(1, 'direct', 10, names=('Expected',))
+        b = callcheck.Call(2, 'direct', 20, names=('Wrong',))
+        self.assertFalse(callcheck.equivalent(a, b, {(10, 20)}))
+
+    def test_absolute_indexed_table_is_not_a_vmt_slot(self):
+        a = callcheck.Call(1, 'indirect_table', 0x402000, (4, True), ('Unit.Dispatch',))
+        b = callcheck.Call(2, 'indirect_table', 0x403000, (4, True), ('Unit.Dispatch',))
+        self.assertTrue(callcheck.equivalent(a, b, set()))
+
+    def test_all_retains_duplicate_implementations(self):
+        inp = NS(syms={'StartGame': [('0001', 0), ('0001', 16)], 'End': [('0001', 32)]},
+                 aliases={'FUN_00401000': 'StartGame'}, sigs={'FUN_00401000': (0x401000, 8)},
+                 functions=[], text=0x501000)
+        layout = NS(owner=lambda seg, off: 'First' if off == 0 else 'Second')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501000, 0x501010}, {f.nva for f in inp.functions})
+
+    def test_sequence_anchor_overrides_incidental_instruction_alignment(self):
+        a = [callcheck.Call(1, 'direct', 10, names=('Init',)), callcheck.Call(2, 'direct', 20, names=('Work',))]
+        b = [callcheck.Call(3, 'direct', 30, names=('Init',)), callcheck.Call(4, 'direct', 40, names=('Extra',)),
+             callcheck.Call(5, 'direct', 50, names=('Work',))]
+        result = callcheck.compare_calls(a, b, set(), [(1, 4)])
+        self.assertEqual(['call_sequence_difference'], [r['classification'] for r in result])
+
+    def test_partial_register_write_invalidates_loaded_selector(self):
+        a = bytes.fromhex('8b402066b80100ffd0c3')
+        result = self.audit(a, a)
+        self.assertIn('unresolved_call', [r['classification'] for r in result['findings']])
+
+    def test_register_loaded_absolute_table_uses_symbol_identity(self):
+        a = bytes.fromhex('8b0485') + p32(0x402000) + bytes.fromhex('ffd0c3')
+        b = bytes.fromhex('8b0485') + p32(0x402100) + bytes.fromhex('ffd0c3')
+        names_a, names_b = {0x402000: {'Unit.Table'}}, {0x402100: {'Unit.Table'}}
+        findings = self.audit(a, b, names_a, names_b)['findings']
+        self.assertNotIn('changed_call_target', [r['classification'] for r in findings])
+        self.assertIn('unresolved_call', [r['classification'] for r in findings])
+
+    def test_spilled_callback_offsets_are_not_vmt_slots(self):
+        a, b = bytes.fromhex('ff55f8c3'), bytes.fromhex('ff55f4c3')
+        result = self.audit(a, b)
+        classes = {r['classification'] for r in result['findings']}
+        self.assertIn('unresolved_call', classes)
+        self.assertNotIn('changed_call_target', classes)
+
+    def test_adjusted_vmt_base_is_not_verified_by_zero_displacement(self):
+        a, b = bytes.fromhex('8b0183c020ff10c3'), bytes.fromhex('8b0183c024ff10c3')
+        self.assertIn('unresolved_call', [r['classification'] for r in self.audit(a, b)['findings']])
+
+    def test_runtime_indexed_slot_is_unsettled(self):
+        a, b = bytes.fromhex('b920000000ff1408c3'), bytes.fromhex('b924000000ff1408c3')
+        self.assertIn('unresolved_call', [r['classification'] for r in self.audit(a, b)['findings']])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,421 @@
+"""Audit call identities independently of MATCH, including differing functions.
+
+Usage: callcheck.py [--json FILE] [--all] <match.py arguments>
+       callcheck.py --build DIRECTORY [--json FILE]
+
+--all augments the selected functions with every independently named or aliased
+pair in the module, including duplicate implementations. --build audits all
+modules in buildgame.py's build.json (and the link-only import packages), using
+the existing signature/alias inventories. Missing pairs, unknown targets,
+incomplete decoding and ambiguous call order are diagnostics, never passes.
+Only a corresponding instruction shape or an isolated sequence substitution
+identifies a changed target; reordered/inserted calls remain unsettled.
+This checks dispatch selectors, not receiver types or call arguments.
+Computed/indexed indirect dispatches remain unresolved rather than verified.
+"""
+import bisect
+import collections
+import dataclasses
+import difflib
+import json
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+import addrcheck
+import match
+from match_flow import graph, helper_addresses, original_extent
+
+X = match.capstone.x86_const
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def complete_inputs(inp, alias_files=()):
+    """Pair by qualified symbols/explicit aliases, never by observed calls."""
+    layout = addrcheck.MapLayout(inp)
+    code = collections.defaultdict(set)
+    short = collections.defaultdict(set)
+    offsets = sorted({off for locs in inp.syms.values() for seg, off in locs if seg == '0001'})
+    for name, locs in inp.syms.items():
+        for seg, off in locs:
+            if seg != '0001':
+                continue
+            unit = layout.owner(seg, off)
+            if unit:
+                code[(unit + '.' + name).casefold()].add(off)
+            short[name.casefold()].add(off)
+    aliases = list(inp.aliases.items())
+    for path in alias_files:
+        aliases.extend(json.loads(Path(path).read_text(encoding='utf-8')).items())
+    inp.call_aliases = aliases
+    alias_targets = collections.defaultdict(set)
+    for old, new in aliases:
+        if old not in inp.sigs and addrcheck.re.fullmatch(r'[0-9a-fA-F]{8}:\d+', old):
+            address, size = old.split(':')
+            inp.sigs[old] = int(address, 16), int(size)
+        if old in inp.sigs:
+            alias_targets[new.split('<')[0].casefold()].add(inp.sigs[old][0])
+    pairs = {(f.ova, f.nva): f for f in inp.functions}
+
+    def add(name, on, off):
+        ova, size = inp.sigs[on]
+        end = bisect.bisect_right(offsets, off)
+        nsize = offsets[end] - off if end < len(offsets) else size + 64
+        pairs.setdefault((ova, inp.text + off), addrcheck.Function(name, on, ova, size, inp.text + off, nsize))
+
+    for on in list(inp.sigs):
+        if not addrcheck.known(on):
+            continue
+        candidates = code.get(addrcheck.unhash(on).casefold(), set())
+        # Executable signatures omit the unit for class methods. Require a
+        # unique symbol, rather than picking the last same-named unit routine.
+        if not candidates and on.count('.') == 1:
+            candidates = short.get(on.casefold(), set())
+        if len(candidates) == 1:
+            off = next(iter(candidates))
+            add(on, on, off)
+    for on, name in aliases:
+        if on not in inp.sigs:
+            if addrcheck.re.fullmatch(r'[0-9a-fA-F]{8}:\d+', on):
+                address, size = on.split(':')
+                inp.sigs[on] = int(address, 16), int(size)
+            else:
+                continue
+        loc = match.resolve(inp.syms, name)
+        if loc and loc[0] == '0001':
+            add(name, on, loc[1])
+        bare = name.split('<')[0]
+        # Multiple copies of a recovered routine must all be audited. A
+        # repeated nested-function name used for different originals is not
+        # enough evidence to associate every occurrence.
+        if len(alias_targets[bare.casefold()]) == 1:
+            for off in short.get(bare.casefold(), ()):
+                unit = layout.owner('0001', off)
+                add((unit + '.' if unit else '') + bare, on, off)
+    inp.functions = sorted(pairs.values(), key=lambda f: (f.ova, f.nva))
+    return inp
+
+
+@dataclasses.dataclass
+class Call:
+    pc: int
+    kind: str
+    target: int | None = None
+    selector: object = None
+    names: tuple = ()
+    instruction: object = dataclasses.field(default=None, repr=False)
+
+    def token(self):
+        if self.kind in ('direct', 'tail'):
+            return self.kind, tuple(n.casefold() for n in self.names) or ('unknown', self.pc)
+        if self.kind == 'dynamic':
+            return self.kind, tuple(n.casefold() for n in self.names), self.selector
+        return self.kind, self.selector
+
+    def record(self):
+        return dict(pc=hex(self.pc), kind=self.kind, target=hex(self.target) if self.target is not None else None,
+                    selector=self.selector, names=list(self.names))
+
+
+def selector_before(instructions, register):
+    """A selector must have a dominating, literal definition in this block."""
+    family = {'bx': ('bx', 'ebx', 'bl', 'bh'), 'eax': ('eax', 'ax', 'al', 'ah')}[register]
+    for ins in reversed(instructions):
+        if ins.mnemonic.startswith(('j', 'ret', 'loop')) or ins.mnemonic == 'call':
+            break
+        _, writes = ins.regs_access()
+        if not any(ins.reg_name(r) in family for r in writes):
+            continue
+        ops = ins.operands
+        if len(ops) == 2 and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in family[:2]:
+            if ins.mnemonic == 'mov' and ops[1].type == X.X86_OP_IMM:
+                return ops[1].imm & (0xffff if register == 'bx' else 0xffffffff)
+            if ins.mnemonic == 'xor' and ops[1].type == X.X86_OP_REG and ops[0].reg == ops[1].reg:
+                return 0
+        break
+    return None
+
+
+def memory_call(mem, image, names, side, previous=()):
+    if mem.base in (X.X86_REG_EBP, X.X86_REG_ESP):
+        return 'indirect_frame', None, None, ()
+    target = mem.disp & 0xffffffff
+    identities = tuple(sorted(names.get(side, target)))
+    if not mem.base and not mem.index:
+        return ('direct' if identities else 'indirect_absolute'), target, None, identities
+    if not mem.base and image.contains(target):
+        return 'indirect_table', target, (mem.scale, True), identities
+    if mem.index:
+        return 'indirect_computed', None, None, ()
+    # A displacement is a literal selector only while the base has not itself
+    # been adjusted. ADD/LEA can hide a changed VMT slot behind CALL [reg].
+    for ins in reversed(previous):
+        if ins.mnemonic == 'call' or ins.mnemonic.startswith(('j', 'ret', 'loop')):
+            break
+        _, writes = ins.regs_access()
+        if not any(register_family(ins.reg_name(r)) == register_family(ins.reg_name(mem.base)) for r in writes):
+            continue
+        ops = ins.operands
+        if (ins.mnemonic != 'mov' or len(ops) != 2 or ops[0].type != X.X86_OP_REG
+                or ops[0].reg != mem.base or ops[1].type != X.X86_OP_MEM):
+            return 'indirect_computed', None, None, ()
+        break
+    return 'indirect_memory', None, (mem.disp, mem.scale if mem.index else 0, bool(mem.index)), ()
+
+
+def register_family(name):
+    for family in ('eax ax al ah', 'ebx bx bl bh', 'ecx cx cl ch', 'edx dx dl dh',
+                   'esi si', 'edi di', 'ebp bp', 'esp sp'):
+        if name in family.split():
+            return family.split()[0]
+    return name
+
+
+def calls(inp, names, side, f, md, helpers):
+    image = (inp.old, inp.new)[side]
+    start, size = (f.ova, original_extent(inp.sigs, f.ova, f.osize)) if side == 0 else (f.nva, f.nsize)
+    exception = next((pc for pc, name in helpers.items() if name == '@HandleOnException'), None)
+    stream = match.decode_stream(md, image, start, size, exception)
+    reached, edges, problems, _, _ = graph(stream, start, size, image, helpers)
+    leaders = {target for k, targets in edges.items()
+               if stream[k][1].mnemonic.startswith(('j', 'loop')) for target in targets}
+    result, previous = [], []
+    for _, ins in stream:
+        if ins is None:
+            continue
+        if ins.address in leaders:
+            previous = []
+        op = ins.operands[0] if ins.operands else None
+        is_tail = ins.mnemonic == 'jmp' and op is not None and op.type == X.X86_OP_IMM and not start <= op.imm < start + size
+        if ins.address in reached and (ins.mnemonic == 'call' or is_tail):
+            kind = 'tail' if is_tail else 'direct'
+            target, selector, identities = None, None, ()
+            if op.type == X.X86_OP_IMM:
+                target = names.destination(side, image, op.imm & 0xffffffff)
+                identities = tuple(sorted(names.get(side, target)))
+                if any(n.casefold().split('.')[-1] in ('@calldynainst', '@calldynaclass', '@finddynainst', '@finddynaclass') for n in identities):
+                    kind, selector = 'dynamic', selector_before(previous, 'bx')
+            elif op.type == X.X86_OP_MEM:
+                kind, target, selector, identities = memory_call(op.mem, image, names, side, previous)
+            else:
+                kind = 'indirect_register'
+                # A register can hold a loaded VMT entry. Retain that selector
+                # when its nearest definition is an unambiguous memory load.
+                for position in range(len(previous) - 1, -1, -1):
+                    prior = previous[position]
+                    if prior.mnemonic.startswith(('j', 'ret', 'loop')) or prior.mnemonic == 'call':
+                        break
+                    _, writes = prior.regs_access()
+                    if not any(register_family(prior.reg_name(r)) == register_family(ins.reg_name(op.reg)) for r in writes):
+                        continue
+                    args = prior.operands
+                    if prior.mnemonic == 'mov' and len(args) == 2 and args[0].type == X.X86_OP_REG and args[0].reg == op.reg and args[1].type == X.X86_OP_MEM:
+                        kind, target, selector, identities = memory_call(args[1].mem, image, names, side, previous[:position])
+                    break
+            result.append(Call(ins.address, kind, target, selector, identities, ins))
+        previous.append(ins)
+    if size < f.osize and side == 0:
+        problems.append(dict(classification='truncated_extent', size=size, signature_size=f.osize))
+    return result, problems, stream
+
+
+def equivalent(a, b, bindings):
+    if a.kind != b.kind:
+        return False
+    if a.kind in ('direct', 'tail', 'dynamic', 'indirect_table'):
+        named = bool({n.casefold() for n in a.names} & {n.casefold() for n in b.names})
+        # Independently conflicting names override an alias/address pairing.
+        same = named if a.names and b.names else (a.target, b.target) in bindings
+        return same and (a.kind not in ('dynamic', 'indirect_table') or a.selector is not None and a.selector == b.selector)
+    return a.selector is not None and a.selector == b.selector
+
+
+def compare_calls(a, b, bindings, aligned_pcs=()):
+    """Compare all calls; don't turn a sequence edit into a guessed repair."""
+    problems = []
+    same = lambda x, y: equivalent(x, y, bindings)
+    reported = set()
+
+    def difference(x, y, pairing):
+        identifiable = (x.kind in ('direct', 'tail') and y.kind in ('direct', 'tail') and bool(x.names and y.names)
+                        or x.kind == y.kind == 'dynamic' and x.selector is not None and y.selector is not None
+                        or x.kind == y.kind == 'indirect_table' and bool(x.names and y.names)
+                        or x.kind == y.kind == 'indirect_memory' and x.selector is not None and y.selector is not None)
+        problems.append(dict(classification='changed_call_target' if identifiable else 'unresolved_call_pair',
+                             original=x.record(), compiled=y.record(), pairing=pairing))
+        reported.add((x.pc, y.pc))
+
+    # A changed call in one aligned block is still evidence when another block
+    # has inserted/reordered calls. Do not require the entire edit run to pair.
+    aligned_pcs = set(aligned_pcs)
+    by_a, by_b = {c.pc: c for c in a}, {c.pc: c for c in b}
+    # Canonical tokens use independently established pairs, not majority votes.
+    tokens_a = list(range(len(a)))
+    tokens_b = []
+    for y in b:
+        candidates = [i for i, x in enumerate(a) if same(x, y)]
+        tokens_b.append(candidates[0] if candidates else ('new', y.pc))
+    for i, x in enumerate(a):
+        prior = next((j for j in range(i) if same(a[j], x)), None)
+        if prior is not None:
+            tokens_a[i] = tokens_a[prior]
+    edits = list(difflib.SequenceMatcher(None, tokens_a, tokens_b, autojunk=False).get_opcodes())
+    unequal = [(tag, i, j, k, l) for tag, i, j, k, l in edits if tag != 'equal']
+    index_a, index_b = {c.pc: i for i, c in enumerate(a)}, {c.pc: i for i, c in enumerate(b)}
+    for xpc, ypc in sorted(aligned_pcs):
+        if xpc not in by_a or ypc not in by_b or same(by_a[xpc], by_b[ypc]):
+            continue
+        # Repeated setup instructions can align with unrelated calls far away
+        # in a rewritten initializer. Identity-preserving sequence anchors
+        # take precedence; never cross them to manufacture a target mismatch.
+        if any(tag == 'replace' and i <= index_a[xpc] < j and k <= index_b[ypc] < l
+               for tag, i, j, k, l in unequal):
+            difference(by_a[xpc], by_b[ypc], 'instruction_shapes')
+    for tag, i, j, k, l in unequal:
+        aa, bb = a[i:j], b[k:l]
+        isolated = len(unequal) == 1 and len(aa) == len(bb) == 1 and (i > 0 or j < len(a))
+        corresponding = len(aa) == len(bb) and all((x.pc, y.pc) in aligned_pcs for x, y in zip(aa, bb))
+        if tag == 'replace' and (isolated or corresponding):
+            for x, y in zip(aa, bb):
+                if (x.pc, y.pc) not in reported:
+                    difference(x, y, 'instruction_shapes' if corresponding else 'isolated_sequence_substitution')
+        else:
+            problems.append(dict(classification='call_sequence_difference', original=[x.record() for x in aa],
+                                 compiled=[y.record() for y in bb], reason='call order/count cannot be paired confidently'))
+    # An opaque indirect call is not verified by coincidentally identical text.
+    for side, seq in (('original', a), ('compiled', b)):
+        for call in seq:
+            if (call.kind in ('indirect_register', 'indirect_absolute', 'indirect_frame', 'indirect_computed', 'indirect_table')
+                    or call.kind == 'dynamic' and call.selector is None
+                    or call.kind in ('direct', 'tail', 'indirect_table') and not call.names
+                    and not any(call.target == pair[0 if side == 'original' else 1] for pair in bindings)):
+                problems.append(dict(classification='unresolved_call', side=side, call=call.record()))
+    return problems
+
+
+def audit(inp, names=None, report_unpaired=False):
+    names = names or addrcheck.Names(inp)
+    # Aliases name original routines even when the corresponding implementation
+    # was smart-linked out. Resolve an omitted method's unit from the class's
+    # other map symbols; never invent a name from observed call correspondence.
+    owners = collections.defaultdict(set)
+    for values in getattr(names, 'names', [{}, {}])[1].values():
+        for name in values:
+            parts = name.split('.')
+            if len(parts) == 3:
+                owners[parts[1]].add(parts[0])
+    for on, symbol in getattr(inp, 'call_aliases', ()):
+        if on not in inp.sigs or addrcheck.known(on) and '.vmt' not in on:
+            continue
+        bare = symbol.split('<')[0]
+        parts = bare.split('.')
+        units = owners.get(parts[0], ()) if len(parts) == 2 else ()
+        if len(units) == 1:
+            names.add(0, inp.sigs[on][0], next(iter(units)) + '.' + bare)
+    md = match.capstone.Cs(match.capstone.CS_ARCH_X86, match.capstone.CS_MODE_32)
+    md.detail = True
+    helpers = helper_addresses(inp)
+    bindings = {(f.ova, f.nva) for f in inp.functions}
+    findings, inventory = [], []
+    seen = set()
+    for f in inp.functions:
+        if (f.ova, f.nva) in seen:
+            continue
+        seen.add((f.ova, f.nva))
+        a, ap, sa = calls(inp, names, 0, f, md, helpers[0])
+        b, bp, sb = calls(inp, names, 1, f, md, helpers[1])
+        aligned = [(x.address, y.address) for (_, x), (_, y) in addrcheck.aligned(sa, sb)
+                   if x is not None and y is not None and x.mnemonic == y.mnemonic == 'call']
+        ia, ib = [x for _, x in sa if x is not None], [x for _, x in sb if x is not None]
+        if [x.mnemonic for x in ia] == [x.mnemonic for x in ib]:
+            aligned.extend((x.address, y.address) for x, y in zip(ia, ib) if x.mnemonic == 'call')
+        problems = compare_calls(a, b, bindings, aligned)
+        for side, ps in (('original', ap), ('compiled', bp)):
+            if ps:
+                problems.append(dict(classification='incomplete_call_coverage', side=side, reasons=ps))
+        row = dict(function=f.name, original_function=f.original_name, original_pc=hex(f.ova), compiled_pc=hex(f.nva))
+        inventory.append(dict(**row, original_calls=[c.record() for c in a], compiled_calls=[c.record() for c in b],
+                              status='unsettled' if problems else 'equal'))
+        findings.extend(dict(**row, **problem) for problem in problems)
+    if report_unpaired:
+        paired = {f.ova for f in inp.functions}
+        for name, (va, size) in inp.sigs.items():
+            if va not in paired:
+                findings.append(dict(function=name, original_pc=hex(va), classification='unpaired_function', side='original'))
+        paired_new = {f.nva for f in inp.functions}
+        layout = names.layout
+        for name, locs in inp.syms.items():
+            for seg, off in locs:
+                if seg == '0001' and inp.text + off not in paired_new:
+                    findings.append(dict(function=(layout.owner(seg, off) or '?') + '.' + name,
+                                         compiled_pc=hex(inp.text + off), classification='unpaired_function', side='compiled'))
+    counts = dict(functions=len(inventory), original_functions=len({va for va, _ in inp.sigs.values()}),
+                  paired_original_functions=len({f.ova for f in inp.functions}),
+                  calls=sum(len(r['original_calls']) for r in inventory),
+                  classifications=dict(collections.Counter(r['classification'] for r in findings)))
+    return dict(module=inp.original_path.name, counts=counts, findings=findings, inventory=inventory)
+
+
+def build_audit(build):
+    import buildgame
+    manifest = json.loads((build / 'build.json').read_text())
+    if not manifest.get('complete'):
+        raise ValueError('build.json is incomplete')
+    results = []
+    for module in list(manifest['modules']) + [n + '.dpl' for n in buildgame.IMPORTS]:
+        stem = Path(module).stem
+        directory = build / 'imports' if stem in buildgame.IMPORTS else build
+        sig = ROOT / 'data' / 'signatures' / (module + '.json')
+        if not sig.is_file():
+            results.append(dict(module=module, counts={}, findings=[dict(classification='missing_signature_inventory')], inventory=[]))
+            continue
+        source = ROOT / 'src' / 'delphi3' / stem
+        alias_files = sorted((source / 'aliases').glob('*.json'))
+        alias_files += [p for p in (source / 'match-aliases.json',) if p.is_file()]
+        if stem == 'Enginep':
+            source = source.parent
+            alias_files += [source / 'match-aliases.json'] + sorted((source / 'aliases').glob('*.json'))
+        argv = [str(directory / module), str(directory / (stem + '.map')), str(buildgame.GAME / module), str(sig)]
+        inp = complete_inputs(addrcheck.Inputs(argv), alias_files)
+        result = audit(inp, report_unpaired=True)
+        result['link_only'] = stem in buildgame.IMPORTS
+        results.append(result)
+        print(module, json.dumps(result['counts']), flush=True)
+    return results
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    output, whole, build = None, False, None
+    for flag in ('--json', '--build'):
+        if flag in argv:
+            i = argv.index(flag)
+            value = argv[i + 1]
+            del argv[i:i + 2]
+            if flag == '--json':
+                output = Path(value)
+            else:
+                build = Path(value)
+    if '--all' in argv:
+        argv.remove('--all')
+        whole = True
+    if build:
+        results = build_audit(build)
+    else:
+        inp = addrcheck.Inputs(argv)
+        aliases = [argv[i + 1] for i, value in enumerate(argv) if value == '--alias']
+        if whole:
+            complete_inputs(inp, aliases)
+        results = [audit(inp, report_unpaired=whole)]
+        for row in results[0]['findings']:
+            print(json.dumps(row))
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(results, indent=2), encoding='utf-8')
+    counts = collections.Counter(r['classification'] for result in results for r in result['findings'])
+    print('Call audit:', json.dumps(dict(counts)), flush=True)
+    return int(bool(counts))
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -11,7 +11,7 @@ program matchtest;
 {$APPTYPE CONSOLE}
 
 uses
-  SysUtils, Classes,
+  SysUtils, Classes, E2GameFlow,
   { Recovered package sources outside the executable draft search paths. }
   VFW in '..\VideoP\VFW.pas',
   Video in '..\VideoP\Video.pas',
@@ -107,6 +107,7 @@ begin
 end;
 
 begin
+  Use(nil, @E2GameFlow.StartGame);
   Use(AoWArenaDlg.TArenaDlg, nil);
   Use(AoWArmyEventDlg.TArmyEventDlg, nil);
   Use(AoWArmyInfoDlg.TArmyInfoDlg, nil);

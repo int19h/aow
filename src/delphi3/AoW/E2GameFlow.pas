@@ -568,7 +568,7 @@ begin
   ControlWin.ControlWindow.Visible := False;
   MapEvents.TheMapArmyDeselected(nil);
   MapEvents.TheMapStructureDeselected(nil);
-  TBWindow.TBWorldUpdate(nil);
+  TBWindow.UpdatePlayerIndicator;
   PInfoW.UpdatePlayer;
   if msActivated in AoWHSMap.Status then
     with TBWindow.TurnButton do
@@ -586,9 +586,9 @@ begin
         TBWindow.AutoBtn.Visible := AoWHSMap.FPlayMode = pmSimultaneous;
       end;
   TBWindow.FWorldClockDelay := 0;
-  TBWindow.ChatBtn.TextColor := 14;
+  TBWindow.ChatBtn.ILIndexUp := 14;
   TBWindow.FChatFlash := 0;
-  VideoDialog.ChangeResolution(VideoDialog.FDisplayWidth, VideoDialog.FDisplayHeight);
+  VideoDialog.SetSceneSize(VideoDialog.FDisplayWidth, VideoDialog.FDisplayHeight);
 end;
 
 procedure HideGameWindows(Controller: TGeneral);

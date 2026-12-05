@@ -175,7 +175,7 @@ begin
   Assert(Item <> nil, 'Cannot add nil item to hash table');
   H.Key := 0;
   H.Item := Item;
-  string(H.Key) := Key;
+  PStringHashItem(@H)^.Key := Key;
   inherited Add(H);
 end;
 

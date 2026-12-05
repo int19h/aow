@@ -255,7 +255,7 @@ begin
   if Find(Key) <> nil then raise Exception.Create('ID already in HashTable');
   H.Key := 0;
   H.Item := Item;
-  string(H.Key) := Key;
+  PStringHashItem(@H)^.Key := Key;
   inherited Add(H);
 end;
 

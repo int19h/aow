@@ -616,7 +616,7 @@ begin
   AoWExeForms.RealmWin.Dlg.Visible := False;
   E1Globals.MapEvents.TheMapArmyDeselected(nil);
   E1Globals.MapEvents.TheMapStructureDeselected(nil);
-  AoWExeForms.TBWindow.CurPUpdate;
+  AoWExeForms.TBWindow.UpdatePlayerIndicator;
   AoWExeForms.PInfoW.UpdatePlayer;
   if msActivated in AoWHSMap.Status then
     with AoWExeForms.TBWindow.TurnButton do

@@ -335,13 +335,23 @@ findings. Target offsets are strict, so existing compiler layout differences are
 alongside routing defects. The tool exits nonzero for either kind of difference or an
 incomplete table. Scalar constant comparisons require corresponding reachable instructions.
 
-Two tools close the gap. Both take the arguments of `tools/match.py`:
+The following checks complement MATCH. Each accepts the arguments of `tools/match.py`:
 
-- `tools/addrcheck.py` pairs every address operand of every compared function across the whole
-  module, names both sides (the original's imports, exports and signatures; the map file's
+- `tools/addrcheck.py` pairs address operands of functions that pass the strict control-flow
+  check, names both sides (the original's imports, exports and signatures; the map file's
   symbols) and reports name conflicts and inconsistent pairings. It runs in about a minute for all
   modules. After the fix round, 72 findings remain; the workers classified most of them as false
   (identical constant tables placed twice, same-named `Register` routines in different units).
+- `tools/callcheck.py` checks direct call identities, indirect memory selectors (including VMT
+  slots), and Delphi dynamic indexes independently of MATCH. `--all` uses qualified symbols and
+  every existing alias to include unmatched functions and duplicate implementations. It reports
+  missing pairs, unknown targets, incomplete decoding and unpairable call sequences explicitly;
+  those are unsettled, not evidence of a wrong target or of equivalence. Computed or indexed
+  indirect dispatches remain unresolved. It compares selectors, not receiver types or arguments. After `python tools/buildgame.py build <build>`, run
+  `python tools/callcheck.py --build <build> --json <report.json>` to audit every runtime module
+  and the three link-only import packages. A nonzero exit includes coverage diagnostics. The AoW
+  comparison host also retains E2GameFlow.StartGame: smart linking previously removed this
+  duplicate while the aliases measured only AoWWinMan.StartGame, hiding its wrong calls.
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
