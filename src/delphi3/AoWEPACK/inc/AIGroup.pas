@@ -5808,8 +5808,8 @@ begin
           (Integer(Armies.GetArmies(Index).FTransportSource) =
             Integer(FExecuter.FTransporter.FLocation)) then
         begin
-          I := 0;
-          while (I < Armies.Count) and (FMoveControl.FStatus <> amsProcessing) do
+          I := 0; TimeLeft := 5;
+          while (I < Armies.Count) and (FMoveControl.FStatus <> amsProcessing) and (TimeLeft > 2) do
           begin
             if Armies.GetArmies(I).FTransportStatus = mtsDumping then
               DumpTransportUnits(Armies.GetArmies(I));
