@@ -442,11 +442,30 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
     tokens_b = []
 
     def interchangeable(x, y):
-        # Same-side calls of one routine are one token. The token is the bound
-        # component, not equivalent(): two originals of one compiled routine
-        # are not a pair with each other. A copy shares its original's token,
-        # so a same-named unbound call is not the first match for that copy.
-        return bindings.call_token(x) == bindings.call_token(y)
+        # Bound calls share a component. Two originals of one compiled routine
+        # are one token, and that does not ask equivalent(): they are not a
+        # pair with each other. A call in a component is not the same token as
+        # a call outside it, so a copy is not paired with an unbound homonym.
+        # Unbound calls keep the selector and name rule. Indirect memory calls
+        # are unbound and must not collapse across different selectors.
+        nodes = bindings._token_nodes
+        x_bound = x.target in nodes
+        y_bound = y.target in nodes
+        if x_bound and y_bound and x.kind == y.kind and x.kind in (
+                'direct', 'tail', 'indirect_table', 'dynamic'):
+            return bindings.call_token(x) == bindings.call_token(y)
+        if x_bound != y_bound:
+            return False
+        if (x.kind == y.kind and x.kind in ('direct', 'tail')
+                and x.target is not None and x.target == y.target):
+            return True
+        if not equivalent(x, y, bindings):
+            return False
+        left = bindings.compiled.get(x.target, ())
+        right = bindings.compiled.get(y.target, ())
+        if not left and not right:
+            return True
+        return set(left) == set(right) and bool(left)
 
     for y in b:
         candidates = [i for i, x in enumerate(a) if same(x, y)]
