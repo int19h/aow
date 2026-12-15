@@ -37,7 +37,7 @@ type
 
 implementation
 
-uses AoWExeForms, AOWMWindow, AoWTCUnit, AoWWinMan, AoWComp, E3Globals, aowMapEvents, E1Globals, E1GameFlow, E1TacticalSupport;
+uses AoWExeForms, AOWMWindow, AoWTCUnit, AoWWinMan, AoWComp, E3Globals, aowMapEvents, E1Globals, E1GameFlow;
 
 
 procedure TTCMapEvents.TCMapActivateMap;

@@ -126,7 +126,6 @@ uses
   AoWExeForms,
   E1GameFlow,
   E1Globals,
-  E1TacticalSupport,
   E2CampaignSupport,
   E2DirectSound,
   E2GameFlow,
@@ -134,8 +133,7 @@ uses
   E2WindowLayout,
   E3EventDialogs,
   E3Globals,
-  E3IMSTypes,
-  E3StructureInfo;
+  E3IMSTypes;
 
 var
   InstanceMapping: THandle;
