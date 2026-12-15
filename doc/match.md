@@ -379,6 +379,24 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   `FUN_` original of a binary with several groups is in scope for exactly one group's casecheck
   and `callcheck --all`. A `Name<Class.Method` alias and a `FUN_` or `address:size` alias claim
   the map unit of that symbol. A program's own `.pas` units are in scope for the unpaired scan.
+
+`tools/ownership.py` is the only resolver those checkers use, and its claim registry is the
+only place that decides a conflict or a second measurement. A signature pairing, an alias, a
+sibling group's signature or alias, and a copy are claims. A copy is recorded and does not
+conflict, and it does not bind a compiled call.
+
+| Key | Rule |
+| --- | --- |
+| `Unit.Name` | The first component is the unit. `(unit, unit)` and `(unit, Finalization)` are not measurements. |
+| `Unit.Class.Method` | A group owns it when it owns that class and that unit. |
+| `Class.Method` | The first component is a class, not a unit. The group that lists the class owns it. The key is the same routine as the alias of that method. |
+| `Name<Owner` | The owner token selects the unit. Several units are cut down to the units this group owns. |
+| `FUN_` and `addr:size` | The unit is the value symbol's unit, cut down the same way. |
+| `Class.vmtNN` | The prefix is never a unit. The value supplies the unit. |
+| initializer | Unaliased `(unit, unit)` and `(unit, Finalization)` are out of scope on both sides. An alias of either name still claims its owner. `Initialization` is an ordinary symbol. |
+| program `.pas` | After initializers, a program owns each unit in its directory. |
+| multi-map | A signature's identity is its key. The host map need not contain the symbol. One identity is measured by the group whose units own it, otherwise by the earliest group. |
+
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
@@ -458,21 +476,72 @@ The alias files contain no duplicate address, so the wider conflict rule added n
 `checkall` does not pass `callcheck --all`, and the case counts stayed where they were, so
 assigning each unaliased `FUN_` original to one group added no recorded finding.
 
-The next sweep counts a signature claim beside an alias, treats unnamed calls of one target as
-one token, and puts a program's own `.pas` units into the unpaired scan. It again reproduces
-every match, address, case and call count in this section. Match status lines stayed, and so
-did the case and call findings once compiled addresses were set aside. The run recorded
-revision 22a699a, the committed source it compiled; these checker edits were still in the
-worktree. `checkall` still does not pass `callcheck --all`, so those lines do not show the
-routines the program-unit scope adds. On the previous AoW map that audit goes from 6 compiled
-unpaired routines to 198. Eight are bodies that were hidden:
-`E3EventDialogs.OriginalAssert`, `E3IMSTypes.TmsAddressList.AddAddress`,
-`E3IMSTypes.TmsAddressList.Clear`, `E3IMSTypes.TmsAttList.AddFile`,
-`E3IMSTypes.TmsAttList.Clear`, `AoWSMTPDlg.TmsMessage.SetBody`, `AoWSMTPDlg.TmsSMTP.Send` and
-`AoWSMTPDlg.TmsSMTP.SetWinsockLoaded`. The other 184 are unit initialization and finalization.
-AoWEd has no saved `--all` report from the previous checkers. Against the signature units and
-class names (its aliases do not name these symbols) the new report adds
-`EUnitGFX.TEditStringGrid.SetRowCount` and 168 initialization and finalization routines.
+The same sweep, run with one resolver and one claim registry, again reproduces every match,
+address, case and call count in this section. The hosts were compiled at 3c257f3. Before a
+`Class.Method` key was the same routine as its sized alias, that build reported seven alias
+conflicts on AoW (`TRelWindow.ASelectClick`, `TPopupWindows.SettingsMenuSelect`,
+`TPopupWindows.HelpMenuSelect`, `TCityScreen.CityBtn1Click`, `TCityScreen.CityBtn2Click`,
+`TCityScreen.DlgKeyDown`, `TProductionScreen.DlgKeyDown`) and two on AoWEd
+(`TFireResourceEditForm.FormCreate`, `TTCUnitPositionEditForm.FormCreate`). Callcheck for those
+two groups was run again at 558bcaf on the same hosts, and those conflicts are gone. No other
+summary line moved. `checkall` still does not pass `callcheck --all`.
+
+`callcheck --all` now drops an unaliased `(unit, unit)` or `(unit, Finalization)` on the
+compiled side, as `select_pairs` and `in_scope` already do on the original side.
+`Initialization` stays in scope. An alias of either name still claims its unit. No original-side
+unpaired name moved. AoW keeps 50 original unpaired rows and AoWEd keeps 37, including the
+`final_rva` `FUN_` stubs.
+
+The compiled rows that left are initializers, except the five groups named after the table.
+The package initializer rows sum to 328.
+
+| Group | unpaired before | after | compiled rows that left |
+| --- | ---: | ---: | --- |
+| AbilityP | 43 | 12 | 14 initializers and 17 methods |
+| AoW | 248 | 64 | 184 initializers |
+| AoWEd | 249 | 81 | 168 initializers |
+| AoWTCPCK | 57 | 13 | 44 initializers |
+| AOWTools | 28 | 12 | 16 initializers |
+| Dcpack | 10 | 8 | 2 initializers |
+| Engine | 16 | 12 | 4 initializers |
+| Gfxepack | 10 | 6 | 4 initializers |
+| HSEPack | 39 | 7 | 32 initializers |
+| ILToolsP | 20 | 12 | 8 initializers |
+| Network | 8 | 6 | 2 initializers |
+| P1 | 3095 | 123 | 8 initializers and 2,964 methods |
+| P6a | 11 | 1 | 10 initializers |
+| P6b | 69 | 15 | 54 initializers |
+| P6c | 63 | 31 | 32 initializers |
+| P7 | 32 | 0 | 30 initializers and 2 methods |
+| P8 | 2 | 1 | 1 method |
+| Small | 81 | 71 | 8 initializers and 2 symbols |
+| X1 | 2 | 0 | 2 initializers |
+| aowInt | 64 | 6 | 58 initializers |
+
+AoW's 14 compiled unpaired that stay are the previous 6
+(`AoWFileDialog.TFileDlgWindow.FileLBDrawItem`, `AoWMagic.TMagicWin.MinimizeClick`,
+`AoWUnit.TMainForm.PlayInterfaceSound`, `AoWVideoDlg.TVideoDialog.ApplyMode`,
+`aowMapEvents.TMapEvents.TheMapLogbookChanged`, `aowMapEvents.TMapEvents.TheMapPlayerTerminated`)
+and the 8 program-unit bodies (`E3EventDialogs.OriginalAssert`,
+`E3IMSTypes.TmsAddressList.AddAddress`, `E3IMSTypes.TmsAddressList.Clear`,
+`E3IMSTypes.TmsAttList.AddFile`, `E3IMSTypes.TmsAttList.Clear`, `AoWSMTPDlg.TmsMessage.SetBody`,
+`AoWSMTPDlg.TmsSMTP.Send`, `AoWSMTPDlg.TmsSMTP.SetWinsockLoaded`). AoWEd's 44 compiled unpaired
+that stay include `EUnitGFX.TEditStringGrid.SetRowCount` and the 43 that were already unpaired.
+AbilityP's 17 methods are `PassiveAb.TImmunityAbility.Create`, `GetImmunityTypes` and
+`GetMoveTypes`, and 14 `AoWE.TStrikeAbility` methods (`CanExecuteMelee`, `Create`, `Destroy`,
+`GetCombatInfo`, `GetCombatMode`, `GetControlType`, `GetDamageTypes`, `GetDamageValue`,
+`GetDamageValueEx`, `GetOffensiveStrength`, `Remove`, `fcExecuteCombatCommand`,
+`fcGetDamageValueEx`, `fcPrefetchCombatCommands`). P1's 2,964 methods are `AoWE` class methods.
+The 3,081 compiled `AoWE` symbols that are not initializers are those methods plus 117 `AoWE`
+unit routines, which stay because P1 owns `AoWE`. The 8 initializers are the unit name and
+`Finalization` of `Animation`, `AoWE`, `AoWReg` and `EventLog`. P7's two methods are
+`BehaviorAG.TRegistrator.MapLoaded` and `IndependentAG.TRegistrator.MapLoaded`, and P8's is
+`MainAG.TRegistrator.MapLoaded`: `TRegistrator` is not a class those parts list, so owning the
+unit is not enough. P7's `changed_call_target` stays 1, and AoW's stays 6. Small's two symbols
+are map entries in `zlib` whose name is `.`; a dotted name is a method, and that class is empty.
+Ilpack, Grids, aowDPlay, VideoP, SoundP, Adcpack, aowFXpck, P2, P3, P4 and P5 did not move.
+No classification other than `unpaired_function` moved once the class-method identity was in
+place.
 
 `python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
 `src/delphi3` tree for aliases and interface slices. Part slices are taken from the tree being
