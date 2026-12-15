@@ -7275,7 +7275,7 @@ begin
   NewRound;
   Idle := True;
   Objects := TCombatObjectList.Create;
-  SetLogbookHeader(Format(TranslateRStr(P5RoundXRStr), [IntToStr(GetRound)]));
+  SetLogbookHeader(Format(TranslateRStr(RoundXRStr), [IntToStr(GetRound)]));
   for PlayerIndex := 0 to FCombatData.FTurnOrder.Count - 1 do
   begin
     NewTurn(FCombatData.FTurnOrder[PlayerIndex]);

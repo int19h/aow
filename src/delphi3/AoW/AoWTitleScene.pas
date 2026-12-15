@@ -64,15 +64,8 @@ implementation
 uses AoWMessageDlg, AoWSelFactionWin, AoWUnit, E1Globals, E1GameFlow, AoWWinMan, AoWExeForms, E3Globals, AoWFileDialog, AoWVideoDlg;
 
 
-resourcestring
-  TitleNewGameRStr = 'New Game';
-  TitleCampaignRStr = 'Campaign';
-  TitleTutorialRStr = 'Tutorial';
-  TitleLoadGameRStr = 'Load Game';
-  TitleExitRStr = 'Exit';
-
-var
-  TitleButtons: array[0..4] of string;
+const
+  TitleButtons: array[0..4] of string = (ScenarioRStr, CampaignRStr, TutorialRStr, LoadGameRStr, ExitRStr);
 
 procedure TTitleScene.ShowScene(PlayMusic: Boolean);
 begin
@@ -529,12 +522,5 @@ begin
   TitleSceneIL.ReleaseDiscardableImageData;
 end;
 
-
-initialization
-  TitleButtons[0] := TitleNewGameRStr;
-  TitleButtons[1] := TitleCampaignRStr;
-  TitleButtons[2] := TitleTutorialRStr;
-  TitleButtons[3] := TitleLoadGameRStr;
-  TitleButtons[4] := TitleExitRStr;
 
 end.

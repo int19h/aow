@@ -103,101 +103,101 @@ type
     function CanSelectUnit(Unit_: TUnit): Boolean; virtual; abstract;
   end;
 
-resourcestring
-  WaitingRStr = 'Waiting';
-  ActionAlreadyQueuedRStr = 'Action already queued';
-{ ProduceXRStr is declared in the interface. }
-{ InstallXRStr is declared in the interface. }
-  SummonXRStr = 'Summon %s';
-  ProducingXRStr = 'Producing %s';
-  InstallingXRStr = 'Installing %s';
-  SummoningXRStr = 'Summoning %s';
 
-resourcestring
-  ConfirmRStr = 'Confirm';
-  YourAboutToExitAMultiPlayerGameRStr = 'You''re about to exit a multi-player game!';
-  DoYouWantToContinueExitingRStr = 'Do you want to continue exiting?';
-  PleaseWaitTillItIsYourTurnRStr = 'Please, wait till it is your turn.';
-  SaveGameToXRStr = 'Save game to %s?';
-  DoYouWantToSaveThisGameRStr = 'Do you want to save this game?';
-  PasswordFailedRStr = 'Password failed!';
-  DoYouWantToTryAgainRStr = 'Do you want to try again?';
 
-resourcestring
-  ConnectionLostRStr = 'Connection Lost!';
-  ConnectionXLostRStr = 'Connection to %s lost!';
-  ConnectionXTimeOutRStr = 'Connection to %s timed out!';
-  OutOfSyncRStr = 'Out of sync!';
-  TerminateGameSaveRStr = 'The game will be terminated, do you want to save?';
-  LetTheGameBeginRStr = 'Let the game begin';
-  TheGameContinuesRStr = 'The game continues';
-  AgeOfWondersEmailGameRStr = 'Age of Wonders email game';
-  AoWEmailGameXRStr = 'AoW email game (%s)';
-  DoYouWantToContinueRStr = 'Do you want to continue?';
-  GameRestartEventLogXRStr = 'Game is restarted for unknown reason, contact %s for more information';
-  GameSavedRStr = '%s saved';
-  GameSuccessfullySavedRStr = 'Game successfully saved';
-  MapXRStr = 'Map: %s';
-  NameXRStr = 'Name: %s';
-  PBEMGameEndedRStr = 'This game''s turn has been ended. Restarting is only allowed for resend purposes.';
-  PBEMRestartCheatRStr = 'This game isn''t the original game. Restarting it qualifies you as a cheater!';
-  PlayersRStr = 'Players';
-  SaveEmailGameRStr = 'Save email game...';
-  TurnXRStr = 'Turn: %s';
-  { WarningRStr is exported in intf_P1_14.inc. }
-  XatYRStr = '%0:s at %1:s';
-  ItsYourTurnRStr = 'It''s your turn!';
-  YourTurnContinuesRStr = 'Your turn continues';
-  IndependentsAreMovingRStr = 'Independents are moving';
-  PlayerIsMovingRStr = '%s is moving';
-  AreMovingRStr = '%s are moving';
-  { PlayerRStr is declared in the interface; AoWEd 004289AF. }
-  IndependentsRStr = 'Independents';
-  PlayerNameExRStr = '%0:s of the %1:s';
 
-resourcestring
-  GameOverDefeatMessageRStr = 'On day %0:s, the empire of the %1:s, led by %2:s was defeated.';
-  GameOverVictoryMessageRStr = 'On day %0:s, the empire of the %1:s, led by %2:s was victorious.';
-  XLeaderRStr = '%s leader';
-  NotAllSpheresAssignedRStr = 'not all spheres assigned';
-  NotPlacedOnMapRStr = 'not placed on map';
-  NotAllSkillPointsAssignedRStr = 'not all skill points assigned';
 
-resourcestring
-  WaterRStr = 'Water';
-  GrassRStr = 'Grass';
-  DesertRStr = 'Desert';
-  SnowRStr = 'Snow';
-  SteppeRStr = 'Steppe';
-  WastelandRStr = 'Wasteland';
-  IceRStr = 'Ice';
-  EarthRStr = 'Earth';
-  RockRStr = 'Rock';
-  LavaRStr = 'Lava';
-  ReservedRStr = 'Reserved';
-  DirtRStr = 'Dirt';
-  CoastRStr = 'Coast';
-  BorderRStr = 'Border';
-  { MountainRStr is declared in the interface for Mountain.ResourceEditName. }
-  DenseVegetationRStr = 'Dense Vegetation';
-  { HillRStr is declared in the interface for Hill.ResourceEditName. }
-  VegetationRStr = 'Vegetation';
-  RoadRStr = 'Road';
-  BridgeRStr = 'Bridge';
-  RubbleRStr = 'Rubble';
-  { StructureRStr is public in the interface; AoWEd 00425694. }
-  { ObstacleRStr is exported in the interface. }
-  LightVegetationRStr = 'Light Vegetation';
-  SolidRStr = 'Solid';
-  RocksRStr = 'Rocks';
-  BonesRStr = 'Bones';
-  DeadTreeRStr = 'Dead Tree';
-  ToadstoolsRStr = 'Toadstools';
-  LoadingGamePackRStr = 'Loading Game Pack';
-  LoadingUnitsRStr = 'Loading Units';
-  LoadingHeroesRStr = 'Loading Heroes';
-  LoadingItemsRStr = 'Loading Items';
-  GamePackLoadedRStr = 'Game Pack Loaded';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const
   DefaultRaceRelations: array[0..11, 0..11] of TStatus = (
@@ -273,21 +273,21 @@ type
   end;
   TP1FastRound = function(Combat: TFastCombat): Integer;
 
-resourcestring
-  CannotBuildOnCurrentLocationRStr = 'Cannot build on current location';
 
-{ Exported resourcestring declaration recovered from AoW 00433E4D. }
-    { FireRStr is exported from the interface; AoW 00433E4D. }
 
-resourcestring
-  ObserveEnabledRStr = 'Observe enabled';
-  ObserveDisabledRStr = 'Observe disabled';
+
+
+
+
+
+
+
 const
   CheatNames: array[0..9] of string = ('gold', 'mana', 'explore', 'fog', 'spells',
     'win', 'freemove', 'towns', 'lose', 'research');
 
-resourcestring
-  FileNotFoundRStr = 'File not found'; { $557083A4 }
+
+
 { P2 recovery in original code order. }
 type
   TP2HeroLevel = record
@@ -414,8 +414,8 @@ type
   end;
   TP2PString = ^string;
 
-resourcestring
-  P2InherentRStr = 'Inherent'; { original resource at 5570716C }
+
+
 
 const
   { needs: original shared ability-type text table at 558E8250.
@@ -529,11 +529,11 @@ type
     class function Behavior: Byte; virtual; abstract; { Class call at 55782176. }
   end;
 
-resourcestring
-  P2RefugeJoinRStr = 'This one begs to join your cause.';
-  P2RefugeesJoinRStr = 'This group wishes to join your forces.';
-  P2BribeUnitJoinRStr = 'For %s gold pieces, this one offers to join you.';
-  P2BribeUnitsJoinRStr = 'For %s gold pieces, they offer to join you.';
+
+
+
+
+
 
 type TP2ShortintPointer = ^Shortint;
   TP2MapPlayerFields = class(TObject)
@@ -557,80 +557,80 @@ type
     FaceIndex: Integer;
   end;
 
-resourcestring
-  P2WoodenWallRStr = 'Wooden Wall';
-  P2StoneWallRStr = 'Stone Wall';
-  P2UndefinedWallRStr = 'Undefined';
 
-resourcestring
-  XMadeALevelRStr = '%s made a level';
-  XMadeYLevelsRStr = '%s made %d levels';
-  CanOnlyUpgradeHeroOnceRStr = 'Can only upgrade hero once';
-  CanOnlyUpgradeOnTheDayALevelIsMadeRStr = 'Can only upgrade on the day a level is made';
-  XOffersToJoinRStr = '%s offers to join!';
-  XAlreadyJoinedRStr = '%s already joined';
-  XDoesntWantToJoinAnymoreRStr = '%s doesn''t want to join anymore';
-  XEmergedAtYAndOffersToJoinYouForZgpRStr = '%0:s emerged at %1:s and offers to join you for %d gold';
-  XwasResurrectedAndOffersToJoinYouForZgpRStr = '%s was resurrected and offers to join you for %d gold';
 
-resourcestring
-  UnitsDrownRStr = 'Units Drowned';
-  UnitsBurnedRStr = 'Units Burned';
-  UnitsCrushedRStr = 'Units Crushed';
-  ArmyInherentRStr = 'Inherent';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const
   ArmySelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255);
 
-resourcestring
-  DesertionRStr = 'Desertion';
-  TheLeaderOfThePartyStepsForwardRStr = 'The leader of the party steps forward';
-  OneUnitDesertedRStr = '1 unit deserted';
-  XUnitsDesertedRStr = '%s units deserted';
-  DesertUnitNoUpkeepRStr = 'This one abandons you, refusing a voucher for pay.';
-  DesertUnitsNoUpkeepRStr = 'Without sufficient funds for support, these troops desert you.';
-  DesertUnitLowMoraleRStr = 'With no common cause, this one deserts you.';
-  DesertUnitsLowMoraleRStr = 'No longer sharing your cause, these desert you.';
-  DesertUnitLowMoraleSplitRStr = 'Lacking faith, this one abandons your ranks';
-  DesertUnitsLowMoraleSplitRStr = 'Troubled and weary, these abandon your ranks.';
 
-resourcestring
-  P2PartyJoinHeaderRStr = 'The leader of the party steps forward:';
-  P2PartyJoinRStr = 'Party Join';
-  P2OneUnitJoinedRStr = '1 unit joined';
-  P2AUnitJoinedTheForcesofYRStr = 'A unit joined the forces of %s';
-  P2XUnitsJoinedRStr = '%s units joined';
-  P2XUnitsJoinedTheForcesofYRStr = '%d units joined the forces of %s';
-  P2XJoinedRStr = '%s joined';
-  P2XJoinedTheForcesOfYRStr = '%0:s joined the forces of %1:s';
-  P2FireDamageRStr = 'Fire Damage';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const
   TStormTypeRStr: array[TStormType] of string =
     (NoneRStr, FireStormRStr, DeathStormRStr, DivineStormRStr, IceStormRStr, LightningStormRStr, PestilenceStormRStr);
 
-resourcestring
-  P2ArmyRStr = 'Army';
 
-resourcestring
-  SelectRoadConstructionPathRStr = 'Select road construction path';
-  ArmyNotEnoughMovePointsRStr = 'Not enough move points';
-  ArmyRoadConstructionCostRStr = 'Constructing road will cost %s gold';
-  ArmyNotAtWarRStr = 'Not at war with the %s';
 
-resourcestring
-  ItemSpellResearchedRStr = '%s researched';
-  ItemSpellAlreadyResearchedRStr = '%s already researched';
-  ItemNotUseableRStr = 'This is not an usable item';
-  ItemSystemLibraryRStr = 'System';
 
-resourcestring
-  SystemItemLibraryRStr = 'System';
 
-resourcestring
-  ItemBagRStr = 'Item Bag';
 
-resourcestring
-  P2UndeadPluralRStr = 'Undead(plural)';
-  P2UndeadRStr = 'Undead';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const
   P2MovementTemplates: array[0..7] of TMovePointTable = (
@@ -781,10 +781,10 @@ const
 var
   CombatDID, TMPDID, MAGICDID: Integer;
 { P3 combat implementation. }
-resourcestring
-  BattleWonRStr = 'Battle Won';
-  BattleLostRStr = 'Battle Lost';
-  BattleDrawnRStr = 'Battle Drawn';
+
+
+
+
 
 
 type
@@ -888,59 +888,59 @@ const
   P4ImageAnimationClass: TEObjectClass = TImageSequenceAnimation;
   P4UnitSelectionClass: TEObjectClass = TUnitUserList;
 
-resourcestring
-  P4XResearchedRStr = '%s researched';
-  P4XRemovedOutOfManaRStr = '%s removed (out of mana)';
-  P4XRemovedRStr = '%s removed';
-  P4XDispelledRStr = '%s dispelled';
-  P4UndefinedRStr = 'Undefined';
-  P4SelectTargetPartyForXRStr = 'Select target party for %s on map';
-  P4CastXRStr = 'Cast %s';
-  P4XCastingReadyRStr = '%s ready';
-  P4RebuildXRStr = 'Rebuild %s';
-  P4StructureRStr = 'Structure';
-  P4NoRazedStructuresRStr = 'No razed structure found';
-  P4BuildRoadRStr = 'Build Roads';
-  P4CannotBuildUndergroundRStr = 'Cannot build %s underground';
-  P4RoadsRStr = 'Roads';
-  P4NotEnoughGoldRStr = 'Not enough gold.';
-  P4ConstructRStr = 'Construct';
-  P4AbilitiesRStr = 'Abilities';
-  DominatedRStr = 'Dominated';
-  DominateRStr = 'Dominate';
-  CharmedRStr = 'Charmed';
-  CharmRStr = 'Charm';
-  SeducedRStr = 'Seduced';
-  SeduceRStr = 'Seduce';
-  PossessedRStr = 'Possessed';
-  PossessRStr = 'Possess';
-  WebRStr = 'Web';
-  InvokeDeathRStr = 'Invoke Death';
-  HealingRStr = 'Healing';
-  { DispelMagicRStr is declared in the interface. }
-  { DispelMagicFailedRStr is declared in the interface. }
-  { XSpellsSuccessfullyDispelledRStr is declared in the interface. }
-  SpellCastingRStr = 'Spell Casting';
-  FlameThrowingRStr = 'Flame Throwing';
-  { UsedRStr is declared in the interface. }
-  SelectUnitForXRStr = 'Select unit for %s';
-  { EntangleRStr is declared in the interface (557F8A68). }
-  { TurnUndeadRStr is declared in the interface (557F7B94). }
-  StrikeRStr = 'Strike';
-  WallCrushingRStr = 'Wall Crushing';
-  SelfDestructRStr = 'Self Destruct';
-  RoundAttackRStr = 'Round Attack';
-  LeadershipRStr = 'Leadership';
-  NotEnoughCastingPointsRStr = 'Not enough channeling points';
-  P4SpellWardBlocksCastRStr = 'Spell Ward locks all global enchantments';
-  P4ExternalPowerRStr = 'External';
-  CosmeticSurgeryRStr = 'Cosmagic Surgery';
-  P4TransportUnitsRStr = 'Transport (%s units)';
-  XIsOutOfSightRStr = '%s is out of sight';
-  P4ManaRStr = 'Mana';
-  DurationDaysRStr = '(%s/%s days)';
-  DurationCombatTurnRStr = '(%s/%s turns)';
-  DurationEntireCombatRStr = '(combat only)';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 { P5: AI, diplomacy, campaign and turn movement. }
 
 type
@@ -964,64 +964,64 @@ type
 
 { TMPDID is declared with the shared engine globals. }
 
-resourcestring
-  { needs: P1 NotEnoughGoldRStr (5570719C, string resource 65215). }
-  P5NotEnoughGoldRStr = 'Not enough gold.';
-  GameRestartedRStr = 'Game Restarted';
-  P5FinishedTheirTurnRStr = 'finished their turn';
-  P5CannotCombineArmiesRStr = 'Cannot combine armies';
-  P5CannotCombineTransportersRStr = 'Cannot combine two transporters';
-  P5IndependentsAreMovingRStr = 'Independents are moving';
-  P5PlayerIsMovingRStr = '%s is moving';
-  P5YouAreBeingAttackedRStr = 'You''re being attacked!';
-  P5XLeftTheGameRStr = '%s left the game!';
-  P5ExplorationEnabledRStr = 'Exploration Enabled';
-  P5ExplorationDisabledRStr = 'Exploration Disabled';
-  P5FogEnabledRStr = 'Fog Enabled';
-  P5FogDisabledRStr = 'Fog Disabled';
-  P5SpellCheatEnabledRStr = 'All spells enabled';
-  P5SpellCheatDisabledRStr = 'All spells disabled';
-  P5FreeMovementEnabledRStr = 'Free movement enabled';
-  P5FreeMovementDisabledRStr = 'Free movement disabled';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
 const P5DefaultMsgProc: Pointer = @RetrieveDefaultDiplomaticActionMessage;
 
-resourcestring
-  P5DeclareWarRStr = 'Declare war';
-  P5OfferPeaceRStr = 'Offer peace';
-  P5ProposeAllianceRStr = 'Propose alliance';
-  P5SendMessageRStr = 'Send Message';
-  P5ThreatenToAttackRStr = 'Threaten to attack';
-  P5MakeTributeRStr = 'Make tribute';
-  P5BreakAllianceRStr = 'Break alliance';
-  P5SendMessageAsXRStr = 'Send message as %s';
-  P5SuggestAllianceBreakWithYRStr = 'Suggest alliance break with %s';
-  P5SuggestWarWithYRStr = 'Suggest war with %s';
-  P5NotEnoughManaRStr = 'Not enough mana.';
-  P5NoGoldManaSpecifiedRStr = 'No gold/mana specified';
-  P5WarDeclaredRStr = 'War declared';
-  P5AllianceBrokenRStr = 'Alliance broken';
-  P5MessageSentRStr = 'Message sent';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const
   P5RaceColors: array[0..12] of TColor = ($00E03430, $0066A4FF, $00AFCB2C, $00FEDA87, $0060EF41, $0015FDFD, $00A5C1E4, $00F7FFFD, $00B370BC, $005050E9, $004266BB, $00797898, $00A8A8A8);
 
-resourcestring
-  P5WarRStr = 'War';
-  P5PeaceOfferRStr = 'Peace offer';
-  P5XRejectedRStr = '%s rejected';
-  P5XAcceptedRStr = '%s accepted';
-  P5XIgnoredRStr = '%s ignored';
-  P5PeaceRStr = 'Peace';
-  P5AllianceProposalRStr = 'Alliance proposal';
-  P5MadeAllianceRStr = 'Made alliance';
-  P5MessageRStr = 'Message';
-  P5ThreatRStr = 'Threat';
-  P5TributeRStr = 'Tribute';
-  P5BreakAllianceSuggestionRStr = 'Break alliance suggestion';
-  P5DeclareWarSuggestionRStr = 'Declare war suggestion';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const
   Player2GroupBehaviorTable: array[pbNormal..pbScorcher, 0..9] of TGroupBehavior =
@@ -1040,8 +1040,8 @@ var
   DefenseSortGroupID: Integer; { $558FA0B4 }
   DefenseSortUnits: TUnitList; { $558FA0B0 }
 
-resourcestring
-  P5RoundXRStr = 'Round: %s';
+
+
 
 const
   P5OppositeDirections: array[0..6] of Integer = (0,4,5,6,1,2,3);
@@ -1052,9 +1052,9 @@ const
   P5EvenDirections: array[1..6, 0..2] of Byte =
     ((2,4,6),(4,2,6),(4,6,2),(6,4,2),(6,2,4),(2,6,4));
 
-resourcestring
-  P5SavingGameRStr = 'saving: %s';
-  P5ErrorSavingRStr = 'Error saving: %s';
+
+
+
 
 
 function TranslateRStr(const S: string): string;

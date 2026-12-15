@@ -375,11 +375,11 @@ const
   UpgradePrices: array[1..4] of Byte = (250, 250, 250, 250);
   WoodWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
   StoneWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
-resourcestring
-  CityNotEnoughGoldRStr = 'Not enough gold.';
-  CityWarningRStr = 'Warning';
-  CityWoodenWallRStr = 'Wooden Wall';
-  CityStoneWallRStr = 'Stone Wall';
+
+
+
+
+
 const
   CapturedText: PResStringRec = @AoWE.StructureCapturedRStr;
   MaxUpgradeText: PResStringRec = @AoWE.MaxUpgradeLevelReachedRStr;
@@ -401,9 +401,9 @@ const
   CityBattleLostText: PResStringRec = @AoWE.CityBattleLostRStr;
   CityBattleDrawnText: PResStringRec = @AoWE.CityBattleDrawnRStr;
   NotEnoughGold: PResStringRec = @AoWE.NotEnoughGoldRStr;
-  WarningText: PResStringRec = @CityWarningRStr;
-  WoodenWallText: PResStringRec = @CityWoodenWallRStr;
-  StoneWallText: PResStringRec = @CityStoneWallRStr;
+  WarningText: PResStringRec = @AoWE.WarningRStr;
+  WoodenWallText: PResStringRec = @AoWE.WoodenWallRStr;
+  StoneWallText: PResStringRec = @AoWE.StoneWallRStr;
 
 function TCityProductionControl.CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean;
 begin

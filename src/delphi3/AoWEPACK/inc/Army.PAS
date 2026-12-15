@@ -825,7 +825,7 @@ begin
       begin
         Level := UnitLevel;
         SourceName := AUnit.GetAbilityOwner($2E).GetOwnerName;
-        if SourceName = TranslateRStr(ArmyInherentRStr) then SourceName := AUnit.GetName;
+        if SourceName = TranslateRStr(InherentRStr) then SourceName := AUnit.GetName;
       end;
     end;
   end;
@@ -2357,7 +2357,7 @@ begin
   begin
     Log.SetupJoinArmy(Self, Log.FPlayer, jmDefault);
     Log.FObject := noArmy;
-    Log.FText := TranslateRStr(P2PartyJoinHeaderRStr);
+    Log.FText := TranslateRStr(PartyJoinHeaderRStr);
     Result := Log.FSelection <> 0;
   end;
 end;
@@ -2385,28 +2385,28 @@ begin
         Log.FArmyView.Setup(Self, Selection);
         Log.FSelection := $FF;
         Log.FDescription := '';
-        Log.FTitle := TranslateRStr(P2PartyJoinRStr);
+        Log.FTitle := TranslateRStr(PartyJoinRStr);
         Log.FTriggers := [etUser];
         AHero := Hero(Selection, [htHero]);
         if AHero = nil then
         begin
           if JoinCount = 1 then
           begin
-            Log.FText := TranslateRStr(P2OneUnitJoinedRStr);
-            Log.FMessages.Text := Format(TranslateRStr(P2AUnitJoinedTheForcesofYRStr),
+            Log.FText := TranslateRStr(OneUnitJoinedRStr);
+            Log.FMessages.Text := Format(TranslateRStr(AUnitJoinedTheForcesofYRstr),
               [AoWHSMap.FPlayers.GetPlayers(Offer.FPlayer).GetName]);
           end
           else
           begin
-            Log.FText := Format(TranslateRStr(P2XUnitsJoinedRStr), [IntToStr(JoinCount)]);
-            Log.FMessages.Text := Format(TranslateRStr(P2XUnitsJoinedTheForcesofYRStr),
+            Log.FText := Format(TranslateRStr(XUnitsJoinedRStr), [IntToStr(JoinCount)]);
+            Log.FMessages.Text := Format(TranslateRStr(XUnitsJoinedTheForcesofYRstr),
               [SelectionCount(Selection), AoWHSMap.FPlayers.GetPlayers(Offer.FPlayer).GetName]);
           end;
         end
         else
         begin
-          Log.FText := Format(TranslateRStr(P2XJoinedRStr), [AHero.FHeroName]);
-          Log.FMessages.Text := Format(TranslateRStr(P2XJoinedTheForcesOfYRStr),
+          Log.FText := Format(TranslateRStr(XJoinedRStr), [AHero.FHeroName]);
+          Log.FMessages.Text := Format(TranslateRStr(XJoinedTheForcesOfYRstr),
             [AHero.FHeroName, AoWHSMap.FPlayers.GetPlayers(Offer.FPlayer).GetName]);
         end;
         DistributeLocationEventLog(Log, -1, FX, FY, FL, False);
@@ -2470,9 +2470,9 @@ var Log: TArmyEventLog; AUnit: TAbstractUnit; Damage: Integer; Damaged: Boolean;
 begin
   RandSeed := AoWHSMap.Random($FFFFFF);
   Log := TArmyEventLog.Create(nil);
-  Log.FArmyText := TranslateRStr(P2FireDamageRStr);
+  Log.FArmyText := TranslateRStr(FireDamageRStr);
   Log.FPlayer := GetArmyHS.FArmy.FPlayer;
-  Log.FArmyMessages.Add(TranslateRStr(P2FireDamageRStr));
+  Log.FArmyMessages.Add(TranslateRStr(FireDamageRStr));
   Log.FArmyIcon := 0;
   Log.FArmyView.Setup(GetArmyHS.FArmy, $FF);
   BeginUpdate;
@@ -2678,7 +2678,7 @@ end;
 
 function TArmyHS.EditName: string;
 begin
-  Result := TranslateRStr(P2ArmyRStr);
+  Result := TranslateRStr(ArmyRStr);
 end;
 
 procedure TArmyHS.Clear;
@@ -3778,10 +3778,10 @@ begin
         if Settings.FMovePoints < Settings.FPathMovePoints then
         begin
           Settings.FPath.Clear;
-          AoWHSMap.ShowMessage(TranslateRStr(ArmyNotEnoughMovePointsRStr));
+          AoWHSMap.ShowMessage(TranslateRStr(NotEnoughMovePointsRStr));
         end
         else if Settings.FPath.Count <> 0 then
-          AoWHSMap.ShowMessage(Format(TranslateRStr(ArmyRoadConstructionCostRStr),
+          AoWHSMap.ShowMessage(Format(TranslateRStr(ConstructingRoadCostsXRStr),
             [IntToStr(RoadConstructionCost(GetArmyHS.FArmy.FPlayer, Settings.FPath, Settings.FMovePoints))]));
     end
     else
@@ -3947,7 +3947,7 @@ begin
         end;
       end
       else if (PByteArray(Field)^[26] <> 0) or (not AoWHSMap.FFogEnabled) then
-        AoWHSMap.ShowMessage(Format(TranslateRStr(ArmyNotAtWarRStr),
+        AoWHSMap.ShowMessage(Format(TranslateRStr(NoWarDeclaredtoXRStr),
           [TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(Field.GetPlayer).FPlayerRace])]));
     end;
   end
@@ -4137,7 +4137,7 @@ begin
       AddMoveArmy(ArmyHS, $FF);
       FCurrentMove := 0;
     end;
-    AoWHSMap.ShowMessage(TranslateRStr(SelectRoadConstructionPathRStr));
+    AoWHSMap.ShowMessage(TranslateRStr(SelectConstructionPathRStr));
     FRoadBuilderID := AUnit.FUnitID;
     FMode := samBuildRoads;
   end;
@@ -4264,7 +4264,7 @@ begin
         if AoWHSMap.FSeatedPlayer = Hero.FPlayer then
         begin
           PlaySample('SFX\ATTACK\MAGICB01.WAV');
-          AoWHSMap.ShowMessage(Format(TranslateRStr(ItemSpellResearchedRStr),
+          AoWHSMap.ShowMessage(Format(TranslateRStr(XResearchedRStr),
             [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]));
         end;
         Destroy;
@@ -4282,14 +4282,14 @@ begin
     else
     begin
       Result := False;
-      Reason := Format(TranslateRStr(ItemSpellAlreadyResearchedRStr),
+      Reason := Format(TranslateRStr(XAlreadyResearchedRStr),
         [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
     end;
   end
   else
   begin
     Result := False;
-    Reason := TranslateRStr(ItemNotUseableRStr);
+    Reason := TranslateRStr(ThisInNotAnUseableItemRStr);
   end;
 end;
 
@@ -4374,7 +4374,7 @@ begin
   if FLibraryID <> -1 then
   begin
     Result := FLibraryName;
-    if Result = '' then Result := TranslateRStr(ItemSystemLibraryRStr);
+    if Result = '' then Result := TranslateRStr(SystemRStr);
   end;
 end;
 
@@ -4940,7 +4940,7 @@ end;
 function TItemLibrary.GetName: string;
 begin
   Result := FName;
-  if Result = '' then Result := TranslateRStr(SystemItemLibraryRStr);
+  if Result = '' then Result := TranslateRStr(SystemRStr);
 end;
 
 function TItemLibrary.CreateItem: TItem;
@@ -5298,7 +5298,7 @@ function TItemHS.CanPlace(Map: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint):
 begin
   Result := inherited CanPlace(Map, Xhx, Yhx, Lhx);
 end;
-resourcestring P2RegisterLifeStealingRStr = 'Life Stealing'; P2RegisterChargeRStr = 'Charge'; P2RegisterDragonSlayingRStr = 'Dragon Slaying'; P2RegisterParryRStr = 'Parry'; P2RegisterExtraStrikeRStr = 'Extra Strike'; P2RegisterFirstStrikeRStr = 'First Strike'; P2RegisterEntangleStrikeRStr = 'Entangle Strike'; P2RegisterFireStrikeRStr = 'Fire Strike'; P2RegisterColdStrikeRStr = 'Cold Strike'; P2RegisterLightningStrikeRStr = 'Lightning Strike'; P2RegisterPoisonStrikeRStr = 'Poison Strike'; P2RegisterDeathStrikeRStr = 'Death Strike'; P2RegisterHolyStrikeRStr = 'Holy Strike'; P2RegisterMagicStrikeRStr = 'Magic Strike'; P2RegisterBlackBoltsRStr = 'Black Bolts'; P2RegisterMagicBoltsRStr = 'Magic Bolts'; P2RegisterFrostBoltsRStr = 'Frost Bolts'; P2RegisterLightningBoltsRStr = 'Lightning Bolts'; P2RegisterHolyBoltsRStr = 'Holy Bolts'; P2RegisterFireBreathRStr = 'Fire Breath'; P2RegisterColdBreathRStr = 'Cold Breath';
+
 procedure TItemHS.GenerateItems;
 var I: Byte; Item: TItem;
 begin
@@ -5317,7 +5317,7 @@ begin
     ItemsChanged(FItems);
   end;
 end;
-resourcestring P2RegisterBlackBreathRStr = 'Black Breath'; P2RegisterDivineBreathRStr = 'Divine Breath'; P2RegisterGasBreathRStr = 'Gas Breath'; P2RegisterShootJavelinRStr = 'Shoot Javelin'; P2RegisterShootBlackJavelinRStr = 'Shoot Black Javelin'; P2RegisterHurlStonesRStr = 'Hurl Stones'; P2RegisterFireMusketRStr = 'Fire Musket'; P2RegisterFireCannonRStr = 'Fire Cannon'; P2RegisterHurlBoulderRStr = 'Hurl Boulder'; P2RegisterVenomousSpitRStr = 'Venomous Spit'; P2RegisterCallFlamesRStr = 'Call Flames'; P2RegisterArcheryRStr = 'Archery'; P2RegisterPoisonDartsRStr = 'Poison Darts'; P2RegisterDoomGazeRStr = 'Doom Gaze';
+
 procedure TItemHS.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
@@ -5734,7 +5734,7 @@ end;
 function TAoWEngine.TranslateRStr(const S: string): string;
 begin
   if FDictionary.FLanguage > 0 then Result := FDictionary.Translate(S)
-  else if CompareText(S, P2UndeadPluralRStr) = 0 then Result := P2UndeadRStr
+  else if CompareText(S, UndeadPluralRStr) = 0 then Result := UndeadRStr
   else Result := S;
 end;
 
@@ -5749,11 +5749,11 @@ begin
 end;
 
 
-procedure P2RegisterEnhancements(Control: TAbilityControl); begin { Original ranged-attack registration at 5576F2EC. } Control.RegisterAbility(P2CreateBolts(120, TranslateRStr(P2RegisterBlackBoltsRStr), 6, 3, dtDeath, 126)); Control.RegisterAbility(P2CreateBolts(121, TranslateRStr(P2RegisterMagicBoltsRStr), 7, 3, dtMagic, 124)); Control.RegisterAbility(P2CreateBolts(122, TranslateRStr(P2RegisterFrostBoltsRStr), 6, 3, dtCold, 125)); Control.RegisterAbility(P2CreateBolts(123, TranslateRStr(P2RegisterLightningBoltsRStr), 6, 3, dtLightning, -1)); Control.RegisterAbility(P2CreateBolts(124, TranslateRStr(P2RegisterHolyBoltsRStr), 6, 3, dtHoly, 125)); Control.RegisterAbility(P2CreateBreath(86, TranslateRStr(P2RegisterFireBreathRStr), dtFire, -1)); Control.RegisterAbility(P2CreateBreath(87, TranslateRStr(P2RegisterColdBreathRStr), dtCold, -1)); Control.RegisterAbility(P2CreateBreath(88, TranslateRStr(P2RegisterBlackBreathRStr), dtDeath, -1));
-  Control.RegisterAbility(P2CreateBreath(89, TranslateRStr(P2RegisterDivineBreathRStr), dtHoly, -1)); Control.RegisterAbility(P2CreateBreath(90, TranslateRStr(P2RegisterGasBreathRStr), dtPoison, -1)); Control.RegisterAbility(TFlameThrowingAbility.Create(nil)); Control.RegisterAbility(P2CreateRangedAttack(57, TranslateRStr(P2RegisterShootJavelinRStr), 5, 5, 2, crLong, [dtPhysical], 122)); Control.RegisterAbility(P2CreateRangedAttack(58, TranslateRStr(P2RegisterShootBlackJavelinRStr), 5, 5, 2, crLong, [dtDeath,dtPhysical], 123)); Control.RegisterAbility(P2CreateRangedAttack(25, TranslateRStr(P2RegisterHurlStonesRStr), 3, 1, 4, crMedium, [dtPhysical], 111)); Control.RegisterAbility(P2CreateRangedAttack(45, TranslateRStr(P2RegisterFireMusketRStr), 5, 7, 1, crLong, [dtPhysical], 113)); Control.RegisterAbility(P2CreateRangedAttack(44, TranslateRStr(P2RegisterFireCannonRStr), 5, 8, 1, crLong, [dtPhysical,dtWall], 112));
-  Control.RegisterAbility(P2CreateRangedAttack(24, TranslateRStr(P2RegisterHurlBoulderRStr), 3, 7, 1, crLong, [dtPhysical,dtWall], 110)); Control.RegisterAbility(P2CreateRangedAttack(62, TranslateRStr(P2RegisterVenomousSpitRStr), 5, 4, 1, crShort, [dtPoison], -1)); Control.RegisterAbility(P2CreateRangedAttack(31, TranslateRStr(P2RegisterCallFlamesRStr), 5, 4, 1, crMedium, [dtFire], -1)); Control.RegisterAbility(P2CreateRangedAttack(22, TranslateRStr(P2RegisterArcheryRStr), 4, 2, 2, crMedium, [dtPhysical], -1)); Control.RegisterAbility(P2CreateRangedAttack(61, TranslateRStr(P2RegisterPoisonDartsRStr), 4, 1, 3, crMedium, [dtPoison,dtPhysical], 114)); Control.RegisterAbility(P2CreateRangedAttack(55, TranslateRStr(P2RegisterDoomGazeRStr), 6, 5, 1, crLong, [dtDeath], -1)); end;
-procedure P2RegisterTouches(Control: TAbilityControl); begin { Original strike registration at 557672B4. } Control.RegisterAbility(TStrikeAbility.Create(nil)); Control.RegisterAbility(P2CreateStrikeEnhancement(118, TranslateRStr(P2RegisterLifeStealingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(111, TranslateRStr(P2RegisterChargeRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(112, TranslateRStr(P2RegisterDragonSlayingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(113, TranslateRStr(P2RegisterParryRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(115, TranslateRStr(P2RegisterExtraStrikeRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(116, TranslateRStr(P2RegisterFirstStrikeRStr), [astUnit,astAttackItem,astEditor]));
-  Control.RegisterAbility(P2CreateStrikeEnhancement(119, TranslateRStr(P2RegisterEntangleStrikeRStr), [astUnit])); Control.RegisterAbility(P2CreateStrikeEnhancement(14, TranslateRStr(P2RegisterFireStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(15, TranslateRStr(P2RegisterColdStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(16, TranslateRStr(P2RegisterLightningStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(17, TranslateRStr(P2RegisterPoisonStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(18, TranslateRStr(P2RegisterDeathStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(19, TranslateRStr(P2RegisterHolyStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(20, TranslateRStr(P2RegisterMagicStrikeRStr), [astUnit,astAttackItem])); end;
+procedure P2RegisterEnhancements(Control: TAbilityControl); begin { Original ranged-attack registration at 5576F2EC. } Control.RegisterAbility(P2CreateBolts(120, TranslateRStr(BlackBoltsRStr), 6, 3, dtDeath, 126)); Control.RegisterAbility(P2CreateBolts(121, TranslateRStr(MagicBoltsRStr), 7, 3, dtMagic, 124)); Control.RegisterAbility(P2CreateBolts(122, TranslateRStr(FrostBoltsRStr), 6, 3, dtCold, 125)); Control.RegisterAbility(P2CreateBolts(123, TranslateRStr(LightningBoltsRStr), 6, 3, dtLightning, -1)); Control.RegisterAbility(P2CreateBolts(124, TranslateRStr(HolyBoltsRStr), 6, 3, dtHoly, 125)); Control.RegisterAbility(P2CreateBreath(86, TranslateRStr(FireBreathRStr), dtFire, -1)); Control.RegisterAbility(P2CreateBreath(87, TranslateRStr(ColdBreathRStr), dtCold, -1)); Control.RegisterAbility(P2CreateBreath(88, TranslateRStr(BlackBreathRStr), dtDeath, -1));
+  Control.RegisterAbility(P2CreateBreath(89, TranslateRStr(DivineBreathRStr), dtHoly, -1)); Control.RegisterAbility(P2CreateBreath(90, TranslateRStr(GasBreathRStr), dtPoison, -1)); Control.RegisterAbility(TFlameThrowingAbility.Create(nil)); Control.RegisterAbility(P2CreateRangedAttack(57, TranslateRStr(ShootJavelinRStr), 5, 5, 2, crLong, [dtPhysical], 122)); Control.RegisterAbility(P2CreateRangedAttack(58, TranslateRStr(ShootBlackJavelinRStr), 5, 5, 2, crLong, [dtDeath,dtPhysical], 123)); Control.RegisterAbility(P2CreateRangedAttack(25, TranslateRStr(HurlStonesRStr), 3, 1, 4, crMedium, [dtPhysical], 111)); Control.RegisterAbility(P2CreateRangedAttack(45, TranslateRStr(FireMusketRStr), 5, 7, 1, crLong, [dtPhysical], 113)); Control.RegisterAbility(P2CreateRangedAttack(44, TranslateRStr(FireCannonRStr), 5, 8, 1, crLong, [dtPhysical,dtWall], 112));
+  Control.RegisterAbility(P2CreateRangedAttack(24, TranslateRStr(HurlBoulderRStr), 3, 7, 1, crLong, [dtPhysical,dtWall], 110)); Control.RegisterAbility(P2CreateRangedAttack(62, TranslateRStr(VenomousSpitRStr), 5, 4, 1, crShort, [dtPoison], -1)); Control.RegisterAbility(P2CreateRangedAttack(31, TranslateRStr(CallFlamesRStr), 5, 4, 1, crMedium, [dtFire], -1)); Control.RegisterAbility(P2CreateRangedAttack(22, TranslateRStr(ArcheryRStr), 4, 2, 2, crMedium, [dtPhysical], -1)); Control.RegisterAbility(P2CreateRangedAttack(61, TranslateRStr(PoisonDartsRStr), 4, 1, 3, crMedium, [dtPoison,dtPhysical], 114)); Control.RegisterAbility(P2CreateRangedAttack(55, TranslateRStr(DoomGazeRStr), 6, 5, 1, crLong, [dtDeath], -1)); end;
+procedure P2RegisterTouches(Control: TAbilityControl); begin { Original strike registration at 557672B4. } Control.RegisterAbility(TStrikeAbility.Create(nil)); Control.RegisterAbility(P2CreateStrikeEnhancement(118, TranslateRStr(LifeStealingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(111, TranslateRStr(ChargeRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(112, TranslateRStr(DragonSlayingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(113, TranslateRStr(ParryRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(115, TranslateRStr(ExtraStrikeRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(116, TranslateRStr(FirstStrikeRStr), [astUnit,astAttackItem,astEditor]));
+  Control.RegisterAbility(P2CreateStrikeEnhancement(119, TranslateRStr(EntangleStrikeRStr), [astUnit])); Control.RegisterAbility(P2CreateStrikeEnhancement(14, TranslateRStr(FireStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(15, TranslateRStr(ColdStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(16, TranslateRStr(LightningStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(17, TranslateRStr(PoisonStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(18, TranslateRStr(DeathStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(19, TranslateRStr(HolyStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(20, TranslateRStr(MagicStrikeRStr), [astUnit,astAttackItem])); end;
 procedure P2InitializeMovePoints; var Mask, Terrain, Overlay: Integer; Moves: TMoveTypes; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
   if mtWalking in Moves then begin P := P2MovementTemplates[0,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := P2MovementTemplates[1,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := P2MovementTemplates[2,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := P2MovementTemplates[3,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if mtCaveCrawling in Moves then begin P := P2MovementTemplates[4,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := P2MovementTemplates[5,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := P2MovementTemplates[6,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := P2MovementTemplates[7,Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;

@@ -1857,7 +1857,7 @@ begin
   if AoWHSMap.FSeatedPlayer = TE.ActiveTCIndex then
     if TE.ExecuteCount = 0 then
     begin
-      AoWHSMap.ShowMessage(Format(TranslateRStr(P5SavingGameRStr), [ExtractFileName(FFileName)]));
+      AoWHSMap.ShowMessage(Format(TranslateRStr(SavingGameRStr), [ExtractFileName(FFileName)]));
       Result := erRetry;
     end
     else
@@ -1878,7 +1878,7 @@ begin
         AoWHSMap.EnableTurnTimer;
       except
         { Original leaves the turn timer disabled after a save failure. }
-        AoWHSMap.ShowMessage(Format(TranslateRStr(P5ErrorSavingRStr), [FFileName]));
+        AoWHSMap.ShowMessage(Format(TranslateRStr(ErrorSavingXRStr), [FFileName]));
       end;
       Result := erDone;
     end
@@ -1925,7 +1925,7 @@ begin
         (AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace <> -1) then
         AoWHSMap.ShowMessage(TranslateRStr(RaceNamesPluralRStr[
           AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace]) + ' ' +
-          TranslateRStr(P5FinishedTheirTurnRStr));
+          TranslateRStr(FinishedTheirTurnRStr));
     end;
     if FMode = emCancelEndTurn then
       AoWHSMap.FPlayers.GetPlayers(FPlayer).SetEndTurn(False);
@@ -2462,9 +2462,9 @@ begin Result := $21103; end;
 procedure TArmyCombineMoveTE.ShowCombineFailure(Reason: TAddUnitsResult);
 begin
   case Reason of
-    arInvalidMoveType: AoWHSMap.ShowMessage(TranslateRStr(P5CannotCombineArmiesRStr));
-    arTooManyUnits: AoWHSMap.ShowMessage(TranslateRStr(P5CannotCombineArmiesRStr));
-    arMultipleTransporters: AoWHSMap.ShowMessage(TranslateRStr(P5CannotCombineTransportersRStr));
+    arInvalidMoveType: AoWHSMap.ShowMessage(TranslateRStr(CannotCombineArmiesRStr));
+    arTooManyUnits: AoWHSMap.ShowMessage(TranslateRStr(CannotCombineArmiesRStr));
+    arMultipleTransporters: AoWHSMap.ShowMessage(TranslateRStr(CannotCombineTransportersRStr));
   end;
 end;
 
@@ -2574,8 +2574,8 @@ begin
   Log.FTurnPlayer := AoWHSMap.FCurrentPlayer;
   Log.FMode := ntDialog;
   Log.FDialogStyle := [];
-  if AoWHSMap.FCurrentPlayer = 0 then Log.FText := TranslateRStr(P5IndependentsAreMovingRStr)
-  else Log.FText := Format(TranslateRStr(P5PlayerIsMovingRStr),
+  if AoWHSMap.FCurrentPlayer = 0 then Log.FText := TranslateRStr(IndependentsAreMovingRStr)
+  else Log.FText := Format(TranslateRStr(PlayerIsMovingRStr),
     [AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FCurrentPlayer).GetName]);
   AoWHSMap.TriggerExecuteEventLog(Log, True, nil);
   Log.Release;
@@ -2765,7 +2765,7 @@ begin
     Log.FTurnPlayer := Field.GetPlayer;
     Log.FMode := ntDialog;
     Log.FDialogStyle := [nsCloseable];
-    Log.FText := TranslateRStr(P5YouAreBeingAttackedRStr);
+    Log.FText := TranslateRStr(YouAreBeingAttackedRStr);
     AoWHSMap.TriggerExecuteEventLog(Log, False, ShowHotSeatPlayerCallBack);
     Log.Release;
   end
@@ -2778,7 +2778,7 @@ begin
     Log.FTurnPlayer := Field.GetPlayer;
     Log.FMode := ntDialog;
     Log.FDialogStyle := [nsCloseable];
-    Log.FText := TranslateRStr(P5YouAreBeingAttackedRStr);
+    Log.FText := TranslateRStr(YouAreBeingAttackedRStr);
     AoWHSMap.TriggerExecuteEventLog(Log, False, ShowHotSeatPlayerCallBack);
     Log.Release;
   end;
@@ -3270,7 +3270,7 @@ begin
     Log := TMessageEventLog.Create(nil);
     Log.FButtons := mebOk;
     Log.FLayout := melNormal;
-    Log.FMessage.Add(Format(TranslateRStr(P5XLeftTheGameRStr),
+    Log.FMessage.Add(Format(TranslateRStr(XLeftTheGameRStr),
       [AoWHSMap.FPlayers.GetPlayers(FPlayer).GetName])); { Append the departure message, as in the original. }
     AoWHSMap.TriggerExecuteEventLog(Log, False, nil);
     Log.Release;
@@ -3481,22 +3481,22 @@ begin
       begin
         AoWHSMap.SetExplorationEnabled(not AoWHSMap.FExplorationEnabled);
         if AoWHSMap.FExplorationEnabled then
-          AoWHSMap.ShowMessage(TranslateRStr(P5ExplorationEnabledRStr))
-        else AoWHSMap.ShowMessage(TranslateRStr(P5ExplorationDisabledRStr));
+          AoWHSMap.ShowMessage(TranslateRStr(ExplorationEnabledRStr))
+        else AoWHSMap.ShowMessage(TranslateRStr(ExplorationDisabledRStr));
       end;
     3:
       begin
         AoWHSMap.SetFogEnabled(not AoWHSMap.FFogEnabled);
-        if AoWHSMap.FFogEnabled then AoWHSMap.ShowMessage(TranslateRStr(P5FogEnabledRStr))
-        else AoWHSMap.ShowMessage(TranslateRStr(P5FogDisabledRStr));
+        if AoWHSMap.FFogEnabled then AoWHSMap.ShowMessage(TranslateRStr(FogEnabledRStr))
+        else AoWHSMap.ShowMessage(TranslateRStr(FogDisabledRStr));
       end;
     4:
       begin
         AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.FCheatEnabled :=
           not AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.GetCheatEnabled;
         if AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.GetCheatEnabled then
-          AoWHSMap.ShowMessage(TranslateRStr(P5SpellCheatEnabledRStr))
-        else AoWHSMap.ShowMessage(TranslateRStr(P5SpellCheatDisabledRStr));
+          AoWHSMap.ShowMessage(TranslateRStr(SpellCheatEnabledRStr))
+        else AoWHSMap.ShowMessage(TranslateRStr(SpellCheatDisabledRStr));
         for I := 1 to AoWHSMap.FPlayers.Count - 1 do
           AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.FCheatEnabled :=
             AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.GetCheatEnabled;
@@ -3505,8 +3505,8 @@ begin
     6:
       begin
         AoWHSMap.FUnlimitedMoves := not AoWHSMap.FUnlimitedMoves;
-        if AoWHSMap.FUnlimitedMoves then AoWHSMap.ShowMessage(TranslateRStr(P5FreeMovementEnabledRStr))
-        else AoWHSMap.ShowMessage(TranslateRStr(P5FreeMovementDisabledRStr));
+        if AoWHSMap.FUnlimitedMoves then AoWHSMap.ShowMessage(TranslateRStr(FreeMovementEnabledRStr))
+        else AoWHSMap.ShowMessage(TranslateRStr(FreeMovementDisabledRStr));
       end;
     7:
       for I := AoWHSMap.FPlayers.GetPlayers(0).FStructures.Count - 1 downto 0 do

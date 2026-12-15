@@ -53,17 +53,9 @@ procedure GlobalMagicChanged(Window: TMagicWin);
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
 
-resourcestring
-  PartyJoinRStr = 'Party Join';
-  XMadeALevelRStr = '%s made a level';
-  XMadeYLevelsRStr = '%s made %d levels';
-
 const
   TTacticalCombatAvailabilityRStr: array[0..2] of string = ('Never', 'Between Humans', 'Always');
 
-resourcestring
-  IndependentsRStr = 'Independents';
-  ItemBagRStr = 'Item Bag';
 const
   TVictoryConditionRStr: array[TVictoryCondition] of string = ('None', 'Conquer locations', 'Accumulate gold', 'Accumulate mana');
   TPlayerConnectionTypeRStr: array[TPlayerConnectionType] of string = ('Single Computer', 'Internet/Lan', 'Play by email');

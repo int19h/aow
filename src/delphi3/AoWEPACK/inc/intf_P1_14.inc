@@ -55,38 +55,38 @@ var
 var
   RaceNamesRStr: array[0..12] of string;
 
-resourcestring
-  CouldNotSaveXRStr = 'Could not save %s';
-  InfoRStr = 'Info';
-  NewDayRStr = 'Day %d dawns';
-  TurnLimitReachedRStr = 'Sorry, turn limit reached!';
+resourcestring PoisonedRStr = 'Poisoned';
+  WebbedRStr = 'Webbed';
+  VertigoRStr = 'Vertigo';
+  NaturesBlessingRStr = 'Nature''s Blessing';
+  ChargeRStr = 'Charge';
 
-resourcestring
-  MapSuccessfullyValidatedRStr = 'Map validated successfully';
-  MapValidationFailedRStr = 'Map validation failed!';
-  LoadingLevelRStr = 'Loading Level ';
-  InitializingLevelRStr = 'Initializing Level ';
-  UpdatingTerrainLevelRStr = 'Updating Terrain Level ';
-  ActivatingLevelRStr = 'Activating Level ';
-  SavingLevelRStr = 'Saving Level ';
-  DestroyingLevelRStr = 'Destroying Level ';
-  XTurnRStr = '%s turn';
-  XTurnsRStr = '%s turns';
-  XTurnLeftRStr = '%s turn left';
-  XTurnsLeftRStr = '%s turns left';
-  XDayRStr = '%s day';
-  XDaysRStr = '%s days';
-  XDayLeftRStr = '%s day left';
-  XDaysLeftRStr = '%s days left';
+  DragonSlayingRStr = 'Dragon Slaying';
+  ParryRStr = 'Parry';
+  RoundAttackRStr = 'Round Attack';
+  ExtraStrikeRStr = 'Extra Strike';
+  FirstStrikeRStr = 'First Strike';
+  WallCrushingRStr = 'Wall Crushing';
+  LifeStealingRStr = 'Life Stealing';
+  StunnedRStr = 'Stunned';
+  BlackCurseRStr = 'Black Curse';
+  DispelMagicRStr = 'Dispel Magic';
+  UndergroundConcealmentRStr = 'Underground Concealment';
+  SteppeConcealmentRStr = 'Steppe Concealment';
+  GrassConcealmentRStr = 'Grass Concealment';
+  SnowConcealmentRStr = 'Snow Concealment';
+  DesertConcealmentRStr = 'Desert Concealment';
+  WastelandConcealmentRStr = 'Wasteland Concealment';
+  WaterConcealmentRStr = 'Water Concealment';
 
-resourcestring
-  StructureRazedRStr = '%s razed';
-  StructureBuiltRStr = '%s built';
-  StructureRebuiltRStr = '%s rebuilt';
-  XatLocationYRStr = '%0:s at location %1:s';
-  NotEnoughForcesRStr = 'Your forces aren''t sufficient';
-  RazeStructureWarningRStr = 'You''re about to raze this structure.'; WarningRStr = 'Warning'; { 557A5465 }
-  DoYouWishToContinueRStr = 'Do you wish to continue?';
+  CharmedRStr = 'Charmed';
+  DominatedRStr = 'Dominated';
+  PossessRStr = 'Possess';
+  PossessedRStr = 'Possessed';
+  HasteRStr = 'Haste';
+  StoneSkinRStr = 'Stone Skin';
+  EnchantedWeaponRStr = 'Enchanted Weapon';
+  FireAuraRStr = 'Fire Halo';
 
-resourcestring
-  MessageRStr = 'Message';
+  WaterWalkingRStr = 'Water Walking';
+  WindWalkingRStr = 'Wind Walking';

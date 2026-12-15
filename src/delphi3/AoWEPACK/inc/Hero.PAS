@@ -2141,7 +2141,7 @@ begin
     else
     begin
       Result := False;
-      Reason := TranslateRStr(P2NotEnoughCastingPointsRStr);
+      Reason := TranslateRStr(NotEnoughCastingPointsRStr);
     end
   else Result := True;
 end;

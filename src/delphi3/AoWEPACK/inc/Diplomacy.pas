@@ -97,7 +97,7 @@ begin
   else
   begin
     Result := False;
-    ErrorText := TranslateRStr(P5NotEnoughGoldRStr);
+    ErrorText := TranslateRStr(NotEnoughGoldRStr);
   end;
 end;
 
@@ -505,16 +505,16 @@ end;
 function TDiplomaticAction.GetName(Player: Shortint): string;
 begin
   case FActionType of
-    daDeclareWar: Result := TranslateRStr(P5DeclareWarRStr);
-    daOfferPeace: Result := TranslateRStr(P5OfferPeaceRStr);
-    daProposeAlliance: Result := TranslateRStr(P5ProposeAllianceRStr);
-    daSendMessage: Result := TranslateRStr(P5SendMessageRStr);
-    daThreatenToAttack: Result := TranslateRStr(P5ThreatenToAttackRStr);
-    daMakeTribute: Result := TranslateRStr(P5MakeTributeRStr);
-    daBreakAlliance: Result := TranslateRStr(P5BreakAllianceRStr);
-    daBreakAllianceWithY: Result := P5Format(TranslateRStr(P5SuggestAllianceBreakWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
-    daDeclareWarToY: Result := P5Format(TranslateRStr(P5SuggestWarWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
-    daSendMessageAsY: Result := P5Format(TranslateRStr(P5SendMessageAsXRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daDeclareWar: Result := TranslateRStr(DeclareWarRStr);
+    daOfferPeace: Result := TranslateRStr(OfferPeaceRStr);
+    daProposeAlliance: Result := TranslateRStr(ProposeAllianceRStr);
+    daSendMessage: Result := TranslateRStr(SendMessageRStr);
+    daThreatenToAttack: Result := TranslateRStr(ThreatenToAttackRStr);
+    daMakeTribute: Result := TranslateRStr(MakeTributeRStr);
+    daBreakAlliance: Result := TranslateRStr(BreakAllianceRStr);
+    daBreakAllianceWithY: Result := P5Format(TranslateRStr(SuggestAllianceBreakWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daDeclareWarToY: Result := P5Format(TranslateRStr(SuggestWarWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daSendMessageAsY: Result := P5Format(TranslateRStr(SendMessageAsXRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
   else Result := '';
   end;
 end;
@@ -1002,7 +1002,7 @@ begin
       daOfferPeace..daMakeTribute, daSendMessageAsY..daDeclareWarToY:
       begin
         P5PlayerSeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)), FSource);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(P5MessageSentRStr));
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(MessageSentRStr));
         Log := CreateEventLog;
         TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).AddEvent(Log);
         if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
@@ -1022,7 +1022,7 @@ begin
   end;
   AoWHSMap.UnlockRelationsChanged;
         P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drPeace);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(P5AllianceBrokenRStr));
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(AllianceBrokenRStr));
         Log := CreateEventLog;
         BroadcastDiplomaticEvent(Log, -1);
         if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
@@ -1042,7 +1042,7 @@ begin
   AoWHSMap.UnlockRelationsChanged;
         P5PlayerSeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)), FSource);
         P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drWar);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(P5WarDeclaredRStr));
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(WarDeclaredRStr));
         Log := CreateEventLog;
         BroadcastDiplomaticEvent(Log, -1);
         if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
@@ -1061,20 +1061,20 @@ begin
       Result := True;
       if (FActionType = daMakeTribute) and (FGold = 0) and (FMana = 0) then
       begin
-        ErrorText := TranslateRStr(P5NoGoldManaSpecifiedRStr);
+        ErrorText := TranslateRStr(NoGoldManaSpecifiedRStr);
         Result := False;
       end;
     end
     else
     begin
       Result := False;
-      ErrorText := TranslateRStr(P5NotEnoughManaRStr);
+      ErrorText := TranslateRStr(NotEnoughManaRStr);
     end;
   end
   else
   begin
     Result := False;
-    ErrorText := TranslateRStr(P5NotEnoughGoldRStr);
+    ErrorText := TranslateRStr(NotEnoughGoldRStr);
   end;
 end;
 
@@ -1267,65 +1267,65 @@ var Action: TDiplomaticAction;
 begin
   Action := FAction;
   case Action.FActionType of
-    daDeclareWar: Result := TranslateRStr(P5WarRStr);
+    daDeclareWar: Result := TranslateRStr(WarRStr);
     daProposeAlliance:
     begin
-      Result := TranslateRStr(P5AllianceProposalRStr);
+      Result := TranslateRStr(AllianceProposalRStr);
       if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(P5XRejectedRStr), [TranslateRStr(P5AllianceProposalRStr)])
+        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(AllianceProposalRStr)])
       else if Action.FReaction = darAccept then
         if Shortint(Action.FSource) = AoWHSMap.FSeatedPlayer then
-          Result := P5Format(TranslateRStr(P5XAcceptedRStr), [TranslateRStr(P5AllianceProposalRStr)])
-        else Result := TranslateRStr(P5MadeAllianceRStr)
+          Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(AllianceProposalRStr)])
+        else Result := TranslateRStr(MadeAllianceRStr)
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(P5XIgnoredRStr), [TranslateRStr(P5AllianceProposalRStr)]);
+        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(AllianceProposalRStr)]);
     end;
     daOfferPeace:
     begin
-      if Action.FReaction = darNone then Result := TranslateRStr(P5PeaceOfferRStr)
+      if Action.FReaction = darNone then Result := TranslateRStr(PeaceOfferRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(P5XRejectedRStr), [TranslateRStr(P5PeaceOfferRStr)])
+        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(PeaceOfferRStr)])
       else if Action.FReaction = darAccept then
         if Shortint(Action.FSource) = AoWHSMap.FSeatedPlayer then
-          Result := P5Format(TranslateRStr(P5XAcceptedRStr), [TranslateRStr(P5PeaceOfferRStr)])
-        else Result := TranslateRStr(P5PeaceRStr)
+          Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(PeaceOfferRStr)])
+        else Result := TranslateRStr(PeaceRStr)
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(P5XIgnoredRStr), [TranslateRStr(P5PeaceOfferRStr)]);
+        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(PeaceOfferRStr)]);
     end;
     daMakeTribute:
     begin
-      if Action.FReaction = darNone then Result := TranslateRStr(P5TributeRStr)
+      if Action.FReaction = darNone then Result := TranslateRStr(TributeRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(P5XRejectedRStr), [TranslateRStr(P5TributeRStr)])
+        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(TributeRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(P5XAcceptedRStr), [TranslateRStr(P5TributeRStr)])
+        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(TributeRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(P5XIgnoredRStr), [TranslateRStr(P5TributeRStr)]);
+        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(TributeRStr)]);
     end;
     daDeclareWarToY:
     begin
-      if Action.FReaction = darNone then Result := TranslateRStr(P5DeclareWarSuggestionRStr)
+      if Action.FReaction = darNone then Result := TranslateRStr(DeclareWarSuggestionRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(P5XRejectedRStr), [TranslateRStr(P5DeclareWarRStr)])
+        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(DeclareWarRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(P5XAcceptedRStr), [TranslateRStr(P5DeclareWarRStr)])
+        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(DeclareWarRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(P5XIgnoredRStr), [TranslateRStr(P5DeclareWarRStr)]);
+        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(DeclareWarRStr)]);
     end;
     daBreakAllianceWithY:
     begin
-      if Action.FReaction = darNone then Result := TranslateRStr(P5BreakAllianceSuggestionRStr)
+      if Action.FReaction = darNone then Result := TranslateRStr(BreakAllianceSuggestionRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(P5XRejectedRStr), [TranslateRStr(P5BreakAllianceRStr)])
+        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(BreakAllianceRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(P5XAcceptedRStr), [TranslateRStr(P5BreakAllianceRStr)])
+        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(BreakAllianceRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(P5XIgnoredRStr), [TranslateRStr(P5BreakAllianceRStr)]);
+        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(BreakAllianceRStr)]);
     end;
-    daBreakAlliance: Result := TranslateRStr(P5AllianceBrokenRStr);
-    daSendMessage: Result := TranslateRStr(P5MessageRStr);
-    daSendMessageAsY: Result := TranslateRStr(P5MessageRStr);
-    daThreatenToAttack: Result := TranslateRStr(P5ThreatRStr);
+    daBreakAlliance: Result := TranslateRStr(AllianceBrokenRStr);
+    daSendMessage: Result := TranslateRStr(MessageRStr);
+    daSendMessageAsY: Result := TranslateRStr(MessageRStr);
+    daThreatenToAttack: Result := TranslateRStr(ThreatRStr);
   else Result := 'TDiplomaticActionEventLog';
   end;
 end;

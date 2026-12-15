@@ -24,10 +24,5 @@ var
   DeferredSetupAction: Byte absolute AoWUnit.DeferredSetupAction; { $45B2B5 }
   DisplayActivated: Boolean absolute AoWUnit.DisplayActivated; { $45B2B4 }
 
-resourcestring
-  FileNotFoundRStr = 'File not found';
-  WarningRStr = 'Warning';
-  ConnectionLostRStr = 'Connection Lost!';
-
 implementation
 end.

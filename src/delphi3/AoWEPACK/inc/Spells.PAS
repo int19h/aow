@@ -1,6 +1,6 @@
 function TSpellCC.GetName: string;
 begin
-  Result := Format(TranslateRStr(P4CastXRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
+  Result := Format(TranslateRStr(CastXRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
 
   if FTarget <> nil then Result := Result + ' on ' + FTarget.IDStr;
 end;
@@ -854,7 +854,7 @@ begin
 end;
 function TSpellCastEventLog.GetText: string;
 begin
-  Result := Format(TranslateRStr(P4XCastingReadyRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
+  Result := Format(TranslateRStr(XCastingReadyRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
 end;
 constructor TUnitSpellCaster.Create(AOwner: Engine.TECustomNode);
 begin
@@ -967,7 +967,7 @@ begin
         else
         begin
           Result := False;
-          Reason := TranslateRStr(P2NotEnoughCastingPointsRStr);
+          Reason := TranslateRStr(NotEnoughCastingPointsRStr);
         end;
       end
       else Result := True
@@ -1333,7 +1333,7 @@ begin
   Control.FSourceL := L;
   Control.FOnChange.Add(OnTargetSelectionChange);
   Control.FOnValidateTarget := OnValidateTarget;
-  Control.FText.Text := Format(TranslateRStr(P4SelectTargetPartyForXRStr), [FSpellName]);
+  Control.FText.Text := Format(TranslateRStr(SelectTargetPartyForXOnMapRStr), [FSpellName]);
   Control.FTitle := FSpellName;
   Control.FCancelText := TranslateRStr(CancelRStr);
   Control.FSourceUnitID := Source.FUnitID;
@@ -1698,7 +1698,7 @@ begin
   FEnchantmentID := 0;
 end;
 function TEnchantment.GetName: string;
-begin Result := TranslateRStr(P4UndefinedRStr); end;
+begin Result := TranslateRStr(UndefinedRStr); end;
 function TEnchantment.GetBinding: string;
 begin Result := TranslateRStr(NoneRStr); end;
 procedure TEnchantment.GetLocation(var A1, A2, A3: Shortint);
@@ -1834,7 +1834,7 @@ asm
 end;
 function TExternalPowerSource.Name: string;
 begin
-  P4TranslateInto(P4ExternalPowerRStr, Result);
+  P4TranslateInto(ExternalRStr, Result);
 end;
 function TExternalPowerSource.Power: Integer;
 { The external control's unmarked P1 fields retain their existing declaration. }
@@ -1893,11 +1893,11 @@ function TPlayerMagicEventLog.GetText: string;
 begin
   case FMode of
     pmemSpellResearched:
-      Result := Format(TranslateRStr(P4XResearchedRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
+      Result := Format(TranslateRStr(XResearchedRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
     pmemOutOfMana:
       if AoWHSMap.FSeatedPlayer = FPlayer then
-        Result := Format(TranslateRStr(P4XRemovedOutOfManaRStr), [FEnchantmentName])
-      else Result := Format(TranslateRStr(P4XRemovedRStr), [FEnchantmentName]);
+        Result := Format(TranslateRStr(XRemovedOutOfManaRStr), [FEnchantmentName])
+      else Result := Format(TranslateRStr(XRemovedRStr), [FEnchantmentName]);
   end;
 end;
 { TPlayerMagicControl: instance size 76; $08 next enchantment ID, $0C cheat,
@@ -2614,7 +2614,7 @@ begin
         Log.FPlayer := Shortint(Player);
         Log.FEnchantmentPlayer := FPlayerIndex;
         Log.SetLocation(Location.X, Location.Y, Location.L);
-        Log.FText := Format(TranslateRStr(P4XDispelledRStr), [GetName]);
+        Log.FText := Format(TranslateRStr(XDispelledRStr), [GetName]);
         AoWHSMap.FPlayers.GetPlayers(I).FEventLogbook.AddEvent(Log);
         Log.Release;
       end;
@@ -2646,7 +2646,7 @@ begin
         Log.FPlayer := FPlayerIndex;
         Log.FEnchantmentPlayer := FPlayerIndex;
         Log.SetLocation(Location.X, Location.Y, Location.L);
-        Log.FText := Format(TranslateRStr(P4XRemovedRStr), [GetName]);
+        Log.FText := Format(TranslateRStr(XRemovedRStr), [GetName]);
         AoWHSMap.FPlayers.GetPlayers(I).FEventLogbook.AddEvent(Log);
         Log.Release;
       end;

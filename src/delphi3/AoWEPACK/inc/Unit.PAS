@@ -591,7 +591,7 @@ function TAbstractUnit.GetOwnerName: string;
 begin
   { needs: draft ancestor GetOwnerName is a string result; current A1 is its
     hidden result pointer, proved by EDX at 5577F6A2 and 5577F6C2. }
-  P2TranslateRStr(P2InherentRStr, Result);
+  P2TranslateRStr(InherentRStr, Result);
 end;
 function TAbstractUnit.RemoveAbility(A1: Integer): Boolean;
 asm
@@ -1879,11 +1879,11 @@ begin
       begin
         Group := FGroup;
         if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) and (Amount = 0) then
-          if Count = 0 then Messages.Text := P2Translate(P2RefugeJoinRStr)
-          else Messages.Text := P2Translate(P2RefugeesJoinRStr)
+          if Count = 0 then Messages.Text := P2Translate(RefugeJoinRStr)
+          else Messages.Text := P2Translate(RefugeesJoinRStr)
         else
-          if Count = 0 then Messages.Text := P2Format(P2Translate(P2BribeUnitJoinRStr),[IntToStr(Amount)])
-          else Messages.Text := P2Format(P2Translate(P2BribeUnitsJoinRStr),[IntToStr(Amount)]);
+          if Count = 0 then Messages.Text := P2Format(P2Translate(BribeUnitJoinRStr),[IntToStr(Amount)])
+          else Messages.Text := P2Format(P2Translate(BribeUnitsJoinRStr),[IntToStr(Amount)]);
       end;
   end;
 end;
@@ -2522,9 +2522,9 @@ end;
 function TWallUnit.GetName: string;
 begin
   case FWallType of
-    wtWood: Result := TranslateRStr(P2WoodenWallRStr);
-    wtStone: Result := TranslateRStr(P2StoneWallRStr);
-    wtNone: Result := TranslateRStr(P2UndefinedWallRStr);
+    wtWood: Result := TranslateRStr(WoodenWallRStr);
+    wtStone: Result := TranslateRStr(StoneWallRStr);
+    wtNone: Result := TranslateRStr(UndefinedRStr);
   end;
 end;
 function TWallUnit.GetUnitType: TUnitType;

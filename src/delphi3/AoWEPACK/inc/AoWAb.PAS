@@ -647,7 +647,7 @@ begin
     if Data.FEnchantment.FSource <= 0 then
       Result := TranslateRStr(UnknownRStr)
     else if (Source <> nil) and (Source.FPlayer = Data.FEnchantment.FSource) then
-      Result := TranslateRStr(P4ManaRStr)
+      Result := TranslateRStr(ManaRStr)
     else
       Result := AoWHSMap.FPlayers.GetPlayers(Data.FEnchantment.FSource).FLeader.FHeroName;
   end
@@ -946,7 +946,7 @@ end;
 
 function TTransportAbility.GetLevelName(A1: Integer): string;
 begin
-  Result := Format(TranslateRStr(P4TransportUnitsRStr), [IntToStr(A1)]);
+  Result := Format(TranslateRStr(TransportXUnitsRStr), [IntToStr(A1)]);
 end;
 
 class function TLeadershipAbilityData.ClassID: Integer;
@@ -5417,12 +5417,12 @@ begin
   Structure := GetStructure(AUnit);
   if Structure <> nil then
   begin
-    Text := Format(TranslateRStr(P4RebuildXRStr), [Structure.EditName]);
+    Text := Format(TranslateRStr(RebuildXRStr), [Structure.EditName]);
     Structure.GetRebuildInfo(Gold, Days);
   end
   else
   begin
-    Text := Format(TranslateRStr(P4RebuildXRStr), [TranslateRStr(P4StructureRStr)]);
+    Text := Format(TranslateRStr(RebuildXRStr), [TranslateRStr(StructureRStr)]);
     Gold := 0;
     Days := 0;
   end;
@@ -5432,7 +5432,7 @@ begin
   if GetStructure(A1) <> nil then Result := inherited CanConstruct(A1, A2)
   else
   begin
-    A2 := TranslateRStr(P4NoRazedStructuresRStr);
+    A2 := TranslateRStr(NoRazedStructureFoundRStr);
     Result := False;
   end;
 end;
@@ -5457,7 +5457,7 @@ begin
 end;
 procedure TBuildRoadsControl.GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer);
 begin
-  Text := TranslateRStr(P4BuildRoadRStr);
+  Text := TranslateRStr(BuildRoadsRStr);
   Gold := 0;
   Days := 0;
 end;
@@ -5470,7 +5470,7 @@ begin
   else
   begin
     Result := False;
-    A2 := Format(TranslateRStr(P4CannotBuildUndergroundRStr), [TranslateRStr(P4RoadsRStr)]);
+    A2 := Format(TranslateRStr(CannotBuildXInUndergroundRStr), [TranslateRStr(RoadsRStr)]);
   end;
 end;
 function TBuildRoadsControl.Construct(AUnit: TAbstractUnit): Boolean;
@@ -5505,7 +5505,7 @@ begin
   GetInfo(A1, Text, Gold, Days);
   if AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FGems < Gold then
   begin
-    A2 := TranslateRStr(P4NotEnoughGoldRStr);
+    A2 := TranslateRStr(NotEnoughGoldRStr);
     Result := False;
   end
   else Result := True;
@@ -5537,7 +5537,7 @@ end;
 constructor TConstructAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FAbilityName := TranslateRStr(P4ConstructRStr);
+  FAbilityName := TranslateRStr(ConstructRStr);
   FAbilityID := 125;
   FAbilityType := atEnhancement;
   FSelectionTypes := [astUnit];
@@ -5568,7 +5568,7 @@ begin
 end;
 function TAbilityPlugIn.Name: string;
 begin
-  Result := P4AbilitiesRStr;
+  Result := AbilitiesRStr;
 end;
 function TAbilityPlugIn.Initialize(AEngine: Engine.TEngine): Boolean;
 begin
