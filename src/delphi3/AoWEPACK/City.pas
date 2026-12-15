@@ -346,7 +346,7 @@ function CityActionToProductionID(Action: TCityAction): Integer;
 function RaceInCity(Race, Player: Shortint): Boolean;
 function UnitLevelToCityLevel(Level, Size: Integer): Integer;
 function PlayerCities(Player: Shortint): Integer;
-function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = ('', '', '', '', '', '', '', '', ''); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = ('Unruly', 'Unrest', 'Stable', 'Content', 'Cheerful', 'Oppressed', 'Slavery'); { export $558E8E10; AoW 0043B208 }
+function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = (AoWE.NoneRStr, AoWE.ProducingMerchandiseRStr, AoWE.UpgradeRStr, AoWE.FortifyRStr, AoWE.MigrateRStr, AoWE.LootRStr, AoWE.RazeRStr, AoWE.InstallRStr, AoWE.ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (AoWE.UnrulyRStr, AoWE.UnrestRStr, AoWE.StableRStr, AoWE.ContentRStr, AoWE.CheerfulRStr, AoWE.OppressedRStr, AoWE.SlaveryRStr); { export $558E8E10; AoW 0043B208 }
 
 implementation
 
@@ -371,7 +371,7 @@ const
   RaceTerrainTable: ^TRaceTerrainTable = @AoWE.RaceTerrain;
   StatusNames: ^TStatusNames = @AoWE.TStatusRStr;
   RaceNames: PRaceNames = @AoWE.RaceNamesPluralRStr;
-  TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = ('Fountain Of Life', 'Gold Rush', 'Anti Magic Shell', 'Warmonger');
+  TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (AoWE.FountainOfLifeRStr, AoWE.GoldRushRStr, AoWE.AntiMagicShellRStr, AoWE.WarmongerRStr);
   UpgradePrices: array[1..4] of Byte = (250, 250, 250, 250);
   WoodWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
   StoneWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
