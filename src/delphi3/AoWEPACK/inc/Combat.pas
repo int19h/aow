@@ -417,11 +417,11 @@ type
 
 
 
-const
-  { needs: original shared ability-type text table at 558E8250.
-    These defaults follow the recovered ability-type enumeration. }
-  P2AbilityTypeNames: array[TAbilityType] of string =
-    ('Enhancement', 'Handicap', 'Movement', 'Combat', 'Enchantment');
+
+
+
+
+
 
 type
   { VMT +94 is ExpandAbility for an owner; +54/+58 are enchantment setters. }
