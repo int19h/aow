@@ -54,23 +54,6 @@ procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
 
 resourcestring
-  DisbandUnitRStr = 'Disband this unit?';
-  ConfirmRStr = 'Confirm';
-
-resourcestring
-  PartyActionRStr = 'Party Action:';
-  PatrollingRStr = 'Patrolling';
-  GuardingRStr = 'Guarding';
-  ScoutingRStr = 'Scouting';
-  SeekingRefugeRStr = 'Seeking Refuge';
-  RaidingRStr = 'Raiding';
-  HuntingRStr = 'Hunting';
-  ProtectingRStr = 'Protecting';
-  FortifiedRStr = 'Fortified';
-  BerserkRStr = 'Berserk';
-  WanderingRStr = 'Wandering';
-
-resourcestring
   PartyJoinRStr = 'Party Join';
   XMadeALevelRStr = '%s made a level';
   XMadeYLevelsRStr = '%s made %d levels';
@@ -81,8 +64,6 @@ const
 resourcestring
   IndependentsRStr = 'Independents';
   ItemBagRStr = 'Item Bag';
-  MapSettingsRStr = 'Scenario Info:';
-  DayLimitXRStr = 'Turn Limit: %s';
 const
   TVictoryConditionRStr: array[TVictoryCondition] of string = ('None', 'Conquer locations', 'Accumulate gold', 'Accumulate mana');
   TPlayerConnectionTypeRStr: array[TPlayerConnectionType] of string = ('Single Computer', 'Internet/Lan', 'Play by email');

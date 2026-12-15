@@ -63,7 +63,7 @@ var
 implementation
 
 uses AoWExeForms, AoWWinMan, AoWComp, E2WindowLayout, E2Globals, E2GameFlow,
-  aowSetupEvents, AoWIntroScene, AOWTitleWindow, aowHelpWin, AoWVideoDlg, AOWMWindow, ActiveX;
+  aowSetupEvents, AoWIntroScene, AOWTitleWindow, aowHelpWin, AoWVideoDlg, AOWMWindow, ActiveX, aowIntStr;
 
 procedure TMainForm.ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
 begin

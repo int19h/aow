@@ -45,6 +45,7 @@ uses
   AoWInfoBanner in 'AoWInfoBanner.pas',
   AoWInfoWin in 'AoWInfoWin.pas',
   aowIntGfxMod in 'aowIntGfxMod.pas',
+  aowIntStr in 'AoWIntStr.pas',
   AoWIntroScene in 'AoWIntroScene.pas',
   AoWItemBanner in 'AoWItemBanner.pas',
   AoWItemsFoundDlg in 'AoWItemsFoundDlg.pas',

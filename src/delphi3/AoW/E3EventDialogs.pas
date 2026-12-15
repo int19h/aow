@@ -29,7 +29,7 @@ var
   TCFCDialog: TTCFCDialog; { $45B1F0 }
 
 implementation
-uses AoWWinMan, E3Globals, AoWComp, AoWButton, AoWImage;
+uses AoWWinMan, E3Globals, AoWComp, AoWButton, AoWImage, aowIntStr;
 procedure OriginalAssert(const Message, Filename: AnsiString; LineNumber: Integer); external 'VCL30.dpl' name 'System.@Assert@E17CE8DC';
 
 

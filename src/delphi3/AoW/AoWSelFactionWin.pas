@@ -58,7 +58,7 @@ procedure ShowFactionSelection(Dialog: TSelFactionWin);
 
 implementation
 
-uses E1Resources, AoWE, AoWExeForms, AoWWinMan, E2Globals, E2GameFlow;
+uses E1Resources, AoWE, AoWExeForms, AoWWinMan, E2Globals, E2GameFlow, aowIntStr;
 
 procedure TSelFactionWin.CloseSelection;
 begin
@@ -217,7 +217,7 @@ begin
   TitleWindow.TitleWin.Visible := True;
   SelFactionWin.FactionPnl.Visible := True;
   Dialog.TopLbl.Visible := True;
-  Dialog.TopLbl.Text := TranslateRStr(E2Globals.ChooseFactionRStr);
+  Dialog.TopLbl.Text := TranslateRStr(ChooseFactionRStr);
   Dialog.LName.Visible := False;
   Dialog.LText.Visible := False;
   Dialog.LBack.Visible := False;

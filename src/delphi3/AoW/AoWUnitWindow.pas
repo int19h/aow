@@ -195,28 +195,13 @@ var
 
 implementation
 
-uses E2Globals, AoWExeForms, AoWWinMan, E3Globals, AoWInfoBanner;
+uses E2Globals, AoWExeForms, AoWWinMan, E3Globals, AoWInfoBanner, aowIntStr;
 
 
 
 var
   SelectedItem: TAOWCheckBox;
 
-resourcestring
-  AbilitiesRStr = 'Abilities';
-  InfoRStr = 'Info';
-  NoneRStr = 'None';
-  CreatureRStr = 'Creature';
-  MachineRStr = 'Machine';
-  UnitRStr = 'Unit';
-  LeaderRStr = 'Leader';
-  HeroRStr = 'Hero';
-  NoLeaderRStr = 'Hero has no Leader';
-  LeaderSpheresRStr = 'Leaders magic spheres';
-  ItemsRStr = 'Items';
-  LevelRStr = 'Level';
-  ExpRStr = 'Exp';
-const ShowAbilitiesRStr: PResStringRec = @AbilitiesRStr; ShowExpRStr: PResStringRec = @ExpRStr; ShowInfoRStr: PResStringRec = @InfoRStr; ShowNoneRStr: PResStringRec = @NoneRStr; ShowCreatureRStr: PResStringRec = @CreatureRStr; ShowMachineRStr: PResStringRec = @MachineRStr; ShowUnitRStr: PResStringRec = @UnitRStr; ShowLeaderRStr: PResStringRec = @LeaderRStr; ShowHeroRStr: PResStringRec = @HeroRStr; ShowItemsRStr: PResStringRec = @ItemsRStr; ShowLevelRStr: PResStringRec = @LevelRStr; ShowNoLeaderRStr: PResStringRec = @NoLeaderRStr; ShowLeaderSpheresRStr: PResStringRec = @LeaderSpheresRStr;
 function CompareUnitAbilities(const S1, S2: string; O1, O2: TObject): Integer;
 var
   A1, A2: TAbility;
@@ -255,8 +240,8 @@ begin
     end;
     UnitWindow.Mana.Visible := False; UnitWindow.ManaIcon.Visible := False;
     UnitWindow.UnitTab.Items.Clear;
-    UnitWindow.UnitTab.Items.Add(TranslateRStr(LoadResString(ShowAbilitiesRStr)));
-    UnitWindow.UnitTab.Items.Add(TranslateRStr(LoadResString(ShowInfoRStr)));
+    UnitWindow.UnitTab.Items.Add(TranslateRStr(AbilitiesRStr));
+    UnitWindow.UnitTab.Items.Add(TranslateRStr(InfoRStr));
     if U.GetRace > -1 then
     begin
       UnitWindow.TypeV.Text := TranslateRStr(RaceNamesRStr[U.GetRace]);
@@ -268,7 +253,7 @@ begin
     begin
       UnitWindow.TypeV.Text := '';
       UnitWindow.RelationIcn.Visible := False;
-      UnitWindow.RelationV.Text := TranslateRStr(LoadResString(ShowNoneRStr));
+      UnitWindow.RelationV.Text := TranslateRStr(NoneRStr);
     end;
     if (AoWHSMap.FSeatedPlayer = U.FPlayer) and not (U is TLeader) and (AoWHSMap.FCombatMap = nil) then
     begin
@@ -282,23 +267,23 @@ begin
     case U.GetUnitType of
       utCreature:
         begin
-          UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LoadResString(ShowCreatureRStr));
+          UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(CreatureRStr);
           UnitWindow.TypeIcn.CurrentImage := 21;
         end;
       utMachine:
         begin
-          UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LoadResString(ShowMachineRStr));
+          UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(MachineRStr);
           UnitWindow.TypeIcn.CurrentImage := 22;
         end;
     else
-      if H = nil then UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LoadResString(ShowUnitRStr))
-      else if H is TLeader then UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LoadResString(ShowLeaderRStr))
-      else UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LoadResString(ShowHeroRStr));
+      if H = nil then UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(UnitRStr)
+      else if H is TLeader then UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(LeaderRStr)
+      else UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(HeroRStr);
       UnitWindow.TypeIcn.CurrentImage := 23;
     end;
     if H = nil then
     begin
-      UnitWindow.Level.Text := TranslateRStr(LoadResString(ShowLevelRStr)) + ' ' + IntToStr(U.GetUnitLevel);
+      UnitWindow.Level.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(U.GetUnitLevel);
       UnitWindow.T2Leader.Visible := False; UnitWindow.T2Text.Visible := True;
       UnitWindow.T2Memo.Items.Assign(U.GetDescription); UnitWindow.T2SBar.Position := 0;
       UnitWindow.UnitName.Text := U.GetName;
@@ -308,7 +293,7 @@ begin
       if H.FPlayer = 0 then
       begin
         UnitWindow.SelPnl.Visible := False;
-        UnitWindow.SphereLbl.Text := TranslateRStr(LoadResString(ShowNoLeaderRStr));
+        UnitWindow.SphereLbl.Text := TranslateRStr(NoLeaderRStr);
       end
       else
       begin
@@ -355,12 +340,12 @@ begin
           UnitWindow.Sel7.ILIndexUp := General.SphereToImage(AoWHSMap.FPlayers.GetPlayers(H.FPlayer).FLeader.GetSpheres(6));
         end
         else UnitWindow.Sel7.Visible := False;
-        UnitWindow.SphereLbl.Text := TranslateRStr(LoadResString(ShowLeaderSpheresRStr));
+        UnitWindow.SphereLbl.Text := TranslateRStr(LeaderSpheresRStr);
       end;
       if ((AoWHSMap.FCombat = nil) and (H.FPlayer = AoWHSMap.FSeatedPlayer)) or
         ((AoWHSMap.FCombat <> nil) and
         (AoWHSMap.FCombat.FCombatData.FPlayers.GetPlayers(AoWHSMap.FCombat.FCombatData.FCurrentPlayer).FPlayer = H.FPlayer)) then
-        UnitWindow.UnitTab.Items.Add(TranslateRStr(LoadResString(ShowItemsRStr)));
+        UnitWindow.UnitTab.Items.Add(TranslateRStr(ItemsRStr));
       if H.GetCastingPointsMax > 0 then
       begin
         UnitWindow.Mana.Visible := True;
@@ -368,11 +353,11 @@ begin
         UnitWindow.ManaIcon.Visible := True;
       end;
       UnitWindow.ItemUseBtn.Visible := False; UnitWindow.FGroundOffset := 0;
-      UnitWindow.Level.Text := TranslateRStr(LoadResString(ShowLevelRStr)) + ' ' + IntToStr(H.GetLevel);
+      UnitWindow.Level.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(H.GetLevel);
       UnitWindow.T2Leader.Visible := True; UnitWindow.T2Text.Visible := False;
       UnitWindow.UnitName.Text := H.FHeroName + ' ' + H.GetNickname;
     end;
-    UnitWindow.XP.Text := TranslateRStr(LoadResString(ShowExpRStr)) + ' (' + IntToStr(U.GetExperience) + '/' + IntToStr(U.GetNextLevelExperience) + ')';
+    UnitWindow.XP.Text := TranslateRStr(ExpRStr) + ' (' + IntToStr(U.GetExperience) + '/' + IntToStr(U.GetNextLevelExperience) + ')';
     UnitWindow.UnitWin.Cursor := 0;
     if (UnitWindow.UnitTab.Items.Count <= UnitWindow.UnitTab.Selected) or (UnitWindow.UnitTab.Selected < 0) then
       UnitWindow.UnitTab.Selected := 0;
@@ -920,7 +905,7 @@ end;
 
 procedure TUnitWindow.DisbandBtnClick;
 begin
-  DialogWin.Confirm(TranslateRStr(E2Globals.ConfirmRStr), TranslateRStr(DisbandUnitRStr), 7);
+  DialogWin.Confirm(TranslateRStr(ConfirmRStr), TranslateRStr(DisbandUnitRStr), 7);
 end;
 
 procedure TUnitWindow.T1AbilityLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

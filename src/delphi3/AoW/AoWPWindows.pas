@@ -42,7 +42,7 @@ implementation
 
 uses ShellAPI, AoWE, AoWUnit, AoWWinMan, AoWVideoDlg, AoWSoundDlg,
   AoWExeForms, E2Globals, E2GameFlow, E1Globals, E1GameFlow, E3Globals, aowHelpWin,
-  AoWGamePlayDlg, AoWFileDialog, E3EventDialogs;
+  AoWGamePlayDlg, AoWFileDialog, E3EventDialogs, aowIntStr;
 
 procedure ShowSoundSettings(Dialog: TSoundDlg);
 begin
@@ -67,7 +67,7 @@ end;
 procedure TPopupWindows.EndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: E2Globals.DialogWin.Confirm( TranslateRStr(E2Globals.ConfirmRStr),
+    0: E2Globals.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
          TranslateRStr(SurrenderYourEmpireRStr), 4);
     1: AoWHSMap.ExitGame(egmTerminate, nil);
     2: if AoWEngine.FDemo then E2Globals.TitleWindow.ShowExitSplash else MainForm.Close;
@@ -93,8 +93,8 @@ end;
 procedure TPopupWindows.TCEndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: E2Globals.DialogWin.Confirm( TranslateRStr(E2Globals.ConfirmRStr),
-         TranslateRStr(E2Globals.QuitCombatRStr), 6);
+    0: E2Globals.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
+         TranslateRStr(QuitCombatRStr), 6);
   end;
 end;
 
