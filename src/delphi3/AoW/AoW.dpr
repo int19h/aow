@@ -142,23 +142,13 @@ var
   InstanceMapping: THandle;
   InstanceTTCMapEvents: aowTCMapEvents.TTCMapEvents;
 
-function CanStartGame: Boolean;
-var
-  Status: TMemoryStatus;
-begin
-  Result := AoWEngine.FDemo or GuaranteeAoWCD(
-    TranslateRStr(PleaseInsertTheAoWCDRStr), TranslateRStr(PleaseInsertTheAoWCDRetryRStr));
-  if not Result then Exit;
-  Status.dwLength := SizeOf(Status);
-  GlobalMemoryStatus(Status);
-  Result := Integer((Status.dwAvailPhys shr 20) + (Status.dwAvailVirtual shr 20)) >= 50;
-  if not Result then ShowMessage(TranslateRStr(LowSytemResourcesRStr));
-end;
+{$I AoWStart.inc}
 
 begin
   InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READWRITE, 0, 32, 'AOW');
   try
     if not CanStartGame then Exit;
+    if not CheckSystemMemory then Exit;
     Application.Title := TranslateRStr(AgeOfWondersRStr);
     Application.Initialize;
     Application.CreateForm(aowIntGfxMod.TIntGfxMod, aowIntGfxMod.IntGfxMod);

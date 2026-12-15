@@ -37,6 +37,7 @@ type
     procedure DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc);
     procedure ScrollMap(X, Y: Integer);
     procedure ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
+    procedure WMSizing(var Message: TMessage); message WM_SIZING;
     published procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure FormCreate(Sender: TObject); public
     published procedure DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
@@ -348,6 +349,34 @@ begin
   General.Manager.CheckKeyDown(Key, Shift);
   if (Key = VK_F1) and (AoWHSMap <> nil) and (AoWHSMap.FGameType = gtTutorial) then
     ShowTutorialMessage(TutorialWindow);
+end;
+
+procedure TMainForm.WMSizing(var Message: TMessage);
+var
+  DX, DY: Integer;
+  R: PRect;
+begin
+  DX := Width - ClientWidth;
+  DY := Height - ClientHeight;
+  R := PRect(Message.LParam);
+  { The original compares the width with the height border. }
+  if R.Right - R.Left < DY + 640 then
+  begin
+    if Message.WParam in [WMSZ_LEFT, WMSZ_TOPLEFT, WMSZ_BOTTOMLEFT] then
+      R.Left := R.Right - 640 - DX
+    else
+      R.Right := R.Left + 640 + DX;
+    Message.Result := 1;
+  end;
+  if R.Bottom - R.Top < DY + 480 then
+  begin
+    if Message.WParam in [WMSZ_TOP, WMSZ_TOPLEFT, WMSZ_TOPRIGHT] then
+      R.Top := R.Bottom - 480 - DY
+    else
+      R.Bottom := R.Top + 480 + DY;
+    Message.Result := 1;
+  end;
+  inherited;
 end;
 
 procedure TMainForm.DisplayResizeBackSurface(Sender: TObject; Width, Height: Integer);

@@ -101,7 +101,7 @@ type
     published procedure TCTurnButtonChange; public  { draft }
     published procedure TCTurnButtonAnimDone; public  { draft }
     published procedure TCPIndDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure TCCurPUpdate; public  { draft }
+    published procedure TCCurPUpdate; public procedure TCUpdatePlayerIndicator; public  { draft }
     published procedure TCScannerBtnClick; public  { draft }
     published procedure TCNextBtnClick; public  { draft }
     published procedure TBWorldUpdate(Sender: TObject); public
@@ -190,6 +190,32 @@ begin
   if not AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSingleProcessCycle then
     TurnButton.Checked := AoWHSMap.EndTurn
   else TurnButton.Checked := not AoWHSMap.CancelEndTurn;
+end;
+
+procedure TTBWindow.UpdatePlayerIndicator;
+var
+  I, Count: Integer;
+begin
+  Count := 0;
+  for I := 0 to AoWHSMap.FPlayers.GetCount - 1 do
+    if AoWHSMap.FPlayers.GetPlayers(I).FStatus = psPlaying then Inc(Count);
+  PInd.WinWidth := Count * 5 + 4;
+  PInd.FValid := False;
+  TBMessEdit.Alignment.LeftOffset := PInd.WinWidth + 278;
+  TBMessEdit.FValid := False;
+end;
+
+procedure TTBWindow.TCUpdatePlayerIndicator;
+var
+  I, Count: Integer;
+begin
+  Count := 0;
+  for I := 0 to AoWCombatMap.FPlayers.GetCount - 1 do
+    Inc(Count);
+  TCPInd.WinWidth := Count * 5 + 4;
+  TCPInd.FAligned := False;
+  TCMsg.Alignment.RightOffset := TCPInd.WinWidth + 278;
+  TCMsg.FAligned := False;
 end;
 
 procedure TTBWindow.PIndDraw(Sender: TObject; Surface: TSurfaceDesc);
@@ -378,20 +404,6 @@ procedure TTBWindow.AutoBtn2Click;
 begin
   if AoWCombatMap.FSeatedCombatPlayer > -1 then
     AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedCombatPlayer).SetAuto(AutoBtn.Checked);
-end;
-
-
-procedure TTBWindow.UpdatePlayerIndicator;
-var
-  I, Count: Integer;
-begin
-  Count := 0;
-  for I := 0 to AoWHSMap.FPlayers.GetCount - 1 do
-    if AoWHSMap.FPlayers.GetPlayers(I).FStatus = psPlaying then Inc(Count);
-  PInd.WinWidth := Count * 5 + 4;
-  PInd.FValid := False;
-  TBMessEdit.Alignment.LeftOffset := PInd.WinWidth + 278;
-  TBMessEdit.FValid := False;
 end;
 
 end.
