@@ -46,7 +46,7 @@ var
   TGroupBehaviorStr: array[TGroupBehavior] of string; { $558E8154; 5579389C }
   TAlignmentRStr: array[TAlignment] of string = ('Pure Good', 'Good', 'Pure Neutral', 'Neutral', 'Evil', 'Pure Evil', 'None'); { export $558E80E4; AoW 0043C43C } TStatusRStr: TStatusNames; TPartyStatusRStr: array[TPartyStatus] of string = ('Unruly', 'Unrest', 'Stable', 'Content', 'Cheerful'); { 0040667C } ItemAvailabilityRStr: array[TItemAvailability] of string = ('Exceptional', 'Rare', 'Common', 'Frequent'); { 55802A7F; export 558E806C }
   TMoraleRStr: array[TMorale] of string = ('Terrible', 'Poor', 'Okay', 'Good', 'High'); { AoW 00409284 / 004092EA }
-  TDamageTypeRStr: array[TDamageType] of string; astAll: TAbilitySelectionTypes = [astUnit..astEditor]; msAll: TMagicSpheres = [msCosmos..msNone]; { AoWEd 0042A5A4 / 0042A5E1 }
+  TDamageTypeRStr: array[TDamageType] of string; astAll: TAbilitySelectionTypes = [astUnit..astEditor]; msAll: TMagicSpheres = [msCosmos..msSecret]; { AoWEd 0042A5A4 / 0042A5E1 }
   { RaceNamesPluralRStr export $558E82FC spans $34 bytes to the next export; ListDebugInfo
     ($55730868) reads its entries. AIDID $558FA050 goes to TEngine.OutputDebugMessage. (P5) }
   RaceNamesPluralRStr: array[0..12] of string;

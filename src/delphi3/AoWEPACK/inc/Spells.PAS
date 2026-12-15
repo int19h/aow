@@ -1921,7 +1921,7 @@ begin
   FResearchPointsLeft := 0;
   FResearchSpellID := 0;
   FResearchPercentage := 50;
-  FSpheres := [msCosmos..msSecret];
+  FSpheres := msAll;
   FNextEnchantmentID := 1;
 end;
 destructor TPlayerMagicControl.Destroy;
