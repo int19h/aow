@@ -342,7 +342,7 @@ end;
 
 class function THexagonBridgeResource.ResourceEditName: string;
 begin
-  Result := LoadResString(@BridgeStr);
+  Result := BridgeStr;
 end;
 
 class function THexagonBridgeResource.ClassID: Integer;

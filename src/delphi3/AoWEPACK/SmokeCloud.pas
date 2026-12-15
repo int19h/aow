@@ -386,7 +386,7 @@ class function TSmokeCloudResource.ClassID: Integer;
 begin Result := $21243; end;
 
 class function TSmokeCloudResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@SmokeCloudRStr)); end;
+begin Result := TranslateRStr(SmokeCloudRStr); end;
 
 function TSmokeCloudResource.ResourceUserClassID: Integer;
 begin Result := $21242; end;

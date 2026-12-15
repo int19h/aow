@@ -124,7 +124,7 @@ class function TSpringOfLifeResource.ClassID: Integer;
 begin Result := $20101; end;
 
 class function TSpringOfLifeResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@SpringOfLifeRStr)); end;
+begin Result := TranslateRStr(SpringOfLifeRStr); end;
 
 function TSpringOfLifeResource.ResourceUserClassID: Integer;
 begin Result := $20100; end;

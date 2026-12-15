@@ -37,7 +37,7 @@ class function TOverlayObject.ClassID: Integer;
 begin Result := $2009C; end;
 
 class function TOverlayObjectResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@OverlayObjectRStr)); end;
+begin Result := TranslateRStr(OverlayObjectRStr); end;
 
 class function TOverlayObjectResource.ClassID: Integer;
 begin Result := $2009D; end;

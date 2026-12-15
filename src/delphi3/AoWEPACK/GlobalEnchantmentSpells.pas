@@ -349,22 +349,6 @@ const
   WorldMap: PAoWMap = @AoWE.AoWHSMap;
   WorldSet: PAoWSet = @AoWE.AoWHSSet;
   WorldEngine: PAoWEngine = @AoWE.AoWEngine;
-  WaterText: PResStringRec = @AoWE.WaterMasteryRStr;
-  HarmonyText: PResStringRec = @AoWE.HarmonyRStr;
-  FloodText: PResStringRec = @AoWE.FloodRStr;
-  ActiveInDaysText: PResStringRec = @AoWE.XinYdaysRStr;
-  AlreadyRemovedText: PResStringRec = @AoWE.XAlreadyRemovedRStr;
-  PowerLeakText: PResStringRec = @AoWE.PowerLeakRStr;
-  HatredText: PResStringRec = @AoWE.HatredRStr;
-  AirText: PResStringRec = @AoWE.AirMasteryRStr;
-  LifeText: PResStringRec = @AoWE.LifeMasteryRStr;
-  DeathText: PResStringRec = @AoWE.DeathMasteryRStr;
-  FireText: PResStringRec = @AoWE.FireMasteryRStr;
-  EarthText: PResStringRec = @AoWE.EarthMasteryRStr;
-  WardNameText: PResStringRec = @AoWE.SpellWardRStr;
-  SpellWardText: PResStringRec = @AoWE.CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr;
-  RoadsText: PResStringRec = @AoWE.EnchantedRoadsRStr;
-  AlreadyActiveText: PResStringRec = @AoWE.XIsAlreadyActiveRStr;
 
 procedure NotifySpellSphere(Player: Shortint; Sphere: TMagicSphere);
 var
@@ -451,7 +435,7 @@ begin
     else
     begin
       Result := False;
-      A2 := TranslateRStr(LoadResString(SpellWardText));
+      A2 := TranslateRStr(AoWE.CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr);
     end;
 end;
 
@@ -527,7 +511,7 @@ end;
 constructor TEnchantedRoadsEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(RoadsText));
+  FName := TranslateRStr(AoWE.EnchantedRoadsRStr);
   FEnchantmentType := getNone;
   FDispelMana := 50;
 end;
@@ -547,7 +531,7 @@ begin
   Result := inherited CanActivate(Player, Reason);
   if Result and (petEnchantedRoads in AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments) then
   begin
-    Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+    Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
     Result := False;
   end;
 end;
@@ -571,7 +555,7 @@ end;
 constructor TEnchantedRoads.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(RoadsText));
+  FSpellName := TranslateRStr(AoWE.EnchantedRoadsRStr);
   FSpellID := 44;
   FSpellType := stGlobal;
   FBaseManaCost := 1;
@@ -641,7 +625,7 @@ end;
 constructor TAirMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(AirText));
+  FName := TranslateRStr(AoWE.AirMasteryRStr);
   FEnchantmentType := getNone;
   FDispelMana := 175;
 end;
@@ -662,7 +646,7 @@ begin
   if Result then
     if petAirMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
-      Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+      Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
     end;
 end;
@@ -688,7 +672,7 @@ end;
 constructor TAirMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(AirText));
+  FSpellName := TranslateRStr(AoWE.AirMasteryRStr);
   FSpellID := 60;
   FSpellType := stGlobal;
   FBaseManaCost := 1;
@@ -752,7 +736,7 @@ end;
 constructor TWaterMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(WaterText));
+  FName := TranslateRStr(AoWE.WaterMasteryRStr);
   FEnchantmentType := getNone;
   FDispelMana := 175;
 end;
@@ -773,7 +757,7 @@ begin
   if Result then
     if petWaterMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
-      Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+      Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
     end;
 end;
@@ -806,7 +790,7 @@ end;
 constructor TWaterMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(WaterText));
+  FSpellName := TranslateRStr(AoWE.WaterMasteryRStr);
   FSpellID := 45;
   FSpellType := stGlobal;
   FBaseManaCost := 1;
@@ -833,7 +817,7 @@ end;
 constructor THatredEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(HatredText));
+  FName := TranslateRStr(AoWE.HatredRStr);
   FEnchantmentType := getHatred;
   FDispelMana := 50;
 end;
@@ -889,7 +873,7 @@ end;
 constructor THatred.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(HatredText));
+  FSpellName := TranslateRStr(AoWE.HatredRStr);
   FSpellID := 46;
   FSpellType := stGlobal;
   FBaseManaCost := 20;
@@ -913,7 +897,7 @@ end;
 constructor THarmonyEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(HarmonyText));
+  FName := TranslateRStr(AoWE.HarmonyRStr);
   FEnchantmentType := getHarmony;
   FDispelMana := 50;
 end;
@@ -969,7 +953,7 @@ end;
 constructor THarmony.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(HarmonyText));
+  FSpellName := TranslateRStr(AoWE.HarmonyRStr);
   FSpellID := 47;
   FSpellType := stGlobal;
   FBaseManaCost := 15;
@@ -993,7 +977,7 @@ end;
 constructor TPowerLeakEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(PowerLeakText));
+  FName := TranslateRStr(AoWE.PowerLeakRStr);
   FEnchantmentType := getPowerLeak;
   FDispelMana := 25;
 end;
@@ -1037,7 +1021,7 @@ constructor TPowerLeak.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FSpellType := stGlobal;
-  FSpellName := TranslateRStr(LoadResString(PowerLeakText));
+  FSpellName := TranslateRStr(AoWE.PowerLeakRStr);
   FSpellID := 48;
   FBaseManaCost := 1;
   FSpellLevel := 4;
@@ -1224,7 +1208,7 @@ end;
 constructor TFloodEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(FloodText));
+  FName := TranslateRStr(AoWE.FloodRStr);
   FEnchantmentType := getFlood;
   FFloodControl := TFloodControl.Create(nil);
   FDispelMana := 100;
@@ -1270,7 +1254,7 @@ begin
   Result := inherited GetName;
   if FRemoved then Result := Result + ' (' + LowerCase(FmtDaysLeftStr(FRestoreDays)) + ')'
   else if DaysBeforeActive <> 0 then
-    Result := SysUtils.Format(LoadResString(ActiveInDaysText), [Result, DaysBeforeActive]);
+    Result := SysUtils.Format(AoWE.XinYdaysRStr, [Result, DaysBeforeActive]);
 end;
 
 function TFloodEnchantment.GetUpkeep: Integer;
@@ -1330,7 +1314,7 @@ begin
   if not FRemoved then Result := inherited CanDeactivate(Player, Reason)
   else
   begin
-    Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyRemovedText)), [FName]);
+    Reason := SysUtils.Format(TranslateRStr(AoWE.XAlreadyRemovedRStr), [FName]);
     Result := False;
   end;
 end;
@@ -1356,7 +1340,7 @@ begin Result := TFloodEnchantment.Create(nil); end;
 constructor TFlood.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(FloodText));
+  FSpellName := TranslateRStr(AoWE.FloodRStr);
   FSpellID := 50;
   FSpellType := stGlobal;
   FBaseManaCost := 1;
@@ -1387,7 +1371,7 @@ end;
 constructor TLifeMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(LifeText));
+  FName := TranslateRStr(AoWE.LifeMasteryRStr);
   FEnchantmentType := getNone;
   FDispelMana := 175;
 end;
@@ -1404,7 +1388,7 @@ begin
   if Result then
     if petLifeMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
-      Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+      Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
     end;
 end;
@@ -1442,7 +1426,7 @@ constructor TLifeMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FSpellType := stGlobal;
-  FSpellName := TranslateRStr(LoadResString(LifeText));
+  FSpellName := TranslateRStr(AoWE.LifeMasteryRStr);
   FSpellID := 61;
   FBaseManaCost := 1;
   FSpellLevel := 4;
@@ -1475,7 +1459,7 @@ end;
 constructor TDeathMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(DeathText));
+  FName := TranslateRStr(AoWE.DeathMasteryRStr);
   FEnchantmentType := getNone;
   FDispelMana := 175;
 end;
@@ -1492,7 +1476,7 @@ begin
   if Result then
     if petDeathMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
-      Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+      Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
     end;
 end;
@@ -1578,7 +1562,7 @@ constructor TDeathMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FSpellType := stGlobal;
-  FSpellName := TranslateRStr(LoadResString(DeathText));
+  FSpellName := TranslateRStr(AoWE.DeathMasteryRStr);
   FSpellID := 62;
   FBaseManaCost := 1;
   FSpellLevel := 4;
@@ -1639,7 +1623,7 @@ end;
 constructor TFireMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(FireText));
+  FName := TranslateRStr(AoWE.FireMasteryRStr);
   FEnchantmentType := getFireMastery;
   FDispelMana := 175;
 end;
@@ -1654,7 +1638,7 @@ function TFireMasteryEnchantment.CanActivate(Player: Shortint; var Reason: strin
 begin
   if petFireMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
   begin
-    Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [GetName]);
+    Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
     Result := False;
   end
   else Result := True;
@@ -1734,7 +1718,7 @@ constructor TFireMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FSpellType := stGlobal;
-  FSpellName := TranslateRStr(LoadResString(FireText));
+  FSpellName := TranslateRStr(AoWE.FireMasteryRStr);
   FSpellID := 63;
   FBaseManaCost := 1;
   FSpellLevel := 4;
@@ -1820,7 +1804,7 @@ end;
 constructor TEarthMasteryEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(EarthText));
+  FName := TranslateRStr(AoWE.EarthMasteryRStr);
   FEnchantmentType := getNone;
   FDispelMana := 175;
 end;
@@ -1837,7 +1821,7 @@ begin
   if Result then
     if petEarthMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
-      Reason := SysUtils.Format(TranslateRStr(LoadResString(AlreadyActiveText)), [FName]);
+      Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [FName]);
       Result := False;
     end;
 end;
@@ -1877,7 +1861,7 @@ end;
 constructor TEarthMastery.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(EarthText));
+  FSpellName := TranslateRStr(AoWE.EarthMasteryRStr);
   FSpellID := 64;
   FSpellType := stGlobal;
   FBaseManaCost := 1;
@@ -1935,7 +1919,7 @@ begin Result := TEarthMasteryEnchantment.Create(nil); end;
 constructor TSpellWardEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FName := TranslateRStr(LoadResString(WardNameText));
+  FName := TranslateRStr(AoWE.SpellWardRStr);
   FEnchantmentType := getSpellWard;
   FDispelMana := 50;
 end;
@@ -1949,7 +1933,7 @@ begin Result := 500; end;
 constructor TSpellWard.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(WardNameText));
+  FSpellName := TranslateRStr(AoWE.SpellWardRStr);
   FSpellID := 65;
   FSpellType := stGlobal;
   FBaseManaCost := 1;

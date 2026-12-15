@@ -76,8 +76,6 @@ const
 {$IFNDEF RUNTIME_PACKAGES}
   RandomSeed: ^Integer = @System.RandSeed;
 {$ENDIF}
-  ItemsFoundText: PResStringRec = @AoWE.ItemsFoundRStr;
-  ItemsExploredText: PResStringRec = @AoWE.ItemsExploredRStr;
   AllItemTypes: ^TItemTypes = @AoWE.itAll;
 
 destructor TExplorationSiteItemList.Destroy;
@@ -161,7 +159,7 @@ begin
     Army := TArmyHS(Owner.FindOwnedChild($20217));
     Log := TItemExplorationSiteEventLog.Create(nil);
     Log.FPlayer := Army.FArmy.FPlayer;
-    Log.FTitle := TranslateRStr(LoadResString(ItemsFoundText));
+    Log.FTitle := TranslateRStr(AoWE.ItemsFoundRStr);
     Log.FLocation.X := GetXhx;
     Log.FLocation.Y := GetYhx;
     Log.FLocation.L := GetLhx;
@@ -171,7 +169,7 @@ begin
       Log.FItemIDs.Add(Item.FItemID);
       Item.PlaceOnMap(WorldMap^, GetXhx, GetYhx, GetLhx);
     end;
-    Log.FMessages.CommaText := { Original parses the formatted text as CSV. } SysUtils.Format(TranslateRStr(LoadResString(ItemsExploredText)), [FResource.ResourceEditName]);
+    Log.FMessages.CommaText := { Original parses the formatted text as CSV. } SysUtils.Format(TranslateRStr(AoWE.ItemsExploredRStr), [FResource.ResourceEditName]);
     Log.Execute(False, etEvent, nil);
     Log.Release;
     Update;

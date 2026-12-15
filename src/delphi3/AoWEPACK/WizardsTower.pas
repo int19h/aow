@@ -228,13 +228,13 @@ begin
       else
       begin
         Result := False;
-        Reason := TranslateRStr(LoadResString(@NotEnoughGoldRStr));
+        Reason := TranslateRStr(NotEnoughGoldRStr);
       end;
     end
     else
     begin
       Result := False;
-      Reason := TranslateRStr(LoadResString(@SpellIsAlreadyResearchedRStr));
+      Reason := TranslateRStr(SpellIsAlreadyResearchedRStr);
     end;
   end
   else Result := False;
@@ -258,7 +258,7 @@ begin
 end;
 
 class function TWizardsTowerResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@WizardsTowerRStr)); end;
+begin Result := TranslateRStr(WizardsTowerRStr); end;
 
 class function TWizardsTowerResource.ClassID: Integer;
 begin Result := $2089F; end;

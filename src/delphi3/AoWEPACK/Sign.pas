@@ -150,7 +150,7 @@ class function TSignResource.ClassID: Integer;
 begin Result := $20103; end;
 
 class function TSignResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@SignRStr)); end;
+begin Result := TranslateRStr(SignRStr); end;
 
 function TSignResource.ResourceUserClassID: Integer;
 begin Result := $20102; end;

@@ -33,8 +33,6 @@ implementation
 resourcestring
   HillNameRStr = 'Hill'; { original AoWE.HillRStr, RT_STRING $FFB8 }
 
-const
-  HillNameResource: PResStringRec = @AoWE.HillRStr;
 
 class function THillMO.ClassID: Integer;
 begin Result := $20168; end;
@@ -43,7 +41,7 @@ class function THillMOR.ClassID: Integer;
 begin Result := $20169; end;
 
 class function THillMOR.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(HillNameResource)); end;
+begin Result := TranslateRStr(AoWE.HillRStr); end;
 
 function THillMOR.CreateResourceUser: Engine.TEObject;
 var

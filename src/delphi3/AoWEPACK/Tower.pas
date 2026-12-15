@@ -119,7 +119,7 @@ begin
 end;
 
 class function TTowerResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@TowerRStr)); end;
+begin Result := TranslateRStr(TowerRStr); end;
 
 class function TTowerResource.ClassID: Integer;
 begin Result := $2043F; end;
@@ -138,7 +138,7 @@ end;
 
 procedure TTowerConstructionControl.GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer);
 begin
-  Text := SysUtils.Format(TranslateRStr(LoadResString(@BuildXRStr)), [TranslateRStr(LoadResString(@TowerRStr))]);
+  Text := SysUtils.Format(TranslateRStr(BuildXRStr), [TranslateRStr(TowerRStr)]);
   Gold := 50;
   Days := 2;
 end;
@@ -151,8 +151,8 @@ begin
   else
   begin
     Result := False;
-    A2 := SysUtils.Format(TranslateRStr(LoadResString(@CannotBuildXInUndergroundRStr)),
-      [TranslateRStr(LoadResString(@TowerRStr))]);
+    A2 := SysUtils.Format(TranslateRStr(CannotBuildXInUndergroundRStr),
+      [TranslateRStr(TowerRStr)]);
   end;
 end;
 

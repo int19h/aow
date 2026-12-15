@@ -380,30 +380,6 @@ const
 
 
 
-const
-  CapturedText: PResStringRec = @AoWE.StructureCapturedRStr;
-  MaxUpgradeText: PResStringRec = @AoWE.MaxUpgradeLevelReachedRStr;
-  MaxFortifyText: PResStringRec = @AoWE.MaxFortifyLevelReachedRStr;
-  BaseIncomeText: PResStringRec = @AoWE.BaseIncomeRStr;
-  XCropFieldsText: PResStringRec = @AoWE.XCropFieldsRStr;
-  ProducingMerchandiseText: PResStringRec = @AoWE.ProducingMerchandiseRStr;
-  GoldRushText: PResStringRec = @AoWE.GoldRushRStr;
-  CityText: PResStringRec = @AoWE.CityRStr;
-  RebellionText: PResStringRec = @AoWE.CityRebellionRStr;
-  RaceRelationXText: PResStringRec = @AoWE.RaceRelationXRStr;
-  TerrainPenaltyXText: PResStringRec = @AoWE.TerrainPenaltyXRStr;
-  TerrainBonusXText: PResStringRec = @AoWE.TerrainBonusXRStr;
-  AverageText: PResStringRec = @AoWE.AverageRStr;
-  StrongText: PResStringRec = @AoWE.StrongRStr;
-  WeakText: PResStringRec = @AoWE.WeakRStr;
-  OccupationForcesXText: PResStringRec = @AoWE.OccupationForcesXRStr;
-  CityBattleWonText: PResStringRec = @AoWE.CityBattleWonRStr;
-  CityBattleLostText: PResStringRec = @AoWE.CityBattleLostRStr;
-  CityBattleDrawnText: PResStringRec = @AoWE.CityBattleDrawnRStr;
-  NotEnoughGold: PResStringRec = @AoWE.NotEnoughGoldRStr;
-  WarningText: PResStringRec = @AoWE.WarningRStr;
-  WoodenWallText: PResStringRec = @AoWE.WoodenWallRStr;
-  StoneWallText: PResStringRec = @AoWE.StoneWallRStr;
 
 function TCityProductionControl.CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean;
 begin
@@ -415,7 +391,7 @@ begin
       else
       begin
         Result := False;
-        Reason := TranslateRStr(LoadResString(NotEnoughGold));
+        Reason := TranslateRStr(AoWE.NotEnoughGoldRStr);
       end;
     caMigrate: Result := FCity.CanMigrate(Item.FParameter, Reason);
     caLoot: Result := FCity.CanLoot(Reason);
@@ -425,7 +401,7 @@ begin
       else
       begin
         Result := False;
-        Reason := TranslateRStr(LoadResString(NotEnoughGold));
+        Reason := TranslateRStr(AoWE.NotEnoughGoldRStr);
       end;
   else Result := inherited CanExecuteProduction(Item, Reason);
   end;
@@ -878,7 +854,7 @@ begin
   Result := inherited ValidateMap(A1);
   if (CompareText(FName, TranslateRStr(NonameRStr)) = 0) or (FName = '') then
   begin
-    TStrings(A1).Add(TranslateRStr(LoadResString(WarningText)) + ': ' + TranslateRStr(NoNameSpecifiedRStr));
+    TStrings(A1).Add(TranslateRStr(AoWE.WarningRStr) + ': ' + TranslateRStr(NoNameSpecifiedRStr));
     Result := False;
   end;
 end;
@@ -955,8 +931,8 @@ end;
 procedure TCity.ListEnhancementsInfo(List: TStrings);
 begin
   List.Add(SysUtils.Format(TranslateRStr(UpgradeLevelXRStr), [IntToStr(FUpgradeLevel)]));
-  if FWallType = 1 then List.Add(TranslateRStr(LoadResString(WoodenWallText)));
-  if FWallType = 2 then List.Add(TranslateRStr(LoadResString(StoneWallText)));
+  if FWallType = 1 then List.Add(TranslateRStr(AoWE.WoodenWallRStr));
+  if FWallType = 2 then List.Add(TranslateRStr(AoWE.StoneWallRStr));
   if ceiFountainOfLife in FEnchantments then
     List.Add(TranslateRStr(FountainOfLifeRStr) + ': ' + TranslateRStr(EnchantmentRStr));
   if ceiGoldRush in FEnchantments then
@@ -1364,7 +1340,7 @@ begin
   else
   begin
     Result := False;
-    Reason := TranslateRStr(LoadResString(MaxUpgradeText));
+    Reason := TranslateRStr(AoWE.MaxUpgradeLevelReachedRStr);
   end;
 end;
 
@@ -1408,7 +1384,7 @@ begin
   else
   begin
     Result := False;
-    Reason := TranslateRStr(LoadResString(MaxFortifyText));
+    Reason := TranslateRStr(AoWE.MaxFortifyLevelReachedRStr);
   end;
 end;
 
@@ -1756,20 +1732,20 @@ procedure TCity.ListIncomeInfo(Names, Values: TStrings);
 var Income: Integer;
 begin
   Income := GetSize * 5;
-  Names.Add(TranslateRStr(LoadResString(BaseIncomeText)));
+  Names.Add(TranslateRStr(AoWE.BaseIncomeRStr));
   Values.Add(IntToStr(Income));
   Inc(Income, GetCropCount * 2);
-  Names.Add(SysUtils.Format(TranslateRStr(LoadResString(XCropFieldsText)), [IntToStr(GetCropCount)]));
+  Names.Add(SysUtils.Format(TranslateRStr(AoWE.XCropFieldsRStr), [IntToStr(GetCropCount)]));
   Values.Add(IntToStr(GetCropCount * 2));
   if GetActiveAction in [caNone, caTrade] then
   begin
-    Names.Add(TranslateRStr(LoadResString(ProducingMerchandiseText)));
+    Names.Add(TranslateRStr(AoWE.ProducingMerchandiseRStr));
     Values.Add(IntToStr(Round(Income * 0.25)));
     Inc(Income, Round(Income * 0.25));
   end;
   if ceiGoldRush in FEnchantments then
   begin
-    Names.Add(TranslateRStr(LoadResString(GoldRushText)));
+    Names.Add(TranslateRStr(AoWE.GoldRushRStr));
     Values.Add(IntToStr(Income));
   end;
 end;
@@ -1823,12 +1799,12 @@ var
 begin
   if (FPlayer <> 0) and (FRace >= 0) then
   begin
-    List.Add(SysUtils.Format(TranslateRStr(LoadResString(RaceRelationXText)),
+    List.Add(SysUtils.Format(TranslateRStr(AoWE.RaceRelationXRStr),
       [TranslateRStr(StatusNames^[WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer)])]));
     if TerrainType in RaceTerrainTable^[FRace].Penalty then
-      List.Add(SysUtils.Format(TranslateRStr(LoadResString(TerrainPenaltyXText)), [WorldSet^.TerrainTypes[TerrainType]]));
+      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainPenaltyXRStr), [WorldSet^.TerrainTypes[TerrainType]]));
     if TerrainType in RaceTerrainTable^[FRace].Bonus then
-      List.Add(SysUtils.Format(TranslateRStr(LoadResString(TerrainBonusXText)), [WorldSet^.TerrainTypes[TerrainType]]));
+      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainBonusXRStr), [WorldSet^.TerrainTypes[TerrainType]]));
     Predictor := TCombatPredictor.Create;
     Armies := TArmyHSList.Create(nil);
     ListArmies(Armies);
@@ -1845,13 +1821,13 @@ begin
     if Predictor.Execute = crVictory then
     begin
       if Predictor.GetSuperiority div 4 >= 75 then
-        List.Add(SysUtils.Format(TranslateRStr(LoadResString(OccupationForcesXText)),
-          [TranslateRStr(LoadResString(StrongText))]))
-      else List.Add(SysUtils.Format(TranslateRStr(LoadResString(OccupationForcesXText)),
-          [TranslateRStr(LoadResString(AverageText))]));
+        List.Add(SysUtils.Format(TranslateRStr(AoWE.OccupationForcesXRStr),
+          [TranslateRStr(AoWE.StrongRStr)]))
+      else List.Add(SysUtils.Format(TranslateRStr(AoWE.OccupationForcesXRStr),
+          [TranslateRStr(AoWE.AverageRStr)]));
     end
-    else List.Add(SysUtils.Format(TranslateRStr(LoadResString(OccupationForcesXText)),
-        [TranslateRStr(LoadResString(WeakText))]));
+    else List.Add(SysUtils.Format(TranslateRStr(AoWE.OccupationForcesXRStr),
+        [TranslateRStr(AoWE.WeakRStr)]));
     Predictor.Free;
     Units.Free;
     Armies.Free;
@@ -2215,11 +2191,11 @@ function TCity.GetCombatEventText(Combat: TCombat): string;
 begin
   if not GetRazed then
     if (Combat.FCombatResult = crVictory) or (Combat.FCombatResult = crNoDefenders) then
-      Result := SysUtils.Format(TranslateRStr(LoadResString(CityBattleWonText)), [GetName])
+      Result := SysUtils.Format(TranslateRStr(AoWE.CityBattleWonRStr), [GetName])
     else if Combat.FCombatResult = crDefeat then
-      Result := SysUtils.Format(TranslateRStr(LoadResString(CityBattleLostText)), [GetName])
+      Result := SysUtils.Format(TranslateRStr(AoWE.CityBattleLostRStr), [GetName])
     else if Combat.FCombatResult <> crCannotBreachWall then
-      Result := SysUtils.Format(TranslateRStr(LoadResString(CityBattleDrawnText)), [GetName]);
+      Result := SysUtils.Format(TranslateRStr(AoWE.CityBattleDrawnRStr), [GetName]);
 end;
 
 procedure TCity.FinalizeCombat(Combat: TCombat); { Unmatched: tried Pointer identity assignment to Combat; explicit combat local; zero-shift combat identity assignment (5 variants total). }
@@ -2323,7 +2299,7 @@ begin
         Log.Release;
         Offer.Accept;
       end
-      else WorldMap^.ShowMessage(TranslateRStr(LoadResString(NotEnoughGold)));
+      else WorldMap^.ShowMessage(TranslateRStr(AoWE.NotEnoughGoldRStr));
     end
     else Offer.Reject;
     Result := True;
@@ -2610,7 +2586,7 @@ end;
 
 function TCity.GetCurrentActivityText: string;
 begin
-  if FProduction.FQueue.Count = 0 then Result := TranslateRStr(LoadResString(ProducingMerchandiseText))
+  if FProduction.FQueue.Count = 0 then Result := TranslateRStr(AoWE.ProducingMerchandiseRStr)
   else Result := FProduction.GetProductionNameProgressive(FProduction.FQueue.GetItem(0));
 end;
 
@@ -2632,7 +2608,7 @@ end;
 
 class function TCityResource.ResourceEditName: string;
 begin
-  Result := TranslateRStr(LoadResString(CityText));
+  Result := TranslateRStr(AoWE.CityRStr);
 end;
 
 function TCityResource.ResourceUserClassID: Integer;
@@ -2688,7 +2664,7 @@ end;
 
 function TCityRebellionEventLog.GetText: string;
 begin
-  Result := SysUtils.Format(TranslateRStr(LoadResString(RebellionText)), [FCityName]);
+  Result := SysUtils.Format(TranslateRStr(AoWE.CityRebellionRStr), [FCityName]);
 end;
 
 procedure TCityRebellionEventLog.ViewLocation;

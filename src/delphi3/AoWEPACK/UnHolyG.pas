@@ -87,8 +87,6 @@ const
   RandomSeed: ^Integer = @System.RandSeed;
 {$ENDIF}
   GoodAlignments: ^TAlignments = @AoWE.alsPureGood;
-  GroundText: PResStringRec = @AoWE.UnholyGroundRStr;
-  SpellText: PResStringRec = @AoWE.UnholyGroundsRStr;
 
 class function TUnHolyGround.ClassID: Integer;
 begin Result := $20391; end;
@@ -272,7 +270,7 @@ end;
 
 class function TUnHolyGroundResource.ResourceEditName: string;
 begin
-  Result := TranslateRStr(LoadResString(GroundText));
+  Result := TranslateRStr(AoWE.UnholyGroundRStr);
 end;
 
 class function TUnHolyGroundResource.ClassID: Integer;
@@ -349,7 +347,7 @@ end;
 constructor TUnholyGroundSpell.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(SpellText));
+  FSpellName := TranslateRStr(AoWE.UnholyGroundsRStr);
   FSpellID := 14;
   FBaseManaCost := 5;
   FSpellLevel := 2;

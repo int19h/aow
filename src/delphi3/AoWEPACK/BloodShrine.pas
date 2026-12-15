@@ -117,7 +117,7 @@ class function TBloodShrineResource.ClassID: Integer;
 begin Result := $20131; end;
 
 class function TBloodShrineResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@BloodShrineRStr)); end;
+begin Result := TranslateRStr(BloodShrineRStr); end;
 
 function TBloodShrineResource.ResourceUserClassID: Integer;
 begin Result := $20130; end;

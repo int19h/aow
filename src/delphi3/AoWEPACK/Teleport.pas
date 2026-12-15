@@ -255,7 +255,7 @@ begin
       end
       else
       begin
-        MessageText := SysUtils.Format(TranslateRStr(LoadResString(@NoWarDeclaredtoXRStr)),
+        MessageText := SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
           [TranslateRStr(RaceNamesPluralRStr[TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Field.GetPlayer).FPlayerRace])]);
         TAbstractAoWHSMap(AoWE.AoWHSMap).ShowMessage(MessageText);
         Result := False;
@@ -292,7 +292,7 @@ class function TTeleportResource.ClassID: Integer;
 begin Result := $20105; end;
 
 class function TTeleportResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@TeleportRStr)); end;
+begin Result := TranslateRStr(TeleportRStr); end;
 
 function TTeleportResource.ResourceUserClassID: Integer;
 begin Result := $20104; end;

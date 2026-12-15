@@ -95,8 +95,6 @@ const
   WorldSet: PAoWSet = @AoWE.AoWHSSet;
 resourcestring
   MountainNameRStr = 'Mountain';
-const
-  MountainName: PResStringRec = @AoWE.MountainRStr;
 
 class function TMountainMO.ClassID: Integer;
 begin Result := $20168; end;
@@ -170,7 +168,7 @@ class function TMountainMOR.ClassID: Integer;
 begin Result := $20169; end;
 
 class function TMountainMOR.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(MountainName)); end;
+begin Result := TranslateRStr(AoWE.MountainRStr); end;
 
 function TMountainMOR.ResourceUserClassID: Integer;
 begin Result := $20168; end;

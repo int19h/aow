@@ -141,20 +141,6 @@ type
 const
   WorldMap: PAoWMap = @AoWE.AoWHSMap;
   WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  NoLocationText: PResStringRec = @AoWE.NoSummonLocationFoundRStr;
-  TSummonSyronText: PResStringRec = @AoWE.SummonSyronRStr;
-  TSummonFrogText: PResStringRec = @AoWE.SummonFrogRStr;
-  TSummonBoarText: PResStringRec = @AoWE.SummonBoarRStr;
-  TSummonAirElementalText: PResStringRec = @AoWE.SummonAirElementalRStr;
-  TSummonEarthElementalText: PResStringRec = @AoWE.SummonEarthElementalRStr;
-  TSummonFireElementalText: PResStringRec = @AoWE.SummonFireElementalRStr;
-  TSummonWaterElementalText: PResStringRec = @AoWE.SummonWaterElementalRStr;
-  TSummonGoldDragonText: PResStringRec = @AoWE.SummonGoldDragonRStr;
-  TSummonBlackDragonText: PResStringRec = @AoWE.SummonBlackDragonRStr;
-  TSummonGreatEagleText: PResStringRec = @AoWE.SummonGreatEagleRStr;
-  TSummonFireSpriteText: PResStringRec = @AoWE.SummonFireSpriteRStr;
-  TSummonBlackSpiderText: PResStringRec = @AoWE.SummonBlackSpiderRStr;
-  TSummonMermaidText: PResStringRec = @AoWE.SummonMermaidRStr;
 
 constructor TSummonSpellTE.Create(AOwner: Engine.TECustomNode);
 begin
@@ -234,7 +220,7 @@ begin
       WorldSet^.FSpellControl.GetSpell(FEventSpellID).FBaseManaCost);
   end
   else if A1.FPlayer = AoWHSMap.FSeatedPlayer then
-    AoWHSMap.ShowMessage(TranslateRStr(LoadResString(NoLocationText)));
+    AoWHSMap.ShowMessage(TranslateRStr(AoWE.NoSummonLocationFoundRStr));
   Result := False;
 end;
 
@@ -328,7 +314,7 @@ end;
 constructor TSummonSyron.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonSyronText));
+  FSpellName := TranslateRStr(AoWE.SummonSyronRStr);
   FSpellID := 24;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -341,7 +327,7 @@ end;
 constructor TSummonFrog.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonFrogText));
+  FSpellName := TranslateRStr(AoWE.SummonFrogRStr);
   FSpellID := 22;
   FBaseManaCost := 5;
   FSpellLevel := 1;
@@ -354,7 +340,7 @@ end;
 constructor TSummonBoar.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonBoarText));
+  FSpellName := TranslateRStr(AoWE.SummonBoarRStr);
   FSpellID := 31;
   FBaseManaCost := 5;
   FSpellLevel := 1;
@@ -366,7 +352,7 @@ end;
 constructor TSummonAirElemental.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonAirElementalText));
+  FSpellName := TranslateRStr(AoWE.SummonAirElementalRStr);
   FSpellID := 27;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -379,7 +365,7 @@ end;
 constructor TSummonEarthElemental.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonEarthElementalText));
+  FSpellName := TranslateRStr(AoWE.SummonEarthElementalRStr);
   FSpellID := 28;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -392,7 +378,7 @@ end;
 constructor TSummonFireElemental.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonFireElementalText));
+  FSpellName := TranslateRStr(AoWE.SummonFireElementalRStr);
   FSpellID := 29;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -405,7 +391,7 @@ end;
 constructor TSummonWaterElemental.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonWaterElementalText));
+  FSpellName := TranslateRStr(AoWE.SummonWaterElementalRStr);
   FSpellID := 30;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -418,7 +404,7 @@ end;
 constructor TSummonGoldDragon.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonGoldDragonText));
+  FSpellName := TranslateRStr(AoWE.SummonGoldDragonRStr);
   FSpellID := 25;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -431,7 +417,7 @@ end;
 constructor TSummonBlackDragon.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonBlackDragonText));
+  FSpellName := TranslateRStr(AoWE.SummonBlackDragonRStr);
   FSpellID := 26;
   FBaseManaCost := 5;
   FSpellLevel := 4;
@@ -444,7 +430,7 @@ end;
 constructor TSummonGreatEagle.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonGreatEagleText));
+  FSpellName := TranslateRStr(AoWE.SummonGreatEagleRStr);
   FSpellID := 23;
   FBaseManaCost := 5;
   FSpellLevel := 2;
@@ -457,7 +443,7 @@ end;
 constructor TSummonFireSprite.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonFireSpriteText));
+  FSpellName := TranslateRStr(AoWE.SummonFireSpriteRStr);
   FSpellID := 21;
   FBaseManaCost := 5;
   FSpellLevel := 1;
@@ -475,7 +461,7 @@ end;
 constructor TSummonBlackSpider.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonBlackSpiderText));
+  FSpellName := TranslateRStr(AoWE.SummonBlackSpiderRStr);
   FSpellID := 20;
   FBaseManaCost := 5;
   FSpellLevel := 1;
@@ -488,7 +474,7 @@ end;
 constructor TSummonMermaid.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
-  FSpellName := TranslateRStr(LoadResString(TSummonMermaidText));
+  FSpellName := TranslateRStr(AoWE.SummonMermaidRStr);
   FSpellID := 78;
   FBaseManaCost := 5;
   FSpellLevel := 1;

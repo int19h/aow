@@ -287,7 +287,7 @@ class function TPoisonCloudResource.ClassID: Integer;
 begin Result := $21240; end;
 
 class function TPoisonCloudResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@PoisonCloudRStr)); end;
+begin Result := TranslateRStr(PoisonCloudRStr); end;
 
 function TPoisonCloudResource.ResourceUserClassID: Integer;
 begin Result := $2123F; end;

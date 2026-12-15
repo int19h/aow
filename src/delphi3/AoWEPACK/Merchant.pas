@@ -48,7 +48,7 @@ class function TMerchantResource.ClassID: Integer;
 begin Result := $2010B; end;
 
 class function TMerchantResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@MerchantRStr)); end;
+begin Result := TranslateRStr(MerchantRStr); end;
 
 function TMerchantResource.ResourceUserClassID: Integer;
 begin Result := $2010A; end;

@@ -453,7 +453,7 @@ class function TAoWWaterHexagonResource.ClassID: Integer;
 begin Result := $2073E; end;
 
 class function TAoWWaterHexagonResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@WaterHexagonRStr)); end;
+begin Result := TranslateRStr(WaterHexagonRStr); end;
 
 function TAoWWaterHexagonResource.ResourceUserClassID: Integer;
 begin Result := $2073D; end;

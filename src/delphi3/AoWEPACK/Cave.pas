@@ -347,7 +347,7 @@ begin
     begin
       if ArmyHS.FArmy.FPlayer = AoWE.AoWHSMap.FSeatedPlayer then { Original only warns the seated player. }
       begin
-        MessageText := SysUtils.Format(TranslateRStr(LoadResString(@NoWarDeclaredtoXRStr)),
+        MessageText := SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
           [TranslateRStr(RaceNamesPluralRStr[AoWE.AoWHSMap.FPlayers.GetPlayers(Field.GetPlayer).FPlayerRace])]);
         TAbstractAoWHSMap(AoWE.AoWHSMap).ShowMessage(MessageText);
       end;

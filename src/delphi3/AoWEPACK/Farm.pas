@@ -48,8 +48,6 @@ type
   PAoWMap = ^TAoWHSMap;
 const
   WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  FarmText: PResStringRec = @AoWE.FarmRStr;
-  IncomeText: PResStringRec = @AoWE.ProducingXIncomeRStr;
 
 class function TFarm.ClassID: Integer;
 begin
@@ -75,7 +73,7 @@ end;
 
 function TFarm.GetCurrentActivityText: string;
 begin
-  Result := SysUtils.Format(TranslateRStr(LoadResString(IncomeText)), [IntToStr(GetIncome)]);
+  Result := SysUtils.Format(TranslateRStr(AoWE.ProducingXIncomeRStr), [IntToStr(GetIncome)]);
 end;
 
 procedure TFarm.ReadWrite(Stream: Engine.TEStorageStream);
@@ -145,7 +143,7 @@ end;
 
 class function TFarmResource.ResourceEditName: string;
 begin
-  Result := TranslateRStr(LoadResString(FarmText));
+  Result := TranslateRStr(AoWE.FarmRStr);
 end;
 
 class function TFarmResource.ClassID: Integer;

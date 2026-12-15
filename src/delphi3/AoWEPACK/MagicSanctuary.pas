@@ -155,7 +155,7 @@ begin
 end;
 
 class function TMagicSanctuaryResource.ResourceEditName: string;
-begin Result := TranslateRStr(LoadResString(@MagicSanctuaryRStr)); end;
+begin Result := TranslateRStr(MagicSanctuaryRStr); end;
 
 class function TMagicSanctuaryResource.ClassID: Integer;
 begin Result := $2089B; end;
