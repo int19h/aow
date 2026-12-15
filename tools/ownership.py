@@ -268,14 +268,19 @@ def owner_unit(key, value, syms, ranges, owned=()):
     return _disambiguate(_symbol_units(bare, syms, ranges), owned)
 
 
-def _key_symbol(key):
-    """The routine a Unit.Name or Unit.Class.Method key names."""
+def _key_symbol(key, syms, ranges):
+    """The routine a unit-qualified key names.
+
+    Unit.Class.Method and Unit.Name reduce to the routine. Class.Method does
+    not: the class is not a unit, and reducing it made the signature a
+    different identity from the alias of that same method.
+    """
     if not key or _FUN.fullmatch(key) or _SIZED.fullmatch(key) or is_vmt_key(key):
         return None
     parts = str(key).split('.')
     if len(parts) == 3:
         return parts[1] + '.' + parts[2]
-    if len(parts) == 2:
+    if len(parts) == 2 and _key_prefix_unit(key, syms, ranges):
         return parts[1]
     return None
 
@@ -320,7 +325,7 @@ def identity_of(symbol, key, syms, ranges, owned=(), signatures_at=()):
     # complete_inputs measures a unit signature under its key. That is the
     # same routine as the key's symbol, not a different dotted name.
     if key and bare.casefold() == str(key).casefold():
-        reduced = _key_symbol(key)
+        reduced = _key_symbol(key, syms, ranges)
         if reduced:
             bare = reduced
     if not bare:

@@ -407,6 +407,26 @@ def _known_sibling_signature():
                 claim_count=len(found))
 
 
+def _class_method_alias_is_the_signature():
+    # A sized alias of Class.Method and that signature are one routine.
+    # Treating the class as a unit made AoW report seven alias conflicts.
+    sigs = {'TRelWindow.ASelectClick': (0x426ea8, 628)}
+    aliases = {'00426ea8:628': 'TRelWindow.ASelectClick'}
+    match.apply_alias_sizes(sigs, aliases)
+    syms = {'TRelWindow.ASelectClick': [('0001', 0x10)]}
+    ranges = [('0001', 0, 0x1000, 'E2GameFlow')]
+    entries = [('E1.json', '00426ea8:628', 'TRelWindow.ASelectClick')]
+    named = [('TRelWindow.ASelectClick', 'TRelWindow.ASelectClick', ('0001', 0x10))]
+    conflicts = match.alias_conflicts(entries, sigs, syms, ranges, named, binary='AoW.exe', group_name='AoW')
+    at = ownership.signatures_at(sigs, 0x426ea8)
+    alias_id = ownership.identity_of('TRelWindow.ASelectClick', '00426ea8:628', syms, ranges, (), at)
+    signature_id = ownership.identity_of('TRelWindow.ASelectClick', 'TRelWindow.ASelectClick', syms, ranges, (), at)
+    unit = ownership.owner_unit('00426ea8:628', 'TRelWindow.ASelectClick', syms, ranges, ())
+    return dict(owner_unit=unit, owner_group='AoW',
+                in_scope=not conflicts and alias_id == signature_id,
+                claim_count=0 if not conflicts else len(conflicts))
+
+
 def _alias_keeps_different_unit_signature():
     # rv_ck4: Engine.CRC32 aliased to OtherFunc keeps both and conflicts.
     sigs = {'Engine.CRC32': (0x55500000, 40)}
@@ -486,6 +506,7 @@ ROWS = [
     _row('FUN_xxx', 'sibling group', None, None, True, 1, check=_copy_is_not_a_binding),
     _row('addr:size', 'multi-map', None, None, True, 0, check=_many_to_one_tokens),
     _row('Unit.Class.Method', 'multi-map', 'AlgnmBox', 'P6c', True, 1, check=_known_sibling_signature),
+    _row('Class.Method', 'program unit', 'E2GameFlow', 'AoW', True, 0, check=_class_method_alias_is_the_signature),
     _row('Unit.Name', 'multi-map', 'Engine', 'Engine', True, 2, check=_alias_keeps_different_unit_signature),
     _row('Name<Owner', 'program unit', 'Engine', 'Engine', True, 1, check=_gfxe_key_and_fillword_owner),
     _row('Unit.Name', 'foreign package unit earliest', 'AoWE', 'P2', True, 1, check=_aowe_work_earliest_group),
