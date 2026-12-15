@@ -216,7 +216,7 @@ resourcestring
   ItemsRStr = 'Items';
   LevelRStr = 'Level';
   ExpRStr = 'Exp';
-const ShowAbilitiesRStr: PResStringRec = @AbilitiesRStr; ShowExpRStr: PResStringRec = @ExpRStr; ShowInfoRStr: PResStringRec = @InfoRStr; ShowNoneRStr: PResStringRec = @NoneRStr; ShowCreatureRStr: PResStringRec = @CreatureRStr; ShowMachineRStr: PResStringRec = @MachineRStr; ShowUnitRStr: PResStringRec = @UnitRStr; ShowLeaderRStr: PResStringRec = @LeaderRStr; ShowHeroRStr: PResStringRec = @HeroRStr; ShowItemsRStr: PResStringRec = @ItemsRStr; ShowLevelRStr: PResStringRec = @LevelRStr;
+const ShowAbilitiesRStr: PResStringRec = @AbilitiesRStr; ShowExpRStr: PResStringRec = @ExpRStr; ShowInfoRStr: PResStringRec = @InfoRStr; ShowNoneRStr: PResStringRec = @NoneRStr; ShowCreatureRStr: PResStringRec = @CreatureRStr; ShowMachineRStr: PResStringRec = @MachineRStr; ShowUnitRStr: PResStringRec = @UnitRStr; ShowLeaderRStr: PResStringRec = @LeaderRStr; ShowHeroRStr: PResStringRec = @HeroRStr; ShowItemsRStr: PResStringRec = @ItemsRStr; ShowLevelRStr: PResStringRec = @LevelRStr; ShowNoLeaderRStr: PResStringRec = @NoLeaderRStr; ShowLeaderSpheresRStr: PResStringRec = @LeaderSpheresRStr;
 function CompareUnitAbilities(const S1, S2: string; O1, O2: TObject): Integer;
 var
   A1, A2: TAbility;
@@ -308,7 +308,7 @@ begin
       if H.FPlayer = 0 then
       begin
         UnitWindow.SelPnl.Visible := False;
-        UnitWindow.SphereLbl.Text := TranslateRStr(NoLeaderRStr);
+        UnitWindow.SphereLbl.Text := TranslateRStr(LoadResString(ShowNoLeaderRStr));
       end
       else
       begin
@@ -355,7 +355,7 @@ begin
           UnitWindow.Sel7.ILIndexUp := General.SphereToImage(AoWHSMap.FPlayers.GetPlayers(H.FPlayer).FLeader.GetSpheres(6));
         end
         else UnitWindow.Sel7.Visible := False;
-        UnitWindow.SphereLbl.Text := TranslateRStr(LeaderSpheresRStr);
+        UnitWindow.SphereLbl.Text := TranslateRStr(LoadResString(ShowLeaderSpheresRStr));
       end;
       if ((AoWHSMap.FCombat = nil) and (H.FPlayer = AoWHSMap.FSeatedPlayer)) or
         ((AoWHSMap.FCombat <> nil) and
