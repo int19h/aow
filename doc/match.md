@@ -356,14 +356,22 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   A call pair is a `changed_call_target` when either target is bound, by an alias or a name
   pairing, to a routine the other side's target is not, even if one side has no name
   (`TTCMapEvents.TCMapActivateMap` called `FUN_00457584` in the original and
-  `TTBWindow.TCCurPUpdate`, which the aliases bind to 004579A8, in ours). Aliases of the module's
-  other coverage groups count for this; a same-named routine of another unit, kept as a copy,
-  does not.
-- One original address names one routine of ours. Two alias entries (or an alias and a name
-  pairing) that give one address two routines are an alias conflict: match prints it, addrcheck,
-  casecheck and callcheck report it as a finding, and callcheck no longer lets either routine name
-  or pair a call to that address. Each checker also reads the alias files of the module's other
-  groups to find these.
+  `TTBWindow.TCCurPUpdate`, which the aliases bind to 004579A8, in ours). That binding is the
+  same on both sides, including an alias owned by another coverage group of the binary. A
+  same-named routine of another unit, kept as a copy, does not bind the call. Two calls that
+  reach two different bound routines of one name in one unit are a sequence difference when
+  their order changes, and they are not a changed target.
+- One original address names one routine, and the checkers measure that routine once. Two alias
+  entries for one address are an alias conflict even when both name the same routine: two keys
+  in one group, or the same routine in two groups of one binary. An alias and the signature of
+  that same routine are a single claim. An `addr:size` alias keeps a signature at that address
+  when the signature names a different routine, and both bodies are compared. Loading the same
+  file, key and routine again does not add a claim. Match prints the conflict, and addrcheck,
+  casecheck and callcheck report it. Callcheck no longer lets either routine name or pair a call
+  to that address. Each checker also reads the alias files of the module's other groups. The
+  group whose units own the routine counts it; when none does, the earliest group in
+  `tools/modules.py` counts it. An unaliased `FUN_` original of a binary with several groups is
+  in scope for exactly one group's casecheck and `callcheck --all`.
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
@@ -432,8 +440,18 @@ matching count and its byte count. Those three drops are a duplicate address lea
 that does not own it. No other matching function stopped matching. AbilityP's total fell by
 two because those two addresses had been counted twice.
 
-`python tools/placeholders.py --build DIR --out data/placeholders.json` lists source stubs whose
-original body is real, and original routines with no source counterpart. A constant result
+The same sweep, run again after the checker rules above, reproduces every match, address, case
+and call count in this section. Compiled addresses in the JSON moved with that rebuild. The
+classifications, functions, original addresses and named call targets stayed. The run recorded
+revision f84e1b8, the committed source it compiled; the checker edits were still in the worktree.
+The alias files contain no duplicate address, so the wider conflict rule added no finding.
+`checkall` does not pass `callcheck --all`, and the case counts stayed where they were, so
+assigning each unaliased `FUN_` original to one group added no recorded finding.
+
+`python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
+`src/delphi3` tree for aliases and interface slices, records paths as `src/delphi3/...`, and
+lists source stubs whose original body is real, and original routines with no source
+counterpart. A constant result
 includes a negative literal and an enum-shaped name, and a placeholder may be a typecast
 `inherited`, several such statements, or a smart-linked-out routine whose name matches an
 original. A pair that matches is the original body, so it is not a stub. Unit initialization
