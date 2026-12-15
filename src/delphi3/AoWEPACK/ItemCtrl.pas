@@ -111,13 +111,13 @@ asm jmp TPlayerList.RaceToPlayer end;
 
 function ItemControlCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PItemView(ControlItemAt(TItemControl(TRawView(Pointer(AoWHSMap)^).Fields[$F4 div 4]), A))^.Name,
-    PItemView(ControlItemAt(TItemControl(TRawView(Pointer(AoWHSMap)^).Fields[$F4 div 4]), B))^.Name);
+  Result := CompareText(PItemView(AoWHSMap.FItemControl.GetItem(A))^.Name,
+    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Name);
 end;
 function ItemControlCompareType(A, B: Integer): Integer;
 begin
-  Result := PItemView(ControlItemAt(TItemControl(TRawView(Pointer(AoWHSMap)^).Fields[$F4 div 4]), A))^.Kind -
-    PItemView(ControlItemAt(TItemControl(TRawView(Pointer(AoWHSMap)^).Fields[$F4 div 4]), B))^.Kind;
+  Result := PItemView(AoWHSMap.FItemControl.GetItem(A))^.Kind -
+    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Kind;
 end;
 
 constructor TItemControlGrid.Create(AOwner: Classes.TComponent);
@@ -242,10 +242,10 @@ begin
   Map := FMap;
   if Map <> nil then
   begin
-    Total := ItemCount(TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]));
+    Total := Map.FItemControl.GetCount;
     for I := 0 to Total - 1 do
     begin
-      Item := ControlItemAt(TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]), I);
+      Item := FMap.FItemControl.GetItem(I);
       if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PItemView(Item)^.Hidden then
         if (Item.Owner = nil) or not FUnplacedOnly then FIndices.Add(I);
     end;

@@ -9932,7 +9932,7 @@ procedure TEWriteStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
 var
   Outer: TEBufferStream;
   Start, Len: Integer;
-begin { Match trials (3): named temporaries, with scopes, identity assignments, try-entry lifetimes; still differs. }
+begin
   Start := FBuffer.Position;
   Outer := FBuffer;
   FBuffer := TEBufferStream.Create;
@@ -9956,8 +9956,8 @@ begin { Match trials (3): named temporaries, with scopes, identity assignments, 
       FBuffer := Outer;
       FPropertyTable.RestoreSettings;
       Len := 0;
-      Outer.Position := Start;
-      Outer.Write(Len, SizeOf(Integer));
+      FBuffer.Position := Start;
+      FBuffer.Write(Len, SizeOf(Integer));
       if not HandleException(E) then raise;
     end;
   end;
