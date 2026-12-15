@@ -60,16 +60,16 @@ declarations are the authority for field names and offsets.
 ## Stubbed-out routines
 
 `data/placeholders.json` (from `tools/placeholders.py`) lists a routine when its source is empty, a
-constant, a bare `inherited` or marked as a placeholder, and the original at the paired address is a
-real body. Six routines:
+constant (including a negative literal or an enum-shaped name), an `inherited` call (including a
+typecast or a qualified one), a run of only those statements, or marked as a placeholder, and the
+original at the paired address is a real body. Five routines, all unreached: no recovered module
+calls them, and v1.36 does not load AbilityP.
 
-- `ConstructRoad`, AoWEPACK, 177 bytes at 0x55771068, `src/delphi3/AoWEPACK/inc/AoWAb.PAS:5490`.
-  Reached: `TMoveArmyTE.ExecuteMove` calls it and that caller matches. Not recovered in this change.
 - AbilityP `RegisterUnitAbilities` (1987 bytes), `RegisterShootAbilities` (843),
   `RegisterStrikeAbilities` (479), `RegisterImmunityAbilities` (463), `RegisterMoveAbilities` (410).
-  Unreached: no recovered module calls them, and v1.36 does not load AbilityP.
 
-1,249 other paired routines with that shape match the original, so they are not open. 340 original
-routines have no source counterpart. 284 of those still have a `FUN_` name, and 51 are the unnamed
-entry points of the packages. The coverage command and the two constant fixes from the same sweep
-are in `doc/match.md`.
+`ConstructRoad` matches the original and is not a stub. 1,365 other paired routines with that
+shape match the original, so they are not open. 295 original routines have no source counterpart.
+241 of those still have a `FUN_` name, and 51 are the packages' `@GetPackageInfoTable`,
+`@PackageLoad` and `@PackageUnload` exports. The coverage command and the counts from the same
+sweep are in `doc/match.md`.

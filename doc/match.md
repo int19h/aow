@@ -376,7 +376,9 @@ ims are link-only. AbilityP is measured with the rest. v1.36 does not load it, s
 leaves it out.
 
 `python tools/checkall.py --out DIR` builds each host and runs match, addrcheck, casecheck and
-callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree.
+callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree, and
+the checkers read that tree's aliases and interface slices. `--source worktree` uses the
+working tree for both.
 
 On d2713b0 the fifteen groups the old script named match 4089 of 4191. AoWEPACK matches in parts:
 P1 1310/1342, P2 991/1013, P3 364/375, P4 709/721, P5 855/895, P6a 479/491, P6b 473/492, P6c 309/310,
@@ -387,25 +389,45 @@ eight functions have matched since. AbilityP, covered for the first time, matche
 Two constant cells differed from the original bytes. `TStrikeAbility.Create` wrote `[0]`; the
 original stores `$09` (`[0, 3]`) at 0x00402584. `THeroLibraryEditForm.DeleteLibraryClick` passed
 `[mbOK, mbCancel]`; the original loads `$000B` (`mbYesNoCancel`) from 0x00424ff8. After those edits
-AbilityP matches 13 of 25 and AoWEd.exe 826 of 864. The host map emits `TStrikeAbility.Create`
-twice, so that one function adds two to the AbilityP total. No other function in those two modules
-stopped matching.
+both functions match. The host map emits `TStrikeAbility.Create` and
+`TImmunityAbility.Create` in both AoWE and the
+AbilityP units. Taking the first copy of each name counted `StrikeAb.TStrikeAbility.Create`
+twice and never compared `ImmAb.TImmunityAbility.Create`, which matches 56 of 56 instructions.
+Resolved in the owning unit, AbilityP is 13 of 23, 1173 of 7187 bytes. The 13 matches are the
+same functions. The same rule pairs `Register` with the unit that owns it: HSEPack is 795 of
+816 (68428 of 71657) because `HSEngine.Register` is the HSEngine copy. AOWTools, P1, P7 and P8
+keep their match counts.
 
 The other new case findings are later-arm shifts, not wrong labels. `UpdateScenarioRow`, `ShowUnit`
 and `ShowDiplomaticEvent` differ first in a register move, and two of `ShowDiplomaticEvent`'s tables
 point outside the original function. `UpdateCampaignState` and `TMainForm.FormCreate` differ at the
 table because an arm is a few bytes shorter. Those were left unchanged.
 
+Each group loads every alias file that belongs to it, and two files may not share a key.
+AoWTCPCK therefore reads `aliases/T1.json` through `T3.json` as well as `match-aliases.json`:
+512 of 515 functions, 175515 of 178825 bytes. `FindTarget` and `ChooseTarget` differ.
+`BreathDir` is the original global name, so the address check reports 0 name conflicts in those
+515 functions. AoW.exe is 1277 of 1337 (216226 of 251611). AoWEd.exe is 827 of 865 (83341 of
+90518): `TAbilitySelectionDlg.CreateSelection` matches, and 818 of 864 remains the 2026-10-23
+measurement. P2 is 1005 of 1031 (90829 of 106860). Fourteen of the eighteen newly named routines
+match; `P2InitializeMovePoints`, `RegistrationCode`, `P2RegisterTouches` and
+`P2RegisterEnhancements` differ. P6c is 309 of 311 (38405 of 38687); `BltColumn` differs.
+P5 stays 856 of 896 after `ConstructRoad` was recovered. Every other group keeps both its
+matching count and its byte count. No group lost a matching function. AbilityP's total fell by
+two because those two addresses had been counted twice.
+
 `python tools/placeholders.py --build DIR --out data/placeholders.json` lists source stubs whose
-original body is real, and original routines with no source counterpart. A pair that matches is the
-original body, so it is not a stub. Unit initialization and finalization belong to the unit source
-and are not counted as missing. The sweep finds 6 stubs. `ConstructRoad` (AoWEPACK, 177 bytes,
-`src/delphi3/AoWEPACK/inc/AoWAb.PAS:5490`) is reached: `TMoveArmyTE.ExecuteMove` calls it and that
-caller matches. The other five are AbilityP's empty `Register*Abilities` procedures, 410 to 1987
-bytes; nothing in a module the game loads calls them. Another 1,249 paired routines have an empty,
-constant or inherited body and match the original. 340 original routines have no source counterpart:
-284 still carry a `FUN_` name, 51 are unnamed package entry points, and the rest are the two program
-`entry` points, two `vmt8C` slots and the resourcestring `EStreamWriteErrorStr`.
+original body is real, and original routines with no source counterpart. A constant result
+includes a negative literal and an enum-shaped name, and a placeholder may be a typecast
+`inherited`, several such statements, or a smart-linked-out routine whose name matches an
+original. A pair that matches is the original body, so it is not a stub. Unit initialization
+and finalization belong to the unit source and are not counted as missing. The sweep finds 5
+stubs, AbilityP's empty `Register*Abilities` procedures, 410 to 1987 bytes; nothing in a module
+the game loads calls them. `ConstructRoad` matches the original and is not a stub. Another 1,365
+paired routines have an empty, constant or inherited body and match the original. 295 original
+routines have no source counterpart: 241 still carry a `FUN_` name, 51 are the packages'
+`@GetPackageInfoTable`, `@PackageLoad` and `@PackageUnload` exports, and the rest are the two
+program `entry` points and the resourcestring `EStreamWriteErrorStr`.
 
 The original's Assert filenames show AoWE's original layout: one include file per topic under
 `D:\AoWDev\AoWE\inc\` (`AoWHSMap.PAS`, `Ability.PAS`, `Combat.pas`, `CombatPredictor.pas`,

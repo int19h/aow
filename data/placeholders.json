@@ -61,19 +61,19 @@
         },
         {
           "module": "Gfxepack",
-          "routine": "GFXEPACK.",
+          "routine": "GFXEPACK.@GetPackageInfoTable",
           "address": "0x5500db28",
           "size": 6
         },
         {
           "module": "Gfxepack",
-          "routine": "GFXEPACK.",
+          "routine": "GFXEPACK.@PackageLoad",
           "address": "0x5500db30",
           "size": 16
         },
         {
           "module": "Gfxepack",
-          "routine": "GFXEPACK.",
+          "routine": "GFXEPACK.@PackageUnload",
           "address": "0x5500db40",
           "size": 16
         }
@@ -144,19 +144,19 @@
         },
         {
           "module": "Dcpack",
-          "routine": "DCPACK.",
+          "routine": "DCPACK.@GetPackageInfoTable",
           "address": "0x551083cc",
           "size": 6
         },
         {
           "module": "Dcpack",
-          "routine": "DCPACK.",
+          "routine": "DCPACK.@PackageLoad",
           "address": "0x551083d4",
           "size": 16
         },
         {
           "module": "Dcpack",
-          "routine": "DCPACK.",
+          "routine": "DCPACK.@PackageUnload",
           "address": "0x551083e4",
           "size": 16
         }
@@ -221,19 +221,19 @@
         },
         {
           "module": "Ilpack",
-          "routine": "ILPACK.",
+          "routine": "ILPACK.@GetPackageInfoTable",
           "address": "0x5521c4f8",
           "size": 6
         },
         {
           "module": "Ilpack",
-          "routine": "ILPACK.",
+          "routine": "ILPACK.@PackageLoad",
           "address": "0x5521c500",
           "size": 16
         },
         {
           "module": "Ilpack",
-          "routine": "ILPACK.",
+          "routine": "ILPACK.@PackageUnload",
           "address": "0x5521c510",
           "size": 16
         }
@@ -604,19 +604,19 @@
         },
         {
           "module": "Enginep",
-          "routine": "EngineP.",
+          "routine": "EngineP.@GetPackageInfoTable",
           "address": "0x55522238",
           "size": 6
         },
         {
           "module": "Enginep",
-          "routine": "EngineP.",
+          "routine": "EngineP.@PackageLoad",
           "address": "0x55522240",
           "size": 16
         },
         {
           "module": "Enginep",
-          "routine": "EngineP.",
+          "routine": "EngineP.@PackageUnload",
           "address": "0x55522250",
           "size": 16
         }
@@ -675,19 +675,19 @@
         },
         {
           "module": "aowDPlay",
-          "routine": "aowDPlay.",
+          "routine": "aowDPlay.@GetPackageInfoTable",
           "address": "0x00405df4",
           "size": 6
         },
         {
           "module": "aowDPlay",
-          "routine": "aowDPlay.",
+          "routine": "aowDPlay.@PackageLoad",
           "address": "0x00405dfc",
           "size": 16
         },
         {
           "module": "aowDPlay",
-          "routine": "aowDPlay.",
+          "routine": "aowDPlay.@PackageUnload",
           "address": "0x00405e0c",
           "size": 16
         }
@@ -746,19 +746,19 @@
         },
         {
           "module": "VideoP",
-          "routine": "VideoP.",
+          "routine": "VideoP.@GetPackageInfoTable",
           "address": "0x00403864",
           "size": 6
         },
         {
           "module": "VideoP",
-          "routine": "VideoP.",
+          "routine": "VideoP.@PackageLoad",
           "address": "0x0040386c",
           "size": 16
         },
         {
           "module": "VideoP",
-          "routine": "VideoP.",
+          "routine": "VideoP.@PackageUnload",
           "address": "0x0040387c",
           "size": 16
         }
@@ -817,19 +817,19 @@
         },
         {
           "module": "Network",
-          "routine": "Network.",
+          "routine": "Network.@GetPackageInfoTable",
           "address": "0x5580466c",
           "size": 6
         },
         {
           "module": "Network",
-          "routine": "Network.",
+          "routine": "Network.@PackageLoad",
           "address": "0x55804674",
           "size": 16
         },
         {
           "module": "Network",
-          "routine": "Network.",
+          "routine": "Network.@PackageUnload",
           "address": "0x55804684",
           "size": 16
         }
@@ -888,19 +888,19 @@
         },
         {
           "module": "SoundP",
-          "routine": "SoundP.",
+          "routine": "SoundP.@GetPackageInfoTable",
           "address": "0x55407e10",
           "size": 6
         },
         {
           "module": "SoundP",
-          "routine": "SoundP.",
+          "routine": "SoundP.@PackageLoad",
           "address": "0x55407e18",
           "size": 16
         },
         {
           "module": "SoundP",
-          "routine": "SoundP.",
+          "routine": "SoundP.@PackageUnload",
           "address": "0x55407e28",
           "size": 16
         }
@@ -959,19 +959,19 @@
         },
         {
           "module": "Adcpack",
-          "routine": "ADCPACK.",
+          "routine": "ADCPACK.@GetPackageInfoTable",
           "address": "0x00402748",
           "size": 6
         },
         {
           "module": "Adcpack",
-          "routine": "ADCPACK.",
+          "routine": "ADCPACK.@PackageLoad",
           "address": "0x00402750",
           "size": 16
         },
         {
           "module": "Adcpack",
-          "routine": "ADCPACK.",
+          "routine": "ADCPACK.@PackageUnload",
           "address": "0x00402760",
           "size": 16
         }
@@ -1030,19 +1030,19 @@
         },
         {
           "module": "aowFXpck",
-          "routine": "aowFXpck.",
+          "routine": "aowFXpck.@GetPackageInfoTable",
           "address": "0x004023bc",
           "size": 6
         },
         {
           "module": "aowFXpck",
-          "routine": "aowFXpck.",
+          "routine": "aowFXpck.@PackageLoad",
           "address": "0x004023c4",
           "size": 16
         },
         {
           "module": "aowFXpck",
-          "routine": "aowFXpck.",
+          "routine": "aowFXpck.@PackageUnload",
           "address": "0x004023d4",
           "size": 16
         }
@@ -1101,19 +1101,19 @@
         },
         {
           "module": "aowInt",
-          "routine": "aowInt.",
+          "routine": "aowInt.@GetPackageInfoTable",
           "address": "0x59822798",
           "size": 6
         },
         {
           "module": "aowInt",
-          "routine": "aowInt.",
+          "routine": "aowInt.@PackageLoad",
           "address": "0x598227a0",
           "size": 16
         },
         {
           "module": "aowInt",
-          "routine": "aowInt.",
+          "routine": "aowInt.@PackageUnload",
           "address": "0x598227b0",
           "size": 16
         }
@@ -1172,19 +1172,19 @@
         },
         {
           "module": "HSEPack",
-          "routine": "HSEPack.",
+          "routine": "HSEPack.@GetPackageInfoTable",
           "address": "0x5561acbc",
           "size": 6
         },
         {
           "module": "HSEPack",
-          "routine": "HSEPack.",
+          "routine": "HSEPack.@PackageLoad",
           "address": "0x5561acc4",
           "size": 16
         },
         {
           "module": "HSEPack",
-          "routine": "HSEPack.",
+          "routine": "HSEPack.@PackageUnload",
           "address": "0x5561acd4",
           "size": 16
         }
@@ -1202,7 +1202,7 @@
         "editor": 0,
         "none": 0
       },
-      "missing": 33,
+      "missing": 9,
       "stub_list": [],
       "missing_list": [
         {
@@ -1243,163 +1243,19 @@
         },
         {
           "module": "AoWTCPCK",
-          "routine": "FUN_00407af8",
-          "address": "0x00407af8",
-          "size": 300
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_004085f0",
-          "address": "0x004085f0",
-          "size": 615
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0040ce50",
-          "address": "0x0040ce50",
-          "size": 454
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0040d018",
-          "address": "0x0040d018",
-          "size": 631
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0041e32c",
-          "address": "0x0041e32c",
-          "size": 220
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_00420048",
-          "address": "0x00420048",
-          "size": 517
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_004244f0",
-          "address": "0x004244f0",
-          "size": 244
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_00429b08",
-          "address": "0x00429b08",
-          "size": 418
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_00429cc4",
-          "address": "0x00429cc4",
-          "size": 433
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e4c4",
-          "address": "0x0042e4c4",
-          "size": 113
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e538",
-          "address": "0x0042e538",
-          "size": 52
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e56c",
-          "address": "0x0042e56c",
-          "size": 120
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e5fc",
-          "address": "0x0042e5fc",
-          "size": 310
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e734",
-          "address": "0x0042e734",
-          "size": 294
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042e85c",
-          "address": "0x0042e85c",
-          "size": 1107
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042ecb0",
-          "address": "0x0042ecb0",
-          "size": 286
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042edd0",
-          "address": "0x0042edd0",
-          "size": 638
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f050",
-          "address": "0x0042f050",
-          "size": 245
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f148",
-          "address": "0x0042f148",
-          "size": 261
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f250",
-          "address": "0x0042f250",
-          "size": 340
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f3a4",
-          "address": "0x0042f3a4",
-          "size": 626
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f618",
-          "address": "0x0042f618",
-          "size": 720
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f8e8",
-          "address": "0x0042f8e8",
-          "size": 63
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "FUN_0042f928",
-          "address": "0x0042f928",
-          "size": 78
-        },
-        {
-          "module": "AoWTCPCK",
-          "routine": "AoWTCPCK.",
+          "routine": "AoWTCPCK.@GetPackageInfoTable",
           "address": "0x00437f5c",
           "size": 6
         },
         {
           "module": "AoWTCPCK",
-          "routine": "AoWTCPCK.",
+          "routine": "AoWTCPCK.@PackageLoad",
           "address": "0x00437f64",
           "size": 16
         },
         {
           "module": "AoWTCPCK",
-          "routine": "AoWTCPCK.",
+          "routine": "AoWTCPCK.@PackageUnload",
           "address": "0x00437f74",
           "size": 16
         }
@@ -1407,31 +1263,18 @@
     },
     {
       "module": "AoWEPACK",
-      "stubs": 1,
-      "reached": 1,
+      "stubs": 0,
+      "reached": 0,
       "unreached": 0,
       "reach_counts": {
-        "matching": 1,
+        "matching": 0,
         "stubs": 0,
         "unmatched": 0,
         "editor": 0,
         "none": 0
       },
-      "missing": 28,
-      "stub_list": [
-        {
-          "module": "AoWEPACK",
-          "routine": "ConstructRoad",
-          "original": "FUN_55771068",
-          "address": "0x55771068",
-          "size": 177,
-          "source": "src/delphi3/AoWEPACK/inc/AoWAb.PAS",
-          "line": 5490,
-          "kind": "constant",
-          "pairing": "address_comment",
-          "reach": "matching"
-        }
-      ],
+      "missing": 9,
+      "stub_list": [],
       "missing_list": [
         {
           "module": "AoWEPACK",
@@ -1471,133 +1314,19 @@
         },
         {
           "module": "AoWEPACK",
-          "routine": "FUN_55739988",
-          "address": "0x55739988",
-          "size": 86
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_55744b2c",
-          "address": "0x55744b2c",
-          "size": 519
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5574b7d4",
-          "address": "0x5574b7d4",
-          "size": 98
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5575bf9c",
-          "address": "0x5575bf9c",
-          "size": 242
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576727c",
-          "address": "0x5576727c",
-          "size": 56
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_557672b4",
-          "address": "0x557672b4",
-          "size": 821
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_55767600",
-          "address": "0x55767600",
-          "size": 185
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576ed48",
-          "address": "0x5576ed48",
-          "size": 85
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576ede8",
-          "address": "0x5576ede8",
-          "size": 89
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576ee84",
-          "address": "0x5576ee84",
-          "size": 77
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576f2ec",
-          "address": "0x5576f2ec",
-          "size": 1307
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5576f82c",
-          "address": "0x5576f82c",
-          "size": 257
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_55771474",
-          "address": "0x55771474",
-          "size": 816
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_557717a4",
-          "address": "0x557717a4",
-          "size": 663
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5577bdf0",
-          "address": "0x5577bdf0",
-          "size": 83
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5577be44",
-          "address": "0x5577be44",
-          "size": 101
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "TUnitResourceAbilityOwner.vmt8C",
-          "address": "0x55784c38",
-          "size": 7
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "THeroResourceAbilityOwner.vmt8C",
-          "address": "0x55789ea0",
-          "size": 7
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "FUN_5580acc8",
-          "address": "0x5580acc8",
-          "size": 78
-        },
-        {
-          "module": "AoWEPACK",
-          "routine": "AoWEPACK.",
+          "routine": "AoWEPACK.@GetPackageInfoTable",
           "address": "0x5580bdc0",
           "size": 6
         },
         {
           "module": "AoWEPACK",
-          "routine": "AoWEPACK.",
+          "routine": "AoWEPACK.@PackageLoad",
           "address": "0x5580bdc8",
           "size": 16
         },
         {
           "module": "AoWEPACK",
-          "routine": "AoWEPACK.",
+          "routine": "AoWEPACK.@PackageUnload",
           "address": "0x5580bdd8",
           "size": 16
         }
@@ -1656,19 +1385,19 @@
         },
         {
           "module": "AOWTools",
-          "routine": "AOWTools.",
+          "routine": "AOWTools.@GetPackageInfoTable",
           "address": "0x59706d64",
           "size": 6
         },
         {
           "module": "AOWTools",
-          "routine": "AOWTools.",
+          "routine": "AOWTools.@PackageLoad",
           "address": "0x59706d6c",
           "size": 16
         },
         {
           "module": "AOWTools",
-          "routine": "AOWTools.",
+          "routine": "AOWTools.@PackageUnload",
           "address": "0x59706d7c",
           "size": 16
         }
@@ -1727,19 +1456,19 @@
         },
         {
           "module": "ILToolsP",
-          "routine": "ILToolsP.",
+          "routine": "ILToolsP.@GetPackageInfoTable",
           "address": "0x553045f4",
           "size": 6
         },
         {
           "module": "ILToolsP",
-          "routine": "ILToolsP.",
+          "routine": "ILToolsP.@PackageLoad",
           "address": "0x553045fc",
           "size": 16
         },
         {
           "module": "ILToolsP",
-          "routine": "ILToolsP.",
+          "routine": "ILToolsP.@PackageUnload",
           "address": "0x5530460c",
           "size": 16
         }
@@ -1859,19 +1588,19 @@
         },
         {
           "module": "AbilityP",
-          "routine": "AbilityP.",
+          "routine": "AbilityP.@GetPackageInfoTable",
           "address": "0x004041b8",
           "size": 6
         },
         {
           "module": "AbilityP",
-          "routine": "AbilityP.",
+          "routine": "AbilityP.@PackageLoad",
           "address": "0x004041c0",
           "size": 16
         },
         {
           "module": "AbilityP",
-          "routine": "AbilityP.",
+          "routine": "AbilityP.@PackageUnload",
           "address": "0x004041d0",
           "size": 16
         }
@@ -1889,7 +1618,7 @@
         "editor": 0,
         "none": 0
       },
-      "missing": 51,
+      "missing": 50,
       "stub_list": [],
       "missing_list": [
         {
@@ -1927,12 +1656,6 @@
           "routine": "FUN_00406ecc",
           "address": "0x00406ecc",
           "size": 39
-        },
-        {
-          "module": "AoW",
-          "routine": "FUN_0040bfb0",
-          "address": "0x0040bfb0",
-          "size": 48
         },
         {
           "module": "AoW",
@@ -2212,7 +1935,7 @@
         "editor": 0,
         "none": 0
       },
-      "missing": 38,
+      "missing": 37,
       "stub_list": [],
       "missing_list": [
         {
@@ -2310,12 +2033,6 @@
           "routine": "FUN_0040fbe0",
           "address": "0x0040fbe0",
           "size": 83
-        },
-        {
-          "module": "AoWEd",
-          "routine": "FUN_00410244",
-          "address": "0x00410244",
-          "size": 80
         },
         {
           "module": "AoWEd",
