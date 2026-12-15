@@ -75,40 +75,21 @@ type
     Hidden: Boolean;
   end;
 
-{ needs: typed results for the existing draft methods. These tail jumps keep their ABI. }
-function HeroAt(List: THeroList; Index: Integer): THero; assembler;
-asm jmp THeroList.GetHero end;
-function ControlHeroAt(Control: THeroControl; Index: Integer): THero; assembler;
-asm jmp THeroControl.GetHero end;
-function HeroCount(Control: THeroControl): Integer; assembler;
-asm jmp THeroControl.GetCount end;
-function HeroIndexOf(Control: THeroControl; Hero: THero): Integer; assembler;
-asm jmp THeroControl.IndexOf end;
-function HeroLevel(Hero: THero): Shortint; assembler;
-asm jmp THero.GetLevel end;
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
-function ControlItemAt(Control: TItemControl; Index: Integer): TItem; assembler;
-asm jmp TItemControl.GetItem end;
-function ItemCount(Control: TItemControl): Integer; assembler;
-asm jmp TItemControl.GetCount end;
-function PlayerAt(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function RaceToPlayer(List: TPlayerList; Race: Byte): Integer; assembler;
-asm jmp TPlayerList.RaceToPlayer end;
 
 var SortHeroList: THeroList;
 
 function HeroGridCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PHeroView(HeroAt(SortHeroList, A))^.Name, PHeroView(HeroAt(SortHeroList, B))^.Name);
+  Result := CompareText(PHeroView(SortHeroList.GetHero(A))^.Name, PHeroView(SortHeroList.GetHero(B))^.Name);
   { Original uses object addresses to break ties. }
-  if Result = 0 then Result := Integer(HeroAt(SortHeroList, A)) - Integer(HeroAt(SortHeroList, B));
+  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
 end;
 function HeroGridCompareLevel(A, B: Integer): Integer;
 begin
-  Result := HeroLevel(HeroAt(SortHeroList, A)) - HeroLevel(HeroAt(SortHeroList, B));
-  if Result = 0 then Result := Integer(HeroAt(SortHeroList, A)) - Integer(HeroAt(SortHeroList, B));
+  Result := (SortHeroList.GetHero(A)).GetLevel - (SortHeroList.GetHero(B)).GetLevel;
+  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
 end;
 
 constructor THeroGrid.Create(AOwner: Classes.TComponent);
@@ -144,7 +125,7 @@ end;
 function THeroGrid.GetHero(Index: Integer): THero;
 begin
   { Original checks only the upper bound. }
-  if Index < FIndices.Count then Result := HeroAt(FHeroes, FIndices[Index])
+  if Index < FIndices.Count then Result := FHeroes.GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -153,7 +134,7 @@ var
   Index: Integer;
 begin
   Index := ImageIndex(Col, Row);
-  if Index < FIndices.Count then Result := HeroAt(FHeroes, FIndices[Index])
+  if Index < FIndices.Count then Result := FHeroes.GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -190,8 +171,8 @@ begin
   if List <> nil then
   begin
     for I := 0 to List.Count - 1 do
-      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(HeroAt(FHeroes, I))^.Hidden then
-        if not FUnplacedOnly or (HeroAt(FHeroes, I).Owner = nil) then FIndices.Add(I);
+      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(FHeroes.GetHero(I))^.Hidden then
+        if not FUnplacedOnly or (FHeroes.GetHero(I).Owner = nil) then FIndices.Add(I);
     Count := FIndices.Count;
   end;
   SortHeroes(FSort);

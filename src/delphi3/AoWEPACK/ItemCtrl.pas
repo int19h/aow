@@ -87,27 +87,8 @@ type
     Hidden: Boolean;
   end;
 
-{ needs: typed results for the existing draft methods. These tail jumps keep their ABI. }
-function HeroAt(List: THeroList; Index: Integer): THero; assembler;
-asm jmp THeroList.GetHero end;
-function ControlHeroAt(Control: THeroControl; Index: Integer): THero; assembler;
-asm jmp THeroControl.GetHero end;
-function HeroCount(Control: THeroControl): Integer; assembler;
-asm jmp THeroControl.GetCount end;
-function HeroIndexOf(Control: THeroControl; Hero: THero): Integer; assembler;
-asm jmp THeroControl.IndexOf end;
-function HeroLevel(Hero: THero): Shortint; assembler;
-asm jmp THero.GetLevel end;
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
-function ControlItemAt(Control: TItemControl; Index: Integer): TItem; assembler;
-asm jmp TItemControl.GetItem end;
-function ItemCount(Control: TItemControl): Integer; assembler;
-asm jmp TItemControl.GetCount end;
-function PlayerAt(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function RaceToPlayer(List: TPlayerList; Race: Byte): Integer; assembler;
-asm jmp TPlayerList.RaceToPlayer end;
 
 function ItemControlCompareName(A, B: Integer): Integer;
 begin
@@ -216,7 +197,7 @@ var
 begin
   Index := ImageIndex(Col, Row);
   Map := FMap;
-  if (Map <> nil) and (Index < FIndices.Count) then Result := ControlItemAt(TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]), FIndices[Index])
+  if (Map <> nil) and (Index < FIndices.Count) then Result := TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]).GetItem(FIndices[Index])
   else Result := nil;
 end;
 
@@ -228,7 +209,7 @@ begin
   I := Index;
   Map := FMap;
   { Original checks only the upper bound. }
-  if (Map <> nil) and (Index < FIndices.Count) then Result := ControlItemAt(TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]), FIndices[Index])
+  if (Map <> nil) and (Index < FIndices.Count) then Result := TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]).GetItem(FIndices[Index])
   else Result := nil;
 end;
 
@@ -366,9 +347,9 @@ begin
       if (Index >= 0) and (Index < FIndices.Count) then
       begin
         Index := FIndices[ImageIndex(X, Y)];
-        if Index < ItemCount(TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4])) then
+        if Index < TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetCount then
         begin
-          Item := ControlItemAt(TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]), Index);
+          Item := TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetItem(Index);
           if Item <> nil then List.Add(Item);
         end;
       end;
@@ -396,7 +377,7 @@ begin
       if (I >= 0) and (I < FIndices.Count) then
       begin
         I := FIndices[I];
-        if I < ItemCount(TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4])) then ControlItemAt(TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]), I).SetOwner(nil);
+        if I < TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetCount then TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetItem(I).SetOwner(nil);
       end;
     end;
   TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).EndUpdate;

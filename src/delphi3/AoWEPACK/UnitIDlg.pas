@@ -95,11 +95,6 @@ function Stat(AUnit: TAbstractUnit; VMTOffset: Integer): Shortint; assembler;
 asm mov ecx,[eax]; add ecx,edx; jmp dword ptr [ecx] end;
 function UnitAlignment(AUnit: TAbstractUnit): TAlignment; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$FC] end;
-function TranslateABI(const S: string): string; assembler;
-asm jmp AoWE.TranslateRStr end;
-
-function ResourceName(Resource: TUnitResource): string; assembler;
-asm jmp TUnitResource.GetUnitName end;
 
 function TUnitInfoDlg.ShowUnit(AUnit: TAbstractUnit): Integer;
 begin

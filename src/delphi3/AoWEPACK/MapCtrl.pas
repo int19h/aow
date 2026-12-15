@@ -163,19 +163,10 @@ type
   TGetArmyHS = function(Selection: TSelectedArmy): TArmyHS;
   TValidateEngine = function: Boolean;
 
-{ needs: callable result declarations for the existing draft routines. }
-function GetPlayersABI(List: TPlayerList; Index: Integer): TObject; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function GetArmyHSABI(Selection: TSelectedArmy): TArmyHS; assembler;
-asm jmp TSelectedArmy.GetArmyHS end;
-function ValidateEngineABI: Boolean; assembler;
-asm jmp ValidateAoWEngine end;
-
 constructor TAoWMapControl.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);
-  { needs: ValidateAoWEngine returns Boolean; its implementation declaration is still a procedure. }
-  if ValidateEngineABI then
+  if ValidateAoWEngine then
   begin
     TEventList(TRawObject(Pointer(AoWEngine)^).Fields[$48 div 4]).Add(ActivateHSM);
     TEventList(TRawObject(Pointer(AoWEngine)^).Fields[$4C div 4]).Add(DeactivateHSM);
@@ -233,11 +224,11 @@ begin
   TEventList(TRawObject(Pointer(AoWHSMap)^).Fields[$228 div 4]).Add(DeactivateCombatMap);
   for I := 0 to TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).Count - 1 do
   begin
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$C div 4]).Add(GemsChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$10 div 4]).Add(IncomeChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$14 div 4]).Add(UpkeepChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$18 div 4]).Add(LogbookChanged);
-    TEventList(TRawObject(Pointer(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$54 div 4])^).Fields[$48 div 4]).Add(PlayerMagicChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$C div 4]).Add(GemsChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$10 div 4]).Add(IncomeChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$14 div 4]).Add(UpkeepChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$18 div 4]).Add(LogbookChanged);
+    TEventList(TRawObject(Pointer(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$54 div 4])^).Fields[$48 div 4]).Add(PlayerMagicChanged);
   end;
 end;
 
@@ -280,11 +271,11 @@ begin
   TEventList(TRawObject(Pointer(AoWHSMap)^).Fields[$228 div 4]).Remove(DeactivateCombatMap);
   for I := 0 to TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).Count - 1 do
   begin
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$C div 4]).Remove(GemsChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$10 div 4]).Remove(IncomeChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$14 div 4]).Remove(UpkeepChanged);
-    TEventList(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$18 div 4]).Remove(LogbookChanged);
-    TEventList(TRawObject(Pointer(TRawObject(Pointer(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), I))^).Fields[$54 div 4])^).Fields[$48 div 4]).Remove(PlayerMagicChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$C div 4]).Remove(GemsChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$10 div 4]).Remove(IncomeChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$14 div 4]).Remove(UpkeepChanged);
+    TEventList(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$18 div 4]).Remove(LogbookChanged);
+    TEventList(TRawObject(Pointer(TRawObject(Pointer(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I))^).Fields[$54 div 4])^).Fields[$48 div 4]).Remove(PlayerMagicChanged);
   end;
 end;
 
@@ -326,7 +317,7 @@ var Selection: THexagonSpriteSelection;
 begin
   try
   Selection := AoWHSMap.Selection;
-  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (GetArmyHSABI(TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4])) <> nil) then FOnSelectArmy(TObject(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
+  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4]).GetArmyHS <> nil) then FOnSelectArmy(TObject(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
   if Assigned(FOnSelectStructure) and (Selection.EventHS is TStructure) then FOnSelectStructure(Selection.EventHS);
   if Assigned(FOnSelectItem) and (Selection.EventHS is TItemHS) then FOnSelectItem(Selection.EventHS);
   except
@@ -404,7 +395,7 @@ end;
 procedure TAoWMapControl.EndTurn(Player: TObject);
 begin
   try
-    if Assigned(FOnEndTurn) then FOnEndTurn(Shortint(Player), not PPlayerState(GetPlayersABI(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]), Integer(Player)))^.Human);
+    if Assigned(FOnEndTurn) then FOnEndTurn(Shortint(Player), not PPlayerState(TPlayerList(TRawObject(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(Integer(Player)))^.Human);
   except
     Dialogs.ShowMessage('Exception occurred during EndTurn event (TAoWMapControl)');
   end;

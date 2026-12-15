@@ -40,15 +40,6 @@ type
   TNameView = record Reserved: array[0..$23] of Byte; Name: string; end;
   PRaceView = ^TRaceView;
   TRaceView = record Reserved: array[0..$13] of Byte; Selectable: Boolean; end;
-{ needs: the draft lookup procedures return objects; preserve their original register ABI. }
-function GetRace(List: TRaceList; Index: Integer): TRace; assembler;
-asm jmp TRaceList.GetRace end;
-function GetRaceResource(List: TRaceResourceList; Index: Integer): TRaceResource; assembler;
-asm jmp TRaceResourceList.GetRaceResource end;
-function GetPlayers(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function GetNumberOfPlayers(List: TPlayerList): Byte; assembler;
-asm jmp TPlayerList.GetNumberOfPlayers end;
 constructor TRaceBox.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);
@@ -68,9 +59,9 @@ begin
     if FAllowNone then Items.AddObject('None', TObject(-1));
     if FAllowRandom then Items.AddObject('Random', TObject(-2));
     for I := 0 to FRaces.Count - 1 do
-      if GetRace(FRaces, I) <> nil then
-        if not FSelectableOnly or PRaceView(GetRace(FRaces, I))^.Selectable then
-          Items.AddObject(PNameView(GetRaceResource(ResourceList, I))^.Name, TObject(I));
+      if FRaces.GetRace(I) <> nil then
+        if not FSelectableOnly or PRaceView(FRaces.GetRace(I))^.Selectable then
+          Items.AddObject(PNameView(ResourceList.GetRaceResource(I))^.Name, TObject(I));
   end;
 end;
 

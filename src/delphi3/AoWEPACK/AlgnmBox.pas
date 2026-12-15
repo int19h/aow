@@ -35,13 +35,6 @@ implementation
 const
   NoneRStr: string = 'None'; { needs: missing AoWE.NoneRStr }
 
-{ needs: AlsToInt(TAlignments): Integer and IntToAls(Integer): TAlignments.
-  Tail jumps preserve the proven original ABI without changing implementation headers. }
-function AlignmentSetToInt(Value: TAlignments): Integer; assembler;
-asm jmp AoWE.AlsToInt end;
-function AlignmentIntToSet(Value: Integer): TAlignments; assembler;
-asm jmp AoWE.IntToAls end;
-
 const
   AlignAll: ^TAlignments = @AoWE.alsAll;
   AlignPureGood: ^TAlignments = @AoWE.alsPureGood;
@@ -100,10 +93,10 @@ end;
 procedure TAlignmentBox.SetAlignments(Value: TAlignments);
 var I: Integer;
 begin
-  I := Items.IndexOfObject(TObject(AlignmentSetToInt(Value)));
+  I := Items.IndexOfObject(TObject(AlsToInt(Value)));
   if I <> -1 then ItemIndex := I;
   if (ItemIndex = -1) and (Items.Count <> 0) then ItemIndex := 0;
-  if ItemIndex <> -1 then FAlignments := AlignmentIntToSet(Integer(Items.Objects[ItemIndex]))
+  if ItemIndex <> -1 then FAlignments := IntToAls(Integer(Items.Objects[ItemIndex]))
   else FAlignments := [];
 end;
 
@@ -120,7 +113,7 @@ end;
 procedure TAlignmentBox.Change;
 begin
   if ItemIndex <> -1 then
-    if FSetMode then FAlignments := AlignmentIntToSet(Integer(Items.Objects[ItemIndex]))
+    if FSetMode then FAlignments := IntToAls(Integer(Items.Objects[ItemIndex]))
     else FAlignment := TAlignment(Items.Objects[ItemIndex])
   else
   begin

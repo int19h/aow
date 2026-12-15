@@ -61,15 +61,6 @@ type
     Flags: Integer;
   end;
 const WorldMap: PCrystalMap = @AoWE.AoWHSMap;
-{ needs: the draft methods return integers and objects, and Watching returns Boolean. }
-function CrystalRandom(Map: TAoWHSMap; Range: Integer): Integer; assembler;
-asm JMP TAoWHSMap.Random end;
-function CrystalPlayer(List: TPlayerList; Player: Integer): TPlayer; assembler;
-asm JMP TPlayerList.GetPlayers end;
-function TranslateCrystalName(const S: string): string; assembler;
-asm JMP AoWE.TranslateRStr end;
-
-
 constructor TManaCrystals.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -89,11 +80,11 @@ end;
 
 procedure TManaCrystals.GenerateManaCrystalsAmount;
 begin
-  if FSize = 4 then FSize := CrystalRandom(WorldMap^, 3) + 1;
+  if FSize = 4 then FSize := WorldMap^.Random(3) + 1;
   case FSize of
-    1: FAmount := CrystalRandom(WorldMap^, 25) + 25;
-    2: FAmount := CrystalRandom(WorldMap^, 25) + 50;
-    3: FAmount := CrystalRandom(WorldMap^, 50) + 100;
+    1: FAmount := WorldMap^.Random(25) + 25;
+    2: FAmount := WorldMap^.Random(25) + 50;
+    3: FAmount := WorldMap^.Random(50) + 100;
   end;
 end;
 
@@ -131,16 +122,14 @@ begin
     Byte(TArmy(ArmyHS.FArmy).FPlayer)) or
     WorldMap^.Watching(GetXhx, GetYhx, GetLhx, 0) then
     PlaySample('SFX\EVENTS\MANA.WAV');
-  with CrystalPlayer(TPlayerList(WorldMap^.FPlayers),
-    Shortint(TArmy(ArmyHS.FArmy).FPlayer)) do
+  with TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)) do
     TCrystalMagic(FMagicControl).Mana := TCrystalMagic(FMagicControl).Mana + FAmount;
   Log := TLocationTextEventLog.Create(nil);
   Log.FPlayer := Byte(TArmy(ArmyHS.FArmy).FPlayer);
-  PString(@Log.FText)^ := SysUtils.Format(TranslateCrystalName(ManaCrystalsFoundRStr),
+  PString(@Log.FText)^ := SysUtils.Format(TranslateRStr(ManaCrystalsFoundRStr),
     [IntToStr(FAmount)]);
   Log.SetLocation(GetXhx, GetYhx, GetLhx);
-  TEventLogbook(CrystalPlayer(TPlayerList(WorldMap^.FPlayers),
-    Shortint(TArmy(ArmyHS.FArmy).FPlayer)).FEventLogbook).AddEvent(Log);
+  TEventLogbook(TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)).FEventLogbook).AddEvent(Log);
   Log.Release;
   Destroy;
 end;
@@ -163,7 +152,7 @@ begin
 end;
 
 class function TManaCrystalsResource.ResourceEditName: string;
-begin Result := TranslateCrystalName(ManaCrystalsRStr); end;
+begin Result := TranslateRStr(ManaCrystalsRStr); end;
 
 class function TManaCrystalsResource.ClassID: Integer;
 begin Result := $203BF; end;

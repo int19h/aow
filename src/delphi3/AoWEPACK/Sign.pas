@@ -72,16 +72,6 @@ type
 const
   WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
 
-{ needs: draft AoWE result signatures; adapters preserve the proven register ABI. }
-function SignArmyHS(Field: TAoWMapField): TArmyHS; assembler;
-asm JMP TAoWMapField.GetArmyHS end;
-function SignPlayer(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm JMP TPlayerList.GetPlayers end;
-function SignPlayerBusy(Player: TPlayer): Boolean; assembler;
-asm JMP TPlayer.GetBusy end;
-function TranslateSignName(const S: string): string; assembler;
-asm JMP AoWE.TranslateRStr end;
-
 constructor TSign.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -126,7 +116,7 @@ function TSign.CanChangeText: Boolean;
 var
   ArmyHS: TArmyHS;
 begin
-  ArmyHS := SignArmyHS(TAoWMapField(Owner));
+  ArmyHS := TAoWMapField(Owner).GetArmyHS;
   Result := (ArmyHS <> nil) and (Byte(TArmy(ArmyHS.FArmy).FPlayer) =
     Byte(TSignMapFields(Pointer(WorldMap^)^).SeatedPlayer));
 end;
@@ -135,7 +125,7 @@ function TSign.ChangeText(Player: Integer; Text: TStrings): Boolean;
 var
   Event: TUpdateSignTE;
 begin
-  if not SignPlayerBusy(SignPlayer(TPlayerList(WorldMap^.FPlayers), Player)) and CanChangeText then
+  if not TPlayerList(WorldMap^.FPlayers).GetPlayers(Player).GetBusy and CanChangeText then
   begin
     Event := TUpdateSignTE.Create(nil);
     Event.FXhx := GetXhx;
@@ -160,7 +150,7 @@ class function TSignResource.ClassID: Integer;
 begin Result := $20103; end;
 
 class function TSignResource.ResourceEditName: string;
-begin Result := TranslateSignName(LoadResString(@SignRStr)); end;
+begin Result := TranslateRStr(LoadResString(@SignRStr)); end;
 
 function TSignResource.ResourceUserClassID: Integer;
 begin Result := $20102; end;

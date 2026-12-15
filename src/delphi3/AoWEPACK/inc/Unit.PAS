@@ -290,14 +290,14 @@ begin
     Morale := 50;
   Result := Morale;
 end;
-{ needs: draft P1 TRace.GetRelation(Race: Shortint): TStatus,
-  call 5577F02E takes DL and returns AL. }
-function P2RaceRelation(Race: TRace; OtherRace: Shortint): TStatus; assembler;
-asm JMP TRace.GetRelation end;
-{ needs: draft P1 dAlignmentToStatus(A, B: TAlignment): TStatus;
-  call 5577F04B uses AL/DL and returns AL. }
-function P2AlignmentRelation(A, B: TAlignment): TStatus; assembler;
-asm JMP dAlignmentToStatus end;
+
+
+
+
+
+
+
+
 function TAbstractUnit.UnitRelation(AUnit: TAbstractUnit): TStatus;
 var
   Race, OtherRace: Shortint;
@@ -305,9 +305,9 @@ begin
   Race := GetRace;
   OtherRace := AUnit.GetRace;
   if (Race <> -1) and (OtherRace <> -1) then
-    Result := P2RaceRelation(P2GetRace(TRaceList(AoWHSMap.FRaces), Race), OtherRace)
+    Result := P2GetRace(TRaceList(AoWHSMap.FRaces), Race).GetRelation(OtherRace)
   else
-    Result := P2AlignmentRelation(GetAlignment, AUnit.GetAlignment);
+    Result := dAlignmentToStatus(GetAlignment, AUnit.GetAlignment);
 end;
 function TAbstractUnit.UpdateMoraleValue: Shortint;
 var
@@ -335,13 +335,13 @@ begin
   else FMoraleValue := Value;
   Result := FMoraleValue;
 end;
-{ needs: draft P1 MoraleValueToMorale(Value: Integer): TMorale;
-  5577F178 sign extends the morale byte into EAX before the call. }
-function P2MoraleValueToMorale(Value: Integer): TMorale; assembler;
-asm JMP MoraleValueToMorale end;
+
+
+
+
 function TAbstractUnit.GetMorale: TMorale;
 begin
-  Result := P2MoraleValueToMorale(Shortint(FMoraleValue));
+  Result := MoraleValueToMorale(Shortint(FMoraleValue));
 end;
 function TAbstractUnit.GetUnitSize: TUnitSize;
 begin
@@ -351,10 +351,10 @@ function TAbstractUnit.GetObtainValue: Integer;
 begin
   Result := 0;
 end;
-{ needs: draft P1 TAbilityTypeList.GetAbility(Index: Integer): TAbility;
-  5577F1AB returns a pointer whose +0C ability ID is read at 5577F1B0. }
-function P2TypeAbility(List: TAbilityTypeList; Index: Integer): TAbility; assembler;
-asm JMP TAbilityTypeList.GetAbility end;
+
+
+
+
 procedure TAbstractUnit.UpdateEnchanted;
 var
   I: Integer;
@@ -367,7 +367,7 @@ begin
   while not Enchanted and (I <> 0) do
   begin
     Dec(I);
-    Enchanted := GetAbilityEnabled(P2TypeAbility(List, I).FAbilityID);
+    Enchanted := GetAbilityEnabled(List.GetAbility(I).FAbilityID);
   end;
   if Enchanted then FUnitStatus := FUnitStatus + [usEnchanted]
   else FUnitStatus := FUnitStatus - [usEnchanted];
@@ -382,7 +382,7 @@ begin
   List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
   for I := List.Count - 1 downto 0 do
   begin
-    Ability := P2TypeAbility(List, I);
+    Ability := List.GetAbility(I);
     if (Ability is TUnitEnchantmentAbility) and GetAbilityEnabled(Ability.FAbilityID) then
       RemoveAbility(Ability.FAbilityID);
   end;
@@ -396,10 +396,10 @@ begin
   RemoveAbility(53);
   Release;
 end;
-{ needs: draft P1 TAbilityOwner.GetAbilityData(ID: Integer): TAbilityData;
-  calls 5577F2EB/5577F3F1 return a pointer with enchantment at +10. }
-function P2AbilityData(AOwner: TAbilityOwner; ID: Integer): TAbilityData; assembler;
-asm JMP TAbilityOwner.GetAbilityData end;
+
+
+
+
 procedure TAbstractUnit.RegisterEnchantments;
 var
   Ability: TAbility;
@@ -410,10 +410,10 @@ begin
   List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
   for I := List.Count - 1 downto 0 do
   begin
-    Ability := P2TypeAbility(List, I);
+    Ability := List.GetAbility(I);
     if (Ability is TUnitEnchantmentAbility) and GetAbilityEnabled(Ability.FAbilityID) then
     begin
-      Data := TUnitEnchantmentAbilityData(P2AbilityData(Self, Ability.FAbilityID));
+      Data := TUnitEnchantmentAbilityData(GetAbilityData(Ability.FAbilityID));
       if Shortint(TUnitEnchantment(Data.FEnchantment).FSource) > -1 then
         TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),
           Shortint(TUnitEnchantment(Data.FEnchantment).FSource)).FMagicControl).
@@ -431,10 +431,10 @@ begin
   List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
   for I := List.Count - 1 downto 0 do
   begin
-    Ability := P2TypeAbility(List, I);
+    Ability := List.GetAbility(I);
     if (Ability is TUnitEnchantmentAbility) and GetAbilityEnabled(Ability.FAbilityID) then
     begin
-      Data := TUnitEnchantmentAbilityData(P2AbilityData(Self, Ability.FAbilityID));
+      Data := TUnitEnchantmentAbilityData(GetAbilityData(Ability.FAbilityID));
       if Shortint(TUnitEnchantment(Data.FEnchantment).FSource) > -1 then
         TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),
           Shortint(TUnitEnchantment(Data.FEnchantment).FSource)).FMagicControl).
@@ -442,19 +442,19 @@ begin
     end;
   end;
 end;
-{ needs: draft P1 TAbilityControl.GetAbility(ID: Integer): TAbility;
-  5577F3C3 returns the class-tested pointer. }
-function P2ControlAbility(Control: TAbilityControl; ID: Integer): TAbility; assembler;
-asm JMP TAbilityControl.GetAbility end;
+
+
+
+
 function TAbstractUnit.AbilityToEnchantment(AbilityID: Integer): TUnitEnchantment;
 var
   Ability: TAbility;
   Data: TUnitEnchantmentAbilityData;
 begin
-  Ability := P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID);
+  Ability := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID);
   if (Ability is TUnitEnchantmentAbility) and GetAbilityEnabled(Ability.FAbilityID) then
   begin
-    Data := TUnitEnchantmentAbilityData(P2AbilityData(Self, Ability.FAbilityID));
+    Data := TUnitEnchantmentAbilityData(GetAbilityData(Ability.FAbilityID));
     if Data <> nil then Result := TUnitEnchantment(Data.FEnchantment)
     else begin Result := nil; Exit; end;
   end
@@ -472,7 +472,7 @@ begin
   while not Result and (I <> 0) do
   begin
     Dec(I);
-    Enchantment := AbilityToEnchantment(P2TypeAbility(List, I).FAbilityID);
+    Enchantment := AbilityToEnchantment(List.GetAbility(I).FAbilityID);
     if (Enchantment = nil) or (Player = Shortint(Enchantment.FSource)) then
       Result := False
     else Result := True;
@@ -487,7 +487,7 @@ begin
   Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
   for I := Abilities.Count - 1 downto 0 do
   begin
-    Enchantment := AbilityToEnchantment(P2TypeAbility(Abilities, I).FAbilityID);
+    Enchantment := AbilityToEnchantment(Abilities.GetAbility(I).FAbilityID);
     if Enchantment <> nil then List.AddChild(Enchantment);
   end;
 end;
@@ -508,12 +508,12 @@ begin
     Release;
   end;
 end;
-function P2AlignmentToIR(Alignment: TAlignment): Shortint; assembler;
-asm JMP AlignmentToIR end;
+
+
 function TAbstractUnit.GetIndependentRelation: Shortint;
 begin
   if GetRace >= 0 then Result := GetRace
-  else Result := P2AlignmentToIR(GetAlignment);
+  else Result := AlignmentToIR(GetAlignment);
 end;
 procedure TAbstractUnit.SetOwner(AOwner: Engine.TECustomNode);
 begin
@@ -535,7 +535,7 @@ function TAbstractUnit.GetInherentAbility(AbilityID: Integer): Boolean;
 begin
   if TP2AbilityCalls(Self).GetAbSet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID)).AbilityInherent(Self);
+    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityInherent(Self);
     Exit;
   end;
   Result := False;
@@ -544,7 +544,7 @@ function TAbstractUnit.GetInherentAbilityLevel(AbilityID: Integer): Integer;
 begin
   if TP2AbilityCalls(Self).GetAbSet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID)).AbilityInherentLevel(Self);
+    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityInherentLevel(Self);
     Exit;
   end;
   Result := 0;
@@ -553,7 +553,7 @@ function TAbstractUnit.GetAbilityEnabled(AbilityID: Integer): Boolean;
 begin
   if GetAbilitySet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID)).AbilityEnabled(Self);
+    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityEnabled(Self);
     Exit;
   end;
   Result := False;
@@ -573,11 +573,11 @@ asm
 end;
 function TAbstractUnit.GetAbilityName(AbilityID: Integer): string;
 begin
-  Result := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID)).AbilityName(Self);
+  Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityName(Self);
 end;
 function TAbstractUnit.GetAbilityLevel(AbilityID: Integer): Integer;
 begin
-  Result := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), AbilityID)).AbilityLevel(Self);
+  Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityLevel(Self);
 end;
 function TAbstractUnit.GetAbilityOwner(AbilityID: Integer): TAbilityOwner;
 begin
@@ -585,13 +585,13 @@ begin
   begin Result := Self; Exit; end;
   Result := nil;
 end;
-procedure P2TranslateRStr(const Text: string; var Dest: string); assembler;
-asm JMP TranslateRStr end;
+
+
 function TAbstractUnit.GetOwnerName: string;
 begin
-  { needs: draft ancestor GetOwnerName is a string result; current A1 is its
-    hidden result pointer, proved by EDX at 5577F6A2 and 5577F6C2. }
-  P2TranslateRStr(InherentRStr, Result);
+
+
+  Result := TranslateRStr(InherentRStr);
 end;
 function TAbstractUnit.RemoveAbility(A1: Integer): Boolean;
 asm
@@ -622,8 +622,8 @@ begin
   FDefensiveStrength := (GetDefense + 10 + GetResistance) * (GetHitPoints + 10);
   if FDefensiveStrength < 0 then FDefensiveStrength := 1;
 end;
-function P2VMTAbility(List: TAbilityTypeList; Index: Integer): TP2AbilityCalls; assembler;
-asm JMP TAbilityTypeList.GetAbility end;
+
+
 procedure TAbstractUnit.UpdateOffensiveStrength; const AssertFile: string = 'D:\AoWDev\AoWE\inc\Unit.PAS'; { Preserve the original diagnostic; asm references both strings so cleanup stays paired. } { Tried managed local declaration order; hidden managed expression instead of explicit names; still differs. }
 var
   DamageType: TDamageType;
@@ -637,7 +637,7 @@ begin
   FillChar(FOffensiveStrength, SizeOf(FOffensiveStrength), 0);
   for I := Abilities.Count - 1 downto 0 do
   begin
-    Ability := P2VMTAbility(Abilities, I);
+    Ability := TP2AbilityCalls(Abilities.GetAbility(I));
     if GetAbilityEnabled(Ability.AbilityID) then
     begin
       Ability.OffensiveStrength(Self, Strength, DamageTypes);
@@ -724,12 +724,12 @@ begin
     if GetAbilitySet(I) then
     begin
       AOwner := GetAbilityOwner(I);
-      Ability := TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), I));
+      Ability := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I));
       Name := Ability.AbilityName(AOwner);
       if Name <> '' then Names.AddObject(Name, TObject(I));
       if Types <> nil then
       begin
-        Types.AddObject(TranslateRStr(TAbilityTypeRStr[TP2AbilityCalls(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl), I)).AbilityType]),
+        Types.AddObject(TranslateRStr(TAbilityTypeRStr[TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I)).AbilityType]),
           TObject(I));
       end;
       Source := Ability.SourceName(AOwner);
@@ -754,10 +754,10 @@ function TAbstractUnit.GetNextLevelExperience: Integer;
 begin
   Result := 0;
 end;
-{ needs: draft P5 TAIGroupList.FindID(ID: Integer): TAIGroup;
-  5577FBD9..5577FBE6 passes saved group ID in EDX and uses returned object. }
-function P2FindGroup(List: TAIGroupList; ID: Integer): TAIGroup; assembler;
-asm JMP TAIGroupList.FindID end;
+
+
+
+
 procedure TAbstractUnit.Activate;
 var
   Group: TAIGroup;
@@ -766,7 +766,7 @@ begin
   TUnitControl(AoWHSMap.FUnitControl).RegisterUnit(Self);
   if (FGroupID <> 0) and (FPlayer >= 0) then
   begin
-    Group := P2FindGroup(TAIGroupList(AoWHSMap.FAIGroupManager), FGroupID);
+    Group := TAIGroupList(AoWHSMap.FAIGroupManager).FindID(FGroupID);
     if Group <> nil then Group.AddUnit(Self)
     else FGroupID := 0;
   end
@@ -800,7 +800,7 @@ var
 begin
   if GetAbilityEnabled(155) then
   begin
-    Enchantment := TEnchantment(TUnitEnchantmentAbilityData(P2AbilityData(Self,155)).FEnchantment);
+    Enchantment := TEnchantment(TUnitEnchantmentAbilityData(GetAbilityData(155)).FEnchantment);
     if Enchantment <> nil then Result := Enchantment.FUpkeep
     else begin Result := 0; Exit; end;
   end
@@ -847,17 +847,17 @@ function TAbstractUnit.GetTransporter: Boolean;
 begin
   Result := GetTransportCapacity <> 0;
 end;
-function P2AbImmunity(AOwner: TAbilityOwner): TDamageTypes; assembler;
-asm JMP TAbilityOwner.GetAbImmunityTypesAll end;
+
+
 function TAbstractUnit.GetImmunityTypes: TDamageTypes;
 begin
-  Result := P2AbImmunity(Self) + [dtWall];
+  Result := GetAbImmunityTypesAll + [dtWall];
 end;
-function P2AbProtection(AOwner: TAbilityOwner): TDamageTypes; assembler;
-asm JMP TAbilityOwner.GetAbProtectionTypesAll end;
+
+
 function TAbstractUnit.GetProtectionTypes: TDamageTypes;
 begin
-  Result := P2AbProtection(Self);
+  Result := GetAbProtectionTypesAll;
 end;
 function TAbstractUnit.GetUnitType: TUnitType;
 begin
@@ -917,8 +917,8 @@ begin
 end;
 procedure TAbstractUnit.SetCastingPoints(Value: Shortint);
 begin end;
-function P2MoveTypesToInt(MoveTypes: TMoveTypes): Integer; assembler;
-asm JMP MoveTypesToInt end;
+
+
 procedure TAbstractUnit.CreateMovePointTable(var Table: TP2MovePointTable);
 var
   Moves: TMoveTypes;
@@ -929,7 +929,7 @@ var
 begin
   Moves := GetMoveTypes;
   if AoWHSMap.FCombat <> nil then Moves := Moves - [mtTunneling];
-  Table := MovePointTables[P2MoveTypesToInt(Moves)];
+  Table := MovePointTables[MoveTypesToInt(Moves)];
   if FPlayer > 0 then
   begin
     if (petEnchantedRoads in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments) then
@@ -997,17 +997,17 @@ var
 begin
   { Original retrieves the movement set twice and retains the first dead store. }
   Moves := GetMoveTypes;
-  Cost := MovePointTables[P2MoveTypesToInt(GetMoveTypes)][TerrainType,OverlayType];
+  Cost := MovePointTables[MoveTypesToInt(GetMoveTypes)][TerrainType,OverlayType];
   if (Cost = -1) or (Cost > GetMoves) then Result := False
   else Result := True;
 end;
-{ needs: draft P1 return types; call sites 5578011B/5578012A/55780149. }
-function P2DiplomaticRelation(Relations: TPlayerDiplomaticRelations; Player: Integer): TDiplomaticRelation; assembler;
-asm JMP TPlayerDiplomaticRelations.GetDiplomaticRelation end;
-function P2Explored(MapField: TAoWMapField; Player: Integer): Boolean; assembler;
-asm JMP TAoWMapField.GetExplored end;
-function P2VisibleForPlayer(Map: TAoWHSMap; X,Y,L,Player: Integer): Boolean; assembler;
-asm POP EBP; JMP TAoWHSMap.VisibleForPlayer end;
+
+
+
+
+
+
+
 procedure TAbstractUnit.ExecuteTrailOfDarkness(MapField: TMapField); { Keep Field and MapField addressable. }
 var
   Level: TMapLevel;
@@ -1026,9 +1026,9 @@ begin
       if Smallint(Field.TerrainType) <> Ord(ttBorder) then
         for Player := 1 to TPlayerList(AoWHSMap.FPlayers).Count - 1 do
           if (Player <> FPlayer) and
-             (P2DiplomaticRelation(TPlayerDiplomaticRelations(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FDiplomaticRelations),Player) = drWar) and
-             P2Explored(Field,Player) and
-             not P2VisibleForPlayer(AoWHSMap,Walk.X,Walk.Y,MapField.Lhx,Player) then
+             (TPlayerDiplomaticRelations(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FDiplomaticRelations).GetDiplomaticRelation(Player) = drWar) and
+             Field.GetExplored(Player) and
+             not AoWHSMap.VisibleForPlayer(Walk.X,Walk.Y,MapField.Lhx,Player) then
             Field.SetExplored(Player,False);
     end;
     WalkToNextHN(Walk);
@@ -1129,8 +1129,8 @@ begin
     if GetAbilityEnabled(26) then ExecuteTrailOfDarkness(OldField);
   end;
 end;
-function P2ConcealmentActive(Field: TAoWMapField): Boolean; assembler;
-asm JMP TAoWMapField.GetConcealmentActive end;
+
+
 function TAbstractUnit.ConcealedOnMapF(Field: TAoWMapField): Boolean;
 begin
   if not GetAbilityEnabled(54) and not Field.GetConcealmentActive then
@@ -1172,7 +1172,7 @@ begin
       Terrain := Field.TerrainType;
       Overlay := Field.OverlayType;
       Moves := Moves - [mtFlying];
-      DoubleDamage := MovePointTables[P2MoveTypesToInt(Moves)][Terrain,Overlay] = 0;
+      DoubleDamage := MovePointTables[MoveTypesToInt(Moves)][Terrain,Overlay] = 0;
     end;
   end;
   case Storm of
@@ -1238,11 +1238,11 @@ end;
 procedure TAbstractUnit.ResetEarthMasteryStoneSkin;
 begin
   if GetAbilityEnabled(153) then
-    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(P2AbilityData(Self,153)).FEnchantment).FSource) = -2 then
+    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(GetAbilityData(153)).FEnchantment).FSource) = -2 then
       RemoveAbility(153);
 end;
-function P2Spell(Control: TSpellControl; ID: Integer): TSpell; assembler;
-asm JMP TSpellControl.GetSpell end;
+
+
 procedure TAbstractUnit.SetEarthMasteryStoneSkin;
 var
   Enchantment: TP2EnchantmentCalls;
@@ -1250,16 +1250,16 @@ begin
   if (GetUnitType <> utMachine) and not GetAbilityEnabled(153) then
     if TP2OwnerCalls(Self).Expand(153) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(P2AbilityData(Self,153)).FEnchantment);
+      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(153)).FEnchantment);
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
-      Enchantment.Duration := TP2SpellFields(P2Spell(TSpellControl(AoWHSSet.FSpellControl),17)).Duration;
+      Enchantment.Duration := TP2SpellFields(TSpellControl(AoWHSSet.FSpellControl).GetSpell(17)).Duration;
     end;
 end;
 procedure TAbstractUnit.ResetFireMasteryProtection;
 begin
   if GetAbilityEnabled(167) then
-    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(P2AbilityData(Self,167)).FEnchantment).FSource) = -2 then
+    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(GetAbilityData(167)).FEnchantment).FSource) = -2 then
       RemoveAbility(167);
 end;
 procedure TAbstractUnit.SetFireMasteryProtection;
@@ -1269,7 +1269,7 @@ begin
   if not GetAbilityEnabled(71) and not GetAbilityEnabled(167) then
     if TP2OwnerCalls(Self).Expand(167) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(P2AbilityData(Self,167)).FEnchantment);
+      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(167)).FEnchantment);
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
       Enchantment.Duration := 7;
@@ -1278,7 +1278,7 @@ end;
 procedure TAbstractUnit.ResetLifeMasteryBlessing;
 begin
   if GetAbilityEnabled(158) then
-    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(P2AbilityData(Self,158)).FEnchantment).FSource) = -2 then
+    if Shortint(TEnchantment(TUnitEnchantmentAbilityData(GetAbilityData(158)).FEnchantment).FSource) = -2 then
       RemoveAbility(158);
 end;
 procedure TAbstractUnit.SetLifeMasteryBlessing;
@@ -1288,30 +1288,30 @@ begin
   if not GetAbilityEnabled(158) then
     if TP2OwnerCalls(Self).Expand(158) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(P2AbilityData(Self,158)).FEnchantment);
+      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(158)).FEnchantment);
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
-      Enchantment.Duration := TP2SpellFields(P2Spell(TSpellControl(AoWHSSet.FSpellControl),56)).Duration;
+      Enchantment.Duration := TP2SpellFields(TSpellControl(AoWHSSet.FSpellControl).GetSpell(56)).Duration;
     end;
 end;
 procedure TAbstractUnit.ResetLifeMasteryFear;
 begin
   if GetAbilityEnabled(53) then
-    if TUnitEnchantmentAbilityData(P2AbilityData(Self,53)).FEnchantment = TUnitEnchantment(1) then
+    if TUnitEnchantmentAbilityData(GetAbilityData(53)).FEnchantment = TUnitEnchantment(1) then
       RemoveAbility(53);
 end;
-function P2HitRole(Value: Integer): Boolean; assembler;
-asm JMP HitRole end;
+
+
 procedure TAbstractUnit.ExecuteLifeMasteryFearRole;
 var
   Data: TDurationAbilityData;
 begin
   if not GetAbilityEnabled(53) and (GetAlignment in [alEvil,alPureEvil]) and
      not GetAbilityEnabled(67) and not GetAbilityEnabled(46) and
-     P2HitRole(4 - GetResistance) then
+     HitRole(4 - GetResistance) then
     if TP2OwnerCalls(Self).Expand(53) then
     begin
-      Data := TDurationAbilityData(P2AbilityData(Self,53));
+      Data := TDurationAbilityData(GetAbilityData(53));
       Data.FSource := 1;
       Data.FDuration := 0;
     end;
@@ -1334,10 +1334,10 @@ var
   Data: TDurationAbilityData;
 begin
   if not GetAbilityEnabled(93) and (GetAlignment in [alPureGood,alGood]) and
-     P2HitRole(6 - GetResistance) then
+     HitRole(6 - GetResistance) then
     if TP2OwnerCalls(Self).Expand(93) then
     begin
-      Data := TDurationAbilityData(P2AbilityData(Self,93));
+      Data := TDurationAbilityData(GetAbilityData(93));
       Data.FSource := 1;
     end;
 end;
@@ -1349,7 +1349,7 @@ begin
   if Player > 0 then
     if Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FMagicControl).FEnemyEnchantments) and 32 = 0 then
       if GetAbilityEnabled(93) then
-        if TDurationAbilityData(P2AbilityData(Self,93)).FSource = 1 then
+        if TDurationAbilityData(GetAbilityData(93)).FSource = 1 then
           RemoveAbility(93);
 end;
 procedure TAbstractUnit.NewTurn(Player: Shortint);
@@ -1406,8 +1406,8 @@ begin
   if GetAbilityEnabled(41) then begin Result := VisibilityRange; Exit; end;
   Result := 1;
 end;
-procedure P2UnitChanged(Map: TAoWHSMap; AUnit: TAbstractUnit); assembler;
-asm JMP TAoWHSMap.UnitChanged end;
+
+
 procedure TAbstractUnit.Changed;
 
 
@@ -1418,13 +1418,13 @@ begin
     UpdateOffensiveStrength;
     UpdateDefensiveStrength;
     UpdateEnchanted;
-    if AoWHSMap <> nil then P2UnitChanged(AoWHSMap,Self);
+    if AoWHSMap <> nil then AoWHSMap.UnitChanged(Self);
   end;
 
   if (Owner <> nil) and (Owner is TUnitList) then TUnitList(Owner).Changed;
 end;
-function P2FieldPlayer(Field: TAoWMapField): Shortint; assembler;
-asm JMP TAoWMapField.GetPlayer end;
+
+
 function TAbstractUnit.CanPlace(X,Y,L: Integer; Player: Shortint; Mode: TUnitPlaceMode): Boolean;
 var
   Field: TAoWMapField;
@@ -1434,7 +1434,7 @@ begin
   if (X >= 0) and (Y >= 0) and (X < AoWHSMap.MapContainer.Width) and (Y < AoWHSMap.MapContainer.Height) then
   begin
     Field := TAoWMapField(AoWHSMap.MapContainer.GetField(X,Y,L));
-    FieldPlayer := P2FieldPlayer(Field);
+    FieldPlayer := Field.GetPlayer;
     if (pmNeglectEmptyPlayerLocation in Mode) or (FieldPlayer = Player) or (FieldPlayer = -1) or (Player = -1) then
     begin
       ArmyHS := TArmyHS(AoWHSMap.MapContainer.GetField(X,Y,L).FindOwnedChild($20217));
@@ -1512,10 +1512,10 @@ begin
   Info.Looped := False;
   ShowEx(X,Y,SD,Info);
 end;
-function P2HitPercent(HitPoints, Hits: Shortint): Byte; assembler;
-asm JMP HitPointsToHitPcnt end;
-procedure P2ShowHitPercent(X,Y: Integer; const SD: TSurfaceDesc; Percent: Byte); assembler;
-asm POP EBP; JMP ShowHitPcnt end;
+
+
+
+
 function TAbstractUnit.ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer; { Tried Self identity, Pointer identity, typed with; still differs. }
 var
   Sequence: TImageSequence;
@@ -1560,45 +1560,45 @@ begin
   else Result := -1;
   if GetAbilityEnabled(96) then
     if Info.Looped then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),96).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(96).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
     else
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),96).FImageSequences).Show(0,X+32,Y+32,4,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(96).FImageSequences).Show(0,X+32,Y+32,4,SD);
   if GetAbilityEnabled(98) then
     if Info.Looped then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),98).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(98).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
     else
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),98).FImageSequences).Show(0,X+32,Y+32,4,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(98).FImageSequences).Show(0,X+32,Y+32,4,SD);
   if GetAbilityEnabled(93) then
     if Info.Looped then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),93).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(93).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD)
     else
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),93).FImageSequences).Show(0,X+32,Y+32,4,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(93).FImageSequences).Show(0,X+32,Y+32,4,SD);
   if uoHitPoints in Info.Overlays then
-    P2ShowHitPercent(X,Y,SD,P2HitPercent(GetHitPoints,GetHits));
+    ShowHitPcnt(X,Y,SD,HitPointsToHitPcnt(GetHitPoints, GetHits));
   if uoCombat in Info.Overlays then
   begin
     if GetHitPoints = 0 then
       TCustomImageLibrary(AoWHSSet.FCombatImages)[4].Show(X+18,Y+10,SD);
     if GetAbilityEnabled(48) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),48).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(48).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(150) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),150).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(150).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(149) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),149).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(149).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(97) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),97).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(97).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(92) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),92).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(92).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(95) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),95).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(95).FImageSequences).ShowLooped(0,X+32,Y+32,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(94) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),94).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(94).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(127) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),127).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(127).FImageSequences).ShowLooped(0,X+32,Y+35,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(107) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),107).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(107).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
     if GetAbilityEnabled(34) then
-      TImageSequenceList(P2ControlAbility(TAbilityControl(AoWHSSet.FAbilityControl),34).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
+      TImageSequenceList(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(34).FImageSequences).ShowLooped(0,X+32,Y+40,AoWHSMap.Frame,SD);
   end;
   if usEnchanted in FUnitStatus then
     if Info.Looped then
@@ -1618,8 +1618,8 @@ begin
       if TCustomImageLibrary(AoWHSSet.FGeneralImages)[45] <> nil then
         TCustomImageLibrary(AoWHSSet.FGeneralImages)[45].ShowStretched(R,SD);
 end;
-function P2DamageRole(Damage, DC: Integer): Integer; assembler;
-asm JMP ExecuteDamageRole end;
+
+
 function TAbstractUnit.ExecuteDamageRole(Attack, Damage: Integer; DamageTypes: TDamageTypes): Integer;
 var
   Active: TDamageTypes; DC: Integer;
@@ -1628,7 +1628,7 @@ begin
   Active := DamageTypes - GetImmunityTypes;
   if Active <> [] then
   begin
-    DC := Attack - GetDefense; Result := P2DamageRole(Damage, DC);
+    DC := Attack - GetDefense; Result := AoWE.ExecuteDamageRole(Damage, DC);
     if Active - GetProtectionTypes = [] then Result := (Result + 1) div 2;
   end;
 end;
@@ -1637,7 +1637,7 @@ begin
   if not (DamageType in GetImmunityTypes) then
   begin
     if DamageType in GetProtectionTypes then Dec(Attack,2);
-    Result := P2HitRole(Attack - GetResistance);
+    Result := HitRole(Attack - GetResistance);
   end
   else Result := False;
 end;
@@ -1656,42 +1656,42 @@ begin
     begin
       if dtFire in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(4 - EffectiveResistance) then
+      if HitRole(4 - EffectiveResistance) then
         Result := Result + [dtFire];
     end;
     if (dtLightning in Active) and (GetUnitType <> utMachine) and not GetAbilityEnabled(9) then
     begin
       if dtLightning in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(6 - EffectiveResistance) then
+      if HitRole(6 - EffectiveResistance) then
         Result := Result + [dtLightning];
     end;
     if (dtPoison in Active) and not GetAbilityEnabled(10) then
     begin
       if dtPoison in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(3 - EffectiveResistance) then
+      if HitRole(3 - EffectiveResistance) then
         Result := Result + [dtPoison];
     end;
     if (dtDeath in Active) and not GetAbilityEnabled(11) then
     begin
       if dtDeath in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(4 - EffectiveResistance) then
+      if HitRole(4 - EffectiveResistance) then
         Result := Result + [dtDeath];
     end;
     if (dtHoly in Active) and not GetAbilityEnabled(12) then
     begin
       if dtHoly in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(3 - EffectiveResistance) and (GetUnitType <> utMachine) then
+      if HitRole(3 - EffectiveResistance) and (GetUnitType <> utMachine) then
         Result := Result + [dtHoly];
     end;
     if (dtCold in Active) and not GetAbilityEnabled(8) then
     begin
       if dtCold in Protection then EffectiveResistance := Resistance + 2
       else EffectiveResistance := GetResistance;
-      if P2HitRole(2 - EffectiveResistance) then
+      if HitRole(2 - EffectiveResistance) then
         Result := Result + [dtCold];
     end;
   end;
@@ -1725,14 +1725,14 @@ begin
     begin RemoveAbility(95); Result := Result + [dtFire]; end;
     if (dtCold in Active) and TP2OwnerCalls(Self).Expand(95) then
     begin
-      Data := TUnitEnchantmentAbilityData(P2AbilityData(Self,95));
+      Data := TUnitEnchantmentAbilityData(GetAbilityData(95));
       if Data <> nil then Data.FEnchantmentPlayerIndex := TP2CombatTurnFields(Combat.FCombatData).Turn;
       RemoveAbility(127);
       Result := Result + [dtCold];
     end;
     if (dtLightning in Active) and TP2OwnerCalls(Self).Expand(92) then
     begin
-      Data := TUnitEnchantmentAbilityData(P2AbilityData(Self,92));
+      Data := TUnitEnchantmentAbilityData(GetAbilityData(92));
       if Data <> nil then TDurationAbilityData(Data).FPlayerIndex := TP2CombatTurnFields(Combat.FCombatData).Turn;
       Result := Result + [dtLightning];
     end;
@@ -1781,18 +1781,18 @@ begin
   end
   else F_AbstractUnit_38 := 0;
 end;
-{ needs: P1 draft TRace.GetPlayerRelation(Player: Shortint): TStatus,
-  DL argument and AL comparison at 55782276. }
-function P2RacePlayerRelation(Race: TRace; Player: Shortint): TStatus; assembler;
-asm JMP TRace.GetPlayerRelation end;
-{ needs: P1 draft dAlignmentToDiplomaticRelation(A, B: TAlignment):
-  TDiplomaticRelation, AL/DL at 5578222D. }
-function P2AlignmentDiplomaticRelation(A, B: TAlignment): TDiplomaticRelation; assembler;
-asm JMP dAlignmentToDiplomaticRelation end;
-{ needs: P5 draft THuntAG.HuntingPlayer(Player: Shortint): Boolean,
-  DL argument and AL test at 5578230B. }
-function P2HuntingPlayer(Group: THuntAG; Player: Shortint): Boolean; assembler;
-asm JMP THuntAG.HuntingPlayer end;
+
+
+
+
+
+
+
+
+
+
+
+
 function TAbstractUnit.CanJoin(Player: Shortint): Boolean;
 var
   Alignment: TAlignment;
@@ -1809,7 +1809,7 @@ begin
         Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FPlayerRace)));
       if GetAlignment <> alNone then
       begin
-        Relation := P2AlignmentDiplomaticRelation(GetAlignment,Alignment);
+        Relation := dAlignmentToDiplomaticRelation(GetAlignment, Alignment);
         if (Relation = drUnknown) and (Self is TUnit) then
         begin
           Result := False;
@@ -1817,7 +1817,7 @@ begin
           while not Result and (I <> 0) do
           begin
             Dec(I);
-            Result := (P2RacePlayerRelation(P2GetRace(TRaceList(AoWHSMap.FRaces),I),Player) >= sPolite) and
+            Result := (P2GetRace(TRaceList(AoWHSMap.FRaces),I).GetPlayerRelation(Player) >= sPolite) and
               (TIntegerList(P2GetRaceResource(TRaceResourceList(AoWHSSet.FRaceResources),I).FUnitIndexes).
                 IndexOf(TUnitResource(TUnit(Self).FUnitResource).UnitResourceIndex) <> -1);
           end;
@@ -1826,9 +1826,9 @@ begin
       end
       else Result := True;
     end
-    else Result := P2RacePlayerRelation(P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace),Player) >= sPolite;
+    else Result := P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace).GetPlayerRelation(Player) >= sPolite;
     if Result and (FGroup <> nil) and (FGroup.Behavior = gbHunt) and
-      P2HuntingPlayer(THuntAG(FGroup),Player) then Result := False;
+      THuntAG(FGroup).HuntingPlayer(Player) then Result := False;
   end
   else Result := False;
 end;
@@ -1847,7 +1847,7 @@ var
 begin
   if CanJoin(Player) then
     if GetRace <> -1 then
-      Result := P2RacePlayerRelation(P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace),Player) >= sPolite
+      Result := P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace).GetPlayerRelation(Player) >= sPolite
     else
     begin
       Group := FGroup;
@@ -1856,19 +1856,19 @@ begin
         Alignment := P2GetRaceAlignment(P2GetRaceResource(TRaceResourceList(AoWHSSet.FRaceResources),
           Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FPlayerRace)));
         if ((GetAlignment <> alNone) or (GetUnitType = utMachine)) and
-          (P2AlignmentDiplomaticRelation(GetAlignment,Alignment) <> drPeace) then Result := False
+          (dAlignmentToDiplomaticRelation(GetAlignment, Alignment) <> drPeace) then Result := False
         else Result := True;
       end
       else Result := False;
     end
   else Result := False;
 end;
-function P2Translate(const Text: string): string; assembler;
-asm JMP TranslateRStr end;
-{ needs: P1 draft Format(const Text: string; const Args: array of const):
-  string, open-array call and hidden result at 55782521. }
-function P2Format(const Text: string; const Args: array of const): string; assembler;
-asm POP EBP; JMP Format end;
+
+
+
+
+
+
 procedure TAbstractUnit.GetJoinMessage(Player: Shortint; Count, Amount: Integer; Mode: TJoinMode; Messages: TStrings);
 var
   Group: TUnitUserList;
@@ -1879,11 +1879,11 @@ begin
       begin
         Group := FGroup;
         if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) and (Amount = 0) then
-          if Count = 0 then Messages.Text := P2Translate(RefugeJoinRStr)
-          else Messages.Text := P2Translate(RefugeesJoinRStr)
+          if Count = 0 then Messages.Text := TranslateRStr(RefugeJoinRStr)
+          else Messages.Text := TranslateRStr(RefugeesJoinRStr)
         else
-          if Count = 0 then Messages.Text := P2Format(P2Translate(BribeUnitJoinRStr),[IntToStr(Amount)])
-          else Messages.Text := P2Format(P2Translate(BribeUnitsJoinRStr),[IntToStr(Amount)]);
+          if Count = 0 then Messages.Text := Format(TranslateRStr(BribeUnitJoinRStr),[IntToStr(Amount)])
+          else Messages.Text := Format(TranslateRStr(BribeUnitsJoinRStr),[IntToStr(Amount)]);
       end;
   end;
 end;
@@ -1893,15 +1893,15 @@ begin
   if Result and GetTransporter and (Owner is TArmy) then
     Result := TArmy(Owner).UnitsInTransporter = 0;
 end;
-{ needs: P1 draft TPlayer.GetBusy: Boolean, AL test at 5578263D. }
-function P2PlayerBusy(Player: TPlayer): Boolean; assembler;
-asm JMP TPlayer.GetBusy end;
+
+
+
 function TAbstractUnit.Disband: Boolean;
 var
   Reason: string;
   Event: TDisbandUnitTE;
 begin
-  if CanDisband(Reason) and not P2PlayerBusy(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer)) then
+  if CanDisband(Reason) and not P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).GetBusy then
   begin
     Event := TDisbandUnitTE.Create(nil);
     Event.FUnitID := FUnitID;
@@ -1965,10 +1965,10 @@ begin
 end;
 procedure TUnit.UnitKilled;
 begin end;
-{ needs: P1 draft TFaceResourceList.GetFaceResource(Index: Integer):
-  TFaceResource, pointer test at 5578288D. }
-function P2FaceResource(List: TFaceResourceList; Index: Integer): TFaceResource; assembler;
-asm JMP TFaceResourceList.GetFaceResource end;
+
+
+
+
 function TUnit.GetFace: TLibraryImage;
 var
   FaceIndex: Integer;
@@ -1978,9 +1978,9 @@ begin
     Result := TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(FUnitResource.FUnitGFXResourceIndex).GetFaceImage;
     Exit;
   end;
-  FaceIndex := TP2FaceEnchantmentFields(TUnitEnchantmentAbilityData(P2AbilityData(Self,126)).FEnchantment).FaceIndex;
-  if P2FaceResource(TFaceResourceList(AoWHSSet.FFaceResources),FaceIndex) <> nil then
-    Result := P2FaceResource(TFaceResourceList(AoWHSSet.FFaceResources),FaceIndex).GetCellImage
+  FaceIndex := TP2FaceEnchantmentFields(TUnitEnchantmentAbilityData(GetAbilityData(126)).FEnchantment).FaceIndex;
+  if TFaceResourceList(AoWHSSet.FFaceResources).GetFaceResource(FaceIndex) <> nil then
+    Result := TFaceResourceList(AoWHSSet.FFaceResources).GetFaceResource(FaceIndex).GetCellImage
   else Result := nil;
 end;
 function TUnit.GetExperience: Integer;
@@ -2054,23 +2054,23 @@ begin
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
-{ needs: P1 draft ability totals return Shortint, read into AL at
-  55782B3E, 55782B48, 55782B52 and 55782B5C. }
-function P2AbAttack(Owner: TAbilityOwner): Shortint; assembler;
-asm JMP TAbilityOwner.GetAbAttackAll end;
-function P2AbDefense(Owner: TAbilityOwner): Shortint; assembler;
-asm JMP TAbilityOwner.GetAbDefenseAll end;
-function P2AbResistance(Owner: TAbilityOwner): Shortint; assembler;
-asm JMP TAbilityOwner.GetAbResistanceAll end;
-function P2AbDamage(Owner: TAbilityOwner): Shortint; assembler;
-asm JMP TAbilityOwner.GetAbDamageAll end;
+
+
+
+
+
+
+
+
+
+
 procedure TUnit.Changed;
 begin
   inherited Changed;
-  FAbAttack := P2AbAttack(Self);
-  FAbDefense := P2AbDefense(Self);
-  FAbResistance := P2AbResistance(Self);
-  FAbDamage := P2AbDamage(Self);
+  FAbAttack := GetAbAttackAll;
+  FAbDefense := GetAbDefenseAll;
+  FAbResistance := GetAbResistanceAll;
+  FAbDamage := GetAbDamageAll;
 end;
 function TUnit.GetHits: Shortint;
 begin Result := P2RankHits[GetRank] + FUnitResource.FHits; end;

@@ -229,10 +229,10 @@ const
   DefaultBehavior: TSetupPlayerBehavior = (PlayerType: 0; Reserved: (0,0,0); Flags: 0);
   DefaultOriginalBehavior: TSetupPlayerBehavior = (PlayerType: 5; Reserved: (0,0,0); Flags: 0);
 
-function MajorVersion(AEngine: TAoWEngine): Integer; assembler;
-asm jmp TAoWEngine.GetMajorVersion end;
-function MinorVersion(AEngine: TAoWEngine): Integer; assembler;
-asm jmp TAoWEngine.GetMinorVersion end;
+
+
+
+
 
 
 
@@ -550,7 +550,7 @@ begin
     if ((Player.FVersion shr 24) = 1) and (((Player.FVersion shr 16) and $FF) <= 10) then
     begin
       if Assigned(FOnEjectPlayer) then FOnEjectPlayer(Self, Player.FRemoteID);
-    end else SendMessage(9, nil, MajorVersion(AoWEngine), MinorVersion(AoWEngine), Player.FRemoteID);
+    end else SendMessage(9, nil, AoWEngine.GetMajorVersion, AoWEngine.GetMinorVersion, Player.FRemoteID);
 end;
 
 procedure TSetupControl.hDisconnectPlayer(RemoteID: Integer);

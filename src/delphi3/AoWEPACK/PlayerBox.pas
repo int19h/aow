@@ -40,15 +40,6 @@ type
   TNameView = record Reserved: array[0..$23] of Byte; Name: string; end;
   PRaceView = ^TRaceView;
   TRaceView = record Reserved: array[0..$13] of Byte; Selectable: Boolean; end;
-{ needs: the draft lookup procedures return objects; preserve their original register ABI. }
-function GetRace(List: TRaceList; Index: Integer): TRace; assembler;
-asm jmp TRaceList.GetRace end;
-function GetRaceResource(List: TRaceResourceList; Index: Integer): TRaceResource; assembler;
-asm jmp TRaceResourceList.GetRaceResource end;
-function GetPlayers(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function GetNumberOfPlayers(List: TPlayerList): Byte; assembler;
-asm jmp TPlayerList.GetNumberOfPlayers end;
 procedure TPlayerComboBox.GenerateItems;
 var
   ResourceList: TRaceResourceList;
@@ -61,10 +52,10 @@ begin
     if FAllowNone then Items.AddObject('None', TObject(-1));
     if FAllowRandom then Items.AddObject('Random', TObject(-2));
     if FAllowIndependent then Items.AddObject('Independents', nil);
-    for I := 1 to GetNumberOfPlayers(TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4])) do
+    for I := 1 to TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetNumberOfPlayers do
     begin
       Items.AddObject(AoWE.TranslateRStr(AoWE.PlayerRStr) + ' ' + IntToStr(I) + ' (' +
-        PNameView(GetRaceResource(ResourceList, Shortint(GetPlayers(TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]), I).FPlayerRace)))^.Name + ')', TObject(I));
+        PNameView(ResourceList.GetRaceResource(Shortint(TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I).FPlayerRace)))^.Name + ')', TObject(I));
     end;
   end;
 end;

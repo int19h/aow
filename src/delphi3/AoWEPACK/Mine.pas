@@ -61,11 +61,6 @@ type
   end;
 const WorldMap: PMineMap = @AoWE.AoWHSMap;
 
-{ needs: draft AoWE methods have object, integer and Boolean results. }
-procedure TranslateMineText(const S: string; var Text: string); assembler;
-asm JMP AoWE.TranslateRStr end;
-
-
 constructor TMine.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -179,7 +174,7 @@ function TMine.GetCombatEventText(Combat: TCombat): string;
 begin
   if (Combat.FCombatResult = crVictory) or
     (Combat.FCombatResult = crNoDefenders) then
-    TranslateMineText(MineBattleWonRStr, Result)
+    Result := TranslateRStr(MineBattleWonRStr)
   else Result := '';
 end;
 

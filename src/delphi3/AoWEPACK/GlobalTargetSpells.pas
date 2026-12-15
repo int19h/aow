@@ -1180,11 +1180,6 @@ asm
   POP EBX
 end;
 
-{ needs: typed result declarations in the AoWE interface and matching
-  implementation headers. Register ABI shims keep those owners untouched. }
-function SpellRelation(Relations: TPlayerDiplomaticRelations; Player: Byte): Byte; assembler;
-asm JMP TPlayerDiplomaticRelations.GetDiplomaticRelation end;
-
 function SpellEnchantmentVisible(Enchantment: TGlobalEnchantment; Player: Byte): Boolean; assembler;
 asm
   PUSH EBX
@@ -1325,11 +1320,9 @@ var
 begin
   if (Byte(AoWE.AoWHSMap.FSeatedPlayer) <> $FF) and
     ((Shortint(FEnchantment.FPlayerIndex) = AoWE.AoWHSMap.FSeatedPlayer) or
-    (SpellRelation(
-      TPlayerDiplomaticRelations(
+    (TPlayerDiplomaticRelations(
         TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(
-          Shortint(FEnchantment.FPlayerIndex)).FDiplomaticRelations),
-      Byte(AoWE.AoWHSMap.FSeatedPlayer)) = 2)) and Activated then
+          Shortint(FEnchantment.FPlayerIndex)).FDiplomaticRelations).GetDiplomaticRelation(AoWE.AoWHSMap.FSeatedPlayer) = drAlliance)) and Activated then
     Radius := VisibilityRange
   else Radius := 0;
   if Radius <> FUnfogRadius then
@@ -1446,18 +1439,16 @@ begin Self := TWatcherHS(Pointer(Self));
     if Activated then
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
-      if (OwnerPlayer = Param[1]) or (SpellRelation(TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations),
-        Param[1]) = 2) then
+      if (OwnerPlayer = Param[1]) or (TPlayerDiplomaticRelations(
+        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
         if Param[0] <= VisibilityRange then Result := 1;
     end;
   if MsgID = $110A then
     if Activated then
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
-      if (OwnerPlayer = Param[1]) or (SpellRelation(TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations),
-        Param[1]) = 2) then
+      if (OwnerPlayer = Param[1]) or (TPlayerDiplomaticRelations(
+        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
         if Param[0] <= VisibilityRange then Result := 1;
     end;
   if MsgID = $110D then
@@ -1644,12 +1635,7 @@ resourcestring SpellXCastRStr = '%s cast';
 function SpellUnitLevel(UnitObj: TAbstractUnit): Byte; assembler;
 asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$A0]; POP EBX end;
 
-function SpellIndependentRelation(Units: TUnitList; Default: Byte): Byte; assembler;
-asm JMP AoWE.UnitsToIndependentRelation end;
 
-function SpellCreateGroup(Manager: TAIGroupManager; Player, Relation: Byte;
-  Behavior: Integer): TAIGroup; assembler;
-asm POP EBP; JMP TAIGroupManager.CreateGroup end;
 
 type
   TSpellAIGroupFields = packed record
@@ -1985,8 +1971,6 @@ end;
 function SpellMoveTypes(UnitObj: TAbstractUnit): Byte; assembler;
 asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$E8]; POP EBX end;
 
-procedure SpellValidateTerrainObservation(Army: TArmy; Terrain,Overlay,Player: Byte); assembler;
-asm POP EBP; JMP TArmy.ValidateTerrainEx end;
 
 function TVortexTE.Process(A1: TAbstractUnit; A2: Integer): Boolean; { Tried parameter/receiver identity casts, local order and unit copies; still differs. }
 var

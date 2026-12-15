@@ -86,14 +86,6 @@ resourcestring
   TeleportNoWarRStr = 'Not at war with the %s'; { original RT_STRING $FCD6 }
   TeleportWarningRStr = 'Warning'; { original RT_STRING $FEB4 }
 
-{ needs: draft AoWE result declarations; retain their proven register ABI. }
-function TeleportValidTerrain(Army: TArmy; Terrain, Overlay: Shortint): Boolean; assembler;
-asm JMP TArmy.ValidTerrain end;
-function TeleportCanAdd(Army: TArmy; Units: TUnitList): Boolean; assembler;
-asm JMP TArmy.CanAddUnits end;
-function TeleportMoveAction(Field: TAoWMapField; Player: Byte): Byte; assembler;
-asm JMP TAoWMapField.GetMoveAction end;
-
 constructor TTeleport.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -193,13 +185,13 @@ begin
     (FDestinationY >= 0) and (FDestinationY < WorldMap^.MapContainer.Height) then
   begin
     Field := TAoWMapField(WorldMap^.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL));
-    if TeleportValidTerrain(TArmy(ArmyHS.FArmy), Field.TerrainType, Field.OverlayType) then
+    if TArmy(ArmyHS.FArmy).ValidTerrain(Field.TerrainType, Field.OverlayType) then
     begin
       OtherArmy := Field.GetArmyHS;
-      { Original rejects a same-player army when CanAddUnits succeeds. }
+      { Original rejects a same-player army that cannot take the units. }
       if (OtherArmy <> nil) and
         (Byte(TArmy(ArmyHS.FArmy).FPlayer) = Byte(TArmy(OtherArmy.FArmy).FPlayer)) and
-        TeleportCanAdd(TArmy(OtherArmy.FArmy), TUnitList(ArmyHS.FArmy)) then Exit;
+        (TArmy(OtherArmy.FArmy).CanAddUnits(TUnitList(ArmyHS.FArmy)) <> arOK) then Exit;
       Result := True;
     end;
   end;

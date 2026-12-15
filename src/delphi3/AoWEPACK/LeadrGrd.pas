@@ -75,27 +75,8 @@ type
     Hidden: Boolean;
   end;
 
-{ needs: typed results for the existing draft methods. These tail jumps keep their ABI. }
-function HeroAt(List: THeroList; Index: Integer): THero; assembler;
-asm jmp THeroList.GetHero end;
-function ControlHeroAt(Control: THeroControl; Index: Integer): THero; assembler;
-asm jmp THeroControl.GetHero end;
-function HeroCount(Control: THeroControl): Integer; assembler;
-asm jmp THeroControl.GetCount end;
-function HeroIndexOf(Control: THeroControl; Hero: THero): Integer; assembler;
-asm jmp THeroControl.IndexOf end;
-function HeroLevel(Hero: THero): Shortint; assembler;
-asm jmp THero.GetLevel end;
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
-function ControlItemAt(Control: TItemControl; Index: Integer): TItem; assembler;
-asm jmp TItemControl.GetItem end;
-function ItemCount(Control: TItemControl): Integer; assembler;
-asm jmp TItemControl.GetCount end;
-function PlayerAt(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function RaceToPlayer(List: TPlayerList; Race: Byte): Integer; assembler;
-asm jmp TPlayerList.RaceToPlayer end;
 
 
 constructor TLeaderGrid.Create(AOwner: Classes.TComponent);
@@ -137,7 +118,7 @@ var
 begin
   Map := FMap;
   if (Map <> nil) and (Player > 0) and (TPlayerList(TRawView(Pointer(Map)^).Fields[$140 div 4]).Count > Player) then
-    Result := TLeader(TRawView(Pointer(PlayerAt(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]), Player))^).Fields[$D4 div 4])
+    Result := TLeader(TRawView(Pointer(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).GetPlayers(Player))^).Fields[$D4 div 4])
   else Result := nil;
 end;
 
@@ -148,7 +129,7 @@ begin
   Player := ImageIndex(Col, Row) + 1;
   { Original dereferences FMap without a nil check. }
   if Player < TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).Count then
-    Result := TLeader(TRawView(Pointer(PlayerAt(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]), Player))^).Fields[$D4 div 4])
+    Result := TLeader(TRawView(Pointer(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).GetPlayers(Player))^).Fields[$D4 div 4])
   else Result := nil;
 end;
 
@@ -158,7 +139,7 @@ var
 begin
   if FMap <> nil then
   begin
-    I := RaceToPlayer(TGridMapView(FMap).Players, PHeroView(Value)^.Race);
+    I := (TGridMapView(FMap).Players).RaceToPlayer(PHeroView(Value)^.Race);
     if I <> -1 then SelectIndex(I - 1);
   end;
 end;

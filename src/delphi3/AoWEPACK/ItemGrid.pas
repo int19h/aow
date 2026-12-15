@@ -82,27 +82,8 @@ type
     Hidden: Boolean;
   end;
 
-{ needs: typed results for the existing draft methods. These tail jumps keep their ABI. }
-function HeroAt(List: THeroList; Index: Integer): THero; assembler;
-asm jmp THeroList.GetHero end;
-function ControlHeroAt(Control: THeroControl; Index: Integer): THero; assembler;
-asm jmp THeroControl.GetHero end;
-function HeroCount(Control: THeroControl): Integer; assembler;
-asm jmp THeroControl.GetCount end;
-function HeroIndexOf(Control: THeroControl; Hero: THero): Integer; assembler;
-asm jmp THeroControl.IndexOf end;
-function HeroLevel(Hero: THero): Shortint; assembler;
-asm jmp THero.GetLevel end;
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
-function ControlItemAt(Control: TItemControl; Index: Integer): TItem; assembler;
-asm jmp TItemControl.GetItem end;
-function ItemCount(Control: TItemControl): Integer; assembler;
-asm jmp TItemControl.GetCount end;
-function PlayerAt(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function RaceToPlayer(List: TPlayerList; Race: Byte): Integer; assembler;
-asm jmp TPlayerList.RaceToPlayer end;
 
 
 constructor TItemGrid.Create(AOwner: Classes.TComponent);

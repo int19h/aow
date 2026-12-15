@@ -85,37 +85,18 @@ type
     Hidden: Boolean;
   end;
 
-{ needs: typed results for the existing draft methods. These tail jumps keep their ABI. }
-function HeroAt(List: THeroList; Index: Integer): THero; assembler;
-asm jmp THeroList.GetHero end;
-function ControlHeroAt(Control: THeroControl; Index: Integer): THero; assembler;
-asm jmp THeroControl.GetHero end;
-function HeroCount(Control: THeroControl): Integer; assembler;
-asm jmp THeroControl.GetCount end;
-function HeroIndexOf(Control: THeroControl; Hero: THero): Integer; assembler;
-asm jmp THeroControl.IndexOf end;
-function HeroLevel(Hero: THero): Shortint; assembler;
-asm jmp THero.GetLevel end;
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
-function ControlItemAt(Control: TItemControl; Index: Integer): TItem; assembler;
-asm jmp TItemControl.GetItem end;
-function ItemCount(Control: TItemControl): Integer; assembler;
-asm jmp TItemControl.GetCount end;
-function PlayerAt(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm jmp TPlayerList.GetPlayers end;
-function RaceToPlayer(List: TPlayerList; Race: Byte): Integer; assembler;
-asm jmp TPlayerList.RaceToPlayer end;
 
 function HeroControlCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PHeroView(ControlHeroAt(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]), A))^.Name,
-    PHeroView(ControlHeroAt(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]), B))^.Name);
+  Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
+    PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
 end;
 function HeroControlCompareLevel(A, B: Integer): Integer;
 begin
-  Result := HeroLevel(ControlHeroAt(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]), A)) -
-    HeroLevel(ControlHeroAt(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]), B));
+  Result := THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A).GetLevel -
+    THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B).GetLevel;
   if Result = 0 then Result := HeroControlCompareName(A, B);
 end;
 
@@ -186,7 +167,7 @@ end;
 function THeroControlGrid.GetHero(Index: Integer): THero;
 begin
   { Original checks only the upper bound. }
-  if Index < FIndices.Count then Result := ControlHeroAt(THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]), FIndices[Index])
+  if Index < FIndices.Count then Result := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -195,7 +176,7 @@ var
   Index: Integer;
 begin
   Index := ImageIndex(Col, Row);
-  if Index < FIndices.Count then Result := ControlHeroAt(THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]), FIndices[Index])
+  if Index < FIndices.Count then Result := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -203,7 +184,7 @@ procedure THeroControlGrid.SetSelectedHero(Value: THero);
 var
   I: Integer;
 begin
-  I := HeroIndexOf(THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]), Value);
+  I := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).IndexOf(Value);
   if I <> -1 then
   begin
     I := FIndices.IndexOf(I);
@@ -226,9 +207,9 @@ begin
   FIndices.Clear;
   { Cache the guarded map; the unused address and copy preserve allocation. }
   if FMap <> nil then
-    begin Map := FMap; MapAddress := @Map; I := I; for I := 0 to HeroCount(THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4])) - 1 do
+    begin Map := FMap; MapAddress := @Map; I := I; for I := 0 to THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4]).GetCount - 1 do
     begin
-      Hero := ControlHeroAt(THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4]), I);
+      Hero := THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4]).GetHero(I);
       if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(Hero)^.Hidden then
         if not (Hero is TLeader) then
           if not FUnplacedOnly or (Hero.Owner = nil) then FIndices.Add(I);

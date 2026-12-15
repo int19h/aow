@@ -36,7 +36,7 @@ type
     function GetMiddleBorderImage: TLibraryImage; override;
     function GetBottomBorderImage: TLibraryImage; override;
     procedure ArmyPlaced(A1: TArmyHS); override;
-    function EnterMovePoints(Army: TArmy; Selection: Byte): Shortint;
+    function EnterMovePoints(Army: TArmy; Selection: Byte): Integer;
     function CanEnterSelection(Units: TUnitList): Byte;
     function CanEnter(Player: Shortint): Boolean;
     function EnterEx: Boolean;
@@ -91,38 +91,11 @@ const
 resourcestring
   CaveNoWarRStr = 'Not at war with the %s'; { original RT_STRING $FCD6 }
 
-{ needs: draft AoWE result declarations; retain their proven register ABI. }
-function TranslateCaveName(const S: string): string; assembler;
-asm JMP AoWE.TranslateRStr end;
-function CaveFieldPlayer(Field: TAoWMapField): Shortint; assembler;
-asm JMP TAoWMapField.GetPlayer end;
-function CaveMoveAction(Field: TAoWMapField; Player: Byte): Byte; assembler;
-asm JMP TAoWMapField.GetMoveAction end;
-function CavePlayer(List: TPlayerList; Player: Integer): TPlayer; assembler;
-asm JMP TPlayerList.GetPlayers end;
-function CavePlayerBusy(Player: TPlayer): Boolean; assembler;
-asm JMP TPlayer.GetBusy end;
-function CaveRelation(List: TPlayerList; PlayerA, PlayerB: Shortint): Byte; assembler;
-asm JMP TPlayerList.GetDiplomaticRelation end;
-
-
 type
   TCaveMoveData = packed record
     Reserved: array[0..48] of Byte;
     Costs: array[0..15, 0..15] of Shortint;
   end;
-function CaveUnit(Units: TUnitList; Index: Integer): TAbstractUnit; assembler;
-asm JMP TUnitList.GetUnit end;
-function CaveUnitCost(AUnit: TAbstractUnit; Terrain, Overlay: Shortint): Integer; assembler;
-asm JMP TAbstractUnit.MovePointCost end;
-function CaveArmyMovePoints(Army: TArmy; Selection: Byte; Terrain, Overlay: Shortint): Shortint; assembler;
-{ Overlay is a stack parameter, so DCC32 builds a frame before the body: drop it before the
-  jump, so that MoveOnMovePoints returns to the caller. }
-asm POP EBP; JMP TArmy.MoveOnMovePoints end;
-function CaveValidateSelection(Army: TArmy; Selection: Byte): Byte; assembler;
-asm JMP TArmy.ValidateSelection end;
-function CaveVisibility(Army: TArmy): Byte; assembler;
-asm JMP TArmy.VisibilityRange end;
 
 
 constructor TCave.Create(AOwner: Engine.TECustomNode);
@@ -289,12 +262,12 @@ begin
   TAoWMapField(Owner).UpdateMapField;
 end;
 
-function TCave.EnterMovePoints(Army: TArmy; Selection: Byte): Shortint;
+function TCave.EnterMovePoints(Army: TArmy; Selection: Byte): Integer;
 var Field: TMapField; L: Integer;
 begin
   if FEntrance = ceDown then L := GetLhx + 1 else L := GetLhx - 1;
   Field := WorldMap^.MapContainer.GetField(GetXhx, GetYhx, L);
-  Result := CaveArmyMovePoints(Army, Selection, Field.TerrainType, Field.OverlayType);
+  Result := Army.MoveOnMovePoints(Selection, Field.TerrainType, Field.OverlayType);
 end;
 
 function TCave.CanEnterSelection(Units: TUnitList): Byte;
@@ -308,8 +281,8 @@ begin
   Result := 0;
   for I := 0 to Units.Count - 1 do
   begin
-    AUnit := CaveUnit(Units, I);
-    if CaveUnitCost(AUnit, Field.TerrainType, Field.OverlayType) <=
+    AUnit := Units.GetUnit(I);
+    if AUnit.MovePointCost(Field.TerrainType, Field.OverlayType) <=
       AUnit.GetMovePoints then Inc(Result, Byte(1) shl I);
   end;
 end;
@@ -394,11 +367,11 @@ begin
   begin
     ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
     if CanEnterSelection(TUnitList(ArmyHS.FArmy)) <>
-      CaveValidateSelection(TArmy(ArmyHS.FArmy), $FF) then
+      TArmy(ArmyHS.FArmy).ValidateSelection($FF) then
     begin
       Log := TEnterCaveEventLog.Create(nil);
       Log.FCave := Self;
-      Log.FMessage.Text := TranslateCaveName(SplitOnEnterCaveWarningRStr);
+      Log.FMessage.Text := TranslateRStr(SplitOnEnterCaveWarningRStr);
       Log.FButtons := mebYesNo;
       Log.Execute(True, etUser, nil);
       Log.Release;
@@ -431,7 +404,7 @@ begin
 end;
 
 class function TCaveResource.ResourceEditName: string;
-begin Result := TranslateCaveName(CaveRStr); end;
+begin Result := TranslateRStr(CaveRStr); end;
 
 class function TCaveResource.ClassID: Integer;
 begin Result := $2037F; end;
