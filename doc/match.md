@@ -416,15 +416,20 @@ table because an arm is a few bytes shorter. Those were left unchanged.
 
 Each group loads every alias file that belongs to it, and two files may not share a key.
 AoWTCPCK therefore reads `aliases/T1.json` through `T3.json` as well as `match-aliases.json`:
-512 of 515 functions, 175515 of 178825 bytes. `FindTarget` and `ChooseTarget` differ.
-`BreathDir` is the original global name, so the address check reports 0 name conflicts in those
-515 functions. AoW.exe is 1277 of 1337 (216226 of 251611). AoWEd.exe is 827 of 865 (83341 of
-90518): `TAbilitySelectionDlg.CreateSelection` matches, and 818 of 864 remains the 2026-10-23
+512 of 515 functions, 175515 of 178825 bytes. One original address is aliased in the part
+that owns the routine. `FindTarget` and `ChooseTarget` differ. `BreathDir` is the original
+global name, so the address check reports 0 name conflicts in those 515 functions. AoW.exe is
+1276 of 1336 (216165 of 251550): 0x00455DFC is `TGeneral.PlayButtonSound`, and the extra alias
+at that address is gone. AoWEd.exe is 827 of 865 (83341 of 90518):
+`TAbilitySelectionDlg.CreateSelection` matches, and 818 of 864 remains the 2026-10-23
 measurement. P2 is 1005 of 1031 (90829 of 106860). Fourteen of the eighteen newly named routines
 match; `P2InitializeMovePoints`, `RegistrationCode`, `P2RegisterTouches` and
 `P2RegisterEnhancements` differ. P6c is 309 of 311 (38405 of 38687); `BltColumn` differs.
+P4 is 699 of 711 (64804 of 66152). Its ten `Register` routines belong to P6c, where they still
+match. P7 is 704 of 737 (79302 of 88560). `AoWEReg` belongs to P8, where it still matches.
 P5 stays 856 of 896 after `ConstructRoad` was recovered. Every other group keeps both its
-matching count and its byte count. No group lost a matching function. AbilityP's total fell by
+matching count and its byte count. Those three drops are a duplicate address leaving the part
+that does not own it. No other matching function stopped matching. AbilityP's total fell by
 two because those two addresses had been counted twice.
 
 `python tools/placeholders.py --build DIR --out data/placeholders.json` lists source stubs whose
