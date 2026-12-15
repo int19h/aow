@@ -1,5 +1,4 @@
 {
-  "FUN_00455dfc": "TMainForm.PlayInterfaceSound",
   "FUN_00415a74": "TLeaderSetupWin.LoadLeader",
   "FUN_00415a94": "TLeaderSetupWin.SaveLeader",
   "FUN_00415c40": "TLeaderSetupWin.UpdateSkillPoints",
