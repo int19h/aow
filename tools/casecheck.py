@@ -71,9 +71,12 @@ def audit(inp):
     # The regular match selection can omit unnamed or smart-linked routines.
     # A module-wide audit must expose that missing coverage rather than report
     # success for just the convenient subset of tables.
+    # A partial group shares the module's signature file. Tables that belong to
+    # another part are not missing coverage of this group.
     paired = {f.ova for f in inp.functions}
+    scope = getattr(inp, 'in_scope', None)
     for name, (start, size) in inp.sigs.items():
-        if start in paired:
+        if start in paired or (scope is not None and not scope(name)):
             continue
         extent = original_extent(inp.sigs, start, size)
         stream = match.decode_stream(md, inp.old, start, extent, inp.old_exception)

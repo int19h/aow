@@ -6,8 +6,8 @@ while the original at that address is a real body. An empty or constant-only
 original is not a stub: its size and instructions are checked. A pair that matches
 is not a stub either: the original body is that same body. Match totals are not
 changed. A source stub that names an unpaired original address in the comment
-next to it is recorded too (ConstructRoad is one of these); that link is not a
-match pair.
+next to it is recorded too; that link is not a match pair. A routine the
+linker dropped, whose name still matches a stub body, is recorded the same way.
 
 Usage, from the repository root, after tools/checkall.py has built the hosts:
 
@@ -42,6 +42,9 @@ MARKER = re.compile(
     r'placeholder|\bstubs?\b|declaration required|not recovered|not implemented|\bblocked\b',
     re.I)
 ADDRESS_COMMENT = re.compile(r'\$([0-9A-Fa-f]{6,8})\b')
+# Enum constants in this source are a short lowercase prefix plus a capital:
+# alNone, msAir, gbHunt. FAbilityID is a field and TFoo is a type, not a constant.
+ENUM_CONST = re.compile(r'[a-z]{1,4}[A-Z][A-Za-z0-9_]*$')
 EDITOR_MODULES = {'AoWEd', 'ILToolsP'}
 # v1.36 does not load AbilityP. A caller there is not the game and not the editor.
 UNLOADED_MODULES = {'AbilityP'}
@@ -77,7 +80,13 @@ def _tokenize_file(path, stack):
     if path in stack:
         return []
     stack.append(path)
-    text = path.read_text(encoding='latin1')
+    try:
+        return _tokenize_text(path.read_text(encoding='latin1'), path, stack)
+    finally:
+        stack.pop()
+
+
+def _tokenize_text(text, path, stack):
     tokens = []
     i, n, line = 0, len(text), 1
     while i < n:
@@ -164,7 +173,6 @@ def _tokenize_file(path, stack):
             continue
         tokens.append(Token('punct', ch, path, line))
         i += 1
-    stack.pop()
     return tokens
 
 
@@ -302,10 +310,28 @@ def _is_const(tokens, k):
     if k >= len(tokens):
         return k
     token = tokens[k]
+    if token.kind == 'punct' and token.text in ('+', '-'):
+        # Result := -1. A sign in front of a name is an expression, not a literal.
+        if k + 1 < len(tokens) and tokens[k + 1].kind == 'num':
+            return k + 2
+        return None
     if token.kind in ('num', 'str'):
         return k + 1
-    if token.kind == 'id' and token.low() in ('nil', 'true', 'false'):
-        return k + 1
+    if token.kind == 'id':
+        if token.low() in ('nil', 'true', 'false'):
+            return k + 1
+        # A call or a typecast has '('. A field, a bare method or a constructor
+        # is not a constant either. Enum names (alNone) and dotted enum names are.
+        if token.low() == 'inherited' or not ENUM_CONST.match(token.text):
+            return None
+        end = k + 1
+        while end + 1 < len(tokens) and tokens[end].text == '.' and ENUM_CONST.match(tokens[end + 1].text or ''):
+            end += 2
+        if end < len(tokens) and tokens[end].text == '.':
+            return None
+        if end < len(tokens) and tokens[end].kind == 'punct' and tokens[end].text == '(':
+            return None
+        return end
     if token.kind == 'punct' and token.text == '[':
         k += 1
         while k < len(tokens) and not (tokens[k].kind == 'punct' and tokens[k].text == ']'):
@@ -324,24 +350,51 @@ def _is_const(tokens, k):
     return None
 
 
-def _is_inherited(tokens):
+def _skip_paren(tokens, k):
+    """Index just past the parenthesis group that starts at k, or None."""
+    if k >= len(tokens) or tokens[k].text != '(':
+        return None
+    depth = 0
+    while k < len(tokens):
+        if tokens[k].text == '(':
+            depth += 1
+        elif tokens[k].text == ')':
+            depth -= 1
+            if depth == 0:
+                return k + 1
+        k += 1
+    return None
+
+
+def _inherited_tail(tokens):
+    """tokens start at inherited and contain nothing else but the call."""
     if not tokens or tokens[0].low() != 'inherited':
         return False
     k = 1
     if k < len(tokens) and tokens[k].kind == 'id':
         k += 1
-    if k < len(tokens) and tokens[k].kind == 'punct' and tokens[k].text == '(':
-        depth = 0
-        while k < len(tokens):
-            if tokens[k].text == '(':
-                depth += 1
-            elif tokens[k].text == ')':
-                depth -= 1
-                if depth == 0:
-                    k += 1
-                    break
-            k += 1
+        while k + 1 < len(tokens) and tokens[k].text == '.' and tokens[k + 1].kind == 'id':
+            k += 2
+    if k < len(tokens) and tokens[k].text == '(':
+        end = _skip_paren(tokens, k)
+        if end is None:
+            return False
+        k = end
     return k == len(tokens)
+
+
+def _is_inherited(tokens):
+    if not tokens:
+        return False
+    if tokens[0].low() == 'inherited':
+        return _inherited_tail(tokens)
+    # Result := TClass(inherited Create(...))
+    if tokens[0].kind == 'id' and len(tokens) >= 4 and tokens[1].text == '(':
+        end = _skip_paren(tokens, 1)
+        if end != len(tokens):
+            return False
+        return _inherited_tail(tokens[2:end - 1])
+    return False
 
 
 def _is_constant_statement(tokens, routine_name):
@@ -361,6 +414,10 @@ def _is_inherited_statement(tokens, routine_name):
     return False
 
 
+def _is_exit(tokens):
+    return len(tokens) == 1 and tokens[0].low() == 'exit'
+
+
 def _classify(body, preceding, routine_name):
     marker_text = preceding
     leading = []
@@ -374,12 +431,16 @@ def _classify(body, preceding, routine_name):
     marker = bool(MARKER.search(marker_text))
     notes = [int(value, 16) for value in ADDRESS_COMMENT.findall(marker_text)]
     statements = _statements(body)
-    if not statements:
+    stubby = (_is_constant_statement, _is_inherited_statement)
+    if not statements or all(_is_exit(item) for item in statements):
         kind = 'empty'
-    elif len(statements) == 1 and _is_constant_statement(statements[0], routine_name):
-        kind = 'constant'
-    elif len(statements) == 1 and _is_inherited_statement(statements[0], routine_name):
-        kind = 'inherited'
+    elif all(_is_exit(item) or any(check(item, routine_name) for check in stubby) for item in statements):
+        # Every statement is a constant result, an inherited call, or Exit.
+        # One real statement keeps the routine real. A constant wins over inherited.
+        if any(_is_constant_statement(item, routine_name) for item in statements):
+            kind = 'constant'
+        else:
+            kind = 'inherited'
     elif marker:
         kind = 'marked'
     else:
@@ -452,10 +513,11 @@ def _parse_implementation(tokens, i, unit, enclosing, found):
     return i
 
 
-def _parse_unit(tokens, unit):
+def _parse_unit(tokens, unit, program=False):
     found = []
     i, n = 0, len(tokens)
-    in_impl = False
+    # A program has no implementation keyword. Its routines are the body.
+    in_impl = program
     while i < n:
         low = _id(tokens, i)
         if low == 'implementation' and not _starts_type(tokens, i):
@@ -488,14 +550,20 @@ def parse_source():
     by_address = collections.defaultdict(list)
     unit_names = set()
     for path in sorted(SOURCE.rglob('*')):
-        if path.suffix.lower() != '.pas' or 'imports' in path.parts:
+        suffix = path.suffix.lower()
+        if suffix not in ('.pas', '.dpr') or 'imports' in path.parts:
             continue
         text = path.read_text(encoding='latin1')
-        match = re.search(r'(?im)^\s*unit\s+(\w+)\s*;', text)
+        if suffix == '.dpr':
+            match = re.search(r'(?im)^\s*program\s+(\w+)\s*;', text)
+            program = True
+        else:
+            match = re.search(r'(?im)^\s*unit\s+(\w+)\s*;', text)
+            program = False
         if not match:
             continue
         unit_names.add(match.group(1).lower())
-        for routine in _parse_unit(_tokenize_file(path, []), match.group(1)):
+        for routine in _parse_unit(_tokenize_file(path, []), match.group(1), program=program):
             by_key[(routine.unit.lower(), routine.qual.lower())].append(routine)
             for address in routine.address_notes:
                 by_address[address].append(routine)
@@ -600,7 +668,7 @@ def _load_signatures(binary):
     rows = []
     for row in json.loads(path.read_text(encoding='utf-8')):
         rows.append({
-            'name': row['name'].split('@')[0],
+            'name': modules.signature_name(row['name']),
             'address': int(row['addr'], 16),
             'size': row['size'],
         })
@@ -634,6 +702,39 @@ def _host_files(build, item):
     owner = modules.group(item['links']) if item['links'] else item
     directory = Path(build) / 'hosts' / owner['name']
     return directory / (owner['host'] + '.exe'), directory / (owner['host'] + '.map')
+
+
+def _routine_for_signature(by_key, name):
+    """The source routine a signature names in its own unit.
+
+    Another unit's copy of the same qual is not this routine. A one-part name
+    matches only when a single source routine has that qual.
+    """
+    parts = [part.casefold() for part in name.split('.')]
+    if not parts or parts[0].startswith('fun_'):
+        return None
+    if len(parts) >= 3:
+        chosen = list(by_key.get((parts[0], '.'.join(parts[1:])), []))
+    elif len(parts) == 2:
+        chosen = list(by_key.get((parts[0], parts[1]), []))
+    else:
+        chosen = [item for items in by_key.values() for item in items if item.qual.casefold() == parts[0]]
+    if len(chosen) == 1:
+        return chosen[0]
+    return None
+
+
+def _linked_name(by_key, name):
+    """True when some source routine already accounts for this signature name."""
+    parts = [part.casefold() for part in name.split('.')]
+    if not parts or parts[0].startswith('fun_'):
+        return False
+    quals = {qual for (_, qual) in by_key}
+    unit_quals = {unit + '.' + qual for unit, qual in by_key}
+    lowered = '.'.join(parts)
+    if lowered in unit_quals or lowered in quals:
+        return True
+    return len(parts) == 3 and '.'.join(parts[1:]) in quals
 
 
 def _reach(callers, stubs, matched):
@@ -684,8 +785,7 @@ def inventory(build):
             paired[binary].add(function.ova)
             if function.name not in failed:
                 matched.add((item['module'], function.ova))
-            loc = match.resolve(inp.syms, function.name)
-            hint = _hint_for(hints, loc[1], function.nsize) if loc else None
+            hint = _hint_for(hints, function.nva - inp.text, function.nsize)
             pair_rows.append((item, function, hint, layout.owner_at(function.nva)))
         print('paired %s %d' % (item['name'], len(inp.functions)), flush=True)
 
@@ -792,6 +892,32 @@ def inventory(build):
                 'matched': False,
             })
 
+    for binary, rows in sigs_by_binary.items():
+        module = next(item['module'] for item in modules.GROUPS if item['binary'] == binary)
+        image = images[binary]
+        for row in rows:
+            if row['address'] in paired[binary] or row['address'] in used_addresses[binary]:
+                continue
+            routine = _routine_for_signature(by_key, row['name'])
+            if routine is None or not routine.kind:
+                continue
+            if trivial_body(image, row['address'], row['size']):
+                continue
+            used_addresses[binary].add(row['address'])
+            stubs.append({
+                'module': module,
+                'binary': binary,
+                'routine': routine.qual,
+                'original': row['name'],
+                'address': row['address'],
+                'size': row['size'],
+                'source': _rel(routine.path),
+                'line': routine.line,
+                'kind': routine.kind,
+                'pairing': 'name',
+                'matched': False,
+            })
+
     print('stub candidates %d' % len(stubs), flush=True)
     callers = collections.defaultdict(set)
     nodes = {}
@@ -853,12 +979,9 @@ def inventory(build):
         item.pop('matched', None)
 
     missing = []
-    # Case-folded Unit.Qual and Qual. A Ghidra FUN_ name is a counterpart only
-    # through a match pair or an address comment, both of which are excluded above.
-    source_names = set()
-    for (unit, qual), routines in by_key.items():
-        source_names.add(qual)
-        source_names.add(unit + '.' + qual)
+    # A Ghidra FUN_ name is a counterpart only through a match pair or an
+    # address comment. A source routine of the same name was linked out: a
+    # real body is not missing, and a stub body was recorded above.
     units_present = unit_names
     for binary, rows in sigs_by_binary.items():
         module = next(item['module'] for item in modules.GROUPS if item['binary'] == binary)
@@ -872,13 +995,7 @@ def inventory(build):
             if (len(parts) == 2 and parts[0] in units_present
                     and parts[1] in (parts[0], 'finalization')):
                 continue
-            linked = False
-            if not lowered.startswith('fun_'):
-                linked = lowered in source_names
-                # Unit.Class.Method has a counterpart when Class.Method is implemented.
-                if not linked and len(parts) == 3:
-                    linked = '.'.join(parts[1:]) in source_names
-            if linked or row['address'] in cited:
+            if row['address'] in cited or _linked_name(by_key, row['name']):
                 continue
             missing.append({
                 'module': module,
@@ -955,7 +1072,7 @@ def _self_test():
     kinds = collections.Counter(item.kind or 'real' for items in by_key.values() for item in items)
     print('kinds', dict(kinds), flush=True)
     found = [item for items in by_key.values() for item in items if item.qual.lower() == 'constructroad']
-    if len(found) != 1 or found[0].kind != 'constant' or found[0].line != 5490:
+    if len(found) != 1 or found[0].kind is not None or found[0].line != 5490:
         raise SystemExit('ConstructRoad parse failed: %s' % [(item.kind, item.line, item.path) for item in found])
     strike = [item for items in by_key.values() for item in items if item.qual.lower() == 'registerstrikeabilities']
     if len(strike) != 1 or strike[0].kind != 'empty':
@@ -971,6 +1088,36 @@ def _self_test():
     bit = [item for items in by_key.values() for item in items if item.qual.lower() == 'tbitlist.add']
     if len(bit) != 1 or bit[0].line != 4590:
         raise SystemExit('TBitList.Add parse failed: %s' % [(item.kind, item.line) for item in bit])
+    can = [item for items in by_key.values() for item in items if item.qual.lower() == 'canstartgame']
+    if len(can) != 1 or can[0].kind is not None:
+        raise SystemExit('CanStartGame parse failed: %s' % [(item.kind, item.line, item.path) for item in can])
+
+    def kind_of(body, name='Foo'):
+        text = 'function %s: Integer;\nbegin\n%s\nend;\n' % (name, body)
+        found_body = _parse_unit(_tokenize_text(text, Path('synthetic.pas'), []), 'Synthetic', program=True)
+        if len(found_body) != 1:
+            raise SystemExit('synthetic parse failed for %r: %s' % (body, len(found_body)))
+        return found_body[0].kind
+
+    expected = {
+        'Result := -1;': 'constant',
+        'Result := alNone;': 'constant',
+        'Result := msAir.alNone;': 'constant',
+        'Result := FAbilityID;': None,
+        'Result := Foo();': None,
+        'Result := Integer(x);': None,
+        'Result := TFoo.Create;': None,
+        'Result := TClass(inherited Create(AOwner));': 'inherited',
+        'inherited TParent.Create(AOwner);': 'inherited',
+        'Result := -1;\nExit;': 'constant',
+        'inherited Create(AOwner);\nExit;': 'inherited',
+        'Result := -1;\nBar();': None,
+        'Exit;': 'empty',
+    }
+    for body, kind in expected.items():
+        got = kind_of(body)
+        if got != kind:
+            raise SystemExit('synthetic %r classified %s, expected %s' % (body, got, kind))
     print('parse-only ok', flush=True)
 
 

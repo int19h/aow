@@ -93,17 +93,122 @@ def map_symbols(map_path):
     return syms, seg_base
 
 
-def resolve(syms, name):
-    """A map symbol: 'Name' (first occurrence) or 'Name<Owner' (the occurrence of Name with the highest address
-    below Owner, for a nested function or helper that the compiler emits right before the function using it)."""
+def map_units(map_path):
+    """CODE/DATA ranges from the map's M= lines: (segment, start, end, unit)."""
+    ranges = []
+    for line in open(map_path, encoding='latin1'):
+        m = re.match(r'\s*(\d{4}):([\da-fA-F]{8})\s+([\da-fA-F]{8})\s+C=\S+\s+S=\S+\s+G=\S+\s+M=(\S+)', line)
+        if m:
+            seg, off, size, unit = m.groups()
+            start = int(off, 16)
+            ranges.append((seg, start, start + int(size, 16), unit))
+    ranges.sort()
+    return ranges
+
+
+def unit_at(ranges, seg, off):
+    """Owning unit of a map offset, or None when the map has no range for it."""
+    for item_seg, start, end, unit in ranges or ():
+        if item_seg == seg and start <= off < end:
+            return unit
+    return None
+
+
+def resolve(syms, name, unit=None, ranges=None):
+    """A map symbol in a unit.
+
+    'Name' is the occurrence in `unit` when a unit is given, and the first
+    occurrence otherwise. 'Name<Owner' is the occurrence of Name with the
+    highest address below Owner, and both must belong to the same unit. A
+    repeated class or Register in another unit is not a stand-in.
+    """
     if '<' in name:
-        n, owner = name.split('<')
-        if n not in syms or owner not in syms:
+        nested, owner = name.split('<', 1)
+        if nested not in syms or owner not in syms:
             return None
-        oseg, ooff = syms[owner][0]
-        cands = [off for seg, off in syms[n] if seg == oseg and off < ooff]
-        return (oseg, max(cands)) if cands else None
-    return syms[name][0] if name in syms else None
+        for oseg, ooff in syms[owner]:
+            owner_unit = unit_at(ranges, oseg, ooff) if ranges is not None else None
+            if unit and owner_unit and owner_unit.casefold() != unit.casefold():
+                continue
+            candidates = []
+            for seg, off in syms[nested]:
+                if seg != oseg or off >= ooff:
+                    continue
+                if ranges is not None and unit_at(ranges, seg, off) != owner_unit:
+                    continue
+                candidates.append(off)
+            if candidates:
+                return oseg, max(candidates)
+        return None
+    locations = syms.get(name)
+    if not locations:
+        return None
+    if unit and ranges is not None:
+        for seg, off in locations:
+            found = unit_at(ranges, seg, off)
+            if found and found.casefold() == unit.casefold():
+                return seg, off
+        return None
+    return locations[0]
+
+
+def apply_alias_sizes(sigs, aliases):
+    """An address:size alias names a function the signature export missed."""
+    for key in aliases:
+        if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+            address, size = key.split(':')
+            sigs[key] = (int(address, 16), int(size))
+
+
+def select_pairs(syms, sigs, classes, units, aliases, ranges):
+    """(map name, original name or None, occurrence or None) in match order.
+
+    A package signature is Unit.Class.Method. The map occurrence compared with
+    it is the one that unit owns. Another unit's copy of the same class is not
+    a second measurement of that signature. An executable signature is
+    Class.Method and has no unit; only the first map occurrence is compared,
+    which is the occurrence resolve() used to return for every copy.
+    """
+    pairs = []
+    aliased = set(aliases.values())
+    alias_addrs = {int(k.split(':')[0], 16) for k in aliases if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', k)}
+    code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
+    for spec in classes:
+        oc, _, nc = spec.partition('=')
+        nc = nc or oc
+        prefix = nc + '.'
+        for off, name in code_syms:
+            if not name.startswith(prefix) or name in aliased:
+                continue
+            method = name[len(prefix):]
+            qualified, bare = [], []
+            for key in sigs:
+                if key == oc + '.' + method or key.endswith('.' + oc + '.' + method):
+                    (qualified if key.count('.') >= 2 else bare).append(key)
+            orig_name = None
+            if qualified:
+                owner = unit_at(ranges, '0001', off)
+                for key in qualified:
+                    if owner and key.split('.')[0].casefold() == owner.casefold():
+                        orig_name = key
+            elif bare:
+                first = next((loc for loc in syms[name] if loc[0] == '0001'), None)
+                if first != ('0001', off):
+                    continue
+                orig_name = bare[-1]
+            if orig_name is not None and sigs[orig_name][0] in alias_addrs:
+                continue
+            pairs.append((name, orig_name, ('0001', off)))
+    for unit in units:
+        for key in sorted(sigs, key=lambda item: sigs[item][0]):
+            parts = key.split('.')
+            if (len(parts) == 2 and parts[0] == unit and parts[1] in syms
+                    and parts[1] not in aliased and key not in aliases
+                    and parts[1] not in (unit, 'Finalization')):
+                pairs.append((parts[1], key, None))
+    for orig_name, name in aliases.items():
+        pairs.append((name, orig_name if orig_name in sigs else None, None))
+    return pairs
 
 
 def normalize(ins, img):
@@ -179,8 +284,10 @@ def main():
     syms, segs = map_symbols(mapf)
     sigs = {}
     for fn in json.load(open(sigf, encoding='utf-8')):
-        n = fn['name'].split('@')[0]
+        n = modules.signature_name(fn['name'])
         sigs[n] = (int(fn['addr'], 16), fn['size'])
+    apply_alias_sizes(sigs, aliases)
+    ranges = map_units(mapf)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     # code segment 0001 starts at the first section's VA
@@ -192,49 +299,26 @@ def main():
         new_on_exc = text_va + syms['@HandleOnException'][0][1]
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
 
-    # (map name, original name) pairs to compare
-    pairs = []
-    aliased = set(aliases.values())   # map names that an alias pairs with their original later
-    # an "address:size" alias for a function that also has a (too short) signature entry replaces it
-    alias_addrs = {int(k.split(':')[0], 16) for k in aliases if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', k)}
-    for spec in classes:
-        oc, _, nc = spec.partition('=')
-        nc = nc or oc
-        for off, name in code_syms:
-            if not name.startswith(nc + '.'):
-                continue
-            method = name[len(nc) + 1:]
-            if name in aliased:
-                continue
-            orig_name = None
-            for k in sigs:
-                if k == oc + '.' + method or k.endswith('.' + oc + '.' + method):
-                    orig_name = k
-            if orig_name is not None and sigs[orig_name][0] in alias_addrs:
-                continue
-            pairs.append((name, orig_name))
-    for unit in units:
-        for k in sorted(sigs, key=lambda k: sigs[k][0]):
-            parts = k.split('.')
-            if len(parts) == 2 and parts[0] == unit and parts[1] in syms and parts[1] not in aliased                     and k not in aliases and parts[1] not in (unit, 'Finalization'):
-                pairs.append((parts[1], k))
-    for orig_name, name in aliases.items():
-        if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', orig_name):
-            # a function Ghidra did not name: "address:size" in hex and bytes
-            addr, size = orig_name.split(':')
-            sigs[orig_name] = (int(addr, 16), int(size))
-        pairs.append((name, orig_name if orig_name in sigs else None))
+    pairs = select_pairs(syms, sigs, classes, units, aliases, ranges)
 
     from types import SimpleNamespace
     from match_flow import helper_addresses
     helpers = helper_addresses(SimpleNamespace(old=old, syms=syms, text=text_va))
     total = ident = 0
     total_bytes = ident_bytes = 0
-    for name, orig_name in pairs:
+    for name, orig_name, occurrence in pairs:
         if orig_name is None:
             print('%-40s no original' % name)
             continue
-        loc = resolve(syms, name)
+        # A unit routine's map name is the bare identifier (Register) and its
+        # signature is Unit.Name. An alias such as Class.vmt0C -> Class.Method
+        # also has a one-dot original name, but the map name contains a dot;
+        # scoping that to a unit called "Class" drops the pair.
+        owner = None
+        if (occurrence is None and '<' not in name and '.' not in name
+                and orig_name.count('.') == 1):
+            owner = orig_name.split('.')[0]
+        loc = occurrence or resolve(syms, name, unit=owner, ranges=ranges)
         if loc is None:
             print('%-40s not in map (unreferenced, smart-linked out?)' % name)
             continue

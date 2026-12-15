@@ -12,12 +12,16 @@ their match totals stay the baseline. AbilityP is covered here and is not part
 of the game build: v1.36 does not load it.
 """
 import json
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'src' / 'delphi3'
+# Checkers are separate processes. checkall.py points them at the tree it
+# compiled (git archive HEAD, or a copy of the worktree) so alias files and
+# intf_*.inc come from that tree rather than from a later worktree edit.
+SOURCE = Path(os.environ['AOW_COVERAGE_SOURCE']) if os.environ.get('AOW_COVERAGE_SOURCE') else ROOT / 'src' / 'delphi3'
 GAME = Path(r'D:\Games\GOG\Age of Wonders')
 DELPHI = Path(r'C:\Tools\Delphi3')
 
@@ -74,6 +78,12 @@ def _part_aliases(part):
         path = directory / (part + suffix + '.json')
         if path.is_file():
             found.append('AoWEPACK/aliases/' + path.name)
+    # The package-level file is not a part slice. P1 loads it so an entry
+    # there is measured once; the other parts do not load it again.
+    if part == 'P1':
+        shared = SOURCE / 'AoWEPACK' / 'match-aliases.json'
+        if shared.is_file():
+            found.append('AoWEPACK/match-aliases.json')
     return found
 
 
@@ -154,7 +164,7 @@ GROUPS = [
             'CombatHex', 'CombatILTer', 'CombatObstacle', 'CombatRoad', 'CombatStructure',
             'CombatTE', 'CombatTerrain', 'FleeLoc', 'House', 'IsoCombatHex', 'MainStructure',
             'OverviewUnit', 'SingleCombatHex', 'Townhall', 'WorkShop'],
-           ['AoWTCPCK/match-aliases.json']),
+           'directory'),
     _aowepack('P1', _P1_UNITS, 'intf'),
     _aowepack('P2', [], 'intf', 'P1'),
     _aowepack('P3', [], 'intf', 'P1'),
@@ -208,13 +218,22 @@ def host_key(group):
 
 
 @lru_cache(maxsize=None)
+def signature_name(name):
+    """Drop a trailing @HHHHHHHH export hash.
+
+    Unit.Class.Method@HASH becomes Unit.Class.Method. PKG.@GetPackageInfoTable@HASH
+    keeps the export name. Splitting on the first @ used to turn that into "PKG.".
+    """
+    return re.sub(r'@[0-9A-Fa-f]{8}$', '', name)
+
+
 def signatures(binary):
     path = ROOT / 'data' / 'signatures' / (binary + '.json')
     with path.open(encoding='utf-8') as handle:
         rows = json.load(handle)
     names = []
     for row in rows:
-        names.append(row['name'].split('@')[0])
+        names.append(signature_name(row['name']))
     return names
 
 
@@ -305,7 +324,7 @@ def classes_of(name):
     return sorted(_classes_of_units(item['binary'], item['units']))
 
 
-def alias_paths(name):
+def _list_alias_paths(name):
     item = group(name)
     if item['aliases'] == 'directory':
         paths = sorted((SOURCE / item['source'] / 'aliases').glob('*.json'))
@@ -319,6 +338,26 @@ def alias_paths(name):
         if not path.is_file():
             raise FileNotFoundError(path)
         paths.append(path)
+    return paths
+
+
+def alias_paths(name):
+    """Alias files for one group, in load order.
+
+    A later file must not replace an earlier file's key. Two files that name
+    the same original used to do that silently, and the surviving value was
+    whichever file sorted last.
+    """
+    paths = _list_alias_paths(name)
+    seen = {}
+    for path in paths:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        if not isinstance(data, dict):
+            raise ValueError('alias file %s is not an object' % path)
+        for key in data:
+            if key in seen:
+                raise ValueError('alias key %s in %s overrides %s' % (key, path, seen[key]))
+            seen[key] = path
     return paths
 
 
@@ -341,19 +380,20 @@ def expand_group(argv):
     """Replace `--group NAME exe map` with that group's match arguments.
 
     Checkers call this before their own option parsing. Without `--group` the
-    argument list is unchanged.
+    argument list is unchanged. Options other than the group itself, such as
+    `--show Method`, stay in front of the positional arguments.
     """
     argv = list(argv)
     if '--group' not in argv:
         return argv
     index = argv.index('--group')
-    if index + 1 >= len(argv):
-        raise SystemExit('missing group name after --group')
-    name = argv[index + 1]
-    rest = argv[:index] + argv[index + 2:]
-    if any(item.startswith('--') for item in rest) or len(rest) != 2:
-        raise SystemExit('--group NAME expects compiled.exe compiled.map and no other options')
-    return match_argv(name, rest[0], rest[1])
+    if index + 3 >= len(argv):
+        raise SystemExit('--group NAME expects compiled.exe compiled.map')
+    name, exe, map_path = argv[index + 1], argv[index + 2], argv[index + 3]
+    if exe.startswith('--') or map_path.startswith('--'):
+        raise SystemExit('--group NAME expects compiled.exe compiled.map')
+    extra = argv[:index] + argv[index + 4:]
+    return extra + match_argv(name, exe, map_path)
 
 
 def covered_units():

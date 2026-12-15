@@ -3,8 +3,9 @@
 Usage: callcheck.py [--json FILE] [--all] <match.py arguments>
        callcheck.py --build DIRECTORY [--json FILE]
 
---all augments the selected functions with every independently named or aliased
-pair in the module, including duplicate implementations. --build audits every
+The group path always pairs duplicate copies of a uniquely aliased routine
+(complete_inputs). --all also reports functions that stay unpaired, scoped to
+the group's units, classes and aliases. --build audits every
 module in a game build (tools/modules.py PACKAGES and PROGRAMS, plus the
 link-only IMPORTS), using the existing signature/alias inventories. --group
 NAME exe map reads that coverage group's units, aliases and classes from
@@ -68,6 +69,11 @@ def complete_inputs(inp, alias_files=()):
     for on in list(inp.sigs):
         if not addrcheck.known(on):
             continue
+        # A coverage group must not pull in every uniquely named routine of a
+        # host it shares. The alias loop below still keeps every copy of a
+        # routine that one alias names.
+        if getattr(inp, 'scoped', False) and not inp.in_scope(on):
+            continue
         candidates = code.get(addrcheck.unhash(on).casefold(), set())
         # Executable signatures omit the unit for class methods. Require a
         # unique symbol, rather than picking the last same-named unit routine.
@@ -83,14 +89,16 @@ def complete_inputs(inp, alias_files=()):
                 inp.sigs[on] = int(address, 16), int(size)
             else:
                 continue
-        loc = match.resolve(inp.syms, name)
+        loc = match.resolve(inp.syms, name, ranges=getattr(inp, 'ranges', None))
         if loc and loc[0] == '0001':
             add(name, on, loc[1])
         bare = name.split('<')[0]
-        # Multiple copies of a recovered routine must all be audited. A
-        # repeated nested-function name used for different originals is not
-        # enough evidence to associate every occurrence.
-        if len(alias_targets[bare.casefold()]) == 1:
+        # A bare name with one original (StartGame, kept in two units) is
+        # audited at every copy. A dotted method is one occurrence, already
+        # chosen by Name<Owner. Finalization and Initialization are a different
+        # routine in every unit, including the host's RTL, so they are not copies.
+        per_unit = '.' in bare or bare.casefold() in ('finalization', 'initialization')
+        if len(alias_targets[bare.casefold()]) == 1 and not per_unit:
             for off in short.get(bare.casefold(), ()):
                 unit = layout.owner('0001', off)
                 add((unit + '.' if unit else '') + bare, on, off)
@@ -341,21 +349,68 @@ def audit(inp, names=None, report_unpaired=False):
         findings.extend(dict(**row, **problem) for problem in problems)
     if report_unpaired:
         paired = {f.ova for f in inp.functions}
+        scope = getattr(inp, 'in_scope', None)
+        compiled_scope = getattr(inp, 'compiled_in_scope', None)
         for name, (va, size) in inp.sigs.items():
-            if va not in paired:
+            if va not in paired and (scope is None or scope(name)):
                 findings.append(dict(function=name, original_pc=hex(va), classification='unpaired_function', side='original'))
         paired_new = {f.nva for f in inp.functions}
         layout = names.layout
         for name, locs in inp.syms.items():
             for seg, off in locs:
-                if seg == '0001' and inp.text + off not in paired_new:
-                    findings.append(dict(function=(layout.owner(seg, off) or '?') + '.' + name,
-                                         compiled_pc=hex(inp.text + off), classification='unpaired_function', side='compiled'))
+                if seg != '0001' or inp.text + off in paired_new:
+                    continue
+                unit = layout.owner(seg, off)
+                if compiled_scope is not None and not compiled_scope(unit, name):
+                    continue
+                findings.append(dict(function=(unit or '?') + '.' + name,
+                                     compiled_pc=hex(inp.text + off), classification='unpaired_function', side='compiled'))
     counts = dict(functions=len(inventory), original_functions=len({va for va, _ in inp.sigs.values()}),
                   paired_original_functions=len({f.ova for f in inp.functions}),
                   calls=sum(len(r['original_calls']) for r in inventory),
                   classifications=dict(collections.Counter(r['classification'] for r in findings)))
     return dict(module=inp.original_path.name, counts=counts, findings=findings, inventory=inventory)
+
+
+def _group_alias_files(stem):
+    """Alias files the coverage groups of one binary load, in group order.
+
+    A package split into parts (AoWEPACK, Enginep) has several groups. The
+    union is the module's alias set. A later group's file is not a second copy
+    when the path was already named.
+    """
+    import modules
+    found, seen = [], set()
+    for item in modules.GROUPS:
+        if Path(item['binary']).stem.casefold() != stem.casefold():
+            continue
+        for path in modules.alias_paths(item['name']):
+            key = str(path.resolve()).casefold()
+            if key not in seen:
+                seen.add(key)
+                found.append(path)
+    return found
+
+
+def _fallback_alias_files(stem, link_only):
+    """Link-only imports are not coverage groups. Read the files on disk."""
+    import modules
+    roots = [modules.SOURCE / 'imports' / stem] if link_only else []
+    roots.append(modules.SOURCE / stem)
+    found, seen = [], set()
+    for source in roots:
+        for path in sorted((source / 'aliases').glob('*.json')):
+            key = str(path.resolve()).casefold()
+            if key not in seen:
+                seen.add(key)
+                found.append(path)
+        shared = source / 'match-aliases.json'
+        if shared.is_file():
+            key = str(shared.resolve()).casefold()
+            if key not in seen:
+                seen.add(key)
+                found.append(shared)
+    return found
 
 
 def build_audit(build):
@@ -373,12 +428,7 @@ def build_audit(build):
         if not sig.is_file():
             results.append(dict(module=module, counts={}, findings=[dict(classification='missing_signature_inventory')], inventory=[]))
             continue
-        source = ROOT / 'src' / 'delphi3' / stem
-        alias_files = sorted((source / 'aliases').glob('*.json'))
-        alias_files += [p for p in (source / 'match-aliases.json',) if p.is_file()]
-        if stem == 'Enginep':
-            source = source.parent
-            alias_files += [source / 'match-aliases.json'] + sorted((source / 'aliases').glob('*.json'))
+        alias_files = _group_alias_files(stem) or _fallback_alias_files(stem, stem in link_only)
         argv = [str(directory / module), str(directory / (stem + '.map')), str(buildgame.GAME / module), str(sig)]
         inp = complete_inputs(addrcheck.Inputs(argv), alias_files)
         result = audit(inp, report_unpaired=True)
@@ -410,8 +460,7 @@ def main(argv=None):
         argv = modules.expand_group(argv)
         inp = addrcheck.Inputs(argv)
         aliases = [argv[i + 1] for i, value in enumerate(argv) if value == '--alias']
-        if whole:
-            complete_inputs(inp, aliases)
+        complete_inputs(inp, aliases)
         results = [audit(inp, report_unpaired=whole)]
         for row in results[0]['findings']:
             print(json.dumps(row))

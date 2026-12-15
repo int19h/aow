@@ -7,13 +7,16 @@ several groups share it (the AoWEPACK parts). Usage, from the repository root:
     python tools/checkall.py --out DIR Gfxepack P1
 
 --source head compiles git archive HEAD (the committed tree). --source worktree
-compiles the src/delphi3 tree as it is. Build products stay under --out.
+compiles the src/delphi3 tree as it is. Checkers read aliases and interface
+slices from that same tree (AOW_COVERAGE_SOURCE), not from a later edit.
+Build products stay under --out.
 A checker that finds differences still leaves its log; a failed build stops
 the run. The summary is out/summary.json.
 """
 import argparse
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -75,9 +78,11 @@ def compile_host(item, source_root, out):
     return exe, map_path
 
 
-def run_check(script, args, log_path):
+def run_check(script, args, log_path, source_root):
+    env = os.environ.copy()
+    env['AOW_COVERAGE_SOURCE'] = str(source_root)
     proc = subprocess.run([sys.executable, str(ROOT / 'tools' / script)] + args,
-                          cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                          cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     text = proc.stdout.decode('utf-8', errors='replace')
     log_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.write_text(text, encoding='utf-8')
@@ -92,13 +97,13 @@ def last_line(text, pattern):
     return found
 
 
-def check_group(item, exe, map_path, out, checks):
+def check_group(item, exe, map_path, out, checks, source_root):
     log_dir = out / 'logs' / item['name']
     log_dir.mkdir(parents=True, exist_ok=True)
     group_args = ['--group', item['name'], str(exe), str(map_path)]
     result = {'name': item['name'], 'module': item['module'], 'binary': item['binary']}
     if 'match' in checks:
-        code, text = run_check('match.py', group_args, log_dir / 'match.txt')
+        code, text = run_check('match.py', group_args, log_dir / 'match.txt', source_root)
         line = last_line(text, r'\d+ of \d+ functions match')
         if line is None:
             raise RuntimeError('match produced no total for ' + item['name'])
@@ -109,7 +114,7 @@ def check_group(item, exe, map_path, out, checks):
                            'log': str(log_dir / 'match.txt')}
         print('%-10s %s' % (item['name'], line), flush=True)
     if 'addr' in checks:
-        code, text = run_check('addrcheck.py', group_args, log_dir / 'addrcheck.txt')
+        code, text = run_check('addrcheck.py', group_args, log_dir / 'addrcheck.txt', source_root)
         line = last_line(text, r'\d+ findings in \d+ functions')
         if line is None:
             raise RuntimeError('addrcheck produced no total for ' + item['name'])
@@ -118,7 +123,7 @@ def check_group(item, exe, map_path, out, checks):
     if 'case' in checks:
         json_path = log_dir / 'casecheck.json'
         code, text = run_check('casecheck.py', ['--json', str(json_path)] + group_args,
-                               log_dir / 'casecheck.txt')
+                               log_dir / 'casecheck.txt', source_root)
         line = last_line(text, r'\d+ findings;')
         if line is None:
             raise RuntimeError('casecheck produced no total for ' + item['name'])
@@ -128,7 +133,7 @@ def check_group(item, exe, map_path, out, checks):
     if 'call' in checks:
         json_path = log_dir / 'callcheck.json'
         code, text = run_check('callcheck.py', ['--json', str(json_path)] + group_args,
-                               log_dir / 'callcheck.txt')
+                               log_dir / 'callcheck.txt', source_root)
         line = last_line(text, r'^Call audit:')
         if line is None:
             raise RuntimeError('callcheck produced no total for ' + item['name'])
@@ -162,7 +167,7 @@ def main(argv=None):
             if key not in built:
                 owner = modules.group(item['links']) if item['links'] else item
                 built[key] = compile_host(owner, source_root, out)
-            summary['groups'].append(check_group(item, built[key][0], built[key][1], out, checks))
+            summary['groups'].append(check_group(item, built[key][0], built[key][1], out, checks, source_root))
             summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
     except Exception as error:
         summary['error'] = str(error)

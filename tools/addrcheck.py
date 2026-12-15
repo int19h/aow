@@ -95,47 +95,39 @@ class Inputs:
         self.old, self.new = match.Image(orig), match.Image(exe)
         self.syms, _ = match.map_symbols(mapf)
         self.map_path = mapf
+        self.ranges = match.map_units(mapf)
+        import modules
         with open(sigf, encoding='utf-8') as f:
-            self.sigs = {fn['name'].split('@')[0]: (int(fn['addr'], 16), fn['size'])
+            self.sigs = {modules.signature_name(fn['name']): (int(fn['addr'], 16), fn['size'])
                          for fn in json.load(f)}
+        match.apply_alias_sizes(self.sigs, self.aliases)
         self.text = self.new.base + self.new.pe.sections[0].VirtualAddress
         code_syms = sorted((off, name) for name, locs in self.syms.items()
                            for seg, off in locs if seg == '0001')
         offsets = sorted({off for off, _ in code_syms})
-        pairs = []
-        aliased = set(self.aliases.values())
-        alias_addrs = {int(k.split(':')[0], 16) for k in self.aliases
-                       if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', k)}
+        self.units = list(units)
+        self.unit_fold = {unit.casefold() for unit in units}
+        self.class_set = set()
         for spec in classes:
-            oc, _, nc = spec.partition('=')
-            nc = nc or oc
-            for off, name in code_syms:
-                if not name.startswith(nc + '.') or name in aliased:
-                    continue
-                method = name[len(nc) + 1:]
-                on = None
-                for k in self.sigs:
-                    if k == oc + '.' + method or k.endswith('.' + oc + '.' + method):
-                        on = k
-                if on is not None and self.sigs[on][0] in alias_addrs:
-                    continue
-                pairs.append((name, on))
-        for unit in units:
-            for k in sorted(self.sigs, key=lambda k: self.sigs[k][0]):
-                parts = k.split('.')
-                if (len(parts) == 2 and parts[0] == unit and parts[1] in self.syms
-                        and parts[1] not in aliased and k not in self.aliases
-                        and parts[1] not in (unit, 'Finalization')):
-                    pairs.append((parts[1], k))
-        for on, name in self.aliases.items():
-            if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', on):
-                address, size = on.split(':')
-                self.sigs[on] = (int(address, 16), int(size))
-            pairs.append((name, on if on in self.sigs else None))
+            original, _, renamed = spec.partition('=')
+            self.class_set.add(original)
+            self.class_set.add(renamed or original)
+        self.class_fold = {name.casefold() for name in self.class_set}
+        # A bare invocation (no units, classes or aliases) is the whole module.
+        # A coverage group is scoped to the functions that group selected.
+        self.scoped = bool(self.unit_fold or self.class_fold or self.aliases)
+        pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges)
         self.functions = []
-        for name, on in pairs:
-            loc = match.resolve(self.syms, name)
-            if on is None or loc is None:
+        for name, on, occurrence in pairs:
+            if on is None:
+                continue
+            # Same rule as match.main: a bare unit routine is resolved in its
+            # unit. A dotted alias target (Class.Method) is not.
+            owner = None
+            if occurrence is None and '<' not in name and '.' not in name and on.count('.') == 1:
+                owner = on.split('.')[0]
+            loc = occurrence or match.resolve(self.syms, name, unit=owner, ranges=self.ranges)
+            if loc is None:
                 continue
             ova, osize = self.sigs[on]
             seg, off = loc
@@ -146,6 +138,35 @@ class Inputs:
         self.old_exception = match.find_import_thunk(self.old, 'System.@HandleOnException')
         loc = match.resolve(self.syms, '@HandleOnException')
         self.new_exception = self.text + loc[1] if loc else None
+
+    def in_scope(self, name):
+        """Whether a signature belongs to this invocation's units, classes or aliases."""
+        if not self.scoped:
+            return True
+        if name in self.aliases:
+            return True
+        parts = name.split('.')
+        if (len(parts) == 2 and parts[0].casefold() in self.unit_fold
+                and parts[1].casefold() not in (parts[0].casefold(), 'finalization')):
+            return True
+        if len(parts) == 3 and parts[1].casefold() in self.class_fold:
+            return True
+        if len(parts) == 2 and parts[0].casefold() in self.class_fold:
+            return True
+        return False
+
+    def compiled_in_scope(self, unit, name):
+        """Whether a map symbol belongs to this invocation, for an unpaired scan."""
+        if not self.scoped:
+            return True
+        bare = name.split('<', 1)[0]
+        if any(value.split('<', 1)[0] == bare for value in self.aliases.values()):
+            return True
+        if unit and unit.casefold() in self.unit_fold:
+            return True
+        if name.split('.', 1)[0].casefold() in self.class_fold:
+            return True
+        return False
 
 
 class MapLayout:

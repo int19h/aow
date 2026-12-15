@@ -106,6 +106,36 @@ class CallCheckTests(unittest.TestCase):
             callcheck.complete_inputs(inp)
         self.assertEqual({0x501000, 0x501010}, {f.nva for f in inp.functions})
 
+    def test_owned_startgame_keeps_the_other_units_copy(self):
+        inp = NS(syms={'StartGame': [('0001', 0), ('0001', 16)], 'AoWWinMan': [('0001', 32)],
+                       'End': [('0001', 48)]},
+                 aliases={'FUN_00454d2c': 'StartGame<AoWWinMan'},
+                 sigs={'FUN_00454d2c': (0x454d2c, 8)}, functions=[], text=0x501000)
+        layout = NS(owner=lambda seg, off: 'E2GameFlow' if off == 0 else 'AoWWinMan')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501000, 0x501010}, {f.nva for f in inp.functions})
+
+    def test_finalization_alias_does_not_claim_every_unit(self):
+        inp = NS(syms={'Finalization': [('0001', 0), ('0001', 16)], 'City': [('0001', 32)],
+                       'End': [('0001', 48)]},
+                 aliases={'City.Finalization': 'Finalization<City'},
+                 sigs={'City.Finalization': (0x557af224, 8)}, functions=[], text=0x501000)
+        layout = NS(owner=lambda seg, off: 'System' if off == 0 else 'City')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501010}, {f.nva for f in inp.functions})
+
+    def test_owned_method_does_not_claim_another_units_method(self):
+        inp = NS(syms={'TRegistrator.MapLoaded': [('0001', 0), ('0001', 16)], 'City': [('0001', 32)],
+                       'End': [('0001', 48)]},
+                 aliases={'557af154:42': 'TRegistrator.MapLoaded<City'},
+                 sigs={}, functions=[], text=0x501000)
+        layout = NS(owner=lambda seg, off: 'IndependentAG' if off == 0 else 'City')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501010}, {f.nva for f in inp.functions})
+
     def test_sequence_anchor_overrides_incidental_instruction_alignment(self):
         a = [callcheck.Call(1, 'direct', 10, names=('Init',)), callcheck.Call(2, 'direct', 20, names=('Work',))]
         b = [callcheck.Call(3, 'direct', 30, names=('Init',)), callcheck.Call(4, 'direct', 40, names=('Extra',)),
