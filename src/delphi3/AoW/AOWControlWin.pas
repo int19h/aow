@@ -123,7 +123,7 @@ var
 
 implementation
 
-uses aowIntGfxMod, AoWWinMan, E3Globals, aowHelpWin;
+uses aowIntGfxMod, AoWWinMan, E3Globals, aowHelpWin, aowIntStr;
 
 
 procedure TControlWin.UpdateArmy;

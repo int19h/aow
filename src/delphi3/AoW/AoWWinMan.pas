@@ -74,7 +74,7 @@ procedure StartGame(Controller: TGeneral);
 
 implementation
 
-uses AoWVideoDlg, E2Globals, AOWMWindow, AoWUnit, AoWRealm, aowSetupEvents, aowDPlayComp, E1Globals, E1Resources, E2CampaignSupport, E3Globals, AoWListBox, AoWUnitBanner, AoWInfoBanner, AOWDialogWin, AoWProgressDialog, AoWExeForms, E1GameFlow, E2GameFlow;
+uses AoWVideoDlg, E2Globals, AOWMWindow, AoWUnit, AoWRealm, aowSetupEvents, aowDPlayComp, E1Globals, E1Resources, E2CampaignSupport, E3Globals, AoWListBox, AoWUnitBanner, AoWInfoBanner, AOWDialogWin, AoWProgressDialog, AoWExeForms, E1GameFlow, E2GameFlow, aowIntStr;
 
 procedure TGeneral.PlayButtonSound(Kind: Byte);
 begin
@@ -508,13 +508,13 @@ begin
   SetCurrentDir(AoWEngine.StartupDirectory);
   General.HideWindows;
   TBWindow.TaskWindow.Visible := False; TitleWindow.TitleWin.Visible := False;
-  TitleScene.ResetScene; E2GameFlow.ShowTitleScene(TitleScene, True);
+  TitleScene.ResetScene; TitleScene.ShowScene(True);
 end;
 
 procedure LoadGame(Controller: TGeneral; Name: string);
 begin
   if AoWHSMap <> nil then AoWEngine.CloseHSM(nil);
-  E2Globals.ProgressDialog.Title.Text := TranslateRStr(E1LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
+  E2Globals.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
   E2Globals.ProgressDialog.StatusLbl.Text := '';
   E2Globals.ProgressDialog.Bar.Position := 0;
   E2Globals.ProgressDialog.Bar.Max := 100;
@@ -536,7 +536,7 @@ begin
   if AoWEngine.FCampaign <> nil then
     if AoWEngine.FCampaign.FScenarioStarted then
     begin
-      E2Globals.ProgressDialog.Title.Text := TranslateRStr(E1LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
+      E2Globals.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
       E2Globals.ProgressDialog.StatusLbl.Text := '';
       E2Globals.ProgressDialog.Bar.Position := 0;
       E2Globals.ProgressDialog.Bar.Max := 100;
@@ -577,8 +577,8 @@ begin
   SongPlayer.Play(0);
   SetMusicVolume(AoWExeForms.SoundDlg.MusicVolume.Position);
   E1Globals.PopupWindows.OverViewsMenu.Items.Clear;
-  E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(E1BackgroundRStr));
-  if AoWEngine.FCampaign <> nil then E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(E1CampaignRStr));
+  E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(BackgroundRStr));
+  if AoWEngine.FCampaign <> nil then E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(CampaignRStr));
   E2Globals.TitleScene.Window.Visible := False;
   E3Globals.TitleWindow.TitleWin.Visible := False;
   AoWExeForms.TBWindow.TaskWindow.Visible := True;
@@ -597,9 +597,9 @@ begin
     FSized := False;
   end;
   AoWExeForms.SWindow.ScannerTab.Items.Clear;
-  AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(E1SurfaceRStr));
-  if AoWHSMap.MapContainer.LevelCount > 1 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(E1CavernsRStr));
-  if AoWHSMap.MapContainer.LevelCount > 2 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(E1DepthsRStr));
+  AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(SurfaceRStr));
+  if AoWHSMap.MapContainer.LevelCount > 1 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(CavernsRStr));
+  if AoWHSMap.MapContainer.LevelCount > 2 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(DepthsRStr));
   AoWExeForms.SWindow.ScannerTab.Selected := 0;
   with AoWExeForms.SWindow.ScannerTab do FSized := False;
   AoWExeForms.SWindow.Scanner.SetTWidth(0);

@@ -25,25 +25,9 @@ var
   DisplayActivated: Boolean absolute AoWUnit.DisplayActivated; { $45B2B4 }
 
 resourcestring
-  LoadingRStr = 'Loading';
   FileNotFoundRStr = 'File not found';
   WarningRStr = 'Warning';
   ConnectionLostRStr = 'Connection Lost!';
-  BackgroundRStr = 'Background';
-  SurfaceRStr = 'Surface';
-  CavernsRStr = 'Caverns';
-  DepthsRStr = 'Depths';
-
-resourcestring
-  ChooseFactionRStr = 'Choose a Faction';
-  HideInfoRStr = 'Hide Info';
-  ShowInfoRStr = 'Show Info';
-  ViewSummaryRStr = 'View Summary';
-  CultOfStormsRStr = 'The Cult of Storms';
-  KeepersRStr = 'The Keepers';
-  QuitCampaignRStr = 'Quit the Campaign?';
-  QuitCombatRStr = 'Surrender your forces?';
-  ConfirmRStr = 'Confirm';
 
 implementation
 end.

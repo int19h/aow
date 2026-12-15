@@ -32,7 +32,6 @@ type
     FCursorChanged: Boolean; { $20C }
     { conflict: FCursorDrawn: Boolean; }
     F_MainForm_20D: array[0..2] of Byte;
-    procedure PlayInterfaceSound(Kind: Byte);
     procedure GetCursorRect(X, Y: Integer; var R: TRect);
     procedure DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc);
     procedure ScrollMap(X, Y: Integer);
@@ -64,17 +63,7 @@ var
 implementation
 
 uses AoWExeForms, AoWWinMan, AoWComp, E2WindowLayout, E2Globals, E2GameFlow,
-  aowSetupEvents, AoWIntroScene, AOWTitleWindow, aowHelpWin, AoWVideoDlg, AOWMWindow, ActiveX;
-
-procedure TMainForm.PlayInterfaceSound(Kind: Byte);
-begin
-  case Kind of
-    0: PlaySample('Sfx\Int\Btn1.wav');
-    3: PlaySample('Sfx\Int\Btn3.wav');
-    1: PlaySample('Sfx\Int\Btn5.wav');
-    2: PlaySample('Sfx\Int\Btn6.wav');
-  end;
-end;
+  aowSetupEvents, AoWIntroScene, AOWTitleWindow, aowHelpWin, AoWVideoDlg, AOWMWindow, ActiveX, aowIntStr;
 
 procedure TMainForm.ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
 begin
@@ -226,7 +215,7 @@ begin
     DialogWin.FrameLbl.Text := IntToStr(Display.CurrentFrameRate);
   end;
   if (AoWHSMap <> nil) and AoWHSMap.FExitPending then General.ReturnToTitle;
-  ApplyVideoSettings(VideoDialog);
+  VideoDialog.ApplyMode;
 end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
@@ -439,7 +428,7 @@ begin
     ((CompareText(ExtractFileExt(ParamStr(1)), '.asg') = 0) or
       (CompareText(ExtractFileExt(ParamStr(1)), '.acg') = 0)) then
     begin
-      ShowTitleScene(TitleScene, False);
+      TitleScene.ShowScene(False);
       DeferredSetupAction := 2;
       FileDlgWindow.FLastFileName := ParamStr(1);
       Exit;
@@ -447,7 +436,7 @@ begin
   if AoWEngine.FDemo then TitleWindow.ShowSplash
   else
     if not AoWEngine.FDebug and not AoWEngine.FRegistry.GetSkipIntro then IntroScene.Execute
-    else ShowTitleScene(TitleScene, True);
+    else TitleScene.ShowScene(True);
 end;
 
 procedure TMainForm.DisplayKeyPress(Sender: TObject; var Key: Char);

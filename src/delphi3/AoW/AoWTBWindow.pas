@@ -200,9 +200,9 @@ begin
   for I := 0 to AoWHSMap.FPlayers.GetCount - 1 do
     if AoWHSMap.FPlayers.GetPlayers(I).FStatus = psPlaying then Inc(Count);
   PInd.WinWidth := Count * 5 + 4;
-  PInd.FValid := False;
-  TBMessEdit.Alignment.LeftOffset := PInd.WinWidth + 278;
-  TBMessEdit.FValid := False;
+  PInd.FAligned := False;
+  TBMessEdit.Alignment.RightOffset := PInd.WinWidth + 278;
+  TBMessEdit.FAligned := False;
 end;
 
 procedure TTBWindow.TCUpdatePlayerIndicator;

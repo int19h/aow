@@ -106,7 +106,7 @@ begin
   if SetupEvents.DPlay.Connected then SetupEvents.DPlay.DisConnect;
   TitleWindow.TitleWin.Visible := False;
   MultiPnl.Visible := False;
-  E2GameFlow.ShowTitleScene(TitleScene, True);
+  TitleScene.ShowScene(True);
 end;
 
 procedure TMultiWindow.MultiWinUpdate;

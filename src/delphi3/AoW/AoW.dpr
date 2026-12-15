@@ -145,10 +145,9 @@ var
 {$I AoWStart.inc}
 
 begin
-  InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READWRITE, 0, 32, 'AOW');
-  try
-    if not CanStartGame then Exit;
-    if not CheckSystemMemory then Exit;
+  InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READONLY, 0, 32, 'AOW');
+  if CanStartGame and CheckSystemMemory then
+  begin
     Application.Title := TranslateRStr(AgeOfWondersRStr);
     Application.Initialize;
     Application.CreateForm(aowIntGfxMod.TIntGfxMod, aowIntGfxMod.IntGfxMod);
@@ -181,7 +180,6 @@ begin
     Application.CreateForm(AoWArmyEventDlg.TArmyEventDlg, E3EventDialogs.ArmyEventDlg);
     Application.CreateForm(AoWCityJoinDlg.TCityJoinDlg, E3EventDialogs.CityJoinDlg);
     Application.CreateForm(AoWItemBanner.TItemBanner, AoWItemBanner.ItemBanner);
-    E3Globals.ItemBanner := AoWItemBanner.ItemBanner;
     Application.CreateForm(AoWCityRebelDlg.TCityRebelDlg, E3EventDialogs.CityRebelDlg);
     Application.CreateForm(AoWSelFactionWin.TSelFactionWin, AoWSelFactionWin.SelFactionWin);
     Application.CreateForm(AoWMsgReceiveDlg.TMsgReceiveDlg, E3EventDialogs.MsgReceiveDlg);
@@ -207,7 +205,6 @@ begin
     Application.CreateForm(AoWEmailGameSettingsDlg.TEmailGameSettingsDlg, E3Globals.EmailGameSettingsDlg);
     Application.CreateForm(AoWCastUnitSpellDlg.TCastUnitSpellDlg, E3Globals.CastUnitSpellDlg);
     Application.CreateForm(AoWDisjunctionDlg.TDisjunctionDlg, AoWExeForms.DisjunctionDlg);
-    E3Globals.DisjunctionDlg := AoWExeForms.DisjunctionDlg;
     Application.CreateForm(AoWHeroJoinDlg.THeroJoinDlg, E3EventDialogs.HeroJoinDlg);
     Application.CreateForm(AoWResultsWin.TResultsWin, AoWResultsWin.ResultsWin);
     Application.CreateForm(AoWSyncDlg.TSynchronizeDlg, E2Globals.SynchronizeDlg);
@@ -217,7 +214,6 @@ begin
     Application.CreateForm(AoWCampaignTransferDlg.TCampaignTransferDlg, E2Globals.CampaignTransferDlg);
     Application.CreateForm(AoWTitleScene.TTitleScene, E2Globals.TitleScene);
     Application.CreateForm(AoWIntroScene.TIntroScene, E1Globals.IntroScene);
-    E2Globals.IntroScene := E1Globals.IntroScene;
     Application.CreateForm(AoWSendEmailGameDlg.TSendEmailGameDlg, E3EventDialogs.SendEmailGameDlg);
     Application.CreateForm(AoWEmailSettingsDlg.TEmailSettingsDlg, E3Globals.EmailSettingsDlg);
     Application.CreateForm(AoWPOP3Dlg.TPOP3Dlg, E3Globals.POP3Dlg);
@@ -233,7 +229,6 @@ begin
     Application.CreateForm(AoWCampaignSettings.TCampaignSettingsDlg, E2Globals.CampaignSettingsDlg);
     Application.CreateForm(AoWUnit.TMainForm, AoWUnit.MainForm);
     Application.Run;
-  finally
-    if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
   end;
+  if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
 end.

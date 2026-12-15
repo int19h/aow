@@ -45,6 +45,7 @@ uses
   AoWInfoBanner in 'AoWInfoBanner.pas',
   AoWInfoWin in 'AoWInfoWin.pas',
   aowIntGfxMod in 'aowIntGfxMod.pas',
+  aowIntStr in 'AoWIntStr.pas',
   AoWIntroScene in 'AoWIntroScene.pas',
   AoWItemBanner in 'AoWItemBanner.pas',
   AoWItemsFoundDlg in 'AoWItemsFoundDlg.pas',
@@ -110,7 +111,6 @@ end;
 {$I AoWStart.inc}
 
 begin
-  Use(nil, @E2GameFlow.StartGame);
   Use(nil, @CheckSystemMemory);
   Use(nil, @CanStartGame);
   Use(AoWArenaDlg.TArenaDlg, nil);
@@ -183,7 +183,7 @@ begin
   Use(AoWTitleScene.TTitleScene, nil);
   Use(AOWTitleWindow.TTitleWindow, nil);
   Use(AoWTutorialWin.TTutorialWindow, nil);
-  Use(AoWUnit.TMainForm, @AoWUnit.TMainForm.PlayInterfaceSound);
+  Use(AoWUnit.TMainForm, nil);
   Use(AoWUnitBanner.TUnitBanner, nil);
   Use(AoWUnitSelDlg.TUnitSelectionDlg, nil);
   Use(AoWUnitWindow.TUnitWindow, nil);

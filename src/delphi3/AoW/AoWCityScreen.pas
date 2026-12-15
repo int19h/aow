@@ -697,7 +697,7 @@ begin
   if (Button = mbRight) and (UAbilitiesLB.Selected > -1) then
   begin
     A := AoWHSSet.FAbilityControl.GetAbility(Integer(UAbilitiesLB.Items.Objects[UAbilitiesLB.Selected]));
-    if A <> nil then SetInfoBanner(InfoBanner, A.GetName(nil), A.FDescription);
+    if A <> nil then InfoBanner.ShowInfo(A.GetName(nil), A.FDescription);
   end;
 end;
 

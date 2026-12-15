@@ -26,7 +26,7 @@ var
   UnitWindow: TUnitWindow absolute AoWUnitWindow.UnitWindow; { $45B070 }
   TargetSelectionDlg: TTargetSelectionDlg absolute AoWWorldMap.TargetSelectionDlg;
   ArmyInfoDlg: TArmyInfoDlg;
-  DisjunctionDlg: TDisjunctionDlg;
+  DisjunctionDlg: TDisjunctionDlg absolute AoWExeForms.DisjunctionDlg; { $45B1A0 }
   ChatWindow: TChatWindow absolute AoWExeForms.ChatWindow; { $45B0B0 }
   TCUnit: TTCUnit absolute AoWExeForms.TCUnit; { $45B1A8 }
   TCScanner: TTCScanner absolute AoWExeForms.TCScanner; { $45B290 }
@@ -50,26 +50,8 @@ procedure RefreshMagicWindow(Window: TMagicWin);
 procedure MagicPlayerChanged(Window: TMagicWin; Player: Shortint);
 procedure RefreshGlobalMagic(Window: TMagicWin);
 procedure GlobalMagicChanged(Window: TMagicWin);
-procedure ShowTitleScene(Scene: TTitleScene; Music: Boolean);
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
-
-resourcestring
-  DisbandUnitRStr = 'Disband this unit?';
-  ConfirmRStr = 'Confirm';
-
-resourcestring
-  PartyActionRStr = 'Party Action:';
-  PatrollingRStr = 'Patrolling';
-  GuardingRStr = 'Guarding';
-  ScoutingRStr = 'Scouting';
-  SeekingRefugeRStr = 'Seeking Refuge';
-  RaidingRStr = 'Raiding';
-  HuntingRStr = 'Hunting';
-  ProtectingRStr = 'Protecting';
-  FortifiedRStr = 'Fortified';
-  BerserkRStr = 'Berserk';
-  WanderingRStr = 'Wandering';
 
 resourcestring
   PartyJoinRStr = 'Party Join';
@@ -82,8 +64,6 @@ const
 resourcestring
   IndependentsRStr = 'Independents';
   ItemBagRStr = 'Item Bag';
-  MapSettingsRStr = 'Scenario Info:';
-  DayLimitXRStr = 'Turn Limit: %s';
 const
   TVictoryConditionRStr: array[TVictoryCondition] of string = ('None', 'Conquer locations', 'Accumulate gold', 'Accumulate mana');
   TPlayerConnectionTypeRStr: array[TPlayerConnectionType] of string = ('Single Computer', 'Internet/Lan', 'Play by email');
@@ -104,27 +84,6 @@ end;
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 begin
   Form.FCursor := Abs(Cursor);
-end;
-
-procedure ShowTitleScene(Scene: TTitleScene; Music: Boolean);
-begin
-  if Music then
-    if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
-      (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
-    begin SongPlayer.Songs.Clear; SongPlayer.Songs.Add('SONGS\TITLE.IT'); SongPlayer.Play(0); end;
-  General.Manager.OverlayPriority := 0;
-  Scene.TitleSceneIL.LoadDiscardableImageData;
-  VideoDialog.SetSceneSize(640, 480);
-  SetVideoMode(VideoDialog, scmTitle);
-  VideoDialog.ApplyMode;
-  MainForm.Display.FrameRate := 30;
-  MainForm.DXDC.UseVerticalBlank := True;
-  Scene.FRedrawBackground := True;
-  Scene.FPressedButton := -1; Scene.FHoverButton := -1;
-  Scene.FFont := FontModule.AoW15WhiteGrey;
-  Scene.FCreditsFont := FontModule.AoW15WhiteGrey;
-  Scene.Window.WinManager.SetILBIndex(4);
-  Scene.Window.Visible := True;
 end;
 
 procedure RefreshMagicWindow(Window: TMagicWin);

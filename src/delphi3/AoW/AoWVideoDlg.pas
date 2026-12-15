@@ -369,45 +369,36 @@ begin
   if FFullScreen = scmTitle then FModeChanged := True;
 end;
 
-procedure TVideoDialog.ApplyMode; { Tried pointer-cell MainForm view at DC comparisons; no exact match. }
-var DC: TAbstractDC;
+procedure TVideoDialog.ApplyMode;
 begin
   if FModeChanged then
   begin
-    DC := AoWUnit.MainForm.Display.ActiveDC;
-    if DC <> nil then
+    if AoWUnit.MainForm.Display.ActiveDC <> nil then
       case FFullScreen of
-        scmGame: if DC <> AoWUnit.MainForm.WinDC then ChangeResolution(FDisplayWidth, FDisplayHeight)
-          else ChangeResolution(0, 0);
-        scmTitle: if DC <> AoWUnit.MainForm.WinDC then
-          begin
-            if AoWEngine.FRegistry.GetAllowResolutionSwitches and
-              (AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC) then
-              ChangeResolution(FSceneWidth, FSceneHeight)
-            else ChangeResolution(FDisplayWidth, FDisplayHeight);
-          end
-          else ChangeResolution(0, 0);
+        scmGame: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then ChangeResolution(FDisplayWidth, FDisplayHeight)
+           else ChangeResolution(0, 0);
+        scmTitle: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then
+             if AoWEngine.FRegistry.GetAllowResolutionSwitches and (AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC) then
+               ChangeResolution(FSceneWidth, FSceneHeight)
+             else ChangeResolution(FDisplayWidth, FDisplayHeight)
+           else ChangeResolution(0, 0);
         scmWindowed: ChangeResolution(0, 0);
       end
     else
       case FFullScreen of
-        scmTitle:
-          if AoWEngine.FRegistry.GetAllowResolutionSwitches then
-          begin
-            AoWUnit.MainForm.DXDC.DisplayWidth := FSceneWidth;
-            AoWUnit.MainForm.DXDC.DisplayHeight := FSceneHeight;
-            AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
-            { The resize callback can replace DXDC; the original reloads it. }
-            AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
-          end;
-        scmGame:
-          begin
-            AoWUnit.MainForm.DXDC.DisplayWidth := Self.FDisplayWidth;
-            AoWUnit.MainForm.DXDC.DisplayHeight := Self.FDisplayHeight;
-            AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
-            { The resize callback can replace DXDC; the original reloads it. }
-            AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
-          end;
+        scmTitle: if AoWEngine.FRegistry.GetAllowResolutionSwitches then
+           begin
+             AoWUnit.MainForm.DXDC.DisplayWidth := FSceneWidth;
+             AoWUnit.MainForm.DXDC.DisplayHeight := FSceneHeight;
+             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
+             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
+           end;
+        scmGame: begin
+             AoWUnit.MainForm.DXDC.DisplayWidth := FDisplayWidth;
+             AoWUnit.MainForm.DXDC.DisplayHeight := FDisplayHeight;
+             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
+             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
+           end;
       end;
     FModeChanged := False;
   end;

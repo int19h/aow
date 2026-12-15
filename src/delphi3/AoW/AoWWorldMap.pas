@@ -139,7 +139,7 @@ var TargetSelectionDlg: TTargetSelectionDlg; WorldMap: TWorldMap; { $45B0F8 }
 
 implementation
 
-uses AoWExeForms, AoWWinMan, E2CampaignSupport, PageTurnCtrl, E2Globals, E2GameFlow, AoWCampaignTransferDlg, AoWLeaderSetup;
+uses AoWExeForms, AoWWinMan, E2CampaignSupport, PageTurnCtrl, E2Globals, E2GameFlow, AoWCampaignTransferDlg, AoWLeaderSetup, aowIntStr;
 
 var
   BookStartVisible: Boolean;
@@ -274,7 +274,7 @@ begin
             BookWin.Visible := False;
             AoWEngine.CloseCampaign;
             TitleScene.ResetScene;
-            ShowTitleScene(TitleScene, True);
+            TitleScene.ShowScene(True);
           end;
         end;
       2:

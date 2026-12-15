@@ -730,7 +730,7 @@ begin
   begin
     Ability := AoWHSSet.FAbilityControl.GetAbility(Integer(SelectedAbilities.Items.Objects[SelectedAbilities.Selected]));
     if Ability <> nil then
-      SetInfoBanner(InfoBanner, Ability.GetName(nil), Ability.FDescription);
+      InfoBanner.ShowInfo(Ability.GetName(nil), Ability.FDescription);
   end;
 end;
 
@@ -742,7 +742,7 @@ begin
   begin
     Ability := AoWHSSet.FAbilityControl.GetAbility(Integer(AvailableAbilities.Items.Objects[AvailableAbilities.Selected]));
     if Ability <> nil then
-      SetInfoBanner(InfoBanner, Ability.GetName(nil), Ability.FDescription);
+      InfoBanner.ShowInfo(Ability.GetName(nil), Ability.FDescription);
   end;
 end;
 

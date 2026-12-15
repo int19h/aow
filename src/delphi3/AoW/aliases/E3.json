@@ -78,7 +78,7 @@
   "FUN_00452900": "SetMainCursor",
   "FUN_0045530c": "TGeneral.ReturnToTitle",
   "FUN_004505bc": "TDWin.Confirm",
-  "FUN_0041a150": "ShowTitleScene",
+  "FUN_0041a150": "TTitleScene.ShowScene",
   "FUN_0040b06c": "TVideoDialog.SetSceneSize",
   "FUN_0042abf0": "TMultiWindow.Execute",
   "FUN_00410f10": "TScenSetup.CloseSetup",

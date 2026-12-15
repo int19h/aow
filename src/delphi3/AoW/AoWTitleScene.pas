@@ -76,8 +76,7 @@ var
 
 procedure TTitleScene.ShowScene(PlayMusic: Boolean);
 begin
-  if PlayMusic then
-    if not ((SongPlayer.CurrentIndex <> -1) and (SongPlayer.CurrentIndex < SongPlayer.Songs.Count) and
+  if PlayMusic and not ((SongPlayer.CurrentIndex <> -1) and (SongPlayer.CurrentIndex < SongPlayer.Songs.Count) and
       (SongPlayer.Songs[SongPlayer.CurrentIndex] = 'SONGS\TITLE.IT')) then
     begin
       SongPlayer.Songs.Clear;
@@ -86,11 +85,11 @@ begin
     end;
   General.Manager.OverlayPriority := 0;
   TitleSceneIL.LoadDiscardableImageData;
-  SetVideoSize(VideoDialog, 640, 480);
+  VideoDialog.SetSceneSize(640, 480);
   SetVideoMode(VideoDialog, scmTitle);
-  VideoDialog.ApplyBtnClick;
+  VideoDialog.ApplyMode;
   MainForm.Display.FrameRate := 30;
-  MainForm.DXDC.UseVerticalBlank := True;
+  MainForm.DXDC.UseVerticalBlank := True; { Original enables vertical blank synchronization. }
   FRedrawBackground := True;
   FPressedButton := -1;
   FHoverButton := -1;

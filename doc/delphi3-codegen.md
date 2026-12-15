@@ -61,6 +61,7 @@
 | `sete al; mov ebx,eax` instead of `sete bl` | Name the first byte-returning call before comparing it with the second (K74). |
 | No incoming DL spill/reload around an enum-returning call | Assign the enum result to an enum local before testing set membership (K75, O+). |
 | Recomputed coordinate sums instead of shared sums | Try a hard class cast at each Sender field read in the multi-argument expression (K76, O+). |
+| A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
 
