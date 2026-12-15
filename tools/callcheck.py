@@ -53,13 +53,26 @@ def owned_copy_units(inp):
     binary = Path(path).name
     groups = [item for item in modules.GROUPS if item['binary'].casefold() == binary.casefold()]
     if len(groups) == 1:
-        item = groups[0]
-        if item['classes'] == 'program':
-            directory = modules.SOURCE / item['source']
-            names = {entry.stem.casefold() for entry in directory.glob('*.pas')}
-            return names or None
-        if item['units']:
-            return {unit.casefold() for unit in item['units']}
+        return modules.copy_units(groups[0]) or None
+    # A slice group names no units. Identify it by the alias files it loaded,
+    # and own AoWE rather than every linked unit. An unidentified build audit
+    # owns the union of the binary's groups, still not SysUtils.
+    identified = None
+    alias_paths = getattr(inp, 'alias_paths', None)
+    if alias_paths:
+        found = modules.group_for_alias_paths(binary, alias_paths)
+        if found:
+            identified = modules.group(found)
+    if identified is not None:
+        names = modules.copy_units(identified)
+        if names:
+            return names
+    if len(groups) > 1 and identified is None:
+        names = set()
+        for item in groups:
+            names |= modules.copy_units(item)
+        if names:
+            return names
     names = {unit.casefold() for unit in getattr(inp, 'units', ())}
     return names or None
 
@@ -299,7 +312,10 @@ class Bindings:
         self.compiled = collections.defaultdict(set)
         for ova, nva in (self.pairs - set(copies)) | set(known):
             self.originals[nva].add(ova)
-        for ova, nva in self.pairs:
+        # `known` is a sibling group's binding. It has to constrain the
+        # compiled target too: a wrong call to that original is a changed
+        # target, and a call that lands on the bound address is not.
+        for ova, nva in self.pairs | set(known):
             self.compiled[ova].add(nva)
 
     def __contains__(self, pair):
@@ -368,8 +384,22 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
     for y in b:
         candidates = [i for i, x in enumerate(a) if same(x, y)]
         tokens_b.append(candidates[0] if candidates else ('new', y.pc))
+    def interchangeable(x, y):
+        # Two calls of one name are the same token only when they are the same
+        # target or the same binding. Distinct bound homonyms must not collapse,
+        # or a later call is reported as a changed target.
+        if not equivalent(x, y, bindings):
+            return False
+        if x.target == y.target:
+            return True
+        left = bindings.compiled.get(x.target, ())
+        right = bindings.compiled.get(y.target, ())
+        if not left and not right:
+            return True
+        return set(left) == set(right) and bool(left)
+
     for i, x in enumerate(a):
-        prior = next((j for j in range(i) if equivalent(a[j], x, bindings)), None)
+        prior = next((j for j in range(i) if interchangeable(a[j], x)), None)
         if prior is not None:
             tokens_a[i] = tokens_a[prior]
     edits = list(difflib.SequenceMatcher(None, tokens_a, tokens_b, autojunk=False).get_opcodes())
@@ -390,7 +420,7 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
         corresponding = len(aa) == len(bb) and all((x.pc, y.pc) in aligned_pcs for x, y in zip(aa, bb))
         if tag == 'replace' and (isolated or corresponding):
             for x, y in zip(aa, bb):
-                if (x.pc, y.pc) not in reported:
+                if (x.pc, y.pc) not in reported and not same(x, y):
                     difference(x, y, 'instruction_shapes' if corresponding else 'isolated_sequence_substitution')
         else:
             problems.append(dict(classification='call_sequence_difference', original=[x.record() for x in aa],

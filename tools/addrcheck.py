@@ -128,6 +128,10 @@ class Inputs:
         # A coverage group is scoped to the functions that group selected.
         self.scoped = bool(self.unit_fold or self.class_fold or self.aliases)
         pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges)
+        self.group_name = modules.group_for_alias_paths(binary, self.alias_paths)
+        self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
+        pairs = match.unique_measurements(
+            pairs, self.sigs, self.syms, self.ranges, self.sibling_entries, binary, self.group_name)
         self.functions = []
         for name, on, occurrence in pairs:
             if on is None:
@@ -147,7 +151,6 @@ class Inputs:
             self.functions.append(Function(name, on, ova, osize, self.text + off,
                                            nxt - off))
         self.signature_pairs = match.signature_pairs(pairs, self.alias_entries, self.syms, self.ranges)
-        self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
         self.find_alias_conflicts()
         self.old_exception = match.find_import_thunk(self.old, 'System.@HandleOnException')
         loc = match.resolve(self.syms, '@HandleOnException')
@@ -170,26 +173,76 @@ class Inputs:
             return True
         if len(parts) == 2 and parts[0].casefold() in self.class_fold:
             return True
-        # FUN_, an address:size key and the program entry have no unit. They
-        # belong to a group that is the whole module. A partial group does not
-        # take them: another part owns the ones it aliases, and the rest are
-        # not this part's units. Unit.Finalization and Unit.Unit stay out.
+        # FUN_, an address:size key and the program entry have no unit. A group
+        # that is the whole module takes them. A shared binary gives each
+        # unaliased one to exactly one group. Unit.Finalization and Unit.Unit
+        # stay out: they have a unit.
         if getattr(self, 'whole_module', False) and '.' not in name:
             return True
+        if '.' not in name:
+            import modules
+            binary_name = getattr(getattr(self, 'original_path', None), 'name', None)
+            group_name = getattr(self, 'group_name', None)
+            if binary_name and group_name and modules.orphan_owners(binary_name).get(name) == group_name:
+                return True
         return False
 
     def compiled_in_scope(self, unit, name):
         """Whether a map symbol belongs to this invocation, for an unpaired scan."""
         if not self.scoped:
             return True
-        bare = name.split('<', 1)[0]
-        if any(value.split('<', 1)[0] == bare for value in self.aliases.values()):
-            return True
         if unit and unit.casefold() in self.unit_fold:
             return True
         if name.split('.', 1)[0].casefold() in self.class_fold:
             return True
+        return self._alias_claims_unit(unit, name)
+
+    def _alias_claims_unit(self, unit, name):
+        """A Name<Owner alias claims Owner's unit, not every homonym of Name."""
+        if not unit:
+            return False
+        bare = name.split('<', 1)[0]
+        folded = unit.casefold()
+        for key, value in self.aliases.items():
+            head, sep, owner = value.partition('<')
+            if head != bare:
+                continue
+            if sep:
+                owner_name = owner.split('.', 1)[0]
+                if folded == owner_name.casefold():
+                    return True
+                mapped = self._symbol_unit(owner_name)
+                if mapped and folded == mapped.casefold():
+                    return True
+                continue
+            claimed = self._bare_alias_unit(key)
+            if claimed and folded == claimed.casefold():
+                return True
         return False
+
+    def _bare_alias_unit(self, key):
+        if '.' not in key or re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+            return None
+        head = key.split('.', 1)[0]
+        if re.fullmatch(r'FUN_[0-9a-fA-F]+', head):
+            return None
+        return head
+
+    def _symbol_unit(self, symbol):
+        syms = getattr(self, 'syms', None)
+        ranges = getattr(self, 'ranges', None)
+        if not syms or not ranges:
+            return None
+        found = {}
+        for seg, off in syms.get(symbol, ()):
+            if seg != '0001':
+                continue
+            unit = match.unit_at(ranges, seg, off)
+            if unit:
+                found.setdefault(unit.casefold(), unit)
+        if len(found) == 1:
+            return next(iter(found.values()))
+        return None
 
 
 def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):

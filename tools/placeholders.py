@@ -34,8 +34,8 @@ def source_root(build=None):
 
     checkall copies the tree it compiled to DIR/src/src/delphi3. A standalone
     inventory of that build reads the copy. The live worktree is the fallback
-    when the build has no copy. modules.SOURCE is fixed at import, so a later
-    AOW_COVERAGE_SOURCE would not reach it; this reads the environment itself.
+    when the build has no copy. modules.SOURCE is fixed at import; inventory()
+    points it at this tree for the call.
     """
     if build is not None:
         copied = Path(build) / 'src' / 'src' / 'delphi3'
@@ -632,9 +632,15 @@ def _hint_for(hints, offset, size):
 
 
 def _rel(path):
+    path = Path(path)
     try:
-        return path.resolve().relative_to(ROOT).as_posix()
+        return path.resolve().relative_to(ROOT.resolve()).as_posix()
     except ValueError:
+        parts = path.resolve().parts
+        # checkall extracts the compiled tree at DIR/src/src/delphi3.
+        for index in range(len(parts) - 2):
+            if parts[index:index + 3] == ('src', 'src', 'delphi3'):
+                return Path('src', 'delphi3', *parts[index + 3:]).as_posix()
         return path.as_posix()
 
 
@@ -772,6 +778,12 @@ def _reach(callers, stubs, matched):
 
 
 def inventory(build):
+    build = Path(build)
+    with modules.using_source(source_root(build)):
+        return _inventory(build)
+
+
+def _inventory(build):
     import addrcheck
     import match
 
