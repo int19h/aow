@@ -9,5 +9,6 @@
   "MapCtrl.Register": "Register<MapCtrl",
   "PlayerBox.Register": "Register<PlayerBox",
   "RaceBox.Register": "Register<RaceBox",
-  "557E0088:742": "TSetupControl.PackageReceived"
+  "557E0088:742": "TSetupControl.PackageReceived",
+  "FUN_5580acc8": "BltColumn"
 }

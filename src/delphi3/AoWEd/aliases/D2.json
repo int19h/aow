@@ -71,7 +71,6 @@
   "00414ab8:235": "THeroEditForm.EditHero",
   "0041a46c:67": "TArmyEditForm.EditHero",
   "TArmyPlaceControl.vmt44": "TArmyPlaceControl.MsgProc",
-  "00410244:80": "TAbilitySelectionDlg.CreateForAbilities",
   "00410f30:62": "TUnitResourceEditForm.SetRank",
   "00422988:711": "TMapSettingsDlg.LoadSettings",
   "00422c58:695": "TMapSettingsDlg.SaveSettings",

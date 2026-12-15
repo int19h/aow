@@ -1463,7 +1463,7 @@ begin
     fxBreath:
       begin
         CenterHNtoHX(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
-          BreathHN[BreathDirection[dHXtoHN(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
+          BreathHN[BreathDir[dHXtoHN(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
             FTargetX, FTargetY)] * 12 - 3], J, K);
         HXtoHP(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx, X1, Y1);
         HXtoHP(J, K, X2, Y2);
@@ -1483,7 +1483,7 @@ begin
           FUnit.FUnitHS.Yhx, J, K, DX, DY, False, Effect.FPath, Obstacles);
         if FStrikeIndex < 12 then
           CenterHNtoHX(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
-            BreathHN[BreathDirection[dHXtoHN(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
+            BreathHN[BreathDir[dHXtoHN(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
               FTargetX, FTargetY)] * 12 + BreathHit[FStrikeIndex] - 12],
             Effect.FTargetX, Effect.FTargetY);
       end;

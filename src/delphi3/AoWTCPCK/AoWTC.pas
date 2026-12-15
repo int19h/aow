@@ -604,7 +604,7 @@ const
     4, 12, 13, 14, 27, 28, 29, 47, 48, 49, 50, 51,
     5, 14, 15, 16, 30, 31, 32, 51, 52, 53, 54, 55,
     6, 16, 17, 18, 33, 34, 35, 55, 56, 57, 58, 59);
-  BreathDirection: array[1..60] of Integer = (
+  BreathDir: array[1..60] of Integer = (
     1, 2, 3, 4, 5, 6, 1, 1, 2, 2, 3, 3,
     4, 4, 5, 5, 6, 6, 1, 1, 2, 2, 2, 3,
     3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 1,
@@ -1136,7 +1136,7 @@ begin
     U.FUnitHS.GetYhx, X2, Y2, False, U, nil);
   for I := 0 to 11 do begin
     V := 0;
-    CenterHNtoHX(X1, Y1, BreathHN[BreathDirection[dHXtoHN(X1, Y1, X2, Y2)] * 12 + I - 12], X, Y);
+    CenterHNtoHX(X1, Y1, BreathHN[BreathDir[dHXtoHN(X1, Y1, X2, Y2)] * 12 + I - 12], X, Y);
     EvalHex(Ignore, Ability, Spell, X, Y, V, True, True, U, nil);
     if V <> 0 then
       EvalPath(V, Ignore, Ability, Spell, U.FUnitHS.GetXhx, U.FUnitHS.GetYhx,
@@ -2903,9 +2903,9 @@ begin
       Direction := dHXtoHN(UnitHS.GetXhx, UnitHS.GetYhx, X, Y);
       NX := X; NY := Y;
       case GetTCUnitHS.FSelectedAbility of
-        $1E, $56..$5A: CenterHNtoHX(UnitHS.GetXhx, UnitHS.GetYhx, BreathHN[BreathDirection[Direction] * 12 - 12], NX, NY);
+        $1E, $56..$5A: CenterHNtoHX(UnitHS.GetXhx, UnitHS.GetYhx, BreathHN[BreathDir[Direction] * 12 - 12], NX, NY);
         $34: if SpellTypes[UnitHS.FSelectedSpell] = fxBreath then
-          CenterHNtoHX(UnitHS.GetXhx, UnitHS.GetYhx, BreathHN[BreathDirection[Direction] * 12 - 12], NX, NY);
+          CenterHNtoHX(UnitHS.GetXhx, UnitHS.GetYhx, BreathHN[BreathDir[Direction] * 12 - 12], NX, NY);
       end;
       MakeAbilPath(GetTCUnitHS.FUnit.GetSide, GetTCUnitHS.FSelectedAbility, GetTCUnitHS.FSelectedSpell,
         GetTCUnitHS.GetXhx, GetTCUnitHS.GetYhx, NX, NY, FRangedPath, FObstacles); end;

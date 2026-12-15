@@ -79,7 +79,6 @@
   "FUN_004505bc": "TDWin.Confirm",
   "FUN_0041a150": "ShowTitleScene",
   "FUN_0040b06c": "TVideoDialog.SetSceneSize",
-  "FUN_0040b390": "TVideoDialog.ApplyMode",
   "FUN_0042abf0": "TMultiWindow.Execute",
   "FUN_00410f10": "TScenSetup.CloseSetup",
   "FUN_0041243c": "TScenSetup.PickMap",
