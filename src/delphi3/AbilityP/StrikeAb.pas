@@ -33,7 +33,7 @@ begin
   inherited Create;
   FName := AName;
   FAbilityID := AbilityID;
-  FFlags := [0];
+  FFlags := [0, 3];
   FStrikeTypes := StrikeTypes;
   FCost := Cost;
 end;

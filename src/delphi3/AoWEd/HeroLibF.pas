@@ -212,7 +212,7 @@ end;
 procedure THeroLibraryEditForm.DeleteLibraryClick(Sender: TObject);
 begin
   if (FLibraryIndex <> 0) or (AoWHSMap = nil) then
-    if MessageDlg('Are you sure you want to delete libary X ?', mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
+    if MessageDlg('Are you sure you want to delete libary X ?', mtConfirmation, mbYesNoCancel, 0) = mrOK then
     begin
       { Original bug: deleting a hero library calls the item library manager. }
       AoWHSSet.FItemLibraries.DeleteLibrary(FLibraryIndex);
