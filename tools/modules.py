@@ -67,24 +67,27 @@ def _group(name, module, binary, source, host_dir, host, unit_path, units,
 
 
 def _part_aliases(part):
-    """The part's alias file, plus Pa/Pb/Pc when those slices exist.
+    """A marker. The slice files are resolved from SOURCE when they are listed.
 
-    The slice files name functions of the same part (nested routines and
-    functions Ghidra did not create). Loading them is what the part totals
-    were measured with.
+    Pa/Pb/Pc name functions of the same part. Which of those files exist
+    depends on the tree using_source selected, not on the tree at import.
     """
+    return ('part', part)
+
+
+def _resolve_part_aliases(part):
     directory = SOURCE / 'AoWEPACK' / 'aliases'
     found = []
     for suffix in ('', 'a', 'b', 'c'):
         path = directory / (part + suffix + '.json')
         if path.is_file():
-            found.append('AoWEPACK/aliases/' + path.name)
+            found.append(path)
     # The package-level file is not a part slice. P1 loads it so an entry
     # there is measured once; the other parts do not load it again.
     if part == 'P1':
         shared = SOURCE / 'AoWEPACK' / 'match-aliases.json'
         if shared.is_file():
-            found.append('AoWEPACK/match-aliases.json')
+            found.append(shared)
     return found
 
 
@@ -333,6 +336,9 @@ def _list_alias_paths(name):
         if shared.is_file():
             paths.append(shared)
         return paths
+    spec = item['aliases']
+    if isinstance(spec, tuple) and spec and spec[0] == 'part':
+        return _resolve_part_aliases(spec[1])
     paths = []
     for relative in item['aliases']:
         path = SOURCE / relative

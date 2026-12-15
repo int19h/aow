@@ -632,15 +632,15 @@ def _hint_for(hints, offset, size):
 
 
 def _rel(path):
-    path = Path(path)
+    """A source path as src/delphi3/..., relative to the tree being read."""
+    path = Path(path).resolve()
     try:
-        return path.resolve().relative_to(ROOT.resolve()).as_posix()
+        return Path('src', 'delphi3', path.relative_to(modules.SOURCE.resolve())).as_posix()
     except ValueError:
-        parts = path.resolve().parts
-        # checkall extracts the compiled tree at DIR/src/src/delphi3.
-        for index in range(len(parts) - 2):
-            if parts[index:index + 3] == ('src', 'src', 'delphi3'):
-                return Path('src', 'delphi3', *parts[index + 3:]).as_posix()
+        pass
+    try:
+        return path.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
         return path.as_posix()
 
 

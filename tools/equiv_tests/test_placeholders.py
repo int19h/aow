@@ -15,7 +15,8 @@ class PlaceholderSourceTests(unittest.TestCase):
             path = Path(tmp) / 'src' / 'src' / 'delphi3' / 'AbilityP' / 'UnitAb.pas'
             path.parent.mkdir(parents=True)
             path.write_text('unit UnitAb;', encoding='latin1')
-            self.assertEqual('src/delphi3/AbilityP/UnitAb.pas', placeholders._rel(path))
+            with modules.using_source(path.parents[1]):
+                self.assertEqual('src/delphi3/AbilityP/UnitAb.pas', placeholders._rel(path))
         live = modules.ROOT / 'src' / 'delphi3' / 'AbilityP' / 'UnitAb.pas'
         self.assertEqual('src/delphi3/AbilityP/UnitAb.pas', placeholders._rel(live))
 
@@ -41,6 +42,26 @@ class PlaceholderSourceTests(unittest.TestCase):
                     placeholders.inventory(tmp)
             self.assertIn('FromBuild', seen['text'])
             self.assertEqual(Path(seen['source']).resolve(), root.resolve())
+
+    def test_rel_follows_the_source_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'tree' / 'src' / 'delphi3'
+            path = root / 'AbilityP' / 'UnitAb.pas'
+            path.parent.mkdir(parents=True)
+            path.write_text('unit UnitAb;', encoding='latin1')
+            with modules.using_source(root):
+                self.assertEqual('src/delphi3/AbilityP/UnitAb.pas', placeholders._rel(path))
+
+    def test_part_slices_resolve_under_using_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            aliases = Path(tmp) / 'AoWEPACK' / 'aliases'
+            aliases.mkdir(parents=True)
+            (aliases / 'P3.json').write_text('{}', encoding='utf-8')
+            (aliases / 'P3a.json').write_text('{"FUN_1": "Slice"}', encoding='utf-8')
+            (aliases / 'P2.json').write_text('{}', encoding='utf-8')
+            with modules.using_source(tmp):
+                self.assertEqual(['P3.json', 'P3a.json'], [p.name for p in modules.alias_paths('P3')])
+                self.assertEqual(['P2.json'], [p.name for p in modules.alias_paths('P2')])
 
 
 if __name__ == '__main__':

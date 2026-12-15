@@ -130,8 +130,11 @@ class Inputs:
         pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges)
         self.group_name = modules.group_for_alias_paths(binary, self.alias_paths)
         self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
+        self.sibling_signatures = match.sibling_signature_claims(
+            self.syms, self.sigs, self.ranges, binary, self.group_name)
         pairs = match.unique_measurements(
-            pairs, self.sigs, self.syms, self.ranges, self.sibling_entries, binary, self.group_name)
+            pairs, self.sigs, self.syms, self.ranges, self.sibling_entries, binary, self.group_name,
+            self.sibling_signatures)
         self.functions = []
         for name, on, occurrence in pairs:
             if on is None:
@@ -193,9 +196,42 @@ class Inputs:
             return True
         if unit and unit.casefold() in self.unit_fold:
             return True
+        if unit and unit.casefold() in self._program_units():
+            return True
         if name.split('.', 1)[0].casefold() in self.class_fold:
             return True
         return self._alias_claims_unit(unit, name)
+
+    def _program_units(self):
+        """Pascal units of a program group. Signature prefixes are class names."""
+        cached = getattr(self, '_program_unit_cache', None)
+        if cached is not None:
+            return cached
+        import modules
+        found = set()
+        path = getattr(self, 'original_path', None)
+        if path is not None:
+            binary = path.name.casefold()
+            for item in modules.GROUPS:
+                if item['classes'] == 'program' and item['binary'].casefold() == binary:
+                    found |= modules.copy_units(item)
+        self._program_unit_cache = found
+        return found
+
+    def _owned_units(self):
+        import modules
+        names = set(getattr(self, 'unit_fold', ()) or ())
+        names |= self._program_units()
+        group_name = getattr(self, 'group_name', None)
+        path = getattr(self, 'original_path', None)
+        if group_name and path is not None:
+            try:
+                item = modules.group(group_name)
+            except KeyError:
+                item = None
+            if item is not None and item['binary'].casefold() == path.name.casefold():
+                names |= modules.copy_units(item)
+        return names
 
     def _alias_claims_unit(self, unit, name):
         """A Name<Owner alias claims Owner's unit, not every homonym of Name."""
@@ -208,40 +244,78 @@ class Inputs:
             if head != bare:
                 continue
             if sep:
-                owner_name = owner.split('.', 1)[0]
-                if folded == owner_name.casefold():
+                if folded == owner.split('.', 1)[0].casefold():
                     return True
-                mapped = self._symbol_unit(owner_name)
+                mapped = self._owner_unit(owner)
                 if mapped and folded == mapped.casefold():
                     return True
                 continue
-            claimed = self._bare_alias_unit(key)
+            claimed = self._bare_alias_unit(key, head)
             if claimed and folded == claimed.casefold():
                 return True
         return False
 
-    def _bare_alias_unit(self, key):
-        if '.' not in key or re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
-            return None
-        head = key.split('.', 1)[0]
-        if re.fullmatch(r'FUN_[0-9a-fA-F]+', head):
-            return None
-        return head
+    def _bare_alias_unit(self, key, value):
+        """The unit a bare alias value claims.
 
-    def _symbol_unit(self, symbol):
+        A unit-qualified key names that unit. A FUN_ or address:size key names
+        the map unit of the symbol. A name that occurs in several units belongs
+        to this group's unit when exactly one occurrence is there.
+        """
+        if '.' in key and not re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+            head = key.split('.', 1)[0]
+            if not re.fullmatch(r'FUN_[0-9a-fA-F]+', head):
+                return head
+        return self._symbol_unit(value)
+
+    def _owner_unit(self, owner):
+        """The map unit of Owner, which may be a unit, a routine or a class."""
+        mapped = self._symbol_unit(owner)
+        if mapped:
+            return mapped
+        head = owner.split('.', 1)[0]
+        if head != owner:
+            mapped = self._symbol_unit(head)
+            if mapped:
+                return mapped
+        return self._class_method_unit(head)
+
+    def _class_method_unit(self, class_name):
+        """The unit of Class.Method symbols when the map has no bare class."""
+        syms = getattr(self, 'syms', None) or {}
+        prefix = class_name + '.'
+        found = {}
+        for name in syms:
+            if not name.startswith(prefix):
+                continue
+            found.update(self._exact_units(name))
+        if len(found) == 1:
+            return next(iter(found.values()))
+        return None
+
+    def _exact_units(self, symbol):
         syms = getattr(self, 'syms', None)
         ranges = getattr(self, 'ranges', None)
-        if not syms or not ranges:
-            return None
         found = {}
+        if not syms or not ranges:
+            return found
         for seg, off in syms.get(symbol, ()):
             if seg != '0001':
                 continue
             unit = match.unit_at(ranges, seg, off)
             if unit:
                 found.setdefault(unit.casefold(), unit)
+        return found
+
+    def _symbol_unit(self, symbol):
+        found = self._exact_units(symbol)
         if len(found) == 1:
             return next(iter(found.values()))
+        if len(found) > 1:
+            allowed = self._owned_units()
+            chosen = [unit for key, unit in found.items() if key in allowed]
+            if len(chosen) == 1:
+                return chosen[0]
         return None
 
 
@@ -255,7 +329,7 @@ def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
     inp.alias_conflicts = match.alias_conflicts(
         list(getattr(inp, 'alias_entries', ())) + list(extra_entries), inp.sigs, inp.syms,
         getattr(inp, 'ranges', None), list(getattr(inp, 'signature_pairs', ())) + list(extra_pairs),
-        getattr(inp, 'sibling_entries', ()))
+        getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()))
     inp.conflicted = {c['address'] for c in inp.alias_conflicts}
 
 

@@ -110,6 +110,15 @@ def complete_inputs(inp, alias_files=()):
 
     def add(name, on, off):
         ova, size = inp.sigs[on]
+        # unique_measurements already dropped a routine another group claims.
+        # Reading the alias again must not measure it a second time.
+        path = getattr(inp, 'original_path', None)
+        if not match.keeps_measurement(
+                path.name if path is not None else '', getattr(inp, 'group_name', None), ova,
+                match._pair_identity(name, on, ('0001', off), inp.syms, getattr(inp, 'ranges', None)),
+                getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()),
+                inp.sigs, inp.syms, getattr(inp, 'ranges', None)):
+            return
         end = bisect.bisect_right(offsets, off)
         nsize = offsets[end] - off if end < len(offsets) else size + 64
         pairs.setdefault((ova, inp.text + off), addrcheck.Function(name, on, ova, size, inp.text + off, nsize))
@@ -310,7 +319,10 @@ class Bindings:
         self.pairs = set(pairs)
         self.originals = collections.defaultdict(set)
         self.compiled = collections.defaultdict(set)
-        for ova, nva in (self.pairs - set(copies)) | set(known):
+        # A copy stands for the original, so it binds that original address.
+        # Leaving it off this side made an unbound same-named call look like
+        # the copy, and the bound call look like a different token.
+        for ova, nva in self.pairs | set(known) | set(copies):
             self.originals[nva].add(ova)
         # `known` is a sibling group's binding. It has to constrain the
         # compiled target too: a wrong call to that original is a changed
@@ -387,11 +399,14 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
     def interchangeable(x, y):
         # Two calls of one name are the same token only when they are the same
         # target or the same binding. Distinct bound homonyms must not collapse,
-        # or a later call is reported as a changed target.
+        # or a later call is reported as a changed target. Same target is one
+        # token before equivalent(): two unnamed original calls are not a pair
+        # in the bindings, and treating them as distinct hides a later change.
+        if (x.kind == y.kind and x.kind in ('direct', 'tail')
+                and x.target is not None and x.target == y.target):
+            return True
         if not equivalent(x, y, bindings):
             return False
-        if x.target == y.target:
-            return True
         left = bindings.compiled.get(x.target, ())
         right = bindings.compiled.get(y.target, ())
         if not left and not right:
