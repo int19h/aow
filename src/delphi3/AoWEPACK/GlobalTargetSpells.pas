@@ -1311,8 +1311,8 @@ begin
     for I := 1 to TPlayerList(SpellHSMap^.FPlayers).Count-1 do
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
-      if (OwnerPlayer = I) or (SpellRelation(TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer).FDiplomaticRelations), I) = 2) then
+      if (OwnerPlayer = I) or (TPlayerDiplomaticRelations(
+        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer).FDiplomaticRelations).GetDiplomaticRelation(I) = drAlliance) then
         SpellHSMap^.ExploreArea(Xhx,Yhx,Lhx,I,VisibilityRange);
     end;
   end;
@@ -2245,9 +2245,10 @@ begin
               end;
             end;
             TArmy(Army.FArmy).Update;
-            if Healed and SpellHSMap^.VisibleForPlayer(Army.Xhx,Army.Yhx,Army.Lhx,SpellHSMap^.FSeatedPlayer) then
+            if Healed then
             begin
-              PlaySound := PlaySound or
+              if SpellHSMap^.VisibleForPlayer(Army.Xhx,Army.Yhx,Army.Lhx,SpellHSMap^.FSeatedPlayer) then
+                PlaySound := PlaySound or
                 (Byte(TArmy(Army.FArmy).FPlayer) =
                   Byte(SpellObservedMap^.FSeatedPlayer)) or
                 SpellHSMap^.Watching(Army.Xhx,Army.Yhx,Army.Lhx,1);
