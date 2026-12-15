@@ -2573,8 +2573,8 @@ begin
   else if Msg.MsgID = $20010017 then Deactivate
   else
     for I := FHeroes.GetCount - 1 downto 0 do
-      if THero(FHeroes.FChildren.List^[I]).Owner = nil then
-        THero(FHeroes.FChildren.List^[I]).MsgProc(Msg, Sender);
+      with THero(FHeroes.FChildren.List^[I]) do
+        if Owner = nil then MsgProc(Msg, Sender);
 end;
 
 function THeroLibrary.CreateUniqueLibraryID: Integer;
