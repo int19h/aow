@@ -294,8 +294,9 @@ date and version as `DCC32.EXE`), and Delphi 3 builds other than 3.0 and 3.01.
 - The five `Assert` line numbers settle only when the whole unit is laid out as the original.
 - `GetEngine`, `GetPlugIn`: the same source compiles with Index in ebx for one and in eax for the
   other in the original.
-- Every unit of Enginep.dpl and thirteen more packages are done (the state table above and
-  `tools/checkall.sh`). `doc/open-items.md` lists the declaration work still open.
+- Every unit of Enginep.dpl and thirteen more packages are done (the state table above).
+  `python tools/checkall.py` measures every module; the coverage section below has the totals.
+  `doc/open-items.md` lists the declaration work still open.
 
 ## AoWEPACK.dpl (2026-10-20)
 
@@ -366,6 +367,45 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
 matches is cheaper than proving it, and finds bugs: the first round
 fixed 96 of 171 functions and about 20 real behavior differences. A rewrite counts only when the
 address check stays clean for it.
+
+## Coverage sweep (2026-12-15)
+
+`tools/modules.py` lists every module with recovered source: the source directory, the host
+program, the unit path, the units, the alias files and the AoWEPACK parts. Vcladdon, Localize and
+ims are link-only. AbilityP is measured with the rest. v1.36 does not load it, so the game build
+leaves it out.
+
+`python tools/checkall.py --out DIR` builds each host and runs match, addrcheck, casecheck and
+callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree.
+
+On d2713b0 the fifteen groups the old script named match 4089 of 4191. AoWEPACK matches in parts:
+P1 1310/1342, P2 991/1013, P3 364/375, P4 709/721, P5 855/895, P6a 479/491, P6b 473/492, P6c 309/310,
+P7 705/738, P8 295/303. AoW.exe matches 1274 of 1335, AOWTools 84 of 86 and ILToolsP 53 of 53.
+AoWEd.exe matches 825 of 864 on this revision. The 818 of 864 figure is the 2026-10-23 measurement;
+eight functions have matched since. AbilityP, covered for the first time, matches 11 of 25.
+
+Two constant cells differed from the original bytes. `TStrikeAbility.Create` wrote `[0]`; the
+original stores `$09` (`[0, 3]`) at 0x00402584. `THeroLibraryEditForm.DeleteLibraryClick` passed
+`[mbOK, mbCancel]`; the original loads `$000B` (`mbYesNoCancel`) from 0x00424ff8. After those edits
+AbilityP matches 13 of 25 and AoWEd.exe 826 of 864. The host map emits `TStrikeAbility.Create`
+twice, so that one function adds two to the AbilityP total. No other function in those two modules
+stopped matching.
+
+The other new case findings are later-arm shifts, not wrong labels. `UpdateScenarioRow`, `ShowUnit`
+and `ShowDiplomaticEvent` differ first in a register move, and two of `ShowDiplomaticEvent`'s tables
+point outside the original function. `UpdateCampaignState` and `TMainForm.FormCreate` differ at the
+table because an arm is a few bytes shorter. Those were left unchanged.
+
+`python tools/placeholders.py --build DIR --out data/placeholders.json` lists source stubs whose
+original body is real, and original routines with no source counterpart. A pair that matches is the
+original body, so it is not a stub. Unit initialization and finalization belong to the unit source
+and are not counted as missing. The sweep finds 6 stubs. `ConstructRoad` (AoWEPACK, 177 bytes,
+`src/delphi3/AoWEPACK/inc/AoWAb.PAS:5490`) is reached: `TMoveArmyTE.ExecuteMove` calls it and that
+caller matches. The other five are AbilityP's empty `Register*Abilities` procedures, 410 to 1987
+bytes; nothing in a module the game loads calls them. Another 1,249 paired routines have an empty,
+constant or inherited body and match the original. 340 original routines have no source counterpart:
+284 still carry a `FUN_` name, 51 are unnamed package entry points, and the rest are the two program
+`entry` points, two `vmt8C` slots and the resourcestring `EStreamWriteErrorStr`.
 
 The original's Assert filenames show AoWE's original layout: one include file per topic under
 `D:\AoWDev\AoWE\inc\` (`AoWHSMap.PAS`, `Ability.PAS`, `Combat.pas`, `CombatPredictor.pas`,

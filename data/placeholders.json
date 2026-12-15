@@ -1,0 +1,2449 @@
+{
+  "reach": {
+    "matching": "a direct call or tail jump from a matched routine in a module AoW.exe loads",
+    "stubs": "every game caller is itself a stub",
+    "unmatched": "a game caller that neither matches nor is a stub",
+    "editor": "callers only in AoWEd or ILToolsP",
+    "none": "no direct caller in a recovered module"
+  },
+  "note": "Indirect and virtual calls are not followed. address_comment marks a source stub whose adjacent comment names an original address the match selection does not pair.",
+  "modules": [
+    {
+      "module": "Gfxepack",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_550011c0",
+          "address": "0x550011c0",
+          "size": 79
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_55001238",
+          "address": "0x55001238",
+          "size": 40
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_55001284",
+          "address": "0x55001284",
+          "size": 75
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_550012d0",
+          "address": "0x550012d0",
+          "size": 30
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_550012f0",
+          "address": "0x550012f0",
+          "size": 83
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "FUN_55001344",
+          "address": "0x55001344",
+          "size": 39
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "GFXEPACK.",
+          "address": "0x5500db28",
+          "size": 6
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "GFXEPACK.",
+          "address": "0x5500db30",
+          "size": 16
+        },
+        {
+          "module": "Gfxepack",
+          "routine": "GFXEPACK.",
+          "address": "0x5500db40",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "Dcpack",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 11,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Dcpack",
+          "routine": "FUN_551011b0",
+          "address": "0x551011b0",
+          "size": 79
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_55101228",
+          "address": "0x55101228",
+          "size": 40
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_55101274",
+          "address": "0x55101274",
+          "size": 75
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_551012c0",
+          "address": "0x551012c0",
+          "size": 30
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_551012e0",
+          "address": "0x551012e0",
+          "size": 83
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_55101334",
+          "address": "0x55101334",
+          "size": 39
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_5510144c",
+          "address": "0x5510144c",
+          "size": 10
+        },
+        {
+          "module": "Dcpack",
+          "routine": "FUN_55101458",
+          "address": "0x55101458",
+          "size": 10
+        },
+        {
+          "module": "Dcpack",
+          "routine": "DCPACK.",
+          "address": "0x551083cc",
+          "size": 6
+        },
+        {
+          "module": "Dcpack",
+          "routine": "DCPACK.",
+          "address": "0x551083d4",
+          "size": 16
+        },
+        {
+          "module": "Dcpack",
+          "routine": "DCPACK.",
+          "address": "0x551083e4",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "Ilpack",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 10,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201210",
+          "address": "0x55201210",
+          "size": 79
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201288",
+          "address": "0x55201288",
+          "size": 40
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_552012d4",
+          "address": "0x552012d4",
+          "size": 75
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201320",
+          "address": "0x55201320",
+          "size": 30
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201340",
+          "address": "0x55201340",
+          "size": 83
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201394",
+          "address": "0x55201394",
+          "size": 39
+        },
+        {
+          "module": "Ilpack",
+          "routine": "FUN_55201754",
+          "address": "0x55201754",
+          "size": 10
+        },
+        {
+          "module": "Ilpack",
+          "routine": "ILPACK.",
+          "address": "0x5521c4f8",
+          "size": 6
+        },
+        {
+          "module": "Ilpack",
+          "routine": "ILPACK.",
+          "address": "0x5521c500",
+          "size": 16
+        },
+        {
+          "module": "Ilpack",
+          "routine": "ILPACK.",
+          "address": "0x5521c510",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "Enginep",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 61,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Enginep",
+          "routine": "FUN_55501240",
+          "address": "0x55501240",
+          "size": 79
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555012b8",
+          "address": "0x555012b8",
+          "size": 40
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55501304",
+          "address": "0x55501304",
+          "size": 75
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55501350",
+          "address": "0x55501350",
+          "size": 30
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55501370",
+          "address": "0x55501370",
+          "size": 83
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555013c4",
+          "address": "0x555013c4",
+          "size": 39
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550166c",
+          "address": "0x5550166c",
+          "size": 14
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550167c",
+          "address": "0x5550167c",
+          "size": 27
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55501698",
+          "address": "0x55501698",
+          "size": 19
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555016ac",
+          "address": "0x555016ac",
+          "size": 39
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55502f04",
+          "address": "0x55502f04",
+          "size": 51
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55502f38",
+          "address": "0x55502f38",
+          "size": 680
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503394",
+          "address": "0x55503394",
+          "size": 198
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503594",
+          "address": "0x55503594",
+          "size": 63
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555035d4",
+          "address": "0x555035d4",
+          "size": 178
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503688",
+          "address": "0x55503688",
+          "size": 893
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503a08",
+          "address": "0x55503a08",
+          "size": 218
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503b2c",
+          "address": "0x55503b2c",
+          "size": 153
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503bc8",
+          "address": "0x55503bc8",
+          "size": 219
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55503f58",
+          "address": "0x55503f58",
+          "size": 515
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55504a7c",
+          "address": "0x55504a7c",
+          "size": 105
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55504ae8",
+          "address": "0x55504ae8",
+          "size": 102
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55504b50",
+          "address": "0x55504b50",
+          "size": 286
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55504c70",
+          "address": "0x55504c70",
+          "size": 41
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555053e8",
+          "address": "0x555053e8",
+          "size": 1428
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550597c",
+          "address": "0x5550597c",
+          "size": 115
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555059f0",
+          "address": "0x555059f0",
+          "size": 247
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55505b20",
+          "address": "0x55505b20",
+          "size": 455
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55505ce8",
+          "address": "0x55505ce8",
+          "size": 137
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55505d74",
+          "address": "0x55505d74",
+          "size": 772
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506078",
+          "address": "0x55506078",
+          "size": 159
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506118",
+          "address": "0x55506118",
+          "size": 197
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555061e0",
+          "address": "0x555061e0",
+          "size": 422
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506388",
+          "address": "0x55506388",
+          "size": 792
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555066a0",
+          "address": "0x555066a0",
+          "size": 195
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506764",
+          "address": "0x55506764",
+          "size": 809
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506a90",
+          "address": "0x55506a90",
+          "size": 387
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55506c14",
+          "address": "0x55506c14",
+          "size": 2292
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55507508",
+          "address": "0x55507508",
+          "size": 155
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555075a4",
+          "address": "0x555075a4",
+          "size": 1023
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_555079a4",
+          "address": "0x555079a4",
+          "size": 295
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55507acc",
+          "address": "0x55507acc",
+          "size": 1002
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55507eb8",
+          "address": "0x55507eb8",
+          "size": 829
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508380",
+          "address": "0x55508380",
+          "size": 1746
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508a54",
+          "address": "0x55508a54",
+          "size": 206
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508b24",
+          "address": "0x55508b24",
+          "size": 55
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508b5c",
+          "address": "0x55508b5c",
+          "size": 163
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508c00",
+          "address": "0x55508c00",
+          "size": 142
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508c90",
+          "address": "0x55508c90",
+          "size": 196
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508d54",
+          "address": "0x55508d54",
+          "size": 567
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_55508f8c",
+          "address": "0x55508f8c",
+          "size": 205
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550905c",
+          "address": "0x5550905c",
+          "size": 168
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550a3bc",
+          "address": "0x5550a3bc",
+          "size": 73
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550a44c",
+          "address": "0x5550a44c",
+          "size": 98
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550b188",
+          "address": "0x5550b188",
+          "size": 30
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550b1a8",
+          "address": "0x5550b1a8",
+          "size": 460
+        },
+        {
+          "module": "Enginep",
+          "routine": "FUN_5550b374",
+          "address": "0x5550b374",
+          "size": 1174
+        },
+        {
+          "module": "Enginep",
+          "routine": "Engine.EStreamWriteErrorStr",
+          "address": "0x5550b8b8",
+          "size": 5
+        },
+        {
+          "module": "Enginep",
+          "routine": "EngineP.",
+          "address": "0x55522238",
+          "size": 6
+        },
+        {
+          "module": "Enginep",
+          "routine": "EngineP.",
+          "address": "0x55522240",
+          "size": 16
+        },
+        {
+          "module": "Enginep",
+          "routine": "EngineP.",
+          "address": "0x55522250",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "aowDPlay",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_00401198",
+          "address": "0x00401198",
+          "size": 79
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_00401210",
+          "address": "0x00401210",
+          "size": 40
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_0040125c",
+          "address": "0x0040125c",
+          "size": 75
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_004012a8",
+          "address": "0x004012a8",
+          "size": 30
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_004012c8",
+          "address": "0x004012c8",
+          "size": 83
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "FUN_0040131c",
+          "address": "0x0040131c",
+          "size": 39
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "aowDPlay.",
+          "address": "0x00405df4",
+          "size": 6
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "aowDPlay.",
+          "address": "0x00405dfc",
+          "size": 16
+        },
+        {
+          "module": "aowDPlay",
+          "routine": "aowDPlay.",
+          "address": "0x00405e0c",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "VideoP",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "VideoP",
+          "routine": "FUN_00401120",
+          "address": "0x00401120",
+          "size": 79
+        },
+        {
+          "module": "VideoP",
+          "routine": "FUN_00401198",
+          "address": "0x00401198",
+          "size": 40
+        },
+        {
+          "module": "VideoP",
+          "routine": "FUN_004011e4",
+          "address": "0x004011e4",
+          "size": 75
+        },
+        {
+          "module": "VideoP",
+          "routine": "FUN_00401230",
+          "address": "0x00401230",
+          "size": 30
+        },
+        {
+          "module": "VideoP",
+          "routine": "FUN_00401250",
+          "address": "0x00401250",
+          "size": 83
+        },
+        {
+          "module": "VideoP",
+          "routine": "FUN_004012a4",
+          "address": "0x004012a4",
+          "size": 39
+        },
+        {
+          "module": "VideoP",
+          "routine": "VideoP.",
+          "address": "0x00403864",
+          "size": 6
+        },
+        {
+          "module": "VideoP",
+          "routine": "VideoP.",
+          "address": "0x0040386c",
+          "size": 16
+        },
+        {
+          "module": "VideoP",
+          "routine": "VideoP.",
+          "address": "0x0040387c",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "Network",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Network",
+          "routine": "FUN_55801128",
+          "address": "0x55801128",
+          "size": 79
+        },
+        {
+          "module": "Network",
+          "routine": "FUN_558011a0",
+          "address": "0x558011a0",
+          "size": 40
+        },
+        {
+          "module": "Network",
+          "routine": "FUN_558011ec",
+          "address": "0x558011ec",
+          "size": 75
+        },
+        {
+          "module": "Network",
+          "routine": "FUN_55801238",
+          "address": "0x55801238",
+          "size": 30
+        },
+        {
+          "module": "Network",
+          "routine": "FUN_55801258",
+          "address": "0x55801258",
+          "size": 83
+        },
+        {
+          "module": "Network",
+          "routine": "FUN_558012ac",
+          "address": "0x558012ac",
+          "size": 39
+        },
+        {
+          "module": "Network",
+          "routine": "Network.",
+          "address": "0x5580466c",
+          "size": 6
+        },
+        {
+          "module": "Network",
+          "routine": "Network.",
+          "address": "0x55804674",
+          "size": 16
+        },
+        {
+          "module": "Network",
+          "routine": "Network.",
+          "address": "0x55804684",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "SoundP",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "SoundP",
+          "routine": "FUN_55401198",
+          "address": "0x55401198",
+          "size": 79
+        },
+        {
+          "module": "SoundP",
+          "routine": "FUN_55401210",
+          "address": "0x55401210",
+          "size": 40
+        },
+        {
+          "module": "SoundP",
+          "routine": "FUN_5540125c",
+          "address": "0x5540125c",
+          "size": 75
+        },
+        {
+          "module": "SoundP",
+          "routine": "FUN_554012a8",
+          "address": "0x554012a8",
+          "size": 30
+        },
+        {
+          "module": "SoundP",
+          "routine": "FUN_554012c8",
+          "address": "0x554012c8",
+          "size": 83
+        },
+        {
+          "module": "SoundP",
+          "routine": "FUN_5540131c",
+          "address": "0x5540131c",
+          "size": 39
+        },
+        {
+          "module": "SoundP",
+          "routine": "SoundP.",
+          "address": "0x55407e10",
+          "size": 6
+        },
+        {
+          "module": "SoundP",
+          "routine": "SoundP.",
+          "address": "0x55407e18",
+          "size": 16
+        },
+        {
+          "module": "SoundP",
+          "routine": "SoundP.",
+          "address": "0x55407e28",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "Adcpack",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "Adcpack",
+          "routine": "FUN_004010c0",
+          "address": "0x004010c0",
+          "size": 79
+        },
+        {
+          "module": "Adcpack",
+          "routine": "FUN_00401138",
+          "address": "0x00401138",
+          "size": 40
+        },
+        {
+          "module": "Adcpack",
+          "routine": "FUN_00401184",
+          "address": "0x00401184",
+          "size": 75
+        },
+        {
+          "module": "Adcpack",
+          "routine": "FUN_004011d0",
+          "address": "0x004011d0",
+          "size": 30
+        },
+        {
+          "module": "Adcpack",
+          "routine": "FUN_004011f0",
+          "address": "0x004011f0",
+          "size": 83
+        },
+        {
+          "module": "Adcpack",
+          "routine": "FUN_00401244",
+          "address": "0x00401244",
+          "size": 39
+        },
+        {
+          "module": "Adcpack",
+          "routine": "ADCPACK.",
+          "address": "0x00402748",
+          "size": 6
+        },
+        {
+          "module": "Adcpack",
+          "routine": "ADCPACK.",
+          "address": "0x00402750",
+          "size": 16
+        },
+        {
+          "module": "Adcpack",
+          "routine": "ADCPACK.",
+          "address": "0x00402760",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "aowFXpck",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_004010f0",
+          "address": "0x004010f0",
+          "size": 79
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_00401168",
+          "address": "0x00401168",
+          "size": 40
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_004011b4",
+          "address": "0x004011b4",
+          "size": 75
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_00401200",
+          "address": "0x00401200",
+          "size": 30
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_00401220",
+          "address": "0x00401220",
+          "size": 83
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "FUN_00401274",
+          "address": "0x00401274",
+          "size": 39
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "aowFXpck.",
+          "address": "0x004023bc",
+          "size": 6
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "aowFXpck.",
+          "address": "0x004023c4",
+          "size": 16
+        },
+        {
+          "module": "aowFXpck",
+          "routine": "aowFXpck.",
+          "address": "0x004023d4",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "aowInt",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "aowInt",
+          "routine": "FUN_59801150",
+          "address": "0x59801150",
+          "size": 79
+        },
+        {
+          "module": "aowInt",
+          "routine": "FUN_598011c8",
+          "address": "0x598011c8",
+          "size": 40
+        },
+        {
+          "module": "aowInt",
+          "routine": "FUN_59801214",
+          "address": "0x59801214",
+          "size": 75
+        },
+        {
+          "module": "aowInt",
+          "routine": "FUN_59801260",
+          "address": "0x59801260",
+          "size": 30
+        },
+        {
+          "module": "aowInt",
+          "routine": "FUN_59801280",
+          "address": "0x59801280",
+          "size": 83
+        },
+        {
+          "module": "aowInt",
+          "routine": "FUN_598012d4",
+          "address": "0x598012d4",
+          "size": 39
+        },
+        {
+          "module": "aowInt",
+          "routine": "aowInt.",
+          "address": "0x59822798",
+          "size": 6
+        },
+        {
+          "module": "aowInt",
+          "routine": "aowInt.",
+          "address": "0x598227a0",
+          "size": 16
+        },
+        {
+          "module": "aowInt",
+          "routine": "aowInt.",
+          "address": "0x598227b0",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "HSEPack",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "HSEPack",
+          "routine": "FUN_55601210",
+          "address": "0x55601210",
+          "size": 79
+        },
+        {
+          "module": "HSEPack",
+          "routine": "FUN_55601288",
+          "address": "0x55601288",
+          "size": 40
+        },
+        {
+          "module": "HSEPack",
+          "routine": "FUN_556012d4",
+          "address": "0x556012d4",
+          "size": 75
+        },
+        {
+          "module": "HSEPack",
+          "routine": "FUN_55601320",
+          "address": "0x55601320",
+          "size": 30
+        },
+        {
+          "module": "HSEPack",
+          "routine": "FUN_55601340",
+          "address": "0x55601340",
+          "size": 83
+        },
+        {
+          "module": "HSEPack",
+          "routine": "FUN_55601394",
+          "address": "0x55601394",
+          "size": 39
+        },
+        {
+          "module": "HSEPack",
+          "routine": "HSEPack.",
+          "address": "0x5561acbc",
+          "size": 6
+        },
+        {
+          "module": "HSEPack",
+          "routine": "HSEPack.",
+          "address": "0x5561acc4",
+          "size": 16
+        },
+        {
+          "module": "HSEPack",
+          "routine": "HSEPack.",
+          "address": "0x5561acd4",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "AoWTCPCK",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 33,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00401180",
+          "address": "0x00401180",
+          "size": 79
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_004011f8",
+          "address": "0x004011f8",
+          "size": 40
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00401244",
+          "address": "0x00401244",
+          "size": 75
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00401290",
+          "address": "0x00401290",
+          "size": 30
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_004012b0",
+          "address": "0x004012b0",
+          "size": 83
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00401304",
+          "address": "0x00401304",
+          "size": 39
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00407af8",
+          "address": "0x00407af8",
+          "size": 300
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_004085f0",
+          "address": "0x004085f0",
+          "size": 615
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0040ce50",
+          "address": "0x0040ce50",
+          "size": 454
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0040d018",
+          "address": "0x0040d018",
+          "size": 631
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0041e32c",
+          "address": "0x0041e32c",
+          "size": 220
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00420048",
+          "address": "0x00420048",
+          "size": 517
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_004244f0",
+          "address": "0x004244f0",
+          "size": 244
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00429b08",
+          "address": "0x00429b08",
+          "size": 418
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_00429cc4",
+          "address": "0x00429cc4",
+          "size": 433
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e4c4",
+          "address": "0x0042e4c4",
+          "size": 113
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e538",
+          "address": "0x0042e538",
+          "size": 52
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e56c",
+          "address": "0x0042e56c",
+          "size": 120
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e5fc",
+          "address": "0x0042e5fc",
+          "size": 310
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e734",
+          "address": "0x0042e734",
+          "size": 294
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042e85c",
+          "address": "0x0042e85c",
+          "size": 1107
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042ecb0",
+          "address": "0x0042ecb0",
+          "size": 286
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042edd0",
+          "address": "0x0042edd0",
+          "size": 638
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f050",
+          "address": "0x0042f050",
+          "size": 245
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f148",
+          "address": "0x0042f148",
+          "size": 261
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f250",
+          "address": "0x0042f250",
+          "size": 340
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f3a4",
+          "address": "0x0042f3a4",
+          "size": 626
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f618",
+          "address": "0x0042f618",
+          "size": 720
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f8e8",
+          "address": "0x0042f8e8",
+          "size": 63
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "FUN_0042f928",
+          "address": "0x0042f928",
+          "size": 78
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "AoWTCPCK.",
+          "address": "0x00437f5c",
+          "size": 6
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "AoWTCPCK.",
+          "address": "0x00437f64",
+          "size": 16
+        },
+        {
+          "module": "AoWTCPCK",
+          "routine": "AoWTCPCK.",
+          "address": "0x00437f74",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "AoWEPACK",
+      "stubs": 1,
+      "reached": 1,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 1,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 28,
+      "stub_list": [
+        {
+          "module": "AoWEPACK",
+          "routine": "ConstructRoad",
+          "original": "FUN_55771068",
+          "address": "0x55771068",
+          "size": 177,
+          "source": "src/delphi3/AoWEPACK/inc/AoWAb.PAS",
+          "line": 5490,
+          "kind": "constant",
+          "pairing": "address_comment",
+          "reach": "matching"
+        }
+      ],
+      "missing_list": [
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_557012a0",
+          "address": "0x557012a0",
+          "size": 79
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55701318",
+          "address": "0x55701318",
+          "size": 40
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55701364",
+          "address": "0x55701364",
+          "size": 75
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_557013b0",
+          "address": "0x557013b0",
+          "size": 30
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_557013d0",
+          "address": "0x557013d0",
+          "size": 83
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55701424",
+          "address": "0x55701424",
+          "size": 39
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55739988",
+          "address": "0x55739988",
+          "size": 86
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55744b2c",
+          "address": "0x55744b2c",
+          "size": 519
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5574b7d4",
+          "address": "0x5574b7d4",
+          "size": 98
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5575bf9c",
+          "address": "0x5575bf9c",
+          "size": 242
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576727c",
+          "address": "0x5576727c",
+          "size": 56
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_557672b4",
+          "address": "0x557672b4",
+          "size": 821
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55767600",
+          "address": "0x55767600",
+          "size": 185
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576ed48",
+          "address": "0x5576ed48",
+          "size": 85
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576ede8",
+          "address": "0x5576ede8",
+          "size": 89
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576ee84",
+          "address": "0x5576ee84",
+          "size": 77
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576f2ec",
+          "address": "0x5576f2ec",
+          "size": 1307
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5576f82c",
+          "address": "0x5576f82c",
+          "size": 257
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_55771474",
+          "address": "0x55771474",
+          "size": 816
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_557717a4",
+          "address": "0x557717a4",
+          "size": 663
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5577bdf0",
+          "address": "0x5577bdf0",
+          "size": 83
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5577be44",
+          "address": "0x5577be44",
+          "size": 101
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "TUnitResourceAbilityOwner.vmt8C",
+          "address": "0x55784c38",
+          "size": 7
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "THeroResourceAbilityOwner.vmt8C",
+          "address": "0x55789ea0",
+          "size": 7
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "FUN_5580acc8",
+          "address": "0x5580acc8",
+          "size": 78
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "AoWEPACK.",
+          "address": "0x5580bdc0",
+          "size": 6
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "AoWEPACK.",
+          "address": "0x5580bdc8",
+          "size": 16
+        },
+        {
+          "module": "AoWEPACK",
+          "routine": "AoWEPACK.",
+          "address": "0x5580bdd8",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "AOWTools",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "AOWTools",
+          "routine": "FUN_597010e8",
+          "address": "0x597010e8",
+          "size": 79
+        },
+        {
+          "module": "AOWTools",
+          "routine": "FUN_59701160",
+          "address": "0x59701160",
+          "size": 40
+        },
+        {
+          "module": "AOWTools",
+          "routine": "FUN_597011ac",
+          "address": "0x597011ac",
+          "size": 75
+        },
+        {
+          "module": "AOWTools",
+          "routine": "FUN_597011f8",
+          "address": "0x597011f8",
+          "size": 30
+        },
+        {
+          "module": "AOWTools",
+          "routine": "FUN_59701218",
+          "address": "0x59701218",
+          "size": 83
+        },
+        {
+          "module": "AOWTools",
+          "routine": "FUN_5970126c",
+          "address": "0x5970126c",
+          "size": 39
+        },
+        {
+          "module": "AOWTools",
+          "routine": "AOWTools.",
+          "address": "0x59706d64",
+          "size": 6
+        },
+        {
+          "module": "AOWTools",
+          "routine": "AOWTools.",
+          "address": "0x59706d6c",
+          "size": 16
+        },
+        {
+          "module": "AOWTools",
+          "routine": "AOWTools.",
+          "address": "0x59706d7c",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "ILToolsP",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 9,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_55301138",
+          "address": "0x55301138",
+          "size": 79
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_553011b0",
+          "address": "0x553011b0",
+          "size": 40
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_553011fc",
+          "address": "0x553011fc",
+          "size": 75
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_55301248",
+          "address": "0x55301248",
+          "size": 30
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_55301268",
+          "address": "0x55301268",
+          "size": 83
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "FUN_553012bc",
+          "address": "0x553012bc",
+          "size": 39
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "ILToolsP.",
+          "address": "0x553045f4",
+          "size": 6
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "ILToolsP.",
+          "address": "0x553045fc",
+          "size": 16
+        },
+        {
+          "module": "ILToolsP",
+          "routine": "ILToolsP.",
+          "address": "0x5530460c",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "AbilityP",
+      "stubs": 5,
+      "reached": 0,
+      "unreached": 5,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 5
+      },
+      "missing": 9,
+      "stub_list": [
+        {
+          "module": "AbilityP",
+          "routine": "RegisterUnitAbilities",
+          "original": "UnitAb.RegisterUnitAbilities",
+          "address": "0x00403044",
+          "size": 1987,
+          "source": "src/delphi3/AbilityP/UnitAb.pas",
+          "line": 45,
+          "kind": "empty",
+          "pairing": "match",
+          "reach": "none"
+        },
+        {
+          "module": "AbilityP",
+          "routine": "RegisterShootAbilities",
+          "original": "ShootAb.RegisterShootAbilities",
+          "address": "0x004029f8",
+          "size": 843,
+          "source": "src/delphi3/AbilityP/ShootAb.pas",
+          "line": 45,
+          "kind": "empty",
+          "pairing": "match",
+          "reach": "none"
+        },
+        {
+          "module": "AbilityP",
+          "routine": "RegisterStrikeAbilities",
+          "original": "StrikeAb.RegisterStrikeAbilities",
+          "address": "0x004025a4",
+          "size": 479,
+          "source": "src/delphi3/AbilityP/StrikeAb.pas",
+          "line": 46,
+          "kind": "empty",
+          "pairing": "match",
+          "reach": "none"
+        },
+        {
+          "module": "AbilityP",
+          "routine": "RegisterImmunityAbilities",
+          "original": "ImmAb.RegisterImmunityAbilities",
+          "address": "0x0040214c",
+          "size": 463,
+          "source": "src/delphi3/AbilityP/ImmAb.pas",
+          "line": 49,
+          "kind": "empty",
+          "pairing": "match",
+          "reach": "none"
+        },
+        {
+          "module": "AbilityP",
+          "routine": "RegisterMoveAbilities",
+          "original": "MoveAb.RegisterMoveAbilities",
+          "address": "0x00401d30",
+          "size": 410,
+          "source": "src/delphi3/AbilityP/MoveAb.pas",
+          "line": 46,
+          "kind": "empty",
+          "pairing": "match",
+          "reach": "none"
+        }
+      ],
+      "missing_list": [
+        {
+          "module": "AbilityP",
+          "routine": "FUN_004010f0",
+          "address": "0x004010f0",
+          "size": 79
+        },
+        {
+          "module": "AbilityP",
+          "routine": "FUN_00401168",
+          "address": "0x00401168",
+          "size": 40
+        },
+        {
+          "module": "AbilityP",
+          "routine": "FUN_004011b4",
+          "address": "0x004011b4",
+          "size": 75
+        },
+        {
+          "module": "AbilityP",
+          "routine": "FUN_00401200",
+          "address": "0x00401200",
+          "size": 30
+        },
+        {
+          "module": "AbilityP",
+          "routine": "FUN_00401220",
+          "address": "0x00401220",
+          "size": 83
+        },
+        {
+          "module": "AbilityP",
+          "routine": "FUN_00401274",
+          "address": "0x00401274",
+          "size": 39
+        },
+        {
+          "module": "AbilityP",
+          "routine": "AbilityP.",
+          "address": "0x004041b8",
+          "size": 6
+        },
+        {
+          "module": "AbilityP",
+          "routine": "AbilityP.",
+          "address": "0x004041c0",
+          "size": 16
+        },
+        {
+          "module": "AbilityP",
+          "routine": "AbilityP.",
+          "address": "0x004041d0",
+          "size": 16
+        }
+      ]
+    },
+    {
+      "module": "AoW",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 51,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "AoW",
+          "routine": "FUN_004011b0",
+          "address": "0x004011b0",
+          "size": 75
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004011fc",
+          "address": "0x004011fc",
+          "size": 36
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00401220",
+          "address": "0x00401220",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004012b0",
+          "address": "0x004012b0",
+          "size": 10
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00404898",
+          "address": "0x00404898",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00406ecc",
+          "address": "0x00406ecc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040bfb0",
+          "address": "0x0040bfb0",
+          "size": 48
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040bfe0",
+          "address": "0x0040bfe0",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040e460",
+          "address": "0x0040e460",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040eb70",
+          "address": "0x0040eb70",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040ef34",
+          "address": "0x0040ef34",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0040fb80",
+          "address": "0x0040fb80",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00412ce4",
+          "address": "0x00412ce4",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00414b68",
+          "address": "0x00414b68",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00417fa8",
+          "address": "0x00417fa8",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004188c8",
+          "address": "0x004188c8",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0041b540",
+          "address": "0x0041b540",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00420dc0",
+          "address": "0x00420dc0",
+          "size": 51
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00421f44",
+          "address": "0x00421f44",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00423910",
+          "address": "0x00423910",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004273d8",
+          "address": "0x004273d8",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004297ec",
+          "address": "0x004297ec",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00429cdc",
+          "address": "0x00429cdc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0042a64c",
+          "address": "0x0042a64c",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0042c118",
+          "address": "0x0042c118",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004312f0",
+          "address": "0x004312f0",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00431a54",
+          "address": "0x00431a54",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004327e4",
+          "address": "0x004327e4",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004376bc",
+          "address": "0x004376bc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00438e4c",
+          "address": "0x00438e4c",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0043e5dc",
+          "address": "0x0043e5dc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00444560",
+          "address": "0x00444560",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00445850",
+          "address": "0x00445850",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00447528",
+          "address": "0x00447528",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044b674",
+          "address": "0x0044b674",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044bd30",
+          "address": "0x0044bd30",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044c858",
+          "address": "0x0044c858",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044cfdc",
+          "address": "0x0044cfdc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044d560",
+          "address": "0x0044d560",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044e148",
+          "address": "0x0044e148",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_0044e4dc",
+          "address": "0x0044e4dc",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004508e0",
+          "address": "0x004508e0",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00451e78",
+          "address": "0x00451e78",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00452648",
+          "address": "0x00452648",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_004537a8",
+          "address": "0x004537a8",
+          "size": 180
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00456c34",
+          "address": "0x00456c34",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00457584",
+          "address": "0x00457584",
+          "size": 91
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00457f8c",
+          "address": "0x00457f8c",
+          "size": 39
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00458dcc",
+          "address": "0x00458dcc",
+          "size": 136
+        },
+        {
+          "module": "AoW",
+          "routine": "FUN_00458e5c",
+          "address": "0x00458e5c",
+          "size": 142
+        },
+        {
+          "module": "AoW",
+          "routine": "entry",
+          "address": "0x0045995c",
+          "size": 1696
+        }
+      ]
+    },
+    {
+      "module": "AoWEd",
+      "stubs": 0,
+      "reached": 0,
+      "unreached": 0,
+      "reach_counts": {
+        "matching": 0,
+        "stubs": 0,
+        "unmatched": 0,
+        "editor": 0,
+        "none": 0
+      },
+      "missing": 38,
+      "stub_list": [],
+      "missing_list": [
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00401168",
+          "address": "0x00401168",
+          "size": 75
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_004011b4",
+          "address": "0x004011b4",
+          "size": 36
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_004011d8",
+          "address": "0x004011d8",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_004036c8",
+          "address": "0x004036c8",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040741c",
+          "address": "0x0040741c",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00407660",
+          "address": "0x00407660",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00407cfc",
+          "address": "0x00407cfc",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00407f38",
+          "address": "0x00407f38",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00409a24",
+          "address": "0x00409a24",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040a16c",
+          "address": "0x0040a16c",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040a8e0",
+          "address": "0x0040a8e0",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040ad20",
+          "address": "0x0040ad20",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040bbf4",
+          "address": "0x0040bbf4",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040d7ac",
+          "address": "0x0040d7ac",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040d9cc",
+          "address": "0x0040d9cc",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0040fbe0",
+          "address": "0x0040fbe0",
+          "size": 83
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00410244",
+          "address": "0x00410244",
+          "size": 80
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00416ba4",
+          "address": "0x00416ba4",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_004170fc",
+          "address": "0x004170fc",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_004175a0",
+          "address": "0x004175a0",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00418b00",
+          "address": "0x00418b00",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041aac8",
+          "address": "0x0041aac8",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041b81c",
+          "address": "0x0041b81c",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041be80",
+          "address": "0x0041be80",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041c380",
+          "address": "0x0041c380",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041ea64",
+          "address": "0x0041ea64",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041edd8",
+          "address": "0x0041edd8",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041f1e0",
+          "address": "0x0041f1e0",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041f948",
+          "address": "0x0041f948",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0041ffd8",
+          "address": "0x0041ffd8",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00420aa0",
+          "address": "0x00420aa0",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00421e3c",
+          "address": "0x00421e3c",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00424030",
+          "address": "0x00424030",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00425084",
+          "address": "0x00425084",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_00425c78",
+          "address": "0x00425c78",
+          "size": 39
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0042e2b4",
+          "address": "0x0042e2b4",
+          "size": 3
+        },
+        {
+          "module": "AoWEd",
+          "routine": "FUN_0042e2b8",
+          "address": "0x0042e2b8",
+          "size": 33
+        },
+        {
+          "module": "AoWEd",
+          "routine": "entry",
+          "address": "0x0042ec70",
+          "size": 533
+        }
+      ]
+    }
+  ]
+}
