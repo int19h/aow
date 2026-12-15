@@ -1666,8 +1666,8 @@ begin
   for I := 1 to FChildren.Count - 1 do
   begin
     Index := Available.IndexOf(TPlayer(FChildren.List^[I]).FPlayerRace);
-    if Index = -1 then Invalid.Add(I)
-    else Available.Delete(Index);
+    if Index <> -1 then Available.Delete(Index)
+    else Invalid.Add(I);
   end;
   I := 0;
   DefaultRace := -1;
@@ -1678,12 +1678,12 @@ begin
     Inc(I);
   end;
   for I := 0 to Invalid.Count - 1 do
-    if Available.Count = 0 then TPlayer(FChildren.List^[Invalid[I]]).SetRace(DefaultRace)
-    else
+    if Available.Count <> 0 then
     begin
       TPlayer(FChildren.List^[Invalid[I]]).SetRace(Available[0]);
       Available.Delete(0);
-    end;
+    end
+    else TPlayer(FChildren.List^[Invalid[I]]).SetRace(DefaultRace);
   Invalid.Free;
   Available.Free;
 end;

@@ -4252,7 +4252,7 @@ end;
 
 procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc); { Tried Self identity, Pointer identity, typed with; still differs. }
 var
-  X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction: Integer;
+  X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction, Turns: Integer;
   Settings: TMoveSettings;
   MapField: TMapField;
 begin
@@ -4339,23 +4339,23 @@ begin
           HXtoHP(MapField.Xhx, MapField.Yhx, Xhp, Yhp);
           Xhp := Xhp - FMap.ViewXhp - 8;
           Yhp := Yhp - FMap.ViewYhp - 8;
-          if Settings.FMovePoints < Settings.FPathMovePoints then
-          begin
-            ImageIndex := 48;
-            AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface);
-            { Original sets the font color before checking the font for nil. }
-            AoWEngine.FCombatFont.Color := 0;
-            if AoWEngine.FCombatFont <> nil then
-              AoWEngine.FCombatFont.SetTextCentered(Xhp + 25, Yhp + 9,
-                IntToStr((Settings.FPathMovePoints - Settings.FMovePoints - 1) div Settings.FMoves + 1),
-                Surface);
-          end
-          else
+          if Settings.FPathMovePoints <= Settings.FMovePoints then
           begin
             ImageIndex := 41;
             if (FCurrentMove = I) or (FCurrentMove = -1) then
               AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface)
             else AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp, Yhp, Surface);
+          end
+          else
+          begin
+            ImageIndex := 48;
+            AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface);
+            { Original sets the font color and divides before checking the font for nil. }
+            AoWEngine.FCombatFont.Color := 0;
+            Turns := (Settings.FPathMovePoints - Settings.FMovePoints - 1) div Settings.FMoves + 1;
+            if AoWEngine.FCombatFont <> nil then
+              AoWEngine.FCombatFont.SetTextCentered(Xhp + 25, Yhp + 9,
+                IntToStr(Turns), Surface);
           end;
         end;
         if Settings.FMovePoints < Settings.FPathMovePoints then
