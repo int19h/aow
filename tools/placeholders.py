@@ -18,6 +18,7 @@ Usage, from the repository root, after tools/checkall.py has built the hosts:
 import argparse
 import collections
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -25,8 +26,25 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import modules
 
-SOURCE = modules.SOURCE
 ROOT = modules.ROOT
+
+
+def source_root(build=None):
+    """The Delphi tree whose bodies this inventory parses.
+
+    checkall copies the tree it compiled to DIR/src/src/delphi3. A standalone
+    inventory of that build reads the copy. The live worktree is the fallback
+    when the build has no copy. modules.SOURCE is fixed at import, so a later
+    AOW_COVERAGE_SOURCE would not reach it; this reads the environment itself.
+    """
+    if build is not None:
+        copied = Path(build) / 'src' / 'src' / 'delphi3'
+        if copied.is_dir():
+            return copied
+    env = os.environ.get('AOW_COVERAGE_SOURCE')
+    if env:
+        return Path(env)
+    return ROOT / 'src' / 'delphi3'
 ROUTINE_WORDS = {'procedure', 'function', 'constructor', 'destructor'}
 TYPE_WORDS = {'class', 'record', 'object', 'interface', 'dispinterface'}
 SECTION_WORDS = {'var', 'const', 'type', 'label', 'threadvar', 'resourcestring'}
@@ -544,12 +562,13 @@ def _parse_unit(tokens, unit, program=False):
     return found
 
 
-def parse_source():
+def parse_source(root=None):
     """Every implementation routine in the recovered units, keyed by unit and name."""
+    root = Path(root) if root is not None else source_root()
     by_key = collections.defaultdict(list)
     by_address = collections.defaultdict(list)
     unit_names = set()
-    for path in sorted(SOURCE.rglob('*')):
+    for path in sorted(root.rglob('*')):
         suffix = path.suffix.lower()
         if suffix not in ('.pas', '.dpr') or 'imports' in path.parts:
             continue
@@ -756,9 +775,9 @@ def inventory(build):
     import addrcheck
     import match
 
-    by_key, by_address, unit_names = parse_source()
-    print('parsed %d units' % len(unit_names), flush=True)
     build = Path(build)
+    by_key, by_address, unit_names = parse_source(source_root(build))
+    print('parsed %d units' % len(unit_names), flush=True)
     images = {}
     layouts = {}
     hints_by_map = {}
@@ -1119,6 +1138,14 @@ def _self_test():
         if got != kind:
             raise SystemExit('synthetic %r classified %s, expected %s' % (body, got, kind))
     print('parse-only ok', flush=True)
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        copied = Path(tmp) / 'src' / 'src' / 'delphi3'
+        copied.mkdir(parents=True)
+        if source_root(tmp) != copied:
+            raise SystemExit('build source root is %s, expected %s' % (source_root(tmp), copied))
+        if source_root(tmp + '-missing') == Path(tmp + '-missing') / 'src' / 'src' / 'delphi3':
+            raise SystemExit('a build without a source copy was used as the source tree')
 
 
 def main(argv=None):

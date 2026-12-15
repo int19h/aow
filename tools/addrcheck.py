@@ -107,6 +107,11 @@ class Inputs:
             self.sigs = {modules.signature_name(fn['name']): (int(fn['addr'], 16), fn['size'])
                          for fn in json.load(f)}
         match.apply_alias_sizes(self.sigs, self.aliases)
+        # One coverage group of this binary is the whole module. A part of a
+        # shared binary is not: its unnamed originals are not every FUN_ of the host.
+        binary = self.original_path.name
+        self.whole_module = sum(
+            item['binary'].casefold() == binary.casefold() for item in modules.GROUPS) == 1
         self.text = self.new.base + self.new.pe.sections[0].VirtualAddress
         code_syms = sorted((off, name) for name, locs in self.syms.items()
                            for seg, off in locs if seg == '0001')
@@ -164,6 +169,12 @@ class Inputs:
         if len(parts) == 3 and parts[1].casefold() in self.class_fold:
             return True
         if len(parts) == 2 and parts[0].casefold() in self.class_fold:
+            return True
+        # FUN_, an address:size key and the program entry have no unit. They
+        # belong to a group that is the whole module. A partial group does not
+        # take them: another part owns the ones it aliases, and the rest are
+        # not this part's units. Unit.Finalization and Unit.Unit stay out.
+        if getattr(self, 'whole_module', False) and '.' not in name:
             return True
         return False
 

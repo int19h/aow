@@ -173,6 +173,59 @@ class CallCheckTests(unittest.TestCase):
             callcheck.complete_inputs(inp)
         self.assertEqual({0x501010}, {f.nva for f in inp.functions})
 
+    def test_unit_qualified_alias_does_not_claim_another_units_homonym(self):
+        # AoWE.Format must not be audited as SysUtils.Format.
+        inp = NS(syms={'Format': [('0001', 0), ('0001', 16)], 'FmtTurnsStr': [('0001', 24)],
+                       'End': [('0001', 48)]},
+                 aliases={'AoWE.Format': 'Format<FmtTurnsStr'},
+                 sigs={'AoWE.Format': (0x5575a4b0, 8)}, functions=[], text=0x501000,
+                 ranges=[('0001', 0, 16, 'SysUtils'), ('0001', 16, 64, 'AoWE')])
+        layout = NS(owner=lambda seg, off: 'SysUtils' if off < 16 else 'AoWE')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501010}, {f.nva for f in inp.functions})
+
+    def test_returnaddr_alias_does_not_claim_a_linked_unit(self):
+        inp = NS(syms={'ReturnAddr': [('0001', 0), ('0001', 16), ('0001', 32)],
+                       'TXYLList.Error': [('0001', 40)], 'End': [('0001', 64)]},
+                 aliases={'FUN_55605570': 'ReturnAddr<TXYLList.Error'},
+                 sigs={'FUN_55605570': (0x55605570, 8)}, functions=[], text=0x501000,
+                 ranges=[('0001', 0, 16, 'Engine'), ('0001', 16, 32, 'ImageLib'),
+                         ('0001', 32, 80, 'HSEngine')],
+                 original_path=callcheck.Path('HSEPack.dpl'), units=['HSEngine', 'HSLib'])
+        layout = NS(owner=lambda seg, off: {0: 'Engine', 16: 'ImageLib'}.get(off, 'HSEngine'))
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501020}, {f.nva for f in inp.functions})
+
+    def test_program_keeps_startgame_copies_in_its_own_units(self):
+        inp = NS(syms={'StartGame': [('0001', 0), ('0001', 16)], 'AoWWinMan': [('0001', 32)],
+                       'End': [('0001', 48)]},
+                 aliases={'FUN_00454d2c': 'StartGame<AoWWinMan'},
+                 sigs={'FUN_00454d2c': (0x454d2c, 8)}, functions=[], text=0x501000,
+                 ranges=[('0001', 0, 16, 'E2GameFlow'), ('0001', 16, 64, 'AoWWinMan')],
+                 original_path=callcheck.Path('AoW.exe'), units=['TGeneral'])
+        layout = NS(owner=lambda seg, off: 'E2GameFlow' if off == 0 else 'AoWWinMan')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501000, 0x501010}, {f.nva for f in inp.functions})
+
+    def test_whole_module_keeps_unaliased_fun_and_entry(self):
+        inp = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        inp.scoped = True
+        inp.whole_module = True
+        inp.aliases = {}
+        inp.unit_fold = {'tgeneral'}
+        inp.class_fold = {'tgeneral'}
+        self.assertTrue(inp.in_scope('FUN_00401000'))
+        self.assertTrue(inp.in_scope('entry'))
+        self.assertFalse(inp.in_scope('E2GameFlow.Finalization'))
+        inp.whole_module = False
+        self.assertFalse(inp.in_scope('FUN_55504c9c'))
+        self.assertFalse(inp.in_scope('entry'))
+        inp.aliases = {'FUN_55504c9c': 'inflate'}
+        self.assertTrue(inp.in_scope('FUN_55504c9c'))
+
     def test_owned_method_does_not_claim_another_units_method(self):
         inp = NS(syms={'TRegistrator.MapLoaded': [('0001', 0), ('0001', 16)], 'City': [('0001', 32)],
                        'End': [('0001', 48)]},

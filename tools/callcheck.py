@@ -38,6 +38,32 @@ X = match.capstone.x86_const
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def owned_copy_units(inp):
+    """Map units in which a second copy of a bare name is the same routine.
+
+    A linked unit of another module (SysUtils.Format, Engine.ReturnAddr) is a
+    homonym, not a copy. None means this invocation did not name a module, so
+    every copy stays. A program's --units list is signature prefixes, which are
+    class names, so the program's own units come from its source directory.
+    """
+    path = getattr(inp, 'original_path', None)
+    if path is None:
+        return None
+    import modules
+    binary = Path(path).name
+    groups = [item for item in modules.GROUPS if item['binary'].casefold() == binary.casefold()]
+    if len(groups) == 1:
+        item = groups[0]
+        if item['classes'] == 'program':
+            directory = modules.SOURCE / item['source']
+            names = {entry.stem.casefold() for entry in directory.glob('*.pas')}
+            return names or None
+        if item['units']:
+            return {unit.casefold() for unit in item['units']}
+    names = {unit.casefold() for unit in getattr(inp, 'units', ())}
+    return names or None
+
+
 def complete_inputs(inp, alias_files=()):
     """Pair by qualified symbols/explicit aliases, never by observed calls."""
     layout = addrcheck.MapLayout(inp)
@@ -100,24 +126,31 @@ def complete_inputs(inp, alias_files=()):
                 inp.sigs[on] = int(address, 16), int(size)
             else:
                 continue
-        loc = match.resolve(inp.syms, name, ranges=getattr(inp, 'ranges', None))
+        loc = match.locate_alias(inp.syms, name, on, getattr(inp, 'ranges', None))
         if loc and loc[0] == '0001':
             add(name, on, loc[1])
             explicit.add((inp.sigs[on][0], inp.text + loc[1]))
         bare = name.split('<')[0]
-        # A bare name with one original (StartGame, kept in two units) is
-        # audited at every copy. A dotted method is one occurrence, already
-        # chosen by Name<Owner. Finalization and Initialization are a different
-        # routine in every unit, including the host's RTL, so they are not copies.
+        # A bare name with one original (StartGame, kept in two units of this
+        # module) is audited at every copy in those units. A dotted method is
+        # one occurrence, already chosen by Name<Owner. Finalization and
+        # Initialization are a different routine in every unit. A unit-qualified
+        # original (AoWE.Format, GFXE.FillWord) names one unit; another unit's
+        # homonym is not a copy, and neither is a linked module's ReturnAddr.
         per_unit = '.' in bare or bare.casefold() in ('finalization', 'initialization')
+        owner = on.split('.')[0] if '.' not in bare and on.count('.') == 1 else None
+        owned = None if owner or per_unit else owned_copy_units(inp)
         if len(alias_targets[bare.casefold()]) == 1 and not per_unit:
             for off in short.get(bare.casefold(), ()):
                 unit = layout.owner('0001', off)
+                if owner and (not unit or unit.casefold() != owner.casefold()):
+                    continue
+                if owned is not None and (not unit or unit.casefold() not in owned):
+                    continue
                 add((unit + '.' if unit else '') + bare, on, off)
                 copies.add((inp.sigs[on][0], inp.text + off))
-    # A copy is audited, and a call to it may still pair with the original,
-    # but a same-named routine of another unit (SysUtils.Format for
-    # AoWE.Format) is not bound to that original.
+    # A copy inside this module is audited, but it does not bind a compiled
+    # routine to the original. A linked homonym was not added above.
     inp.copy_pairs = copies - {(f.ova, f.nva) for f in inp.functions} - explicit
     inp.functions = sorted(pairs.values(), key=lambda f: (f.ova, f.nva))
     addrcheck.find_alias_conflicts(inp, entries, named_pairs)
