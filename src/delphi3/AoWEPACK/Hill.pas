@@ -30,9 +30,6 @@ procedure RegisterHill(AEngine: TEngine);
 
 implementation
 
-resourcestring
-  HillNameRStr = 'Hill'; { original AoWE.HillRStr, RT_STRING $FFB8 }
-
 
 class function THillMO.ClassID: Integer;
 begin Result := $20168; end;

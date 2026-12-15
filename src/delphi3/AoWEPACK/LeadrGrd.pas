@@ -37,10 +37,6 @@ procedure Register;
 
 implementation
 
-resourcestring
-  GridUsedRStr = 'Used';
-  GridPlayerRStr = 'Player';
-
 type
   TGridMapView = class(TObject)
     Reserved04: array[4..$F3] of Byte;

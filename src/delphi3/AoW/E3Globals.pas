@@ -53,16 +53,9 @@ procedure GlobalMagicChanged(Window: TMagicWin);
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
 
-const
-  TTacticalCombatAvailabilityRStr: array[0..2] of string = ('Never', 'Between Humans', 'Always');
-
-const
-  TVictoryConditionRStr: array[TVictoryCondition] of string = ('None', 'Conquer locations', 'Accumulate gold', 'Accumulate mana');
-  TPlayerConnectionTypeRStr: array[TPlayerConnectionType] of string = ('Single Computer', 'Internet/Lan', 'Play by email');
-
 implementation
 
-uses E1Resources, AoWComp, AoWWinMan, Sound, SysUtils, AoWCheckBox, AoWMessageDlg;
+uses AoWComp, AoWWinMan, Sound, SysUtils, AoWCheckBox, AoWMessageDlg;
 
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
 begin

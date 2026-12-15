@@ -120,10 +120,10 @@ function ValidAoWCD(Drive: Char): Boolean;
 function AoWCDInserted: Boolean;
 function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Boolean;
 
-implementation
-
 resourcestring
   AgeOfWondersMapStr = 'Age Of Wonders Map';
+
+implementation
 
 procedure TAoWRegistry.AssociateAoWMap(const Executable: string);
 begin

@@ -47,9 +47,6 @@ procedure Register;
 
 implementation
 
-resourcestring
-  GridUsedRStr = 'Used';
-
 type
   TRawView = record Fields: array[0..511] of Pointer; end;
   PNodeView = ^TNodeView;

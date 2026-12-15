@@ -93,8 +93,6 @@ type
 const
   WorldMap: PAoWMap = @AoWE.AoWHSMap;
   WorldSet: PAoWSet = @AoWE.AoWHSSet;
-resourcestring
-  MountainNameRStr = 'Mountain';
 
 class function TMountainMO.ClassID: Integer;
 begin Result := $20168; end;

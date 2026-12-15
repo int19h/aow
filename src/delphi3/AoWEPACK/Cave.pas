@@ -79,17 +79,8 @@ type
     Race: Shortint;
   end;
   TCaveMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
-  TCaveRaceNames = array[0..12] of string;
-  PCaveRaceNames = ^TCaveRaceNames;
 const
   WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  { Original AoWE resource initialization table $55798BC0..$557990E4. }
-  RaceNames: TCaveRaceNames = ('Humans', 'Azracs', 'Lizards', 'Frostlings',
-    'Elves', 'Halflings', 'Dwarves', 'Highmen', 'Dark Elves', 'Orcs',
-    'Goblins', 'Undead(plural)', 'Independents');
-  RaceNameTable: PCaveRaceNames = @RaceNames;
-resourcestring
-  CaveNoWarRStr = 'Not at war with the %s'; { original RT_STRING $FCD6 }
 
 type
   TCaveMoveData = packed record

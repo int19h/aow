@@ -72,19 +72,9 @@ type
     ImageIndex: Integer;
   end;
   TTeleportMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
-  TTeleportRaceNames = array[0..12] of string;
-  PTeleportRaceNames = ^TTeleportRaceNames;
 const
   WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
   WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
-  { Original AoWE resource initialization table $55798BC0..$557990E4. }
-  RaceNames: TTeleportRaceNames = ('Humans', 'Azracs', 'Lizards', 'Frostlings',
-    'Elves', 'Halflings', 'Dwarves', 'Highmen', 'Dark Elves', 'Orcs',
-    'Goblins', 'Undead(plural)', 'Independents');
-  RaceNameTable: PTeleportRaceNames = @RaceNames;
-resourcestring
-  TeleportNoWarRStr = 'Not at war with the %s'; { original RT_STRING $FCD6 }
-  TeleportWarningRStr = 'Warning'; { original RT_STRING $FEB4 }
 
 constructor TTeleport.Create(AOwner: Engine.TECustomNode);
 begin

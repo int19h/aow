@@ -383,9 +383,7 @@ var
   SpellIntensityTable: PSpellIntensityTable = @GFXE.IntensityBlendTable;
 {$ENDIF}
 
-resourcestring
-  { needs: AoWE.CancelRStr, referenced at $5579E664; absent from draft. }
-  SpellCancelRStr = 'Cancel';
+{ needs: the reader of AoWE.CancelRStr at $5579E664; absent from draft. }
 
 { needs: TSpellControl.GetSpell must return TSpell. Preserve its register ABI
   with a tail call until the shared declaration is corrected. }
@@ -1629,8 +1627,6 @@ begin
     end;
   end;
 end;
-
-resourcestring SpellXCastRStr = '%s cast';
 
 function SpellUnitLevel(UnitObj: TAbstractUnit): Byte; assembler;
 asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$A0]; POP EBX end;

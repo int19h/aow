@@ -346,32 +346,12 @@ function CityActionToProductionID(Action: TCityAction): Integer;
 function RaceInCity(Race, Player: Shortint): Boolean;
 function UnitLevelToCityLevel(Level, Size: Integer): Integer;
 function PlayerCities(Player: Shortint): Integer;
-function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = (AoWE.NoneRStr, AoWE.ProducingMerchandiseRStr, AoWE.UpgradeRStr, AoWE.FortifyRStr, AoWE.MigrateRStr, AoWE.LootRStr, AoWE.RazeRStr, AoWE.InstallRStr, AoWE.ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (AoWE.UnrulyRStr, AoWE.UnrestRStr, AoWE.StableRStr, AoWE.ContentRStr, AoWE.CheerfulRStr, AoWE.OppressedRStr, AoWE.SlaveryRStr); { export $558E8E10; AoW 0043B208 }
+function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
 
 implementation
 
 
-{$IFDEF RUNTIME_PACKAGES}
-var
-  RandomSeed: ^Integer;
-{$ENDIF}
-
-type
-  PAoWMap = ^TAoWHSMap;
-  PAoWSet = ^TAoWHSSet;
-  PRaceNames = ^TRaceNames;
-  TRaceNames = array[0..12] of string;
 const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  WorldEngine: ^TAoWEngine = @AoWE.AoWEngine;
-{$IFNDEF RUNTIME_PACKAGES}
-  RandomSeed: ^Integer = @System.RandSeed;
-{$ENDIF}
-  RaceTerrainTable: ^TRaceTerrainTable = @AoWE.RaceTerrain;
-  StatusNames: ^TStatusNames = @AoWE.TStatusRStr;
-  RaceNames: PRaceNames = @AoWE.RaceNamesPluralRStr;
-  TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (AoWE.FountainOfLifeRStr, AoWE.GoldRushRStr, AoWE.AntiMagicShellRStr, AoWE.WarmongerRStr);
   UpgradePrices: array[1..4] of Byte = (250, 250, 250, 250);
   WoodWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
   StoneWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
@@ -386,7 +366,7 @@ begin
   case ProductionIDToCityAction(Item.FProductionID) of
     caTrade: Result := True;
     caFortify:
-      if WorldMap^.FPlayers.GetPlayers(GetPlayer).FGems >= FCity.FortifyCost then
+      if AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGems >= FCity.FortifyCost then
         Result := True
       else
       begin
@@ -396,7 +376,7 @@ begin
     caMigrate: Result := FCity.CanMigrate(Item.FParameter, Reason);
     caLoot: Result := FCity.CanLoot(Reason);
     caUpgrade:
-      if WorldMap^.FPlayers.GetPlayers(GetPlayer).FGems >= FCity.UpgradeCost then
+      if AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGems >= FCity.UpgradeCost then
         Result := True
       else
       begin
@@ -426,8 +406,8 @@ begin
           FSettings.FTurnsLeft := FSettings.FTurnsTotal;
           FSettings.FPlayer := GetPlayer;
           FSettings.FGold := FCity.FortifyCost;
-          WorldMap^.FPlayers.GetPlayers(GetPlayer).SetGems(
-            WorldMap^.FPlayers.GetPlayers(GetPlayer).FGems - FSettings.FGold);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).SetGems(
+            AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGems - FSettings.FGold);
           FStatus := pcsProducing;
         end;
       caUpgrade:
@@ -436,8 +416,8 @@ begin
           FSettings.FTurnsLeft := FSettings.FTurnsTotal;
           FSettings.FPlayer := GetPlayer;
           FSettings.FGold := FCity.UpgradeCost;
-          WorldMap^.FPlayers.GetPlayers(GetPlayer).SetGems(
-            WorldMap^.FPlayers.GetPlayers(GetPlayer).FGems - FSettings.FGold);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).SetGems(
+            AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGems - FSettings.FGold);
           FStatus := pcsProducing;
         end;
       caLoot:
@@ -446,8 +426,8 @@ begin
           FSettings.FTurnsLeft := FSettings.FTurnsTotal;
           FSettings.FPlayer := GetPlayer;
           FSettings.FGold := 0;
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + (-30));
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + (-30));
           Log := TLocationTextEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
           Log.FText := SysUtils.Format(TranslateRStr(CityLootingRStr), [FCity.GetName]);
@@ -463,8 +443,8 @@ begin
           FSettings.FTurnsLeft := FSettings.FTurnsTotal;
           FSettings.FPlayer := GetPlayer;
           FStatus := pcsProducing;
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + (-15));
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + (-15));
         end;
     end;
 end;
@@ -481,14 +461,14 @@ begin
         begin
           BeginUpdate;
           FCity.SetUpgradeLevel(FCity.FUpgradeLevel + 1);
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 5);
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 5);
           ProductionDone;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
           Log.FText := SysUtils.Format(TranslateRStr(XUpgradedRStr), [FCity.GetName]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
-          WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
           EndUpdate;
         end;
@@ -503,11 +483,11 @@ begin
           Log.FPlayer := GetPlayer;
           Log.FText := SysUtils.Format(TranslateRStr(CityFortifiedRStr), [FCity.GetName]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
-          WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
           FCity.UpdateImages;
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 5);
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 5);
           ProductionDone;
           EndUpdate;
         end;
@@ -518,10 +498,10 @@ begin
           Log.FPlayer := GetPlayer;
           Log.FText := SysUtils.Format(TranslateRStr(CityLootedRStr), [FCity.GetName, IntToStr(FCity.FIncome * 3)]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
-          WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
-          WorldMap^.FPlayers.GetPlayers(GetPlayer).SetGems(
-            WorldMap^.FPlayers.GetPlayers(GetPlayer).FGems + FCity.FIncome * 3);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).SetGems(
+            AoWE.AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGems + FCity.FIncome * 3);
           FCity.FOverlay.SetMode(omIdle);
           FCity.SetRazed(True);
           EndUpdate;
@@ -531,13 +511,13 @@ begin
           BeginUpdate;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(CityMigratedToRStr), [FCity.GetName, TranslateRStr(RaceNames^[FQueue.GetItem(0).FParameter])]);
+          Log.FText := SysUtils.Format(TranslateRStr(CityMigratedToRStr), [FCity.GetName, TranslateRStr(AoWE.RaceNamesPluralRStr[FQueue.GetItem(0).FParameter])]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
-          WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+          AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
           FCity.SetRace(FQueue.GetItem(0).FParameter);
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 10);
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 10);
           FUnitProductions.Clear;
           FCity.SetUpgradeLevel(FCity.FUpgradeLevel);
           ProductionDone;
@@ -552,18 +532,18 @@ begin
     case ProductionIDToCityAction(FQueue.GetItem(0).FProductionID) of
       caLoot:
         if FSettings.FTurnsLeft = FSettings.FTurnsTotal then
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) - (-30))
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) - (-30))
         else
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 20);
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 20);
       caMigrate:
         if FSettings.FTurnsLeft = FSettings.FTurnsTotal then
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) - (-15))
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) - (-15))
         else
-          WorldMap^.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
-            WorldMap^.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 10);
+          AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).SetPlayerRelationValue(GetPlayer,
+            AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + 10);
     end;
   inherited ExecuteCancelProduction;
 end;
@@ -594,7 +574,7 @@ begin
   case ProductionIDToCityAction(Item.FProductionID) of
     caTrade: Result := TranslateRStr(ProduceMerchandiseRStr);
     caUpgrade: Result := TranslateRStr(UpgradeRStr);
-    caMigrate: Result := SysUtils.Format(TranslateRStr(MigrateToXRStr), [TranslateRStr(RaceNames^[Item.FParameter])]);
+    caMigrate: Result := SysUtils.Format(TranslateRStr(MigrateToXRStr), [TranslateRStr(AoWE.RaceNamesPluralRStr[Item.FParameter])]);
     caLoot: Result := TranslateRStr(LootRStr);
     caFortify: Result := TranslateRStr(FortifyRStr);
   end;
@@ -606,7 +586,7 @@ begin
   case ProductionIDToCityAction(Item.FProductionID) of
     caTrade: Result := TranslateRStr(ProducingMerchandiseRStr);
     caUpgrade: Result := TranslateRStr(UpgradingRStr);
-    caMigrate: Result := SysUtils.Format(TranslateRStr(MigratingToXRStr), [TranslateRStr(RaceNames^[Item.FParameter])]);
+    caMigrate: Result := SysUtils.Format(TranslateRStr(MigratingToXRStr), [TranslateRStr(AoWE.RaceNamesPluralRStr[Item.FParameter])]);
     caLoot: Result := TranslateRStr(LootingRStr);
     caFortify: Result := TranslateRStr(FortifyingRStr);
   end;
@@ -641,10 +621,10 @@ begin
   Log := TCityProductionEventLog.Create(nil);
   Log.FPlayer := City.FPlayer;
   Log.FText := SysUtils.Format(TranslateRStr(XInstalledAtYRStr),
-    [WorldSet^.FUnitResources.GetUnitResource(FUnitProductions.GetItem(FSettings.FUnitProductionIndex).FUnitIndex).GetUnitName,
+    [AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitProductions.GetItem(FSettings.FUnitProductionIndex).FUnitIndex).GetUnitName,
     FCity.GetName]);
   Log.SetLocation(City.GetXhx, City.GetYhx, City.GetLhx);
-  WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+  AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
   Log.Release;
 end;
 
@@ -675,7 +655,7 @@ begin
   Log.FPlayer := City.FPlayer;
   Log.FText := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FCity.GetName]);
   Log.SetLocation(City.GetXhx, City.GetYhx, City.GetLhx);
-  WorldMap^.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
+  AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
   Log.Release;
   Result := Valid;
 end;
@@ -687,7 +667,7 @@ function TCityProductionControl.UnitProductionTime(Index: Integer): Integer;
 var UnitIndex: Integer;
 begin
   UnitIndex := FUnitProductions.GetItem(Index).FUnitIndex;
-  Result := WorldSet^.FUnitResources.GetUnitResource(UnitIndex).FLevel - FCity.GetSize div 2 + 1;
+  Result := AoWE.AoWHSSet.FUnitResources.GetUnitResource(UnitIndex).FLevel - FCity.GetSize div 2 + 1;
   if Result < 1 then Result := 1;
 end;
 
@@ -697,13 +677,13 @@ begin Result := FCity.GetShowPriority + $8000000; end;
 procedure TCityOverlayHS.PlaySetupShellAnimation;
 begin
   FShellAnimation := saSetup;
-  FShellEndFrame := WorldMap^.Frame + 50;
+  FShellEndFrame := AoWE.AoWHSMap.Frame + 50;
 end;
 
 procedure TCityOverlayHS.PlayFadeShellAnimation;
 begin
   FShellAnimation := saFade;
-  FShellEndFrame := WorldMap^.Frame + 20;
+  FShellEndFrame := AoWE.AoWHSMap.Frame + 20;
 end;
 
 procedure TCityOverlayHS.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { Unmatched: tried intensity before coordinates and index after frame. }
@@ -718,7 +698,7 @@ begin
   begin
     if ceiWarmonger in FCity.FEnchantments then
     begin
-      Intensity := Abs(Integer((WorldMap^.Frame shr 1) mod 20) - 10) + 50;
+      Intensity := Abs(Integer((AoWE.AoWHSMap.Frame shr 1) mod 20) - 10) + 50;
       Sequence := FCity.FResource.ImageSequenceList.ImageSequences[17];
       while Sequence <> nil do
       begin
@@ -734,7 +714,7 @@ begin
     end;
     if ceiGoldRush in FCity.FEnchantments then
     begin
-      Intensity := Abs(Integer((WorldMap^.Frame shr 1) mod 20) - 10) + 70;
+      Intensity := Abs(Integer((AoWE.AoWHSMap.Frame shr 1) mod 20) - 10) + 70;
       Sequence := FCity.FResource.ImageSequenceList.ImageSequences[18];
       while Sequence <> nil do
       begin
@@ -747,7 +727,7 @@ begin
         end
         else
         begin
-          Index := Sequence.GetFrameIndex(0, WorldMap^.Frame);
+          Index := Sequence.GetFrameIndex(0, AoWE.AoWHSMap.Frame);
           if Sequence.ImageLibrary.ImageExist(Index) then
             Sequence.ImageLibrary[Index].Show(XhpSurf + Sequence.dXshift,
               YhpSurf + Sequence.dYshift, SurfaceDesc);
@@ -762,17 +742,17 @@ begin
       begin
         Intensity := 50;
         Index := Sequence.GetFrameIndex(0, 0);
-        if (FShellEndFrame <> -1) and (WorldMap^.Frame < FShellEndFrame) then
+        if (FShellEndFrame <> -1) and (AoWE.AoWHSMap.Frame < FShellEndFrame) then
         begin
           case FShellAnimation of
             saSetup:
               begin
-                Frame := FShellEndFrame - WorldMap^.Frame;
+                Frame := FShellEndFrame - AoWE.AoWHSMap.Frame;
                 if Frame <= 50 then Intensity := 50 - Frame else FShellEndFrame := -1;
               end;
             saFade:
               begin
-                Frame := FShellEndFrame - WorldMap^.Frame;
+                Frame := FShellEndFrame - AoWE.AoWHSMap.Frame;
                 if Frame <= 20 then Intensity := Intensity + (10 - Abs(Frame - 10)) * 3
                 else FShellEndFrame := -1;
               end;
@@ -792,7 +772,7 @@ procedure TCityOverlayHS.SetMode(Mode: TCityOverlayMode);
 begin
   if Mode <> FMode then
   begin
-    FModeStartFrame := WorldMap^.Frame;
+    FModeStartFrame := AoWE.AoWHSMap.Frame;
     FMode := Mode;
   end;
 end;
@@ -814,7 +794,7 @@ end;
 
 destructor TCity.Destroy;
 begin
-  if GetVisible then WorldMap^.DynamicVisibleHS.RemoveChild(FOverlay);
+  if GetVisible then AoWE.AoWHSMap.DynamicVisibleHS.RemoveChild(FOverlay);
   FOverlay.Free;
   inherited Destroy;
   FProduction.Free;
@@ -827,7 +807,7 @@ begin Result := $20108; end;
 
 function TCity.CanDblClick: Boolean;
 begin
-  Result := (WorldMap^.FSeatedPlayer = FPlayer) and not GetRazed and not GetBuilding;
+  Result := (AoWE.AoWHSMap.FSeatedPlayer = FPlayer) and not GetRazed and not GetBuilding;
 end;
 
 function TCity.GetActiveAction: TCityAction;
@@ -863,7 +843,7 @@ procedure TCity.BuildingDone;
 begin
   FUpgradeLevel := 1;
   FWallType := 0;
-  SetRace(WorldMap^.FPlayers.GetPlayers(FBuildingPlayer).FPlayerRace);
+  SetRace(AoWE.AoWHSMap.FPlayers.GetPlayers(FBuildingPlayer).FPlayerRace);
   inherited BuildingDone;
 end;
 
@@ -970,21 +950,21 @@ begin
   for I := 0 to Armies.Count - 1 do
     if Armies.GetArmyHS(I).FArmy.HealUnits($FF) then
     begin
-      if WorldMap^.VisibleForPlayer(Armies.GetArmyHS(I).GetXhx, Armies.GetArmyHS(I).GetYhx,
-        Armies.GetArmyHS(I).GetLhx, WorldMap^.FSeatedPlayer) then
+      if AoWE.AoWHSMap.VisibleForPlayer(Armies.GetArmyHS(I).GetXhx, Armies.GetArmyHS(I).GetYhx,
+        Armies.GetArmyHS(I).GetLhx, AoWE.AoWHSMap.FSeatedPlayer) then
       begin
         Animation := TImageSequenceAnimation.Create(nil);
-        Animation.SetImageSequence(WorldSet^.FAbilityControl.GetAbility(47).FImageSequences.ImageSequences[0]);
+        Animation.SetImageSequence(AoWE.AoWHSSet.FAbilityControl.GetAbility(47).FImageSequences.ImageSequences[0]);
         Animation.FAnimationLevel := 27;
-        WorldMap^.PlaceHX(Animation, Armies.GetArmyHS(I).GetXhx,
+        AoWE.AoWHSMap.PlaceHX(Animation, Armies.GetArmyHS(I).GetXhx,
           Armies.GetArmyHS(I).GetYhx, Armies.GetArmyHS(I).GetLhx);
-        PlaySound := PlaySound or (Armies.GetArmyHS(I).FArmy.FPlayer = WorldMap^.FSeatedPlayer) or
-          WorldMap^.Watching(Armies.GetArmyHS(I).GetXhx, Armies.GetArmyHS(I).GetYhx,
+        PlaySound := PlaySound or (Armies.GetArmyHS(I).FArmy.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+          AoWE.AoWHSMap.Watching(Armies.GetArmyHS(I).GetXhx, Armies.GetArmyHS(I).GetYhx,
             Armies.GetArmyHS(I).GetLhx, 1);
       end;
       Result := True;
     end;
-  if PlaySound then WorldSet^.FAbilityControl.GetAbility(47).FSFXLibrary.Play(0);
+  if PlaySound then AoWE.AoWHSSet.FAbilityControl.GetAbility(47).FSFXLibrary.Play(0);
   Armies.Free;
 end;
 
@@ -994,12 +974,12 @@ var
   I, Value, BestIndex, BestValue: Integer;
   Item: TProductionItem;
 begin
-  if (WorldMap^.FDay <> 0) and not (msEditting in TAoWHSMap(Pointer(WorldMap)^).Status) then
+  if (AoWE.AoWHSMap.FDay <> 0) and not (msEditting in TAoWHSMap(Pointer(@AoWE.AoWHSMap)^).Status) then
     if FPlayer > 0 then
     begin
-      if (WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerType <> ptHuman) and
+      if (AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerType <> ptHuman) and
         ([cmWarmode, cmRazed] * FMode = []) and (GetActiveAction in [caNone, caTrade]) and
-        (WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary, sNeutral]) then
+        (AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary, sNeutral]) then
       begin
         Selection := CreateMigrationSelection;
         BestValue := 0;
@@ -1008,12 +988,12 @@ begin
         begin
           if Selection.GetItems(I).FRelation in [sPolite, sFriendly] then
           begin
-            if (WorldMap^.FPlayers.RaceToPlayer(Selection.GetItems(I).FRace) = -1) or
-              (Selection.GetItems(I).FRace = WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerRace) then
+            if (AoWE.AoWHSMap.FPlayers.RaceToPlayer(Selection.GetItems(I).FRace) = -1) or
+              (Selection.GetItems(I).FRace = AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace) then
               Value := 10 else Value := 5;
           end else Value := 0;
           Inc(Value, Selection.GetItems(I).FTime);
-          if (Value > BestValue) or ((Value = BestValue) and (WorldMap^.Random(2) = 1)) then
+          if (Value > BestValue) or ((Value = BestValue) and (AoWE.AoWHSMap.Random(2) = 1)) then
           begin
             BestValue := Value;
             BestIndex := I;
@@ -1040,7 +1020,7 @@ var
   Log: TCityProductionEventLog;
 begin
   if not GetRazed and not GetBuilding and (OldPlayer = 0) and
-    not (msEditting in WorldMap^.Status) and (moActivated in FStatus) and
+    not (msEditting in AoWE.AoWHSMap.Status) and (moActivated in FStatus) and
     not TCityResource(FResource).FClaimed then
   begin
     Log := TCityProductionEventLog.Create(nil);
@@ -1056,11 +1036,11 @@ end;
 
 procedure TCity.ValidateAICityAction; var Cancel: Boolean;
 begin
-  if (FPlayer > 0) and (WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerType <> ptHuman) and
+  if (FPlayer > 0) and (AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerType <> ptHuman) and
     ([cmWarmode, cmRazed] * FMode = []) and not (GetActiveAction in [caNone, caTrade]) then
-    begin Cancel := (WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary, sNeutral]) and
+    begin Cancel := (AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary, sNeutral]) and
       not ((GetActiveAction = caMigrate) and
-        (WorldMap^.FRaces.GetRace(FProduction.FQueue.GetItem(0).FParameter).GetPlayerRelation(FPlayer)
+        (AoWE.AoWHSMap.FRaces.GetRace(FProduction.FQueue.GetItem(0).FParameter).GetPlayerRelation(FPlayer)
           in [sPolite, sFriendly]));
       if Cancel then FProduction.ExecuteDeleteProductions; end;
 end;
@@ -1071,7 +1051,7 @@ begin
   begin
     FProduction.PlayerChanged;
     ResetEnchantments;
-    if FPlayer <> -1 then WorldMap^.FPlayers.GetPlayers(FPlayer).FProductionControls.Remove(FProduction);
+    if FPlayer <> -1 then AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FProductionControls.Remove(FProduction);
     inherited SetPlayer(Player);
     if GetActiveAction = caMigrate then
     begin
@@ -1080,16 +1060,16 @@ begin
     end;
     ValidateAICityAction;
     UpdateAIMigration;
-    if FPlayer <> -1 then WorldMap^.FPlayers.GetPlayers(FPlayer).FProductionControls.Add(FProduction);
+    if FPlayer <> -1 then AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FProductionControls.Add(FProduction);
   end;
 end;
 
 procedure TCity.SetupRazeDefenderAG(Armies, Units: TUnitList);
 var Group: TAIGroup;
 begin
-  if WorldMap^.Random(8) = 0 then
+  if AoWE.AoWHSMap.Random(8) = 0 then
   begin
-    Group := WorldMap^.FAIGroupManager.CreateGroup(0, UnitsToIndependentRelation(Units, 5), gbRefuge);
+    Group := AoWE.AoWHSMap.FAIGroupManager.CreateGroup(0, UnitsToIndependentRelation(Units, 5), gbRefuge);
     Group.AddUnits(Units);
     Group.Release;
   end
@@ -1103,7 +1083,7 @@ begin
     if GetSize = 1 then Result := dpLow else Result := dpAverage;
     if (FProduction.FStatus = pcsProducing) and (Result = dpLow) then Result := dpAverage;
     if (FPlayer <> 0) and
-      (WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary]) then Result := dpHigh;
+      (AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary]) then Result := dpHigh;
   end else Result := dpNone;
 end;
 
@@ -1117,11 +1097,11 @@ begin
   begin
     SetupBattleFieldInfo(Info, Player, 0, [], dtAll - [dtWall]);
     Info.Requests := Info.Requests + [bfrIgnorePassiveIndependents];
-    WorldMap^.RetrieveBattleFieldInfo(GetXhx, GetYhx, GetLhx, 10, Info);
+    AoWE.AoWHSMap.RetrieveBattleFieldInfo(GetXhx, GetYhx, GetLhx, 10, Info);
     Requirements.Strength := Info.Strength;
     Maximum := Round(GetSize * 5000);
-    Minimum := Round(GetSize * 5000 * WorldMap^.FPlayers.GetPlayers(Player).FAIControl.FDefenseStrengthMultiplier);
-    if Player <> 0 then Relation := WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(Player)
+    Minimum := Round(GetSize * 5000 * AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FAIControl.FDefenseStrengthMultiplier);
+    if Player <> 0 then Relation := AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(Player)
     else Relation := sFriendly;
     { Original condition makes this neutral-player adjustment unreachable. }
     if (Relation in [sHostile, sWary, sNeutral]) and (Player = FPlayer) and (FPlayer = 0) then
@@ -1151,7 +1131,7 @@ begin
           end
           else if FPlayer = 0 then
           begin
-            if WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(Info.Player) in [sPolite, sFriendly] then
+            if AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(Info.Player) in [sPolite, sFriendly] then
             begin
               Amount := JoinAmount(Info.Player);
               if Amount <> -1 then
@@ -1172,7 +1152,7 @@ begin
         if Info.Player = FPlayer then Data.Priority := Data.Priority or 2;
       tmFortify:
         if (Info.Player = FPlayer) and
-          (WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(Info.Player) in [sPolite, sFriendly]) and
+          (AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(Info.Player) in [sPolite, sFriendly]) and
           (GetActiveAction <> caMigrate) then
         begin
           Data.Priority := 500 + GetSize * 100 + FWallType * 45;
@@ -1189,9 +1169,9 @@ var Race: Integer;
 begin
   if (Player <> FPlayer) and (Player <> 0) then
   begin
-    if FPlayer > 0 then Race := WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerRace else Race := FRace;
-    WorldMap^.FRaces.GetRace(Race).SetPlayerRelationValue(Player,
-      WorldMap^.FRaces.GetRace(Race).GetPlayerRelationValue(Player) + (-5));
+    if FPlayer > 0 then Race := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace else Race := FRace;
+    AoWE.AoWHSMap.FRaces.GetRace(Race).SetPlayerRelationValue(Player,
+      AoWE.AoWHSMap.FRaces.GetRace(Race).GetPlayerRelationValue(Player) + (-5));
   end;
 end;
 
@@ -1349,7 +1329,7 @@ var
   Item: TProductionItem;
   Reason: string;
 begin
-  if CanUpgrade(Queue, Reason) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  if CanUpgrade(Queue, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     Item := TProductionItem.Create(nil);
     Item.FProductionID := CityActionToProductionID(caUpgrade);
@@ -1393,7 +1373,7 @@ var
   Item: TProductionItem;
   Reason: string;
 begin
-  if CanFortify(Queue, Reason) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  if CanFortify(Queue, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     Item := TProductionItem.Create(nil);
     Item.FProductionID := CityActionToProductionID(caFortify);
@@ -1453,7 +1433,7 @@ var
   Item: TProductionItem;
   Reason: string;
 begin
-  if CanTrade(Queue, Reason) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  if CanTrade(Queue, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     Item := TProductionItem.Create(nil);
     Item.FProductionID := CityActionToProductionID(caTrade);
@@ -1477,7 +1457,7 @@ var
   Item: TProductionItem;
   Reason: string;
 begin
-  if CanLoot(Reason) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  if CanLoot(Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     Item := TProductionItem.Create(nil);
     Item.FProductionID := CityActionToProductionID(caLoot);
@@ -1523,12 +1503,12 @@ begin
   if FRace <> Race then
   begin
     Result := RaceInCity(Race, FPlayer);
-    I := WorldMap^.FPlayers.Count;
+    I := AoWE.AoWHSMap.FPlayers.Count;
     while (I <> 1) and not Result do
     begin
       Dec(I);
       Player := I;
-      Result := (WorldMap^.FPlayers.GetDiplomaticRelation(Player shl 0, FPlayer) = drAlliance) and
+      Result := (AoWE.AoWHSMap.FPlayers.GetDiplomaticRelation(Player shl 0, FPlayer) = drAlliance) and
         RaceInCity(Race, Player);
     end;
   end else Result := False;
@@ -1539,7 +1519,7 @@ var
   Item: TProductionItem;
   Reason: string;
 begin
-  if CanMigrate(Race, Reason) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  if CanMigrate(Race, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     Item := TProductionItem.Create(nil);
     Item.FProductionID := CityActionToProductionID(caMigrate);
@@ -1558,7 +1538,7 @@ begin
     Result := TMigrationItem.Create(nil);
     Result.FRace := Race;
     Result.FTime := MigrationTime(Race);
-    Result.FRelation := WorldMap^.FRaces.GetRace(Race).GetPlayerRelation(FPlayer);
+    Result.FRelation := AoWE.AoWHSMap.FRaces.GetRace(Race).GetPlayerRelation(FPlayer);
   end else Result := nil;
 end;
 
@@ -1568,8 +1548,8 @@ var
   Item: TMigrationItem;
 begin
   Result := TMigrationList.Create(nil);
-  for I := 0 to WorldMap^.FRaces.Count - 1 do
-    if WorldMap^.FRaces.GetRace(I).FEnabled then
+  for I := 0 to AoWE.AoWHSMap.FRaces.Count - 1 do
+    if AoWE.AoWHSMap.FRaces.GetRace(I).FEnabled then
     begin
       Item := CreateMigrationItem(I);
       if (Item <> nil) and (Item.FRelation in [sNeutral, sPolite, sFriendly]) then Item.Owner := Result
@@ -1587,8 +1567,8 @@ function TCity.ExecuteRaze(Player: Shortint): Boolean;
 begin
   Result := inherited ExecuteRaze(Player);
   if Result then
-    WorldMap^.FRaces.GetRace(FRace).SetPlayerRelationValue(Player,
-      WorldMap^.FRaces.GetRace(FRace).GetPlayerRelationValue(Player) + (-30));
+    AoWE.AoWHSMap.FRaces.GetRace(FRace).SetPlayerRelationValue(Player,
+      AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelationValue(Player) + (-30));
 end;
 
 function TCity.GetRazed: Boolean;
@@ -1631,7 +1611,7 @@ begin
     if (Status in [csUnruly, csUnrest]) and not GetRazed then
     begin
       if Status = csUnruly then Chance := 50 else Chance := 10;
-      if Chance >= WorldMap^.Random(100) then
+      if Chance >= AoWE.AoWHSMap.Random(100) then
       begin
         MoveArmiesOutOfCity([]);
         Log := TCityRebellionEventLog.Create(nil);
@@ -1669,9 +1649,9 @@ begin
     for I := 0 to Armies.Count - 1 do Dec(Value, Armies.GetArmyHS(I).FArmy.ObtainValue($FF));
     if Value > 0 then
     begin
-      RandomSeed^ := WorldMap^.Random($FFFFF);
+      RandSeed := AoWE.AoWHSMap.Random($FFFFF);
       PlaceRandomUnits(GetXhx, GetYhx, GetLhx, 0,
-        WorldSet^.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
+        AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
         FUpgradeLevel, Value, [utHumanoid, utCreature]);
     end;
     Armies.Free;
@@ -1683,7 +1663,7 @@ begin
   inherited NewTurn(Player);
   if not (cmWarmode in FMode) then FProduction.NewTurn(Player);
   if Player = FPlayer then
-    if WorldMap^.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman then UpdateAIMigration;
+    if AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman then UpdateAIMigration;
 end;
 
 procedure TCity.NewDay;
@@ -1691,22 +1671,22 @@ var I: Integer;
 begin
   inherited NewDay;
   if FRace < 0 then
-    if (FRace < -1) and (WorldMap^.FGameType = gtCampaign) then
+    if (FRace < -1) and (AoWE.AoWHSMap.FGameType = gtCampaign) then
     begin
       I := Shortint(Abs(FRace)) - 3;
-      if (I >= 0) and (I < WorldEngine^.FCampaign.FRaceHistory.Count) then
-        SetRace(WorldEngine^.FCampaign.FRaceHistory[I])
-      else SetRace(WorldMap^.FRaces.GetRandomRace);
+      if (I >= 0) and (I < AoWE.AoWEngine.FCampaign.FRaceHistory.Count) then
+        SetRace(AoWE.AoWEngine.FCampaign.FRaceHistory[I])
+      else SetRace(AoWE.AoWHSMap.FRaces.GetRandomRace);
     end
-    else SetRace(WorldMap^.FRaces.GetRandomRace);
-  if WorldMap^.FDay = 1 then
+    else SetRace(AoWE.AoWHSMap.FRaces.GetRandomRace);
+  if AoWE.AoWHSMap.FDay = 1 then
   begin
     FProduction.FUnitProductions.Clear;
     SetUpgradeLevel(FUpgradeLevel);
     GenerateDefenders;
     if FWallType = 3 then
     begin
-      FWallType := WorldMap^.Random(3);
+      FWallType := AoWE.AoWHSMap.Random(3);
       UpdateImages;
     end;
   end;
@@ -1720,7 +1700,7 @@ begin
   if not GetEditMode then
   begin
     if GetRazed then Count := 0
-    else if msEditting in WorldMap^.Status then Count := TCityResource(FResource).FCropLocations.Count
+    else if msEditting in AoWE.AoWHSMap.Status then Count := TCityResource(FResource).FCropLocations.Count
     else Count := -1;
     if Count <> -1 then SetCropCount(Count);
     UpdateCropSettings;
@@ -1769,7 +1749,7 @@ function TCity.VisibilityRange: Integer;
 begin
   Result := 6;
   if (GetLhx <> 0) or ((FPlayer > 0) and
-    (Byte(WorldMap^.FPlayers.GetPlayers(FPlayer).FMagicControl.FEnemyEnchantments) and 8 <> 0)) then
+    (Byte(AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.FEnemyEnchantments) and 8 <> 0)) then
     Result := (Result + 1) shr 1;
 end;
 
@@ -1782,11 +1762,11 @@ end;
 procedure TCity.GenerateRebelUnits(Units: TUnitList);
 var SavedSeed: Integer;
 begin
-  SavedSeed := Integer(RandomSeed); SavedSeed := PInteger(SavedSeed)^;
-  RandomSeed^ := GetXhx * 10 + WorldMap^.FInitialRandomSeed + GetYhx;
-  FillWithRandomUnits(WorldSet^.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
+  SavedSeed := RandSeed;
+  RandSeed := GetXhx * 10 + AoWE.AoWHSMap.FInitialRandomSeed + GetYhx;
+  FillWithRandomUnits(AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
     Units, 2, GetSize * 25, [utHumanoid, utCreature]);
-  RandomSeed^ := SavedSeed;
+  RandSeed := SavedSeed;
 end;
 
 procedure TCity.ListCivilStatusInfo(List: TStrings);
@@ -1800,11 +1780,11 @@ begin
   if (FPlayer <> 0) and (FRace >= 0) then
   begin
     List.Add(SysUtils.Format(TranslateRStr(AoWE.RaceRelationXRStr),
-      [TranslateRStr(StatusNames^[WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer)])]));
-    if TerrainType in RaceTerrainTable^[FRace].Penalty then
-      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainPenaltyXRStr), [WorldSet^.TerrainTypes[TerrainType]]));
-    if TerrainType in RaceTerrainTable^[FRace].Bonus then
-      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainBonusXRStr), [WorldSet^.TerrainTypes[TerrainType]]));
+      [TranslateRStr(AoWE.TStatusRStr[AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer)])]));
+    if TerrainType in AoWE.RaceTerrain[FRace].Penalty then
+      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainPenaltyXRStr), [AoWE.AoWHSSet.TerrainTypes[TerrainType]]));
+    if TerrainType in AoWE.RaceTerrain[FRace].Bonus then
+      List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainBonusXRStr), [AoWE.AoWHSSet.TerrainTypes[TerrainType]]));
     Predictor := TCombatPredictor.Create;
     Armies := TArmyHSList.Create(nil);
     ListArmies(Armies);
@@ -1846,7 +1826,7 @@ begin
   if (FPlayer <> 0) and not (cmWarmode in FMode) then
   begin
     if cmAnarchy in FMode then Relation := sHostile
-    else Relation := WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer);
+    else Relation := AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer);
     case Relation of
       sHostile: Value := -35;
       sWary: Value := -25;
@@ -1858,8 +1838,8 @@ begin
     Value := Value + FWallType * 5 + FUpgradeLevel * 5;
     if FRace >= 0 then
     begin
-      if TerrainType in RaceTerrainTable^[FRace].Penalty then Inc(Value, -10);
-      if TerrainType in RaceTerrainTable^[FRace].Bonus then Inc(Value, 10);
+      if TerrainType in AoWE.RaceTerrain[FRace].Penalty then Inc(Value, -10);
+      if TerrainType in AoWE.RaceTerrain[FRace].Bonus then Inc(Value, 10);
       Predictor := TCombatPredictor.Create;
       ArmyValue := 0;
       Armies := TArmyHSList.Create(nil);
@@ -1932,7 +1912,7 @@ begin
   begin
     if FRace >= 0 then
     begin
-      RaceResource := WorldSet^.FRaceResources.GetRaceResource(FRace);
+      RaceResource := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace);
       Size := TCityResource(FResource).FSize;
       if RaceResource <> nil then
         FCityImage := RaceResource.GetCityImage(Size, Terrain, TMapField(Owner).Lhx);
@@ -1983,23 +1963,23 @@ var Value1, Value2: Integer;
 begin
   with TUnitProduction(Item1) do
   begin
-  if WorldSet^.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
+  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
   begin
-    Value1 := WorldSet^.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
+    Value1 := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if WorldSet^.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
-        if WorldSet^.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
+      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
+        if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
           FUnitIndex then Inc(Value1);
   end else Value1 := 0;
   end;
   with TUnitProduction(Item2) do
   begin
-  if WorldSet^.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
+  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
   begin
-    Value2 := WorldSet^.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
+    Value2 := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if WorldSet^.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
-        if WorldSet^.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
+      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
+        if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
           FUnitIndex then Inc(Value2);
   end else Value2 := 0;
   end;
@@ -2018,13 +1998,13 @@ begin
   FUpgradeLevel := Level;
   if FRace >= 0 then
   begin
-    RaceResource := WorldSet^.FRaceResources.GetRaceResource(FRace);
+    RaceResource := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace);
     for I := RaceResource.FUnitIndexes.Count - 1 downto 0 do
       if RaceResource.FUnitIndexes[I] <> -1 then
         if FProduction.FUnitProductions.IndexOf(RaceResource.FUnitIndexes[I]) = -1 then
         begin
           UnitLevel := UnitLevelToCityLevel(
-            WorldSet^.FUnitResources.GetUnitResource(RaceResource.FUnitIndexes[I]).FLevel, GetSize);
+            AoWE.AoWHSSet.FUnitResources.GetUnitResource(RaceResource.FUnitIndexes[I]).FLevel, GetSize);
           if (UnitLevel <> -1) and (UnitLevel <= FUpgradeLevel) then
           begin
             Researched := (UnitLevel = 1) and not
@@ -2048,7 +2028,7 @@ procedure TCity.UpdateFlagID;
 begin
   if not (moEditMode in FStatus) and (not (cmRazed in FMode) or GetBuilding) and not (cmWarmode in FMode) then
     if FPlayer > 0 then
-      FFlagID := WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerRace + (FUpgradeLevel - 1) * 64
+      FFlagID := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace + (FUpgradeLevel - 1) * 64
     else FFlagID := 32 + (FUpgradeLevel - 1) * 64
   else FFlagID := 63;
 end;
@@ -2092,15 +2072,15 @@ begin
   inherited Activate;
   UpdateVisibleForSeatedPlayer;
   FProduction.Activate;
-  if FPlayer <> -1 then WorldMap^.FPlayers.GetPlayers(FPlayer).FProductionControls.Add(FProduction);
-  if (msEditting in WorldMap^.Status) and (TAoWHSMap(Pointer(WorldMap)^).FDay = 0) then SetUpgradeLevel(FUpgradeLevel);
+  if FPlayer <> -1 then AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FProductionControls.Add(FProduction);
+  if (msEditting in AoWE.AoWHSMap.Status) and (TAoWHSMap(Pointer(@AoWE.AoWHSMap)^).FDay = 0) then SetUpgradeLevel(FUpgradeLevel);
   UpdateImages;
 end;
 
 procedure TCity.Deactivate;
 begin
   UnregisterEnchantments;
-  if FPlayer <> -1 then WorldMap^.FPlayers.GetPlayers(FPlayer).FProductionControls.Remove(FProduction);
+  if FPlayer <> -1 then AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FProductionControls.Remove(FProduction);
   FProduction.Deactivate;
   inherited Deactivate;
 end;
@@ -2112,13 +2092,13 @@ begin
   XhpSurf := X - XhpSurf;
   YhpSurf := Y - YhpSurf;
   if not (cmRazed in FMode) or GetBuilding then
-    if ((msEditting in WorldMap^.Status) or not FFogged or (not TAoWHSMap(Pointer(WorldMap)^).FFogEnabled)) and
+    if ((msEditting in AoWE.AoWHSMap.Status) or not FFogged or (not TAoWHSMap(Pointer(@AoWE.AoWHSMap)^).FFogEnabled)) and
       (FFlagID <> 63) and (TCityResource(FResource).FClaimed or (FFlagID and $20 = 0)) then
       with TCityResource(FResource) do
         if FFlagType <= 1 then
-          WorldSet^.FFlagControl.ShowFlag(FFlagX + XhpSurf, FFlagY + YhpSurf,
+          AoWE.AoWHSSet.FFlagControl.ShowFlag(FFlagX + XhpSurf, FFlagY + YhpSurf,
             Engine.HSMap.Frame + X, Self.FFlagID, SurfaceDesc)
-        else WorldSet^.FFlagControl.ShowStructureFlag(FFlagX + XhpSurf, FFlagY + YhpSurf,
+        else AoWE.AoWHSSet.FFlagControl.ShowStructureFlag(FFlagX + XhpSurf, FFlagY + YhpSurf,
             Engine.HSMap.Frame + X, Self.FFlagID, SurfaceDesc);
   if cmTownQuake in FMode then
   begin
@@ -2170,7 +2150,7 @@ begin
   if Msg.MsgID = $20020005 then
   begin
     if FRace >= 0 then
-      if (WorldMap^.FRaces.GetRace(FRace) = nil) or not WorldMap^.FRaces.GetRace(FRace).FEnabled then
+      if (AoWE.AoWHSMap.FRaces.GetRace(FRace) = nil) or not AoWE.AoWHSMap.FRaces.GetRace(FRace).FEnabled then
       begin
         FRace := -1;
         UpdateImages;
@@ -2235,11 +2215,11 @@ begin
     if CanJoin then
     begin
       Value := GetObtainValue div 4;
-      Relation := Byte(WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(Player)); Inc(Result, JoinPercent[TStatus(Relation)] * Value div 100);
+      Relation := Byte(AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(Player)); Inc(Result, JoinPercent[TStatus(Relation)] * Value div 100);
     end
     else Result := -1;
   end
-  else if WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(Player) in [sPolite, sFriendly] then Result := 0
+  else if AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(Player) in [sPolite, sFriendly] then Result := 0
   else Result := -1;
   Armies.Free;
 end;
@@ -2283,7 +2263,7 @@ begin
     Amount := JoinAmount(Offer.FPlayer);
     if (Offer.FOffer = noOfferBribe) and (Amount <= Offer.FGold) and (Amount <> -1) then
     begin
-      if WorldMap^.FPlayers.GetPlayers(Offer.FPlayer).FGems >= Offer.FGold then
+      if AoWE.AoWHSMap.FPlayers.GetPlayers(Offer.FPlayer).FGems >= Offer.FGold then
       begin
         SetPlayer(Offer.FPlayer);
         Armies := TArmyHSList.Create(nil);
@@ -2299,7 +2279,7 @@ begin
         Log.Release;
         Offer.Accept;
       end
-      else WorldMap^.ShowMessage(TranslateRStr(AoWE.NotEnoughGoldRStr));
+      else AoWE.AoWHSMap.ShowMessage(TranslateRStr(AoWE.NotEnoughGoldRStr));
     end
     else Offer.Reject;
     Result := True;
@@ -2333,7 +2313,7 @@ begin
   if (bfrEffectiveStrength in Info.Requests) and (FPlayer > 0) then
   begin
     Value := 5000;
-    if WorldMap^.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary] then Value := Value * 2;
+    if AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer) in [sHostile, sWary] then Value := Value * 2;
     Relation := DiplomaticRelation(Info.Player, Info.IndependentRelation, FPlayer, 0);
     if Ord(Relation) in Info.FriendlyRelations then Dec(Info.FriendlyStrength, Value);
     if Ord(Relation) in Info.EnemyRelations then Dec(Info.Strength, Value);
@@ -2343,11 +2323,11 @@ end;
 procedure TCity.UpdateVisibleForSeatedPlayer;
 var Visible: Boolean;
 begin
-  Visible := VisibleForPlayer(WorldMap^.FSeatedPlayer);
+  Visible := VisibleForPlayer(AoWE.AoWHSMap.FSeatedPlayer);
   if FEnchantmentsVisible xor Visible then
   begin
     FEnchantmentsVisible := Visible;
-    if FEnchantments <> [] then WorldMap^.FGlobalMagicControl.TriggerChangedEvent;
+    if FEnchantments <> [] then AoWE.AoWHSMap.FGlobalMagicControl.TriggerChangedEvent;
   end;
 end;
 
@@ -2358,10 +2338,10 @@ begin
   begin
     if (Msg.MsgID = $110C) and (Msg.HN = 0) then
     begin
-      if ((not WorldMap^.FFogEnabled) or not FFogged) and (FPlayer >= 0) then
+      if ((not AoWE.AoWHSMap.FFogEnabled) or not FFogged) and (FPlayer >= 0) then
       begin
         if FPlayer = 0 then Inc(Msg.Param[0], $D0000)
-        else Inc(Msg.Param[0], (WorldMap^.FPlayers.GetPlayers(FPlayer).FPlayerRace + 1) * $10000);
+        else Inc(Msg.Param[0], (AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace + 1) * $10000);
       end
       else Inc(Msg.Param[0], $E0000);
       Inc(Msg.Param[0], (TCityResource(FResource).FSize - 1) * $400000);
@@ -2403,8 +2383,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
     end
     else Result := nil;
   end;
@@ -2430,8 +2410,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
     end
     else Result := nil;
   end;
@@ -2457,8 +2437,8 @@ begin
   begin
     if FRace >= 0 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
     end
     else Result := nil;
   end;
@@ -2505,8 +2485,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
     end
     else Result := nil;
   end;
@@ -2541,8 +2521,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
     end
     else Result := nil;
   end;
@@ -2577,8 +2557,8 @@ begin
   begin
     if FRace >= 0 then
     begin
-      if GetLhx = 0 then Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
-    else Result := WorldSet^.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
+    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
     end
     else Result := nil;
   end;
@@ -2627,7 +2607,7 @@ begin
   Image := City.FWallBackImage;
   if Image <> nil then Image.Show(dX, dY, SurfaceDesc);
   if City.FCityImage <> nil then
-    if City.GetSelected and (WorldMap^.Frame and 6 = 6) { Original blinks the selected city from frame bits. } then
+    if City.GetSelected and (AoWE.AoWHSMap.Frame and 6 = 6) { Original blinks the selected city from frame bits. } then
       City.FCityImage.ShowTransparent(dX, dY, SurfaceDesc)
     else City.FCityImage.Show(dX, dY, SurfaceDesc);
   Image := City.FWallFrontImage;
@@ -2676,10 +2656,10 @@ function TCityRebellionEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger;
 var ShowEvent: Boolean;
 begin
   ShowEvent := Trigger = etUser;
-  ShowEvent := ShowEvent or ((WorldMap^.FPlayMode = pmTurn) and
-    (wpRebellion in WorldEngine^.FRegistry.GetClassicWindowPopupEvents));
-  ShowEvent := ShowEvent or ((WorldMap^.FPlayMode = pmSimultaneous) and
-    (wpRebellion in WorldEngine^.FRegistry.GetSimultaneousWindowPopupEvents));
+  ShowEvent := ShowEvent or ((AoWE.AoWHSMap.FPlayMode = pmTurn) and
+    (wpRebellion in AoWE.AoWEngine.FRegistry.GetClassicWindowPopupEvents));
+  ShowEvent := ShowEvent or ((AoWE.AoWHSMap.FPlayMode = pmSimultaneous) and
+    (wpRebellion in AoWE.AoWEngine.FRegistry.GetSimultaneousWindowPopupEvents));
   if ShowEvent then Result := inherited Execute(Mode, Trigger, Done)
   else Result := False;
 end;
@@ -2731,7 +2711,7 @@ end;
 
 function TCityEnchantment.GetCity: TCity;
 begin
-  Result := TCity(WorldMap^.MapContainer.GetField(FEnchantmentLocation.X,
+  Result := TCity(AoWE.AoWHSMap.MapContainer.GetField(FEnchantmentLocation.X,
     FEnchantmentLocation.Y, FEnchantmentLocation.L).FindNoneTransparentHS(TCity));
 end;
 
@@ -2839,7 +2819,7 @@ begin
       begin
         UnitIndex := City.FProduction.FUnitProductions.GetItem(J).FUnitIndex;
         if UnitIndex <> -1 then
-          Valid := Valid or ((WorldSet^.FUnitResources.GetUnitResource(UnitIndex).FLevel = City.FUpgradeLevel) and
+          Valid := Valid or ((AoWE.AoWHSSet.FUnitResources.GetUnitResource(UnitIndex).FLevel = City.FUpgradeLevel) and
             not City.FProduction.FUnitProductions.GetItem(J).FResearched and
             (City.ResearchCost(J) <= ResearchBudget.FGold + UpgradeBudget.FGold));
       end;
@@ -2856,9 +2836,9 @@ begin
     Index := 0;
     Value := Round(Cities[0].B * 0.75);
     while (Index + 1 < Cities.Count) and (Value <= Cities[Index + 1].B) do Inc(Index);
-    Index := WorldMap^.Random(Index + 1);
+    Index := AoWE.AoWHSMap.Random(Index + 1);
     City := TCity(Cities[Index].A);
-    RandomSeed^ := WorldMap^.Random($FFFFFF);
+    RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
     Index := TCity(Cities[Index].A).FProduction.FindOptimalResearchProduction(nil, ResearchBudget.FGold + UpgradeBudget.FGold);
     if Index <> -1 then
     begin
@@ -2977,7 +2957,7 @@ var Reason: string;
 begin
   Result := City.CanFortify(False, Reason);
   Result := (Result and (City.FWallType = 0)) or
-    ((City.FWallType = 1) and (City.GetSize > 2) and (City.FUpgradeLevel > 1) and (WorldMap^.FDay >= 30));
+    ((City.FWallType = 1) and (City.GetSize > 2) and (City.FUpgradeLevel > 1) and (AoWE.AoWHSMap.FDay >= 30));
   Result := Result and ((City.GetActiveAction in [caNone, caTrade]) or
     ((City.GetActiveAction in [caProduce]) and (City.FProduction.FSettings.FTurnsLeft = City.FProduction.FSettings.FTurnsTotal)));
 end;
@@ -2985,7 +2965,7 @@ end;
 function TCityAIPA.ValidFortifyBudgetCity(City: TCity): Boolean;
 begin
   Result := (City.FWallType = 0) or ((City.FWallType = 1) and
-    (City.GetSize > 2) and (City.FUpgradeLevel > 1) and (WorldMap^.FDay >= 30));
+    (City.GetSize > 2) and (City.FUpgradeLevel > 1) and (AoWE.AoWHSMap.FDay >= 30));
 end;
 
 function TCityAIPA.FortifyCity(Budget: TAIBudget): Boolean; { Unmatched: tried swap player and city-list declaration order. }
@@ -3155,7 +3135,7 @@ begin
     end
     else
     begin
-      if WorldMap^.FDay > 5 then
+      if AoWE.AoWHSMap.FDay > 5 then
       begin
         FortifyBudget := TAICityFortifyBudget.Create(nil);
         FortifyBudget.FDays := 7;
@@ -3175,7 +3155,7 @@ end;
 
 function TCityProductionEventLog.GetCity: TCity;
 begin
-  Result := TCity(WorldMap^.MapContainer.GetField(FXhx, FYhx, FLhx).FindNoneTransparentHS(TCity));
+  Result := TCity(AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx, FLhx).FindNoneTransparentHS(TCity));
 end;
 
 function TCityProductionEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
@@ -3184,10 +3164,10 @@ begin
   if Trigger = etUser then
   begin
     City := GetCity;
-    if (City <> nil) and (WorldMap^.FSeatedPlayer = City.FPlayer) then
+    if (City <> nil) and (AoWE.AoWHSMap.FSeatedPlayer = City.FPlayer) then
     begin
-      WorldMap^.CenterViewTo(FXhx, FYhx, FLhx);
-      WorldMap^.TriggerExecuteEventLog(Self, True, Done);
+      AoWE.AoWHSMap.CenterViewTo(FXhx, FYhx, FLhx);
+      AoWE.AoWHSMap.TriggerExecuteEventLog(Self, True, Done);
     end;
   end;
   Result := False;
@@ -3225,7 +3205,7 @@ function RaceInCity(Race, Player: Shortint): Boolean;
 var P: TPlayer; I: Integer;
 begin
   Result := False;
-  P := WorldMap^.FPlayers.GetPlayers(Player);
+  P := AoWE.AoWHSMap.FPlayers.GetPlayers(Player);
   I := 0;
   while (I <> P.FStructures.Count) and not Result do
   begin
@@ -3286,15 +3266,12 @@ begin
 end;
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  RandomSeed := @System.RandSeed;
-{$ENDIF}
   if ValidateAoWEngine then
   begin
-    WorldEngine^.RegisterEClasses([TCityEnchantment, TCity, TCityResource,
+    AoWE.AoWEngine.RegisterEClasses([TCityEnchantment, TCity, TCityResource,
       TCityRebellionEventLog, TAICityUpgradeBudget, TAICityResearchBudget,
       TAICityFortifyBudget, TCityProductionEventLog]);
-    WorldEngine^.OnHSMLoaded.Add(TRegistrator.MapLoaded);
+    AoWE.AoWEngine.OnHSMLoaded.Add(TRegistrator.MapLoaded);
   end;
 finalization
   if AoWEngine <> nil then
