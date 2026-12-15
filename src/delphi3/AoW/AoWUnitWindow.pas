@@ -372,7 +372,7 @@ begin
       UnitWindow.T2Leader.Visible := True; UnitWindow.T2Text.Visible := False;
       UnitWindow.UnitName.Text := H.FHeroName + ' ' + H.GetNickname;
     end;
-    UnitWindow.XP.Text := TranslateRStr(LoadResString(ShowExpRStr)) + ' ' + IntToStr(U.GetExperience) + ' (' + IntToStr(U.GetNextLevelExperience) + ')';
+    UnitWindow.XP.Text := TranslateRStr(LoadResString(ShowExpRStr)) + ' (' + IntToStr(U.GetExperience) + '/' + IntToStr(U.GetNextLevelExperience) + ')';
     UnitWindow.UnitWin.Cursor := 0;
     if (UnitWindow.UnitTab.Items.Count <= UnitWindow.UnitTab.Selected) or (UnitWindow.UnitTab.Selected < 0) then
       UnitWindow.UnitTab.Selected := 0;

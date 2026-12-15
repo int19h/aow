@@ -26,7 +26,7 @@ var
   UnitWindow: TUnitWindow absolute AoWUnitWindow.UnitWindow; { $45B070 }
   TargetSelectionDlg: TTargetSelectionDlg absolute AoWWorldMap.TargetSelectionDlg;
   ArmyInfoDlg: TArmyInfoDlg;
-  DisjunctionDlg: TDisjunctionDlg;
+  DisjunctionDlg: TDisjunctionDlg absolute AoWExeForms.DisjunctionDlg; { $45B1A0 }
   ChatWindow: TChatWindow absolute AoWExeForms.ChatWindow; { $45B0B0 }
   TCUnit: TTCUnit absolute AoWExeForms.TCUnit; { $45B1A8 }
   TCScanner: TTCScanner absolute AoWExeForms.TCScanner; { $45B290 }

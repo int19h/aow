@@ -11,13 +11,11 @@ function StartLobby(Events: TSetupEvents): Boolean;
 procedure OpenSelectedGame(Dialog: TFileDlgWindow);
 procedure SaveWindowLayout(Controller: TGeneral);
 procedure ShowTutorialMessage(Dialog: TTutorialWindow);
-procedure ApplyVideoSettings(Dialog: TVideoDialog);
 procedure SetSceneSize(Dialog: TVideoDialog; Width, Height: Integer);
 procedure HideScenarioSetup(Setup: TScenSetup);
 procedure UpdateScenarioSetup(Setup: TScenSetup);
 procedure StartCampaignJoin(Dialog: TCampaignJoinDlg; Faction: Integer);
 procedure LoadGame(Controller: TGeneral; FileName: string);
-procedure StartGame(Controller: TGeneral);
 procedure CloseGame(Controller: TGeneral);
 function HasModalWindow(Controller: TGeneral): Boolean;
 
@@ -433,42 +431,6 @@ begin
   if Dialog.FFullScreen = scmTitle then Dialog.FModeChanged := True;
 end;
 
-procedure ApplyVideoSettings(Dialog: TVideoDialog);
-begin
-  if Dialog.FModeChanged then
-  begin
-    with Dialog do
-      if MainForm.Display.ActiveDC <> nil then
-        case FFullScreen of
-          scmGame: if MainForm.Display.ActiveDC <> MainForm.WinDC then ChangeResolution(FDisplayWidth, FDisplayHeight)
-             else ChangeResolution(0, 0);
-          scmTitle: if MainForm.Display.ActiveDC <> MainForm.WinDC then
-               if AoWEngine.FRegistry.GetAllowResolutionSwitches and (MainForm.Display.ActiveDC <> MainForm.WinDC) then
-                 ChangeResolution(FSceneWidth, FSceneHeight)
-               else ChangeResolution(FDisplayWidth, FDisplayHeight)
-             else ChangeResolution(0, 0);
-          scmWindowed: ChangeResolution(0, 0);
-        end
-      else
-        case FFullScreen of
-          scmTitle: if AoWEngine.FRegistry.GetAllowResolutionSwitches then
-             begin
-               MainForm.DXDC.DisplayWidth := FSceneWidth;
-               MainForm.DXDC.DisplayHeight := FSceneHeight;
-               MainForm.Display.BackSurfaceWidth := MainForm.DXDC.DisplayWidth;
-               MainForm.Display.BackSurfaceHeight := MainForm.DXDC.DisplayHeight;
-             end;
-          scmGame: begin
-               MainForm.DXDC.DisplayWidth := FDisplayWidth;
-               MainForm.DXDC.DisplayHeight := FDisplayHeight;
-               MainForm.Display.BackSurfaceWidth := MainForm.DXDC.DisplayWidth;
-               MainForm.Display.BackSurfaceHeight := MainForm.DXDC.DisplayHeight;
-             end;
-        end;
-    Dialog.FModeChanged := False;
-  end;
-end;
-
 procedure ShowTitleScene(Scene: TTitleScene; Music: Boolean);
 begin
   if Music and not ((SongPlayer.CurrentIndex <> -1) and (SongPlayer.CurrentIndex < SongPlayer.Songs.Count) and
@@ -511,84 +473,6 @@ begin
   if AoWEngine.FDemo and (AoWHSMap <> nil) and not AoWHSMap.FShowAllPlayers then CloseGame(Controller);
   Controller.Manager.OverlayPriority := 0;
   ProgressDialog.ProgDlg.Visible := False;
-end;
-
-procedure StartGame(Controller: TGeneral);
-var
-  I: Integer;
-begin
-  Controller.FWindowsHidden := False;
-  SongPlayer.Songs.Clear;
-  if AoWHSMap.FGameSongs.Songs.Count <> 0 then
-    SongPlayer.Songs.AddStrings(AoWHSMap.FGameSongs.Songs)
-  else
-    if AoWHSMap.FStartupSongs.Songs.Count <> 0 then
-    begin
-      for I := 0 to AoWHSMap.FStartupSongs.Songs.Count - 1 do
-        if CompareText(AoWHSMap.FStartupSongs.SongNames[I], TranslateRStr(FileNotFoundRStr)) <> 0 then
-          SongPlayer.Songs.Add(AoWHSMap.FStartupSongs.Songs[I]);
-    end
-    else SongPlayer.Songs.Add('Songs\Heartwoo.it');
-  SongPlayer.Play(0);
-  SetMusicVolume(SoundDlg.MusicVolume.Position);
-  TBWindow.StartMenuBar.Items.Clear;
-  TBWindow.StartMenuBar.Items.Add(TranslateRStr(BackgroundRStr));
-  if AoWEngine.FCampaign <> nil then TBWindow.StartMenuBar.Items.Add(TranslateRStr(CampaignRStr));
-  TitleScene.Window.Visible := False;
-  TitleWindow.TitleWin.Visible := False;
-  TBWindow.TaskWindow.Visible := True;
-  MWindow.MapWindow.Visible := True;
-  SWindow.ScannerWindow.Visible := True;
-  MWindow.MapViewer.SetHSMap(AoWHSMap);
-  SWindow.Scanner.SetMap(AoWHSMap);
-  SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.MapLevels[0]);
-  TBWindow.TurnButton.FButtonChecked := False;
-  TBWindow.ChatBtn.Visible := SetupEvents.DPlay.Connected;
-  Controller.Manager.FAligned := False;
-  SWindow.Scanner.FPreviousWidth := 0;
-  SWindow.Scanner.FIncremental := False;
-  SWindow.Scanner.FSized := False;
-  SWindow.ScannerTab.Items.Clear;
-  SWindow.ScannerTab.Items.Add(TranslateRStr(SurfaceRStr));
-  if AoWHSMap.MapContainer.LevelCount > 1 then SWindow.ScannerTab.Items.Add(TranslateRStr(CavernsRStr));
-  if AoWHSMap.MapContainer.LevelCount > 2 then SWindow.ScannerTab.Items.Add(TranslateRStr(DepthsRStr));
-  SWindow.ScannerTab.Selected := 0;
-  SWindow.ScannerTab.FSized := False;
-  SWindow.Scanner.SetTWidth(0);
-  SWindow.Scanner.SetTHeight(0);
-  SWindow.Scanner.SetTLeft(-1);
-  SWindow.Scanner.SetTTop(-1);
-  SWindow.Scanner.FUpdateStep := -1;
-  SWindow.Scanner.SetMap(AoWHSMap);
-  SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.MapLevels[0]);
-  MWindow.MapViewer.SetHSMap(AoWHSMap);
-  MWindow.MapViewer.SceneWidth := MWindow.MapWindow.WinWidth - 24;
-  MWindow.MapViewer.SceneHeight := MWindow.MapWindow.WinHeight - 24;
-  AoWHSMap.Activate;
-  ControlWin.ControlWindow.Visible := False;
-  MapEvents.TheMapArmyDeselected(nil);
-  MapEvents.TheMapStructureDeselected(nil);
-  TBWindow.UpdatePlayerIndicator;
-  PInfoW.UpdatePlayer;
-  if msActivated in AoWHSMap.Status then
-    with TBWindow.TurnButton do
-      if AoWHSMap.FSeatedPlayer = -1 then
-      begin
-        FCurPlayer := 12; FLastPlayer := 12; FAnimationFrame := FCurPlayer * 7;
-        TBWindow.AutoBtn.Visible := False;
-      end
-      else
-      begin
-        FLastPlayer := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace;
-        if FLastPlayer = -1 then FLastPlayer := 12;
-        FCurPlayer := FLastPlayer;
-        FAnimationFrame := FLastPlayer * 7;
-        TBWindow.AutoBtn.Visible := AoWHSMap.FPlayMode = pmSimultaneous;
-      end;
-  TBWindow.FWorldClockDelay := 0;
-  TBWindow.ChatBtn.ILIndexUp := 14;
-  TBWindow.FChatFlash := 0;
-  VideoDialog.SetSceneSize(VideoDialog.FDisplayWidth, VideoDialog.FDisplayHeight);
 end;
 
 procedure HideGameWindows(Controller: TGeneral);

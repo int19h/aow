@@ -1,5 +1,4 @@
 {
-  "FUN_00455dfc": "TMainForm.PlayInterfaceSound",
   "FUN_00415a74": "TLeaderSetupWin.LoadLeader",
   "FUN_00415a94": "TLeaderSetupWin.SaveLeader",
   "FUN_00415c40": "TLeaderSetupWin.UpdateSkillPoints",
@@ -97,7 +96,7 @@
   "FUN_00458dcc": "CheckSystemMemory",
   "FUN_00458e5c": "CanStartGame",
   "00453ccc:17": "TMainForm.ExitGameDone",
-  "FUN_0040b390": "ApplyVideoSettings",
+  "FUN_0040b390": "TVideoDialog.ApplyMode",
   "FUN_004134bc": "TSynchronizeDlg.GetPlayerSetup",
   "FUN_0044e020": "TPasswordDlg.Finish",
   "FUN_00414424": "TSetupEvents.ClearChat",
