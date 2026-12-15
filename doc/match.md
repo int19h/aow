@@ -360,18 +360,25 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   same on both sides, including an alias owned by another coverage group of the binary. A
   same-named routine of another unit, kept as a copy, does not bind the call. Two calls that
   reach two different bound routines of one name in one unit are a sequence difference when
-  their order changes, and they are not a changed target.
-- One original address names one routine, and the checkers measure that routine once. Two alias
+  their order changes, and they are not a changed target. Unnamed calls of one target are one
+  token. A same-named copy of a routine stands for that routine on both sides of the comparison,
+  so an unbound call of the name is not that copy.
+- One original address names one routine, and the checkers measure that routine once. The claim
+  may be an alias or a signature, in this group or in another group of the same binary. Two alias
   entries for one address are an alias conflict even when both name the same routine: two keys
   in one group, or the same routine in two groups of one binary. An alias and the signature of
-  that same routine are a single claim. An `addr:size` alias keeps a signature at that address
-  when the signature names a different routine, and both bodies are compared. Loading the same
-  file, key and routine again does not add a claim. Match prints the conflict, and addrcheck,
-  casecheck and callcheck report it. Callcheck no longer lets either routine name or pair a call
-  to that address. Each checker also reads the alias files of the module's other groups. The
-  group whose units own the routine counts it; when none does, the earliest group in
-  `tools/modules.py` counts it. An unaliased `FUN_` original of a binary with several groups is
-  in scope for exactly one group's casecheck and `callcheck --all`.
+  that same routine are a single claim, measured by the group whose units own it. An alias key
+  that is also a unit signature keeps that signature when the alias names a different routine,
+  and both bodies are compared. An `addr:size` alias keeps a signature at that address when the
+  signature names a different routine. Loading the same file, key and routine again does not add
+  a claim, and reading the group's aliases again does not measure a routine another group owns.
+  Match prints the conflict, and addrcheck, casecheck and callcheck report it. Callcheck no longer
+  lets either routine name or pair a call to that address. Each checker also reads the alias
+  files of the module's other groups. The group whose units own the routine counts it; when none
+  does, or more than one does, the earliest group in `tools/modules.py` counts it. An unaliased
+  `FUN_` original of a binary with several groups is in scope for exactly one group's casecheck
+  and `callcheck --all`. A `Name<Class.Method` alias and a `FUN_` or `address:size` alias claim
+  the map unit of that symbol. A program's own `.pas` units are in scope for the unpaired scan.
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
@@ -397,7 +404,10 @@ leaves it out.
 `python tools/checkall.py --out DIR` builds each host and runs match, addrcheck, casecheck and
 callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree, and
 the checkers read that tree's aliases and interface slices. `--source worktree` uses the
-working tree for both.
+working tree for both. From the repository root the equivalence tests are
+`python -m unittest discover -s tools/equiv_tests -t tools`. The tests import the checkers
+from `tools` and use package-relative imports, so `python -m unittest discover tools/equiv_tests`
+does not discover them.
 
 On d2713b0 the fifteen groups the old script named match 4089 of 4191. AoWEPACK matches in parts:
 P1 1310/1342, P2 991/1013, P3 364/375, P4 709/721, P5 855/895, P6a 479/491, P6b 473/492, P6c 309/310,
@@ -448,8 +458,26 @@ The alias files contain no duplicate address, so the wider conflict rule added n
 `checkall` does not pass `callcheck --all`, and the case counts stayed where they were, so
 assigning each unaliased `FUN_` original to one group added no recorded finding.
 
+The next sweep counts a signature claim beside an alias, treats unnamed calls of one target as
+one token, and puts a program's own `.pas` units into the unpaired scan. It again reproduces
+every match, address, case and call count in this section. Match status lines stayed, and so
+did the case and call findings once compiled addresses were set aside. The run recorded
+revision 22a699a, the committed source it compiled; these checker edits were still in the
+worktree. `checkall` still does not pass `callcheck --all`, so those lines do not show the
+routines the program-unit scope adds. On the previous AoW map that audit goes from 6 compiled
+unpaired routines to 198. Eight are bodies that were hidden:
+`E3EventDialogs.OriginalAssert`, `E3IMSTypes.TmsAddressList.AddAddress`,
+`E3IMSTypes.TmsAddressList.Clear`, `E3IMSTypes.TmsAttList.AddFile`,
+`E3IMSTypes.TmsAttList.Clear`, `AoWSMTPDlg.TmsMessage.SetBody`, `AoWSMTPDlg.TmsSMTP.Send` and
+`AoWSMTPDlg.TmsSMTP.SetWinsockLoaded`. The other 184 are unit initialization and finalization.
+AoWEd has no saved `--all` report from the previous checkers. Against the signature units and
+class names (its aliases do not name these symbols) the new report adds
+`EUnitGFX.TEditStringGrid.SetRowCount` and 168 initialization and finalization routines.
+
 `python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
-`src/delphi3` tree for aliases and interface slices, records paths as `src/delphi3/...`, and
+`src/delphi3` tree for aliases and interface slices. Part slices are taken from the tree being
+read, and a source path is recorded as `src/delphi3/...` relative to that tree, including when
+`AOW_COVERAGE_SOURCE` points at a single `src/delphi3`. It
 lists source stubs whose original body is real, and original routines with no source
 counterpart. A constant result
 includes a negative literal and an enum-shaped name, and a placeholder may be a typecast
