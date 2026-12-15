@@ -99,20 +99,20 @@ begin
   FGroupID := 0;
   FUnitID := -1;
 end;
-{ needs: TAoWHSMap.UnitDestroyed(AUnit: TAbstractUnit); forward both registers
-  to the existing draft method until P1 corrects its declaration. }
-procedure P2NotifyUnitDestroyed(Map: TAoWHSMap; AUnit: TAbstractUnit); assembler;
-asm
-  JMP TAoWHSMap.UnitDestroyed
-end;
+
+
+
+
+
+
 destructor TAbstractUnit.Destroy;
 begin
   if usActivated in FUnitStatus then Deactivate;
   if AoWHSMap <> nil then
   begin
-    { needs: P1 TAoWHSMap.UnitDestroyed(AUnit: TAbstractUnit),
-      EDX is Self at 5577EB8B; keep the argument live across the draft call. }
-    P2NotifyUnitDestroyed(AoWHSMap, Self);
+
+
+    AoWHSMap.UnitDestroyed(Self);
   end;
   inherited Destroy;
 end;
@@ -138,24 +138,24 @@ begin
   Result := Count;
   if Count = 0 then Destroy;
 end;
-{ needs: P1 StatisticsToDV(Attack, Damage: Integer; DamageTypes: TDamageTypes;
-  Defense, Resistance: Integer; ImmunityTypes, ProtectionTypes: TDamageTypes): Integer.
-  The call at 5577EC46 passes CX as a set, four stack arguments, and returns EAX. }
-function P2StatisticsToDV(Attack, Damage: Integer; DamageTypes: TDamageTypes;
-  Defense, Resistance: Integer; ImmunityTypes, ProtectionTypes: TDamageTypes): Integer;
-  assembler;
-asm
-  { A stack-argument assembler routine gets an EBP frame; remove it before jumping. }
-  POP EBP
-  JMP StatisticsToDV
-end;
+
+
+
+
+
+
+
+
+
+
+
 procedure TAbstractUnit.RetrieveDamageInfo(Attack, Damage: Shortint;
   DamageTypes: TDamageTypes; var DamageValue, ObtainValue: Integer);
 var
   MaxDamage: Integer;
 begin
   MaxDamage := GetHitPoints * 100;
-  DamageValue := P2StatisticsToDV(Attack, Damage, DamageTypes,
+  DamageValue := StatisticsToDV(Attack, Damage, DamageTypes,
     GetDefense, GetResistance, GetImmunityTypes, GetProtectionTypes);
   if MaxDamage < DamageValue then DamageValue := MaxDamage;
   if (DamageValue > 0) and (GetHitPoints > 0) then
@@ -201,33 +201,33 @@ function TAbstractUnit.GetRace: Shortint;
 begin
   Result := -1;
 end;
-{ needs: P1 result/argument declarations used by GetRelationValue,
-  evidenced by 5577EE1A..5577EE64 and 5577EEA1..5577EEAE.
-  These tail calls preserve the original register ABI while the drafts are assembled. }
-function P2GetRace(List: TRaceList; Index: Integer): TRace; assembler;
-asm
-  JMP TRaceList.GetRace
-end;
-function P2GetPlayerRelationValue(Race: TRace; Player: Shortint): Integer; assembler;
-asm
-  JMP TRace.GetPlayerRelationValue
-end;
-function P2GetPlayers(List: TPlayerList; Index: Integer): TPlayer; assembler;
-asm
-  JMP TPlayerList.GetPlayers
-end;
-function P2GetRaceResource(List: TRaceResourceList; Index: Integer): TRaceResource; assembler;
-asm
-  JMP TRaceResourceList.GetRaceResource
-end;
-function P2GetRaceAlignment(Race: TRaceResource): TAlignment; assembler;
-asm
-  JMP TRaceResource.GetAlignment
-end;
-function P2IRtoAlignment(Relation: Shortint): TAlignment; assembler;
-asm
-  JMP IRtoAlignment
-end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TAbstractUnit.GetRelationValue(Player, IndependentRelation: Shortint): Integer;
 var
   Race: Shortint;
@@ -236,26 +236,26 @@ begin
   if Player <> 0 then
   begin
     if (Race <> -1) and not GetAbilityEnabled(107) then
-      Result := P2GetPlayerRelationValue(
-        P2GetRace(TRaceList(AoWHSMap.FRaces), Race), Player)
+      Result := TRaceList(AoWHSMap.FRaces).GetRace(Race).
+        GetPlayerRelationValue(Player)
     else
     begin
-      Result := P2AlignmentToStatusValue[GetAlignment, P2GetRaceAlignment(P2GetRaceResource(
-        TRaceResourceList(AoWHSSet.FRaceResources),
-        Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers), Player).FPlayerRace)))];
+      Result := P2AlignmentToStatusValue[GetAlignment, TRaceResourceList(
+        AoWHSSet.FRaceResources).GetRaceResource(
+        Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment];
     end;
   end
   else
-    Result := P2AlignmentToStatusValue[GetAlignment, P2IRtoAlignment(IndependentRelation)];
+    Result := P2AlignmentToStatusValue[GetAlignment, IRtoAlignment(IndependentRelation)];
 end;
-{ needs: P1 StatusValueToStatus(Value: Integer): TStatus; 5577EECE returns AL. }
-function P2StatusValueToStatus(Value: Integer): TStatus; assembler;
-asm
-  JMP StatusValueToStatus
-end;
+
+
+
+
+
 function TAbstractUnit.GetRelation(Player, IndependentRelation: Shortint): TStatus;
 begin
-  Result := P2StatusValueToStatus(GetRelationValue(Player, IndependentRelation));
+  Result := StatusValueToStatus(GetRelationValue(Player, IndependentRelation));
 end;
 function TAbstractUnit.GetUnitMoraleValue(Player, IndependentRelation: Shortint): Integer;
 { Original reads the shared RaceTerrain table; a private copy misses changes
@@ -305,7 +305,7 @@ begin
   Race := GetRace;
   OtherRace := AUnit.GetRace;
   if (Race <> -1) and (OtherRace <> -1) then
-    Result := P2GetRace(TRaceList(AoWHSMap.FRaces), Race).GetRelation(OtherRace)
+    Result := TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelation(OtherRace)
   else
     Result := dAlignmentToStatus(GetAlignment, AUnit.GetAlignment);
 end;
@@ -320,7 +320,7 @@ begin
      not (Self is TLeader) and (Owner is TArmy) then
   begin
     if (GetUpkeep <> 0) and (Player > 0) and not GetAbilityEnabled(155) then
-      Inc(Value, Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers), Player).FMoraleValue));
+      Inc(Value, Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FMoraleValue));
     for I := TArmy(Owner).Count - 1 downto 0 do
     begin
       AUnit := TAbstractUnit(TP2NodeFields(Owner).Children.List^[I]);
@@ -415,7 +415,7 @@ begin
     begin
       Data := TUnitEnchantmentAbilityData(GetAbilityData(Ability.FAbilityID));
       if Shortint(TUnitEnchantment(Data.FEnchantment).FSource) > -1 then
-        TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),
+        TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
           Shortint(TUnitEnchantment(Data.FEnchantment).FSource)).FMagicControl).
           RegisterEnchantment(Data.FEnchantment);
     end;
@@ -436,7 +436,7 @@ begin
     begin
       Data := TUnitEnchantmentAbilityData(GetAbilityData(Ability.FAbilityID));
       if Shortint(TUnitEnchantment(Data.FEnchantment).FSource) > -1 then
-        TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),
+        TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
           Shortint(TUnitEnchantment(Data.FEnchantment).FSource)).FMagicControl).
           UnregisterEnchantment(Data.FEnchantment);
     end;
@@ -932,13 +932,13 @@ begin
   Table := MovePointTables[MoveTypesToInt(Moves)];
   if FPlayer > 0 then
   begin
-    if (petEnchantedRoads in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments) then
+    if (petEnchantedRoads in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
       for Terrain := 0 to 15 do
         if Table[Terrain,4] <> -1 then Table[Terrain,4] := 2;
     if GetAbilityEnabled(23) or GetAbilityEnabled(1) or GetAbilityEnabled(165) then
     begin
-      Faster := (petAirMastery in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments);
-      Slower := Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FEnemyEnchantments) and 4 <> 0;
+      Faster := (petAirMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments);
+      Slower := Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 4 <> 0;
       if Faster and not Slower then
       begin
         for Overlay := -1 to 11 do
@@ -1026,7 +1026,7 @@ begin
       if Smallint(Field.TerrainType) <> Ord(ttBorder) then
         for Player := 1 to TPlayerList(AoWHSMap.FPlayers).Count - 1 do
           if (Player <> FPlayer) and
-             (TPlayerDiplomaticRelations(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FDiplomaticRelations).GetDiplomaticRelation(Player) = drWar) and
+             (TPlayerDiplomaticRelations(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FDiplomaticRelations).GetDiplomaticRelation(Player) = drWar) and
              Field.GetExplored(Player) and
              not AoWHSMap.VisibleForPlayer(Walk.X,Walk.Y,MapField.Lhx,Player) then
             Field.SetExplored(Player,False);
@@ -1104,7 +1104,7 @@ var
 begin
   Cost := MovePointCost(NewField.TerrainType,NewField.OverlayType);
   if Cost < 0 then Cost := MaxCost else if Cost > MaxCost then Cost := MaxCost;
-  if not AoWHSMap.FUnlimitedMoves or (P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FPlayerType <> ptHuman) then
+  if not AoWHSMap.FUnlimitedMoves or (TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FPlayerType <> ptHuman) then
   begin
     if Cost > GetMovePoints then SetMovePoints(0)
     else SetMovePoints(GetMovePoints - Cost);
@@ -1323,9 +1323,9 @@ begin
   Player := FPlayer;
   if Player > 0 then
   begin
-    if not (petLifeMastery in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FMagicControl).FActiveEnchantments) then
+    if not (petLifeMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FMagicControl).FActiveEnchantments) then
       ResetLifeMasteryBlessing;
-    if Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FEnemyEnchantments) and 16 = 0 then
+    if Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 16 = 0 then
       ResetLifeMasteryFear;
   end;
 end;
@@ -1347,7 +1347,7 @@ var
 begin
   Player := FPlayer;
   if Player > 0 then
-    if Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FMagicControl).FEnemyEnchantments) and 32 = 0 then
+    if Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FMagicControl).FEnemyEnchantments) and 32 = 0 then
       if GetAbilityEnabled(93) then
         if TDurationAbilityData(GetAbilityData(93)).FSource = 1 then
           RemoveAbility(93);
@@ -1376,15 +1376,15 @@ procedure TAbstractUnit.NewTurnDone(Player: Shortint);
 begin
   if (Player = FPlayer) and (FPlayer > 0) then
   begin
-    if (petFireMastery in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments) then
+    if (petFireMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
       SetFireMasteryProtection;
-    if (petEarthMastery in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments) then
+    if (petEarthMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
       SetEarthMasteryStoneSkin;
-    if (petLifeMastery in TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FActiveEnchantments) then
+    if (petLifeMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
       SetLifeMasteryBlessing;
-    if Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FEnemyEnchantments) and 16 <> 0 then
+    if Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 16 <> 0 then
       ExecuteLifeMasteryFearRole;
-    if Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FEnemyEnchantments) and 32 <> 0 then
+    if Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 32 <> 0 then
       ExecuteDeathMasteryCurseRole;
   end;
 end;
@@ -1398,7 +1398,7 @@ begin
   GetLocation(Xhx,Yhx,Lhx);
   if ((Lhx <> 0) and not GetAbilityEnabled(39)) or
      ((Lhx = 0) and (FPlayer > 0) and
-       (Byte(TPlayerMagicControl(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).FMagicControl).FEnemyEnchantments) and 8 <> 0)) then
+       (Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 8 <> 0)) then
     Result := (Result + 1) shr 1;
 end;
 function TAbstractUnit.TrueVisionRange: Integer;
@@ -1805,8 +1805,8 @@ begin
   begin
     if GetRace = -1 then
     begin
-      Alignment := P2GetRaceAlignment(P2GetRaceResource(TRaceResourceList(AoWHSSet.FRaceResources),
-        Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FPlayerRace)));
+      Alignment := TRaceResourceList(AoWHSSet.FRaceResources).GetRaceResource(
+        Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment;
       if GetAlignment <> alNone then
       begin
         Relation := dAlignmentToDiplomaticRelation(GetAlignment, Alignment);
@@ -1817,8 +1817,8 @@ begin
           while not Result and (I <> 0) do
           begin
             Dec(I);
-            Result := (P2GetRace(TRaceList(AoWHSMap.FRaces),I).GetPlayerRelation(Player) >= sPolite) and
-              (TIntegerList(P2GetRaceResource(TRaceResourceList(AoWHSSet.FRaceResources),I).FUnitIndexes).
+            Result := (TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelation(Player) >= sPolite) and
+              (TIntegerList(TRaceResourceList(AoWHSSet.FRaceResources).GetRaceResource(I).FUnitIndexes).
                 IndexOf(TUnitResource(TUnit(Self).FUnitResource).UnitResourceIndex) <> -1);
           end;
         end
@@ -1826,7 +1826,7 @@ begin
       end
       else Result := True;
     end
-    else Result := P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace).GetPlayerRelation(Player) >= sPolite;
+    else Result := TRaceList(AoWHSMap.FRaces).GetRace(GetRace).GetPlayerRelation(Player) >= sPolite;
     if Result and (FGroup <> nil) and (FGroup.Behavior = gbHunt) and
       THuntAG(FGroup).HuntingPlayer(Player) then Result := False;
   end
@@ -1847,14 +1847,14 @@ var
 begin
   if CanJoin(Player) then
     if GetRace <> -1 then
-      Result := P2GetRace(TRaceList(AoWHSMap.FRaces),GetRace).GetPlayerRelation(Player) >= sPolite
+      Result := TRaceList(AoWHSMap.FRaces).GetRace(GetRace).GetPlayerRelation(Player) >= sPolite
     else
     begin
       Group := FGroup;
       if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) then
       begin
-        Alignment := P2GetRaceAlignment(P2GetRaceResource(TRaceResourceList(AoWHSSet.FRaceResources),
-          Shortint(P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),Player).FPlayerRace)));
+        Alignment := TRaceResourceList(AoWHSSet.FRaceResources).GetRaceResource(
+        Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment;
         if ((GetAlignment <> alNone) or (GetUnitType = utMachine)) and
           (dAlignmentToDiplomaticRelation(GetAlignment, Alignment) <> drPeace) then Result := False
         else Result := True;
@@ -1901,7 +1901,7 @@ var
   Reason: string;
   Event: TDisbandUnitTE;
 begin
-  if CanDisband(Reason) and not P2GetPlayers(TPlayerList(AoWHSMap.FPlayers),FPlayer).GetBusy then
+  if CanDisband(Reason) and not TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).GetBusy then
   begin
     Event := TDisbandUnitTE.Create(nil);
     Event.FUnitID := FUnitID;
