@@ -36,24 +36,24 @@ const
     (Bonus: [12]; Penalty: []),
     (Bonus: [5]; Penalty: [1])); { $558E8394 }
   alsAll: TAlignments = [alPureGood, alGood, alNeutral, alEvil, alPureEvil, alNone];
+const
+  ItemAvailabilityRStr: array[TItemAvailability] of string = (ExceptionalRStr, RareRStr, CommonRStr, FrequentRStr); UnitTypeRStr: array[TUnitType] of string = (HumanoidRStr, CreatureRStr, MachineRStr); UnitTypePluralRStr: array[TUnitType] of string = (HumanoidsRStr, CreaturesRStr, MachinesRStr); { export $558E806C; 55802A7F }
+  TDamageTypeRStr: array[TDamageType] of string = (FireRStr, ColdRStr, LightningRStr, MagicRStr, PoisonRStr, DeathRStr, HolyRStr, PhysicalRStr, WallRStr, NoneRStr); TMoraleRStr: array[TMorale] of string = (TerribleRStr, PoorRStr, OkayRStr, GoodRStr, HighRStr); { AoW 00409284 / 004092EA }
+  TStatusRStr: TStatusNames = (HostileRStr, WaryRStr, NeutralRStr, PoliteRStr, FriendlyRStr); TAlignmentRStr: array[TAlignment] of string = (PureGoodRStr, GoodRStr, PureNeutralRStr, NeutralRStr, EvilRStr, PureEvilRStr, NoneRStr); { export $558E80E4; AoW 0043C43C }
+  TCombatModeRStr: array[TCombatMode] of string = (NoneRStr, MeleeRStr, TouchRStr, ShortRangeRStr, MediumRangeRStr, LongRangeRStr); TMagicSphereRStr: array[TMagicSphere] of string = (CosmosRStr, LifeRStr, DeathRStr, EarthRStr, AirRStr, FireRStr, WaterRStr, SecretRStr, NoneRStr); { $558E8118; 0042F009 }
+  TPlayerBehaviorRStr: array[TPlayerBehavior] of string = (NormalRStr, AggressorRStr, DefenderRStr, ExpanderRStr, ScorcherRStr, RandomRStr); TGroupBehaviorStr: array[TGroupBehavior] of string = (NoneRStr, PatrolRStr, GuardRStr, GuardAreaRStr, ScoutRStr, RefugeRStr, RaidRStr, AggressiveRStr, DefensiveRStr, FortifyRStr, SuicidalRStr, PassiveRStr, UndefinedRStr, HuntRStr, ExpandRStr, ScorchRStr, NormalRStr, SkirmishRStr, TransportRStr); { $558E813C; $558E8154; 5579389C }
+  TPlayerTypeRStr: array[0..7] of string = (HumanRStr, CPUWarriorRStr, CPUKnightRStr, CPULordRStr, IndependentRStr, FreeRStr, CPUKingRStr, CPUEmperorRStr); TSpellTypeRStr: array[TSpellType] of string = (CombatRStr, UnitRStr, GlobalRStr); TDiplomaticRelationRStr: array[TDiplomaticRelation] of string = (PeaceRStr, WarRStr, AllianceRStr, UnknownRStr); { $558E81A0; $558E81CC, AoWEd 0042307B/00423DFF }
+  TCombatResolveModeRStr: array[TCombatResolveMode] of string = (ChooseRStr, AlwaysFastCombatRStr, AlwaysTacticalCombatRStr); TAbilitySelectionTypeRStr: array[TAbilitySelectionType] of string = (UnitRStr, HeadItemRStr, TorsoItemRStr, AttackItemRStr, DefenseItemRStr, RingItemRStr, UseItemRStr, CustomizeLeaderRStr, HeroUpgradeRStr, EditorRStr); { $558E81DC; AoW 00422576; AoWEd 0042C336 }
+  TPlayModeRStr: array[TPlayMode] of string = (NoneRStr, ClassicRStr, SimultaneousRStr); TPlayerConnectionTypeRStr: array[TPlayerConnectionType] of string = (LocalRStr, InternetLanRStr, PlayByEmailRStr); TCampaignDifficultyLevelRStr: array[TCampaignDifficultyLevel] of string = (EasyRStr, NormalRStr, HardRStr); { AoW 0041B3CA / 0041B43B; 0041BCB4 }
+  TTacticalCombatAvailabilityRStr: array[0..2] of string = (NeverRStr, BetweenHumansRStr, AlwaysRStr); TVictoryConditionRStr: array[TVictoryCondition] of string = (NoneRStr, ConquerLocationsRStr, AccumulateGoldRStr, AccumulateManaRStr); TAbilityTypeRStr: array[TAbilityType] of string = (EnhancementRStr, HandicapRStr, MovementRStr, CombatRStr, EnchantmentRStr); { $558E8240 }
+  TStormTypeRStr: array[TStormType] of string = (NoneRStr, FireStormRStr, DeathStormRStr, DivineStormRStr, IceStormRStr, LightningStormRStr, PestilenceStormRStr); TPartyStatusRStr: array[TPartyStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr); { 0040667C }
+  RaceNamesRStr: array[0..12] of string = (HumanRStr, AzracRStr, LizardRStr, FrostlingRStr, ElfRStr, HalflingRStr, DwarfRStr, HighmanRStr, DarkElfRStr, OrcRStr, GoblinRStr, UndeadRStr, IndependentRStr); { $558E82C8 }
+  RaceNamesPluralRStr: array[0..12] of string = (HumanPluralRStr, AzracPluralRStr, LizardPluralRStr, FrostlingPluralRStr, ElfPluralRStr, HalflingPluralRStr, DwarfPluralRStr, HighmanPluralRStr, DarkElfPluralRStr, OrcPluralRStr, GoblinPluralRStr, UndeadPluralRStr, IndependentsRStr); { $558E82FC; ListDebugInfo ($55730868) reads its entries }
+  { AIDID $558FA050 goes to TEngine.OutputDebugMessage. (P5) }
 var
-  UnitTypePluralRStr: array[TUnitType] of string;  { $558E8088, initially empty }
-  TAbilityTypeRStr: array[TAbilityType] of string; TAbilitySelectionTypeRStr: array[TAbilitySelectionType] of string; { AoWEd 0042C336 }
-  TPlayerTypeRStr: array[0..7] of string; { $558E81A0 }
-  TCampaignDifficultyLevelRStr: array[TCampaignDifficultyLevel] of string = ('Easy', 'Normal', 'Hard'); TPlayModeRStr: array[TPlayMode] of string = ('None', 'Classic', 'Simultaneous'); { AoW 0041B3CA / 0041B43B }
-  TPlayerBehaviorRStr: array[TPlayerBehavior] of string; TDiplomaticRelationRStr: array[TDiplomaticRelation] of string; { $558E813C; $558E81CC, AoWEd 0042307B/00423DFF }
-  TCombatModeRStr: array[TCombatMode] of string; TCombatResolveModeRStr: array[TCombatResolveMode] of string; { $558E81DC; AoW 00422576 }
-  TGroupBehaviorStr: array[TGroupBehavior] of string; { $558E8154; 5579389C }
-  TAlignmentRStr: array[TAlignment] of string = ('Pure Good', 'Good', 'Pure Neutral', 'Neutral', 'Evil', 'Pure Evil', 'None'); { export $558E80E4; AoW 0043C43C } TStatusRStr: TStatusNames; TPartyStatusRStr: array[TPartyStatus] of string = ('Unruly', 'Unrest', 'Stable', 'Content', 'Cheerful'); { 0040667C } ItemAvailabilityRStr: array[TItemAvailability] of string = ('Exceptional', 'Rare', 'Common', 'Frequent'); { 55802A7F; export 558E806C }
-  TMoraleRStr: array[TMorale] of string = ('Terrible', 'Poor', 'Okay', 'Good', 'High'); { AoW 00409284 / 004092EA }
-  TDamageTypeRStr: array[TDamageType] of string; astAll: TAbilitySelectionTypes = [astUnit..astEditor]; msAll: TMagicSpheres = [msCosmos..msSecret]; { AoWEd 0042A5A4 / 0042A5E1 }
-  { RaceNamesPluralRStr export $558E82FC spans $34 bytes to the next export; ListDebugInfo
-    ($55730868) reads its entries. AIDID $558FA050 goes to TEngine.OutputDebugMessage. (P5) }
-  RaceNamesPluralRStr: array[0..12] of string;
+  astAll: TAbilitySelectionTypes = [astUnit..astEditor]; msAll: TMagicSpheres = [msCosmos..msSecret]; { AoWEd 0042A5A4 / 0042A5E1 }
   AIDID: Integer;
 
-var
-  RaceNamesRStr: array[0..12] of string;
 
 resourcestring PoisonedRStr = 'Poisoned';
   WebbedRStr = 'Webbed';

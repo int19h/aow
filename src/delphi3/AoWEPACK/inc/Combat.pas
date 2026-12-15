@@ -603,9 +603,9 @@ const
 
 
 
-const
-  TStormTypeRStr: array[TStormType] of string =
-    (NoneRStr, FireStormRStr, DeathStormRStr, DivineStormRStr, IceStormRStr, LightningStormRStr, PestilenceStormRStr);
+
+
+
 
 
 
