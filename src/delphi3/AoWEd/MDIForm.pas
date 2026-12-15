@@ -477,22 +477,11 @@ type
   end;
 
 function GetEditorVersion: string;
-resourcestring AlreadyRunningRStr = 'AoWEd is already running';
 var MainForm: TMainForm; { AoWEd 00415A7A }
 implementation
 
-uses FontMod, AoWReg, ScannerFlt, UnitFlt, AoWTC, UnitGrid, TextEdDlg, PasswordDialog, MapSDlg, NewMapDialog, SFXEdDlg, ILSeqEd, AboutDialog, GameSDlg, HeroLibF, ItemLibF, EItem, EHero, TextCtrlEd, PlInfFlt, EArmy, EItemHS, HSSetDlg, ValidateMapDlg;
+uses FontMod, AoWReg, ScannerFlt, UnitFlt, AoWTC, UnitGrid, TextEdDlg, PasswordDialog, MapSDlg, NewMapDialog, SFXEdDlg, ILSeqEd, AboutDialog, GameSDlg, HeroLibF, ItemLibF, EItem, EHero, TextCtrlEd, PlInfFlt, EArmy, EItemHS, HSSetDlg, ValidateMapDlg, AoWEdStr;
 
-
-resourcestring
-  DeleteSelectedHeroesRStr = 'Do you want to delete the selected heroes?';
-  RemoveSelectedHeroesRStr = 'Do you want to remove the selected heroes from the map?';
-  RemoveSelectedItemsRStr = 'Do you want to remove the selected items from the map?';
-  RemoveLeaderRStr = 'Do you want to remove this Leader from the map?';
-  DeleteSelectedItemsRStr = 'Do you want to delete the selected items?';
-  CannotRemoveSurfaceRStr = 'Cannot Remove Surface Level';
-  RemoveCurrentLevelRStr = 'Are you sure you want to remove the current map level?';
-const RemoveCurrentLevelRes: PResStringRec = @RemoveCurrentLevelRStr; CannotRemoveSurfaceRes: PResStringRec = @CannotRemoveSurfaceRStr;
 function GetEditorVersion: string;
 begin
   Result := AoWE.Format(TranslateRStr(VersionXRStr),
@@ -1342,22 +1331,18 @@ end;
 
 
 procedure TMainForm.DeleteHeroBtnClick(Sender: TObject);
-var S: string;
 begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
   if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
-  S := DeleteSelectedHeroesRStr;
-  if MessageDlg(S, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(DeleteSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.DeleteHero;
   if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 
 procedure TMainForm.RemoveFromMapClick(Sender: TObject);
-var S: string;
 begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
   if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
-  S := RemoveSelectedHeroesRStr;
-  if MessageDlg(S, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(RemoveSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.RemoveFromMap;
   if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
@@ -1375,11 +1360,9 @@ begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-sh
 end;
 
 procedure TMainForm.RemoveItemClick(Sender: TObject);
-var S: string;
 begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
   if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
-  S := RemoveSelectedItemsRStr;
-  if MessageDlg(S, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(RemoveSelectedItemsRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     ItemControlGrid.RemoveItemFromMap;
   if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
@@ -1696,7 +1679,7 @@ var
 begin
   if AoWHSMap <> nil then
     if HSMEdit.SceneLevel <> 0 then begin
-    if MessageDlg(LoadResString(RemoveCurrentLevelRes), mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+    if MessageDlg(RemoveCurrentLevelRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     begin
       Level := HSMEdit.SceneLevel;
       HSMEdit.SceneLevel := 0;
@@ -1705,7 +1688,7 @@ begin
       LevelUpBtn.Enabled := LevelDownBtn.Enabled;
       MORPageControl.ActivePage := SurfaceSheet;
       AoWHSMap.SetModified;
-    end; end else ShowMessage(LoadResString(CannotRemoveSurfaceRes));
+    end; end else ShowMessage(CannotRemoveSurfaceRStr);
 end;
 
 procedure TMainForm.AddMapLevelClick(Sender: TObject);

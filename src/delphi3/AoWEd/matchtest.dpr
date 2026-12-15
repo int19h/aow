@@ -66,6 +66,7 @@ uses
   NewMapDialog in 'NewMapDialog.pas',
   PasswordDialog in 'PasswordDialog.pas',
   PlInfFlt in 'PlInfFlt.pas',
+  AoWEdStr in 'AoWEdStr.pas',
   RAoWTer in 'RAoWTer.pas',
   RBridge in 'RBridge.pas',
   RCILTer in 'RCILTer.pas',

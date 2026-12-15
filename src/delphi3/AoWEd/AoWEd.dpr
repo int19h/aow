@@ -38,6 +38,7 @@ uses
   PasswordDialog,
   TextEdDlg,
   PlInfFlt,
+  AoWEdStr,
   EItemHS,
   EItem,
   SelAbDlg,
@@ -126,7 +127,7 @@ begin
   try
     if (InstanceMapping <> 0) and (GetLastError = ERROR_ALREADY_EXISTS) then
     begin
-      ShowMessage(MDIForm.AlreadyRunningRStr);
+      ShowMessage(AoWEdStr.AlreadyRunningRStr);
       Exit;
     end;
     Splash := SplashFrm.TSplashForm.Create(Application);
