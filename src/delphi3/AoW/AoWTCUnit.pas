@@ -101,7 +101,7 @@ type
 var TCUnit: TTCUnit; procedure RefreshCombatUnit(Window: TTCUnit);
 implementation
 
-uses AoWExeForms, E1Resources, AoWComp, E3Globals, AoWWinMan, AoWInfoBanner, aowIntStr;
+uses AoWExeForms, AoWComp, E3Globals, AoWWinMan, AoWInfoBanner, aowIntStr;
 
 procedure TTCUnit.TCUnitWinResize;
 begin

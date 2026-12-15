@@ -87,7 +87,7 @@ var
 procedure ShowResults(Window: TResultsWin);
 implementation
 
-uses E1Resources, E1Globals, E1GameFlow, AoWWinMan, AoWExeForms, E3Globals, AOWPyreScrn, aowIntGfxMod, AoWVideoDlg;
+uses E1Globals, E1GameFlow, AoWWinMan, AoWExeForms, E3Globals, AOWPyreScrn, aowIntGfxMod, AoWVideoDlg;
 
 
 procedure TResultsWin.UpdateSelection;

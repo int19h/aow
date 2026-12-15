@@ -58,7 +58,7 @@ procedure ShowFactionSelection(Dialog: TSelFactionWin);
 
 implementation
 
-uses E1Resources, AoWE, AoWExeForms, AoWWinMan, E2Globals, E2GameFlow, aowIntStr;
+uses AoWE, AoWExeForms, AoWWinMan, E2Globals, E2GameFlow, aowIntStr;
 
 procedure TSelFactionWin.CloseSelection;
 begin

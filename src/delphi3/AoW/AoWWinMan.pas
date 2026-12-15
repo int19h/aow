@@ -74,7 +74,7 @@ procedure StartGame(Controller: TGeneral);
 
 implementation
 
-uses AoWVideoDlg, E2Globals, AOWMWindow, AoWUnit, AoWRealm, aowSetupEvents, aowDPlayComp, E1Globals, E1Resources, E2CampaignSupport, E3Globals, AoWListBox, AoWUnitBanner, AoWInfoBanner, AOWDialogWin, AoWProgressDialog, AoWExeForms, E1GameFlow, E2GameFlow, aowIntStr;
+uses AoWVideoDlg, E2Globals, AOWMWindow, AoWUnit, AoWRealm, aowSetupEvents, aowDPlayComp, E1Globals, E2CampaignSupport, E3Globals, AoWListBox, AoWUnitBanner, AoWInfoBanner, AOWDialogWin, AoWProgressDialog, AoWExeForms, E1GameFlow, E2GameFlow, aowIntStr;
 
 procedure TGeneral.PlayButtonSound(Kind: Byte);
 begin

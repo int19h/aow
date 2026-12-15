@@ -126,7 +126,6 @@ uses
   AoWExeForms,
   E1GameFlow,
   E1Globals,
-  E1Resources,
   E1TacticalSupport,
   E2CampaignSupport,
   E2DirectSound,

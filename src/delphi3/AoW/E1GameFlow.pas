@@ -17,7 +17,7 @@ procedure ShowCampaignMap(Dialog: TWorldMap);
 implementation
 
 uses SysUtils, HSEngine, EventLog, AoWE, AoWWindow, E3Globals, AoWExeForms, AoWFileDialog,
-  AoWTitleScene, Sound, E1Globals, E1Resources, AoWComp, AoWVideoDlg, E2CampaignSupport, AoWUnit, AoWReg, aowSetupEvents, aowDPlayComp;
+  AoWTitleScene, Sound, E1Globals, AoWComp, AoWVideoDlg, E2CampaignSupport, AoWUnit, AoWReg, aowSetupEvents, aowDPlayComp;
 
 procedure HideMagic(Window: TMagicWin);
 begin
