@@ -735,15 +735,19 @@ def _routine_for_signature(by_key, name):
     Another unit's copy of the same qual is not this routine. A one-part name
     matches only when a single source routine has that qual.
     """
-    parts = [part.casefold() for part in name.split('.')]
-    if not parts or parts[0].startswith('fun_'):
+    import ownership
+    described = ownership.describe_signature(name)
+    if described is None:
         return None
-    if len(parts) >= 3:
-        chosen = list(by_key.get((parts[0], '.'.join(parts[1:])), []))
-    elif len(parts) == 2:
-        chosen = list(by_key.get((parts[0], parts[1]), []))
+    unit, symbol, kind = described
+    if kind == 'vmt':
+        return None
+    if kind == 'method':
+        chosen = list(by_key.get((unit, symbol), []))
+    elif kind in ('unit', 'class'):
+        chosen = list(by_key.get((unit, symbol), []))
     else:
-        chosen = [item for items in by_key.values() for item in items if item.qual.casefold() == parts[0]]
+        chosen = [item for items in by_key.values() for item in items if item.qual.casefold() == symbol]
     if len(chosen) == 1:
         return chosen[0]
     return None
@@ -751,15 +755,17 @@ def _routine_for_signature(by_key, name):
 
 def _linked_name(by_key, name):
     """True when some source routine already accounts for this signature name."""
-    parts = [part.casefold() for part in name.split('.')]
-    if not parts or parts[0].startswith('fun_'):
+    import ownership
+    described = ownership.describe_signature(name)
+    if described is None:
         return False
+    _unit, symbol, kind = described
     quals = {qual for (_, qual) in by_key}
-    unit_quals = {unit + '.' + qual for unit, qual in by_key}
-    lowered = '.'.join(parts)
+    unit_quals = {item_unit + '.' + qual for item_unit, qual in by_key}
+    lowered = '.'.join(part.casefold() for part in name.split('.'))
     if lowered in unit_quals or lowered in quals:
         return True
-    return len(parts) == 3 and '.'.join(parts[1:]) in quals
+    return kind == 'method' and symbol in quals
 
 
 def _reach(callers, stubs, matched):
@@ -1023,8 +1029,9 @@ def _inventory(build):
             parts = lowered.split('.')
             # Unit.Unit and Unit.Finalization are the unit's own initialization
             # sections, present whenever the unit source is.
+            import ownership
             if (len(parts) == 2 and parts[0] in units_present
-                    and parts[1] in (parts[0], 'finalization')):
+                    and ownership.is_initializer(parts[0], parts[1])):
                 continue
             if row['address'] in cited or _linked_name(by_key, row['name']):
                 continue

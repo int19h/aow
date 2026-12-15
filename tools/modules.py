@@ -591,14 +591,19 @@ def using_source(root):
     global SOURCE
     previous = SOURCE
     SOURCE = Path(root)
-    orphan_owners.cache_clear()
-    _alias_file_groups.cache_clear()
+    _clear_source_caches()
     try:
         yield SOURCE
     finally:
         SOURCE = previous
-        orphan_owners.cache_clear()
-        _alias_file_groups.cache_clear()
+        _clear_source_caches()
+
+
+def _clear_source_caches():
+    orphan_owners.cache_clear()
+    _alias_file_groups.cache_clear()
+    import ownership
+    ownership.clear_caches()
 
 
 def covered_units():

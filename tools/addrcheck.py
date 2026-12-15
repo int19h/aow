@@ -164,159 +164,13 @@ class Inputs:
 
     def in_scope(self, name):
         """Whether a signature belongs to this invocation's units, classes or aliases."""
-        if not self.scoped:
-            return True
-        if name in self.aliases:
-            return True
-        parts = name.split('.')
-        if (len(parts) == 2 and parts[0].casefold() in self.unit_fold
-                and parts[1].casefold() not in (parts[0].casefold(), 'finalization')):
-            return True
-        if len(parts) == 3 and parts[1].casefold() in self.class_fold:
-            return True
-        if len(parts) == 2 and parts[0].casefold() in self.class_fold:
-            return True
-        # FUN_, an address:size key and the program entry have no unit. A group
-        # that is the whole module takes them. A shared binary gives each
-        # unaliased one to exactly one group. Unit.Finalization and Unit.Unit
-        # stay out: they have a unit.
-        if getattr(self, 'whole_module', False) and '.' not in name:
-            return True
-        if '.' not in name:
-            import modules
-            binary_name = getattr(getattr(self, 'original_path', None), 'name', None)
-            group_name = getattr(self, 'group_name', None)
-            if binary_name and group_name and modules.orphan_owners(binary_name).get(name) == group_name:
-                return True
-        return False
+        import ownership
+        return ownership.in_scope_symbol(self, name)
 
     def compiled_in_scope(self, unit, name):
         """Whether a map symbol belongs to this invocation, for an unpaired scan."""
-        if not self.scoped:
-            return True
-        if unit and unit.casefold() in self.unit_fold:
-            return True
-        if unit and unit.casefold() in self._program_units():
-            return True
-        if name.split('.', 1)[0].casefold() in self.class_fold:
-            return True
-        return self._alias_claims_unit(unit, name)
-
-    def _program_units(self):
-        """Pascal units of a program group. Signature prefixes are class names."""
-        cached = getattr(self, '_program_unit_cache', None)
-        if cached is not None:
-            return cached
-        import modules
-        found = set()
-        path = getattr(self, 'original_path', None)
-        if path is not None:
-            binary = path.name.casefold()
-            for item in modules.GROUPS:
-                if item['classes'] == 'program' and item['binary'].casefold() == binary:
-                    found |= modules.copy_units(item)
-        self._program_unit_cache = found
-        return found
-
-    def _owned_units(self):
-        import modules
-        names = set(getattr(self, 'unit_fold', ()) or ())
-        names |= self._program_units()
-        group_name = getattr(self, 'group_name', None)
-        path = getattr(self, 'original_path', None)
-        if group_name and path is not None:
-            try:
-                item = modules.group(group_name)
-            except KeyError:
-                item = None
-            if item is not None and item['binary'].casefold() == path.name.casefold():
-                names |= modules.copy_units(item)
-        return names
-
-    def _alias_claims_unit(self, unit, name):
-        """A Name<Owner alias claims Owner's unit, not every homonym of Name."""
-        if not unit:
-            return False
-        bare = name.split('<', 1)[0]
-        folded = unit.casefold()
-        for key, value in self.aliases.items():
-            head, sep, owner = value.partition('<')
-            if head != bare:
-                continue
-            if sep:
-                if folded == owner.split('.', 1)[0].casefold():
-                    return True
-                mapped = self._owner_unit(owner)
-                if mapped and folded == mapped.casefold():
-                    return True
-                continue
-            claimed = self._bare_alias_unit(key, head)
-            if claimed and folded == claimed.casefold():
-                return True
-        return False
-
-    def _bare_alias_unit(self, key, value):
-        """The unit a bare alias value claims.
-
-        A unit-qualified key names that unit. A FUN_ or address:size key names
-        the map unit of the symbol. A name that occurs in several units belongs
-        to this group's unit when exactly one occurrence is there.
-        """
-        if '.' in key and not re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
-            head = key.split('.', 1)[0]
-            if not re.fullmatch(r'FUN_[0-9a-fA-F]+', head):
-                return head
-        return self._symbol_unit(value)
-
-    def _owner_unit(self, owner):
-        """The map unit of Owner, which may be a unit, a routine or a class."""
-        mapped = self._symbol_unit(owner)
-        if mapped:
-            return mapped
-        head = owner.split('.', 1)[0]
-        if head != owner:
-            mapped = self._symbol_unit(head)
-            if mapped:
-                return mapped
-        return self._class_method_unit(head)
-
-    def _class_method_unit(self, class_name):
-        """The unit of Class.Method symbols when the map has no bare class."""
-        syms = getattr(self, 'syms', None) or {}
-        prefix = class_name + '.'
-        found = {}
-        for name in syms:
-            if not name.startswith(prefix):
-                continue
-            found.update(self._exact_units(name))
-        if len(found) == 1:
-            return next(iter(found.values()))
-        return None
-
-    def _exact_units(self, symbol):
-        syms = getattr(self, 'syms', None)
-        ranges = getattr(self, 'ranges', None)
-        found = {}
-        if not syms or not ranges:
-            return found
-        for seg, off in syms.get(symbol, ()):
-            if seg != '0001':
-                continue
-            unit = match.unit_at(ranges, seg, off)
-            if unit:
-                found.setdefault(unit.casefold(), unit)
-        return found
-
-    def _symbol_unit(self, symbol):
-        found = self._exact_units(symbol)
-        if len(found) == 1:
-            return next(iter(found.values()))
-        if len(found) > 1:
-            allowed = self._owned_units()
-            chosen = [unit for key, unit in found.items() if key in allowed]
-            if len(chosen) == 1:
-                return chosen[0]
-        return None
+        import ownership
+        return ownership.compiled_in_scope(self, unit, name)
 
 
 def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
@@ -324,12 +178,19 @@ def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
 
     A conflicting address keeps both function pairs, so both bodies are
     still compared, but neither routine's name or pairing identifies the
-    original address for reference and call checks.
+    original address for reference and call checks. The registry is the
+    claim set callcheck reads as well.
     """
-    inp.alias_conflicts = match.alias_conflicts(
+    import ownership
+    path = getattr(inp, 'original_path', None)
+    binary = path.name if path is not None else ''
+    registry = ownership.build_registry(
         list(getattr(inp, 'alias_entries', ())) + list(extra_entries), inp.sigs, inp.syms,
         getattr(inp, 'ranges', None), list(getattr(inp, 'signature_pairs', ())) + list(extra_pairs),
-        getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()))
+        getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()),
+        getattr(inp, 'copy_pairs', ()), binary, getattr(inp, 'group_name', None))
+    inp.claims = registry
+    inp.alias_conflicts = registry.conflict_rows()
     inp.conflicted = {c['address'] for c in inp.alias_conflicts}
 
 
