@@ -316,6 +316,7 @@ class Inputs:
             pairs.append((name, on if on in self.sigs else None))
         self.pairs = pairs
         md = CS.Cs(CS.CS_ARCH_X86, CS.CS_MODE_32)
+        md.detail = True
         oe = match.find_import_thunk(self.old, 'System.@HandleOnException')
         ne = self.text + self.syms['@HandleOnException'][0][1] if '@HandleOnException' in self.syms else None
         self.functions = []
