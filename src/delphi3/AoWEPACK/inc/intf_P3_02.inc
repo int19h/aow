@@ -391,6 +391,6 @@
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure SetTokenEvent(A1: TTokenEvent);
     procedure Select(A1: TCombatType);
-    procedure SetCenterLocation(A1: Byte; A2: Byte; A3: Integer);  { draft }
+    procedure SetCenterLocation(A1: Byte; A2: Byte; A3: Byte);     { draft }
   end;
 

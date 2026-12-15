@@ -27,7 +27,7 @@ end;
 procedure TCombatTypeRequestEventLog.Select(A1: TCombatType);
 begin FCombatType := A1; end;
 
-procedure TCombatTypeRequestEventLog.SetCenterLocation(A1: Byte; A2: Byte; A3: Integer);
+procedure TCombatTypeRequestEventLog.SetCenterLocation(A1: Byte; A2: Byte; A3: Byte);
 begin
   FX := A1;
   FY := A2;
