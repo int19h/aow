@@ -11,7 +11,7 @@ program matchtest;
 {$APPTYPE CONSOLE}
 
 uses
-  SysUtils, Classes, E2GameFlow,
+  Windows, SysUtils, Classes, Dialogs, AoWE, AoWReg, E2GameFlow,
   { Recovered package sources outside the executable draft search paths. }
   VFW in '..\VideoP\VFW.pas',
   Video in '..\VideoP\Video.pas',
@@ -106,8 +106,13 @@ begin
   Writeln(Integer(C), Integer(P));
 end;
 
+{ The start-up checks of AoW.dpr. }
+{$I AoWStart.inc}
+
 begin
   Use(nil, @E2GameFlow.StartGame);
+  Use(nil, @CheckSystemMemory);
+  Use(nil, @CanStartGame);
   Use(AoWArenaDlg.TArenaDlg, nil);
   Use(AoWArmyEventDlg.TArmyEventDlg, nil);
   Use(AoWArmyInfoDlg.TArmyInfoDlg, nil);

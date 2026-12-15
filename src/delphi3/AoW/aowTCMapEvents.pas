@@ -84,7 +84,7 @@ begin
   AOWMWindow.MWindow.MapWindow.FAligned := False;
   AoWExeForms.TBWindow.TBWorld.Visible := False;
   AoWExeForms.TBWindow.TBCombat.Visible := True;
-  AoWExeForms.TBWindow.TCCurPUpdate;
+  AoWExeForms.TBWindow.TCUpdatePlayerIndicator;
   AoWExeForms.TBWindow.AutoBtn.Checked := False;
   AoWExeForms.TBWindow.TCChatBtn.Visible := AoWExeForms.TBWindow.ChatBtn.Visible;
   AoWExeForms.TBWindow.TCUnitBtn.Visible := False;
