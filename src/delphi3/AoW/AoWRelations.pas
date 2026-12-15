@@ -364,7 +364,7 @@ begin
     APlyrIcon.Visible := True;
   end
   else APlyrIcon.Visible := False;
-  APlyrType.Text := TranslateRStr(TPlayerTypeRStr[Ord(AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType)]);
+  APlyrType.Text := TranslateRStr(TPlayerTypeRStr[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType]);
 end;
 
 procedure TRelWindow.HighlightPlayer(Player: Shortint);

@@ -525,7 +525,7 @@ end;
 
 procedure TScenSetup.Execute(Control: TSetupControl);
 var
-  Availability: Byte;
+  Availability: TTacticalCombatAvailability;
 begin
   FSetupControl := Control;
   TitleWindow.TitleWin.Visible := True;
@@ -543,7 +543,7 @@ begin
     TacticalCombatCB.Visible := True;
     TacticalCombatLbl.Visible := True;
     TacticalCombatCB.Items.Clear;
-    for Availability := 0 to 2 do
+    for Availability := tcaNever to tcaAlways do
       TacticalCombatCB.Items.AddObject(TranslateRStr(AoWE.TTacticalCombatAvailabilityRStr[Availability]), TObject(Availability));
   end
   else

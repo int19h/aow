@@ -97,7 +97,7 @@ begin
         if I <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FName
         else PlayerName.Text := TranslateRStr(HumanRStr);
       end
-      else PlayerName.Text := TranslateRStr(TPlayerTypeRStr[Settings.FBehavior.PlayerType]);
+      else PlayerName.Text := TranslateRStr(TPlayerTypeRStr[TPlayerType(Settings.FBehavior.PlayerType)]);
     end;
     Info.Text := '';
     Info.Visible := Setup.FSetupControl.GetRemote or (pssFixed in Settings.FStatus);

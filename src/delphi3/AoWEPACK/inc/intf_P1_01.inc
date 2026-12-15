@@ -449,7 +449,7 @@ type
   TUnitSize = (usSmall, usMedium, usLarge, usExtraLarge);  { ot=1 }
   TMorale = (mTerrible, mPoor, mOK, mGood, mHigh);  { ot=1 }
   TStatus = (sHostile, sWary, sNeutral, sPolite, sFriendly);  { ot=1 }
-  TStatusNames = array[TStatus] of string;
+
   TWallType = (wtNone, wtWood, wtStone);  { ot=1 }
   TWallSituation = (wsNone, wsSource, wsTarget);  { ot=1 }
   TExitGameMode = (egmLoad, egmReload, egmExit, egmTerminate);  { ot=1 }

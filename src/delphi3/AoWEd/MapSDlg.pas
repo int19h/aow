@@ -136,12 +136,12 @@ begin
     FPlayers.Assign(AoWHSMap.FPlayers, AoWEngine);
     NumberOfPlayersEdit.Value := AoWHSMap.FPlayers.GetNumberOfPlayers;
     PlayerTypeBox.Items.Clear;
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptHuman)]), TObject(Ord(ptHuman)));
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptCPU1)]), TObject(Ord(ptCPU1)));
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptCPU2)]), TObject(Ord(ptCPU2)));
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptCPU3)]), TObject(Ord(ptCPU3)));
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptCPU4)]), TObject(Ord(ptCPU4)));
-    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[Ord(ptCPU5)]), TObject(Ord(ptCPU5)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptHuman]), TObject(Ord(ptHuman)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptCPU1]), TObject(Ord(ptCPU1)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptCPU2]), TObject(Ord(ptCPU2)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptCPU3]), TObject(Ord(ptCPU3)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptCPU4]), TObject(Ord(ptCPU4)));
+    PlayerTypeBox.Items.AddObject(TranslateRStr(TPlayerTypeRStr[ptCPU5]), TObject(Ord(ptCPU5)));
     UpdatePlayerList;
     MapnameEdit.Text := AoWHSMap.FMapName;
     PasswordEdit.Text := Encode(AoWHSMap.FAuthor, 0);

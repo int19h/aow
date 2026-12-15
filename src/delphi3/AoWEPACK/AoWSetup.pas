@@ -946,24 +946,24 @@ var I: Integer;
 begin
   if GetRemote then
   begin
-    List.Add(TranslateRStr(TPlayerTypeRStr[5]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptFree]));
     for I := 0 to FSettings.FRemotePlayers.Count - 1 do List.Add(FSettings.FRemotePlayers.GetPlayers(I).FName);
-    List.Add(TranslateRStr(TPlayerTypeRStr[1]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[2]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[3]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[6]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[7]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[4]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU1]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU2]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU3]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU4]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU5]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptIndependent]));
   end
   else
   begin
-    List.Add(TranslateRStr(TPlayerTypeRStr[0]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[1]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[2]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[3]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[6]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[7]));
-    List.Add(TranslateRStr(TPlayerTypeRStr[4]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptHuman]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU1]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU2]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU3]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU4]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptCPU5]));
+    List.Add(TranslateRStr(TPlayerTypeRStr[ptIndependent]));
   end;
 end;
 
@@ -1011,7 +1011,7 @@ begin
   begin
     PlayerType := 0;
     while not Result and (PlayerType <= 7) do
-      if CompareText(Name, TranslateRStr(TPlayerTypeRStr[PlayerType])) = 0 then
+      if CompareText(Name, TranslateRStr(TPlayerTypeRStr[TPlayerType(PlayerType)])) = 0 then
       begin
         Result := True;
         Behavior.PlayerType := PlayerType;

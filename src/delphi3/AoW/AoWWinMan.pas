@@ -363,7 +363,7 @@ begin
       Player := AoWHSMap.FPlayers.GetPlayers(Key - Ord('0'));
       if Player.FPlayerType = ptCPU5 then Player.FPlayerType := ptHuman
       else Inc(Player.FPlayerType);
-      S := 'Player ' + IntToStr(Key - Ord('0')) + ' set to: ' + TranslateRStr(TPlayerTypeRStr[Ord(Player.FPlayerType)]);
+      S := 'Player ' + IntToStr(Key - Ord('0')) + ' set to: ' + TranslateRStr(TPlayerTypeRStr[Player.FPlayerType]);
       AoWHSMap.ShowMessage(S);
       AoWHSMap.FPlayers.Update;
       AoWHSMap.FRequestCombatType := AoWHSMap.FPlayers.FLocalHumanPlayers.Count > 1;
