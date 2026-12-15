@@ -70,6 +70,7 @@ class Inputs:
     def __init__(self, argv):
         argv = list(argv)
         self.aliases = {}
+        self.alias_paths, self.alias_entries = [], []
         self.show = None
         units = []
         while argv and argv[0].startswith('--'):
@@ -87,7 +88,12 @@ class Inputs:
                 units += value.split(',')
             else:
                 with open(value, encoding='utf-8') as f:
-                    self.aliases.update(json.load(f))
+                    data = json.load(f)
+                # Keep every entry: a later file must not silently replace
+                # an earlier file's binding (alias_conflicts reports it).
+                self.alias_paths.append(value)
+                self.alias_entries.extend((value, key, routine) for key, routine in data.items())
+                self.aliases.update(data)
         if len(argv) < 4:
             raise ValueError(__doc__.split('\n\n')[1])
         exe, mapf, orig, sigf, *classes = argv
@@ -135,9 +141,15 @@ class Inputs:
             nxt = offsets[idx] if idx < len(offsets) else off + osize + 64
             self.functions.append(Function(name, on, ova, osize, self.text + off,
                                            nxt - off))
+        self.signature_pairs = match.signature_pairs(pairs, self.alias_entries, self.syms, self.ranges)
+        self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
+        self.find_alias_conflicts()
         self.old_exception = match.find_import_thunk(self.old, 'System.@HandleOnException')
         loc = match.resolve(self.syms, '@HandleOnException')
         self.new_exception = self.text + loc[1] if loc else None
+
+    def find_alias_conflicts(self, extra_entries=(), extra_pairs=()):
+        find_alias_conflicts(self, extra_entries, extra_pairs)
 
     def in_scope(self, name):
         """Whether a signature belongs to this invocation's units, classes or aliases."""
@@ -167,6 +179,20 @@ class Inputs:
         if name.split('.', 1)[0].casefold() in self.class_fold:
             return True
         return False
+
+
+def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
+    """One original address, one routine of ours.
+
+    A conflicting address keeps both function pairs, so both bodies are
+    still compared, but neither routine's name or pairing identifies the
+    original address for reference and call checks.
+    """
+    inp.alias_conflicts = match.alias_conflicts(
+        list(getattr(inp, 'alias_entries', ())) + list(extra_entries), inp.sigs, inp.syms,
+        getattr(inp, 'ranges', None), list(getattr(inp, 'signature_pairs', ())) + list(extra_pairs),
+        getattr(inp, 'sibling_entries', ()))
+    inp.conflicted = {c['address'] for c in inp.alias_conflicts}
 
 
 class MapLayout:
@@ -317,7 +343,9 @@ class Names:
                      if not self.names[0].get(f.ova) or all(
                          re.search(r'\.vmt[0-9a-fA-F]+$', n) for n in self.names[0][f.ova])}
         for f in inp.functions:
-            if f.ova in anonymous:
+            # Two routines claimed by one address (alias_conflicts) do not
+            # both name it: that merge made a call to either one look right.
+            if f.ova in anonymous and f.ova not in getattr(inp, 'conflicted', ()):
                 names = self.names[1].get(f.nva, set())
                 if names:
                     # Several explicit aliases may name the same anonymous
@@ -820,7 +848,15 @@ def run(argv):
     result = findings(evidence, names)
     for name, classes in inp.flow_rejections.items():
         result.append(Finding(name, "control-flow", 0, 0, ",".join(classes)))
+    for conflict in getattr(inp, 'alias_conflicts', ()):
+        result.append(alias_finding(conflict))
     return inp, names, evidence, result
+
+
+def alias_finding(conflict):
+    keys = sorted({c.get('key') or c.get('signature') for c in conflict['claims']})
+    return Finding('|'.join(keys), 'alias-conflict', conflict['address'], 0,
+                   match.format_alias_conflict(conflict).split(': ', 1)[1])
 
 
 def main(argv=None):
@@ -833,8 +869,9 @@ def main(argv=None):
     for f in result:
         print(f.line(names))
     conflicts = sum(f.kind == 'name-conflict' for f in result)
-    print('%d findings in %d functions (%d name conflicts, %d inconsistencies)' % (
-        len(result), len({(f.ova, f.nva) for f in inp.functions}), conflicts, sum(f.kind == 'inconsistency' for f in result)))
+    print('%d findings in %d functions (%d name conflicts, %d inconsistencies, %d alias conflicts)' % (
+        len(result), len({(f.ova, f.nva) for f in inp.functions}), conflicts, sum(f.kind == 'inconsistency' for f in result),
+        sum(f.kind == 'alias-conflict' for f in result)))
     print('%d functions excluded from address evidence by control-flow/table checks' % len(inp.flow_rejections))
 
 

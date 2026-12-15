@@ -15,6 +15,11 @@ Only a corresponding instruction shape or an isolated sequence substitution
 identifies a changed target; reordered/inserted calls remain unsettled.
 This checks dispatch selectors, not receiver types or call arguments.
 Computed/indexed indirect dispatches remain unresolved rather than verified.
+A target that an alias or a name pairing binds to another routine (in this
+group, or by another group's alias of the same module) is a changed target
+whether or not both sides have names. One original address that two alias
+files give to two routines is an alias_conflict; neither routine pairs a call
+to that address.
 """
 import bisect
 import collections
@@ -48,9 +53,13 @@ def complete_inputs(inp, alias_files=()):
                 code[(unit + '.' + name).casefold()].add(off)
             short[name.casefold()].add(off)
     aliases = list(inp.aliases.items())
+    entries = []
     for path in alias_files:
-        aliases.extend(json.loads(Path(path).read_text(encoding='utf-8')).items())
+        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        aliases.extend(data.items())
+        entries.extend((str(path), key, value) for key, value in data.items())
     inp.call_aliases = aliases
+    named_pairs, explicit, copies = [], set(), set()
     alias_targets = collections.defaultdict(set)
     for old, new in aliases:
         if old not in inp.sigs and addrcheck.re.fullmatch(r'[0-9a-fA-F]{8}:\d+', old):
@@ -82,6 +91,8 @@ def complete_inputs(inp, alias_files=()):
         if len(candidates) == 1:
             off = next(iter(candidates))
             add(on, on, off)
+            named_pairs.append((on, on, ('0001', off)))
+            explicit.add((inp.sigs[on][0], inp.text + off))
     for on, name in aliases:
         if on not in inp.sigs:
             if addrcheck.re.fullmatch(r'[0-9a-fA-F]{8}:\d+', on):
@@ -92,6 +103,7 @@ def complete_inputs(inp, alias_files=()):
         loc = match.resolve(inp.syms, name, ranges=getattr(inp, 'ranges', None))
         if loc and loc[0] == '0001':
             add(name, on, loc[1])
+            explicit.add((inp.sigs[on][0], inp.text + loc[1]))
         bare = name.split('<')[0]
         # A bare name with one original (StartGame, kept in two units) is
         # audited at every copy. A dotted method is one occurrence, already
@@ -102,7 +114,13 @@ def complete_inputs(inp, alias_files=()):
             for off in short.get(bare.casefold(), ()):
                 unit = layout.owner('0001', off)
                 add((unit + '.' if unit else '') + bare, on, off)
+                copies.add((inp.sigs[on][0], inp.text + off))
+    # A copy is audited, and a call to it may still pair with the original,
+    # but a same-named routine of another unit (SysUtils.Format for
+    # AoWE.Format) is not bound to that original.
+    inp.copy_pairs = copies - {(f.ova, f.nva) for f in inp.functions} - explicit
     inp.functions = sorted(pairs.values(), key=lambda f: (f.ova, f.nva))
+    addrcheck.find_alias_conflicts(inp, entries, named_pairs)
     return inp
 
 
@@ -229,6 +247,46 @@ def calls(inp, names, side, f, md, helpers):
     return result, problems, stream
 
 
+class Bindings:
+    """Original and compiled routine addresses that denote one routine.
+
+    Only `pairs` makes two calls equal. `known` adds routines another
+    coverage group of the module binds; with the pairs it proves that two
+    calls differ when either target is bound to a routine the other is not.
+    `copies` (same-named routines of other units) may stand for the
+    original, but do not bind a compiled routine to it. `contested` maps an
+    alias-conflict address to the routines that claim it; a call to one of
+    them is neither equal nor a changed target.
+    """
+
+    def __init__(self, pairs, known=(), copies=(), contested=None):
+        self.contested = contested or {}
+        self.pairs = set(pairs)
+        self.originals = collections.defaultdict(set)
+        self.compiled = collections.defaultdict(set)
+        for ova, nva in (self.pairs - set(copies)) | set(known):
+            self.originals[nva].add(ova)
+        for ova, nva in self.pairs:
+            self.compiled[ova].add(nva)
+
+    def __contains__(self, pair):
+        return pair in self.pairs
+
+    def __iter__(self):
+        return iter(self.pairs)
+
+    def differ(self, a, b):
+        if a.kind not in ('direct', 'tail') or b.kind not in ('direct', 'tail'):
+            return False
+        if a.target is None or b.target is None:
+            return False
+        bound = self.originals.get(b.target)
+        if bound and a.target not in bound:
+            return True
+        bound = self.compiled.get(a.target)
+        return bool(bound) and b.target not in bound
+
+
 def equivalent(a, b, bindings):
     if a.kind != b.kind:
         return False
@@ -243,16 +301,28 @@ def equivalent(a, b, bindings):
 def compare_calls(a, b, bindings, aligned_pcs=()):
     """Compare all calls; don't turn a sequence edit into a guessed repair."""
     problems = []
-    same = lambda x, y: equivalent(x, y, bindings)
+    if not isinstance(bindings, Bindings):
+        bindings = Bindings(bindings)
+    # An original and a compiled call: a target bound to another routine
+    # differs whatever the names say. Two original calls compare as before.
+    same = lambda x, y: not bindings.differ(x, y) and equivalent(x, y, bindings)
     reported = set()
 
     def difference(x, y, pairing):
-        identifiable = (x.kind in ('direct', 'tail') and y.kind in ('direct', 'tail') and bool(x.names and y.names)
+        bound = bindings.differ(x, y)
+        identifiable = (bound
+                        or x.kind in ('direct', 'tail') and y.kind in ('direct', 'tail') and bool(x.names and y.names)
                         or x.kind == y.kind == 'dynamic' and x.selector is not None and y.selector is not None
                         or x.kind == y.kind == 'indirect_table' and bool(x.names and y.names)
                         or x.kind == y.kind == 'indirect_memory' and x.selector is not None and y.selector is not None)
-        problems.append(dict(classification='changed_call_target' if identifiable else 'unresolved_call_pair',
-                             original=x.record(), compiled=y.record(), pairing=pairing))
+        classification = 'changed_call_target' if identifiable else 'unresolved_call_pair'
+        if not identifiable and y.target in bindings.contested.get(x.target, ()):
+            classification = 'alias_conflict_call'
+        problem = dict(classification=classification, original=x.record(), compiled=y.record(), pairing=pairing)
+        if bound:
+            problem['bound'] = dict(original=[hex(v) for v in sorted(bindings.originals.get(y.target, ()))],
+                                    compiled=[hex(v) for v in sorted(bindings.compiled.get(x.target, ()))])
+        problems.append(problem)
         reported.add((x.pc, y.pc))
 
     # A changed call in one aligned block is still evidence when another block
@@ -266,7 +336,7 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
         candidates = [i for i, x in enumerate(a) if same(x, y)]
         tokens_b.append(candidates[0] if candidates else ('new', y.pc))
     for i, x in enumerate(a):
-        prior = next((j for j in range(i) if same(a[j], x)), None)
+        prior = next((j for j in range(i) if equivalent(a[j], x, bindings)), None)
         if prior is not None:
             tokens_a[i] = tokens_a[prior]
     edits = list(difflib.SequenceMatcher(None, tokens_a, tokens_b, autojunk=False).get_opcodes())
@@ -292,9 +362,19 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
         else:
             problems.append(dict(classification='call_sequence_difference', original=[x.record() for x in aa],
                                  compiled=[y.record() for y in bb], reason='call order/count cannot be paired confidently'))
+    # An equal token stands for a class of original calls that share a name
+    # or a target. Each aligned pair must itself be equivalent.
+    for tag, i, j, k, l in edits:
+        if tag == 'equal':
+            for x, y in zip(a[i:j], b[k:l]):
+                if (x.pc, y.pc) not in reported and not same(x, y):
+                    difference(x, y, 'sequence_alignment')
     # An opaque indirect call is not verified by coincidentally identical text.
+    contested_pcs = {p['original']['pc'] for p in problems if p['classification'] == 'alias_conflict_call'}
     for side, seq in (('original', a), ('compiled', b)):
         for call in seq:
+            if side == 'original' and hex(call.pc) in contested_pcs:
+                continue
             if (call.kind in ('indirect_register', 'indirect_absolute', 'indirect_frame', 'indirect_computed', 'indirect_table')
                     or call.kind == 'dynamic' and call.selector is None
                     or call.kind in ('direct', 'tail', 'indirect_table') and not call.names
@@ -314,8 +394,9 @@ def audit(inp, names=None, report_unpaired=False):
             parts = name.split('.')
             if len(parts) == 3:
                 owners[parts[1]].add(parts[0])
+    conflicted = getattr(inp, 'conflicted', set())
     for on, symbol in getattr(inp, 'call_aliases', ()):
-        if on not in inp.sigs or addrcheck.known(on) and '.vmt' not in on:
+        if on not in inp.sigs or addrcheck.known(on) and '.vmt' not in on or inp.sigs[on][0] in conflicted:
             continue
         bare = symbol.split('<')[0]
         parts = bare.split('.')
@@ -325,7 +406,22 @@ def audit(inp, names=None, report_unpaired=False):
     md = match.capstone.Cs(match.capstone.CS_ARCH_X86, match.capstone.CS_MODE_32)
     md.detail = True
     helpers = helper_addresses(inp)
-    bindings = {(f.ova, f.nva) for f in inp.functions}
+    # A conflicting address has two routines of ours; neither pairing may
+    # make a call equal. Sibling coverage groups' aliases do not pair calls,
+    # but a routine they bind elsewhere is still a known different target.
+    bindings = {(f.ova, f.nva) for f in inp.functions if f.ova not in conflicted}
+    known = set(bindings)
+    for path, key, routine in getattr(inp, 'sibling_entries', ()):
+        address = match.alias_address(inp.sigs, key)
+        loc = match.locate_alias(inp.syms, routine, key, inp.ranges)
+        if address is not None and address not in conflicted and loc and loc[0] == '0001':
+            known.add((address, inp.text + loc[1]))
+    copies = getattr(inp, 'copy_pairs', set())
+    contested = collections.defaultdict(set)
+    for f in inp.functions:
+        if f.ova in conflicted:
+            contested[f.ova].add(f.nva)
+    bindings = Bindings(bindings, known - copies, copies, contested)
     findings, inventory = [], []
     seen = set()
     for f in inp.functions:
@@ -347,6 +443,10 @@ def audit(inp, names=None, report_unpaired=False):
         inventory.append(dict(**row, original_calls=[c.record() for c in a], compiled_calls=[c.record() for c in b],
                               status='unsettled' if problems else 'equal'))
         findings.extend(dict(**row, **problem) for problem in problems)
+    for conflict in getattr(inp, 'alias_conflicts', ()):
+        keys = sorted({c.get('key') or c.get('signature') for c in conflict['claims']})
+        findings.append(dict(function='|'.join(keys), original_pc=hex(conflict['address']),
+                             classification='alias_conflict', claims=conflict['claims']))
     if report_unpaired:
         paired = {f.ova for f in inp.functions}
         scope = getattr(inp, 'in_scope', None)

@@ -361,6 +361,20 @@ def alias_paths(name):
     return paths
 
 
+def module_alias_paths(binary):
+    """Every alias file a coverage group of one binary loads, once each."""
+    found, seen = [], set()
+    for item in GROUPS:
+        if item['binary'].casefold() != binary.casefold():
+            continue
+        for path in _list_alias_paths(item['name']):
+            key = str(path.resolve()).casefold()
+            if key not in seen:
+                seen.add(key)
+                found.append(path)
+    return found
+
+
 def match_argv(name, exe, map_path):
     """Arguments for match.py, addrcheck.py, casecheck.py and callcheck.py."""
     item = group(name)

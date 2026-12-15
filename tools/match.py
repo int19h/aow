@@ -160,6 +160,107 @@ def apply_alias_sizes(sigs, aliases):
             sigs[key] = (int(address, 16), int(size))
 
 
+def alias_address(sigs, key):
+    """The original address an alias key binds, or None."""
+    if key in sigs:
+        return sigs[key][0]
+    if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+        return int(key.split(':')[0], 16)
+    return None
+
+
+def locate_alias(syms, name, original, ranges):
+    """The map occurrence an alias names, by the rule the pairs use."""
+    owner = None
+    if '<' not in name and '.' not in name and original.count('.') == 1:
+        owner = original.split('.')[0]
+    return resolve(syms, name, unit=owner, ranges=ranges)
+
+
+def alias_label(path):
+    import modules
+    from pathlib import Path
+    try:
+        return Path(path).resolve().relative_to(modules.SOURCE.resolve()).as_posix()
+    except ValueError:
+        return Path(path).name
+
+
+def sibling_alias_entries(original, own_paths):
+    """Alias entries of the module's other coverage groups.
+
+    One original address names one routine of ours across the whole module,
+    not only within the files one group loads. A bare invocation with alias
+    files outside the module's groups reads no siblings.
+    """
+    import modules
+    from pathlib import Path
+    own = {str(Path(p).resolve()).casefold() for p in own_paths}
+    paths = modules.module_alias_paths(Path(original).name)
+    keys = {str(p.resolve()).casefold() for p in paths}
+    if not own or not own <= keys:
+        return []
+    entries = []
+    for path in paths:
+        if str(path.resolve()).casefold() in own:
+            continue
+        with open(path, encoding='utf-8') as f:
+            entries.extend((str(path), key, value) for key, value in json.load(f).items())
+    return entries
+
+
+def alias_conflicts(entries, sigs, syms, ranges, signature_pairs=(), siblings=()):
+    """Original addresses that two different routines of ours claim.
+
+    entries and siblings are (file, key, routine) rows, one per alias file
+    entry, so a later file cannot silently replace an earlier one.
+    signature_pairs are (original name, map name, map location) pairs made
+    from names rather than aliases. A routine is its map location; an alias
+    whose routine is not in the map is its name. Only conflicts that involve
+    this invocation's own entries or pairs are returned.
+    """
+    import collections
+    claims = collections.defaultdict(list)
+    for own, rows in ((True, entries), (False, siblings)):
+        for path, key, routine in rows:
+            address = alias_address(sigs, key)
+            if address is None:
+                continue
+            loc = locate_alias(syms, routine, key, ranges)
+            identity = ('code',) + tuple(loc) if loc else ('name', routine.casefold())
+            claims[address].append((identity, dict(file=alias_label(path), key=key, routine=routine), own))
+    for original, name, loc in signature_pairs:
+        if original in sigs and loc:
+            claims[sigs[original][0]].append((('code',) + tuple(loc), dict(signature=original, routine=name), True))
+    out = []
+    for address, rows in sorted(claims.items()):
+        if len({identity for identity, _, _ in rows}) < 2 or not any(own for _, _, own in rows):
+            continue
+        sources = []
+        for _, source, _ in rows:
+            if source not in sources:
+                sources.append(source)
+        out.append(dict(address=address, claims=sources))
+    return out
+
+
+def signature_pairs(pairs, entries, syms, ranges):
+    """The select_pairs pairs that names made, not alias entries."""
+    aliased = {(key, value) for _, key, value in entries}
+    out = []
+    for name, original, occurrence in pairs:
+        if original is None or occurrence is None and (original, name) in aliased:
+            continue
+        out.append((original, name, occurrence or locate_alias(syms, name, original, ranges)))
+    return out
+
+
+def format_alias_conflict(conflict):
+    return 'alias conflict %08X: %s' % (conflict['address'], '; '.join(
+        '%s %s -> %s' % (c.get('file', 'signature'), c.get('key', c.get('signature')), c['routine'])
+        for c in conflict['claims']))
+
+
 def select_pairs(syms, sigs, classes, units, aliases, ranges):
     """(map name, original name or None, occurrence or None) in match order.
 
@@ -263,6 +364,7 @@ def main():
     aliases = {}
     quiet = False
     units = []
+    alias_paths, alias_entries = [], []
     import modules
     argv = modules.expand_group(sys.argv[1:])
     while argv and argv[0].startswith('--'):
@@ -270,7 +372,11 @@ def main():
         if opt == '--show':
             show = argv.pop(0)
         elif opt == '--alias':
-            aliases.update(json.load(open(argv.pop(0), encoding='utf-8')))
+            path = argv.pop(0)
+            data = json.load(open(path, encoding='utf-8'))
+            alias_paths.append(path)
+            alias_entries.extend((path, key, value) for key, value in data.items())
+            aliases.update(data)
         elif opt == '--quiet':
             quiet = True
         elif opt == '--units':
@@ -300,6 +406,11 @@ def main():
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
 
     pairs = select_pairs(syms, sigs, classes, units, aliases, ranges)
+    # Both routines of a conflict are still compared; the conflict is reported.
+    for conflict in alias_conflicts(alias_entries, sigs, syms, ranges,
+                                    signature_pairs(pairs, alias_entries, syms, ranges),
+                                    sibling_alias_entries(orig, alias_paths)):
+        print(format_alias_conflict(conflict))
 
     from types import SimpleNamespace
     from match_flow import helper_addresses

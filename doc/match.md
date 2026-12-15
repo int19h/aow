@@ -353,6 +353,17 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   and the three link-only import packages. A nonzero exit includes coverage diagnostics. The AoW
   comparison host also retains E2GameFlow.StartGame: smart linking previously removed this
   duplicate while the aliases measured only AoWWinMan.StartGame, hiding its wrong calls.
+  A call pair is a `changed_call_target` when either target is bound, by an alias or a name
+  pairing, to a routine the other side's target is not, even if one side has no name
+  (`TTCMapEvents.TCMapActivateMap` called `FUN_00457584` in the original and
+  `TTBWindow.TCCurPUpdate`, which the aliases bind to 004579A8, in ours). Aliases of the module's
+  other coverage groups count for this; a same-named routine of another unit, kept as a copy,
+  does not.
+- One original address names one routine of ours. Two alias entries (or an alias and a name
+  pairing) that give one address two routines are an alias conflict: match prints it, addrcheck,
+  casecheck and callcheck report it as a finding, and callcheck no longer lets either routine name
+  or pair a call to that address. Each checker also reads the alias files of the module's other
+  groups to find these.
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private

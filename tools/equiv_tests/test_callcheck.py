@@ -1,4 +1,5 @@
 """Call identities must be checked even when the surrounding code differs."""
+import json
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace as NS
@@ -91,6 +92,52 @@ class CallCheckTests(unittest.TestCase):
         a = callcheck.Call(1, 'direct', 10, names=('Expected',))
         b = callcheck.Call(2, 'direct', 20, names=('Wrong',))
         self.assertFalse(callcheck.equivalent(a, b, {(10, 20)}))
+
+    def test_target_bound_elsewhere_is_a_changed_target_without_names(self):
+        # TCMapActivateMap: the original calls an unnamed FUN_00457584, ours a
+        # routine the aliases bind to 004579A8.
+        a = [callcheck.Call(1, 'direct', 0x457584)]
+        b = [callcheck.Call(2, 'direct', 0x501000, names=('AoW.TTBWindow.TCCurPUpdate',))]
+        result = callcheck.compare_calls(a, b, {(0x4579a8, 0x501000)}, [(1, 2)])
+        self.assertIn('changed_call_target', [r['classification'] for r in result])
+
+    def test_original_bound_to_another_routine_is_a_changed_target(self):
+        a = [callcheck.Call(1, 'direct', 0x4579a8)]
+        b = [callcheck.Call(2, 'direct', 0x502000)]
+        result = callcheck.compare_calls(a, b, {(0x4579a8, 0x501000)}, [(1, 2)])
+        self.assertIn('changed_call_target', [r['classification'] for r in result])
+
+    def test_binding_overrides_shared_names(self):
+        a = callcheck.Call(1, 'direct', 10, names=('Unit.Work',))
+        b = callcheck.Call(2, 'direct', 30, names=('Unit.Work',))
+        result = callcheck.compare_calls([a], [b], callcheck.Bindings({(10, 20)}, {(11, 30)}), [(1, 2)])
+        self.assertIn('changed_call_target', [r['classification'] for r in result])
+
+    def test_one_address_two_alias_routines_is_a_conflict(self):
+        entries = [('E2.json', 'FUN_00455dfc', 'TMainForm.PlayInterfaceSound'),
+                   ('E3.json', '00455dfc:61', 'TGeneral.PlayButtonSound')]
+        syms = {'TMainForm.PlayInterfaceSound': [('0001', 0)], 'TGeneral.PlayButtonSound': [('0001', 16)]}
+        conflicts = match.alias_conflicts(entries, {'FUN_00455dfc': (0x455dfc, 61)}, syms, None)
+        self.assertEqual([0x455dfc], [c['address'] for c in conflicts])
+        same = [('E2.json', 'FUN_00455dfc', 'Sound'), ('E3.json', '00455dfc:61', 'Sound')]
+        self.assertEqual([], match.alias_conflicts(same, {}, {'Sound': [('0001', 0)]}, None))
+
+    def test_call_to_a_conflicting_claimant_is_reported(self):
+        a = [callcheck.Call(1, 'direct', 0x455dfc)]
+        b = [callcheck.Call(2, 'direct', 0x501010, names=('AoWWinMan.TGeneral.PlayButtonSound',))]
+        bindings = callcheck.Bindings(set(), contested={0x455dfc: {0x501000, 0x501010}})
+        result = callcheck.compare_calls(a, b, bindings, [(1, 2)])
+        self.assertEqual(['alias_conflict_call'], [r['classification'] for r in result])
+
+    def test_conflicting_aliases_do_not_pair_calls(self):
+        inp = NS(syms={'PlayA': [('0001', 0)], 'PlayB': [('0001', 16)], 'End': [('0001', 32)]},
+                 aliases={}, sigs={'FUN_00455dfc': (0x455dfc, 8)}, functions=[], text=0x501000)
+        layout = NS(owner=lambda seg, off: 'Unit')
+        files = {'E2.json': {'FUN_00455dfc': 'PlayA'}, 'E3.json': {'00455dfc:8': 'PlayB'}}
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout), \
+                patch('callcheck.Path', side_effect=lambda p: NS(read_text=lambda encoding: json.dumps(files[p]))):
+            callcheck.complete_inputs(inp, list(files))
+        self.assertEqual({0x455dfc}, inp.conflicted)
 
     def test_absolute_indexed_table_is_not_a_vmt_slot(self):
         a = callcheck.Call(1, 'indirect_table', 0x402000, (4, True), ('Unit.Dispatch',))

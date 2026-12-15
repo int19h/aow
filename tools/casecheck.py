@@ -85,6 +85,12 @@ def audit(inp):
                 findings.append(dict(function=name, classification='unpaired_case_table',
                                      original_pc=hex(table['pc'])))
                 covered_tables.add(table['pc'])
+    # Both routines of an alias conflict were audited above; which one is
+    # the original's is unsettled until the alias files agree.
+    for conflict in getattr(inp, 'alias_conflicts', ()):
+        keys = sorted({c.get('key') or c.get('signature') for c in conflict['claims']})
+        findings.append(dict(function='|'.join(keys), classification='alias_conflict',
+                             original_pc=hex(conflict['address']), claims=conflict['claims']))
     return counts, findings
 
 
