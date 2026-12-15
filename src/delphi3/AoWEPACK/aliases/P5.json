@@ -1,6 +1,7 @@
 {
   "FUN_5572c924": "NegotiateArmy",
   "FUN_5572cb08": "BroadcastDiplomaticEvent",
+  "FUN_55771068": "ConstructRoad",
   "5572ceac:1540": "TDiplomaticAction.GetRelationModifier",
   "5572ddb4:1294": "TDiplomaticAction.ExecuteAccept",
   "5572ee44:77": "TDiplomaticActionEventLog.PlayLoggedSFX",

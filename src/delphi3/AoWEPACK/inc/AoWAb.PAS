@@ -5485,10 +5485,10 @@ begin
   else Result := False;
 end;
 function CanConstructRoad(Player: Shortint; Field: TAoWMapField): Boolean;
-begin Result := (Player = Field.GetPlayer) or (Field.GetPlayer = -1); Result := Result and (Field.TerrainType in [1..5]); Result := Result and not (Field.OverlayType in [0, 2, 4, 5]); Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil); end; { Original shared helper at $55771138. }
-{ Shared helper declaration required by TMoveArmyTE; original $55771068. }
+begin Result := (Player = Field.GetPlayer) or (Field.GetPlayer = -1); Result := Result and (Field.TerrainType in [1..5]); Result := Result and not (Field.OverlayType in [0, 2, 4, 5]); Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil); end; { Original shared helper at $55770FF0. }
+{ Lays a road on the field for the player (TMoveArmyTE, mmBuildRoads); original $55771068. }
 function ConstructRoad(Player: Shortint; Field: TAoWMapField): Boolean;
-begin Result := False; end;
+begin if CanConstructRoad(Player, Field) then begin AoWHSMap.ClearTerrain(Field.Xhx, Field.Yhx, Field.Lhx, 0, -1); if AoWHSSet.RoadControl.Place(AoWHSMap.MapContainer, Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType) = nil then raise Exception.Create('Build Road Failure'); AoWHSMap.FPlayers.GetPlayers(Player).SetGems(AoWHSMap.FPlayers.GetPlayers(Player).FGems - 10); Result := True; end else Result := False; end;
 function RoadConstructionCost(Player: Shortint; Path: TMovepath; MovePoints: Integer): Integer;
 var I, Points: Integer; Field: TAoWMapField; begin Result := 0; I := Path.Count; Points := 0; while (I <> 0) and (Points <= MovePoints) do begin Dec(I); Inc(Points, Path[I].Flag); if Points <= MovePoints then begin Field := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(Path[I].XYL)); if CanConstructRoad(Player, Field) then Inc(Result, 10); end; end; end;
 procedure TConstructionControl.GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer);
