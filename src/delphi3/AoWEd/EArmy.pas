@@ -117,13 +117,16 @@ begin
 end;
 
 procedure TArmyEditForm.PlayerComboBoxChange(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+var
+  Enable: Boolean;
+begin
   FArmy.SetPlayer(PlayerComboBox.FPlayerIndex);
-  if True then
+  Enable := True;
+  if Enable then
   begin
     with BehaviourComboBox do
     begin
-      Color := clWindow;
+      BehaviourComboBox.Color := clWindow;
       BehaviourComboBox.Enabled := True;
       if PlayerComboBox.FPlayerIndex = 0 then
       begin
