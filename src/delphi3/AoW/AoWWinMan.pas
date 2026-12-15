@@ -508,7 +508,7 @@ begin
   SetCurrentDir(AoWEngine.StartupDirectory);
   General.HideWindows;
   TBWindow.TaskWindow.Visible := False; TitleWindow.TitleWin.Visible := False;
-  TitleScene.ResetScene; E2GameFlow.ShowTitleScene(TitleScene, True);
+  TitleScene.ResetScene; TitleScene.ShowScene(True);
 end;
 
 procedure LoadGame(Controller: TGeneral; Name: string);

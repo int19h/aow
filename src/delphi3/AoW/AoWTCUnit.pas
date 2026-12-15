@@ -160,7 +160,7 @@ begin
     begin
       Ability := AoWHSSet.FAbilityControl.GetAbility(Integer(UAbilLB.Items.Objects[UAbilLB.Selected]));
       if Ability <> nil then
-        AoWExeForms.SetInfoBanner(InfoBanner, Ability.GetName(General.FCombatUnit.FUnit.FUnit), Ability.FDescription);
+        InfoBanner.ShowInfo(Ability.GetName(General.FCombatUnit.FUnit.FUnit), Ability.FDescription);
     end;
 end;
 

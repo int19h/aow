@@ -148,7 +148,7 @@ begin
     VideoPlayer.Position := -500;
     Window.Visible := True;
   end
-  else ShowTitleScene(TitleScene, True);
+  else TitleScene.ShowScene(True);
 end;
 
 procedure TIntroScene.WindowDrawSurfaceEx(Surface: TSurface; var Handled: Boolean);
@@ -174,7 +174,7 @@ procedure TIntroScene.Finish;
 begin
   ReleaseSound;
   Window.Visible := False;
-  ShowTitleScene(TitleScene, True);
+  TitleScene.ShowScene(True);
 end;
 
 procedure TIntroScene.WindowHide;

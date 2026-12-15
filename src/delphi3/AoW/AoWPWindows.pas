@@ -44,12 +44,6 @@ uses ShellAPI, AoWE, AoWUnit, AoWWinMan, AoWVideoDlg, AoWSoundDlg,
   AoWExeForms, E2Globals, E2GameFlow, E1Globals, E1GameFlow, E3Globals, aowHelpWin,
   AoWGamePlayDlg, AoWFileDialog, E3EventDialogs;
 
-procedure ShowVideoSettings(Dialog: TVideoDialog);
-begin
-  Dialog.Dlg.Visible := True;
-  Dialog.UpdateModes;
-end;
-
 procedure ShowSoundSettings(Dialog: TSoundDlg);
 begin
   Dialog.AddBtn.Visible := False;

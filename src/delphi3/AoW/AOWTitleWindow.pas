@@ -107,7 +107,7 @@ begin
   FSplashTimer := 300;
   case FSplashStage of
     0: begin SplashPnl.ILIndexTexture := 1; Inc(FSplashStage); end;
-    1: begin HideSplash; ShowTitleScene(TitleScene, False); end;
+    1: begin HideSplash; TitleScene.ShowScene(False); end;
     10: MainForm.Close;
   end;
 end;
@@ -123,7 +123,7 @@ begin
   if Key = 27 then
   begin
     HideSplash;
-    ShowTitleScene(TitleScene, False);
+    TitleScene.ShowScene(False);
   end
   else if not (ssAlt in Shift) then NextSplash;
 end;

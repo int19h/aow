@@ -50,7 +50,6 @@ procedure RefreshMagicWindow(Window: TMagicWin);
 procedure MagicPlayerChanged(Window: TMagicWin; Player: Shortint);
 procedure RefreshGlobalMagic(Window: TMagicWin);
 procedure GlobalMagicChanged(Window: TMagicWin);
-procedure ShowTitleScene(Scene: TTitleScene; Music: Boolean);
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
 
@@ -104,27 +103,6 @@ end;
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 begin
   Form.FCursor := Abs(Cursor);
-end;
-
-procedure ShowTitleScene(Scene: TTitleScene; Music: Boolean);
-begin
-  if Music then
-    if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
-      (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
-    begin SongPlayer.Songs.Clear; SongPlayer.Songs.Add('SONGS\TITLE.IT'); SongPlayer.Play(0); end;
-  General.Manager.OverlayPriority := 0;
-  Scene.TitleSceneIL.LoadDiscardableImageData;
-  VideoDialog.SetSceneSize(640, 480);
-  SetVideoMode(VideoDialog, scmTitle);
-  VideoDialog.ApplyMode;
-  MainForm.Display.FrameRate := 30;
-  MainForm.DXDC.UseVerticalBlank := True;
-  Scene.FRedrawBackground := True;
-  Scene.FPressedButton := -1; Scene.FHoverButton := -1;
-  Scene.FFont := FontModule.AoW15WhiteGrey;
-  Scene.FCreditsFont := FontModule.AoW15WhiteGrey;
-  Scene.Window.WinManager.SetILBIndex(4);
-  Scene.Window.Visible := True;
 end;
 
 procedure RefreshMagicWindow(Window: TMagicWin);

@@ -428,7 +428,7 @@ begin
     ((CompareText(ExtractFileExt(ParamStr(1)), '.asg') = 0) or
       (CompareText(ExtractFileExt(ParamStr(1)), '.acg') = 0)) then
     begin
-      ShowTitleScene(TitleScene, False);
+      TitleScene.ShowScene(False);
       DeferredSetupAction := 2;
       FileDlgWindow.FLastFileName := ParamStr(1);
       Exit;
@@ -436,7 +436,7 @@ begin
   if AoWEngine.FDemo then TitleWindow.ShowSplash
   else
     if not AoWEngine.FDebug and not AoWEngine.FRegistry.GetSkipIntro then IntroScene.Execute
-    else ShowTitleScene(TitleScene, True);
+    else TitleScene.ShowScene(True);
 end;
 
 procedure TMainForm.DisplayKeyPress(Sender: TObject; var Key: Char);

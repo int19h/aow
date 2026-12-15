@@ -930,7 +930,7 @@ begin
   if (Button = mbRight) and (General.FSelectedUnit <> nil) and (T1AbilityLB.Selected <> -1) then
   begin
     A := AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[T1AbilityLB.Selected]));
-    if A <> nil then AoWExeForms.SetInfoBanner(InfoBanner, A.GetName(nil), A.FDescription);
+    if A <> nil then InfoBanner.ShowInfo(A.GetName(nil), A.FDescription);
   end;
 end;
 

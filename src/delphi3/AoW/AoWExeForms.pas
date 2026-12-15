@@ -42,7 +42,6 @@ procedure SetVideoSize(Dialog: TVideoDialog; Width, Height: Integer);
 
 { Shared unnamed routines called by the leader setup window. }
 procedure ResetMessageDialog(Dialog: TMessageDlg);
-procedure SetInfoBanner(Banner: TInfoBanner; const Caption: string; Description: TStrings);
 
 implementation
 
@@ -58,12 +57,6 @@ begin
   Dialog.MemoPnl.Visible := True;
   Dialog.HeaderMemoPnl.Visible := False;
   Dialog.TitleLbl.Text := TranslateRStr(MessageRStr);
-end;
-
-procedure SetInfoBanner(Banner: TInfoBanner; const Caption: string; Description: TStrings);
-begin
-  Banner.HeaderLbl.Text := Caption;
-  Banner.InfoMemo.Items.Text := Description.Text;
 end;
 
 procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: TScreenMode);

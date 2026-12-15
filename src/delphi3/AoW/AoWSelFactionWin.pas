@@ -64,7 +64,7 @@ procedure TSelFactionWin.CloseSelection;
 begin
   IntGfxMod.FactionWin.ReleaseDiscardableImageData;
   TitleWindow.TitleWin.Visible := False;
-  ShowTitleScene(TitleScene, True);
+  TitleScene.ShowScene(True);
   FactionPnl.Visible := False;
   FFade := 0;
 end;

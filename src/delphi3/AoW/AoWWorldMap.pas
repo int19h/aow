@@ -274,7 +274,7 @@ begin
             BookWin.Visible := False;
             AoWEngine.CloseCampaign;
             TitleScene.ResetScene;
-            ShowTitleScene(TitleScene, True);
+            TitleScene.ShowScene(True);
           end;
         end;
       2:
