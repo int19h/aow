@@ -104,16 +104,42 @@ begin
   end;
 end;
 
-type PScanPixel = ^Word;
 procedure BltColumn(Source: Pointer; SourcePitch: Integer; Dest: Pointer; DestPitch, Height: Integer); pascal;
-begin
-  while Height > 0 do
-  begin
-    PScanPixel(Dest)^ := PScanPixel(Source)^;
-    Inc(Integer(Source), SourcePitch);
-    Inc(Integer(Dest), DestPitch);
-    Dec(Height);
-  end;
+var
+  SaveESP: Integer;
+asm
+        push    ebx
+        push    esi
+        push    edi
+        mov     SaveESP, esp
+        mov     esi, Source
+        mov     edi, Dest
+        mov     esp, Height
+        shr     esp, 1
+        je      @@last
+        mov     ebx, SourcePitch
+        mov     ecx, DestPitch
+@@loop:
+        mov     ax, [esi]
+        mov     dx, [esi+ebx]
+        lea     esi, [esi+ebx*2]
+        mov     [edi], ax
+        mov     [edi+ecx], dx
+        lea     edi, [edi+ecx*2]
+        dec     esp
+        nop
+        jne     @@loop
+        mov     ecx, Height
+        and     ecx, 1
+        je      @@done
+@@last:
+        mov     ax, [esi]
+        mov     [edi], ax
+@@done:
+        mov     esp, SaveESP
+        pop     edi
+        pop     esi
+        pop     ebx
 end;
 
 procedure TPageTurnControl.BltVerticalScanLine(SourceX, DestX, DestY: Integer; const Dest: TSurfaceDesc; Top, Bottom: Integer);

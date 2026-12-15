@@ -1386,7 +1386,7 @@ var
   Found: Boolean;
   function FindTarget(X, Y: Integer): TTacticalCombatUnit;
   var
-    I, Distance, BestDistance, J: Integer;
+    I, BestDistance, J: Integer;
     Available: Boolean;
   begin
     Result := nil;
@@ -1401,20 +1401,20 @@ var
           if AoWCombatMap.FCombat.FCombatData.GetObjects(I) = Used[J] then Available := False;
         if Available then
         begin
-          Distance := dHXtoRad(X, Y,
+          J := dHXtoRad(X, Y,
             TTacticalCombatUnit(AoWCombatMap.FCombat.FCombatData.GetObjects(I)).FUnitHS.Xhx,
             TTacticalCombatUnit(AoWCombatMap.FCombat.FCombatData.GetObjects(I)).FUnitHS.Yhx);
-          if Distance < BestDistance then
+          if J < BestDistance then
           begin
+            BestDistance := J;
             Result := TTacticalCombatUnit(AoWCombatMap.FCombat.FCombatData.GetObjects(I));
-            BestDistance := Distance;
           end;
         end;
       end;
   end;
   procedure ChooseTarget;
   var
-    I, Index, Total, Distance: Integer;
+    I, Index, Total: Integer;
     Weights: TList;
   begin
     Used := TList.Create;
@@ -1425,14 +1425,14 @@ var
         AoWCombatMap.FCombat.FCombatData.GetObjects(I).GetEnabled and
         (AoWCombatMap.FCombat.FCombatData.GetObjects(I) <> Target) then
       begin
-        Distance := dHXtoRad(FTargetX, FTargetY,
+        Index := dHXtoRad(FTargetX, FTargetY,
           TTacticalCombatUnit(AoWCombatMap.FCombat.FCombatData.GetObjects(I)).FUnitHS.Xhx,
           TTacticalCombatUnit(AoWCombatMap.FCombat.FCombatData.GetObjects(I)).FUnitHS.Yhx);
-        if Distance < 13 then
+        if Index < 13 then
         begin
-          Total := Total + (13 - Distance);
+          Total := Total + (13 - Index);
           Used.Add(AoWCombatMap.FCombat.FCombatData.GetObjects(I));
-          Weights.Add(Pointer(13 - Distance));
+          Weights.Add(Pointer(13 - Index));
         end;
       end;
     if Target <> nil then

@@ -174,7 +174,7 @@ begin { Match trials (3): declaration/operand order, named temporaries, zero-shi
     FBackSurface.Unlock;
     Surface.Unlock;
     FBackRect.Top := R.Top;
-    if (FBackRect.Top < FWinTop) or (FBackRect.Top <= FWinTop + FFrameTop) { Original also resets positions inside the top frame. } then
+    if (FBackRect.Top >= FWinTop) and (FBackRect.Top <= FWinTop + FFrameTop) then
       FBackRect.Top := FWinTop - 1;
     FBackRect.Bottom := FWinTop - R.Top + FWinHeight;
     FSurfaceValid := True;
