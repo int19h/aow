@@ -4,9 +4,11 @@ Usage: callcheck.py [--json FILE] [--all] <match.py arguments>
        callcheck.py --build DIRECTORY [--json FILE]
 
 --all augments the selected functions with every independently named or aliased
-pair in the module, including duplicate implementations. --build audits all
-modules in buildgame.py's build.json (and the link-only import packages), using
-the existing signature/alias inventories. Missing pairs, unknown targets,
+pair in the module, including duplicate implementations. --build audits every
+module in a game build (tools/modules.py PACKAGES and PROGRAMS, plus the
+link-only IMPORTS), using the existing signature/alias inventories. --group
+NAME exe map reads that coverage group's units, aliases and classes from
+tools/modules.py. Missing pairs, unknown targets,
 incomplete decoding and ambiguous call order are diagnostics, never passes.
 Only a corresponding instruction shape or an isolated sequence substitution
 identifies a changed target; reordered/inserted calls remain unsettled.
@@ -358,13 +360,15 @@ def audit(inp, names=None, report_unpaired=False):
 
 def build_audit(build):
     import buildgame
+    import modules
     manifest = json.loads((build / 'build.json').read_text())
     if not manifest.get('complete'):
         raise ValueError('build.json is incomplete')
     results = []
-    for module in list(manifest['modules']) + [n + '.dpl' for n in buildgame.IMPORTS]:
+    link_only = set(modules.IMPORTS)
+    for module in list(manifest['modules']) + [n + '.dpl' for n in modules.IMPORTS]:
         stem = Path(module).stem
-        directory = build / 'imports' if stem in buildgame.IMPORTS else build
+        directory = build / 'imports' if stem in link_only else build
         sig = ROOT / 'data' / 'signatures' / (module + '.json')
         if not sig.is_file():
             results.append(dict(module=module, counts={}, findings=[dict(classification='missing_signature_inventory')], inventory=[]))
@@ -378,13 +382,14 @@ def build_audit(build):
         argv = [str(directory / module), str(directory / (stem + '.map')), str(buildgame.GAME / module), str(sig)]
         inp = complete_inputs(addrcheck.Inputs(argv), alias_files)
         result = audit(inp, report_unpaired=True)
-        result['link_only'] = stem in buildgame.IMPORTS
+        result['link_only'] = stem in link_only
         results.append(result)
         print(module, json.dumps(result['counts']), flush=True)
     return results
 
 
 def main(argv=None):
+    import modules
     argv = list(sys.argv[1:] if argv is None else argv)
     output, whole, build = None, False, None
     for flag in ('--json', '--build'):
@@ -402,6 +407,7 @@ def main(argv=None):
     if build:
         results = build_audit(build)
     else:
+        argv = modules.expand_group(argv)
         inp = addrcheck.Inputs(argv)
         aliases = [argv[i + 1] for i, value in enumerate(argv) if value == '--alias']
         if whole:

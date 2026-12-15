@@ -158,7 +158,8 @@ def main():
     aliases = {}
     quiet = False
     units = []
-    argv = sys.argv[1:]
+    import modules
+    argv = modules.expand_group(sys.argv[1:])
     while argv and argv[0].startswith('--'):
         opt = argv.pop(0)
         if opt == '--show':

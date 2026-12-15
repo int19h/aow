@@ -803,8 +803,10 @@ def run(argv):
 
 
 def main(argv=None):
+    import modules
+    argv = modules.expand_group(sys.argv[1:] if argv is None else argv)
     try:
-        inp, names, evidence, result = run(sys.argv[1:] if argv is None else argv)
+        inp, names, evidence, result = run(argv)
     except (ValueError, OSError) as exc:
         sys.exit(str(exc))
     for f in result:

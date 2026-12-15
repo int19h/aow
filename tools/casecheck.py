@@ -86,10 +86,12 @@ def audit(inp):
 
 
 def main(argv=None):
+    import modules
     argv = list(sys.argv[1:] if argv is None else argv)
     output = None
     if argv[:1] == ['--json']:
         output, argv = argv[1], argv[2:]
+    argv = modules.expand_group(argv)
     inp = addrcheck.Inputs(argv)
     counts, findings = audit(inp)
     if output:

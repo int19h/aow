@@ -28,11 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'src' / 'delphi3'
 GAME = Path(r'D:\Games\GOG\Age of Wonders')
 DELPHI = Path(r'C:\Tools\Delphi3')
-PACKAGES = ['Gfxepack', 'Dcpack', 'Ilpack', 'Enginep', 'aowDPlay', 'VideoP',
-            'Network', 'SoundP', 'Adcpack', 'aowFXpck', 'aowInt', 'HSEPack',
-            'AoWEPACK', 'AoWTCPCK', 'AOWTools', 'ILToolsP']
-IMPORTS = ['Vcladdon', 'Localize', 'ims']
-PROGRAMS = ['AoW', 'AoWEd']
+from modules import PACKAGES, IMPORTS, PROGRAMS
 
 
 def resources(path):
