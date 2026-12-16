@@ -229,8 +229,8 @@ begin
   DriveCmb.Selected := Selected;
   FindFiles;
 end;
-
-procedure TFileDlgWindow.FindFiles; { Tried cast AddObject argument; no exact match. }
+const AcgExt = '.acg'; { Shared untyped constant for both .acg tests fixes the EAX/EDX load order. }
+procedure TFileDlgWindow.FindFiles;
 var
   IncludeFile: Boolean;
   Extension, Directory: string;
@@ -259,9 +259,9 @@ begin
         begin
           IncludeFile := False;
           Extension := LowerCase(ExtractFileExt(Search.Name));
-          IncludeFile := IncludeFile or ((FMode = 1) and (AoWEngine.FCampaign <> nil) and (Extension = '.acg'));
+          IncludeFile := IncludeFile or ((FMode = 1) and (AoWEngine.FCampaign <> nil) and (Extension = AcgExt));
           IncludeFile := IncludeFile or ((FMode = 1) and (AoWEngine.FCampaign = nil) and (Extension = '.asg'));
-          IncludeFile := IncludeFile or ((FMode = 0) and ((Extension = '.asg') or (Extension = '.acg')));
+          IncludeFile := IncludeFile or ((FMode = 0) and ((Extension = '.asg') or (Extension = AcgExt)));
           { Original accepts .asg in every mode, including map selection. }
           IncludeFile := IncludeFile or ((FMode = 2) and (Extension = '.hsm')) or (Extension = '.asg');
           if IncludeFile then

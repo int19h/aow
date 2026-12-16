@@ -46,13 +46,13 @@ uses MoveOnEvents;
 
 class procedure TChangeSongEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
-
+const SongPath = 'SONGS\'; { One untyped constant for both Search paths gives the original argument load order. }
 procedure TChangeSongEditForm.FormCreate(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   inherited FormCreate(Sender);
   FSongList := TSongList.Create(nil);
-  FSongList.Search('SONGS\', 'S3M');
-  FSongList.Search('SONGS\', 'IT');
+  FSongList.Search(SongPath, 'S3M');
+  FSongList.Search(SongPath, 'IT');
   SongCB.Items.Assign(FSongList.SongNames);
   SongCB.ItemIndex := FSongList.Songs.IndexOf(TChangeSongMoveOnEvent(FMapObject).FSongFileName);
 end;

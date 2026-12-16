@@ -200,17 +200,17 @@ begin
       RaceListCheckBox.Checked[RaceListCheckBox.Items.Count - 1] := FRaces.GetRace(I).FEnabled;
     end;
 end;
-
+const SongPath = 'SONGS\'; { One untyped constant for both Search paths gives the original register use and load order. }
 procedure TMapSettingsDlg.FormCreate(Sender: TObject);
-var SongList: TSonglist; Behavior: TPlayerBehavior;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
-  SongList := TSonglist.Create(nil);
-  with SongList do
-  begin
-    Self.FSongs := SongList;
-    Search('SONGS\', 'S3M');
-  end;
-  FSongs.Search('SONGS\', 'IT');
+var Behavior: TPlayerBehavior;
+begin
+  FSongs := TSonglist.Create(nil);
+
+
+
+  FSongs.Search(SongPath, 'S3M');
+
+  FSongs.Search(SongPath, 'IT');
   AvailableSongsBox.Items.Assign(FSongs.SongNames);
   FPlayers := TPlayerList.Create(nil);
   FRaces := TRaceList.Create(nil);
