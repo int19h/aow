@@ -1197,9 +1197,9 @@ begin
     TByteList(TCombatData(TCombat(A1).FCombatData).F_CombatData_28).Add(FCombatPlayer);
 end;
 
-procedure TCombatUnit.Finalize(A1: TFinalizeMode); { Tried Self identity, Pointer identity, typed with; remove placed-army local; still differs. }
+procedure TCombatUnit.Finalize(A1: TFinalizeMode);
 var Party: TCombatParty; Placed: TArmyHS;
-begin
+begin repeat A1 := A1; until True;
   if not (csDestroyed in FStatus) and not FUnit.GetAbilityEnabled($82) and not FUnit.GetAbilityEnabled($83) then
   begin
     if A1 <> fmAll then
@@ -1393,9 +1393,9 @@ begin
   Stream.rwBool(FDisabled, $15);
 end;
 
-procedure TCombatUnit.ObjectDestroyed(A1: TCombatObject); { Tried Self identity, Pointer identity, typed with; untyped object before class cast; still differs. }
-var C: TCombatUnit; U: TAbstractUnit;
-begin
+procedure TCombatUnit.ObjectDestroyed(A1: TCombatObject);
+var U: TAbstractUnit; C: TCombatUnit;
+begin repeat
   inherited ObjectDestroyed(A1);
   if FDisabled and (A1 is TCombatUnit) then
   begin
@@ -1403,7 +1403,7 @@ begin
     U := C.FUnit;
     if (U <> nil) and U.GetTransporter and (C.FPosition shr 4 = FPosition shr 4) then DestroyObject;
   end;
-end;
+until True; end;
 
 procedure TCombatUnit.GetTargetCVDV(Target: TCombatObject; var CV, DV: Integer);
 var U: TAbstractUnit; Abilities: TAbilityTypeList; Values: TAbilityDamageValues;
@@ -1522,9 +1522,9 @@ end;
 procedure TCombatUnit.KillUnit;
 begin FUnit.Killed; end;
 
-procedure TCombatUnit.DestroyObject; { Tried Self identity, Pointer identity, typed with; loop local order; still differs. }
+procedure TCombatUnit.DestroyObject;
 var U: TAbstractUnit; I: Integer;
-begin
+begin repeat
   if GetHitPoints <> 0 then SetHitPoints(0);
   FStatus := FStatus + [csDestroyed];
   U := FUnit;
@@ -1539,17 +1539,17 @@ begin
     TCombat(FCombat).ObjectDestroyed(Self);
     if FUnit <> nil then KillUnit;
   end;
-end;
+until True; end;
 
-procedure TCombatUnit.Surrender; { Tried receiver casts, nested with and a receiver copy; still differs. }
-begin
+procedure TCombatUnit.Surrender;
+begin repeat
   if GetHitPoints <> 0 then SetHitPoints(0);
   FStatus := FStatus + [csDestroyed];
   ResetTargets;
   if FUnit is TLeader then TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
   TCombat(FCombat).ObjectDestroyed(Self);
   if FUnit <> nil then KillUnit;
-end;
+until True; end;
 
 function TCombatUnit.GetTargetPriority: Integer;
 begin
@@ -6300,11 +6300,11 @@ begin
   Result := TCombatPlayerList(FCombatData.FPlayers).Count - 1;
 end;
 
-function TCombat.AddArmy(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer): TCombatParty; { Tried Self identity, Pointer identity, typed with; combat-data local before other locals; still differs. }
+function TCombat.AddArmy(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer): TCombatParty;
 var Party: TCombatParty; Valid, Transport: Boolean; Player, Position: Byte;
     Index, I: Integer; UnitObj: TCombatUnit; Msg: TMapFieldMsg; Data: TCombatData;
     Transporter: TAbstractUnit;
-begin
+begin repeat
   A1.BeginUpdate;
   Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1.FPlayer, A1.FIndependentRelation);
   if Player = $FF then Player := AddCombatPlayer(A1.FPlayer, A1.FIndependentRelation, A2);
@@ -6340,7 +6340,7 @@ begin
   end;
   A1.EndUpdate;
   Result := Party;
-end;
+until True; end;
 
 function TCombat.AddArmyEx(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer; A6: Byte): TCombatParty;
 var Party: TCombatParty; Player: Byte; Index, I: Integer; UnitObj: TCombatUnit;
