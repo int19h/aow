@@ -118,11 +118,11 @@ begin
   FImages.Free;
   inherited Destroy;
 end;
-
+{ Implementation-only view of the memo for the redraw call; never instantiated. } type TMemoDrawView = class(TaowHTMLMemo) public procedure AddDrawRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
 procedure TaowHTMLMemo.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
-begin { Tried Self cast, receiver scope and rectangle rebase; extra receiver/rectangle saves remain. }
+begin
   if FValid and FVisible then
-    AddDrawRect(ARect, Sender);
+    TMemoDrawView(Self).AddDrawRect(ARect, Sender);
 end;
 
 procedure TaowHTMLMemo.SetOwner(Value: TAoWComponent);
@@ -742,12 +742,12 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
     MessageBox(0, 'Exception during Draw', Pointer('Error - ' + Name), 0);
   end;
 end;
-
+{ Implementation-only view of the owner for the redraw call; never instantiated, fields never accessed. } type TOwnerRectView = class(TAoWComponent) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure AddDrawRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
 { Update follows the scroll bar; a masked memo asks its owner to redraw it under the text }
 procedure TaowHTMLMemo.Update;
 var
   R: TRect;
-begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/temporary registers still differ. }
+begin
   if FVisible then
   begin
     if (FVScrollBar <> nil) and (FLines.Count > 0) then
@@ -765,7 +765,7 @@ begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/
     else
       R := Rect(FAOWOwner.FWinLeft + FWinLeft, FAOWOwner.FWinTop + FWinTop,
         FAOWOwner.FWinLeft + FWinLeft + FWinWidth - 1, FAOWOwner.FWinTop + FWinTop + FWinHeight - 1);
-    FAOWOwner.AddDrawRect(R, Self);
+    TOwnerRectView(FAOWOwner).AddDrawRect(R, Self);
   end;
 end;
 

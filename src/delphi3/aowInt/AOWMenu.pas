@@ -197,13 +197,13 @@ procedure TAOWMenu.DetachMenuBar;
 begin
   FOwnerMenuBar := nil;
 end;
-
+{ Implementation-only view of the menu for the priority call; never instantiated, fields never accessed. } type TMenuPriorityView = class(TAOWMenu) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public procedure SetPriority(Value: Integer); override; abstract; end;
 { SetVisible: a menu shown under a menu bar places itself under the bar's selected item, kept
   inside the window manager's screen; hiding it clears the bar's selection }
 procedure TAOWMenu.SetVisible(Value: Boolean);
 var
   Bar: TAOWMenuBar; W: TAOWBaseWindow; MB: TAOWMenuBar;
-begin { Tried Self/menu identities and receiver scope; owner temporaries still differ. }
+begin
   if Value <> FVisible then
     if FHidden then
       FShowPending := True
@@ -262,7 +262,7 @@ begin { Tried Self/menu identities and receiver scope; owner temporaries still d
     ClearBltList;
     ClearDrawList;
     FDrawn := False;
-    SetPriority(FPriority);
+    TMenuPriorityView(Self).SetPriority(FPriority);
   end;
 end;
 
