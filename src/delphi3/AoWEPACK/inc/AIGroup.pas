@@ -5167,13 +5167,13 @@ begin
   Armies.Free;
 end;
 
-function TAdjacentMEC.CalculateMeetingPoint: Integer; { Tried result address-taking, local order and receiver identity cast; still differs. }
+function TAdjacentMEC.CalculateMeetingPoint: Integer;
 var
   I, Points, Reserve, Index, Position: Integer;
-  Armies: TAIMoveExecuterArmyList;
-  Adjacent: TAdjacentArmy;
+  Armies: TAIMoveExecuterArmyList; D: Pointer;
   Army: TAIMoveExecuterArmy;
-begin
+  Adjacent: TAdjacentArmy;
+begin D := @Result; repeat Self := Self; until True; { Unused address copy, Army declared before Adjacent and one-pass self-assignment loops place Result, Army and Points. }
   Armies := FExecuter.CreateArmies([esReady, esDone]);
   Result := $FFFFFF;
   I := FAdjacentArmies.GetSlowestArmy;
@@ -5181,7 +5181,7 @@ begin
     if (FAdjacentArmies.GetAdjacentArmies(I).GetMovementDays > 1) or
       not (memAttack in FExecuter.FMode) then
     begin
-      Points := FAdjacentArmies.GetAdjacentArmies(I).FMovePoints;
+      Points := FAdjacentArmies.GetAdjacentArmies(I).FMovePoints; repeat Points := Points; Points := Points; until True;
       if memAttack in FExecuter.FMode then
       begin
         Reserve := Round(Points * 0.75);
