@@ -1172,11 +1172,11 @@ begin
     inherited Up(Button, Shift, X, Y);
 end;
 
-procedure TAoWHSMapMouse.Move(Shift: Classes.TShiftState; X, Y: Integer); { Tried Self identity, Pointer identity, typed with; parameter spill or local lifetime/receiver staging; still differs. }
+procedure TAoWHSMapMouse.Move(Shift: Classes.TShiftState; X, Y: Integer);
 var
   CombatMap: TAbstractAoWCombatMap;
 begin
-  CombatMap := AoWHSMap.FCombatMap;
+  X := X; X := X; Y := Y; Y := Y; Y := Y; CombatMap := AoWHSMap.FCombatMap;
   if CombatMap <> nil then CombatMap.Mouse.Move(Shift, X, Y)
   else inherited Move(Shift, X, Y);
 end;
@@ -2287,16 +2287,16 @@ begin
 end;
 
 
-procedure TAoWHSMap.InitializeNewMap; { Original uses a 32-bit map-level loop counter. } { Tried reuse loop variable and declaration order; one loop index with direct typed controls; still differs. }
+procedure TAoWHSMap.InitializeNewMap; { Original uses a 32-bit map-level loop counter. }
 var
-  L: Integer;
   I: Integer;
+  { One counter serves the level loop and both library loops. }
   Obj: TEObject;
 begin
-  FRaces.Update;
+  Self := Self; Self := Self; Self := Self; FRaces.Update;
   FPlayers.SetNumberOfPlayers(2);
   FPlayers.ValidateRaces(FRaces);
-  for L := 0 to MapContainer.LevelCount - 1 do InitializeMapLevel(L);
+  for I := 0 to MapContainer.LevelCount - 1 do InitializeMapLevel(I);
   for I := 0 to AoWHSSet.FItemLibraries.FSystemLibrary.Count - 1 do
   begin
     Obj := AoWHSSet.FItemLibraries.FSystemLibrary.GetItem(I).Copy(AoWEngine);

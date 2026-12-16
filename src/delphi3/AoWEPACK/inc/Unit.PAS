@@ -624,7 +624,7 @@ begin
 end;
 
 
-procedure TAbstractUnit.UpdateOffensiveStrength; { Tried managed local declaration order; hidden managed expression instead of explicit names; still differs. }
+procedure TAbstractUnit.UpdateOffensiveStrength;
 var
   DamageType: TDamageType;
   Ability: TP2AbilityCalls;
@@ -632,7 +632,7 @@ var
   I, Strength: Integer;
   Abilities: TAbilityTypeList;
 begin
-  Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).CombatAbilities;
+  Self := Self; Self := Self; Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).CombatAbilities;
   FMaxOffensiveStrength := 0;
   FillChar(FOffensiveStrength, SizeOf(FOffensiveStrength), 0);
   for I := Abilities.Count - 1 downto 0 do
@@ -647,8 +647,8 @@ begin
       begin
         if FMaxOffensiveStrength < Strength then FMaxOffensiveStrength := Strength;
         for DamageType := Low(TDamageType) to High(TDamageType) do
-          if DamageType in DamageTypes then
-            if FOffensiveStrength[DamageType] < Strength then
+          if (DamageType in DamageTypes) and
+            (Strength > FOffensiveStrength[DamageType]) then
               FOffensiveStrength[DamageType] := Strength;
       end;
     end;

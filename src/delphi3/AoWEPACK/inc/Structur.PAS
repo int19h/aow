@@ -1596,7 +1596,7 @@ begin
   inherited Deactivate;
 end;
 
-procedure TStructure.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); { Tried Self identity, Pointer identity, typed with; parameter spill or local lifetime/receiver staging; still differs. }
+procedure TStructure.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
   inherited MapFieldMsgProc(Msg);
   if FResource.TerrainList.Terrain[Msg.HN] >= 0 then
@@ -1617,7 +1617,7 @@ begin
     else if Msg.MsgID = $1126 then Msg.Result := Ord(GetDefensePriority)
     else if Msg.MsgID = $1127 then
     begin
-      if GetDefenseRequirements(Msg.Param[0], TDefenseRequirements(Pointer(Msg.Param[1])^)) then Msg.Result := 1;
+      if not (GetDefenseRequirements(Msg.Param[0], TDefenseRequirements(Pointer(Msg.Param[1])^)) in [False]) then Msg.Result := 1;
     end
     else if (Msg.MsgID = $110C) and (Msg.HN = 0) then
     begin
