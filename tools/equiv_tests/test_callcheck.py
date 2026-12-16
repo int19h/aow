@@ -7,6 +7,8 @@ from types import SimpleNamespace as NS
 import addrcheck
 import callcheck
 import match
+import modules
+import ownership
 from .support import Image, p32
 
 
@@ -119,8 +121,19 @@ class CallCheckTests(unittest.TestCase):
         syms = {'TMainForm.PlayInterfaceSound': [('0001', 0)], 'TGeneral.PlayButtonSound': [('0001', 16)]}
         conflicts = match.alias_conflicts(entries, {'FUN_00455dfc': (0x455dfc, 61)}, syms, None)
         self.assertEqual([0x455dfc], [c['address'] for c in conflicts])
+        # Both keys name one routine. That is still one address claimed twice.
         same = [('E2.json', 'FUN_00455dfc', 'Sound'), ('E3.json', '00455dfc:61', 'Sound')]
-        self.assertEqual([], match.alias_conflicts(same, {}, {'Sound': [('0001', 0)]}, None))
+        same_conflicts = match.alias_conflicts(
+            same, {'FUN_00455dfc': (0x455dfc, 61)}, {'Sound': [('0001', 0)]}, None)
+        self.assertEqual([0x455dfc], [c['address'] for c in same_conflicts])
+        # The signature of that same routine is the measurement, not a second claim.
+        self.assertEqual([], match.alias_conflicts(
+            [('E2.json', 'FUN_00455dfc', 'Sound')], {'FUN_00455dfc': (0x455dfc, 61)},
+            {'Sound': [('0001', 0)]}, None, [('FUN_00455dfc', 'Sound', ('0001', 0))]))
+        # Reading the same alias entry twice is still one claim.
+        repeated = [('E2.json', 'FUN_00455dfc', 'Sound'), ('E2.json', 'FUN_00455dfc', 'Sound')]
+        self.assertEqual([], match.alias_conflicts(
+            repeated, {'FUN_00455dfc': (0x455dfc, 61)}, {'Sound': [('0001', 0)]}, None))
 
     def test_call_to_a_conflicting_claimant_is_reported(self):
         a = [callcheck.Call(1, 'direct', 0x455dfc)]
@@ -270,6 +283,389 @@ class CallCheckTests(unittest.TestCase):
     def test_runtime_indexed_slot_is_unsettled(self):
         a, b = bytes.fromhex('b920000000ff1408c3'), bytes.fromhex('b924000000ff1408c3')
         self.assertIn('unresolved_call', [r['classification'] for r in self.audit(a, b)['findings']])
+
+    def test_two_alias_keys_for_one_routine_are_one_measurement(self):
+        aliases = {'FUN_00455dfc': 'TGeneral.PlayButtonSound', '00455dfc:61': 'TGeneral.PlayButtonSound'}
+        sigs = {'FUN_00455dfc': (0x455dfc, 61)}
+        match.apply_alias_sizes(sigs, aliases)
+        syms = {'TGeneral.PlayButtonSound': [('0001', 0)]}
+        pairs = match.select_pairs(syms, sigs, [], [], aliases, None)
+        self.assertEqual(1, len([p for p in pairs if p[0] == 'TGeneral.PlayButtonSound']))
+        # The sized alias is that method, so the class scan does not add it again.
+        same = {'00455dfc:61': 'TGeneral.PlayButtonSound'}
+        same_sigs = {'TGeneral.PlayButtonSound': (0x455dfc, 61)}
+        match.apply_alias_sizes(same_sigs, same)
+        once = match.select_pairs(syms, same_sigs, ['TGeneral'], [], same, None)
+        self.assertEqual(1, len(once))
+
+    def test_sized_alias_keeps_a_different_routine_at_that_address(self):
+        sigs = {'TMainForm.FormCreate': (0x455000, 80)}
+        aliases = {'00455000:64': 'TMainForm.OtherReset'}
+        match.apply_alias_sizes(sigs, aliases)
+        syms = {'TMainForm.FormCreate': [('0001', 0)], 'TMainForm.OtherReset': [('0001', 0x40)]}
+        pairs = match.select_pairs(syms, sigs, ['TMainForm'], [], aliases, None)
+        self.assertCountEqual(['TMainForm.FormCreate', 'TMainForm.OtherReset'], [p[0] for p in pairs])
+        entries = [('E.json', '00455000:64', 'TMainForm.OtherReset')]
+        named = match.signature_pairs(pairs, entries, syms, None)
+        self.assertIn('TMainForm.FormCreate', [original for original, _, _ in named])
+        self.assertNotIn('00455000:64', [original for original, _, _ in named])
+        conflicts = match.alias_conflicts(entries, sigs, syms, None, named)
+        self.assertEqual([0x455000], [c['address'] for c in conflicts])
+
+    def test_sibling_groups_count_one_shared_routine(self):
+        sigs = {'AlgnmBox.Register': (0x55700000, 10)}
+        syms = {'Register': [('0001', 0x100)], 'AlgnmBox': [('0001', 0x200)]}
+        ranges = [('0001', 0, 0x1000, 'AlgnmBox')]
+        pair = ('Register<AlgnmBox', 'AlgnmBox.Register', None)
+        p4 = [('P4.json', 'AlgnmBox.Register', 'Register<AlgnmBox')]
+        p6 = [('P6c.json', 'AlgnmBox.Register', 'Register<AlgnmBox')]
+        conflicts = match.alias_conflicts(p4, sigs, syms, ranges, siblings=p6)
+        self.assertEqual([0x55700000], [c['address'] for c in conflicts])
+        self.assertEqual([], match.unique_measurements([pair], sigs, syms, ranges, p6, 'AoWEPACK.dpl', 'P4'))
+        self.assertEqual([pair], match.unique_measurements([pair], sigs, syms, ranges, p4, 'AoWEPACK.dpl', 'P6c'))
+        # Both interface slices own AoWE. The earlier part is the one measurement.
+        work = ('Work', 'AoWE.Work', ('0001', 0x10))
+        work_sigs = {'AoWE.Work': (0x55710000, 8)}
+        work_syms = {'Work': [('0001', 0x10)]}
+        work_ranges = [('0001', 0, 0x100, 'AoWE')]
+        self.assertEqual([work], match.unique_measurements(
+            [work], work_sigs, work_syms, work_ranges, [('P4.json', 'AoWE.Work', 'Work')],
+            'AoWEPACK.dpl', 'P2'))
+        self.assertEqual([], match.unique_measurements(
+            [work], work_sigs, work_syms, work_ranges, [('P2.json', 'AoWE.Work', 'Work')],
+            'AoWEPACK.dpl', 'P4'))
+        # A different routine at the sibling's address stays visible here.
+        other = ('Other', 'AoWE.Other', ('0001', 0x20))
+        self.assertEqual([other], match.unique_measurements(
+            [other], {'AoWE.Other': (0x55710000, 8)}, {'Other': [('0001', 0x20)], 'Work': [('0001', 0x10)]},
+            work_ranges, [('P2.json', 'AoWE.Work', 'Work')], 'AoWEPACK.dpl', 'P4'))
+
+    def test_sibling_signature_and_alias_are_one_measurement(self):
+        # P6c pairs TAlignmentBox.Create by class signature. P4 aliases the
+        # same address. One measurement, and the same routine is not a conflict.
+        sigs = {'AlgnmBox.TAlignmentBox.Create': (0x557fec2c, 53)}
+        syms = {'TAlignmentBox.Create': [('0001', 0x10)], 'AlgnmBox': [('0001', 0)]}
+        ranges = [('0001', 0, 0x1000, 'AlgnmBox')]
+        aliases = {'557fec2c:53': 'TAlignmentBox.Create'}
+        match.apply_alias_sizes(sigs, aliases)
+        signature = ('TAlignmentBox.Create', 'AlgnmBox.TAlignmentBox.Create', ('0001', 0x10))
+        sibling_signatures = [('P6c', 'AlgnmBox.TAlignmentBox.Create', 'TAlignmentBox.Create', ('0001', 0x10))]
+        pairs = match.select_pairs(syms, sigs, [], [], aliases, ranges)
+        self.assertEqual([], match.unique_measurements(
+            pairs, sigs, syms, ranges, [], 'AoWEPACK.dpl', 'P4', sibling_signatures))
+        self.assertEqual([signature], match.unique_measurements(
+            [signature], sigs, syms, ranges, [('P4.json', '557fec2c:53', 'TAlignmentBox.Create')],
+            'AoWEPACK.dpl', 'P6c', []))
+        self.assertEqual([], match.alias_conflicts(
+            [('P4.json', '557fec2c:53', 'TAlignmentBox.Create')], sigs, syms, ranges,
+            sibling_signatures=sibling_signatures))
+        # A different routine at that address stays, and it is a conflict.
+        other_aliases = {'557fec2c:53': 'OtherCreate'}
+        match.apply_alias_sizes(sigs, other_aliases)
+        other_syms = dict(syms, OtherCreate=[('0001', 0x40)])
+        other_pairs = match.select_pairs(other_syms, sigs, ['TAlignmentBox'], [], other_aliases, ranges)
+        self.assertIn('OtherCreate', [name for name, _, _ in other_pairs])
+        self.assertIn('TAlignmentBox.Create', [name for name, _, _ in other_pairs])
+        named = match.signature_pairs(
+            other_pairs, [('P4.json', '557fec2c:53', 'OtherCreate')], other_syms, ranges)
+        conflicts = match.alias_conflicts(
+            [('P4.json', '557fec2c:53', 'OtherCreate')], sigs, other_syms, ranges, named)
+        self.assertEqual([0x557fec2c], [c['address'] for c in conflicts])
+
+    def test_alias_key_keeps_a_different_unit_signature(self):
+        sigs = {'Engine.CRC32': (0x55500000, 40)}
+        aliases = {'Engine.CRC32': 'OtherFunc'}
+        syms = {'CRC32': [('0001', 0)], 'OtherFunc': [('0001', 0x40)]}
+        ranges = [('0001', 0, 0x1000, 'Engine')]
+        pairs = match.select_pairs(syms, sigs, [], ['Engine'], aliases, ranges)
+        self.assertCountEqual(['CRC32', 'OtherFunc'], [name for name, _, _ in pairs])
+        entries = [('E.json', 'Engine.CRC32', 'OtherFunc')]
+        named = match.signature_pairs(pairs, entries, syms, ranges)
+        conflicts = match.alias_conflicts(entries, sigs, syms, ranges, named)
+        self.assertEqual([0x55500000], [c['address'] for c in conflicts])
+
+    def test_sibling_unit_signature_counts_when_its_unit_is_absent(self):
+        # PlugInM.Register is Small's unit signature. On the Grids map the
+        # name sits in another unit, so locate_alias is None. It is still a
+        # claim: the unlocated measurement has that name identity.
+        sigs = {'PlugInM.Register': (0x55510000, 8)}
+        syms = {'Register': [('0001', 0x10)]}
+        ranges = [('0001', 0, 0x100, 'ImgLComp')]
+        claims = match.sibling_signature_claims(syms, sigs, ranges, 'Enginep.dpl', 'Grids')
+        self.assertIn(('Small', 'PlugInM.Register', 'Register', None), claims)
+
+    def test_complete_inputs_does_not_remeasure_a_sibling_alias(self):
+        sigs = {'AlgnmBox.Register': (0x557ff560, 8)}
+        syms = {'Register': [('0001', 0x100)], 'AlgnmBox': [('0001', 0x200)]}
+        ranges = [('0001', 0, 0x1000, 'AlgnmBox')]
+        shared = [('P6c.json', 'AlgnmBox.Register', 'Register<AlgnmBox')]
+        dropped = NS(syms=syms, aliases={'AlgnmBox.Register': 'Register<AlgnmBox'}, sigs=sigs,
+                     functions=[], text=0x401000, ranges=ranges,
+                     original_path=callcheck.Path('AoWEPACK.dpl'), units=[], scoped=True,
+                     group_name='P4', sibling_entries=shared, sibling_signatures=[],
+                     in_scope=lambda name: True)
+        kept = NS(syms=syms, aliases={'AlgnmBox.Register': 'Register<AlgnmBox'}, sigs=dict(sigs),
+                  functions=[], text=0x401000, ranges=ranges,
+                  original_path=callcheck.Path('AoWEPACK.dpl'), units=[], scoped=True,
+                  group_name='P6c',
+                  sibling_entries=[('P4.json', 'AlgnmBox.Register', 'Register<AlgnmBox')],
+                  sibling_signatures=[], in_scope=lambda name: True)
+        layout = NS(owner=lambda seg, off: 'AlgnmBox')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(dropped)
+            callcheck.complete_inputs(kept)
+        self.assertEqual([], [f.ova for f in dropped.functions])
+        self.assertEqual([0x557ff560], [f.ova for f in kept.functions])
+
+    def test_distinct_bound_homonyms_are_not_a_changed_target(self):
+        def call(pc, target):
+            return callcheck.Call(pc, 'direct', target, names=('Engine.DefaultRun',))
+        original = [call(0, 0x401000), call(2, 0x402000)]
+        bindings = callcheck.Bindings({(0x401000, 0x501000), (0x402000, 0x502000)})
+        ordered = callcheck.compare_calls(original, [call(0x10, 0x501000), call(0x14, 0x502000)], bindings)
+        self.assertEqual([], ordered)
+        swapped = callcheck.compare_calls(original, [call(0x14, 0x502000), call(0x10, 0x501000)], bindings)
+        self.assertNotIn('changed_call_target', [r['classification'] for r in swapped])
+        self.assertIn('call_sequence_difference', [r['classification'] for r in swapped])
+
+    def test_sibling_known_binding_is_symmetric(self):
+        # P5 calls CanConstructRoad, which P4 aliases. A matching compiled
+        # address stays unsettled; a different one is a changed target.
+        original = [callcheck.Call(1, 'direct', 0x55770ff0)]
+        bindings = callcheck.Bindings(set(), {(0x55770ff0, 0x4e0674)})
+        wrong = callcheck.compare_calls(original, [callcheck.Call(2, 'direct', 0x999)], bindings, [(1, 2)])
+        self.assertIn('changed_call_target', [r['classification'] for r in wrong])
+        right = callcheck.compare_calls(original, [callcheck.Call(2, 'direct', 0x4e0674)], bindings, [(1, 2)])
+        self.assertNotIn('changed_call_target', [r['classification'] for r in right])
+
+    def test_unnamed_bound_calls_of_one_target_are_one_token(self):
+        def call(pc, target):
+            return callcheck.Call(pc, 'direct', target)
+        bindings = callcheck.Bindings({(0x401000, 0x501000), (0x402000, 0x502000)})
+        same = callcheck.compare_calls(
+            [call(0, 0x401000), call(1, 0x401000), call(2, 0x401000)],
+            [call(0x10, 0x501000), call(0x11, 0x501000), call(0x12, 0x501000)], bindings)
+        self.assertEqual([], [r['classification'] for r in same])
+        hidden = callcheck.compare_calls(
+            [call(0, 0x401000), call(1, 0x402000), call(2, 0x401000)],
+            [call(0x10, 0x501000), call(0x11, 0x599999), call(0x12, 0x501000)], bindings)
+        classes = [r['classification'] for r in hidden]
+        self.assertIn('changed_call_target', classes)
+        self.assertNotIn('call_sequence_difference', classes)
+
+    def test_copy_binding_matches_the_bound_call(self):
+        def call(pc, target):
+            return callcheck.Call(pc, 'direct', target, names=('U.StartGame',))
+        bindings = callcheck.Bindings(
+            {(0x401000, 0x501000), (0x401000, 0x509000)}, copies={(0x401000, 0x509000)})
+        original = [call(0, 0x402000), call(1, 0x401000), call(2, 0x401000)]
+        compiled = [call(0x10, 0x502000), call(0x11, 0x509000), call(0x12, 0x509000)]
+        self.assertEqual([], callcheck.compare_calls(original, compiled, bindings))
+
+    def test_cross_side_equal_addresses_stay_distinct_tokens(self):
+        # Gfxepack TDIBSurface.Cls. FillInt's original VA is FillTrippleByte's
+        # compiled VA. The two routines must not become one token, and the
+        # real call lists must not report a sequence difference or a changed
+        # target. An unmoved routine, (va, va), is still one token.
+        bindings = callcheck.Bindings({(0x55004868, 0x5500485c), (0x55004874, 0x55004868)})
+
+        def call(pc, target, name):
+            return callcheck.Call(pc, 'direct', target, names=(name,))
+
+        original = [
+            call(0x55006029, 0x5500bbe0, 'GFXE.TGFXEPalette.GetNearestColor'),
+            call(0x55006040, 0x5501628c, 'System.@FillChar'),
+            call(0x5500604e, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x550060eb, 0x55004868, 'GFXE.FillInt'),
+            call(0x550060f6, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x55006139, 0x55004874, 'GFXE.FillTrippleByte'),
+            call(0x5500615b, 0x55004868, 'GFXE.FillInt'),
+        ]
+        compiled = [
+            call(0x5500601d, 0x5500bbec, 'GFXE.TGFXEPalette.GetNearestColor'),
+            call(0x55006034, 0x5501628c, 'System.@FillChar'),
+            call(0x55006042, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x550060df, 0x5500485c, 'GFXE.FillInt'),
+            call(0x550060ea, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x5500612d, 0x55004868, 'GFXE.FillTrippleByte'),
+            call(0x5500614f, 0x5500485c, 'GFXE.FillInt'),
+        ]
+        classes = [row['classification'] for row in callcheck.compare_calls(original, compiled, bindings)]
+        self.assertNotIn('call_sequence_difference', classes)
+        self.assertNotIn('changed_call_target', classes)
+        self.assertNotEqual(bindings.call_token(call(0, 0x55004868, 'GFXE.FillInt'), 0)[2],
+                            bindings.call_token(call(0, 0x55004868, 'GFXE.FillTrippleByte'), 1)[2])
+        self.assertEqual(bindings.call_token(call(0, 0x55004868, 'GFXE.FillInt'), 0)[2],
+                         bindings.call_token(call(0, 0x5500485c, 'GFXE.FillInt'), 1)[2])
+        unmoved = callcheck.Bindings({(0x5501628c, 0x5501628c)})
+        self.assertEqual(unmoved.call_token(call(0, 0x5501628c, 'System.@FillChar'), 0)[2],
+                         unmoved.call_token(call(0, 0x5501628c, 'System.@FillChar'), 1)[2])
+
+    def test_sibling_paired_routine_is_not_unpaired(self):
+        # P4 aliases FUN_55770ff0 to CanConstructRoad. P1 must not report that
+        # compiled body as unpaired. P2AbAttack has no sibling claim. A sibling
+        # key that does not resolve (ConstructRoad) must not hide another body,
+        # including one whose address equals that original VA.
+        text = 0x400000
+        road, attack, other = 0xe0674, 0x2200, 0x55771068 - text
+        sigs = {'FUN_55770ff0': (0x55770ff0, 16), 'FUN_55771068': (0x55771068, 16)}
+        syms = {'CanConstructRoad': [('0001', road)], 'P2AbAttack': [('0001', attack)],
+                'Other': [('0001', other)]}
+        ranges = [('0001', 0, 0x2000000, 'AoWE')]
+        siblings = [('P4.json', 'FUN_55770ff0', 'CanConstructRoad'),
+                    ('P5.json', 'FUN_55771068', 'ConstructRoad')]
+        inp = NS(syms=syms, aliases={}, sigs=dict(sigs), functions=[], text=text, ranges=ranges,
+                 original_path=callcheck.Path('AoWEPACK.dpl'), units=['AoWE'], scoped=True,
+                 group_name='P1', sibling_entries=siblings, sibling_signatures=[],
+                 in_scope=lambda name: False, unit_fold={'aowe'}, class_fold=set(),
+                 conflicted=set(), copy_pairs=set(), alias_conflicts=())
+        inp.compiled_in_scope = lambda unit, name: ownership.compiled_in_scope(inp, unit, name)
+        layout = NS(owner=lambda seg, off: 'AoWE')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout), \
+                patch('callcheck.helper_addresses', return_value=({}, {})):
+            callcheck.complete_inputs(inp)
+            result = callcheck.audit(inp, NS(names=[{}, {}], layout=layout), report_unpaired=True)
+        compiled = [row['function'] for row in result['findings']
+                    if row['classification'] == 'unpaired_function' and row.get('side') == 'compiled']
+        self.assertNotIn('AoWE.CanConstructRoad', compiled)
+        self.assertIn('AoWE.P2AbAttack', compiled)
+        self.assertIn('AoWE.Other', compiled)
+        paired = inp.measure.sibling_compiled(text)
+        self.assertIn(text + road, paired)
+        self.assertNotIn(text + attack, paired)
+        self.assertNotIn(text + other, paired)
+
+    def test_interface_slice_does_not_copy_a_linked_homonym(self):
+        owned = callcheck.owned_copy_units(NS(
+            original_path=callcheck.Path('AoWEPACK.dpl'), alias_paths=modules.alias_paths('P2'), units=[]))
+        self.assertIn('aowe', owned)
+        self.assertNotIn('sysutils', owned)
+        inp = NS(syms={'Format': [('0001', 0), ('0001', 0x10)], 'P2Caller': [('0001', 0x20)],
+                       'End': [('0001', 0x40)]},
+                 aliases={'FUN_55710000': 'Format<P2Caller'},
+                 sigs={'FUN_55710000': (0x55710000, 8)}, functions=[], text=0x501000,
+                 ranges=[('0001', 0, 0x10, 'SysUtils'), ('0001', 0x10, 0x80, 'AoWE')],
+                 original_path=callcheck.Path('AoWEPACK.dpl'), units=[],
+                 alias_paths=modules.alias_paths('P2'))
+        layout = NS(owner=lambda seg, off: 'SysUtils' if off < 0x10 else 'AoWE')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout):
+            callcheck.complete_inputs(inp)
+        self.assertEqual({0x501010}, {f.nva for f in inp.functions})
+
+    def test_alias_value_claims_only_its_owner_unit(self):
+        grids = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        grids.scoped = True
+        grids.unit_fold = {'imglcomp', 'eresgrid'}
+        grids.class_fold = set()
+        grids.aliases = {'ImgLComp.Finalization': 'Finalization<ImgLComp',
+                         'EResGrid.Finalization': 'Finalization<EResGrid'}
+        grids.syms = {}
+        grids.ranges = None
+        self.assertFalse(grids.compiled_in_scope('SysUtils', 'Finalization'))
+        self.assertFalse(grids.compiled_in_scope('Classes', 'Finalization'))
+        self.assertTrue(grids.compiled_in_scope('ImgLComp', 'Finalization'))
+        engine = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        engine.scoped = True
+        engine.unit_fold = set()
+        engine.class_fold = set()
+        engine.aliases = {'Engine.FillWord': 'FillWord<FillLargeInteger'}
+        engine.syms = {'FillLargeInteger': [('0001', 0x100)],
+                       'FillWord': [('0001', 0x20), ('0001', 0x200)]}
+        engine.ranges = [('0001', 0, 0x180, 'Engine'), ('0001', 0x180, 0x400, 'GFXE')]
+        self.assertFalse(engine.compiled_in_scope('GFXE', 'FillWord'))
+        self.assertTrue(engine.compiled_in_scope('Engine', 'FillWord'))
+        bare = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        bare.scoped = True
+        bare.unit_fold = set()
+        bare.class_fold = set()
+        bare.aliases = {'GFXE.FillWord': 'FillWord'}
+        bare.syms = {}
+        bare.ranges = None
+        self.assertTrue(bare.compiled_in_scope('GFXE', 'FillWord'))
+        self.assertFalse(bare.compiled_in_scope('Engine', 'FillWord'))
+
+    def test_class_owner_uses_the_method_symbol(self):
+        scope = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        scope.scoped = True
+        scope.unit_fold = set()
+        scope.class_fold = set()
+        scope.aliases = {'FUN_55796b84': 'ShowGlobal<TWorldFXHS.Show'}
+        scope.syms = {'TWorldFXHS.Show': [('0001', 0x20)], 'ShowGlobal': [('0001', 0x10)]}
+        scope.ranges = [('0001', 0, 0x100, 'AoWE')]
+        scope.group_name = 'P2'
+        scope.original_path = callcheck.Path('AoWEPACK.dpl')
+        self.assertTrue(scope.compiled_in_scope('AoWE', 'ShowGlobal'))
+        self.assertFalse(scope.compiled_in_scope('SysUtils', 'ShowGlobal'))
+        # The owner can be the class. The map has its methods, not the class name.
+        scope.aliases = {'FUN_5551460c': 'ReturnAddr<TByteList'}
+        scope.syms = {'TByteList.Error': [('0001', 0x30)], 'ReturnAddr': [('0001', 0x18)]}
+        scope.ranges = [('0001', 0, 0x100, 'Engine')]
+        self.assertTrue(scope.compiled_in_scope('Engine', 'ReturnAddr'))
+
+    def test_fun_and_sized_alias_claim_the_symbol_unit(self):
+        scope = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        scope.scoped = True
+        scope.unit_fold = set()
+        scope.class_fold = set()
+        scope.aliases = {'FUN_55744b2c': 'P2InitializeMovePoints', '5577a060:44': 'P4CompareSpellNames'}
+        scope.syms = {'P2InitializeMovePoints': [('0001', 0x10)],
+                      'P4CompareSpellNames': [('0001', 0x20)]}
+        scope.ranges = [('0001', 0, 0x100, 'AoWE')]
+        scope.group_name = None
+        scope.original_path = None
+        self.assertTrue(scope.compiled_in_scope('AoWE', 'P2InitializeMovePoints'))
+        self.assertTrue(scope.compiled_in_scope('AoWE', 'P4CompareSpellNames'))
+        self.assertFalse(scope.compiled_in_scope('SysUtils', 'P2InitializeMovePoints'))
+        # A shared bare name belongs to the group's unit, not the linked homonym.
+        scope.aliases = {'FUN_1': 'Format'}
+        scope.syms = {'Format': [('0001', 0), ('0001', 0x20)]}
+        scope.ranges = [('0001', 0, 0x10, 'SysUtils'), ('0001', 0x10, 0x40, 'AoWE')]
+        scope.group_name = 'P2'
+        scope.original_path = callcheck.Path('AoWEPACK.dpl')
+        self.assertTrue(scope.compiled_in_scope('AoWE', 'Format'))
+        self.assertFalse(scope.compiled_in_scope('SysUtils', 'Format'))
+
+    def test_program_source_units_are_in_scope(self):
+        scope = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        scope.scoped = True
+        scope.unit_fold = {'tgeneral'}
+        scope.class_fold = set()
+        scope.aliases = {}
+        scope.original_path = callcheck.Path('AoW.exe')
+        self.assertTrue(scope.compiled_in_scope('E3EventDialogs', 'OriginalAssert'))
+        self.assertTrue(scope.compiled_in_scope('AoWSMTPDlg', 'TmsSMTP.Send'))
+        self.assertTrue(scope.compiled_in_scope('E3IMSTypes', 'TmsAddressList.AddAddress'))
+        self.assertFalse(scope.compiled_in_scope('SysUtils', 'Format'))
+        scope.original_path = callcheck.Path('AoWEd.exe')
+        scope._program_unit_cache = None
+        self.assertTrue(scope.compiled_in_scope('EUnitGFX', 'TEditStringGrid.SetRowCount'))
+
+    def test_unaliased_fun_belongs_to_one_group(self):
+        engine = modules.orphan_owners('Enginep.dpl')
+        self.assertEqual(57, len(engine))
+        self.assertEqual(10, sum(owner == 'Engine' for owner in engine.values()))
+        self.assertEqual(47, sum(owner == 'Small' for owner in engine.values()))
+        self.assertEqual(0, sum(owner == 'Grids' for owner in engine.values()))
+        for name in ('FUN_5550ead4', 'FUN_5550eb2c', 'FUN_5550eb84', 'FUN_5550ebd4', 'FUN_55504c9c'):
+            self.assertNotIn(name, engine)
+        for name, owner in engine.items():
+            hits = [group for group in ('Engine', 'Grids', 'Small') if self._orphan_in_scope('Enginep.dpl', group, name)]
+            self.assertEqual([owner], hits)
+        pack = modules.orphan_owners('AoWEPACK.dpl')
+        self.assertEqual(6, len(pack))
+        self.assertTrue(set(pack.values()) == {'P1'})
+        self.assertEqual({}, modules.orphan_owners('AoW.exe'))
+
+    def _orphan_in_scope(self, binary, group_name, name):
+        inp = addrcheck.Inputs.__new__(addrcheck.Inputs)
+        inp.scoped = True
+        inp.whole_module = False
+        inp.aliases = {}
+        inp.unit_fold = set()
+        inp.class_fold = set()
+        inp.group_name = group_name
+        inp.original_path = callcheck.Path(binary)
+        return inp.in_scope(name)
 
 
 if __name__ == '__main__':

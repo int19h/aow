@@ -53,13 +53,26 @@ def owned_copy_units(inp):
     binary = Path(path).name
     groups = [item for item in modules.GROUPS if item['binary'].casefold() == binary.casefold()]
     if len(groups) == 1:
-        item = groups[0]
-        if item['classes'] == 'program':
-            directory = modules.SOURCE / item['source']
-            names = {entry.stem.casefold() for entry in directory.glob('*.pas')}
-            return names or None
-        if item['units']:
-            return {unit.casefold() for unit in item['units']}
+        return modules.copy_units(groups[0]) or None
+    # A slice group names no units. Identify it by the alias files it loaded,
+    # and own AoWE rather than every linked unit. An unidentified build audit
+    # owns the union of the binary's groups, still not SysUtils.
+    identified = None
+    alias_paths = getattr(inp, 'alias_paths', None)
+    if alias_paths:
+        found = modules.group_for_alias_paths(binary, alias_paths)
+        if found:
+            identified = modules.group(found)
+    if identified is not None:
+        names = modules.copy_units(identified)
+        if names:
+            return names
+    if len(groups) > 1 and identified is None:
+        names = set()
+        for item in groups:
+            names |= modules.copy_units(item)
+        if names:
+            return names
     names = {unit.casefold() for unit in getattr(inp, 'units', ())}
     return names or None
 
@@ -94,9 +107,26 @@ def complete_inputs(inp, alias_files=()):
         if old in inp.sigs:
             alias_targets[new.split('<')[0].casefold()].add(inp.sigs[old][0])
     pairs = {(f.ova, f.nva): f for f in inp.functions}
+    # One registry for every symbol this pass considers. Rebuilding it per
+    # symbol repeats the sibling claim set, and a package has thousands.
+    path = getattr(inp, 'original_path', None)
+    group_name = getattr(inp, 'group_name', None)
+    import ownership
+    measure = ownership.build_registry(
+        (), inp.sigs, inp.syms, getattr(inp, 'ranges', None), (),
+        getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()),
+        (), path.name if path is not None else '', group_name)
+    # The unpaired scan reads this once. known_pairs keeps using inp.claims.
+    inp.measure = measure
 
     def add(name, on, off):
         ova, size = inp.sigs[on]
+        # unique_measurements already dropped a routine another group claims.
+        # Reading the alias again must not measure it a second time.
+        identity = match._pair_identity(
+            name, on, ('0001', off), inp.syms, getattr(inp, 'ranges', None), inp.sigs, group_name)
+        if not measure.keeps(group_name, ova, identity):
+            return
         end = bisect.bisect_right(offsets, off)
         nsize = offsets[end] - off if end < len(offsets) else size + 64
         pairs.setdefault((ova, inp.text + off), addrcheck.Function(name, on, ova, size, inp.text + off, nsize))
@@ -138,7 +168,9 @@ def complete_inputs(inp, alias_files=()):
         # original (AoWE.Format, GFXE.FillWord) names one unit; another unit's
         # homonym is not a copy, and neither is a linked module's ReturnAddr.
         per_unit = '.' in bare or bare.casefold() in ('finalization', 'initialization')
-        owner = on.split('.')[0] if '.' not in bare and on.count('.') == 1 else None
+        # Unit.Name constrains the copy. Class.Method and Class.vmtNN do not.
+        owner = None if '.' in bare else ownership.alias_owner_unit(
+            on, inp.syms, getattr(inp, 'ranges', None))
         owned = None if owner or per_unit else owned_copy_units(inp)
         if len(alias_targets[bare.casefold()]) == 1 and not per_unit:
             for off in short.get(bare.casefold(), ()):
@@ -297,10 +329,41 @@ class Bindings:
         self.pairs = set(pairs)
         self.originals = collections.defaultdict(set)
         self.compiled = collections.defaultdict(set)
-        for ova, nva in (self.pairs - set(copies)) | set(known):
+        copies = set(copies)
+        # Copies stand for the original in a token, and a call that lands on
+        # the copy is that original. They do not bind differ(): an unbound
+        # address compared with the copy is not a changed target.
+        bound = (self.pairs - copies) | (set(known) - copies)
+        for ova, nva in bound:
             self.originals[nva].add(ova)
-        for ova, nva in self.pairs:
             self.compiled[ova].add(nva)
+        for ova, nva in copies:
+            self.compiled[ova].add(nva)
+        # An original VA and a compiled VA are different nodes even when the
+        # integers are equal. FillInt's original is FillTrippleByte's compiled
+        # address; tagging the side keeps those two routines apart. A routine
+        # that did not move is the edge ((0, va), (1, va)), still one token.
+        edges = [((0, ova), (1, nva)) for ova, nva in (bound | copies)
+                 if ova is not None and nva is not None]
+        self._token_find, self._token_nodes = _token_components(edges)
+
+    def call_token(self, call, side=0):
+        """One token for calls of one routine, including many originals of it.
+
+        `side` is 0 for an original call and 1 for a compiled call. Direct,
+        tail, indirect-table and dynamic calls share a token when their
+        targets are the same bound routine and, for the last two, the same
+        selector. Distinct bound homonyms stay distinct. Two calls on one
+        side never need a cross-side pair to be the same token.
+        """
+        selector = call.selector if call.kind in ('indirect_table', 'dynamic') else None
+        node = (side, call.target)
+        if (call.kind in ('direct', 'tail', 'indirect_table', 'dynamic')
+                and call.target is not None and node in self._token_nodes):
+            return ('bound', call.kind, self._token_find(node), selector)
+        if call.kind in ('direct', 'tail') and call.target is not None:
+            return ('target', call.kind, call.target, None)
+        return ('target', call.kind, call.target, selector)
 
     def __contains__(self, pair):
         return pair in self.pairs
@@ -318,6 +381,30 @@ class Bindings:
             return True
         bound = self.compiled.get(a.target)
         return bool(bound) and b.target not in bound
+
+
+def _token_components(edges):
+    parent = {}
+
+    def find(node):
+        parent.setdefault(node, node)
+        root = node
+        while parent[root] != root:
+            root = parent[root]
+        while parent[node] != root:
+            parent[node], node = root, parent[node]
+        return root
+
+    nodes = set()
+    for left, right in edges:
+        if left is None or right is None:
+            continue
+        nodes.add(left)
+        nodes.add(right)
+        ra, rb = find(left), find(right)
+        if ra != rb:
+            parent[rb] = ra
+    return find, nodes
 
 
 def equivalent(a, b, bindings):
@@ -365,11 +452,44 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
     # Canonical tokens use independently established pairs, not majority votes.
     tokens_a = list(range(len(a)))
     tokens_b = []
+
+    def interchangeable(x, y, side_x, side_y):
+        # Bound calls share a component. Two originals of one compiled routine
+        # are one token, and that does not ask equivalent(): they are not a
+        # pair with each other. A call in a component is not the same token as
+        # a call outside it, so a copy is not paired with an unbound homonym.
+        # The node is (side, address): an original VA that equals a compiled
+        # VA is not the same routine. Unbound calls keep the selector and
+        # name rule. Indirect memory calls are unbound and must not collapse
+        # across different selectors.
+        nodes = bindings._token_nodes
+        x_bound = x.target is not None and (side_x, x.target) in nodes
+        y_bound = y.target is not None and (side_y, y.target) in nodes
+        if x_bound and y_bound and x.kind == y.kind and x.kind in (
+                'direct', 'tail', 'indirect_table', 'dynamic'):
+            return bindings.call_token(x, side_x) == bindings.call_token(y, side_y)
+        if x_bound != y_bound:
+            return False
+        if (x.kind == y.kind and x.kind in ('direct', 'tail')
+                and x.target is not None and x.target == y.target
+                and side_x == side_y):
+            return True
+        if not equivalent(x, y, bindings):
+            return False
+        left = bindings.compiled.get(x.target, ())
+        right = bindings.compiled.get(y.target, ())
+        if not left and not right:
+            return True
+        return set(left) == set(right) and bool(left)
+
     for y in b:
         candidates = [i for i, x in enumerate(a) if same(x, y)]
-        tokens_b.append(candidates[0] if candidates else ('new', y.pc))
+        matched = [i for i in candidates if interchangeable(a[i], y, 0, 1)]
+        chosen = matched or candidates
+        tokens_b.append(chosen[0] if chosen else ('new', y.pc))
+
     for i, x in enumerate(a):
-        prior = next((j for j in range(i) if equivalent(a[j], x, bindings)), None)
+        prior = next((j for j in range(i) if interchangeable(a[j], x, 0, 0)), None)
         if prior is not None:
             tokens_a[i] = tokens_a[prior]
     edits = list(difflib.SequenceMatcher(None, tokens_a, tokens_b, autojunk=False).get_opcodes())
@@ -390,7 +510,7 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
         corresponding = len(aa) == len(bb) and all((x.pc, y.pc) in aligned_pcs for x, y in zip(aa, bb))
         if tag == 'replace' and (isolated or corresponding):
             for x, y in zip(aa, bb):
-                if (x.pc, y.pc) not in reported:
+                if (x.pc, y.pc) not in reported and not same(x, y):
                     difference(x, y, 'instruction_shapes' if corresponding else 'isolated_sequence_substitution')
         else:
             problems.append(dict(classification='call_sequence_difference', original=[x.record() for x in aa],
@@ -449,6 +569,8 @@ def audit(inp, names=None, report_unpaired=False):
         loc = match.locate_alias(inp.syms, routine, key, inp.ranges)
         if address is not None and address not in conflicted and loc and loc[0] == '0001':
             known.add((address, inp.text + loc[1]))
+    import ownership
+    known |= ownership.known_pairs(inp)
     copies = getattr(inp, 'copy_pairs', set())
     contested = collections.defaultdict(set)
     for f in inp.functions:
@@ -488,10 +610,15 @@ def audit(inp, names=None, report_unpaired=False):
             if va not in paired and (scope is None or scope(name)):
                 findings.append(dict(function=name, original_pc=hex(va), classification='unpaired_function', side='original'))
         paired_new = {f.nva for f in inp.functions}
+        # A sibling group that pairs this compiled address already measured
+        # the routine. P1 must not call AoWE.CanConstructRoad unpaired when
+        # P4's alias claims that body.
+        measure = getattr(inp, 'measure', None)
+        sibling_compiled = measure.sibling_compiled(inp.text) if measure is not None else set()
         layout = names.layout
         for name, locs in inp.syms.items():
             for seg, off in locs:
-                if seg != '0001' or inp.text + off in paired_new:
+                if seg != '0001' or inp.text + off in paired_new or inp.text + off in sibling_compiled:
                     continue
                 unit = layout.owner(seg, off)
                 if compiled_scope is not None and not compiled_scope(unit, name):

@@ -171,9 +171,10 @@ def alias_address(sigs, key):
 
 def locate_alias(syms, name, original, ranges):
     """The map occurrence an alias names, by the rule the pairs use."""
+    import ownership
     owner = None
-    if '<' not in name and '.' not in name and original.count('.') == 1:
-        owner = original.split('.')[0]
+    if '<' not in name and '.' not in name:
+        owner = ownership.alias_owner_unit(original, syms, ranges)
     return resolve(syms, name, unit=owner, ranges=ranges)
 
 
@@ -209,39 +210,21 @@ def sibling_alias_entries(original, own_paths):
     return entries
 
 
-def alias_conflicts(entries, sigs, syms, ranges, signature_pairs=(), siblings=()):
-    """Original addresses that two different routines of ours claim.
+def alias_conflicts(entries, sigs, syms, ranges, signature_pairs=(), siblings=(), sibling_signatures=(),
+                    binary='', group_name=None, copies=()):
+    """Original addresses claimed twice.
 
-    entries and siblings are (file, key, routine) rows, one per alias file
-    entry, so a later file cannot silently replace an earlier one.
-    signature_pairs are (original name, map name, map location) pairs made
-    from names rather than aliases. A routine is its map location; an alias
-    whose routine is not in the map is its name. Only conflicts that involve
-    this invocation's own entries or pairs are returned.
+    The claim registry decides. Two alias entries for one address are a
+    conflict even when both name the same routine. One alias and the signature
+    of that same routine are one identity, not a conflict. Two different
+    routines at one address are a conflict, including a signature the host map
+    does not locate. Only conflicts that involve this invocation are returned.
     """
-    import collections
-    claims = collections.defaultdict(list)
-    for own, rows in ((True, entries), (False, siblings)):
-        for path, key, routine in rows:
-            address = alias_address(sigs, key)
-            if address is None:
-                continue
-            loc = locate_alias(syms, routine, key, ranges)
-            identity = ('code',) + tuple(loc) if loc else ('name', routine.casefold())
-            claims[address].append((identity, dict(file=alias_label(path), key=key, routine=routine), own))
-    for original, name, loc in signature_pairs:
-        if original in sigs and loc:
-            claims[sigs[original][0]].append((('code',) + tuple(loc), dict(signature=original, routine=name), True))
-    out = []
-    for address, rows in sorted(claims.items()):
-        if len({identity for identity, _, _ in rows}) < 2 or not any(own for _, _, own in rows):
-            continue
-        sources = []
-        for _, source, _ in rows:
-            if source not in sources:
-                sources.append(source)
-        out.append(dict(address=address, claims=sources))
-    return out
+    import ownership
+    registry = ownership.build_registry(
+        entries, sigs, syms, ranges, signature_pairs, siblings, sibling_signatures,
+        copies, binary, group_name)
+    return registry.conflict_rows()
 
 
 def signature_pairs(pairs, entries, syms, ranges):
@@ -270,9 +253,15 @@ def select_pairs(syms, sigs, classes, units, aliases, ranges):
     Class.Method and has no unit; only the first map occurrence is compared,
     which is the occurrence resolve() used to return for every copy.
     """
+    import ownership
     pairs = []
     aliased = set(aliases.values())
-    alias_addrs = {int(k.split(':')[0], 16) for k in aliases if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', k)}
+    # An address:size alias hides a signature only when it names that same map
+    # symbol. A different routine at the address stays, and is a conflict.
+    values_at = {}
+    for key, value in aliases.items():
+        if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+            values_at.setdefault(int(key.split(':')[0], 16), set()).add(value)
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
     for spec in classes:
         oc, _, nc = spec.partition('=')
@@ -297,19 +286,96 @@ def select_pairs(syms, sigs, classes, units, aliases, ranges):
                 if first != ('0001', off):
                     continue
                 orig_name = bare[-1]
-            if orig_name is not None and sigs[orig_name][0] in alias_addrs:
+            if orig_name is not None and name in values_at.get(sigs[orig_name][0], ()):
                 continue
             pairs.append((name, orig_name, ('0001', off)))
     for unit in units:
         for key in sorted(sigs, key=lambda item: sigs[item][0]):
             parts = key.split('.')
             if (len(parts) == 2 and parts[0] == unit and parts[1] in syms
-                    and parts[1] not in aliased and key not in aliases
-                    and parts[1] not in (unit, 'Finalization')):
+                    and parts[1] not in aliased
+                    and not _alias_is_this_symbol(aliases, key, parts[1], syms, ranges)
+                    and not ownership.is_initializer(parts[0], parts[1])):
                 pairs.append((parts[1], key, None))
+    # Two keys for one address and one routine are one pair. Prefer a key the
+    # signature export knows, so the measurement keeps that size.
+    seen_alias = {}
     for orig_name, name in aliases.items():
-        pairs.append((name, orig_name if orig_name in sigs else None, None))
+        address = alias_address(sigs, orig_name)
+        loc = locate_alias(syms, name, orig_name, ranges)
+        identity = ownership.identity_of(
+            name, orig_name, syms, ranges, (), ownership.signatures_at(sigs, address))
+        kept_orig = orig_name if orig_name in sigs else None
+        pair = (name, kept_orig, None)
+        if address is None:
+            pairs.append(pair)
+            continue
+        marker = (address, identity)
+        previous = seen_alias.get(marker)
+        if previous is None:
+            seen_alias[marker] = len(pairs)
+            pairs.append(pair)
+        elif pairs[previous][1] is None and kept_orig is not None:
+            pairs[previous] = pair
     return pairs
+
+
+def _alias_is_this_symbol(aliases, key, bare, syms, ranges):
+    """True when the alias for this signature key names that same symbol.
+
+    A key that is also a unit signature still leaves the signature in the
+    measurement when the alias names a different routine. Both are then a
+    conflict. The same symbol is one measurement.
+    """
+    import ownership
+    return ownership.same_symbol(aliases, key, bare, syms, ranges)
+
+
+def _pair_address(orig, sigs):
+    if not orig:
+        return None
+    if orig in sigs:
+        return sigs[orig][0]
+    if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', orig):
+        return int(orig.split(':')[0], 16)
+    return None
+
+
+def _pair_identity(name, orig, occurrence, syms, ranges, sigs=None, group_name=None):
+    """Identity of one pair. The occurrence is not part of the identity."""
+    import ownership
+    del occurrence
+    return ownership.pair_identity(name, orig, syms, ranges, sigs, group_name)
+
+
+def keeps_measurement(binary, group_name, address, identity, siblings, sibling_signatures, sigs, syms, ranges):
+    """Whether this group is the one measurement of an address and a routine."""
+    import ownership
+    registry = ownership.build_registry(
+        (), sigs, syms, ranges, (), siblings, sibling_signatures, (), binary, group_name)
+    return registry.keeps(group_name, address, identity)
+
+
+def sibling_signature_claims(syms, sigs, ranges, binary, group_name):
+    """Signature pairs the binary's other groups select.
+
+    The pairs are (group, original, map name, location). Location is None
+    when this host's map does not contain the symbol. The claim still stands.
+    """
+    import ownership
+    return ownership.sibling_signature_claims(syms, sigs, ranges, binary, group_name)
+
+
+def unique_measurements(pairs, sigs, syms, ranges, siblings, binary, group_name, sibling_signatures=()):
+    """One measurement per original address and routine.
+
+    The claim registry keeps the group whose units own the routine, or the
+    earliest group. A different routine at that address is kept.
+    """
+    import ownership
+    registry = ownership.build_registry(
+        (), sigs, syms, ranges, (), siblings, sibling_signatures, (), binary, group_name)
+    return ownership.filter_measurements(pairs, registry, sigs, syms, ranges, group_name)
 
 
 def normalize(ins, img):
@@ -406,14 +472,23 @@ def main():
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
 
     pairs = select_pairs(syms, sigs, classes, units, aliases, ranges)
+    siblings = sibling_alias_entries(orig, alias_paths)
+    binary = os.path.basename(orig)
     # Both routines of a conflict are still compared; the conflict is reported.
+    # The same routine claimed by two groups, by alias or by signature, is
+    # measured in only one of them.
+    group_name = modules.group_for_alias_paths(binary, alias_paths)
+    sibling_signatures = sibling_signature_claims(syms, sigs, ranges, binary, group_name)
+    pairs = unique_measurements(pairs, sigs, syms, ranges, siblings, binary, group_name,
+                                sibling_signatures)
     for conflict in alias_conflicts(alias_entries, sigs, syms, ranges,
                                     signature_pairs(pairs, alias_entries, syms, ranges),
-                                    sibling_alias_entries(orig, alias_paths)):
+                                    siblings, sibling_signatures, binary, group_name):
         print(format_alias_conflict(conflict))
 
     from types import SimpleNamespace
     from match_flow import helper_addresses
+    import ownership
     helpers = helper_addresses(SimpleNamespace(old=old, syms=syms, text=text_va))
     total = ident = 0
     total_bytes = ident_bytes = 0
@@ -422,13 +497,11 @@ def main():
             print('%-40s no original' % name)
             continue
         # A unit routine's map name is the bare identifier (Register) and its
-        # signature is Unit.Name. An alias such as Class.vmt0C -> Class.Method
-        # also has a one-dot original name, but the map name contains a dot;
-        # scoping that to a unit called "Class" drops the pair.
+        # signature is Unit.Name. Class.vmt0C and Class.Method do not name a
+        # unit; alias_owner_unit leaves those unconstrained.
         owner = None
-        if (occurrence is None and '<' not in name and '.' not in name
-                and orig_name.count('.') == 1):
-            owner = orig_name.split('.')[0]
+        if occurrence is None and '<' not in name and '.' not in name:
+            owner = ownership.alias_owner_unit(orig_name, syms, ranges)
         loc = occurrence or resolve(syms, name, unit=owner, ranges=ranges)
         if loc is None:
             print('%-40s not in map (unreferenced, smart-linked out?)' % name)
