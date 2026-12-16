@@ -33,13 +33,20 @@ import match
 
 
 def _literal(img, va):
-    """The AnsiString literal at va (its length is the dword before it)."""
-    if not img.contains(va - 4):
+    """The AnsiString literal at va (its length is the dword before it), or None.
+
+    The length dword, the text and its terminating zero must all lie in the
+    image; a literal that does not end in a zero byte is not one.
+    """
+    if not (img.contains(va - 4) and img.contains(va - 1)):
         return None
     length, = struct.unpack('<i', img.bytes_at(va - 4, 4))
-    if not 0 <= length < 4096:
+    if not 0 <= length < 4096 or not img.contains(va + length):
         return None
-    return img.bytes_at(va, length).decode('latin1')
+    text = img.bytes_at(va, length + 1)
+    if len(text) != length + 1 or text[-1] != 0:
+        return None
+    return text[:-1].decode('latin1')
 
 
 # The registers that hold each argument, with their parts: a write to any of

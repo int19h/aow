@@ -615,11 +615,17 @@ dcc_probe.py, compile as before. An `in '..\Dir\Unit.pas'` clause cannot be used
 that builds from an original path; the AoW host names VideoP and aowDPlay through `-U` instead.
 
 `D:\AoWDev` and `D:\GEngine` are single places on the machine, so builds take turns: staging,
-compiling and removing the junction happen under an exclusive lock on
-`D:\Build\locks\original-paths.lock` (a byte-range lock, which Windows releases when the
-holding process exits, so a killed build leaves no stale lock). A waiting build prints the holder
-that `original-paths.lock.owner` names (pid, directory, start time). Staging empties both roots
-first and refuses to delete anything there that is not a directory or a junction.
+compiling and removing the junction happen under an exclusive lock: the build opens
+`D:\Build\locks\original-paths.lock` with no sharing, and Windows closes the handle when the
+build exits, so a killed build leaves no stale lock. dcc32 must not outlive the lock, or it would
+read and write another tree once the next build repoints the junction. So each process started
+under the lock is created suspended, put in a job object that kills its processes when its one
+handle closes (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, held only by the build), given a duplicate of
+the lock handle, and only then resumed: if the build dies, Windows kills dcc32, and the lock file
+stays open until dcc32 is gone. Leaving the lock normally, by an error or by Ctrl-C kills and
+waits for those processes before the junction is removed and the lock is closed. A waiting build
+prints the holder that `original-paths.lock.owner` names (pid, directory, start time). Staging
+empties both roots first and refuses to delete anything there that is not a directory or a junction.
 `python tools/original_paths.py` shows the last holder and whether the roots exist.
 
 Putting the Asserts on the original lines moved source in a few places. The line count runs through

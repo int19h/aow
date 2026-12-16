@@ -169,8 +169,11 @@ class Holder:
         self.job = _check(_kernel32.CreateJobObjectW(None, None), 'CreateJobObjectW')
         limits = _ExtendedLimits()
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        _check(_kernel32.SetInformationJobObject(self.job, JOB_EXTENDED_LIMITS, ctypes.byref(limits),
-                                                 ctypes.sizeof(limits)), 'SetInformationJobObject')
+        if not _kernel32.SetInformationJobObject(self.job, JOB_EXTENDED_LIMITS, ctypes.byref(limits),
+                                                 ctypes.sizeof(limits)):
+            error = ctypes.get_last_error()
+            _kernel32.CloseHandle(self.job)
+            raise ctypes.WinError(error, 'SetInformationJobObject')
 
     def run(self, command, cwd):
         """Run command in cwd as a process of the job; (returncode, stdout and stderr bytes).
@@ -178,15 +181,14 @@ class Holder:
         The process is created suspended, assigned to the job and given a
         duplicate of the lock handle before its first instruction runs.
         """
-        proc = subprocess.Popen([str(part) for part in command], cwd=cwd, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                creationflags=CREATE_SUSPENDED)
+        proc = None
         try:
+            proc = subprocess.Popen([str(part) for part in command], cwd=cwd, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    creationflags=CREATE_SUSPENDED)
             process = int(proc._handle)
             if not _kernel32.AssignProcessToJobObject(self.job, process):
-                error = ctypes.get_last_error()
-                _kernel32.TerminateProcess(process, 1)
-                raise ctypes.WinError(error, 'AssignProcessToJobObject (pid %d)' % proc.pid)
+                raise ctypes.WinError(ctypes.get_last_error(), 'AssignProcessToJobObject (pid %d)' % proc.pid)
             duplicate = _HANDLE()
             _check(_kernel32.DuplicateHandle(_kernel32.GetCurrentProcess(), self.handle, process,
                                              ctypes.byref(duplicate), 0, False, DUPLICATE_SAME_ACCESS),
@@ -200,11 +202,15 @@ class Holder:
                 except subprocess.TimeoutExpired:
                     pass
         except BaseException:
+            # Also a process not yet in the job (an error or Ctrl-C right after Popen).
+            if proc is not None:
+                _kernel32.TerminateProcess(int(proc._handle), 1)
             self.stop()
-            proc.wait()
+            if proc is not None:
+                proc.wait()
             raise
         finally:
-            if proc.stdout:
+            if proc is not None and proc.stdout:
                 proc.stdout.close()
         return proc.returncode, output
 
@@ -224,11 +230,14 @@ class Holder:
             time.sleep(0.05)
 
     def close(self):
+        """Kill the job's processes, then close the job and last the lock, whatever interrupts."""
         try:
             self.stop()
         finally:
-            _kernel32.CloseHandle(self.job)
-            _kernel32.CloseHandle(self.handle)
+            try:
+                _kernel32.CloseHandle(self.job)
+            finally:
+                _kernel32.CloseHandle(self.handle)
 
 
 @contextlib.contextmanager
@@ -346,10 +355,14 @@ def staged(source_root, directory, report=print):
             _junction(link, directory)
             yield entry['path'], translate, holder.run
         finally:
-            # No process of the block may see the junctions go or outlive them.
-            holder.stop()
-            for root in ROOTS:
-                _clear(root)
+            # No process of the block may see the junctions go or outlive them. stop()
+            # has killed them even if a second Ctrl-C interrupts its wait, and the
+            # lock (whose handle they share) is still held, so the junctions go anyway.
+            try:
+                holder.stop()
+            finally:
+                for root in ROOTS:
+                    _clear(root)
 
 
 if __name__ == '__main__':
