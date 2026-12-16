@@ -2148,7 +2148,7 @@ begin
   end;
 end;
 
-function THealingShowersTE.Process(A1: TAbstractUnit; A2: Integer): Boolean; { Tried parameter/receiver identity casts, local order and unit copies; still differs. }
+function THealingShowersTE.Process(A1: TAbstractUnit; A2: Integer): Boolean; { One-pass loop before FAnimation sets the original register use. }
 var
   UnitObj: TAbstractUnit;
   Walk: THNWalkData;
@@ -2168,7 +2168,7 @@ begin
       SpellHSMap^.WatchingTerrain(TSpellLocation(FLocation).X,
         TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
       TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(73).FCastSounds).Play(0);
-    Anim := TImageSequenceAnimation(TAnimation.Create(nil)); FAnimation := Anim;
+    Anim := TImageSequenceAnimation(TAnimation.Create(nil)); repeat Anim:=Anim; until True; FAnimation := Anim;
     Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := SpellHSMap^;
     Anim.FTag := (SpellHSMap^.ViewWidth and $FFFF) or (SpellObservedMap^.ViewHeight shl 16); Anim.Activate;
     TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).

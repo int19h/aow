@@ -1967,7 +1967,7 @@ end;
   $20 external source, $24 mana, $28 spheres, $2C research percentage,
   $30 spells, $34 research spell, $38 points, $3C enchantments,
   $40 power sources, $44/$45 active/enemy enchantments, $48 change events. }
-constructor TPlayerMagicControl.Create(AOwner: Engine.TECustomNode); { Tried receiver casts, local order and child/result copies; still differs. }
+constructor TPlayerMagicControl.Create(AOwner: Engine.TECustomNode); { One-pass loop after FSpheres keeps Source in ESI as in the original. }
 var
   Source: TExternalPowerSource;
 begin
@@ -1983,7 +1983,7 @@ begin
   FResearchPointsLeft := 0;
   FResearchSpellID := 0;
   FResearchPercentage := 50;
-  FSpheres := msAll;
+  FSpheres := msAll; repeat Source:=Source; until True;
   FNextEnchantmentID := 1;
 end;
 destructor TPlayerMagicControl.Destroy;
