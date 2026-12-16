@@ -158,6 +158,34 @@ def _method_foreign_package():
                 claim_count=0)
 
 
+def _outright_owned_unit():
+    # P7 and P8 own BehaviorAG, IndependentAG and MainAG alone. TRegistrator
+    # is not in the signature export, and MapLoaded is still in scope.
+    # AoWE is copied by every interface slice, so P1 does not gain it.
+    def scope(group, units, binary='AoWEPACK.dpl', classes=()):
+        return _scope(unit_fold={unit.casefold() for unit in units}, class_fold=set(classes),
+                      group_name=group, original_path=callcheck.Path(binary))
+    p7 = scope('P7', modules.group('P7')['units'])
+    p8 = scope('P8', modules.group('P8')['units'])
+    kept = (p7.compiled_in_scope('BehaviorAG', 'TRegistrator.MapLoaded')
+            and p7.compiled_in_scope('IndependentAG', 'TRegistrator.MapLoaded')
+            and p8.compiled_in_scope('MainAG', 'TRegistrator.MapLoaded'))
+    p1 = scope('P1', ['AoWE', 'Animation', 'EventLog', 'AoWReg'])
+    shared = p1.compiled_in_scope('AoWE', 'TRegistrator.MapLoaded')
+    animation = p1.compiled_in_scope('Animation', 'TUnexported.Work')
+    init = p7.compiled_in_scope('BehaviorAG', 'Finalization') or p7.compiled_in_scope('BehaviorAG', 'BehaviorAG')
+    ability = scope('AbilityP', modules.group('AbilityP')['units'], 'AbilityP.dpl', {'tstrikeability'})
+    foreign = ability.compiled_in_scope('AoWE', 'TStrikeAbility.Create')
+    own = ability.compiled_in_scope('StrikeAb', 'TStrikeAbility.Create')
+    original = (ability.in_scope('StrikeAb.TStrikeAbility.Create')
+                and not ability.in_scope('AoWE.TStrikeAbility.Create'))
+    p2 = scope('P2', [])
+    copied = p2.compiled_in_scope('AoWE', 'TRegistrator.MapLoaded')
+    return dict(owner_unit='BehaviorAG', owner_group='P7',
+                in_scope=kept and animation and own and original and not shared and not init and not foreign and not copied,
+                claim_count=0)
+
+
 def _class_method_group():
     scope = _scope(unit_fold=set(), class_fold={'tgeneral'}, group_name='P1',
                    original_path=callcheck.Path('AoWEPACK.dpl'),
@@ -470,7 +498,7 @@ def _aowe_work_earliest_group():
 
 RULES = (
     ('Unit.Name', 'First component is the unit. Initializers are not measurements.'),
-    ('Unit.Class.Method', 'The group owns it when it owns the class and the unit.'),
+    ('Unit.Class.Method', 'The group owns it when it owns the class and the unit. A unit it lists alone is in scope for every compiled symbol.'),
     ('Class.Method', 'The group that lists the class owns it.'),
     ('Name<Owner', 'The owner token selects the unit, disambiguated by the group.'),
     ('FUN_xxx', 'The value symbol\'s unit, disambiguated by the group.'),
@@ -490,6 +518,7 @@ ROWS = [
     _row('Unit.Class.Method', 'sibling group', 'AlgnmBox', 'P6c', True, 0, check=_method_sibling_alias),
     _row('Unit.Class.Method', 'different routine', 'AlgnmBox', None, True, 2, check=_method_different_routine),
     _row('Unit.Class.Method', 'foreign package unit', 'StrikeAb', 'AbilityP', True, 0, check=_method_foreign_package),
+    _row('Unit.Class.Method', 'outright owned unit', 'BehaviorAG', 'P7', True, 0, check=_outright_owned_unit),
     _row('Class.Method', 'same group', 'AoWE', 'P1', True, 1, check=_class_method_group),
     _row('Name<Owner', 'same group', 'AoWE', 'P2', True, 1, check=_name_owner_symbol),
     _row('Name<Owner', 'foreign package unit', 'StrikeAb', 'AbilityP', True, 1, check=_name_owner_disambiguate),
@@ -533,6 +562,17 @@ class ResolverWiringTest(unittest.TestCase):
         direct = ownership.build_registry(entries, sigs, {'Sound': [('0001', 0)]}, None).conflict_rows()
         wrapped = match.alias_conflicts(entries, sigs, {'Sound': [('0001', 0)]}, None)
         self.assertEqual(direct, wrapped)
+
+    def test_vmt_key_does_not_constrain_a_bare_alias(self):
+        syms = {'BareHelper': [('0001', 0x10)], 'TMyControl.CustomMsg': [('0001', 0x20)]}
+        ranges = [('0001', 0, 0x100, 'MyUnit')]
+        self.assertEqual(('0001', 0x10), match.locate_alias(syms, 'BareHelper', 'TMyControl.vmt0C', ranges))
+        self.assertEqual('MyUnit', ownership.owner_unit('TMyControl.vmt0C', 'BareHelper', syms, ranges, ()))
+        self.assertIsNone(ownership.alias_owner_unit('TMyControl.vmt0C', syms, ranges))
+        repeated = {'Work': [('0001', 0x10), ('0001', 0x40)]}
+        units = [('0001', 0, 0x20, 'AoWE'), ('0001', 0x20, 0x80, 'Other')]
+        self.assertEqual(('0001', 0x10), match.locate_alias(repeated, 'Work', 'AoWE.Work', units))
+        self.assertIsNone(match.locate_alias(repeated, 'Work', 'Missing.Work', units))
 
     def test_distinct_bound_homonyms_stay_distinct(self):
         def call(pc, target):

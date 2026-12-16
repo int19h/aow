@@ -116,6 +116,8 @@ def complete_inputs(inp, alias_files=()):
         (), inp.sigs, inp.syms, getattr(inp, 'ranges', None), (),
         getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()),
         (), path.name if path is not None else '', group_name)
+    # The unpaired scan reads this once. known_pairs keeps using inp.claims.
+    inp.measure = measure
 
     def add(name, on, off):
         ova, size = inp.sigs[on]
@@ -166,7 +168,9 @@ def complete_inputs(inp, alias_files=()):
         # original (AoWE.Format, GFXE.FillWord) names one unit; another unit's
         # homonym is not a copy, and neither is a linked module's ReturnAddr.
         per_unit = '.' in bare or bare.casefold() in ('finalization', 'initialization')
-        owner = on.split('.')[0] if '.' not in bare and on.count('.') == 1 else None
+        # Unit.Name constrains the copy. Class.Method and Class.vmtNN do not.
+        owner = None if '.' in bare else ownership.alias_owner_unit(
+            on, inp.syms, getattr(inp, 'ranges', None))
         owned = None if owner or per_unit else owned_copy_units(inp)
         if len(alias_targets[bare.casefold()]) == 1 and not per_unit:
             for off in short.get(bare.casefold(), ()):
@@ -335,20 +339,28 @@ class Bindings:
             self.compiled[ova].add(nva)
         for ova, nva in copies:
             self.compiled[ova].add(nva)
-        self._token_find, self._token_nodes = _token_components(bound | copies)
+        # An original VA and a compiled VA are different nodes even when the
+        # integers are equal. FillInt's original is FillTrippleByte's compiled
+        # address; tagging the side keeps those two routines apart. A routine
+        # that did not move is the edge ((0, va), (1, va)), still one token.
+        edges = [((0, ova), (1, nva)) for ova, nva in (bound | copies)
+                 if ova is not None and nva is not None]
+        self._token_find, self._token_nodes = _token_components(edges)
 
-    def call_token(self, call):
+    def call_token(self, call, side=0):
         """One token for calls of one routine, including many originals of it.
 
-        Direct, tail, indirect-table and dynamic calls share a token when
-        their targets are the same bound routine and, for the last two, the
-        same selector. Distinct bound homonyms stay distinct. Two calls on
-        one side never need a cross-side pair to be the same token.
+        `side` is 0 for an original call and 1 for a compiled call. Direct,
+        tail, indirect-table and dynamic calls share a token when their
+        targets are the same bound routine and, for the last two, the same
+        selector. Distinct bound homonyms stay distinct. Two calls on one
+        side never need a cross-side pair to be the same token.
         """
         selector = call.selector if call.kind in ('indirect_table', 'dynamic') else None
+        node = (side, call.target)
         if (call.kind in ('direct', 'tail', 'indirect_table', 'dynamic')
-                and call.target is not None and call.target in self._token_nodes):
-            return ('bound', call.kind, self._token_find(call.target), selector)
+                and call.target is not None and node in self._token_nodes):
+            return ('bound', call.kind, self._token_find(node), selector)
         if call.kind in ('direct', 'tail') and call.target is not None:
             return ('target', call.kind, call.target, None)
         return ('target', call.kind, call.target, selector)
@@ -441,23 +453,26 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
     tokens_a = list(range(len(a)))
     tokens_b = []
 
-    def interchangeable(x, y):
+    def interchangeable(x, y, side_x, side_y):
         # Bound calls share a component. Two originals of one compiled routine
         # are one token, and that does not ask equivalent(): they are not a
         # pair with each other. A call in a component is not the same token as
         # a call outside it, so a copy is not paired with an unbound homonym.
-        # Unbound calls keep the selector and name rule. Indirect memory calls
-        # are unbound and must not collapse across different selectors.
+        # The node is (side, address): an original VA that equals a compiled
+        # VA is not the same routine. Unbound calls keep the selector and
+        # name rule. Indirect memory calls are unbound and must not collapse
+        # across different selectors.
         nodes = bindings._token_nodes
-        x_bound = x.target in nodes
-        y_bound = y.target in nodes
+        x_bound = x.target is not None and (side_x, x.target) in nodes
+        y_bound = y.target is not None and (side_y, y.target) in nodes
         if x_bound and y_bound and x.kind == y.kind and x.kind in (
                 'direct', 'tail', 'indirect_table', 'dynamic'):
-            return bindings.call_token(x) == bindings.call_token(y)
+            return bindings.call_token(x, side_x) == bindings.call_token(y, side_y)
         if x_bound != y_bound:
             return False
         if (x.kind == y.kind and x.kind in ('direct', 'tail')
-                and x.target is not None and x.target == y.target):
+                and x.target is not None and x.target == y.target
+                and side_x == side_y):
             return True
         if not equivalent(x, y, bindings):
             return False
@@ -469,12 +484,12 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
 
     for y in b:
         candidates = [i for i, x in enumerate(a) if same(x, y)]
-        matched = [i for i in candidates if interchangeable(a[i], y)]
+        matched = [i for i in candidates if interchangeable(a[i], y, 0, 1)]
         chosen = matched or candidates
         tokens_b.append(chosen[0] if chosen else ('new', y.pc))
 
     for i, x in enumerate(a):
-        prior = next((j for j in range(i) if interchangeable(a[j], x)), None)
+        prior = next((j for j in range(i) if interchangeable(a[j], x, 0, 0)), None)
         if prior is not None:
             tokens_a[i] = tokens_a[prior]
     edits = list(difflib.SequenceMatcher(None, tokens_a, tokens_b, autojunk=False).get_opcodes())
@@ -595,10 +610,15 @@ def audit(inp, names=None, report_unpaired=False):
             if va not in paired and (scope is None or scope(name)):
                 findings.append(dict(function=name, original_pc=hex(va), classification='unpaired_function', side='original'))
         paired_new = {f.nva for f in inp.functions}
+        # A sibling group that pairs this compiled address already measured
+        # the routine. P1 must not call AoWE.CanConstructRoad unpaired when
+        # P4's alias claims that body.
+        measure = getattr(inp, 'measure', None)
+        sibling_compiled = measure.sibling_compiled(inp.text) if measure is not None else set()
         layout = names.layout
         for name, locs in inp.syms.items():
             for seg, off in locs:
-                if seg != '0001' or inp.text + off in paired_new:
+                if seg != '0001' or inp.text + off in paired_new or inp.text + off in sibling_compiled:
                     continue
                 unit = layout.owner(seg, off)
                 if compiled_scope is not None and not compiled_scope(unit, name):

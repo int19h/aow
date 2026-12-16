@@ -11,6 +11,8 @@ Unit.Name             Unit is the first component, symbol the second.
                       (unit, unit) and (unit, Finalization) are not measurements.
 Unit.Class.Method     Unit is the first component, symbol is Class.Method.
                       A group owns it when it owns that class and that unit.
+                      A unit this group lists, and no sibling copies, is in
+                      scope for every compiled symbol of that unit.
 Class.Method          Two parts, and the first is a class rather than a unit.
                       The group that lists the class owns it.
 Name<Owner            A unit token names that unit. A routine or a class names
@@ -84,6 +86,7 @@ def routine_identity(symbol, unit):
 def clear_caches():
     _selection.cache_clear()
     _alias_map.cache_clear()
+    _shared_copy_units.cache_clear()
 
 
 @lru_cache(maxsize=None)
@@ -231,6 +234,28 @@ def _owner_token_unit(owner, syms, ranges, owned):
     # No map: the token is the unit name the alias wrote down.
     if not ranges:
         return owner
+    return None
+
+
+def alias_owner_unit(key, syms, ranges):
+    """The unit a bare alias value is resolved in, or None for no constraint.
+
+    Unit.Name names that unit, including when this map has no range for it,
+    so a missing unit does not bind another unit's homonym. Class.Method and
+    Class.vmtNN do not name a unit.
+    """
+    if not key or key.count('.') != 1 or _FUN.fullmatch(key) or _SIZED.fullmatch(key):
+        return None
+    head, rest = key.split('.', 1)
+    if _VMT.fullmatch(rest):
+        return None
+    prefix = _key_prefix_unit(key, syms, ranges)
+    if prefix:
+        return prefix
+    if _class_method_units(head, syms, ranges):
+        return None
+    if ranges:
+        return head
     return None
 
 
@@ -429,15 +454,18 @@ def _group_known(name):
 
 
 class Claim:
-    __slots__ = ('address', 'identity', 'group', 'kind', 'source', 'own')
+    __slots__ = ('address', 'identity', 'group', 'kind', 'source', 'own', 'compiled')
 
-    def __init__(self, address, identity, group, kind, source, own):
+    def __init__(self, address, identity, group, kind, source, own, compiled=None):
         self.address = address
         self.identity = identity
         self.group = group
         self.kind = kind
         self.source = source
         self.own = own
+        # Map offset of the compiled body this claim pairs, or None when this
+        # map does not contain it. An original address is not a compiled one.
+        self.compiled = compiled
 
 
 class ClaimRegistry:
@@ -518,6 +546,22 @@ class ClaimRegistry:
         unit = identity[1] if identity and identity[0] == 'routine' else None
         return modules.counting_group(self.binary, claimants, unit) == group_name
 
+    def sibling_compiled(self, text):
+        """Compiled addresses a sibling group pairs and keeps.
+
+        A claim that does not resolve on this map does not hide a different
+        body. A copy is not a sibling pairing. The address is `text` plus the
+        claim's map offset, so an original VA cannot match a compiled PC.
+        """
+        found = set()
+        for row in self.rows:
+            if row.own or row.kind == 'copy' or row.compiled is None or not row.group:
+                continue
+            if row.address is None or not self.keeps(row.group, row.address, row.identity):
+                continue
+            found.add(text + row.compiled)
+        return found
+
     def owner_group(self, address, identity):
         """The group that measures this identity, among the claims on the address."""
         import modules
@@ -538,7 +582,15 @@ def _alias_group(binary, path, fallback):
     return modules.group_of_alias_file(binary, path) or fallback
 
 
-def _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, own):
+def _map_offset(syms, ranges, routine, key):
+    import match
+    loc = match.locate_alias(syms, routine, key, ranges)
+    if loc and loc[0] == '0001':
+        return loc[1]
+    return None
+
+
+def _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, own, compiled=None):
     import match
     address = match.alias_address(sigs, key)
     if address is None:
@@ -546,10 +598,10 @@ def _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, own)
     owned = owned_units_of(group) if group else ()
     identity = identity_of(routine, key, syms, ranges, owned, signatures_at(sigs, address))
     source = dict(file=match.alias_label(path), key=key, routine=routine)
-    rows.append(Claim(address, identity, group, 'alias', source, own))
+    rows.append(Claim(address, identity, group, 'alias', source, own, compiled))
 
 
-def _add_signature(rows, sigs, syms, ranges, group, original, name, own, binary):
+def _add_signature(rows, sigs, syms, ranges, group, original, name, own, binary, compiled=None):
     import match
     if original not in sigs:
         return
@@ -560,7 +612,7 @@ def _add_signature(rows, sigs, syms, ranges, group, original, name, own, binary)
         signature=original, routine=name)
     if own and group:
         source = dict(signature=original, routine=name)
-    rows.append(Claim(address, identity, group, 'signature', source, own))
+    rows.append(Claim(address, identity, group, 'signature', source, own, compiled))
 
 
 def build_registry(entries, sigs, syms, ranges, signature_pairs=(), siblings=(),
@@ -570,11 +622,13 @@ def build_registry(entries, sigs, syms, ranges, signature_pairs=(), siblings=(),
         _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group_name, True)
     for path, key, routine in siblings or ():
         group = _alias_group(binary, path, None)
-        _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, False)
+        _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, False,
+                   _map_offset(syms, ranges, routine, key))
     for original, name, _loc in signature_pairs or ():
         _add_signature(rows, sigs, syms, ranges, group_name, original, name, True, binary)
-    for group, original, name, _loc in sibling_signatures or ():
-        _add_signature(rows, sigs, syms, ranges, group, original, name, False, binary)
+    for group, original, name, loc in sibling_signatures or ():
+        offset = loc[1] if loc and loc[0] == '0001' else None
+        _add_signature(rows, sigs, syms, ranges, group, original, name, False, binary, offset)
     for ova, nva in copies or ():
         rows.append(Claim(ova, ('copy', nva), group_name, 'copy',
                           dict(copy=nva), True))
@@ -676,7 +730,8 @@ def in_scope_symbol(inp, name):
     if (len(parts) == 2 and parts[0].casefold() in unit_fold
             and not is_initializer(parts[0], parts[1])):
         return True
-    if len(parts) == 3 and parts[1].casefold() in class_fold:
+    if (len(parts) == 3 and parts[1].casefold() in class_fold
+            and parts[0].casefold() in owned_names(inp)):
         return True
     if len(parts) == 2 and parts[0].casefold() in class_fold:
         return True
@@ -692,14 +747,49 @@ def in_scope_symbol(inp, name):
     return False
 
 
+@lru_cache(maxsize=None)
+def _shared_copy_units(binary):
+    """Units copied by more than one group of this binary.
+
+    AoWE is one of them: P1 lists it and every interface slice copies it.
+    BehaviorAG is not: only P7 lists it.
+    """
+    import modules
+    counts = collections.Counter()
+    folded = binary.casefold()
+    for item in modules.GROUPS:
+        if item['binary'].casefold() != folded:
+            continue
+        for unit in modules.copy_units(item):
+            counts[unit.casefold()] += 1
+    return frozenset(unit for unit, count in counts.items() if count > 1)
+
+
+def outright_units(inp):
+    """Units this group lists and no sibling group of the binary copies.
+
+    With no binary, nothing is shared, so every listed unit is outright.
+    """
+    fold = {str(unit).casefold() for unit in (getattr(inp, 'unit_fold', ()) or ())}
+    path = getattr(inp, 'original_path', None)
+    name = getattr(path, 'name', None)
+    if not name:
+        return frozenset(fold)
+    return frozenset(fold - _shared_copy_units(name))
+
+
 def compiled_in_scope(inp, unit, name):
     """Whether a map symbol belongs to this invocation.
 
     The order is the original side's order. An alias claims its owner even
     when the symbol is an initializer. Unaliased (unit, unit) and
-    (unit, Finalization) are out. A program unit is then in scope. A method
-    is in scope only when this group owns the class and the unit. A bare
-    name is in scope only when the unit is one of the group's own units.
+    (unit, Finalization) are out. A program unit is then in scope. A unit
+    this group lists, and that no sibling group copies, is in scope for
+    every remaining compiled symbol, including a method of a class the
+    signature export does not name. AoWE is copied by every interface
+    slice, so it is not outright: a method there still needs the class and
+    the unit. Any other method needs both. A bare name needs the group's
+    own units.
     """
     if not getattr(inp, 'scoped', False):
         return True
@@ -708,6 +798,8 @@ def compiled_in_scope(inp, unit, name):
     if is_initializer(unit, name):
         return False
     if unit and unit.casefold() in program_units(inp):
+        return True
+    if unit and unit.casefold() in outright_units(inp):
         return True
     bare = (name or '').split('<', 1)[0]
     owned = owned_names(inp)

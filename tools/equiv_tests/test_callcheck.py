@@ -8,6 +8,7 @@ import addrcheck
 import callcheck
 import match
 import modules
+import ownership
 from .support import Image, p32
 
 
@@ -460,6 +461,79 @@ class CallCheckTests(unittest.TestCase):
         original = [call(0, 0x402000), call(1, 0x401000), call(2, 0x401000)]
         compiled = [call(0x10, 0x502000), call(0x11, 0x509000), call(0x12, 0x509000)]
         self.assertEqual([], callcheck.compare_calls(original, compiled, bindings))
+
+    def test_cross_side_equal_addresses_stay_distinct_tokens(self):
+        # Gfxepack TDIBSurface.Cls. FillInt's original VA is FillTrippleByte's
+        # compiled VA. The two routines must not become one token, and the
+        # real call lists must not report a sequence difference or a changed
+        # target. An unmoved routine, (va, va), is still one token.
+        bindings = callcheck.Bindings({(0x55004868, 0x5500485c), (0x55004874, 0x55004868)})
+
+        def call(pc, target, name):
+            return callcheck.Call(pc, 'direct', target, names=(name,))
+
+        original = [
+            call(0x55006029, 0x5500bbe0, 'GFXE.TGFXEPalette.GetNearestColor'),
+            call(0x55006040, 0x5501628c, 'System.@FillChar'),
+            call(0x5500604e, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x550060eb, 0x55004868, 'GFXE.FillInt'),
+            call(0x550060f6, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x55006139, 0x55004874, 'GFXE.FillTrippleByte'),
+            call(0x5500615b, 0x55004868, 'GFXE.FillInt'),
+        ]
+        compiled = [
+            call(0x5500601d, 0x5500bbec, 'GFXE.TGFXEPalette.GetNearestColor'),
+            call(0x55006034, 0x5501628c, 'System.@FillChar'),
+            call(0x55006042, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x550060df, 0x5500485c, 'GFXE.FillInt'),
+            call(0x550060ea, 0x550163e8, 'Graphics.ColorToRGB'),
+            call(0x5500612d, 0x55004868, 'GFXE.FillTrippleByte'),
+            call(0x5500614f, 0x5500485c, 'GFXE.FillInt'),
+        ]
+        classes = [row['classification'] for row in callcheck.compare_calls(original, compiled, bindings)]
+        self.assertNotIn('call_sequence_difference', classes)
+        self.assertNotIn('changed_call_target', classes)
+        self.assertNotEqual(bindings.call_token(call(0, 0x55004868, 'GFXE.FillInt'), 0)[2],
+                            bindings.call_token(call(0, 0x55004868, 'GFXE.FillTrippleByte'), 1)[2])
+        self.assertEqual(bindings.call_token(call(0, 0x55004868, 'GFXE.FillInt'), 0)[2],
+                         bindings.call_token(call(0, 0x5500485c, 'GFXE.FillInt'), 1)[2])
+        unmoved = callcheck.Bindings({(0x5501628c, 0x5501628c)})
+        self.assertEqual(unmoved.call_token(call(0, 0x5501628c, 'System.@FillChar'), 0)[2],
+                         unmoved.call_token(call(0, 0x5501628c, 'System.@FillChar'), 1)[2])
+
+    def test_sibling_paired_routine_is_not_unpaired(self):
+        # P4 aliases FUN_55770ff0 to CanConstructRoad. P1 must not report that
+        # compiled body as unpaired. P2AbAttack has no sibling claim. A sibling
+        # key that does not resolve (ConstructRoad) must not hide another body,
+        # including one whose address equals that original VA.
+        text = 0x400000
+        road, attack, other = 0xe0674, 0x2200, 0x55771068 - text
+        sigs = {'FUN_55770ff0': (0x55770ff0, 16), 'FUN_55771068': (0x55771068, 16)}
+        syms = {'CanConstructRoad': [('0001', road)], 'P2AbAttack': [('0001', attack)],
+                'Other': [('0001', other)]}
+        ranges = [('0001', 0, 0x2000000, 'AoWE')]
+        siblings = [('P4.json', 'FUN_55770ff0', 'CanConstructRoad'),
+                    ('P5.json', 'FUN_55771068', 'ConstructRoad')]
+        inp = NS(syms=syms, aliases={}, sigs=dict(sigs), functions=[], text=text, ranges=ranges,
+                 original_path=callcheck.Path('AoWEPACK.dpl'), units=['AoWE'], scoped=True,
+                 group_name='P1', sibling_entries=siblings, sibling_signatures=[],
+                 in_scope=lambda name: False, unit_fold={'aowe'}, class_fold=set(),
+                 conflicted=set(), copy_pairs=set(), alias_conflicts=())
+        inp.compiled_in_scope = lambda unit, name: ownership.compiled_in_scope(inp, unit, name)
+        layout = NS(owner=lambda seg, off: 'AoWE')
+        with patch('callcheck.addrcheck.MapLayout', return_value=layout), \
+                patch('callcheck.helper_addresses', return_value=({}, {})):
+            callcheck.complete_inputs(inp)
+            result = callcheck.audit(inp, NS(names=[{}, {}], layout=layout), report_unpaired=True)
+        compiled = [row['function'] for row in result['findings']
+                    if row['classification'] == 'unpaired_function' and row.get('side') == 'compiled']
+        self.assertNotIn('AoWE.CanConstructRoad', compiled)
+        self.assertIn('AoWE.P2AbAttack', compiled)
+        self.assertIn('AoWE.Other', compiled)
+        paired = inp.measure.sibling_compiled(text)
+        self.assertIn(text + road, paired)
+        self.assertNotIn(text + attack, paired)
+        self.assertNotIn(text + other, paired)
 
     def test_interface_slice_does_not_copy_a_linked_homonym(self):
         owned = callcheck.owned_copy_units(NS(

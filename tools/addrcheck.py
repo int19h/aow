@@ -103,6 +103,7 @@ class Inputs:
         self.map_path = mapf
         self.ranges = match.map_units(mapf)
         import modules
+        import ownership
         with open(sigf, encoding='utf-8') as f:
             self.sigs = {modules.signature_name(fn['name']): (int(fn['addr'], 16), fn['size'])
                          for fn in json.load(f)}
@@ -140,10 +141,10 @@ class Inputs:
             if on is None:
                 continue
             # Same rule as match.main: a bare unit routine is resolved in its
-            # unit. A dotted alias target (Class.Method) is not.
+            # unit. Class.Method and Class.vmtNN are not.
             owner = None
-            if occurrence is None and '<' not in name and '.' not in name and on.count('.') == 1:
-                owner = on.split('.')[0]
+            if occurrence is None and '<' not in name and '.' not in name:
+                owner = ownership.alias_owner_unit(on, self.syms, self.ranges)
             loc = occurrence or match.resolve(self.syms, name, unit=owner, ranges=self.ranges)
             if loc is None:
                 continue

@@ -171,9 +171,10 @@ def alias_address(sigs, key):
 
 def locate_alias(syms, name, original, ranges):
     """The map occurrence an alias names, by the rule the pairs use."""
+    import ownership
     owner = None
-    if '<' not in name and '.' not in name and original.count('.') == 1:
-        owner = original.split('.')[0]
+    if '<' not in name and '.' not in name:
+        owner = ownership.alias_owner_unit(original, syms, ranges)
     return resolve(syms, name, unit=owner, ranges=ranges)
 
 
@@ -487,6 +488,7 @@ def main():
 
     from types import SimpleNamespace
     from match_flow import helper_addresses
+    import ownership
     helpers = helper_addresses(SimpleNamespace(old=old, syms=syms, text=text_va))
     total = ident = 0
     total_bytes = ident_bytes = 0
@@ -495,13 +497,11 @@ def main():
             print('%-40s no original' % name)
             continue
         # A unit routine's map name is the bare identifier (Register) and its
-        # signature is Unit.Name. An alias such as Class.vmt0C -> Class.Method
-        # also has a one-dot original name, but the map name contains a dot;
-        # scoping that to a unit called "Class" drops the pair.
+        # signature is Unit.Name. Class.vmt0C and Class.Method do not name a
+        # unit; alias_owner_unit leaves those unconstrained.
         owner = None
-        if (occurrence is None and '<' not in name and '.' not in name
-                and orig_name.count('.') == 1):
-            owner = orig_name.split('.')[0]
+        if occurrence is None and '<' not in name and '.' not in name:
+            owner = ownership.alias_owner_unit(orig_name, syms, ranges)
         loc = occurrence or resolve(syms, name, unit=owner, ranges=ranges)
         if loc is None:
             print('%-40s not in map (unreferenced, smart-linked out?)' % name)
