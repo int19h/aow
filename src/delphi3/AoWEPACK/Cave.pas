@@ -82,13 +82,6 @@ type
 const
   WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
 
-type
-  TCaveMoveData = packed record
-    Reserved: array[0..48] of Byte;
-    Costs: array[0..15, 0..15] of Shortint;
-  end;
-
-
 constructor TCave.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -218,19 +211,26 @@ begin
       TCaveFieldFlags(Pointer(Info.MapField)^).Flags or $8000;
 end;
 
-procedure TCave.MoveExclusive(const Info: HSEngine.THSSenderInfo); { Unmatched: tried reorder case bodies down before up; down/up case order and typed Self selector. }
-var Field: TMapField;
+procedure TCave.MoveExclusive(const Info: HSEngine.THSSenderInfo);
+var
+  Field: TMapField;
 begin
   if Info.HN = 0 then
   begin
     case FEntrance of
-      ceUp: Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx - 1);
-      ceDown: Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx + 1);
-    else Field := nil;
+      ceDown:
+        Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx + 1);
+      ceUp:
+        Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx - 1);
+    else
+      Field := nil;
     end;
+    { K80 trick: keep Self in EBX through the case. }
+    repeat Self := Self; until True;
     { Original dereferences the destination even for an idle entrance. }
-    TMoveControl(Info.Sender).ExecuteExternalMove(TAoWMapField(Info.MapField), TAoWMapField(Field),
-      TCaveMoveData(Pointer(Info.Sender)^).Costs[Field.TerrainType, Field.OverlayType]);
+    TMoveControl(Info.Sender).ExecuteExternalMove(
+      TAoWMapField(Info.MapField), TAoWMapField(Field),
+      TMoveControl(Info.Sender).FMovePointTable[Field.TerrainType, Field.OverlayType]);
   end;
 end;
 
