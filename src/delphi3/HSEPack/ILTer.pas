@@ -89,16 +89,16 @@ end;
 function TILTerrainMO.ValidTerrainType(TerrainType: Integer): Boolean;
 var
   Index: Integer;
-  Sequences: TImageSequenceList;
-begin { Tried local order, index identity/shift, receiver cast and indexed property; argument order still differs. }
+  { The sequence list is read twice in place of a local. }
+begin { A one-pass repeat of identities keeps the original ESI/EDI allocation. }
   if TerrainType >= 0 then
   begin
-    Index := GetTerrainTypeImage(TerrainType);
-    Sequences := FResource.ImageSequenceList;
-    if Sequences = nil then
+    Index := GetTerrainTypeImage(TerrainType); repeat Index:=Index; Self:=Self; Self:=Self; until True;
+    { Assignments above are allocator identities only. }
+    if FResource.ImageSequenceList = nil then
       Result := FResource.ImageLibrary.ImageExist(Index)
     else
-      Result := Sequences.GetImageSequence(Index) <> nil;
+      Result := FResource.ImageSequenceList.GetImageSequence(Index) <> nil;
   end
   else
     Result := False;
