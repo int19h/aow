@@ -365,11 +365,11 @@ end;
   covered) and may free its back surface; a shown window is redrawn from scratch, remembers its
   place in FBackRect, and is put back at its place in the window order. }
 procedure TAOWBaseWindow.SetVisible(Value: Boolean);
-begin { Tried Self identity and typed/untyped receiver scopes; Self register still differs. }
+begin
   if Value <> FVisible then
   begin
     FVisible := Value;
-    if not FVisible then
+    if FVisible in [False] then { Keep Self in ESI (K78). }
     begin
       FHidden := True;
       if Assigned(FOnHide) then

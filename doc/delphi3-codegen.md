@@ -61,6 +61,8 @@
 | `sete al; mov ebx,eax` instead of `sete bl` | Name the first byte-returning call before comparing it with the second (K74). |
 | No incoming DL spill/reload around an enum-returning call | Assign the enum result to an enum local before testing set membership (K75, O+). |
 | Recomputed coordinate sums instead of shared sums | Try a hard class cast at each Sender field read in the multi-argument expression (K76, O+). |
+| Self saved in ESI even when EBX is unused | Check the virtual slot and the form of a set test. A byte mask can keep the same TEST and change the save (K78). |
+| Self and another receiver trade EBX and ESI | Count field reads before common subexpression elimination. Try repeating an already loaded field in place of a local (K79). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -3870,3 +3872,61 @@ New refinements above are counted only as new.
 Rx3's enum temporary and rx4's numeric locals are accounted for by K75 and
 K77, respectively; repeated mentions in the body and New source forms section
 are not extra forms. Rx4's two enum/Ord matches are one claim, NR07.
+
+## 13. Saved registers under O+
+
+### K78. A set test and a virtual call can change the only saved register
+
+In a small method with one long-lived receiver, changing the target VMT slot
+can change the save even when nothing uses EBX in the body. At a fixed slot,
+the source form of a preceding condition can do the same.
+
+**slot_mask: O+: different.** TBase declares 64 empty virtual procedures
+Ping0 through Ping63 in order, starting at VMT offset zero. TObj descends
+from TBase, with a one-byte set FS at +4 and an empty nonvirtual procedure
+Touch. G is a global TObj and msEditting is element 1 of the set.
+
+```pascal
+{ A } Touch; if not (msEditting in G.FS) then Ping47;
+{ B } Touch; if Byte(G.FS) and 2 = 0 then Ping47;
+```
+
+A starts `+00 push esi; +01 mov esi,eax`, B `+00 push ebx; +01 mov ebx,eax`.
+Both emit `+0f test byte ptr [eax+4],2; +13 jne +1f` and
+`+19 call dword ptr [edx+$bc]`. Only the register holding Self changes.
+For Ping0 through Ping63, A saves ESI at 47..62 and B at 55..62.
+Both save EBX at 46 and 63. These ranges apply to this body. In particular,
+the slot alone does not predict the result in a different method.
+
+TStructure.Select uses the mask derived from Ord(msEditting). In
+TAOWBaseWindow.SetVisible and TAOWPanel.SetVisible the reverse direction
+works. The trick `if FVisible in [False] then` in place of
+`if not FVisible then` keeps `test al,al` just after the store but moves
+Self to ESI. It depends on the byte already being available in AL. In a
+control reading the field from memory, the singleton test adds a load.
+For the menu's comparison with True, `in [True]` changes CMP to SUB.
+
+### K79. Field reference counts can outweigh parameter order
+
+**receiver_reads: O+: different.** TObj has F:Integer at +4. Touch is an
+empty nonvirtual global procedure taking one Integer. Both methods take
+Sender:TObj in EDX.
+
+```pascal
+{ A } Touch(0); Touch(F); Touch(Sender.F); Touch(Sender.F);
+{ B } Touch(0); Touch(F); Touch(Sender.F); Touch(Sender.F); Touch(Sender.F);
+```
+
+A emits `+02 mov esi,edx; +04 mov ebx,eax`, B
+`+02 mov ebx,edx; +04 mov esi,eax`. For one through six reads of each
+field in this straight-line pattern, Sender gets EBX exactly when its
+read count exceeds Self's by at least two. Reversing the two groups of
+reads leaves the threshold unchanged. This test does not cover loops,
+byte parameters or virtual calls.
+
+In TItemEditForm.EditBtnClick, a dialog created by a `with` expression
+supplies the selected index. With `Index := FSelectedIndex` before the
+guard, Self gets EBX and the dialog gets ESI. Reading FSelectedIndex
+directly in both the guard and the setter argument exchanges them.
+Both versions load the field once, then use `cmp eax,-1; je ...; mov edx,eax`.
+There is no intervening call or write to the field.

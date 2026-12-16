@@ -1203,10 +1203,10 @@ begin
     Sound.PlaySample(TStructureResource(FResource).FSelectSFX);
 end;
 
-procedure TStructure.Select; { Tried Self identity, Pointer identity, typed with; Pointer identity after inherited call; still differs. }
+procedure TStructure.Select;
 begin
   inherited Select;
-  if not (msEditting in AoWHSMap.Status) then PlaySelectSample;
+  if Byte(AoWHSMap.Status) and (1 shl Ord(msEditting)) = 0 then PlaySelectSample;
 end;
 
 procedure TStructure.Unselect;

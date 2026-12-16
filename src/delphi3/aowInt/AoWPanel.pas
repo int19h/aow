@@ -189,11 +189,11 @@ end;
 { SetVisible: showing sets the back rectangle and marks the panel hidden (original bug: FHidden
   set instead of cleared) }
 procedure TAOWPanel.SetVisible(Value: Boolean);
-begin { Tried Self identity and typed/untyped receiver scopes; Self register still differs. }
+begin
   if Value <> FVisible then
   begin
     FVisible := Value;
-    if not FVisible then
+    if FVisible in [False] then { Keep Self in ESI (K78). }
     begin
       FHidden := True;
       if Assigned(FOnHide) then

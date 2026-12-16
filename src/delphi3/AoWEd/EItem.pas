@@ -220,17 +220,15 @@ end;
 
 
 procedure TItemEditForm.EditBtnClick;
-var Index: Integer;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
+begin
   with TItemSelectionDlg.CreateSelection(Self, FItem.FItemType) do
   begin
     SetSelectedIndex(FItem.FItemGFXIndex);
     if ShowModal = mrOK then
     begin
-      Index := FSelectedIndex;
-      if Index <> -1 then
+      if FSelectedIndex <> -1 then
       begin
-        FItem.SetItemGFXIndex(Index);
+        FItem.SetItemGFXIndex(FSelectedIndex);
         PreviewImagePanel.Invalidate;
       end;
     end;
