@@ -361,7 +361,8 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   same-named routine of another unit, kept as a copy, does not bind the call. Two calls that
   reach two different bound routines of one name in one unit are a sequence difference when
   their order changes, and they are not a changed target. Unnamed calls of one target are one
-  token. A same-named copy of a routine stands for that routine on both sides of the comparison,
+  token. The token's address is tagged with its side, so an original address equal to a compiled
+  address is not one routine; a routine that did not move is still one token. A same-named copy of a routine stands for that routine on both sides of the comparison,
   so an unbound call of the name is not that copy.
 - One original address names one routine, and the checkers measure that routine once. The claim
   may be an alias or a signature, in this group or in another group of the same binary. Two alias
@@ -379,6 +380,7 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   `FUN_` original of a binary with several groups is in scope for exactly one group's casecheck
   and `callcheck --all`. A `Name<Class.Method` alias and a `FUN_` or `address:size` alias claim
   the map unit of that symbol. A program's own `.pas` units are in scope for the unpaired scan.
+  A compiled body that another group of the same binary pairs is not an unpaired row of this group.
 
 `tools/ownership.py` is the only resolver those checkers use, and its claim registry is the
 only place that decides a conflict or a second measurement. A signature pairing, an alias, a
@@ -388,7 +390,7 @@ conflict, and it does not bind a compiled call.
 | Key | Rule |
 | --- | --- |
 | `Unit.Name` | The first component is the unit. `(unit, unit)` and `(unit, Finalization)` are not measurements. |
-| `Unit.Class.Method` | A group owns it when it owns that class and that unit. |
+| `Unit.Class.Method` | A group owns it when it owns that class and that unit. A unit this group lists, and that no sibling copies, is in scope for every compiled symbol. |
 | `Class.Method` | The first component is a class, not a unit. The group that lists the class owns it. The key is the same routine as the alias of that method. |
 | `Name<Owner` | The owner token selects the unit. Several units are cut down to the units this group owns. |
 | `FUN_` and `addr:size` | The unit is the value symbol's unit, cut down the same way. |
@@ -533,15 +535,32 @@ AbilityP's 17 methods are `PassiveAb.TImmunityAbility.Create`, `GetImmunityTypes
 `GetDamageValueEx`, `GetOffensiveStrength`, `Remove`, `fcExecuteCombatCommand`,
 `fcGetDamageValueEx`, `fcPrefetchCombatCommands`). P1's 2,964 methods are `AoWE` class methods.
 The 3,081 compiled `AoWE` symbols that are not initializers are those methods plus 117 `AoWE`
-unit routines, which stay because P1 owns `AoWE`. The 8 initializers are the unit name and
+unit routines. The 8 initializers are the unit name and
 `Finalization` of `Animation`, `AoWE`, `AoWReg` and `EventLog`. P7's two methods are
 `BehaviorAG.TRegistrator.MapLoaded` and `IndependentAG.TRegistrator.MapLoaded`, and P8's is
-`MainAG.TRegistrator.MapLoaded`: `TRegistrator` is not a class those parts list, so owning the
-unit is not enough. P7's `changed_call_target` stays 1, and AoW's stays 6. Small's two symbols
-are map entries in `zlib` whose name is `.`; a dotted name is a method, and that class is empty.
+`MainAG.TRegistrator.MapLoaded`. `TRegistrator` is not a class those parts list.
+Small's two symbols are map entries in `zlib` whose name is `.`.
 Ilpack, Grids, aowDPlay, VideoP, SoundP, Adcpack, aowFXpck, P2, P3, P4 and P5 did not move.
 No classification other than `unpaired_function` moved once the class-method identity was in
 place.
+
+The same sweep, compiled from ebb57d7, again reproduces every match, address, case and call
+count in this section. `callcheck --all` on the hosts above, and `callcheck --build` on that
+round's game build, use the rules that follow. A call token is the side and the address, so an
+original virtual address that equals a compiled one is not the same routine, and a routine that
+did not move stays one token. A compiled address that a sibling group pairs is not an unpaired
+row. A unit this group lists, and that no sibling copies, is in scope for every compiled symbol.
+`AoWE` is copied by every interface slice, so it is not such a unit. P1's unpaired count is 71:
+the 6 original `FUN_` rows stay, and 52 compiled `AoWE` routines leave because P2 (24), P3 (2),
+P4 (6) and P5 (20) pair them. The 65 that stay are compiled `AoWE` helpers from `P2AbAttack`
+through the `P5` names. P7's unpaired count is 2, both `TRegistrator.MapLoaded` methods. P8's
+stays 1: `MainAG.TRegistrator.MapLoaded` returns, and `MainAG.CompareFortifyUnits` leaves because
+P7 pairs that body (`557daed8:115`, compiled `0x549284`). Small's unpaired count is 73 because
+the two `zlib` symbols named `.` belong to a unit Small lists alone. No other group's
+classification moved, and the call-sequence differences in P2, P4 and P5 stay. The game build
+drops Gfxepack's three false findings on `GFXE.TDIBSurface.Cls` (two `call_sequence_difference`,
+one `changed_call_target`). `GFXE.FillInt` and `GFXE.FillTrippleByte` meet at `0x55004868`. No
+other module's counts moved. P7's `changed_call_target` stays 1, and AoW's stays 6.
 
 `python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
 `src/delphi3` tree for aliases and interface slices. Part slices are taken from the tree being
