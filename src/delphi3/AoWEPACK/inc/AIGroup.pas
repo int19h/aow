@@ -4383,14 +4383,14 @@ begin
   end;
 end;
 
-function TAIMoveExecuterUnitList.Transporter(Selection: Byte): TAIMoveExecuterUnit; { Tried receiver casts, zero-shift indexes and index copies; still differs. }
+function TAIMoveExecuterUnitList.Transporter(Selection: Byte): TAIMoveExecuterUnit; { Dead := I keeps the loop count in EDI and I in ESI. }
 var
-  I: Integer;
+  I, Dead: Integer;
 begin
   Result := nil;
   for I := 0 to Count - 1 do
   begin
-    if Selection and 1 <> 0 then
+    Dead := I; if Selection and 1 <> 0 then
       if TAIMoveExecuterUnit(FChildren.List^[I]).FUnit.GetTransporter then
       begin
         Result := TAIMoveExecuterUnit(FChildren.List^[I]);
@@ -4596,28 +4596,28 @@ begin
   Result := Integer(FLocation) = Integer(FBoardingPoint);
 end;
 
-function TAIMoveExecuterArmy.Moves(Selection: Byte): Integer; { Tried receiver casts, zero-shift indexes and index copies; still differs. }
+function TAIMoveExecuterArmy.Moves(Selection: Byte): Integer; { Dead := I keeps the loop count in EDI and I in ESI. }
 var
-  I: Integer;
+  I, Dead: Integer;
 begin
   Result := $FFFF;
   for I := 0 to Count - 1 do
   begin
-    if Selection and 1 <> 0 then
+    Dead := I; if Selection and 1 <> 0 then
       if Result > GetUnits(I).FUnit.GetMoves then Result := GetUnits(I).FUnit.GetMoves;
     Selection := Selection shr 1;
   end;
   if Result = $FFFF then Result := -1;
 end;
 
-function TAIMoveExecuterArmy.MovePoints(Selection: Byte): Integer; { Tried receiver casts, zero-shift indexes and index copies; still differs. }
+function TAIMoveExecuterArmy.MovePoints(Selection: Byte): Integer; { Dead := I keeps the loop count in EDI and I in ESI. }
 var
-  I: Integer;
+  I, Dead: Integer;
 begin
   Result := $FFFF;
   for I := 0 to Count - 1 do
   begin
-    if Selection and 1 <> 0 then
+    Dead := I; if Selection and 1 <> 0 then
       if Result > GetUnits(I).FUnit.GetMovePoints then Result := GetUnits(I).FUnit.GetMovePoints;
     Selection := Selection shr 1;
   end;
