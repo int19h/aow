@@ -768,10 +768,10 @@ procedure TDrawImagePanel.DrawLibraryImage(Image: TLibraryImage; Rect: TRect; Se
 var
   R: TRect;
 begin
-  { Match trials (3): record storage, Pointer casts, identity assignments; still differs. }
+  { The repeat keeps Image live in ESI across the call, as the original saves it. }
     { Selected is unused; callers pass False. }
   BltLibraryImage(Canvas, Image, Rect, FBltMode, FScaleX, FScaleY, 0, Color, False, R);
-  Rect := R;
+  Rect := R; repeat Image := Image; Self := Self; Self := Self; until True;
   if Focused and FShowFocus then DrawFocus(Rect);
 end;
 

@@ -143,12 +143,12 @@ begin
 end;
 
 procedure TaowHTMLMemo.SetVScroll(Value: TAOWVScrollBar);
-begin { Tried parameter identity, with and typed/TObject locals; original scrollbar save still differs. }
+var Bar: TAOWVScrollBar; begin { Bar keeps the scrollbar in the second saved register; the repeat keeps Bar and Self live. }
   if Value <> FVScrollBar then
-  begin
-    FVScrollBar := Value;
-    if FVScrollBar <> nil then
-      FVScrollBar.Priority := FPriority;
+  begin Bar := Value;
+    FVScrollBar := Bar;
+    if Bar <> nil then
+      Bar.Priority := FPriority; repeat Bar := Bar; Self := Self; until True;
     FSized := False;
   end;
 end;

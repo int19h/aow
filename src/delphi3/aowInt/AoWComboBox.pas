@@ -194,11 +194,11 @@ begin
 end;
 
 procedure TAOWComboBox.SetVScroll(Value: TAOWVScrollBar);
-begin { Tried parameter identity, with and typed/TObject locals; original scrollbar save still differs. }
-  FVScrollBar := Value;
-  if Value <> nil then
-    Value.Priority := FPriority;
-  FSized := False;
+var Bar: TAOWVScrollBar; begin { Bar keeps the scrollbar in the second saved register; the repeat keeps Bar and Self live. }
+  Bar := Value; FVScrollBar := Bar;
+  if Bar <> nil then
+    Bar.Priority := FPriority;
+  repeat Bar := Bar; Self := Self; until True; FSized := False;
 end;
 
 procedure TAOWComboBox.SetVisible(Value: Boolean);

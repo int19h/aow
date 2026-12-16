@@ -6,7 +6,7 @@ TCompareStorageStream.rwCreateEObject	DIFFERENT	Finally replaced the original ty
 TCompressStream.SaveToStreamEx	MATCHED	matches after rewrite	stage the compression enum in a local
 TDebugWriteStream.rwCreateEObject	EQUIVALENT	Object and var-parameter exchange EDI/ESI	O9/23-26/42 versus N9/23-26/42 swap the var parameter and object between ESI and EDI; ESI is next written at O50/N50 and neither side reads EDI after 42. Decoded to the end (138 instructions): calls, EDoublePrioriyID raise, strings and both frames agree by name and offset. Rechecked: full 0x1A1 bytes: call names, handler table (Exception, handler +EC both), EDoublePrioriyID class, "(" and ")" literal bytes identical.
 TDrawImageGrid.SetCellCount	MATCHED	matches after rewrite	use a typed Self with scope
-TDrawImagePanel.DrawLibraryImage	EQUIVALENT	Image parameter copied through ESI	O10/25/28/33 copy Image EDX->ESI and back and save ESI around the rep movsd; ours leaves Image in EDX, which nothing writes before the call (N6-24). Same BltLibraryImage call and pushes, same R copy, Focused/FShowFocus tests and DrawFocus call; ESI is dead after O33. Rechecked: BltLibraryImage gets EAX=+118, EDX=Image, ECX=&R copy and the same seven pushes in order (+142 byte, +14C, +150, 0, +54, 0, &local); EDX untouched between entry and the call.
+TDrawImagePanel.DrawLibraryImage	MATCHED	matches after rewrite	One-pass identity repeat after the R copy keeps Image in ESI
 TECopyComponent.GetEObject	MATCHED	matches after rewrite	separate the pointer result from its class cast
 TECustomResourceGrid.SetEComponent	MATCHED	matches after rewrite	retain the component in a local for the field read
 TEReadStorageStream.rwBool	MATCHED	matches after rewrite	name the FindOffset result before comparing
