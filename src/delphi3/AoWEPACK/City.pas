@@ -587,11 +587,11 @@ begin
   end;
 end;
 
-procedure TCityProductionControl.Update; { Unmatched: tried identity assignment to Self; Pointer identity assignment to Self; zero-shift receiver before field access (5 variants total). }
-begin
+procedure TCityProductionControl.Update;
+begin repeat { one-pass repeat gives the original register homes }
   inherited Update;
   if FUpdateCount = 0 then FCity.Update;
-end;
+until True; end;
 
 procedure TCityProductionControl.GetLocation(var X, Y, L: Shortint);
 begin
@@ -1688,8 +1688,8 @@ begin
   CheckRebellion;
   if FOverlay.FMode = omShowRazeAnimation then FOverlay.SetMode(omIdle);
 end;
-
-procedure TCity.UpdateCrops; { Unmatched: tried identity assignment to Self; Pointer identity assignment to Self; zero-shift receiver before field access (5 variants total). }
+{ Implementation-only view of the city for the income call; never instantiated, fields never accessed. } type TCropView = class(TCity) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public function GetEditMode: Boolean; override; abstract; function GetRazed: Boolean; override; abstract; procedure UpdateIncome; override; abstract; end;
+procedure TCity.UpdateCrops;
 var Count: Integer;
 begin
   if not GetEditMode then
@@ -1699,7 +1699,7 @@ begin
     else Count := -1;
     if Count <> -1 then SetCropCount(Count);
     UpdateCropSettings;
-    UpdateIncome;
+    TCropView(Self).UpdateIncome;
   end;
 end;
 
@@ -2033,11 +2033,11 @@ begin
   Result := FName;
 end;
 
-procedure TCity.SetName(Name: string); { Unmatched: tried identity assignment to Self; Pointer identity assignment to Self; zero-shift receiver before field access (5 variants total). }
-begin
+procedure TCity.SetName(Name: string);
+begin repeat { one-pass repeat gives the original register homes }
   FName := Name;
   Update;
-end;
+until True; end;
 
 procedure TCity.SetWallType(WallType: Byte);
 begin
