@@ -1347,9 +1347,9 @@ begin
     FProgressDlg.ProgressPanel.Repaint;
   end;
 end;
-
+type { TMapView: implementation-only view of THSMap for the editor's map activation calls; never instantiated. } TMapView = class(THSMap) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end;
 function THSMEdit.LoadHSM(const FileName: string): Boolean;
-begin { Tried Self identity, receiver scope and named editor; Self/filename registers still differ. }
+begin
   FHSMapFileName := FileName;
   FProgressDlg := TProgressDlg.Create(Self);
   FProgressDlg.Caption := FHSEngine.TranslateText(LoadingStr) + ' ' + ExtractFileName(FileName);
@@ -1361,7 +1361,7 @@ begin { Tried Self identity, receiver scope and named editor; Self/filename regi
   FProgressDlg.Free;
   if FHSEngine.HSMap <> nil then
   begin
-    FHSEngine.HSMap.Activate;
+    TMapView(FHSEngine.HSMap).Activate;
     FHSEngine.HSMap.ResetModified;
     Result := True;
   end
@@ -1390,12 +1390,12 @@ begin
 end;
 
 function THSMEdit.Close: Boolean;
-begin { Tried Boolean staging, result cast and map receiver casts; result spill still differs. }
+begin
   Result := CanCloseMap;
   if Result and (FHSEngine.HSMap <> nil) then
   begin
     if msActivated in FHSEngine.HSMap.Status then
-      FHSEngine.HSMap.Deactivate;
+      TMapView(FHSEngine.HSMap).Deactivate;
     DeActivate;
     FHSEngine.CloseHSM(nil);
     FHSMapFileName := 'noname.hsm';

@@ -161,18 +161,18 @@ begin end;
 
 procedure TIWindow.ProdOrb1Draw;
 begin end;
-
-procedure TIWindow.CenterClick; { Tried direct item-bag coordinate paths; no exact match. }
-begin
+type { TCenterView: implementation-only view of TAoWHSMap for the centering calls; never instantiated. } TCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+procedure TIWindow.CenterClick;
+var Bag: TItemHS; begin
   General.PlayButtonSound(0);
-  if FItemBag <> nil then
+  Bag := FItemBag; if Bag <> nil then
   begin
-    with FItemBag do AoWHSMap.CenterViewTo(Xhx, FItemBag.Yhx, FItemBag.Lhx);
-    AoWHSMap.PlayCenterAnimation(FItemBag.Xhx, FItemBag.Yhx, FItemBag.Lhx);
+    TCenterView(AoWHSMap).CenterViewTo(Bag.Xhx, FItemBag.Yhx, FItemBag.Lhx);
+    AoWHSMap.PlayCenterAnimation(FItemBag.Xhx, FItemBag.Yhx, FItemBag.Lhx); Exit;
   end
   else
   begin
-    AoWHSMap.CenterViewTo(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
+    TCenterView(AoWHSMap).CenterViewTo(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
     AoWHSMap.PlayCenterAnimation(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
   end;
 end;

@@ -62,11 +62,11 @@ begin
   General.PlayButtonSound(0);
   RebelWin.Visible := False;
 end;
-
-procedure TCityRebelDlg.CenterButClick; { Tried with/local receiver; explicit location receiver; no exact match. }
+type { TCenterView: implementation-only view of TAoWHSMap for the centering call; never instantiated. } TCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+procedure TCityRebelDlg.CenterButClick;
 begin
   General.PlayButtonSound(0);
-  with FEvent do AoWHSMap.CenterViewTo(FXhx, FYhx, FLhx);
+  with FEvent do TCenterView(AoWHSMap).CenterViewTo(FXhx, FYhx, FLhx);
 end;
 
 procedure TCityRebelDlg.RebelWinHide;
