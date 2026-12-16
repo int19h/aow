@@ -132,14 +132,14 @@ begin
     end;
 end;
 
-function TArena.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; { Unmatched: tried make Self addressable and cast event through Pointer; addressable Self and named arena-event receiver; addressable Self and zero-shift arena-event receiver. }
-var I: Integer; AUnit: TAbstractUnit; ErrorText: string;
-begin
+function TArena.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; { Taking Self's address and the empty repeat fix the frame and register choices. }
+var SelfAddr: Pointer; I: Integer; AUnit: TAbstractUnit; ErrorText: string;
+begin SelfAddr := @Self;
   Result := inherited ExecuteTE(A1, Executer);
   if A1.FAction = 1 then
     if CanTrainUnits(A1.FParam, TArenaTE(A1).FUnitIDs, ErrorText) then
     begin
-      for I := 0 to TArenaTE(A1).FUnitIDs.Count - 1 do
+      repeat until True; for I := 0 to TArenaTE(A1).FUnitIDs.Count - 1 do
       begin
         AUnit := AoWHSMap.FUnitControl.FindUnit(TArenaTE(A1).FUnitIDs[I]);
         if AUnit <> nil then

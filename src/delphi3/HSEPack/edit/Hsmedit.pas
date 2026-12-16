@@ -416,16 +416,16 @@ end;
 function THSMEdit.CopyHS: Boolean;
 var
   Selection: THexagonSpriteSelection;
-  I: Integer;
-begin { Tried Self cast, explicit copy object and Boolean local; private locations still differ. }
-  Result := False;
-  Selection := FHSEngine.HSMap.Selection;
+  I: Integer; H: THexagonSprite;
+begin { Self-assigning repeat blocks and the sprite local fix the register and stack slot choices. }
+  Result := False; repeat Result := Result; until True;
+  Selection := FHSEngine.HSMap.Selection; repeat Selection := Selection; until True;
   if Selection.GetCount <> 0 then
   begin
     with TECopyComponent.Create(Self) do
     begin
       for I := Selection.GetCount - 1 downto 0 do
-        EObjectList.Add(Selection.GetHS(I));
+        begin H := Selection.GetHS(I); EObjectList.Add(H); end;
       if Count <> 0 then
       begin
         CopyToClipboard(FHSEngine, GetCopyPasteHSIDstring);

@@ -154,7 +154,7 @@ var
   MapLevel: TMapLevel;
   NeighbourTerrain, OwnTerrain: Integer;
   IL: TCustomImageLibrary;
-  Image: Integer;
+  { No image local: FTransitions[Side] is read twice as in the original. }
 begin
   Shifted := False;
   FTransitions[Side] := 255;
@@ -166,7 +166,7 @@ begin
   begin
     NeighbourTerrain := MapLevel.GetField(NXhx, NYhx).TerrainType;
     OwnTerrain := GetTerrain(0);
-    if (OwnTerrain <> NeighbourTerrain) and (OwnTerrain >= 0) and
+    if (NeighbourTerrain <> OwnTerrain) and (OwnTerrain >= 0) and
       (NeighbourTerrain >= 0) and (NeighbourTerrain <> 8) and (NeighbourTerrain <> 7) and
       (NeighbourTerrain <> 15) and (OwnTerrain <> 15) then
     begin
@@ -219,7 +219,7 @@ begin
         if OwnTerrain = 6 then
         begin
           { Original unreachable branch retained: the outer condition excludes terrain 0. }
-          if NeighbourTerrain = 0 then
+          if NeighbourTerrain shl 0 = 0 then { shl 0 keeps the test in a register }
             FTransitions[Side] := Side + $60
           else
           begin
@@ -240,10 +240,10 @@ begin
   end;
   if FTransitions[Side] <> 255 then
   begin
-    IL := TAoWHexagonResource(FResource).FTransitionLibrary;
-    Image := FTransitions[Side];
-    if Image < IL.Count then
-      if IL[Image] <> nil then
+    repeat until True; IL := TAoWHexagonResource(FResource).FTransitionLibrary; { empty repeat orders the loads }
+    { Bounds check and lookup re-read FTransitions[Side]. }
+    if FTransitions[Side] < IL.Count then
+      if IL[FTransitions[Side]] <> nil then
       begin
         Inc(FTransitionSides, 1 shl Side);
         if Shifted then Inc(FTransitionSides, 1 shl (Side + 3));
