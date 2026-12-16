@@ -171,17 +171,17 @@ begin
     TriggerArmyDamage(ArmyHS);
 end;
 
-procedure TPoisonPlant.RestoreTerrain; { Unmatched: tried identity assignment to Self; Pointer identity assignment to Self; TObject cast destructor receiver (5 variants total). }
+procedure TPoisonPlant.RestoreTerrain;
 var
   MapF: TMapField;
   OriginalOverlay: Shortint;
-begin
+begin repeat { one-pass repeat gives the original register homes }
   MapF := TMapField(Owner);
   OriginalOverlay := FOriginalOverlay;
   Destroy;
   if OriginalOverlay > 0 then
     AoWHSMap.PlaceTerrain(MapF.Xhx, MapF.Yhx, MapF.Lhx, MapF.TerrainType, OriginalOverlay);
-end;
+until True; end;
 
 procedure TPoisonPlant.NewTurn(Player: Shortint);
 var

@@ -182,17 +182,17 @@ begin
   Stream.rwShortintEx(FOriginalOverlay, -1, 42);
 end;
 
-procedure TRaisedMountain.RestoreTerrain; { Unmatched: tried identity assignment to Self; Pointer identity assignment to Self; TObject cast destructor receiver (5 variants total). }
+procedure TRaisedMountain.RestoreTerrain;
 var
   Field: TMapField;
   Overlay: Shortint;
-begin
+begin repeat { one-pass repeat gives the original register homes }
   Field := TMapField(Owner);
   Overlay := FOriginalOverlay;
   Self.Destroy;
   if Overlay > 0 then
     WorldMap^.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
-end;
+until True; end;
 
 procedure TRaisedMountain.NewTurn(Player: Shortint);
 begin
