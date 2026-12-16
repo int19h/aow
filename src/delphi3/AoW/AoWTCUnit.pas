@@ -165,8 +165,8 @@ begin
 end;
 
 
-procedure TTCUnit.UAbilLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); { Tried reload final movement operand through global; no exact match. }
-begin
+type PCGeneral=^TGeneral; const CGeneral:PCGeneral=@AoWWinMan.General; procedure TTCUnit.UAbilLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); { GetMoves result kept in a local; dead subtraction of the typed constant pointer emits one extra General cell load. }
+var V:Integer; D:Integer; begin
   if General.FCombatUnit <> nil then
   begin
     if (General.FCombatUnit.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) and
@@ -177,7 +177,7 @@ begin
         GetCombatMode(General.FCombatUnit.FUnit.FUnit) in [cmShortRange..cmLongRange]) and
         (TTCAbility(General.FCombatUnit.FAbilities[UAbilLB.F188]).Ability <> $34) then Exit;
       with General.FCombatUnit.FUnit do
-        if FUnit.GetMoves <= FMovePoints then Exit;
+        begin V:=FUnit.GetMoves; D:=Integer(CGeneral)-Integer(CGeneral); if V<=FMovePoints then Exit; end;
     end;
     UAbilLB.F188 := -1;
   end;

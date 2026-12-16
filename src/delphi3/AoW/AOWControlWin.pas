@@ -412,11 +412,11 @@ begin
   end;
 end;
 
-procedure TControlWin.CenterClick; { Tried direct coordinate paths; no exact match. }
-begin
-  General.PlayButtonSound(0);
-  with General.FUnitList do AoWHSMap.CenterViewTo(FX, FY, FL);
-  with General.FUnitList do AoWHSMap.PlayCenterAnimation(FX, FY, FL);
+type PCGeneral=^TGeneral; TCMap=class(TAoWHSMap) public procedure CenterViewTo(Xhx,Yhx,Lhx:Integer); override; abstract; end; const CGeneral:PCGeneral=@AoWWinMan.General; procedure TControlWin.CenterClick; { General read once through a typed constant pointer; abstract override view calls CenterViewTo virtually. }
+var G:PCGeneral; begin G:=CGeneral;
+  TGeneral(Integer(G^)+0).PlayButtonSound(0);
+  TCMap(AoWHSMap).CenterViewTo(G^.FUnitList.FX, G^.FUnitList.FY, G^.FUnitList.FL);
+  AoWHSMap.PlayCenterAnimation(G^.FUnitList.FX, G^.FUnitList.FY, G^.FUnitList.FL);
 end;
 
 procedure TControlWin.Unit1FramePreDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc);

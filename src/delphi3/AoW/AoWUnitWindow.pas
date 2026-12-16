@@ -825,19 +825,19 @@ end;
 
 
 
-procedure TUnitWindow.Gnd3MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); { Tried typed checkbox Sender; no exact match. }
-begin
-  if General.FSelectedUnit <> nil then
-    if not AoWHSMap.FPlayers.GetPlayers(General.FSelectedUnit.FPlayer).GetBusy then
+procedure TUnitWindow.Gnd3MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); { Typed Sender and selected unit held in locals for register allocation. }
+var U:TAbstractUnit; Box:TAOWCheckBox; begin Box:=TAOWCheckBox(Sender); U:=General.FSelectedUnit;
+  if U <> nil then
+    if not AoWHSMap.FPlayers.GetPlayers(U.FPlayer).GetBusy then
     begin
       if Button = mbRight then
       begin
-        if TAOWCheckBox(Sender).Tag = -1 then TAOWCheckBox(Sender).PopupMenu := nil
-        else TAOWCheckBox(Sender).PopupMenu := ItemBanner.IBannerPopup;
-        ItemID := TAOWCheckBox(Sender).Tag;
+        if Box.Tag = -1 then Box.PopupMenu := nil
+        else Box.PopupMenu := ItemBanner.IBannerPopup;
+        ItemID := Box.Tag;
       end
       else
-        if Sender = SelectedItem then SelectedItem.Checked := False;
+        if Box = SelectedItem then SelectedItem.Checked := False;
     end;
 end;
 
