@@ -423,11 +423,11 @@ begin
   end;
 end;
 
-procedure TPatrolAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); { Unmatched: tried Pointer identity assignment to target parameter. }
-var
+procedure TPatrolAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); { Unused copy of Target sets the target and field registers. }
+var Dead: TAIGroupControlTarget;
   MapF: TAoWMapField;
 begin
-  MapF := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(Target.FLocation.XYL));
+  MapF := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(Target.FLocation.XYL)); Dead := Target;
   if MapF.GetPlayer <> FGroup.FPlayer then
   begin
     SetupCP(Target);
