@@ -71,6 +71,7 @@
 | A redundant pointer load is missing before a call | Subtract the pointer from itself into an unused Integer (K85, trick). |
 | Different load order at the second use of a string literal | Use the same untyped constant at both sites (K88, trick). |
 | A table address copied through EAX into a local pointer | Try `PTitleString(Integer(@TitleButtons) + 0)` (K89, trick). |
+| Compare a stored function result directly in its stack slot | Insert `repeat until True;` between the assignment and test (K90, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4286,3 +4287,26 @@ initialization after `I := 0`.
 
 The second form matches all 260 instructions. As in K87, the compiler
 emits no addition for the zero.
+
+### K90. An empty repeat can stop reuse of a stored result
+
+**Allocator trick, O+.** In TAdjacentMEC.ExecuteMeetingPointMove the
+packed TXYL record has an Integer field spanning all four bytes. Read
+the destination fields through FExecuter and store GetArmies(Index) in
+a local before CreateMove in both probes.
+
+```pascal
+Location.XYL := CalculateMeetingPoint;
+repeat until True;
+if Location.XYL = $FFFFFF then
+  with FExecuter do Location := PackXYL(FDestination.X, FDestination.Y, FDestination.L);
+```
+
+Without the empty loop, instruction 9 is `mov ebx,eax`, followed by
+`mov [esp+$10],ebx` and `cmp ebx,$FFFFFF`. With it, the compiler emits
+`mov [esp+$10],eax` and `cmp [esp+$10],$FFFFFF`. The loop adds no
+instructions. All 114 instructions match.
+
+Placement matters. Putting the assignment inside the loop leaves the
+EBX copy. Putting `Result := Result` in the loop after the assignment
+gets the direct store but adds a byte load and store before the test.

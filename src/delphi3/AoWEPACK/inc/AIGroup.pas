@@ -5203,18 +5203,18 @@ begin D := @Result; repeat Self := Self; until True; { Unused address copy, Army
   Armies.Free;
 end;
 
-function TAdjacentMEC.ExecuteMeetingPointMove: Boolean; { Tried location pointer, address-taking and an integer temporary; still differs. }
+function TAdjacentMEC.ExecuteMeetingPointMove: Boolean;
 var
   I, Index: Integer;
-  Armies: TAIMoveExecuterArmyList;
+  Armies: TAIMoveExecuterArmyList; Army: TAIMoveExecuterArmy;
   Sorted: TDoubleItemList;
   MoveResult: Byte;
   Location: TXYL;
 begin
   Result := True;
-  Integer(Location) := CalculateMeetingPoint;
-  if Integer(Location) = $FFFFFF then
-    with FExecuter.FDestination do Location := PackXYL(X, Y, L);
+  Location.XYL := CalculateMeetingPoint; repeat until True; { K90 trick: compare the stack slot directly. }
+  if Location.XYL = $FFFFFF then
+    with FExecuter do Location := PackXYL(FDestination.X, FDestination.Y, FDestination.L);
   Armies := FExecuter.CreateArmies([esReady]);
   Sorted := TDoubleItemList.Create;
   for I := 0 to FAdjacentArmies.Count - 1 do
@@ -5226,8 +5226,8 @@ begin
     Index := Armies.IndexOfLoc(TAdjacentArmy(Sorted[I].A).FLocation);
     if Index <> -1 then
     begin
-      CreateMove(Armies.GetArmies(Index), $FF,
-        Location.X, Location.Y, Location.L, [], @MoveResult);
+      Army := Armies.GetArmies(Index);
+      CreateMove(Army, $FF, Location.X, Location.Y, Location.L, [], @MoveResult);
       if MoveResult = 0 then Result := False;
     end;
   end;
