@@ -135,7 +135,7 @@ end;
 
 
 procedure TScannerFloater.DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin repeat Sender:=Sender; until True;
   Manager.CheckMouseDown(Button, Shift, X, Y);
 end;
 
@@ -147,7 +147,7 @@ end;
 
 
 procedure TScannerFloater.DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin repeat Sender:=Sender; until True;
   Manager.CheckMouseUp(Button, Shift, X, Y);
 end;
 
