@@ -1408,8 +1408,8 @@ begin
       APlayer.FArmies.GetArmy(I).GetUnit(J).SetLifeMasteryBlessing;
   Result := True;
 end;
-
-function TLifeMasteryEnchantment.Deactivate(Player: Byte): Boolean; { Unmatched: tried cast final message sender to TEObject; zero-shift final message sender. }
+type TMsgView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the final SendMsg in both Deactivate methods }
+function TLifeMasteryEnchantment.Deactivate(Player: Byte): Boolean;
 var
   Msg: TEMsg;
 begin
@@ -1418,7 +1418,7 @@ begin
   WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
     WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petLifeMastery]);
   InitMsg(Msg, $20020100, Self);
-  WorldMap^.SendMsg(Msg, Self);
+  TMsgView(WorldMap^).SendMsg(Msg, Self);
   Result := True;
 end;
 
@@ -1490,7 +1490,7 @@ begin
   Result := True;
 end;
 
-function TDeathMasteryEnchantment.Deactivate(Player: Byte): Boolean; { Unmatched: tried cast final message sender to TEObject; zero-shift final message sender. }
+function TDeathMasteryEnchantment.Deactivate(Player: Byte): Boolean;
 var
   Msg: TEMsg;
 begin
@@ -1499,7 +1499,7 @@ begin
   WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
     WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petDeathMastery]);
   InitMsg(Msg, $20020101, Self);
-  WorldMap^.SendMsg(Msg, Self);
+  TMsgView(WorldMap^).SendMsg(Msg, Self);
   Result := True;
 end;
 
