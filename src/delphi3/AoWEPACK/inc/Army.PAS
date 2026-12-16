@@ -5353,8 +5353,8 @@ function TWorldFXHS.GetShowPriority: Integer;
 begin
   Result := $6C000000;
 end;
-procedure TWorldFXHS.NewFrame(Sender: TObject); { Original water angle uses 0.005 and earth radius follows FFrame. } { Tried separate early particle loop variable; differs. }
-var Effect: TWorldFXHS; I, J, Count, RadiusX, RadiusY: Integer; Gravity, VZ, Speed, Z: Single;
+procedure TWorldFXHS.NewFrame(Sender: TObject); { Original water angle uses 0.005 and earth radius follows FFrame. } { Local order and reused I/Count loop counters select the original frame layout. }
+var Effect: TWorldFXHS; I, Count, J, RadiusX, RadiusY: Integer; Z, Speed, VZ, Gravity: Single;
 begin
   try
     Inc(FFrame);
@@ -5424,7 +5424,7 @@ begin
               begin
                 AoWHSSet.FSpellControl.GetSpell(45).FCastSounds.Play(1);
                 Count := Random(10) + 100;
-                for J := 0 to Count do
+                for I := 0 to Count do
                 begin
                   Effect := AoWHSMap.AddEffect(fxWMParticle);
                   Effect.FX := 50;
@@ -5471,8 +5471,8 @@ begin
                   MakeArcPathXY(Round(Cos((I * 12 + FFrame * 5) * Pi / 180) * (RadiusX + Random(10))),
                     Round(Sin((I * 12 + FFrame * 5) * Pi / 180) * (RadiusY + Random(10))) div 2,
                     0, -150, 10, 100, Effect.FPath);
-                  for J := 0 to Effect.FPath.Count - 1 do
-                    Effect.FPath[J].Z := -Effect.FPath[J].Z;
+                  for Count := 0 to Effect.FPath.Count - 1 do
+                    Effect.FPath[Count].Z := -Effect.FPath[Count].Z;
                 end;
               end;
           end;

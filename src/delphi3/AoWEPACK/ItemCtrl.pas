@@ -210,17 +210,17 @@ begin
   else Result := nil;
 end;
 
-procedure TItemControlGrid.UpdateItems; { Unmatched: tried swap loop index and count declaration order; inline loop count getter; while loop with explicit counter increment (5 variants total). }
+procedure TItemControlGrid.UpdateItems;
 var
   I, Total: Integer;
-  Map: TAoWHSMap;
+  { I holds the map before the loop to match the original registers. }
   Item: TItem;
 begin
   FIndices.Clear;
-  Map := FMap;
-  if Map <> nil then
+  I := Integer(FMap);
+  if I <> 0 then
   begin
-    Total := Map.FItemControl.GetCount;
+    Total := TAoWHSMap(I).FItemControl.GetCount;
     for I := 0 to Total - 1 do
     begin
       Item := FMap.FItemControl.GetItem(I);
