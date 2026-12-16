@@ -965,12 +965,12 @@ begin
     Result := False;
 end;
 
-procedure TCosmeticSurgery.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); { Tried receiver/source identity copies and explicit inherited calls; still differs. }
-{ The original saves Self and Source as well as Info; this compiler saves only Info. }
-begin
+procedure TCosmeticSurgery.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
+{ The one-pass loop and Self identity give the original saves of Self, Source and Info. }
+begin repeat Self := Self;
   inherited;
   Info.TargetTypes := [cttEnemy];
-end;
+until True; end;
 
 class function TDispelMagicSpellCA.ClassID: Integer;
 begin
@@ -1071,12 +1071,12 @@ begin
   Result := Result and Target.CanDispelEnchantment(Source.FPlayer);
 end;
 
-procedure TDispelMagic.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); { Tried receiver/source identity copies and explicit inherited calls; still differs. }
+procedure TDispelMagic.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
 { conflict: procedure TDispelMagic.GetCombatInfo(Source: TCombatObject; var Info: TSpellCombatInfo); }
-begin
+begin repeat Self := Self;
   inherited;
   Info.TargetTypes := [cttFriend, cttEnemy];
-end;
+until True; end;
 
 procedure RegisterUnitSpells(Engine: TAoWEngine);
 var

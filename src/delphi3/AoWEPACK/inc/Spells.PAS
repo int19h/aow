@@ -1277,12 +1277,12 @@ begin
   FAllowMultipleTargets := True;
   FTargetRange := 0;
 end;
-procedure TUnitSpell.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); { Tried receiver/source identity copies and explicit inherited calls; still differs. }
-begin
+procedure TUnitSpell.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
+begin repeat
   inherited GetCombatInfo(Source, Info);
   Info.TargetTypes := [cttFriend];
   Info.Range := -1;
-end;
+until True; end;
 function TUnitSpell.ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean;
 begin Result := False; end;
 function TUnitSpell.ValidTargetUnit(Source, Target: TAbstractUnit): Boolean;

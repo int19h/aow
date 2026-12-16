@@ -3913,11 +3913,11 @@ begin
       ((A2.GetHits <> A2.GetHitPoints) or A2.GetAbilityEnabled(96) or
         A2.GetAbilityEnabled(53) or A2.GetAbilityEnabled(108));
 end;
-procedure THealingAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); { Tried receiver/source identity copies and explicit inherited calls; still differs. }
-begin
+procedure THealingAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
+begin repeat Self := Self;
   inherited GetCombatInfo(A1, A2);
   A2.TargetTypes := [cttFriend];
-end;
+until True; end;
 function THealingAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
 begin
   if not (dtNone in A2.GetImmunityTypes) then
@@ -4289,11 +4289,11 @@ begin
       Result := True;
   end;
 end;
-procedure TDispelMagicAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); { Tried receiver/source identity copies and explicit inherited calls; still differs. }
-begin
+procedure TDispelMagicAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
+begin repeat Self := Self;
   inherited;
   A2.TargetTypes := [cttFriend, cttEnemy];
-end;
+until True; end;
 function TDispelMagicAbility.GetDispelMana(A1: TAbilityOwner): Integer;
 begin
   Result := GetLevel(A1) * 10 + 20;
