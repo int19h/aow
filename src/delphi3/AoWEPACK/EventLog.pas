@@ -400,13 +400,13 @@ begin
   Result := -1;
 end;
 
-function TEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; { Tried Self identity, Pointer identity, typed with; still differs. }
+{ Abstract view of the map; the call goes through the TriggerExecuteEventLog slot declared first. } type TExecuteLogMapView = class(TAoWHSMap) public procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); override; abstract; end; function TEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
 begin
   if (Trigger = etUser) or
     (((Trigger = etEvent) or ((Trigger = etNewTurn) and AoWHSMap.FRequestCombatType)) and
     (AoWHSMap.FSeatedPlayer = FPlayer)) then
   begin
-    AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done);
+    TExecuteLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done);
     Result := True;
   end
   else

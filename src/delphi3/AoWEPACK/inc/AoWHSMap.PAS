@@ -2085,14 +2085,14 @@ end;
 procedure TAoWHSMap.VerifyAddOnPacks;
 begin end;
 
-function TAoWHSMap.ValidateMap(Messages: TStrings): Boolean; { Tried Self identity, Pointer identity, typed with; base-class casts on Self arguments; still differs. }
+{ Abstract view of the map; the call goes through the SendMsg slot declared first. } type TValidateMapView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end; function TAoWHSMap.ValidateMap(Messages: TStrings): Boolean;
 var
   Msg: TEMsg;
 begin
   InitMsg(Msg, $20020103, Self);
   Msg.Value := Integer(Messages);
   Msg.Data[0] := 0;
-  AoWHSMap.SendMsg(Msg, Self);
+  TValidateMapView(AoWHSMap).SendMsg(Msg, Self);
   Result := Msg.Data[0] = 0;
   if Result then Messages.Add(TranslateRStr(MapSuccessfullyValidatedRStr))
   else Messages.Add(TranslateRStr(MapValidationFailedRStr));
