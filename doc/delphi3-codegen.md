@@ -73,6 +73,7 @@
 | A table address copied through EAX into a local pointer | Try `PTitleString(Integer(@TitleButtons) + 0)` (K89, trick). |
 | Compare a stored function result directly in its stack slot | Insert `repeat until True;` between the assignment and test (K90, trick). |
 | Hidden record buffers below a spilled parameter | View a virtual procedure's final var argument as a record result when the calling sequences agree (K91, trick). |
+| Global address cached across calls and a Boolean spilled | Use the same local for both branches of the Boolean test (K92, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4352,3 +4353,38 @@ trick with another method.
 
 The two instructions loading ECX are at 536 and 555. The second form
 matches all 652 instructions, including the two indirect calls.
+
+### K92. Reusing a Boolean in a second branch can displace a global address
+
+**Allocator trick, O+.** In TPBEMPlayerControl.ValidateLoadedMap, the
+first branch saves the result of EmailGameRestarted in Restarted across
+the call to CreateEmailGame. Change only the other branch. Here Game
+stands for the unchanged expression selecting the player's email game.
+
+```pascal
+{ A } if AoWEngine.FEmailGames.EmailGameRestarted(Game) then begin
+{ B } Restarted := AoWEngine.FEmailGames.EmailGameRestarted(Game);
+      if Restarted then begin
+```
+
+| Instruction sequence | A | B |
+| --- | --- | --- |
+| Frame initialization | Three zero pushes | Two zero pushes |
+| Before the exception frame | `mov ebx,eax`, `mov edi,ADDR` | `mov edi,eax` |
+| First map load | `mov eax,[edi]` | `mov eax,[ADDR]` |
+| Save the first result | `mov [ebp-1],al` | `mov ebx,eax` |
+| Test the second result | `test al,al` | `mov ebx,eax`, `test bl,bl` |
+
+B matches all 222 instructions. The assignments are on mutually
+exclusive paths. Neither test reuses the other call's result.
+Weighting only the first assignment with a one-pass identity (K80)
+also removes the extra zero push but retains the address in EDI.
+
+For the opposite problem in TControlWin.CenterClick, keep a pointer
+to General in a local G initialized from a typed constant (K84).
+Read `G^.FUnitList` separately for the two calls so that a change to
+General during CenterViewTo is observed. With the K81 override first
+in its class, `G^.PlayButtonSound(0)` gives `xor edx,edx` before
+`mov eax,[ebx]`. The K87 trick `TGeneral(Integer(G^)+0)` reverses
+these instructions without emitting an addition. EBX holds the address
+of General across both calls.

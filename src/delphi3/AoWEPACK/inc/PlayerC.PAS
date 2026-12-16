@@ -1133,7 +1133,7 @@ begin
   else AoWHSMap.ExecuteExitGame;
 end;
 
-procedure TPBEMPlayerControl.ValidateLoadedMap; { Tried Self identity, Pointer identity, typed with; global pointer-cell view; still differs. }
+procedure TPBEMPlayerControl.ValidateLoadedMap; { Reuse Restarted in both branches to keep it in EBX and reload the global map. }
 var
   Restarted: Boolean;
   Log: TMessageEventLog;
@@ -1150,8 +1150,8 @@ begin
   end
   else
   begin
-    if AoWEngine.FEmailGames.EmailGameRestarted(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FCurrentPlayer).FPBEMSettings.FEmailGame) then
-    begin
+    Restarted := AoWEngine.FEmailGames.EmailGameRestarted(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FCurrentPlayer).FPBEMSettings.FEmailGame);
+    if Restarted then begin
       SetSeatedPlayer(-1);
       Log := TMessageEventLog.Create(nil);
       Log.FButtons := mebYesNo;
