@@ -4078,9 +4078,9 @@ begin
     UpdateMoveCursor;
   end;
 end;
-procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc); { Tried Self identity, Pointer identity, typed with; still differs. }
+procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc); { Matches: J doubles as the turn count, X1 as the path index; shl 0 casts and Pointer(Self) steer register reloads. }
 var
-  X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction, Turns: Integer;
+  X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction: Integer;
   Settings: TMoveSettings;
   MapField: TMapField;
 begin
@@ -4121,7 +4121,7 @@ begin
                   AoWHSSet.FCursorImages[ImageIndex].Show(Xhp - FMap.ViewXhp - 8,
                     Yhp - FMap.ViewYhp - 8, Surface)
                 else
-                  AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - FMap.ViewXhp - 8,
+                  AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                     Yhp - FMap.ViewYhp - 8, Surface);
               end;
             end
@@ -4145,12 +4145,12 @@ begin
             begin
               if PointsLeft <= Settings.FMovePoints then ImageIndex := 41 else ImageIndex := 48;
               HXtoHP(X1, Y1, Xhp, Yhp);
-              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - FMap.ViewXhp - 8,
+              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                 Yhp - FMap.ViewYhp - 8, Surface);
               if PointsLeft - Settings.FPath[J].Flag <= Settings.FMovePoints then
                 ImageIndex := 41 else ImageIndex := 48;
               HXtoHP(X2, Y2, Xhp, Yhp);
-              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - FMap.ViewXhp - 8,
+              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                 Yhp - FMap.ViewYhp - 8, Surface);
             end;
           end;
@@ -4180,27 +4180,27 @@ begin
             AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface);
             { Original sets the font color and divides before checking the font for nil. }
             AoWEngine.FCombatFont.Color := 0;
-            Turns := (Settings.FPathMovePoints - Settings.FMovePoints - 1) div Settings.FMoves + 1;
+            J := (Settings.FPathMovePoints - Settings.FMovePoints - 1) div Settings.FMoves + 1;
             if AoWEngine.FCombatFont <> nil then
-              AoWEngine.FCombatFont.SetTextCentered(Xhp + 25, Yhp + 9,
-                IntToStr(Turns), Surface);
+              TAoWEngine(Integer(AoWEngine) shl 0).FCombatFont.SetTextCentered(Xhp + 25, Yhp + 9,
+                IntToStr(J), Surface);
           end;
         end;
         if Settings.FMovePoints < Settings.FPathMovePoints then
         begin
-          J := Settings.FPath.MovePointsToPos(Settings.FMovePoints);
-          if (J > 0) and (J < Settings.FPath.Count - 1) and
-            (Settings.FPath[J].X >= FMap.ViewXhx) and
-            (Settings.FPath[J].X <= MaxX) and
-            (Settings.FPath[J].Y >= FMap.ViewYhx) and
-            (Settings.FPath[J].Y <= MaxY) and
-            (Settings.FPath[J].L = FMap.ViewL) then
+          X1 := Settings.FPath.MovePointsToPos(Settings.FMovePoints);
+          if (X1 > 0) and (X1 < Settings.FPath.Count - 1) and
+            (Settings.FPath[X1].X >= FMap.ViewXhx) and
+            (Settings.FPath[X1].X <= MaxX) and
+            (Settings.FPath[X1].Y >= FMap.ViewYhx) and
+            (Settings.FPath[X1].Y <= MaxY) and
+            (Settings.FPath[X1].L = FMap.ViewL) then
           begin
-            HXtoHP(Settings.FPath[J].X, Settings.FPath[J].Y, Xhp, Yhp);
+            HXtoHP(Settings.FPath[X1].X, Settings.FPath[X1].Y, Xhp, Yhp);
             Xhp := Xhp - FMap.ViewXhp - 8;
             Yhp := Yhp - FMap.ViewYhp - 8;
             ImageIndex := 41;
-            if (FCurrentMove = I) or (FCurrentMove = -1) then
+            if (FCurrentMove = I) or (TMoveSelector(Pointer(Self)).FCurrentMove = -1) then
               AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface)
             else AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp, Yhp, Surface);
           end;
