@@ -593,8 +593,8 @@ begin
   end;
   if Anim.FFrameCounter = 50 then Anim.Destroy;
 end;
-
-function TEnchantedRoads.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { Unmatched: tried animation local order and typed activate receiver; cast animation constructor result; scope animation receiver at activation call (5 variants total). }
+type TAnimView=class(TAnimation) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure Activate; override; abstract; end; { implementation-only cast view; its override position steers register allocation }
+function TEnchantedRoads.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
   Anim: TAnimation;
@@ -607,7 +607,7 @@ begin
   Anim.FAnimationLevel := 27;
   Anim.FOnShow := ShowAnimation;
   Anim.FAnimationMap := WorldMap^;
-  Anim.Activate;
+  TAnimView(Anim).Activate;
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(WorldSet^.FSpellControl.GetSpell(44).FCastImages.ImageSequences[0],
     [tmRotate], 50, 64, 50, 30);
@@ -707,7 +707,7 @@ begin
   end;
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
-type TAnimView=class(TAnimation) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure Activate; override; abstract; end; { implementation-only cast view; its override position steers register allocation }
+
 function TAirMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;

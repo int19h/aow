@@ -4159,14 +4159,14 @@ begin
   end;
 end;
 
-procedure TSelectedArmy.ToggleGuard; { Tried typed Self with block; differs. }
+procedure TSelectedArmy.ToggleGuard; { Empty repeat loop keeps Army and ArmyHS live in registers so the guard test reads Army. }
 var ArmyHS: TArmyHS; Army: TArmy;
 begin
   ArmyHS := GetArmyHS;
   if (ArmyHS <> nil) and (ArmyHS.FArmy.FPlayer = AoWHSMap.FSeatedPlayer) then
   begin
-    Army := ArmyHS.FArmy;
-    if aumGuard in ArmyHS.FArmy.FUserMode then
+    Army := ArmyHS.FArmy; repeat Army := Army; ArmyHS := ArmyHS; until True;
+    if aumGuard in Army.FUserMode then
     begin
       Army.FUserMode := ArmyHS.FArmy.FUserMode - [aumGuard];
       Army.Update;
