@@ -9769,13 +9769,13 @@ begin
   while (FCount > 0) and (Get(FCount - 1) = nil) do Dec(FCount);
   Result := FCount;
 end;
-
+type TModView = class(TCustomImageLibrary) public procedure SetModified(Value: Boolean); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the same SetModified call }
 procedure TCustomImageLibrary.DeleteItem(Index: Integer);
-begin { Tried Self identity, receiver scope and shifted index; Self/array registers still differ. }
+begin
   Move(FImages^[Index + 1], FImages^[Index], (FCount - Index - 1) * SizeOf(TImageItem));
   FillChar(FImages^[FCount - 1], SizeOf(TImageItem), 0);
   Dec(FCount);
-  SetModified(True);
+  TModView(Self).SetModified(True);
 end;
 
 procedure TCustomImageLibrary.InsertItem(Index: Integer);
