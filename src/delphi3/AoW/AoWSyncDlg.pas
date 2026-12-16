@@ -42,7 +42,7 @@ implementation
 
 uses aowSetupEvents;
 
-function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Staging the ID in Index plus an unused copy avoids XCHG. }
+function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Staging the ID in Index with an unused copy restores XCHG before IndexOfRemoteID. }
 var D: Integer;
   Index: Integer;
 begin
