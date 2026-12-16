@@ -4280,7 +4280,7 @@ var
   NXhx, NYhx, TXhx, TYhx: Integer;
   HN: Integer;
   Found, Cancel: Boolean;
-begin { The no-op loop after Inc(HN) keeps Xhx and HN in the original stack slots. }
+begin { K80: the no-op loop after Inc(HN) keeps Xhx in ESI and HN in EBX. }
   Cancel := False;
   NXhx := $FFFF;
   Found := False;
