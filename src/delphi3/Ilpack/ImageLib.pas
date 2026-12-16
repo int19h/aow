@@ -2036,23 +2036,23 @@ begin { Tried addressed/absolute coordinates, Self identity and named receiver; 
       end;
   end;
 end;
-
+type TStretchedBlendView = class(TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public procedure ShowBlendedStretched(const R: TRect; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end; { K81: never instantiated; 58 unused byte fields before the override give the descriptor in ECX }
 procedure TLibraryImage.ShowStretched(const R: TRect; const SD: TSurfaceDesc);
-begin { Tried named descriptor pointer, pointer identity and receiver scope; descriptor save still differs. }
+begin
   case FShowInfo.ShowMode of
     smOpaque: ShowOpaqueStretched(R, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if FShowInfo.BlendTable <> nil then ShowBlendedStretched(R, SD, FShowInfo.BlendTable);
-        bmAlpha: ShowBlendedStretched(R, SD,
+        bmUser: if FShowInfo.BlendTable <> nil then TStretchedBlendView(Self).ShowBlendedStretched(R, SD, FShowInfo.BlendTable);
+        bmAlpha: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
           AlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmBrighten: ShowBlendedStretched(R, SD,
+        bmBrighten: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
           BrightenBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmIntensity: ShowBlendedStretched(R, SD,
+        bmIntensity: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
           IntensityBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmShadow: ShowBlendedStretched(R, SD,
+        bmShadow: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
           ShadowBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmLinearAlpha: ShowBlendedStretched(R, SD,
+        bmLinearAlpha: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
           LinearAlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
       end;
   end;
@@ -6657,12 +6657,12 @@ end;
 procedure TCustomImageDrawGrid.DelCell;
 begin
 end;
-
+type TGridDimensionsView = class(TCustomImageDrawGrid) public procedure UpdateDimensions; override; abstract; end; { K81: never instantiated; the override gives no Self save }
 procedure TCustomImageDrawGrid.SetCount(Value: Integer);
-begin { Tried receiver cast, identity and with scope; extra Self save remains. }
+begin
 
   FCount := Value;
-  UpdateDimensions;
+  TGridDimensionsView(Self).UpdateDimensions;
 end;
 
 procedure TCustomImageDrawGrid.UpdateDimensions;

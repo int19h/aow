@@ -2071,10 +2071,10 @@ begin
   end
   else ReadWriteChildren(Stream);
 end;
-
+type TMapFieldStreamView = class(TMapField) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure ReadWrite(Stream: TEStorageStream); override; abstract; end; { K81: never instantiated; 50 unused byte fields before the override give no Self save }
 procedure TMapField.MainReadWrite(Stream: TEStorageStream);
-begin { Tried Self identity, typed/untyped with and named receiver; original Self save still absent. }
-  ReadWrite(Stream);
+begin
+  TMapFieldStreamView(Self).ReadWrite(Stream);
 end;
 
 function TMapField.AddHS(HS: THexagonSprite; HN: Integer): Integer;

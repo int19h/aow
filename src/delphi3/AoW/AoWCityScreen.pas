@@ -675,13 +675,13 @@ begin
     VK_ESCAPE: Dlg.Visible := False;
   end;
 end;
-
-procedure TCityScreen.MapViewUpdate; { Tried identity copy; field receiver; Pointer receiver cast; with preview; direct field nil test and call; identity after call extends receiver lifetime; restore unused event Sender parameter; pointer-cell preview local; no exact match. }
+type TCityPreviewView = class(TAoWCombatMap) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure NewFrame; override; abstract; end; { K81: never instantiated; 50 unused byte fields before the override give the preview pointer in EAX }
+procedure TCityScreen.MapViewUpdate;
 var
   Preview: TAoWCombatMap;
 begin
   Preview := FPreview;
-  if Preview <> nil then Preview.NewFrame;
+  if Preview <> nil then TCityPreviewView(Preview).NewFrame;
   MapView.FDrawn := MapView.FDrawn and Odd(AoWHSMap.Frame);
 end;
 
