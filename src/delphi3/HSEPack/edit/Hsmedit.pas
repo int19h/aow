@@ -1001,18 +1001,18 @@ begin
   else
     Result := 0;
 end;
-
+type TMousePosDCView = class(TAbstractDC) private Pad01, Pad02, Pad03, Pad04, Pad05, Pad06, Pad07, Pad08, Pad09, Pad10, Pad11, Pad12, Pad13, Pad14, Pad15, Pad16, Pad17, Pad18, Pad19, Pad20, Pad21, Pad22, Pad23, Pad24, Pad25, Pad26, Pad27, Pad28, Pad29, Pad30, Pad31, Pad32, Pad33, Pad34, Pad35, Pad36, Pad37, Pad38, Pad39, Pad40, Pad41, Pad42, Pad43, Pad44, Pad45, Pad46, Pad47, Pad48, Pad49, Pad50: Byte; public procedure GetMousePos(var X, Y: Integer); override; abstract; end;
 procedure THSMEdit.UpdateMouseCoordinates;
 var
   X, Y: Integer;
-  Shift: TShiftState;
-begin { Tried absolute/addressed/array Shift and typed/Pointer DC locals; receiver allocation still differs. }
+  Shift: TShiftState; ShiftAddr: Pointer;
+begin ShiftAddr := @Shift; { Taking Shift's address and calling through a padded DC view give the original register and stack allocation. }
   if ActiveDC <> nil then
   begin
-    ActiveDC.GetMousePos(X, Y);
+    TMousePosDCView(ActiveDC).GetMousePos(X, Y);
     { Shift is never set (original) }
     if FViewMode = hvmDefault then
-      FHSEngine.HSMap.Mouse.Move(TShiftState(Pointer(@Shift)^), X, Y); { Keep the original uninitialized stack byte. }
+      FHSEngine.HSMap.Mouse.Move(Shift, X, Y); { Keep the original uninitialized stack byte. }
   end;
 end;
 

@@ -4280,14 +4280,14 @@ var
   NXhx, NYhx, TXhx, TYhx: Integer;
   HN: Integer;
   Found, Cancel: Boolean;
-begin { Tried parameter identity, local order, separate current X and zero shift; coordinate slots still differ. }
+begin { The no-op loop after Inc(HN) keeps Xhx and HN in the original stack slots. }
   Cancel := False;
   NXhx := $FFFF;
   Found := False;
   HN := 0;
   while not Found and (HN <> 6) and not Cancel do
   begin
-    Inc(HN);
+    Inc(HN); repeat Xhx := Xhx; HN := HN; until True;
     CenterHNtoHX(Xhx, Yhx, HN, NXhx, NYhx);
     Found := CallBack(NXhx, NYhx, Cancel);
   end;

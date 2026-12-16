@@ -305,10 +305,10 @@ begin
   inherited Deactivate;
   FStatus := FStatus - [moActivated];
 end;
-function TMapObject.MainPlace(MapContainer: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean;
+type TMainPlaceObjectView = class(TMapObject) public procedure Activate; override; abstract; procedure MainRemove; override; abstract; end; function TMapObject.MainPlace(MapContainer: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean;
 var
   Xhx, Yhx: Integer;
-begin { Tried Boolean staging/cast and receiver scope/cast; result and coordinate slots still differ. }
+begin { Calling Activate and MainRemove through an abstract view gives the original slots. }
   if not (moPlacedOnMap in FStatus) then
   begin
     HPtoHX(Xhp, Yhp, Xhx, Yhx);
@@ -316,9 +316,9 @@ begin { Tried Boolean staging/cast and receiver scope/cast; result and coordinat
     begin
       Result := PlaceHX(MapContainer, Xhx, Yhx, Lhx);
       if Result then
-        Activate
+        TMainPlaceObjectView(Self).Activate
       else
-        MainRemove;
+        TMainPlaceObjectView(Self).MainRemove;
     end
     else
       Result := False;
