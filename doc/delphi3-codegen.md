@@ -65,6 +65,8 @@
 | Self and another receiver trade EBX and ESI | Count field reads before common subexpression elimination. Try repeating an already loaded field in place of a local (K79). |
 | One eliminated assignment leaves the same register order | Try repeated identities (K57) or put the assignment in a one-pass repeat loop (K80). Both are allocator tricks. |
 | A virtual call changes saves at a fixed VMT offset | Check where the selected declaration occurs among the members of its class. A cast to another declaration of the same slot can change allocation (K81). |
+| Loop index and hidden count exchanged | Copy the index to an unused local inside the loop (K82, trick). |
+| A parameter needs a saved register or the saves are reversed | Weight the parameter and Self together in a one-pass loop. Compare a local copy with the incoming parameter (K83, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4036,3 +4038,69 @@ loses the match. In TAIGroup.MsgProc the first position works for NewTurn
 at +$C8. These counts are specific to the call sites. In the two shield
 handlers the cast also needs a local for Sender to give the right order
 of the two register saves after the surface copy.
+
+### K82. An unused copy can change which loop variable gets ESI
+
+**Allocator trick, O+.** Count and GetMovePoints are virtual functions
+returning Integer, GetUnits is a nonvirtual method and Selection is a
+Byte parameter. Both I and J are local Integers. Try the following
+method with and without the marked statement.
+
+```pascal
+Result := $FFFF;
+for I := 0 to Count - 1 do
+begin
+  J := I;                                  { B only }
+  if Selection and 1 <> 0 then
+    if Result > GetUnits(I).GetMovePoints then
+      Result := GetUnits(I).GetMovePoints;
+  Selection := Selection shr 1;
+end;
+if Result = $FFFF then Result := -1;
+```
+
+Without the copy, the loop starts with `+16 mov esi,eax` for the count
+and `+1e xor edi,edi` for I. With the copy these become `mov edi,eax`
+and `xor esi,esi`. The loop ends at +51 with `inc edi`, `dec esi` in A
+and `inc esi`, `dec edi` in B. Both have 49 instructions. Nothing reads
+J and the compiler emits no copy. This gives a way to add a use of I
+inside the loop without assigning to a for variable.
+
+For a var parameter the address and the value are distinct candidates.
+In TDebugWriteStream.rwCreateEObject, `O := Obj; D := @Obj;` with an
+unused Pointer D puts the incoming address in ESI and O in EDI.
+`Obj := Obj` also changes the registers but emits a load and a store.
+Check the complete body, including any new stack slot.
+
+### K83. Keeping a parameter in a saved register and ordering the saves
+
+**Allocator trick, O+.** TObj has fields Bar of type TObj, FP of type
+Integer and Sized of type Boolean. SetP is its first virtual procedure
+and takes an Integer. Value is a TObj parameter and V a TObj local.
+
+```pascal
+V := Value;
+Bar := V;
+if V <> nil then V.SetP(FP);
+SetP(FP);
+Sized := False;
+repeat V := V; Self := Self; until True;
+```
+
+Without the last line, only EBX is saved. The following variants all
+start with `push ebx`, `push esi`. The table gives the next two
+instructions at +02 and +04.
+
+| Body of the one-pass loop | +02 | +04 |
+| --- | --- | --- |
+| `V := V` | `mov esi,eax` | `mov ebx,edx` |
+| `V := V; Self := Self` | `mov ebx,eax` | `mov esi,edx` |
+| Same, using Value throughout and omitting V | `mov esi,edx` | `mov ebx,eax` |
+
+The second variant stores Bar with `+06 mov [ebx+4],esi`. Both virtual
+calls dispatch through [ECX]. After `+1f mov byte ptr [ebx+$c],0` it
+goes straight to the pops and return. The loop adds no branch or move.
+The joint identities change the register assignment. Using a local for
+the incoming argument can then reverse the order of the two moves while
+preserving that assignment. Compare the scrollbar setters with
+TDrawImagePanel.DrawLibraryImage, which needs the parameter move first.
