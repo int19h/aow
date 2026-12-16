@@ -3418,11 +3418,11 @@ begin
   if Msg.MsgID = $20020005 then UpdateFlagID;
 end;
 
-procedure TArmyHS.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); { Tried nested Boolean conditions in range checks; differs. }
-begin
+procedure TArmyHS.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); { ID caches MsgID; $1200, $110E and the tests after $110F reread the field, as in the original. }
+var ID: Integer; begin
   inherited MapFieldMsgProc(Msg);
-  if Msg.HN = 0 then
-    if Msg.MsgID = $110C then
+  if Msg.HN = 0 then begin ID := Msg.MsgID;
+    if ID = $110C then
     begin
       if not (asFullyConcealed in FArmy.FStatus) and ((not AoWHSMap.FFogEnabled) or
         (WordRec(LongRec(TAoWMapField(Owner).FFieldFlags).Hi).Lo <> 0)) then
@@ -3435,31 +3435,31 @@ begin
       FArmy.UpdateAITarget(TAITargetInfo(Pointer(Msg.Param[0])^), TAITargetData(Pointer(Msg.Param[1])^));
       if TAITargetData(Pointer(Msg.Param[1])^).Priority < 0 then Msg.Result := 1;
     end
-    else if Msg.MsgID = $1108 then FArmy.ReturnBattleFieldInfo(TBattleFieldInfo(Pointer(Msg.Param[0])^))
-    else if Msg.MsgID = $1101 then Msg.Param[1] := Ord(FArmy.GetMoveAction(Msg.Param[0]))
-    else if Msg.MsgID = $1100 then Msg.Result := FArmy.FPlayer
-    else if Msg.MsgID = $1125 then
+    else if ID = $1108 then FArmy.ReturnBattleFieldInfo(TBattleFieldInfo(Pointer(Msg.Param[0])^))
+    else if ID = $1101 then Msg.Param[1] := Ord(FArmy.GetMoveAction(Msg.Param[0]))
+    else if ID = $1100 then Msg.Result := FArmy.FPlayer
+    else if ID = $1125 then
     begin
       if FArmy.FPlayer = 0 then Msg.Result := FArmy.FIndependentRelation;
     end
-    else if Msg.MsgID = $1130 then
+    else if ID = $1130 then
     begin
       if Msg.Param[1] = 1 then Msg.Result := FArmy.FPlayer
       else if FArmy.FConcealedUnits <> ArmySelectionMasks[FArmy.FChildren.Count] then Msg.Result := FArmy.FPlayer;
     end
-    else if Msg.MsgID = $110A then
+    else if ID = $110A then
     begin
       if (FArmy.FPlayer = Msg.Param[1]) or
         (AoWHSMap.FPlayers.GetPlayers(FArmy.FPlayer).FDiplomaticRelations.GetDiplomaticRelation(Msg.Param[1]) = drAlliance) then
         if Msg.Param[0] <= FArmy.VisibilityRange then Msg.Result := 1;
     end
-    else if Msg.MsgID = $110B then
+    else if ID = $110B then
     begin
       if (FArmy.FPlayer = Msg.Param[1]) or
         (AoWHSMap.FPlayers.GetPlayers(FArmy.FPlayer).FDiplomaticRelations.GetDiplomaticRelation(Msg.Param[1]) = drAlliance) then
         if Msg.Param[0] <= FArmy.TrueVisionRange then Msg.Result := 1;
     end
-    else if Msg.MsgID = $110D then
+    else if ID = $110D then
     begin
       if Msg.Param[0] <= 8 then FArmy.UpdateConcealment;
       if (FArmy.FPlayer > 0) and (Msg.Param[0] <= FArmy.VisibilityRange) then
@@ -3470,7 +3470,7 @@ begin
     begin
       if FArmy.IncommingNegotiateRequest(TNegotiateRequestEventLog(Msg.Param[0])) then Msg.Param[1] := 1;
     end
-    else if Msg.MsgID = $110F then
+    else if ID = $110F then
     begin
       if FArmy.IncommingNegotiateOffer(TNegotiateTE(Msg.Param[0])) then Msg.Result := 1;
     end
@@ -3485,7 +3485,7 @@ begin
       Exit;
     end
     else if Msg.MsgID = $1105 then FArmy.TriggerFireDamage;
-end;
+end; end;
 
 function TArmyHS.PlaceEx(X, Y, L: Shortint; Mode: TArmyPlaceMode): Boolean;
 var Level: TMapLevel; Field: TAoWMapField; Msg: TMapFieldMsg; Walk: THNWalkData; Player: Integer;
