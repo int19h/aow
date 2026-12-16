@@ -42,7 +42,7 @@ type
     function UpdateScene: Boolean;
     procedure RenderLeftRightScene(X, Y: Integer; const Dest: TSurfaceDesc);
     procedure RenderOpenCloseScene(X, Y: Integer; const Dest: TSurfaceDesc);
-    procedure RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc; var R: TRect);
+    function RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc): TRect;
   end;
 
 
@@ -384,7 +384,7 @@ begin
   end;
 end;
 
-procedure TPageTurnControl.RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc; var R: TRect);
+function TPageTurnControl.RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc): TRect;
 begin
   case FMode of
     ptLeft:
@@ -392,36 +392,36 @@ begin
         FSource1 := Source1; FSourceX1 := X1; FSourceY1 := Y1;
         FSource2 := Source2; FSourceX2 := X2; FSourceY2 := Y2;
         RenderLeftRightScene(X, Y, Dest);
-        R.Left := X; R.Right := X + FWidth * 2;
-        R.Top := Y - (Round(FScale * FRadius) + 1);
-        R.Bottom := Y + FHeight;
+        Result.Left := X; Result.Right := X + FWidth * 2;
+        Result.Top := Y - (Round(FScale * FRadius) + 1);
+        Result.Bottom := Y + FHeight;
       end;
     ptRight:
       begin
         FSource1 := Source2; FSourceX1 := X2; FSourceY1 := Y2;
         FSource2 := Source1; FSourceX2 := X1; FSourceY2 := Y1;
         RenderLeftRightScene(X, Y, Dest);
-        R.Left := X; R.Right := X + FWidth * 2;
-        R.Top := Y - (Round(FScale * FRadius) + 1);
-        R.Bottom := Y + FHeight;
+        Result.Left := X; Result.Right := X + FWidth * 2;
+        Result.Top := Y - (Round(FScale * FRadius) + 1);
+        Result.Bottom := Y + FHeight;
       end;
     ptOpen:
       begin
         FSource1 := Source1; FSourceX1 := X1; FSourceY1 := Y1;
         FSource2 := Source2; FSourceX2 := X2; FSourceY2 := Y2;
         RenderOpenCloseScene(X, Y, Dest);
-        R.Left := X; R.Right := X + FWidth * 2;
-        R.Top := Y - Round(Sin(FPosition * Pi / 180) * FScale * FWidth + 1);
-        R.Bottom := Y + FHeight;
+        Result.Left := X; Result.Right := X + FWidth * 2;
+        Result.Top := Y - Round(Sin(FPosition * Pi / 180) * FScale * FWidth + 1);
+        Result.Bottom := Y + FHeight;
       end;
     ptClose:
       begin
         FSource1 := Source2; FSourceX1 := X2; FSourceY1 := Y2;
         FSource2 := Source1; FSourceX2 := X1; FSourceY2 := Y1;
         RenderOpenCloseScene(X, Y, Dest);
-        R.Left := X; R.Right := X + FWidth * 2;
-        R.Top := Y - Round(Sin(FPosition * Pi / 180) * FScale * FWidth + 1);
-        R.Bottom := Y + FHeight;
+        Result.Left := X; Result.Right := X + FWidth * 2;
+        Result.Top := Y - Round(Sin(FPosition * Pi / 180) * FScale * FWidth + 1);
+        Result.Bottom := Y + FHeight;
       end;
   end;
 end;

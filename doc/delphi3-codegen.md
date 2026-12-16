@@ -4366,6 +4366,15 @@ trick with another method.
 The two instructions loading ECX are at 536 and 555. The second form
 matches all 652 instructions, including the two indirect calls.
 
+**Direct call, O+.** In TAoWBookWindow.Blt the declaration of
+TPageTurnControl.RenderScene affects the registers used for earlier
+arguments. With a final var R parameter Delphi caches FBorderWidth
+and FBorderHeight in EAX and EDX. With a TRect return and
+`R := FPageTurn.RenderScene(...)` it uses EDI and EBP and saves EBP
+in the prologue. The first stack argument pushed is still the address
+of R. Each of the four page modes writes all four fields. Check both
+sides of the call when using this trick across a package boundary.
+
 ### K92. Reusing a Boolean in a second branch can displace a global address
 
 **Allocator trick, O+.** In TPBEMPlayerControl.ValidateLoadedMap, the

@@ -122,7 +122,7 @@ var
   Flags: TDDSCreationFlags;
   Dest, Source, OldPage: TSurfaceDesc;
   R: TRect;
-begin { Match trials (3): declaration/operand order, named temporaries, zero-shift scheduling; still differs. }
+begin { RenderScene writes its rectangle result directly into R. }
   if FPageSurface <> nil then
     if (FPageSurface.PixelFormatID <> FBackSurface.PixelFormatID) or
       (FPageSurface.Width <> FBackSurface.Width) or
@@ -168,8 +168,8 @@ begin { Match trials (3): declaration/operand order, named temporaries, zero-shi
     Surface.Lock(Dest);
     FBackSurface.Lock(Source);
     FPageSurface.Lock(OldPage);
-    FPageTurn.RenderScene(FWinLeft + FBorderWidth, FWinTop + FBorderHeight,
-      Dest, FBorderWidth, FBorderHeight, OldPage, FBorderWidth, FBorderHeight, Source, R);
+    R := FPageTurn.RenderScene(FWinLeft + FBorderWidth, FWinTop + FBorderHeight,
+      Dest, FBorderWidth, FBorderHeight, OldPage, FBorderWidth, FBorderHeight, Source);
     FPageSurface.Unlock;
     FBackSurface.Unlock;
     Surface.Unlock;
