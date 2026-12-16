@@ -346,7 +346,7 @@ type
   PAoWSet = ^TAoWHSSet;
   PAoWEngine = ^TAoWEngine;
 const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
+  WorldMap: PAoWMap = @AoWE.AoWHSMap; HeightMap: PAoWMap = @AoWE.AoWHSMap;
   WorldSet: PAoWSet = @AoWE.AoWHSSet;
   WorldEngine: PAoWEngine = @AoWE.AoWEngine;
 
@@ -707,8 +707,8 @@ begin
   end;
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
-
-function TAirMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { Unmatched: tried independent map pointer-cell view for height; independent map-height read and explicit unit parameter copy; unit parameter identity assignment after sphere notification (5 variants total). }
+type TAnimView=class(TAnimation) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure Activate; override; abstract; end; { implementation-only cast view; its override position steers register allocation }
+function TAirMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
   Anim: TAnimation;
@@ -721,8 +721,8 @@ begin
   Anim.FAnimationLevel := 28;
   Anim.FOnShow := ShowAnimation;
   Anim.FAnimationMap := WorldMap^;
-  Anim.FTag := (WorldMap^.ViewWidth and $FFFF) or (WorldMap^.ViewHeight shl 16);
-  Anim.Activate;
+  Anim.FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
+  TAnimView(Anim).Activate;
   WorldSet^.FSpellControl.GetSpell(60).FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1599,7 +1599,7 @@ begin
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
 
-function TDeathMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { Unmatched: tried independent map pointer-cell view for height; independent map-height read and explicit unit parameter copy; unit parameter identity assignment after sphere notification (5 variants total). }
+function TDeathMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
 begin
@@ -1607,12 +1607,12 @@ begin
   NotifySpellSphere(A2.FPlayer, msDeath);
   A2.GetLocation(X, Y, L);
   WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  with TAnimation.Create(nil) do
+  with TAnimView(TAnimation.Create(nil)) do
   begin
     FAnimationLevel := 28;
     FOnShow := ShowAnimation;
     FAnimationMap := WorldMap^;
-    FTag := (WorldMap^.ViewWidth and $FFFF) or (WorldMap^.ViewHeight shl 16);
+    FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
     Activate;
   end;
   FCastSounds.Play(0);
@@ -1773,7 +1773,7 @@ begin
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
 
-function TFireMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { Unmatched: tried independent map pointer-cell view for height; independent map-height read and explicit unit parameter copy; unit parameter identity assignment after sphere notification (5 variants total). }
+function TFireMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
 begin
@@ -1782,12 +1782,12 @@ begin
     A2.GetLocation(X, Y, L);
     NotifySpellSphere(A2.FPlayer, msFire);
     WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-    with TAnimation.Create(nil) do
+    with TAnimView(TAnimation.Create(nil)) do
     begin
       FAnimationLevel := 27;
       FOnShow := ShowAnimation;
       FAnimationMap := WorldMap^;
-      FTag := (WorldMap^.ViewWidth and $FFFF) or (WorldMap^.ViewHeight shl 16);
+      FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
       Activate;
     end;
     FCastSounds.Play(0);
