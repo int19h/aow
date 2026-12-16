@@ -4143,11 +4143,11 @@ begin
   end;
 end;
 
-procedure TSelectedArmy.Center; { Tried explicit global receiver; differs. }
-begin
+type { TCenterView: implementation-only view of TAoWHSMap for the centering call; never instantiated. } TCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+procedure TSelectedArmy.Center;
+begin { The cast selects the override declaration, which keeps Self in EBX. }
   if GetArmyHS <> nil then
-    with AoWHSMap do
-      CenterViewTo(GetArmyHS.GetXhx, GetArmyHS.GetYhx, GetArmyHS.GetLhx);
+    TCenterView(AoWHSMap).CenterViewTo(GetArmyHS.GetXhx, GetArmyHS.GetYhx, GetArmyHS.GetLhx);
 end;
 
 procedure TSelectedArmy.TurnDone;

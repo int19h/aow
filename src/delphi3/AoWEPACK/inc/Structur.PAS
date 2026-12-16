@@ -3431,12 +3431,12 @@ begin
   Result := inherited PlaceOnMap;
   if Result then TMapField(Owner).UpdateMapField;
 end;
-procedure TFire.RemoveFromMap; { Tried guarded untyped owner pointer; guarded owner with typed explicit receiver; still differs. }
-var MapField: TMapField;
-begin
-  MapField := TMapField(Owner);
-  if MapField <> nil then
-    with MapField do
+procedure TFire.RemoveFromMap;
+
+begin { Testing Owner directly keeps it in EBX. }
+
+  if Owner <> nil then
+    with TAoWMapField(Owner) do
     begin
       inherited RemoveFromMap;
       UpdateMapField;
