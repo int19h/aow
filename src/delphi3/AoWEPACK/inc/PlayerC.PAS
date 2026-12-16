@@ -851,7 +851,7 @@ begin
   end;
 end;
 
-procedure TTurnPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus); { Tried Self identity, Pointer identity, typed with; named enum status local; still differs. }
+procedure TTurnPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus);
 var D:Pointer; I:Integer; begin D:=@Player; { Address-taken Player and I local keep the allocator order. }
   inherited SetPlayerGameOverStatus(Player, Status);
   if not AoWHSMap.FRequestCombatType or (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman) then
