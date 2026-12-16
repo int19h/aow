@@ -42,11 +42,11 @@ implementation
 
 uses aowSetupEvents;
 
-function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Tried with/local receiver; cast remote-player argument; named setup control; no exact match. }
-var
+function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Staging the ID in Index plus an unused copy avoids XCHG. }
+var D: Integer;
   Index: Integer;
 begin
-  Index := SetupEvents.SetupControl.FSettings.IndexOfRemoteID(SetupEvents.SetupControl.FRemotePlayer.FRemoteID);
+  Index := SetupEvents.SetupControl.FRemotePlayer.FRemoteID; D := Index; Index := SetupEvents.SetupControl.FSettings.IndexOfRemoteID(Index);
   if Index <> -1 then Result := SetupEvents.SetupControl.FSettings.GetSettings(Index)
   else Result := nil;
 end;

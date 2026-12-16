@@ -336,19 +336,19 @@ begin
   UpdateSelection;
 end;
 
-procedure TResultsWin.P1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); { Tried typed sender and panel-first rectangle arithmetic; no exact match. }
-var
+procedure TResultsWin.P1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc);
+var S: TAoWComponent;
   R: TRect;
 begin
-  with TAoWComponent(Sender) do
-    if Tag < FPlayers.Count then
+  S := TAoWComponent(Sender); with S do
+    if FPlayers.Count > Tag then
     begin
-      R := Rect(WinLeft + ResultsPnl.WinLeft + 1, WinTop + ResultsPnl.WinTop + 1,
-        WinLeft + WinWidth + ResultsPnl.WinLeft - 1, WinTop + WinHeight + ResultsPnl.WinTop - 1);
+      R := Rect(ResultsPnl.WinLeft + WinLeft + 1, ResultsPnl.WinTop + WinTop + 1,
+        ResultsPnl.WinLeft + WinLeft + WinWidth - 1, ResultsPnl.WinTop + WinTop + WinHeight - 1);
       if AoWHSMap.FPlayers.GetPlayers(FPlayers[Tag]).GetFace <> nil then
         AoWHSMap.FPlayers.GetPlayers(FPlayers[Tag]).FLeader.ShowFace(R, Surface);
       IntGfxMod.RelWin[AoWHSMap.FPlayers.GetPlayers(FPlayers[Tag]).FPlayerRace + 16].ShowClipped(
-        WinLeft + ResultsPnl.WinLeft, WinTop + ResultsPnl.WinTop, Surface);
+        ResultsPnl.WinLeft + WinLeft, ResultsPnl.WinTop + WinTop, Surface);
     end;
 end;
 

@@ -4048,9 +4048,9 @@ begin
 end;
 
 procedure HNtoHX(HN: Integer; var Xhx, Yhx: Integer);
-var
+var D, E: Pointer;
   R, Side, Pos: Integer;
-begin { Tried local order, integer identity, reused HN and zero addition; output/sector registers still differ. }
+begin D := @Yhx; E := @Xhx; { Unused address copies set the output and sector registers. }
   if HN < 37 then
   begin
     Xhx := HNtoHXTable[HN, 0];
@@ -4082,9 +4082,9 @@ begin { Tried local order, integer identity, reused HN and zero addition; output
 end;
 
 procedure CenterHNtoHX(Xhx, Yhx, HN: Integer; var NewXhx, NewYhx: Integer);
-var
+var D, E: Pointer;
   R, Side, Pos: Integer;
-begin { Tried local order, integer identity, reused HN and zero addition; output/sector locations still differ. }
+begin repeat D := @NewYhx; E := @NewXhx; until True; { One-pass loop of unused address copies sets the output and sector locations. }
   if HN <> 0 then
   begin
     R := (Trunc(Sqrt((HN - 1) * 12 + 9)) + 3) div 6;

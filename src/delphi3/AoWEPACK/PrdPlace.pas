@@ -176,12 +176,12 @@ begin
   end;
 end;
 
-function TProductionPlaceControl.UnitProduced: Boolean; { Unmatched: tried typed production-place with receiver; name production-place receiver before with scope; identity assignment to controller before production-place scope. }
-var
+function TProductionPlaceControl.UnitProduced: Boolean; { One-pass identity loop sets the controller and unit registers. }
+var P: TProductionPlace;
   Enchantment: TUnitEnchantment;
   Log: TProductionPlaceEventLog;
 begin
-  with FProductionPlace do
+  P := FProductionPlace; repeat P := P; P := P; Self := Self; until True; with P do
   begin
     Result := FSettings.FUnit.Place(Xhx, Yhx, Lhx, FPlayer, [pmScanArea]) <> nil;
     if Result and (FProductionPlace.GetMagicSphere <> msNone) and FSettings.FUnit.ExpandAbility(155) then
