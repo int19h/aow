@@ -149,16 +149,16 @@ begin
   Lists.Free;
 end;
 
-procedure TGeneral.RegisterDialog(Window: TAOWWindow); { Without with, each MapWindow use rereads the global. }
+procedure TGeneral.RegisterDialog(Window: TAOWWindow);
 begin
-
-  if (MWindow.MapWindow.Alignment.AlignWidth = awBoth) and (Window.Alignment.AlignWidth = awBoth) then
+  { Repeating MWindow.MapWindow preserves the original global loads. }
+  if (MWindow.MapWindow.Alignment.AlignWidth = awBoth) and
+    (Window.Alignment.AlignWidth = awBoth) then
   begin
-
-
     MWindow.MapWindow.Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight + Window.WinHeight;
     MWindow.MapWindow.FAligned := False;
-    if MWindow.MapWindow.Visible then Window.Alignment.RightOffset := MWindow.MapWindow.Alignment.RightOffset
+    if MWindow.MapWindow.Visible then
+      Window.Alignment.RightOffset := MWindow.MapWindow.Alignment.RightOffset
     else Window.Alignment.RightOffset := 0;
 
     Window.FAligned := False;

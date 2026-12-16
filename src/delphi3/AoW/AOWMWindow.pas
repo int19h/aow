@@ -90,7 +90,9 @@ begin
     end;
 end;
 
-procedure TMWindow.MapViewerSceneChanged; { Level read through a typed const pointer to SWindow. } type PSWindowRef = ^TSWindow; const SWindowRef: PSWindowRef = @SWindow;
+procedure TMWindow.MapViewerSceneChanged;
+type PSWindowRef = ^TSWindow;
+const SWindowRef: PSWindowRef = @SWindow; { Separate cell for the level test (K84). }
 begin
   if AoWHSMap.FSeatedPlayer <> -1 then
   begin
@@ -106,8 +108,6 @@ begin
   if AoWHSMap.FCombatMap = nil then
     if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindowRef^.Scanner.FLevel then
     begin
-
-
       SWindow.Scanner.FUpdateStep := -1;
       SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL));
 
