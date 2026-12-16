@@ -2794,10 +2794,10 @@ begin
 end;
 
 
-procedure TAoWHSMap.UpdateVisibility; { Tried Self identity, Pointer identity, typed with; explicit global with receiver; still differs. }
+procedure TAoWHSMap.UpdateVisibility;
 var
   Msg: TEMsg;
-begin
+begin repeat
   if FUpdateVisibilityLockCount = 0 then
   begin
     if not (msDestroying in Status) then
@@ -2811,7 +2811,7 @@ begin
     FVisibilityChanged := False;
   end
   else FVisibilityChanged := True;
-end;
+until True; end;
 
 
 procedure TAoWHSMap.ResetMapLevels;
