@@ -14,6 +14,7 @@ of the game build: v1.36 does not load it.
 import json
 import os
 import re
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -66,24 +67,27 @@ def _group(name, module, binary, source, host_dir, host, unit_path, units,
 
 
 def _part_aliases(part):
-    """The part's alias file, plus Pa/Pb/Pc when those slices exist.
+    """A marker. The slice files are resolved from SOURCE when they are listed.
 
-    The slice files name functions of the same part (nested routines and
-    functions Ghidra did not create). Loading them is what the part totals
-    were measured with.
+    Pa/Pb/Pc name functions of the same part. Which of those files exist
+    depends on the tree using_source selected, not on the tree at import.
     """
+    return ('part', part)
+
+
+def _resolve_part_aliases(part):
     directory = SOURCE / 'AoWEPACK' / 'aliases'
     found = []
     for suffix in ('', 'a', 'b', 'c'):
         path = directory / (part + suffix + '.json')
         if path.is_file():
-            found.append('AoWEPACK/aliases/' + path.name)
+            found.append(path)
     # The package-level file is not a part slice. P1 loads it so an entry
     # there is measured once; the other parts do not load it again.
     if part == 'P1':
         shared = SOURCE / 'AoWEPACK' / 'match-aliases.json'
         if shared.is_file():
-            found.append('AoWEPACK/match-aliases.json')
+            found.append(shared)
     return found
 
 
@@ -332,6 +336,9 @@ def _list_alias_paths(name):
         if shared.is_file():
             paths.append(shared)
         return paths
+    spec = item['aliases']
+    if isinstance(spec, tuple) and spec and spec[0] == 'part':
+        return _resolve_part_aliases(spec[1])
     paths = []
     for relative in item['aliases']:
         path = SOURCE / relative
@@ -408,6 +415,195 @@ def expand_group(argv):
         raise SystemExit('--group NAME expects compiled.exe compiled.map')
     extra = argv[:index] + argv[index + 4:]
     return extra + match_argv(name, exe, map_path)
+
+
+def copy_units(item):
+    """Units in which a second copy of this group's bare alias is the same routine.
+
+    An interface slice names no units of its own and still owns AoWE. A linked
+    unit of another module is not in the set.
+    """
+    if item['classes'] == 'program':
+        directory = SOURCE / item['source']
+        names = {entry.stem.casefold() for entry in directory.glob('*.pas')}
+    else:
+        names = {unit.casefold() for unit in item['units']}
+    if item['classes'] == 'intf':
+        names.add('aowe')
+    return names
+
+
+def group_for_alias_paths(binary, paths):
+    """The group of `binary` whose alias files are exactly `paths`, or None."""
+    wanted = {str(Path(path).resolve()).casefold() for path in paths}
+    for item in GROUPS:
+        if item['binary'].casefold() != binary.casefold():
+            continue
+        try:
+            have = {str(path.resolve()).casefold() for path in _list_alias_paths(item['name'])}
+        except FileNotFoundError:
+            continue
+        if have == wanted:
+            return item['name']
+    return None
+
+
+@lru_cache(maxsize=None)
+def _alias_file_groups(binary):
+    found = {}
+    names = []
+    for item in GROUPS:
+        if item['binary'].casefold() != binary.casefold():
+            continue
+        names.append(item['name'])
+        try:
+            candidates = _list_alias_paths(item['name'])
+        except FileNotFoundError:
+            continue
+        for candidate in candidates:
+            found.setdefault(str(candidate.resolve()).casefold(), item['name'])
+    return found, tuple(names)
+
+
+def group_of_alias_file(binary, path):
+    """Which group of `binary` loads this alias file.
+
+    A path that is not one of the group's files still counts when its stem is
+    that group's name, so a fixture can name the group without the real tree.
+    """
+    found, names = _alias_file_groups(binary)
+    target = str(Path(path).resolve()).casefold()
+    if target in found:
+        return found[target]
+    stem = Path(path).stem
+    if stem in names:
+        return stem
+    return None
+
+
+def counting_group(binary, claimants, unit):
+    """The one group that measures a routine several groups alias.
+
+    A group whose units own `unit` wins. An interface slice owns AoWE. When
+    none of them does, or more than one does, the earliest group in coverage
+    order measures it.
+    """
+    claimants = set(claimants)
+    order = [item['name'] for item in GROUPS if item['binary'].casefold() == binary.casefold()]
+    owners = []
+    if unit:
+        folded = unit.casefold()
+        for name in order:
+            if name in claimants and folded in copy_units(group(name)):
+                owners.append(name)
+    pool = owners or [name for name in order if name in claimants]
+    for name in order:
+        if name in pool:
+            return name
+    return next(iter(claimants))
+
+
+def _signature_table(binary):
+    path = ROOT / 'data' / 'signatures' / (binary + '.json')
+    with path.open(encoding='utf-8') as handle:
+        rows = json.load(handle)
+    table = {}
+    for row in rows:
+        table[signature_name(row['name'])] = (int(row['addr'], 16), row['size'])
+    return table
+
+
+def _alias_key_address(table, key):
+    if key in table:
+        return table[key][0]
+    if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
+        return int(key.split(':')[0], 16)
+    return None
+
+
+def _group_anchors(item, table):
+    """Named original addresses this group already measures."""
+    units = {unit.casefold() for unit in item['units']}
+    if item['classes'] == 'intf':
+        units.add('aowe')
+    classes = {name.casefold() for name in classes_of(item['name'])}
+    anchors = []
+    for name, (addr, _size) in table.items():
+        parts = name.split('.')
+        if len(parts) == 3 and parts[1].casefold() in classes and parts[0].casefold() in units:
+            anchors.append(addr)
+        elif len(parts) == 2 and (parts[0].casefold() in units or parts[0].casefold() in classes):
+            anchors.append(addr)
+    return anchors
+
+
+def _nearest_group(addr, anchors, order):
+    best = None
+    best_dist = None
+    for name in order:
+        points = anchors.get(name) or ()
+        if not points:
+            continue
+        dist = min(abs(addr - point) for point in points)
+        # Equal distance stays with the earlier group.
+        if best_dist is None or dist < best_dist:
+            best = name
+            best_dist = dist
+    return best if best is not None else order[0]
+
+
+@lru_cache(maxsize=None)
+def orphan_owners(binary):
+    """Unaliased dot-less originals of a shared binary, each in exactly one group.
+
+    A FUN_ whose address an alias key already names is not assigned: that alias
+    is the measurement. A binary with one group keeps these names through
+    whole_module, so this returns nothing for it. The nearest named address of
+    a group's units decides; a tie goes to the earlier group.
+    """
+    groups = [item for item in GROUPS if item['binary'].casefold() == binary.casefold()]
+    if len(groups) <= 1:
+        return {}
+    table = _signature_table(binary)
+    alias_keys = set()
+    claimed = set()
+    for item in groups:
+        for path in _list_alias_paths(item['name']):
+            data = json.loads(Path(path).read_text(encoding='utf-8'))
+            for key in data:
+                alias_keys.add(key)
+                address = _alias_key_address(table, key)
+                if address is not None and (key in table or re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key)):
+                    claimed.add(address)
+    order = [item['name'] for item in groups]
+    anchors = {item['name']: _group_anchors(item, table) for item in groups}
+    owners = {}
+    for name, (addr, _size) in table.items():
+        if '.' in name or name in alias_keys or addr in claimed:
+            continue
+        owners[name] = _nearest_group(addr, anchors, order)
+    return owners
+
+
+@contextmanager
+def using_source(root):
+    """Read alias files and interface slices from `root` until the block ends."""
+    global SOURCE
+    previous = SOURCE
+    SOURCE = Path(root)
+    _clear_source_caches()
+    try:
+        yield SOURCE
+    finally:
+        SOURCE = previous
+        _clear_source_caches()
+
+
+def _clear_source_caches():
+    orphan_owners.cache_clear()
+    _alias_file_groups.cache_clear()
+    import ownership
+    ownership.clear_caches()
 
 
 def covered_units():

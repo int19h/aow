@@ -356,14 +356,49 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   A call pair is a `changed_call_target` when either target is bound, by an alias or a name
   pairing, to a routine the other side's target is not, even if one side has no name
   (`TTCMapEvents.TCMapActivateMap` called `FUN_00457584` in the original and
-  `TTBWindow.TCCurPUpdate`, which the aliases bind to 004579A8, in ours). Aliases of the module's
-  other coverage groups count for this; a same-named routine of another unit, kept as a copy,
-  does not.
-- One original address names one routine of ours. Two alias entries (or an alias and a name
-  pairing) that give one address two routines are an alias conflict: match prints it, addrcheck,
-  casecheck and callcheck report it as a finding, and callcheck no longer lets either routine name
-  or pair a call to that address. Each checker also reads the alias files of the module's other
-  groups to find these.
+  `TTBWindow.TCCurPUpdate`, which the aliases bind to 004579A8, in ours). That binding is the
+  same on both sides, including an alias owned by another coverage group of the binary. A
+  same-named routine of another unit, kept as a copy, does not bind the call. Two calls that
+  reach two different bound routines of one name in one unit are a sequence difference when
+  their order changes, and they are not a changed target. Unnamed calls of one target are one
+  token. The token's address is tagged with its side, so an original address equal to a compiled
+  address is not one routine; a routine that did not move is still one token. A same-named copy of a routine stands for that routine on both sides of the comparison,
+  so an unbound call of the name is not that copy.
+- One original address names one routine, and the checkers measure that routine once. The claim
+  may be an alias or a signature, in this group or in another group of the same binary. Two alias
+  entries for one address are an alias conflict even when both name the same routine: two keys
+  in one group, or the same routine in two groups of one binary. An alias and the signature of
+  that same routine are a single claim, measured by the group whose units own it. An alias key
+  that is also a unit signature keeps that signature when the alias names a different routine,
+  and both bodies are compared. An `addr:size` alias keeps a signature at that address when the
+  signature names a different routine. Loading the same file, key and routine again does not add
+  a claim, and reading the group's aliases again does not measure a routine another group owns.
+  Match prints the conflict, and addrcheck, casecheck and callcheck report it. Callcheck no longer
+  lets either routine name or pair a call to that address. Each checker also reads the alias
+  files of the module's other groups. The group whose units own the routine counts it; when none
+  does, or more than one does, the earliest group in `tools/modules.py` counts it. An unaliased
+  `FUN_` original of a binary with several groups is in scope for exactly one group's casecheck
+  and `callcheck --all`. A `Name<Class.Method` alias and a `FUN_` or `address:size` alias claim
+  the map unit of that symbol. A program's own `.pas` units are in scope for the unpaired scan.
+  A compiled body that another group of the same binary pairs is not an unpaired row of this group.
+
+`tools/ownership.py` is the only resolver those checkers use, and its claim registry is the
+only place that decides a conflict or a second measurement. A signature pairing, an alias, a
+sibling group's signature or alias, and a copy are claims. A copy is recorded and does not
+conflict, and it does not bind a compiled call.
+
+| Key | Rule |
+| --- | --- |
+| `Unit.Name` | The first component is the unit. `(unit, unit)` and `(unit, Finalization)` are not measurements. |
+| `Unit.Class.Method` | A group owns it when it owns that class and that unit. A unit this group lists, and that no sibling copies, is in scope for every compiled symbol. |
+| `Class.Method` | The first component is a class, not a unit. The group that lists the class owns it. The key is the same routine as the alias of that method. |
+| `Name<Owner` | The owner token selects the unit. Several units are cut down to the units this group owns. |
+| `FUN_` and `addr:size` | The unit is the value symbol's unit, cut down the same way. |
+| `Class.vmtNN` | The prefix is never a unit. The value supplies the unit. |
+| initializer | Unaliased `(unit, unit)` and `(unit, Finalization)` are out of scope on both sides. An alias of either name still claims its owner. `Initialization` is an ordinary symbol. |
+| program `.pas` | After initializers, a program owns each unit in its directory. |
+| multi-map | A signature's identity is its key. The host map need not contain the symbol. One identity is measured by the group whose units own it, otherwise by the earliest group. |
+
 - `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
   block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
   and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
@@ -389,7 +424,10 @@ leaves it out.
 `python tools/checkall.py --out DIR` builds each host and runs match, addrcheck, casecheck and
 callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree, and
 the checkers read that tree's aliases and interface slices. `--source worktree` uses the
-working tree for both.
+working tree for both. From the repository root the equivalence tests are
+`python -m unittest discover -s tools/equiv_tests -t tools`. The tests import the checkers
+from `tools` and use package-relative imports, so `python -m unittest discover tools/equiv_tests`
+does not discover them.
 
 On d2713b0 the fifteen groups the old script named match 4089 of 4191. AoWEPACK matches in parts:
 P1 1310/1342, P2 991/1013, P3 364/375, P4 709/721, P5 855/895, P6a 479/491, P6b 473/492, P6c 309/310,
@@ -432,8 +470,104 @@ matching count and its byte count. Those three drops are a duplicate address lea
 that does not own it. No other matching function stopped matching. AbilityP's total fell by
 two because those two addresses had been counted twice.
 
-`python tools/placeholders.py --build DIR --out data/placeholders.json` lists source stubs whose
-original body is real, and original routines with no source counterpart. A constant result
+The same sweep, run again after the checker rules above, reproduces every match, address, case
+and call count in this section. Compiled addresses in the JSON moved with that rebuild. The
+classifications, functions, original addresses and named call targets stayed. The run recorded
+revision f84e1b8, the committed source it compiled; the checker edits were still in the worktree.
+The alias files contain no duplicate address, so the wider conflict rule added no finding.
+`checkall` does not pass `callcheck --all`, and the case counts stayed where they were, so
+assigning each unaliased `FUN_` original to one group added no recorded finding.
+
+The same sweep, run with one resolver and one claim registry, again reproduces every match,
+address, case and call count in this section. The hosts were compiled at 3c257f3. Before a
+`Class.Method` key was the same routine as its sized alias, that build reported seven alias
+conflicts on AoW (`TRelWindow.ASelectClick`, `TPopupWindows.SettingsMenuSelect`,
+`TPopupWindows.HelpMenuSelect`, `TCityScreen.CityBtn1Click`, `TCityScreen.CityBtn2Click`,
+`TCityScreen.DlgKeyDown`, `TProductionScreen.DlgKeyDown`) and two on AoWEd
+(`TFireResourceEditForm.FormCreate`, `TTCUnitPositionEditForm.FormCreate`). Callcheck for those
+two groups was run again at 558bcaf on the same hosts, and those conflicts are gone. No other
+summary line moved. `checkall` still does not pass `callcheck --all`.
+
+`callcheck --all` now drops an unaliased `(unit, unit)` or `(unit, Finalization)` on the
+compiled side, as `select_pairs` and `in_scope` already do on the original side.
+`Initialization` stays in scope. An alias of either name still claims its unit. No original-side
+unpaired name moved. AoW keeps 50 original unpaired rows and AoWEd keeps 37, including the
+`final_rva` `FUN_` stubs.
+
+The compiled rows that left are initializers, except the five groups named after the table.
+The package initializer rows sum to 328.
+
+| Group | unpaired before | after | compiled rows that left |
+| --- | ---: | ---: | --- |
+| AbilityP | 43 | 12 | 14 initializers and 17 methods |
+| AoW | 248 | 64 | 184 initializers |
+| AoWEd | 249 | 81 | 168 initializers |
+| AoWTCPCK | 57 | 13 | 44 initializers |
+| AOWTools | 28 | 12 | 16 initializers |
+| Dcpack | 10 | 8 | 2 initializers |
+| Engine | 16 | 12 | 4 initializers |
+| Gfxepack | 10 | 6 | 4 initializers |
+| HSEPack | 39 | 7 | 32 initializers |
+| ILToolsP | 20 | 12 | 8 initializers |
+| Network | 8 | 6 | 2 initializers |
+| P1 | 3095 | 123 | 8 initializers and 2,964 methods |
+| P6a | 11 | 1 | 10 initializers |
+| P6b | 69 | 15 | 54 initializers |
+| P6c | 63 | 31 | 32 initializers |
+| P7 | 32 | 0 | 30 initializers and 2 methods |
+| P8 | 2 | 1 | 1 method |
+| Small | 81 | 71 | 8 initializers and 2 symbols |
+| X1 | 2 | 0 | 2 initializers |
+| aowInt | 64 | 6 | 58 initializers |
+
+AoW's 14 compiled unpaired that stay are the previous 6
+(`AoWFileDialog.TFileDlgWindow.FileLBDrawItem`, `AoWMagic.TMagicWin.MinimizeClick`,
+`AoWUnit.TMainForm.PlayInterfaceSound`, `AoWVideoDlg.TVideoDialog.ApplyMode`,
+`aowMapEvents.TMapEvents.TheMapLogbookChanged`, `aowMapEvents.TMapEvents.TheMapPlayerTerminated`)
+and the 8 program-unit bodies (`E3EventDialogs.OriginalAssert`,
+`E3IMSTypes.TmsAddressList.AddAddress`, `E3IMSTypes.TmsAddressList.Clear`,
+`E3IMSTypes.TmsAttList.AddFile`, `E3IMSTypes.TmsAttList.Clear`, `AoWSMTPDlg.TmsMessage.SetBody`,
+`AoWSMTPDlg.TmsSMTP.Send`, `AoWSMTPDlg.TmsSMTP.SetWinsockLoaded`). AoWEd's 44 compiled unpaired
+that stay include `EUnitGFX.TEditStringGrid.SetRowCount` and the 43 that were already unpaired.
+AbilityP's 17 methods are `PassiveAb.TImmunityAbility.Create`, `GetImmunityTypes` and
+`GetMoveTypes`, and 14 `AoWE.TStrikeAbility` methods (`CanExecuteMelee`, `Create`, `Destroy`,
+`GetCombatInfo`, `GetCombatMode`, `GetControlType`, `GetDamageTypes`, `GetDamageValue`,
+`GetDamageValueEx`, `GetOffensiveStrength`, `Remove`, `fcExecuteCombatCommand`,
+`fcGetDamageValueEx`, `fcPrefetchCombatCommands`). P1's 2,964 methods are `AoWE` class methods.
+The 3,081 compiled `AoWE` symbols that are not initializers are those methods plus 117 `AoWE`
+unit routines. The 8 initializers are the unit name and
+`Finalization` of `Animation`, `AoWE`, `AoWReg` and `EventLog`. P7's two methods are
+`BehaviorAG.TRegistrator.MapLoaded` and `IndependentAG.TRegistrator.MapLoaded`, and P8's is
+`MainAG.TRegistrator.MapLoaded`. `TRegistrator` is not a class those parts list.
+Small's two symbols are map entries in `zlib` whose name is `.`.
+Ilpack, Grids, aowDPlay, VideoP, SoundP, Adcpack, aowFXpck, P2, P3, P4 and P5 did not move.
+No classification other than `unpaired_function` moved once the class-method identity was in
+place.
+
+The same sweep, compiled from ebb57d7, again reproduces every match, address, case and call
+count in this section. `callcheck --all` on the hosts above, and `callcheck --build` on that
+round's game build, use the rules that follow. A call token is the side and the address, so an
+original virtual address that equals a compiled one is not the same routine, and a routine that
+did not move stays one token. A compiled address that a sibling group pairs is not an unpaired
+row. A unit this group lists, and that no sibling copies, is in scope for every compiled symbol.
+`AoWE` is copied by every interface slice, so it is not such a unit. P1's unpaired count is 71:
+the 6 original `FUN_` rows stay, and 52 compiled `AoWE` routines leave because P2 (24), P3 (2),
+P4 (6) and P5 (20) pair them. The 65 that stay are compiled `AoWE` helpers from `P2AbAttack`
+through the `P5` names. P7's unpaired count is 2, both `TRegistrator.MapLoaded` methods. P8's
+stays 1: `MainAG.TRegistrator.MapLoaded` returns, and `MainAG.CompareFortifyUnits` leaves because
+P7 pairs that body (`557daed8:115`, compiled `0x549284`). Small's unpaired count is 73 because
+the two `zlib` symbols named `.` belong to a unit Small lists alone. No other group's
+classification moved, and the call-sequence differences in P2, P4 and P5 stay. The game build
+drops Gfxepack's three false findings on `GFXE.TDIBSurface.Cls` (two `call_sequence_difference`,
+one `changed_call_target`). `GFXE.FillInt` and `GFXE.FillTrippleByte` meet at `0x55004868`. No
+other module's counts moved. P7's `changed_call_target` stays 1, and AoW's stays 6.
+
+`python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
+`src/delphi3` tree for aliases and interface slices. Part slices are taken from the tree being
+read, and a source path is recorded as `src/delphi3/...` relative to that tree, including when
+`AOW_COVERAGE_SOURCE` points at a single `src/delphi3`. It
+lists source stubs whose original body is real, and original routines with no source
+counterpart. A constant result
 includes a negative literal and an enum-shaped name, and a placeholder may be a typecast
 `inherited`, several such statements, or a smart-linked-out routine whose name matches an
 original. A pair that matches is the original body, so it is not a stub. Unit initialization

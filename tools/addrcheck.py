@@ -103,6 +103,7 @@ class Inputs:
         self.map_path = mapf
         self.ranges = match.map_units(mapf)
         import modules
+        import ownership
         with open(sigf, encoding='utf-8') as f:
             self.sigs = {modules.signature_name(fn['name']): (int(fn['addr'], 16), fn['size'])
                          for fn in json.load(f)}
@@ -128,15 +129,22 @@ class Inputs:
         # A coverage group is scoped to the functions that group selected.
         self.scoped = bool(self.unit_fold or self.class_fold or self.aliases)
         pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges)
+        self.group_name = modules.group_for_alias_paths(binary, self.alias_paths)
+        self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
+        self.sibling_signatures = match.sibling_signature_claims(
+            self.syms, self.sigs, self.ranges, binary, self.group_name)
+        pairs = match.unique_measurements(
+            pairs, self.sigs, self.syms, self.ranges, self.sibling_entries, binary, self.group_name,
+            self.sibling_signatures)
         self.functions = []
         for name, on, occurrence in pairs:
             if on is None:
                 continue
             # Same rule as match.main: a bare unit routine is resolved in its
-            # unit. A dotted alias target (Class.Method) is not.
+            # unit. Class.Method and Class.vmtNN are not.
             owner = None
-            if occurrence is None and '<' not in name and '.' not in name and on.count('.') == 1:
-                owner = on.split('.')[0]
+            if occurrence is None and '<' not in name and '.' not in name:
+                owner = ownership.alias_owner_unit(on, self.syms, self.ranges)
             loc = occurrence or match.resolve(self.syms, name, unit=owner, ranges=self.ranges)
             if loc is None:
                 continue
@@ -147,7 +155,6 @@ class Inputs:
             self.functions.append(Function(name, on, ova, osize, self.text + off,
                                            nxt - off))
         self.signature_pairs = match.signature_pairs(pairs, self.alias_entries, self.syms, self.ranges)
-        self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
         self.find_alias_conflicts()
         self.old_exception = match.find_import_thunk(self.old, 'System.@HandleOnException')
         loc = match.resolve(self.syms, '@HandleOnException')
@@ -158,38 +165,13 @@ class Inputs:
 
     def in_scope(self, name):
         """Whether a signature belongs to this invocation's units, classes or aliases."""
-        if not self.scoped:
-            return True
-        if name in self.aliases:
-            return True
-        parts = name.split('.')
-        if (len(parts) == 2 and parts[0].casefold() in self.unit_fold
-                and parts[1].casefold() not in (parts[0].casefold(), 'finalization')):
-            return True
-        if len(parts) == 3 and parts[1].casefold() in self.class_fold:
-            return True
-        if len(parts) == 2 and parts[0].casefold() in self.class_fold:
-            return True
-        # FUN_, an address:size key and the program entry have no unit. They
-        # belong to a group that is the whole module. A partial group does not
-        # take them: another part owns the ones it aliases, and the rest are
-        # not this part's units. Unit.Finalization and Unit.Unit stay out.
-        if getattr(self, 'whole_module', False) and '.' not in name:
-            return True
-        return False
+        import ownership
+        return ownership.in_scope_symbol(self, name)
 
     def compiled_in_scope(self, unit, name):
         """Whether a map symbol belongs to this invocation, for an unpaired scan."""
-        if not self.scoped:
-            return True
-        bare = name.split('<', 1)[0]
-        if any(value.split('<', 1)[0] == bare for value in self.aliases.values()):
-            return True
-        if unit and unit.casefold() in self.unit_fold:
-            return True
-        if name.split('.', 1)[0].casefold() in self.class_fold:
-            return True
-        return False
+        import ownership
+        return ownership.compiled_in_scope(self, unit, name)
 
 
 def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
@@ -197,12 +179,19 @@ def find_alias_conflicts(inp, extra_entries=(), extra_pairs=()):
 
     A conflicting address keeps both function pairs, so both bodies are
     still compared, but neither routine's name or pairing identifies the
-    original address for reference and call checks.
+    original address for reference and call checks. The registry is the
+    claim set callcheck reads as well.
     """
-    inp.alias_conflicts = match.alias_conflicts(
+    import ownership
+    path = getattr(inp, 'original_path', None)
+    binary = path.name if path is not None else ''
+    registry = ownership.build_registry(
         list(getattr(inp, 'alias_entries', ())) + list(extra_entries), inp.sigs, inp.syms,
         getattr(inp, 'ranges', None), list(getattr(inp, 'signature_pairs', ())) + list(extra_pairs),
-        getattr(inp, 'sibling_entries', ()))
+        getattr(inp, 'sibling_entries', ()), getattr(inp, 'sibling_signatures', ()),
+        getattr(inp, 'copy_pairs', ()), binary, getattr(inp, 'group_name', None))
+    inp.claims = registry
+    inp.alias_conflicts = registry.conflict_rows()
     inp.conflicted = {c['address'] for c in inp.alias_conflicts}
 
 

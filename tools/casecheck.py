@@ -73,10 +73,10 @@ def audit(inp):
     # success for just the convenient subset of tables.
     # A partial group shares the module's signature file. Tables that belong to
     # another part are not missing coverage of this group.
+    import ownership
     paired = {f.ova for f in inp.functions}
-    scope = getattr(inp, 'in_scope', None)
     for name, (start, size) in inp.sigs.items():
-        if start in paired or (scope is not None and not scope(name)):
+        if start in paired or not ownership.in_scope_symbol(inp, name):
             continue
         extent = original_extent(inp.sigs, start, size)
         stream = match.decode_stream(md, inp.old, start, extent, inp.old_exception)
