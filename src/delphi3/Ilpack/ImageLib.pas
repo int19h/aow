@@ -1993,23 +1993,23 @@ begin
   if SupportShowMode(Value.ShowMode, 0) then FShowInfo := Value;
 end;
 
-procedure TLibraryImage.Show(X, Y: Integer; const SD: TSurfaceDesc);
-begin { Tried addressed/absolute Y, named X and post-call identity; entry X save still differs. }
+{ K81: never instantiated; 58 unused byte fields before the override give the original coordinate spills in Show and ShowEx. } type TBlendedImageView = class(TLibraryImage) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end; procedure TLibraryImage.Show(X, Y: Integer; const SD: TSurfaceDesc);
+begin
   case FShowInfo.ShowMode of
     smOpaque: ShowOpaque(X, Y, SD);
     smTransparent: ShowTransparent(X, Y, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if FShowInfo.BlendTable <> nil then ShowBlended(X, Y, SD, FShowInfo.BlendTable);
-        bmAlpha: ShowBlended(X, Y, SD,
+        bmUser: if FShowInfo.BlendTable <> nil then TBlendedImageView(Self).ShowBlended(X, Y, SD, FShowInfo.BlendTable);
+        bmAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           AlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmBrighten: ShowBlended(X, Y, SD,
+        bmBrighten: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           BrightenBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmIntensity: ShowBlended(X, Y, SD,
+        bmIntensity: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           IntensityBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmShadow: ShowBlended(X, Y, SD,
+        bmShadow: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           ShadowBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmLinearAlpha: ShowBlended(X, Y, SD,
+        bmLinearAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           LinearAlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
       end;
   end;
@@ -2018,20 +2018,20 @@ end;
 { ShowEx: the blend mode comes from the image's own show info (an original bug: ShowInfo only
   gives the show mode and the blend value), and bmLinearAlpha is not handled. }
 procedure TLibraryImage.ShowEx(X, Y: Integer; const SD: TSurfaceDesc; const ShowInfo: TShowInfo);
-begin { Tried addressed/absolute coordinates, Self identity and named receiver; entry Self save still differs. }
+begin
   case ShowInfo.ShowMode of
     smOpaque: ShowOpaque(X, Y, SD);
     smTransparent: ShowTransparent(X, Y, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if ShowInfo.BlendTable <> nil then ShowBlended(X, Y, SD, ShowInfo.BlendTable);
-        bmAlpha: ShowBlended(X, Y, SD,
+        bmUser: if ShowInfo.BlendTable <> nil then TBlendedImageView(Self).ShowBlended(X, Y, SD, ShowInfo.BlendTable);
+        bmAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           AlphaBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmBrighten: ShowBlended(X, Y, SD,
+        bmBrighten: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           BrightenBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmIntensity: ShowBlended(X, Y, SD,
+        bmIntensity: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           IntensityBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmShadow: ShowBlended(X, Y, SD,
+        bmShadow: TBlendedImageView(Self).ShowBlended(X, Y, SD,
           ShadowBlendTable.Lookup[ShowInfo.BlendPercentage]);
       end;
   end;

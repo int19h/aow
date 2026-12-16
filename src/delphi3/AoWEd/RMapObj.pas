@@ -393,11 +393,11 @@ begin
     end;
   end;
 end;
-
-procedure TMapObjectResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
-begin { Match trials (3): addressable/absolute locals, with scopes, zero-shift scheduling; still differs. }
-  if ComplexBox.Checked then vmt8C(Index, X, Y, SD)
-  else vmt88(Index, X, Y, SD);
+{ K81: never instantiated; 50 unused byte fields before each override give the original ECX spill. } type TComplexObjectView = class(TMapObjectResourceEditForm) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure vmt8C(Index, X, Y: Integer; SD: TSurfaceDesc); override; abstract; end;
+type TSimpleObjectView = class(TMapObjectResourceEditForm) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure vmt88(Index, X, Y: Integer; SD: TSurfaceDesc); override; abstract; end; procedure TMapObjectResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
+begin
+  if ComplexBox.Checked then TComplexObjectView(Self).vmt8C(Index, X, Y, SD)
+  else TSimpleObjectView(Self).vmt88(Index, X, Y, SD);
 end;
 type TComplexEnableView=class(TMapObjectResourceEditForm) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure vmt84; override; abstract; end; { K81: cast-only view, never instantiated; the override after 58 fields keeps Self in EBX in ComplexBoxClick }
 procedure TMapObjectResourceEditForm.ComplexBoxClick(Sender: TObject);

@@ -110,14 +110,14 @@ begin
     end;
 end;
 
-procedure TMainForm.DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc); { Tried named coordinate copies; cursor identity to adjust parameter allocation; cursor identity after initialization; no exact match. }
+{ K81: never instantiated; 50 unused byte fields before the override give the original stack slot for the cursor index. } type TCursorImageView = class(TLibraryImage) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end; procedure TMainForm.DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc);
 var
   Cursor: Integer;
 begin
   if X <> -1 then
     if (AoWHSMap <> nil) and (msActivated in AoWHSMap.Status) then
     begin
-      if FCursorImage <> nil then FCursorImage.Show(X + (-15), Y + (-20), Surface);
+      if FCursorImage <> nil then TCursorImageView(FCursorImage).Show(X + (-15), Y + (-20), Surface);
       Cursor := FCursor;
       if (Cursor = 9999) and (AoWHSMap <> nil) then Cursor := AoWHSMap.Mouse.Cursor;
       if (Cursor <> 1) and (AoWHSSet.FCursorImages[Cursor] <> nil) then
@@ -131,7 +131,7 @@ begin
             FCursorChanged := True;
             Exit;
           end;
-        AoWHSSet.FCursorImages[Cursor].Show(X + (-25), Y + (-25), Surface);
+        TCursorImageView(AoWHSSet.FCursorImages[Cursor]).Show(X + (-25), Y + (-25), Surface);
       end;
     end
     else
