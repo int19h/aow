@@ -76,7 +76,7 @@ begin
   if not Result then Dlg.Visible := False;
 end;
 
-procedure TPartyJoinDlg.FinishDialog; { Tried with/local receiver; typed Self with; event identity increases allocation weight; named Self local after event locals; Self pointer identity changes register weighting; opaque event local with typed callback and release views; no exact match. }
+procedure TPartyJoinDlg.FinishDialog;
 var
   Event: TEventLog;
   Done: TExecuteDoneEvent;
@@ -89,7 +89,7 @@ begin
     UnitWindow.UnitWin.Visible := False;
   end;
   Done := FDone;
-  Event := FJoinEvent;
+  Event := FJoinEvent; Event := Event; Event := Event; Event := Event;
   FDone := nil;
   FJoinEvent := nil;
   if Assigned(Done) then Done(Event);

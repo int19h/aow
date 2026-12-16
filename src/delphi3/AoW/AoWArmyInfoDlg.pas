@@ -89,7 +89,7 @@ begin
   end;
 end;
 
-procedure TArmyInfoDlg.ClearEvent; { Tried with/local receiver; typed Self with; event identity increases allocation weight; named Self local after event locals; Self pointer identity changes register weighting; opaque event local with typed callback and release views; no exact match. }
+procedure TArmyInfoDlg.ClearEvent;
 var
   Event: TArmyInfoEventLog;
   Notify: TExecuteDoneEvent;
@@ -100,7 +100,7 @@ begin
     UnitWindow.UnitWin.Priority := ControlWin.ControlWindow.Priority;
     UnitWindow.UnitWin.Visible := False;
   end;
-  Notify := FOnClose; Event := FEvent;
+  Notify := FOnClose; Event := FEvent; Event := Event; Event := Event;
   FOnClose := nil; FEvent := nil;
   if Assigned(Notify) then Notify(Event);
   if Event <> nil then Event.Release;

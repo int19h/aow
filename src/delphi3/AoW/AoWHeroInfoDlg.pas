@@ -96,7 +96,7 @@ begin
   end;
 end;
 
-procedure THeroInfoDlg.FinishDialog; { Tried with/local receiver; typed Self with; event identity increases allocation weight; named Self local after event locals; Self pointer identity changes register weighting; opaque event local with typed callback and release views; no exact match. }
+procedure THeroInfoDlg.FinishDialog;
 var
   Done: TExecuteDoneEvent;
   Event: TEventLog;
@@ -108,7 +108,7 @@ begin
     UnitWindow.UnitWin.Visible := False;
   end;
   Done := FDone;
-  Event := FArmyInfo;
+  Event := FArmyInfo; Event := Event; Event := Event;
   FDone := nil;
   FArmyInfo := nil;
   if Assigned(Done) then Done(Event);
