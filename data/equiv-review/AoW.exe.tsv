@@ -76,7 +76,7 @@ TPyreScreen.ShowGameOver	FIXED	called duplicate TVideoDialog.ApplyMode, original
 TRealmWin.HeroInfoClick	MATCHED	matches after rewrite	zero-shift index forces early evaluation
 TRealmWin.HeroListDoubleClick	MATCHED	matches after rewrite	List keeps the Sender cast; the guard casts Sender again
 TRealmWin.T5HeroInfDraw	MATCHED	matches after rewrite	zero-shift the object-list index to evaluate it before the receiver
-TRealmWin.Unit1LBChange	EQUIVALENT	Self/Sender registers; window temporary eliminated	O56-O60/N55-N58 Self.F44 in EBP versus EAX for one call; same reads, call vmt+$68 and arguments. Rechecked: unmasked side by side with call targets, globals (paired through matching functions) and resource strings by text; same calls, arguments, stores and branch conditions.
+TRealmWin.Unit1LBChange	MATCHED	matches after rewrite	call the Priority setter through a padded abstract override view of Dlg
 TRelWindow.HighlightRace	MATCHED	matches after rewrite	separate Index local; omit result cast
 TRelWindow.P1CBPreDraw	MATCHED	matches after rewrite	put the default image branch first and copy Sender to a local
 TRelWindow.P1IDraw	EQUIVALENT	Self/player/Sender registers; CMP operands reversed	O11-O20/N11-N19: count>index (jle) versus index>=count (jge) skip on the same values; same F278 compare; XCHG gives the same Get arguments; O58/N54 same GetDiplomaticRelation arguments. Rechecked: unmasked side by side with call targets, globals (paired through matching functions) and resource strings by text; same calls, arguments, stores and branch conditions; tag<count, tag<>F278, Get(F288,tag), F286 and the race/diplomacy arguments agree.
