@@ -1922,14 +1922,14 @@ begin
   Stream.rwString(FEnchantmentName, 23);
   Stream.rwInteger(FLocation.XYL, 24);
 end;
-procedure TPlayerMagicEventLog.ViewLocation; { Tried coordinate copies, casts and argument staging; still differs. }
-var
-  X: Shortint;
+type TLogCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the centering call }
+procedure TPlayerMagicEventLog.ViewLocation;
 begin
-  X := FLocation.X;
-  if X <> -1 then
+
+
+  if FLocation.X <> -1 then
   begin
-    AoWHSMap.CenterViewTo(X, FLocation.Y, FLocation.L);
+    TLogCenterView(AoWHSMap).CenterViewTo(FLocation.X, FLocation.Y, FLocation.L);
     AoWHSMap.PlayCenterAnimation(FLocation.X, FLocation.Y, FLocation.L);
   end;
 end;
