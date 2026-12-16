@@ -69,6 +69,8 @@
 | A parameter needs a saved register or the saves are reversed | Weight the parameter and Self together in a one-pass loop. Compare a local copy with the incoming parameter (K83, trick). |
 | Two reads of one global collapse into one | Separate typed constant pointers to the same variable can force two loads (K84, trick). |
 | A redundant pointer load is missing before a call | Subtract the pointer from itself into an unused Integer (K85, trick). |
+| Different load order at the second use of a string literal | Use the same untyped constant at both sites (K88, trick). |
+| A table address copied through EAX into a local pointer | Try `PTitleString(Integer(@TitleButtons) + 0)` (K89, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4239,3 +4241,48 @@ With a plain FTopItem in both arguments, the fourth argument loads
 Adding zero to the receiver in the fourth argument instead gives
 `mov eax,[eax+$210]` at 719 and `mov edx,[eax+$210]` at 728.
 The compiler emits no addition for the cast. The whole method matches.
+
+### K88. Sharing a string constant can reverse the second pair of loads
+
+**Allocator trick, O+.** In TChangeSongEditForm.FormCreate, compare two
+literal paths with two uses of the same untyped implementation constant.
+
+```pascal
+const SongPath = 'SONGS\';
+...
+  FSongList.Search(SongPath, 'S3M');
+  FSongList.Search(SongPath, 'IT');
+```
+
+With literal paths Delphi loads ECX (extension) before EDX (path) for
+both calls. Sharing SongPath leaves instructions 11 and 12 alone and
+puts EDX before ECX at 15 and 16. Naming only the 'IT' argument leaves
+the mismatch at 15. In TMapSettingsDlg.FormCreate, assigning the new
+song list directly to FSongs and calling through that field fixes the
+receiver register. The shared path then fixes the second call.
+
+TFileDlgWindow.FindFiles shows the same effect with a local string and
+a literal. Use `const AcgExt = '.acg';` for both comparisons. At 137 the
+compiler still loads EAX from [EBP-8] before the literal in EDX. At 169
+it now loads EDX first. Using AcgExt only for the second test does not
+produce this order. Check both sites when trying this trick.
+
+### K89. Adding zero to a table address can stage it through EAX
+
+**Allocator trick, O+.** TTitleScene.DrawScene walks five strings with
+an integer index in EBX and a separate pointer P at [EBP-$14]. Declare
+`PTitleString = ^string` and put P before the local rectangle. The loop
+reads `P^` for the hovered title and ends with
+`Inc(I); Inc(P); until I = 5;`. The two increments compile to `inc ebx`
+and `add [ebp-$14],4`.
+
+Holding that loop and the K81 Show view fixed, change only the pointer
+initialization after `I := 0`.
+
+| Assignment | Code starting at instruction 158 |
+| --- | --- |
+| `P := @TitleButtons[0]` | `mov [ebp-$14],ADDR` |
+| `P := PTitleString(Integer(@TitleButtons) + 0)` | `mov eax,ADDR`, `mov [ebp-$14],eax` |
+
+The second form matches all 260 instructions. As in K87, the compiler
+emits no addition for the zero.
