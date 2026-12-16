@@ -4033,6 +4033,12 @@ instantiate the descendant and never access any of its extra fields.
 The fields only set the position of the declaration. Check the call
 offset, argument setup and the entire caller after the change.
 
+Count named fields, even when they share one type declaration. In
+TStructureShadow.Show, a single field of type `array[1..50] of Byte`
+before ShowShadow gives `push ebx` then `mov ebx,[ebp+8]`. With 50
+named Byte fields the same call saves EBX, ESI and EDI and keeps
+the Y coordinate in ECX. Both dispatch through slot +$198.
+
 For example, the three TFastCombatUnit display methods call Show through
 TDrawView with 50 fields before the override. The original call remains
 at +$84, with the dispatch pointer in EBX. Declaring the override first
