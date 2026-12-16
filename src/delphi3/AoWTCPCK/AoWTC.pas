@@ -3076,15 +3076,15 @@ begin
   Player := Field.GetPlayer;
   Result := Player = -1;
 end;
-
+type { Never instantiated, only hard casts: a virtual function with a record result takes Self in EAX, Source in EDX and the hidden result pointer in ECX, the same call as GetCombatInfo(Source, Info) through the unchanged VMT slots $7C and $104, while the compiler keeps the result in its own temporaries. }
+  TSpellResultView = class(Engine.TEObject) public procedure Pad0; virtual; abstract; procedure Pad1; virtual; abstract; procedure Pad2; virtual; abstract; procedure Pad3; virtual; abstract; procedure Pad4; virtual; abstract; procedure Pad5; virtual; abstract; procedure Pad6; virtual; abstract; procedure Pad7; virtual; abstract; procedure Pad8; virtual; abstract; procedure Pad9; virtual; abstract; procedure Pad10; virtual; abstract; procedure Pad11; virtual; abstract; function ReadSpellInfo(Source: TAbstractUnit): TSpellCombatInfo; virtual; abstract; end;
+  TAbilityResultView = class(TSpellResultView) public procedure Pad12; virtual; abstract; procedure Pad13; virtual; abstract; procedure Pad14; virtual; abstract; procedure Pad15; virtual; abstract; procedure Pad16; virtual; abstract; procedure Pad17; virtual; abstract; procedure Pad18; virtual; abstract; procedure Pad19; virtual; abstract; procedure Pad20; virtual; abstract; procedure Pad21; virtual; abstract; procedure Pad22; virtual; abstract; procedure Pad23; virtual; abstract; procedure Pad24; virtual; abstract; procedure Pad25; virtual; abstract; procedure Pad26; virtual; abstract; procedure Pad27; virtual; abstract; procedure Pad28; virtual; abstract;
+    procedure Pad29; virtual; abstract; procedure Pad30; virtual; abstract; procedure Pad31; virtual; abstract; procedure Pad32; virtual; abstract; procedure Pad33; virtual; abstract; procedure Pad34; virtual; abstract; procedure Pad35; virtual; abstract; procedure Pad36; virtual; abstract; procedure Pad37; virtual; abstract; procedure Pad38; virtual; abstract; procedure Pad39; virtual; abstract; procedure Pad40; virtual; abstract; procedure Pad41; virtual; abstract; procedure Pad42; virtual; abstract; procedure Pad43; virtual; abstract; procedure Pad44; virtual; abstract;
+    function ReadAbilityInfo(Source: TAbilityOwner): TAbilityCombatInfo; virtual; abstract; end;
 procedure TCombatUnitSelectionControl.MouseDownEvent(Sender: TObject);
-var
-  UnitHS: TTacticalCombatUnitHS;
-  Index, DX, DY: Integer;
-  Targets: TCombatTargetType;
-  SpellInfo: TSpellCombatInfo;
-  AbilityInfo: TAbilityCombatInfo;
-begin { Match trials (8): addressable/absolute locals, record storage, declaration/operand order, with scopes, Pointer casts, zero-shift scheduling, O+; still differs. }
+var UnitHS: TTacticalCombatUnitHS;
+  Index, DX, DY: Integer; Targets: TCombatTargetType;
+begin
   if AoWCombatMap.FSeatedCombatPlayer = AoWCombatMap.FCurrentCombatPlayer then begin
     if not AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FAuto then
       if AoWCombatMap.Mouse.Button = mbRight then begin
@@ -3154,11 +3154,11 @@ begin { Match trials (8): addressable/absolute locals, record storage, declarati
               AoWCombatMap.Mouse.Yhx, AoWCombatMap.ViewL).FindOwnedChild($220104));
             if GetTCUnitHS.FSelectedAbility = -1 then Targets := [cttEnemy]
             else if GetTCUnitHS.FSelectedAbility = $34 then begin
-              AoWHSSet.FSpellControl.GetSpell(GetTCUnitHS.FSelectedSpell).GetCombatInfo(GetTCUnitHS.FUnit.FUnit, SpellInfo);
-              Targets := SpellInfo.TargetTypes;
+              Targets := TSpellResultView(AoWHSSet.FSpellControl.GetSpell(GetTCUnitHS.FSelectedSpell))
+                .ReadSpellInfo(GetTCUnitHS.FUnit.FUnit).TargetTypes;
             end else begin
-              AoWHSSet.FAbilityControl.GetAbility(GetTCUnitHS.FSelectedAbility).GetCombatInfo(GetTCUnitHS.FUnit.FUnit, AbilityInfo);
-              Targets := AbilityInfo.TargetTypes;
+              Targets := TAbilityResultView(AoWHSSet.FAbilityControl.GetAbility(GetTCUnitHS.FSelectedAbility))
+                .ReadAbilityInfo(GetTCUnitHS.FUnit.FUnit).TargetTypes;
             end;
             if UnitHS = nil then ExecuteMoveSelection
             else if (UnitHS.FUnit.GetPlayer = GetTCUnitHS.FUnit.GetPlayer) and not (cttFriend in Targets) then begin

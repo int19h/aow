@@ -154,7 +154,7 @@ begin
   Result := TWMCampaign(AoWEngine.FCampaign);
 end;
 
-procedure TWorldMap.UpdateCampaignState; { Tried pointer-cell General argument staging; no exact match. }
+const CampaignDir = 'Scenario\Campaign\'; { Untyped constant: both concatenations below get the original's string temporaries. } procedure TWorldMap.UpdateCampaignState;
 var
   Index: Integer;
   Preview: TAoWHSMap;
@@ -308,7 +308,7 @@ begin
       4:
         begin
           Preview := TAoWHSMap(AoWEngine.CreatePreviewHSM(AoWEngine.StartupDirectory +
-            'Scenario\Campaign\' + GetCampaignScenario(GetCampaign, GetCampaign.FNextScenarioID).FFileName));
+            CampaignDir + GetCampaignScenario(GetCampaign, GetCampaign.FNextScenarioID).FFileName));
           if Preview <> nil then
           begin
             Index := Preview.FPlayers.IndexOfPlayerType(ptHuman);
@@ -325,7 +325,7 @@ begin
         begin
           Inc(GetCampaign.FState);
           GetCampaign.StartScenario(GetCampaign.FNextScenarioID, nil);
-          SetCurrentDir(AoWEngine.StartupDirectory + 'Scenario\Campaign\');
+          SetCurrentDir(AoWEngine.StartupDirectory + CampaignDir);
           AoWWinMan.LoadGame(General, GetCampaignScenario(GetCampaign, GetCampaign.FCurrentScenarioID).FFileName);
           TitleWindow.TitlePnl.Visible := True;
           WorldPnl.Visible := False;
