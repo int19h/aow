@@ -68,6 +68,7 @@
 | Loop index and hidden count exchanged | Copy the index to an unused local inside the loop (K82, trick). |
 | A parameter needs a saved register or the saves are reversed | Weight the parameter and Self together in a one-pass loop. Compare a local copy with the incoming parameter (K83, trick). |
 | Two reads of one global collapse into one | Separate typed constant pointers to the same variable can force two loads (K84, trick). |
+| A redundant pointer load is missing before a call | Subtract the pointer from itself into an unused Integer (K85, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4151,3 +4152,47 @@ Air, Death and Fire mastery effects the second read restores the packed
 dimensions. The saved registers also need the K81 view of Activate
 with 50 byte fields before the override. With 58 fields the local
 frame grows from eight to twelve bytes.
+
+### K85. Subtracting a pointer from itself can leave a single load
+
+**Allocator trick, O+.** In this pair TObj has fields Child of type
+TObj and V of type Integer, followed by the abstract virtual Ping
+and the ordinary method A0. Cell is a typed constant pointing at a
+global variable. Only B includes the subtraction.
+
+```pascal
+type PObj = ^TObj;
+var G: TObj;
+const Cell: PObj = @G;
+
+procedure TObj.A0;
+var H: TObj; D: Pointer; I: Integer;
+begin
+  H := Cell^.Child;
+  if H.V <> 0 then
+  begin
+    { B only } I := Integer(Cell) - Integer(Cell);
+    H.Ping;
+  end;
+end;
+```
+
+Both versions load H into EAX and test its V field. A dispatches with
+`+10 mov edx,[eax]` and `+12 call [edx]`. In B the guarded block starts
+with `+10 mov edx,[Cell]`. The next instruction overwrites EDX with
+`+16 mov edx,[eax]`, followed by `+18 call [edx]`. No subtraction or
+store survives. Replacing the subtraction with `D := Cell` gives A.
+An empty `if Integer(Cell) = Integer(Cell) then ;` leaves an extra
+`cmp edx,edx`.
+
+Use a stable pointer expression with no side effects and leave the
+result unused. In TItemEditForm.FormCreate and FormDestroy, using
+`@MainForm` directly in the subtraction produced two loads. A typed
+constant initialized to that address gives the single load before
+the K81 loop call. The constant adds one data cell.
+
+In TCustomImageLibrary.SetImage and SetImageReference the expression
+is `Integer(FImages) - Integer(FImages)`. After the redundant load of
+FImages, `TOldView(Old).Destroy` sets DL to 1 before copying EBP to EAX.
+With the same K81 override, `TOldView(Integer(Old) + 0).Destroy` emits
+`mov eax,ebp` before `mov dl,1`. Both dispatch through `[ecx-4]`.
