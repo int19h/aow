@@ -2263,8 +2263,8 @@ var
   S: PByte;
   D: PWord;
   P: PPaletteEntry;
-  S24: PByteArray;
-begin { Tried absolute/addressed descriptor and receiver scope; descriptor/pixel locations still differ. }
+  { RGB24 uses only offsets 0..2 of P, in BGR order, with a three-byte stride. }
+begin { The rectangle cast and pointer identities steer register allocation. }
   try
     Clear;
     Result := True;
@@ -2282,14 +2282,14 @@ begin { Tried absolute/addressed descriptor and receiver scope; descriptor/pixel
         begin
           for Y := 0 to FHeight - 1 do
           begin
-            S := PByte(Integer(SD.Data) + (R.Top + Y) * SD.Pitch + R.Left);
+            S := PByte(Integer(SD.Data) + (PRect(@R)^.Top + Y) * SD.Pitch + R.Left);
             D := PWord(Integer(FData) + FPitch * Y);
             for X := 0 to FWidth - 1 do
             begin
               P := @SD.Palette.Entries[S^];
               D^ := (P^.R and $F8) shl 8 + (P^.G and $FC) shl 3 + P^.B shr 3;
-              Inc(S);
-              Inc(D);
+              Inc(S); S := S;
+              Inc(D); repeat D := D; until True;
             end;
           end;
           FStoredPixelFormatID := pfRGB565;
@@ -2306,12 +2306,12 @@ begin { Tried absolute/addressed descriptor and receiver scope; descriptor/pixel
           for Y := 0 to FHeight - 1 do
           begin
             D := PWord(Integer(FData) + FPitch * Y);
-            S24 := PByteArray(Integer(SD.Data) + (R.Top + Y) * SD.Pitch + R.Left * 3);
+            P := PPaletteEntry(Integer(SD.Data) + (R.Top + Y) * SD.Pitch + R.Left * 3);
             for X := 0 to FWidth - 1 do
             begin
-              D^ := (S24^[2] and $F8) shl 8 + (S24^[1] and $FC) shl 3 + S24^[0] shr 3;
-              Inc(Integer(S24), 3);
-              Inc(D);
+              D^ := (P^.B and $F8) shl 8 + (P^.G and $FC) shl 3 + P^.R shr 3;
+              Inc(Integer(P), 3);
+              Inc(D); repeat D := D; until True;
             end;
           end;
           FStoredPixelFormatID := pfRGB565;

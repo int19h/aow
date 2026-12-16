@@ -16,7 +16,7 @@ TLibraryImage.ShowEx	MATCHED	matches after rewrite	X spill reproduced by calling
 TLibraryImage.ShowStretched	MATCHED	matches after rewrite	ShowBlendedStretched through an implementation-only descendant with 58 private byte fields before an abstract override (K81)
 TPerformanceThread.Create	MATCHED	matches after rewrite	Stream := Stream after creation keeps Stream in ESI; the clamped count gets EDI and a loop copy
 TPicture08.ShowOpaque	MATCHED	matches after rewrite	wrap the whole body in a one-pass repeat loop that starts with a Self identity
-TPicture16.GrabImage	EQUIVALENT	Descriptor/rect/counter/pixel temporaries in different storage	Slots: R [-c]->[-8], SD [-8]->EBX, GrabInfo EBX->ESI, Result [-d]->[-9], Y [-14]->[-10]. PAL8 loop O89-136/N88-134: same S=(R.Top+Y)*Pitch+Data+R.Left (ours in [-14]), D=FData+FPitch*Y, same palette entry read and (R and F8) shl 8 + (G and FC) shl 3 + B shr 3 word store, same counts. RGB24 loop O184-228/N179-222 same with S+=3. 1-operand vs 2-operand IMUL give the same low 32 bits. Calls (callcheck), class refs, globals, string literals and constants agree. Rechecked: unmasked: format dispatch 8/$56509310/$55509310/$88809318 goes to the same PAL8/Move/Move/RGB24 loops and else Result:=False; Move(src,dst,Width*2) and FFormat stores agree.
+TPicture16.GrabImage	MATCHED	matches after rewrite	Share the palette entry and RGB24 pointer, weight S and D with identities and load Top through PRect(@R).
 TPicture16.ShowBlended	MATCHED	matches after rewrite	wrap the whole body in a one-pass repeat loop
 TPicture16.ShowOpaque	MATCHED	matches after rewrite	wrap the whole body in a one-pass repeat loop
 TPicture16.ShowTransparent	MATCHED	matches after rewrite	wrap the whole body in a one-pass repeat loop

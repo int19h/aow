@@ -4462,3 +4462,24 @@ TAoWEngine.Create use short inline assembler to preserve the observed
 `add edx,1` and `or edx,1` respectively. This trick relies on Self in
 EBX at these two sites. The instructions use the incoming EDX without
 initializing it. Recheck both sites if the language getter ever changes.
+
+### K94. Share a pointer by register across mutually exclusive loops
+
+**Allocator trick, O+.** In TPicture16.GrabImage, sharing the two
+source pointers reproduces the SD spill reported in NR05, but the
+original uses ECX for the palette index pointer and EDX for RGB24.
+The palette entry pointer also uses EDX. Use one PPaletteEntry local
+for that entry and the RGB24 source. For the latter read B, G and R
+at offsets 2, 1 and 0 and advance by three bytes, skipping no pixels.
+Never read a fourth byte or use the palette entry size for this step.
+
+Use `Inc(D); repeat D := D; until True;` in both inner loops and
+`Inc(S); S := S;` in the palette loop. Dropping the S identity
+spills S and keeps SD in EBX. Doubling it moves S into ESI. One
+identity leaves S in ECX, D in EAX and the inner count in ESI.
+
+That leaves just the load of R.Top in the palette loop. Writing
+`PRect(@R)^.Top` makes the compiler load the rectangle address into
+EAX and its Top into ECX. Plain `R.Top` uses ECX twice. A separate
+PRect local assigned @R also works. Keep the later R.Left read
+unchanged.
