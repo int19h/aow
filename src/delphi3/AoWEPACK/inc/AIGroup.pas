@@ -7130,15 +7130,15 @@ begin
   Result := $202B0;
 end;
 
-function TFastCombat.GetRoundDistance: Integer; { Tried data casts, a named data copy and nested with; still differs. }
-var Distance: Integer;
+function TFastCombat.GetRoundDistance: Integer; { K80: the Data local and the one-pass Self loop give Self, Data and Distance EBX, ESI and EDI. }
+var Distance: Integer; Data: TCombatData;
 begin
-  Distance := (FCombatData.FRound - 1) * 2;
-  with FCombatData do
+  Data := FCombatData; Distance := (Data.FRound - 1) * 2;
+  with Data do
   begin
     if FPlayers.GetPlayers(FCurrentPlayer).FSideIndex = 0 then Inc(Distance);
   end;
-  Result := Distance;
+  Result := Distance; repeat Self := Self; until True;
 end;
 
 function TFastCombat.GetRoundDistanceMax: Integer; { K57: the identity copies weight Obj, I and Result into the original registers. }

@@ -1068,9 +1068,9 @@ begin
   else Result := LevelToExperience(Level);
 end;
 
-function THero.GetLevel: Shortint; { Tried cast Self at field read; Self copy through untyped local; still differs. }
+function THero.GetLevel: Shortint; { K80: the one-pass Self loop keeps Self saved in EBX. }
 begin
-  with Self do Result := ExperienceToLevel(FExperience);
+  with Self do Result := ExperienceToLevel(FExperience); repeat Self := Self; until True;
 end;
 
 procedure THero.SetLevel(Value: Shortint);
