@@ -61,14 +61,13 @@ def compile_host(item, source_root, out):
     log_dir = out / 'logs'
     log_dir.mkdir(parents=True, exist_ok=True)
     print('BUILD ' + item['name'], flush=True)
-    with original_paths.staged(source_root, directory) as (cwd, translate):
+    with original_paths.staged(source_root, directory) as (cwd, translate, run):
         units = ';'.join(translate(directory / part, part) for part in item['unit_path'].split(';'))
         command = [str(modules.DELPHI / 'BIN' / 'DCC32.EXE'), '-GD', '-B', '-Q',
                    '-U' + units, '-O' + translate(source_root, str(source_root)),
                    '-E' + str(dest), '-N' + str(dest), item['host'] + '.dpr']
-        proc = subprocess.run([str(part) for part in command], cwd=cwd,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    output = proc.stdout.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
+        returncode, output = run(command, cwd)
+    output = output.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
     (log_dir / (item['name'] + '-build.log')).write_text(output, encoding='utf-8')
     for drc in directory.rglob('*.drc'):
         drc.unlink()
@@ -76,7 +75,7 @@ def compile_host(item, source_root, out):
               if re.search(r'\b(?:Error|Fatal)\b', line, re.I)]
     exe = dest / (item['host'] + '.exe')
     map_path = dest / (item['host'] + '.map')
-    if proc.returncode or errors or not exe.is_file() or not map_path.is_file():
+    if returncode or errors or not exe.is_file() or not map_path.is_file():
         detail = errors[0] if errors else 'no %s.exe' % item['host']
         raise RuntimeError('build %s failed: %s (see %s)' % (item['name'], detail, log_dir))
     return exe, map_path

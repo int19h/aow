@@ -20,17 +20,37 @@ a junction at that path to the directory of the tree being built, starts
 dcc32 there and removes the junction afterwards.
 
 D:\\AoWDev and D:\\GEngine are single places on this machine, so builds from
-different worktrees take turns: the lock is an exclusive byte-range lock on
-D:\\Build\\locks\\original-paths.lock. Windows releases it when the holding
-process exits, so a crashed build does not leave a stale lock.
+different worktrees take turns under a lock: the file LOCK, opened with no
+sharing. Windows closes the handle when the holder exits, so a
+crashed build does not leave a stale lock.
+
+A compiler started under the lock reads and writes through the junctions, so
+it must not outlive the lock, or it would read another tree's files once the
+next holder repoints them. Holder.run starts each process suspended, puts it in a
+job object that kills its processes when its last handle closes
+(JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; only the holder has a handle), gives it a
+duplicate of the lock handle and only then lets it run. If the holder dies,
+Windows closes the job handle and kills the process; the file stays locked
+until the last handle, the child's included, is closed, so the next holder
+cannot start before the child is gone. When the lock is left normally, by an
+exception or by Ctrl-C, the job's processes are killed and waited for before
+the junctions go and the lock is released. A process is assigned to the job
+per child rather than the holder itself, so the holder's other children
+(checkers, git, game runs) and the holder's own lifetime are not tied to a
+lock. Nested jobs (Windows 8 and later) let this work when the holder already
+runs in a job; if the assignment fails anyway, the child is killed before it
+runs and Holder.run raises. A holder that dies after creating a process and
+before assigning it leaves that process suspended: it never runs and does not
+hold the lock.
 """
 import contextlib
-import msvcrt
+import ctypes
 import os
 import shutil
 import subprocess
 import sys
 import time
+from ctypes import wintypes
 from pathlib import Path
 
 import modules
@@ -42,38 +62,215 @@ ROOTS = [Path(r'D:\AoWDev'), Path(r'D:\GEngine')]
 WAIT = 0.5
 
 
+_kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+_HANDLE = wintypes.HANDLE
+_INVALID = _HANDLE(-1).value
+
+
+class _BasicLimits(ctypes.Structure):
+    _fields_ = [('PerProcessUserTimeLimit', ctypes.c_int64), ('PerJobUserTimeLimit', ctypes.c_int64),
+                ('LimitFlags', wintypes.DWORD), ('MinimumWorkingSetSize', ctypes.c_size_t),
+                ('MaximumWorkingSetSize', ctypes.c_size_t), ('ActiveProcessLimit', wintypes.DWORD),
+                ('Affinity', ctypes.c_size_t), ('PriorityClass', wintypes.DWORD),
+                ('SchedulingClass', wintypes.DWORD)]
+
+
+class _ExtendedLimits(ctypes.Structure):
+    _fields_ = [('BasicLimitInformation', _BasicLimits), ('IoInfo', ctypes.c_uint64 * 6),
+                ('ProcessMemoryLimit', ctypes.c_size_t), ('JobMemoryLimit', ctypes.c_size_t),
+                ('PeakProcessMemoryUsed', ctypes.c_size_t), ('PeakJobMemoryUsed', ctypes.c_size_t)]
+
+
+class _Accounting(ctypes.Structure):
+    _fields_ = [('TotalUserTime', ctypes.c_int64), ('TotalKernelTime', ctypes.c_int64),
+                ('ThisPeriodTotalUserTime', ctypes.c_int64), ('ThisPeriodTotalKernelTime', ctypes.c_int64),
+                ('TotalPageFaultCount', wintypes.DWORD), ('TotalProcesses', wintypes.DWORD),
+                ('ActiveProcesses', wintypes.DWORD), ('TotalTerminatedProcesses', wintypes.DWORD)]
+
+
+class _ThreadEntry(ctypes.Structure):
+    _fields_ = [('dwSize', wintypes.DWORD), ('cntUsage', wintypes.DWORD), ('th32ThreadID', wintypes.DWORD),
+                ('th32OwnerProcessID', wintypes.DWORD), ('tpBasePri', wintypes.LONG),
+                ('tpDeltaPri', wintypes.LONG), ('dwFlags', wintypes.DWORD)]
+
+
+for _name, _restype, _argtypes in [
+        ('CreateFileW', _HANDLE, [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                                  wintypes.DWORD, wintypes.DWORD, _HANDLE]),
+        ('CloseHandle', wintypes.BOOL, [_HANDLE]),
+        ('CreateJobObjectW', _HANDLE, [ctypes.c_void_p, wintypes.LPCWSTR]),
+        ('SetInformationJobObject', wintypes.BOOL, [_HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]),
+        ('QueryInformationJobObject', wintypes.BOOL, [_HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                                      ctypes.c_void_p]),
+        ('AssignProcessToJobObject', wintypes.BOOL, [_HANDLE, _HANDLE]),
+        ('TerminateJobObject', wintypes.BOOL, [_HANDLE, wintypes.UINT]),
+        ('TerminateProcess', wintypes.BOOL, [_HANDLE, wintypes.UINT]),
+        ('GetCurrentProcess', _HANDLE, []),
+        ('DuplicateHandle', wintypes.BOOL, [_HANDLE, _HANDLE, _HANDLE, ctypes.POINTER(_HANDLE), wintypes.DWORD,
+                                            wintypes.BOOL, wintypes.DWORD]),
+        ('CreateToolhelp32Snapshot', _HANDLE, [wintypes.DWORD, wintypes.DWORD]),
+        ('Thread32First', wintypes.BOOL, [_HANDLE, ctypes.POINTER(_ThreadEntry)]),
+        ('Thread32Next', wintypes.BOOL, [_HANDLE, ctypes.POINTER(_ThreadEntry)]),
+        ('OpenThread', _HANDLE, [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]),
+        ('ResumeThread', wintypes.DWORD, [_HANDLE])]:
+    getattr(_kernel32, _name).restype = _restype
+    getattr(_kernel32, _name).argtypes = _argtypes
+
+GENERIC_READ, GENERIC_WRITE = 0x80000000, 0x40000000
+OPEN_ALWAYS = 4
+ERROR_SHARING_VIOLATION = 32
+JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
+JOB_EXTENDED_LIMITS, JOB_ACCOUNTING = 9, 1
+CREATE_SUSPENDED = 0x4
+DUPLICATE_SAME_ACCESS = 0x2
+TH32CS_SNAPTHREAD = 0x4
+THREAD_SUSPEND_RESUME = 0x2
+# How long the holder waits for killed processes to be gone before it gives up.
+DRAIN = 30.0
+
+
+def _check(result, what):
+    if not result:
+        raise ctypes.WinError(ctypes.get_last_error(), what)
+    return result
+
+
+def _resume(pid):
+    """Resume the one thread of a process created suspended."""
+    snapshot = _kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0)
+    if snapshot == _INVALID:
+        raise ctypes.WinError(ctypes.get_last_error(), 'CreateToolhelp32Snapshot')
+    try:
+        entry = _ThreadEntry()
+        entry.dwSize = ctypes.sizeof(entry)
+        threads = []
+        more = _kernel32.Thread32First(snapshot, ctypes.byref(entry))
+        while more:
+            if entry.th32OwnerProcessID == pid:
+                threads.append(entry.th32ThreadID)
+            more = _kernel32.Thread32Next(snapshot, ctypes.byref(entry))
+    finally:
+        _kernel32.CloseHandle(snapshot)
+    if len(threads) != 1:
+        raise RuntimeError('process %d has %d threads, expected its one suspended thread' % (pid, len(threads)))
+    thread = _check(_kernel32.OpenThread(THREAD_SUSPEND_RESUME, False, threads[0]), 'OpenThread')
+    try:
+        if _kernel32.ResumeThread(thread) == 0xFFFFFFFF:
+            raise ctypes.WinError(ctypes.get_last_error(), 'ResumeThread')
+    finally:
+        _kernel32.CloseHandle(thread)
+
+
+class Holder:
+    """The held lock: its file handle and the job of the processes run under it."""
+
+    def __init__(self, handle):
+        self.handle = handle
+        self.job = _check(_kernel32.CreateJobObjectW(None, None), 'CreateJobObjectW')
+        limits = _ExtendedLimits()
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        _check(_kernel32.SetInformationJobObject(self.job, JOB_EXTENDED_LIMITS, ctypes.byref(limits),
+                                                 ctypes.sizeof(limits)), 'SetInformationJobObject')
+
+    def run(self, command, cwd):
+        """Run command in cwd as a process of the job; (returncode, stdout and stderr bytes).
+
+        The process is created suspended, assigned to the job and given a
+        duplicate of the lock handle before its first instruction runs.
+        """
+        proc = subprocess.Popen([str(part) for part in command], cwd=cwd, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                creationflags=CREATE_SUSPENDED)
+        try:
+            process = int(proc._handle)
+            if not _kernel32.AssignProcessToJobObject(self.job, process):
+                error = ctypes.get_last_error()
+                _kernel32.TerminateProcess(process, 1)
+                raise ctypes.WinError(error, 'AssignProcessToJobObject (pid %d)' % proc.pid)
+            duplicate = _HANDLE()
+            _check(_kernel32.DuplicateHandle(_kernel32.GetCurrentProcess(), self.handle, process,
+                                             ctypes.byref(duplicate), 0, False, DUPLICATE_SAME_ACCESS),
+                   'DuplicateHandle')
+            _resume(proc.pid)
+            while True:
+                # Short waits, so that Ctrl-C is seen while the process runs.
+                try:
+                    output, _ = proc.communicate(timeout=0.25)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+        except BaseException:
+            self.stop()
+            proc.wait()
+            raise
+        finally:
+            if proc.stdout:
+                proc.stdout.close()
+        return proc.returncode, output
+
+    def active(self):
+        info = _Accounting()
+        _check(_kernel32.QueryInformationJobObject(self.job, JOB_ACCOUNTING, ctypes.byref(info),
+                                                   ctypes.sizeof(info), None), 'QueryInformationJobObject')
+        return info.ActiveProcesses
+
+    def stop(self):
+        """Kill every process of the job and wait until none is left."""
+        _kernel32.TerminateJobObject(self.job, 1)
+        deadline = time.monotonic() + DRAIN
+        while self.active():
+            if time.monotonic() > deadline:
+                raise RuntimeError('processes of the original-paths job still run after %gs' % DRAIN)
+            time.sleep(0.05)
+
+    def close(self):
+        try:
+            self.stop()
+        finally:
+            _kernel32.CloseHandle(self.job)
+            _kernel32.CloseHandle(self.handle)
+
+
 @contextlib.contextmanager
 def lock(report=print):
-    """Hold the original-paths lock for the duration of the block."""
+    """Hold the original-paths lock for the duration of the block; yields a Holder."""
     LOCK.parent.mkdir(parents=True, exist_ok=True)
-    handle = open(LOCK, 'a+b')
     owner = LOCK.with_suffix('.owner')
-    try:
-        waited = False
-        while True:
+    waited = False
+    while True:
+        handle = _kernel32.CreateFileW(str(LOCK), GENERIC_READ | GENERIC_WRITE, 0, None, OPEN_ALWAYS, 0, None)
+        if handle != _INVALID:
+            break
+        error = ctypes.get_last_error()
+        if error != ERROR_SHARING_VIOLATION:
+            raise ctypes.WinError(error, str(LOCK))
+        if not waited:
             try:
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                break
+                holder = owner.read_text(encoding='utf-8').strip()
             except OSError:
-                if not waited:
-                    try:
-                        holder = owner.read_text(encoding='utf-8').strip()
-                    except OSError:
-                        holder = 'unknown'
-                    report('waiting for %s (held by %s)' % (LOCK, holder))
-                    waited = True
-                time.sleep(WAIT)
+                holder = 'unknown'
+            report('waiting for %s (held by %s)' % (LOCK, holder))
+            waited = True
+        time.sleep(WAIT)
+    try:
+        holder = Holder(handle)
+    except BaseException:
+        _kernel32.CloseHandle(handle)
+        raise
+    try:
         owner.write_text('pid %d, %s, since %s\n' % (os.getpid(), os.getcwd(),
                                                      time.strftime('%Y-%m-%d %H:%M:%S')),
                          encoding='utf-8')
-        try:
-            yield
-        finally:
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        yield holder
     finally:
-        handle.close()
+        holder.close()
+
+
+def run(command, cwd):
+    """Run command outside the lock; (returncode, stdout and stderr bytes)."""
+    proc = subprocess.run([str(part) for part in command], cwd=cwd, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    return proc.returncode, proc.stdout
 
 
 def _is_junction(path):
@@ -99,13 +296,10 @@ def _clear(path):
 
 
 def _junction(link, target):
+    # In process: no process is started under the lock except through Holder.run.
+    import _winapi
     link.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        import _winapi
-        _winapi.CreateJunction(str(target), str(link))
-    except (ImportError, AttributeError):
-        subprocess.run(['cmd', '/c', 'mklink', '/J', str(link), str(target)],
-                       check=True, stdout=subprocess.DEVNULL)
+    _winapi.CreateJunction(str(target), str(link))
 
 
 def original(source_dir):
@@ -119,19 +313,22 @@ def original(source_dir):
 def staged(source_root, directory, report=print):
     """Compile in `directory` (under source_root) from its original path.
 
-    Yields (cwd, translate). cwd is the path text to start dcc32 in.
+    Yields (cwd, translate, run). cwd is the path text to start dcc32 in.
     translate(path, text) gives the text to pass to dcc32 for a path under
     the tree that the caller would pass as `text` (relative to directory):
     a directory with an original path text gets that text, any other path
     becomes absolute, because a relative one would resolve against the
-    original path rather than the tree. A directory without an ORIGINAL
-    entry compiles as before: its own cwd and the caller's texts.
+    original path rather than the tree. run(command, cwd) starts a process
+    and returns (returncode, output bytes); every process of the block must
+    be started with it, so that none outlives the lock (see the module
+    comment). A directory without an ORIGINAL entry compiles as before: its
+    own cwd, the caller's texts and no lock.
     """
     source_root = Path(source_root).resolve()
     directory = Path(directory).resolve()
     entry = original(directory.relative_to(source_root))
     if entry is None:
-        yield str(directory), lambda path, text: text
+        yield str(directory), lambda path, text: text, run
         return
     texts = {directory: entry['path']}
     for sub, text in entry.get('search', {}).items():
@@ -141,14 +338,16 @@ def staged(source_root, directory, report=print):
         path = Path(path).resolve()
         return texts.get(path, str(path))
 
-    with lock(report):
+    with lock(report) as holder:
         for root in ROOTS:
             _clear(root)
         link = Path(entry['path'])
         try:
             _junction(link, directory)
-            yield entry['path'], translate
+            yield entry['path'], translate, holder.run
         finally:
+            # No process of the block may see the junctions go or outlive them.
+            holder.stop()
             for root in ROOTS:
                 _clear(root)
 

@@ -93,15 +93,15 @@ def write_res(path, entries):
     path.write_bytes(result)
 
 
-def run(command, cwd, log):
-    proc = subprocess.run([str(c) for c in command], cwd=cwd,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    output = proc.stdout.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
+def run(command, cwd, log, start=original_paths.run):
+    """Run command and log its output; start is the runner (original_paths.staged's under its lock)."""
+    returncode, output = start(command, cwd)
+    output = output.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(output, encoding='utf-8')
     errors = [line for line in output.splitlines()
               if re.search(r'\b(?:Error|Fatal)\b', line, re.I)]
-    if proc.returncode or errors:
+    if returncode or errors:
         raise RuntimeError(errors[0] if errors else output.strip().splitlines()[-1])
     return output
 
@@ -162,7 +162,7 @@ def compile_module(name, build, imported=False):
     paths += [source_dir(p, root) for p in PACKAGES if p != name]
     # HSMEdit is in HSEPack\edit, where the original found it (modules.ORIGINAL).
     paths.append(source_dir('HSEPack', root) / 'edit')
-    with original_paths.staged(root, directory) as (cwd, translate):
+    with original_paths.staged(root, directory) as (cwd, translate, start):
         rel = lambda p: translate(p, os.path.relpath(p, directory))
         command = [DELPHI / 'BIN' / 'DCC32.EXE', '-GD', '-B', '-Q',
                    '-DRUNTIME_PACKAGES', '-U' + ';'.join(rel(p) for p in paths), '-O' + rel(root),
@@ -180,7 +180,7 @@ def compile_module(name, build, imported=False):
                 packages = list(dict.fromkeys(i.dll.decode('ascii')[:-4]
                                 for i in pe.DIRECTORY_ENTRY_IMPORT if i.dll.lower().endswith(b'.dpl')))
             command.append('-LU' + ';'.join(packages))
-        run(command + [project.name], cwd, build / 'logs' / (name + '.log'))
+        run(command + [project.name], cwd, build / 'logs' / (name + '.log'), start)
 
 
 def bind_import_package(name, build):
