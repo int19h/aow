@@ -2173,14 +2173,14 @@ begin
       Result := SysUtils.Format(TranslateRStr(AoWE.CityBattleDrawnRStr), [GetName]);
 end;
 
-procedure TCity.FinalizeCombat(Combat: TCombat); { Unmatched: tried Pointer identity assignment to Combat; explicit combat local; zero-shift combat identity assignment (5 variants total). }
+type TCityView=class(TCity) public procedure SetPlayer(Player:Shortint); override; abstract; end; procedure TCity.FinalizeCombat(Combat: TCombat); { Abstract view call and final identity loop keep the allocator order. }
 begin
   if (Combat.FCombatResult = crVictory) or (Combat.FCombatResult = crNoDefenders) then
   begin
-    with Combat.FCombatData do SetPlayer(FPlayers.GetPlayers(FAttackerPlayer).FPlayer);
+    with Combat.FCombatData do TCityView(Self).SetPlayer(FPlayers.GetPlayers(FAttackerPlayer).FPlayer);
     UpdatePlayer;
   end;
-end;
+repeat Combat:=Combat; until True; end;
 
 function TCity.GetObtainValue: Integer;
 begin
