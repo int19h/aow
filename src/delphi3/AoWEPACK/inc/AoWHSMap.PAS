@@ -619,9 +619,9 @@ begin
   end
   else Result := False;
 end;
-function TAbstractAoWHSMap.UnFogExploreArea(X, Y, Level: Integer; Player: Shortint; Range: Integer): TFogExplorationChanged; type TAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const AssertFile: TAssertText = (RefCount:-1; Len:31; Text:'D:\AoWDev\AoWE\inc\AoWHSMap.PAS'#0); AssertMessage: TAssertText = (RefCount:-1; Len:19; Text:'Invalid Unfog Range'#0); var Radius: Integer; { Preserve the original assertion diagnostic, independent of the build path. }
-begin Radius := Range;
-  if Radius > 15 then asm MOV ECX,$CB5B; MOV EDX,OFFSET AssertFile + 8; MOV EAX,OFFSET AssertMessage + 8; CALL System.@Assert end;
+function TAbstractAoWHSMap.UnFogExploreArea(X, Y, Level: Integer; Player: Shortint; Range: Integer): TFogExplorationChanged; var Radius: Integer;
+begin Radius := Range; Assert(Radius <= 15, 'Invalid Unfog Range');
+
   { Original leaves Result undefined when a fog-only operation changes nothing. }
   if not (msEditting in Status) then
   begin
@@ -3056,11 +3056,7 @@ begin
   Assert(FRelationsChangedLockCount <> 0, 'Invalid MapChanged Lock usage');
   Dec(FRelationsChangedLockCount);
 end;
-
-
-procedure TAoWHSMap.UpdateTurnTimeBeep;
-var
-  Seconds: Integer;
+procedure TAoWHSMap.UpdateTurnTimeBeep; var Seconds: Integer;
 begin
   if GetTurnTimerEnabled then
   begin
@@ -3073,19 +3069,8 @@ begin
     end;
   end;
 end;
-
-
-procedure TAoWHSMap.ResetTurnTimer;
-begin
-  FTurnTimeElapsed := FTurnTime * 1000 * 60;
-  FTurnTimeBeep := 11;
-  FTurnTimerStart := -1;
-end;
-
-
-function TAoWHSMap.GetTurnTimeLeft: Integer;
-var
-  Time, Left: Integer;
+procedure TAoWHSMap.ResetTurnTimer; begin FTurnTimeElapsed := FTurnTime * 1000 * 60; FTurnTimeBeep := 11; FTurnTimerStart := -1; end;
+function TAoWHSMap.GetTurnTimeLeft: Integer; var Time, Left: Integer;
 begin
   Left := FTurnTimeElapsed; Self := TAoWHSMap(Pointer(Self));
   if FTurnTimerStart <> -1 then
@@ -3097,55 +3082,21 @@ begin
   if Left < 0 then Left := 0;
   Result := Left;
 end;
-
-
-function TAoWHSMap.GetTurnTimerEnabled: Boolean;
-begin
-  Result := (FTurnTime > 0) and (FTurnTimerStart <> -1);
-end;
-
-
-procedure TAoWHSMap.EnableTurnTimer;
-begin
+function TAoWHSMap.GetTurnTimerEnabled: Boolean; begin Result := (FTurnTime > 0) and (FTurnTimerStart <> -1); end;
+procedure TAoWHSMap.EnableTurnTimer; begin
   if (FTurnTimerStart = -1) and (FTurnTime > 0) then FTurnTimerStart := GetElapsedMilliSeconds;
 end;
-
-
-procedure TAoWHSMap.DisableTurnTimer;
-var
-  Time: Integer;
-begin
+procedure TAoWHSMap.DisableTurnTimer; var Time: Integer; begin
   Time := GetElapsedMilliSeconds - FTurnTimerStart;
   if Time > 0 then Dec(FTurnTimeElapsed, Time);
   FTurnTimerStart := -1;
 end;
-
-
-procedure TAoWHSMap.ZeroTurnTimer;
-begin
-  FTurnTimeElapsed := 0;
-end;
-
-
+procedure TAoWHSMap.ZeroTurnTimer; begin FTurnTimeElapsed := 0; end;
 function TAoWHSMap.ChangeTerrain(MO: Engine.TEObject; X, Y, L, Radius, TerrainType: Integer): Integer;
-begin
-  RandSeed := AoWHSMap.Random($FFFFFF);
-  Result := inherited ChangeTerrain(MO, X, Y, L, Radius, TerrainType);
-end;
-
-
+begin RandSeed := AoWHSMap.Random($FFFFFF); Result := inherited ChangeTerrain(MO, X, Y, L, Radius, TerrainType); end;
 function TAoWHSMap.ChangeTerrainEx(MO: Engine.TEObject; X, Y, L, Radius: Integer; ChangeTerrainProc: HSEngine.TChangeTerrainProc; TerrainChangedProc: HSEngine.TTerrainChangedProc): Integer;
-begin
-  RandSeed := AoWHSMap.Random($FFFFFF);
-  Result := inherited ChangeTerrainEx(MO, X, Y, L, Radius, ChangeTerrainProc, TerrainChangedProc);
-end;
-
-
-procedure TAoWHSMap.CenterOnLeader(Player: Shortint; Select: Boolean; Animate: Boolean);
-var
-  X, Y, L: Shortint;
-  Army: TArmyHS;
-begin
+begin RandSeed := AoWHSMap.Random($FFFFFF); Result := inherited ChangeTerrainEx(MO, X, Y, L, Radius, ChangeTerrainProc, TerrainChangedProc); end;
+procedure TAoWHSMap.CenterOnLeader(Player: Shortint; Select: Boolean; Animate: Boolean); var X, Y, L: Shortint; Army: TArmyHS; begin
   if AoWHSMap.FPlayers.GetPlayers(Player).FLeader <> nil then
   begin
     AoWHSMap.FPlayers.GetPlayers(Player).FLeader.GetLocation(X, Y, L);
@@ -3162,8 +3113,6 @@ begin
     end;
   end;
 end;
-
-
 procedure TAoWHSMap.PlaceTerrain(X, Y, L, TerrainType, OverlayType: Shortint);
 var
   Resources: TEObjectList;
@@ -3190,13 +3139,7 @@ begin
   end
   else AoWHSSet.RoadControl.Place(AoWHSMap.MapContainer, X, Y, L, TerrainType);
 end;
-
-
-procedure TAoWHSMap.UpdateEffects;
-var
-  I: Integer;
-  Effect: TWorldFXHS;
-begin
+procedure TAoWHSMap.UpdateEffects; var I: Integer; Effect: TWorldFXHS; begin
   if not (msEditting in Status) then
   begin
     I := 0;
@@ -3214,12 +3157,7 @@ begin
     end;
   end;
 end;
-
-
-function TAoWHSMap.AddEffect(EffectType: TworldFXType): TWorldFXHS;
-var
-  Effect: TWorldFXHS;
-begin
+function TAoWHSMap.AddEffect(EffectType: TworldFXType): TWorldFXHS; var Effect: TWorldFXHS; begin
   Effect := TWorldFXHS.Create(nil);
   FEffects.Add(Effect);
   Effect.Activate;

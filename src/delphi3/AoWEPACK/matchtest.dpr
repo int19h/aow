@@ -4,7 +4,7 @@ program matchtest;
   non-virtual method so that the linker keeps them; it is linked, never run. Build from this
   directory with the original compiler into a directory with a short path (DCC32 crashes on
   long paths):
-    C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B -Q "-U..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\HSEPack;..\Localize"
+    C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B -Q "-U..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\HSEPack;..\HSEPack\edit;..\Localize"
       -O.. -E<outdir> -N<outdir> matchtest.dpr
   -GD writes matchtest.map with the address of every method; tools/match.py reads it. }
 

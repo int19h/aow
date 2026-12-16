@@ -1,8 +1,8 @@
 unit HSMEdit;
 
 { The HSMEdit unit of HSEPack.dpl: THSMEdit, the map display of the editor AoWEd.exe (scrolling,
-  preview, placing terrain, roads and map objects, cut/copy/paste of the selected sprites). The
-  original was d:\gengine\hsengine\edit\Hsmedit.pas (the Assert in SelectPlaceHS, line 668). }
+  preview, placing terrain, roads and map objects, cut/copy/paste of the selected sprites). The original
+  found it through -U as d:\gengine\hsengine\edit\Hsmedit.pas (the Assert in SelectPlaceHS, line 668). }
 
 interface
 

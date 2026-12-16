@@ -1,4 +1,4 @@
-{ THSMap }
+{ THSMap. The original had 150 fewer lines between the Asserts of MAPOBJ.PAS and the Assert in UnlockTerrainChangedEvent; their layout is unknown, so the blank lines between routines are dropped from TMapObject.GetResourceList on. }
 
 type
   { The layout of TMapField up to its terrain and overlay types, which THSMap.CanChangeTerrain saves
@@ -182,7 +182,7 @@ end;
 
 procedure THSMap.UnlockTerrainChangedEvent;
 begin
-  if FTerrainChangedLockCounter = 0 then OriginalAssert('Invalid TerrainChangedLockCounter', 'D:\GEngine\HSENGINE\inc\HSMAP.PAS', $1765);
+  Assert(FTerrainChangedLockCounter <> 0, 'Invalid TerrainChangedLockCounter');
   Dec(FTerrainChangedLockCounter);
 end;
 

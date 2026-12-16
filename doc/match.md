@@ -301,8 +301,8 @@ date and version as `DCC32.EXE`), and Delphi 3 builds other than 3.0 and 3.01.
 ## AoWEPACK.dpl (2026-10-20)
 
 About 6,155 of 6,872 functions identical, recovered by Codex sessions. The AoWE unit is one interface cut into per-package include runs and one
-implementation file `inc\AoWEimpl.inc` in the original's address order; 46 of its 52 Asserts are on
-the original lines (the other six need more lines than our code leaves between them). Of the roughly
+implementation file `inc\AoWEimpl.inc` in the original's address order; all 52 of its Asserts are on
+the original lines since 2026-12-15 (see "Original source paths" below). Of the roughly
 690 functions that differ, about 490 differ first in a register, a saved register or the frame size,
 the pattern no source variant changes in any package; the others were reviewed once
 and the fixable causes fixed.
@@ -455,3 +455,49 @@ boundaries are certain only where an Assert anchors them; functions between anch
 neighboring file by topic. Delphi 3 passes the include's name but counts the Assert line through
 the whole unit, include lines included. AoWTCPCK names `D:\AoWDev\AoWTC\inc\TCUnitHS.pas` the
 same way, and AoW.exe's Asserts name its form files in `D:\AoWDev\`.
+
+## Original source paths (2026-12-15)
+
+`Assert` passes System.@Assert the message, the name of the source file the statement is in, and
+its line. The game modules record the developers' paths, for example
+`D:\AoWDev\AoWE\inc\Unit.PAS` and `d:\gengine\hsengine\edit\Hsmedit.pas`;
+`python tools/asserts.py ORIGINAL BUILT` lists the calls of two modules and compares them.
+dcc32 takes the directory part of that name from the path text it was given (current directory,
+`-U` entry, `in` clause, `{$I}` directive), not from the disk and not through junctions, and the
+file name part from the disk (K22 in delphi3-codegen.md has the probes). So the source is built
+from the original paths instead of faking them: every Assert is a plain `Assert`.
+
+`ORIGINAL` in `tools/modules.py` gives the path text of each source directory that has Asserts:
+`src/delphi3` is `D:\GEngine\Engine`, Gfxepack `D:\GEngine\GFXE\GFXMAIN`, Dcpack
+`D:\GEngine\GFXE\DisplayC`, HSEPack `D:\GEngine\HSENGINE` (its `edit` subdirectory, which
+holds `Hsmedit.pas`, is the `-U` text `d:\gengine\hsengine\edit`), AoWEPACK `D:\AoWDev\AoWE`,
+AoWTCPCK `D:\AoWDev\AoWTC` and AoW `D:\AoWDev`. When checkall.py or buildgame.py compiles a
+project in one of those directories, `tools/original_paths.py` points a junction at the original
+path to the directory of the tree being built (checkall's extracted tree, buildgame's copy), starts
+dcc32 there, and passes every other path absolute, because a relative `-U` entry would resolve
+against the original path. buildgame also passes the project directory with `-R`, so the packages'
+`{$R '..\..\res\X.res'}` still finds the resources. A project in any other directory, and
+dcc_probe.py, compile as before. An `in '..\Dir\Unit.pas'` clause cannot be used in a project
+that builds from an original path; the AoW host names VideoP and aowDPlay through `-U` instead.
+
+`D:\AoWDev` and `D:\GEngine` are single places on the machine, so builds take turns: staging,
+compiling and removing the junction happen under an exclusive lock on
+`D:\Build\locks\original-paths.lock` (a byte-range lock, which Windows releases when the
+holding process exits, so a killed build leaves no stale lock). A waiting build prints the holder
+that `original-paths.lock.owner` names (pid, directory, start time). Staging empties both roots
+first and refuses to delete anything there that is not a directory or a junction.
+`python tools/original_paths.py` shows the last holder and whether the roots exist.
+
+Putting the Asserts on the original lines moved source in a few places. The line count runs through
+the includes, so the stand-ins had hidden layouts that were off by up to 350 lines:
+- New include files: `Gfxepack\inc\DIBSURF.PAS` (the TDIB*Surface classes), `inc\DDSurf.PAS`
+  (TDDrawSurface), `Dcpack\inc\TDisplay.PAS` (TCustomDisplay) and `AoWTCPCK\inc\TCUnitHS.pas`
+  (TTacticalCombatUnitHS); `ShowDiplomaticEvent` moved from E3EventDialogs to AoWRelations, where
+  the original has it; HSMEdit moved to `HSEPack\edit\Hsmedit.pas`.
+- Between two Asserts the original sometimes had fewer lines than our source, and more after the
+  next one: 350 lines around `TUnitEnchantmentAbility.Expand` (AoWAb.PAS), 282 around
+  `TSpellControl.GetSpell` (Spells.PAS) and 150 before `THSMap.UnlockTerrainChangedEvent`
+  (HSMAP.PAS). The routines before those Asserts are written more compactly (no blank lines,
+  one-line bodies and var sections), and a comment and blank lines after them keep the following
+  Asserts in place.
+- A source line must stay under 1024 characters; see K22.

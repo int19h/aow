@@ -4,7 +4,7 @@ program matchtest;
   non-virtual method so that the linker keeps them; it is linked, never run. Build from this
   directory with the original compiler into a directory with a short path (DCC32 crashes on
   long paths):
-    C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B -Q "-U..\AoWEPACK;..\AoWTCPCK;..\AbilityP;..\AOWTools;..\ILToolsP;..\HSEPack;..;..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize"
+    C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B -Q "-U..\AoWEPACK;..\AoWTCPCK;..\AbilityP;..\AOWTools;..\ILToolsP;..\HSEPack;..\HSEPack\edit;..;..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize;..\VideoP;..\aowDPlay"
       -O.. -E<outdir> -N<outdir> matchtest.dpr
   -GD writes matchtest.map with the address of every method; tools/match.py reads it. }
 
@@ -13,11 +13,11 @@ program matchtest;
 uses
   Windows, SysUtils, Classes, Dialogs, AoWE, AoWReg, E2GameFlow,
   { Recovered package sources outside the executable draft search paths. }
-  VFW in '..\VideoP\VFW.pas',
-  Video in '..\VideoP\Video.pas',
-  DPlay in '..\aowDPlay\DPlay.pas',
-  DPLobby in '..\aowDPlay\DPLobby.pas',
-  aowDPlayComp in '..\aowDPlay\aowDPlayComp.pas',
+  VFW,
+  Video,
+  DPlay,
+  DPLobby,
+  aowDPlayComp,
   AoWArenaDlg in 'AoWArenaDlg.pas',
   AoWArmyEventDlg in 'AoWArmyEventDlg.pas',
   AoWArmyInfoDlg in 'AoWArmyInfoDlg.pas',

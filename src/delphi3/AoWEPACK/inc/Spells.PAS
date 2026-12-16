@@ -1,14 +1,8 @@
-function TSpellCC.GetName: string;
-begin
+function TSpellCC.GetName: string; begin
   Result := Format(TranslateRStr(CastXRStr), [AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]);
-
   if FTarget <> nil then Result := Result + ' on ' + FTarget.IDStr;
 end;
-
-
-
-constructor TSpell.Create(AOwner: Engine.TECustomNode);
-begin
+constructor TSpell.Create(AOwner: Engine.TECustomNode); begin
   inherited Create(AOwner);
   FSpellText := TStringList.Create;
   FCastSounds := TSFXLibrary.Create(nil);
@@ -16,9 +10,7 @@ begin
   FResearchCost := 1;
   FSpellControlTypes := [sctGlobal];
 end;
-
-destructor TSpell.Destroy;
-begin
+destructor TSpell.Destroy; begin
   FCastSounds.Free;
   FCastImages.Free;
   FSpellText.Free;
@@ -28,8 +20,7 @@ function TSpell.GetEnabled: Boolean;
 asm
   MOV AL, 1
 end;
-procedure TSpell.ReadWrite(Stream: Engine.TEStorageStream);
-begin
+procedure TSpell.ReadWrite(Stream: Engine.TEStorageStream); begin
   inherited ReadWrite(Stream);
   Stream.rwStrings(FSpellText, 10);
   Stream.rwEObject(FCastSounds, 11);
@@ -40,8 +31,7 @@ begin
   Stream.rwData(FMagicSphere, 1, 16);
   Stream.rwByte(FSpellLevel, 17);
 end;
-function TSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
-begin
+function TSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean; begin
   if FSpellType = stGlobal then
     if getSpellWard in AoWHSMap.FGlobalMagicControl.FActiveEnchantments then
     begin
@@ -51,10 +41,7 @@ begin
     else Result := True
   else Result := True;
 end;
-function TSpell.Activate(A1: TAbstractUnit): Boolean;
-var
-  X, Y, L: Shortint;
-begin
+function TSpell.Activate(A1: TAbstractUnit): Boolean; var X, Y, L: Shortint; begin
   if AoWHSMap.FSeatedPlayer = A1.FPlayer then
   begin
     A1.GetLocation(X, Y, L);
@@ -62,36 +49,13 @@ begin
   end;
   Result := False; { Original returns False after optionally centering the view. }
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function TSpell.CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean;
 asm
   MOV EAX, [AoWHSMap]
   CMP DWORD PTR [EAX + $120], 0
   SETNE AL
 end;
-function TSpell.ActivateCombat(A1: TAbstractUnit): Boolean;
-var
-  Caster: TCombatSpellCaster;
-  Reason: string;
-begin
+function TSpell.ActivateCombat(A1: TAbstractUnit): Boolean; var Caster: TCombatSpellCaster; Reason: string; begin
   if CanActivateCombat(A1, Reason) then
   begin
     Caster := TCombatSpellCaster.Create(nil);
@@ -103,58 +67,6 @@ begin
   end
   else Result := False;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function TSpell.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
 asm
   XOR EAX, EAX
@@ -179,8 +91,7 @@ function TSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
 asm
   XOR EAX, EAX
 end;
-procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
-begin
+procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); begin
   with PP4DamageValue(@A3)^ do
   begin
     V0 := 0;
@@ -190,21 +101,17 @@ begin
     DamageTypes := [];
   end;
 end;
-procedure TSpell.CastingDone(Source: TAbstractUnit; Mana: Integer);
-begin
-  if Source is THero then
-    THero(Source).CastingDone(FSpellID, Mana);
+procedure TSpell.CastingDone(Source: TAbstractUnit; Mana: Integer); begin
+  if Source is THero then THero(Source).CastingDone(FSpellID, Mana);
 end;
-procedure TSpell.CombatCastingDone(Source: TCombatObject; Mana: Integer);
-begin
+procedure TSpell.CombatCastingDone(Source: TCombatObject; Mana: Integer); begin
   if (Source is TCombatUnit) and
     (TObject(TCombatUnit(Source).FUnit) is THero) then
     with TCombatUnit(Source) do
     begin
       THero(FUnit).CastingDone(FSpellID, Mana);
       UpdateWallCombatFeatures;
-      if TObject(Source.FCombat) is TFastCombat then
-        TFastCombatUnit(Source).UpdateWallSiegeObjectRegistration;
+      if TObject(Source.FCombat) is TFastCombat then TFastCombatUnit(Source).UpdateWallSiegeObjectRegistration;
     end;
 end;
 function THeroCastingViewP4.SpellMana(Spell: TSpell): Integer; assembler;
@@ -212,19 +119,9 @@ function THeroCastingViewP4.SpellMana(Spell: TSpell): Integer; assembler;
 asm
   JMP THero.CastingMana
 end;
-procedure TSpell.CombatSpellCast(Source: TCombatUnit);
-var
-  Hero: THeroCastingViewP4;
-  Mana: Integer;
-begin
-  Hero := THeroCastingViewP4(Source.FUnit);
-  Mana := Hero.SpellMana(Self);
-  CombatCastingDone(Source, Mana);
-end;
-procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint);
-var
-  Animation: TImageSequenceAnimation;
-begin
+procedure TSpell.CombatSpellCast(Source: TCombatUnit); var Hero: THeroCastingViewP4; Mana: Integer;
+begin Hero := THeroCastingViewP4(Source.FUnit); Mana := Hero.SpellMana(Self); CombatCastingDone(Source, Mana); end;
+procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); var Animation: TImageSequenceAnimation; begin
   if AoWHSMap.Visible(X, Y, Layer, 0) then
   begin
     AoWHSMap.ValidateObservation(Player, X, Y, Layer, 0);
@@ -234,91 +131,15 @@ begin
       Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.GetImageSequence(0));
       AoWHSMap.PlaceHX(Animation, X, Y, Layer);
     end;
-    if (AoWHSMap.FSeatedPlayer = Player) or AoWHSMap.Watching(X, Y, Layer, 0) then
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
+    if (AoWHSMap.FSeatedPlayer = Player) or AoWHSMap.Watching(X, Y, Layer, 0) then AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
   end;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function TSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
 asm
   XOR EAX, EAX
 end;
-procedure TSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
-begin
-  FillChar(A4, 20, 0);
-end;
-procedure TSpell.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
-begin end;
+procedure TSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); begin FillChar(A4, 20, 0); end;
+procedure TSpell.fcPrefetchCombatCommands(A1: TFastCombatCommandList); begin end;
 function TSpell.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
 asm
   XOR EAX, EAX
@@ -368,24 +189,19 @@ asm
   POP EBP
   JMP TAIBudgetManager.RequestBudgetExpenseEx
 end;
-function TSpell.AIRequestCastSpellExpense(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean;
-var
-  Manager: TAIBudgetManager;
-begin
+function TSpell.AIRequestCastSpellExpense(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean; var Manager: TAIBudgetManager; begin
   if Upkeep > 0 then
   begin
     Dec(Mana, AoWHSMap.FPlayers.GetPlayers(ShortInt(Source.FPlayer)).FMagicControl.AIRequestOverrideUpkeep(
       Round(Upkeep * 0.8)));
-    if Mana < 0 then
-      Mana := 0;
+    if Mana < 0 then Mana := 0;
   end;
   Manager := TAIBudgetManager(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
     ShortInt(Source.FPlayer)).FAIBudget);
   if not TPlayerMagicControl(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
     ShortInt(Source.FPlayer)).FMagicControl).GetCheatEnabled then
     Result := P4RequestBudget(Manager, 0, Budget, 0, Mana, Integer(Manager.FDefaultBudget), 1)
-  else
-    Result := True;
+  else Result := True;
 end;
 function P4BudgetMade(Manager: TAIBudgetManager; A1, A2, A3, A4, A5, A6: Integer): Boolean; assembler;
 { needs: P5 BudgetExpenseMadeEx returns Boolean; 5577980F leaves AL for return. }
@@ -393,10 +209,7 @@ asm
   POP EBP
   JMP TAIBudgetManager.BudgetExpenseMadeEx
 end;
-function TSpell.AICastSpellExpenseMade(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean;
-var
-  Manager: TAIBudgetManager;
-begin
+function TSpell.AICastSpellExpenseMade(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean; var Manager: TAIBudgetManager; begin
   if AIRequestCastSpellExpense(Source, Budget, Mana, Upkeep) then
   begin
     Manager := TAIBudgetManager(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
@@ -404,32 +217,24 @@ begin
     if not TPlayerMagicControl(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
       ShortInt(Source.FPlayer)).FMagicControl).GetCheatEnabled then
       Result := P4BudgetMade(Manager, 0, Budget, 0, Mana, Integer(Manager.FDefaultBudget), 2)
-    else
-      Result := True;
+    else Result := True;
   end
-  else
-    Result := False;
+  else Result := False;
 end;
-procedure TSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
-begin end;
+procedure TSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); begin end;
 function TSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
 asm
   XOR EAX, EAX
 end;
-class function TSpellTE.ClassID: Integer;
-begin
-  Result := $21300;
-end;
-procedure TSpellTE.ReadWrite(Stream: Engine.TEStorageStream);
-begin
+class function TSpellTE.ClassID: Integer; begin Result := $21300; end;
+procedure TSpellTE.ReadWrite(Stream: Engine.TEStorageStream); begin
   inherited ReadWrite(Stream);
   Stream.rwInteger(FEventSpellID, 15);
   Stream.rwInteger(FEventSourceID, 16);
   Stream.rwByte(FEventPlayerIndex, 17);
   Stream.rwInteger(FEventMana, 18);
 end;
-procedure TSpellTE.Initialize(SpellID: Integer; PlayerIndex: Byte; SourceID, Mana: Integer);
-begin
+procedure TSpellTE.Initialize(SpellID: Integer; PlayerIndex: Byte; SourceID, Mana: Integer); begin
   FEventSpellID := SpellID;
   FEventSourceID := SourceID;
   FEventPlayerIndex := PlayerIndex;
@@ -523,11 +328,7 @@ function TUnitControlCallViewP4.FindUnitResult(ID: Integer): TAbstractUnit; asse
 asm
   JMP TUnitControl.FindUnit
 end;
-function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;
-var
-  Control: TUnitControlCallViewP4;
-  Source: TAbstractUnit;
-begin
+function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; var Control: TUnitControlCallViewP4; Source: TAbstractUnit; begin
   inherited Execute(TE);
   Control := TUnitControlCallViewP4(AoWHSMap.FUnitControl);
   Source := Control.FindUnitResult(FEventSourceID);
@@ -536,11 +337,9 @@ begin
   begin
     if TSpellTECallViewP4(Self).ProcessValue(Source, PP4TokenExecuterState(TE)^.ExecuteCount) then
       Result := erRetry
-    else
-      Result := erDone;
+    else Result := erDone;
   end
-  else
-    Result := erDoneHalt;
+  else Result := erDoneHalt;
 end;
 procedure TSpellTE.PlayDefaultCastEffects(A1: Integer; A2: Integer);
 { The draft A1/A2 are unused; the event's source provides player and location. }
@@ -574,42 +373,305 @@ asm
   POP EDX
   POP EBX
 end;
-constructor TSpellControl.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FRegisteredSpells := TList.Create;
-end;
-destructor TSpellControl.Destroy;
-begin
-  UnregisterAll;
-  FRegisteredSpells.Free;
-  inherited Destroy;
-end;
-procedure TSpellControl.ReadWrite(Stream: Engine.TEStorageStream);
-var
-  I: Integer;
-begin
-  inherited ReadWrite(Stream);
+constructor TSpellControl.Create(AOwner: Engine.TECustomNode); begin inherited Create(AOwner); FRegisteredSpells := TList.Create; end;
+destructor TSpellControl.Destroy; begin UnregisterAll; FRegisteredSpells.Free; inherited Destroy; end;
+procedure TSpellControl.ReadWrite(Stream: Engine.TEStorageStream); var I: Integer; begin inherited ReadWrite(Stream);
   for I := 0 to FRegisteredSpells.Count - 1 do
-    if FRegisteredSpells[I] <> nil then
-      Stream.rwEObject(TSpell(FRegisteredSpells[I]), I + 10);
+    if FRegisteredSpells[I] <> nil then Stream.rwEObject(TSpell(FRegisteredSpells[I]), I + 10);
 end;
-function TSpellControl.GetCount: Integer;
-begin
-  Result := FRegisteredSpells.Count;
-end;
-function TSpellControl.GetSpell(Index: Integer): TSpell;
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:29; Text:'D:\AoWDev\AoWE\inc\Spells.PAS'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:15; Text:'Invalid SpellID'#0); var P: Pointer;
-begin
-  if Index < 0 then asm MOV ECX,$D6CD; MOV EDX,OFFSET OriginalAssertFile.Text; MOV EAX,OFFSET OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+function TSpellControl.GetCount: Integer; begin Result := FRegisteredSpells.Count; end;
+function TSpellControl.GetSpell(Index: Integer): TSpell; var P: Pointer; begin
+  Assert(Index >= 0, 'Invalid SpellID');
   if Index < FRegisteredSpells.Count then
     begin P := FRegisteredSpells[Index]; Result := TSpell(P); end
   else
     Result := nil;
 end;
-procedure TSpellControl.RegisterSpell(Spell: TSpell);
-var
-  ID: Integer;
+
+{ The original had 282 more lines here and 282 fewer before the Assert of GetSpell (its line number and those of AoWHSMap.PAS and Unit.PAS tell). Their layout is unknown: the routines from the end of AoWHSMap.PAS on are written compactly, and the blank lines below keep the Assert line numbers identical. }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+procedure TSpellControl.RegisterSpell(Spell: TSpell); var ID: Integer;
 begin
   ID := Spell.FSpellID;
   if ID <> 0 then

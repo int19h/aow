@@ -2,6 +2,8 @@
 
 All compiler products and extracted resources go beneath the supplied build directory.
 The installed GOG game is read only. Third party import DPLs are never installed.
+A module whose source directory has an original path (modules.ORIGINAL) compiles from
+that path, so its Asserts name the original files; see tools/original_paths.py.
 """
 import argparse
 import ctypes
@@ -29,6 +31,7 @@ SOURCE = REPO / 'src' / 'delphi3'
 GAME = Path(r'D:\Games\GOG\Age of Wonders')
 DELPHI = Path(r'C:\Tools\Delphi3')
 from modules import PACKAGES, IMPORTS, PROGRAMS
+import original_paths
 
 
 def resources(path):
@@ -157,21 +160,27 @@ def compile_module(name, build, imported=False):
     paths = [out, build / 'imports', root / 'imports' / 'Vcladdon',
              root / 'imports' / 'Localize', root / 'imports' / 'ims', root]
     paths += [source_dir(p, root) for p in PACKAGES if p != name]
-    rel = lambda p: os.path.relpath(p, directory)
-    command = [DELPHI / 'BIN' / 'DCC32.EXE', '-GD', '-B', '-Q',
-               '-DRUNTIME_PACKAGES', '-U' + ';'.join(rel(p) for p in paths), '-O' + rel(root),
-               '-E' + rel(out), '-N' + rel(dcu), '-LE' + rel(out), '-LN' + rel(out)]
-    original = GAME / (name + ('.exe' if name in PROGRAMS else '.dpl'))
-    with pefile.PE(str(original), fast_load=True) as pe:
-        command.append('-K%X' % pe.OPTIONAL_HEADER.ImageBase)
-    if name not in PROGRAMS and package_info(original)[0] & 1:
-        command.append('-Z')
-    if name in PROGRAMS:
-        with pefile.PE(str(GAME / (name + '.exe'))) as pe:
-            packages = list(dict.fromkeys(i.dll.decode('ascii')[:-4]
-                            for i in pe.DIRECTORY_ENTRY_IMPORT if i.dll.lower().endswith(b'.dpl')))
-        command.append('-LU' + ';'.join(packages))
-    run(command + [project.name], directory, build / 'logs' / (name + '.log'))
+    # HSMEdit is in HSEPack\edit, where the original found it (modules.ORIGINAL).
+    paths.append(source_dir('HSEPack', root) / 'edit')
+    with original_paths.staged(root, directory) as (cwd, translate):
+        rel = lambda p: translate(p, os.path.relpath(p, directory))
+        command = [DELPHI / 'BIN' / 'DCC32.EXE', '-GD', '-B', '-Q',
+                   '-DRUNTIME_PACKAGES', '-U' + ';'.join(rel(p) for p in paths), '-O' + rel(root),
+                   '-E' + rel(out), '-N' + rel(dcu), '-LE' + rel(out), '-LN' + rel(out),
+                   # {$R '..\..\res\X.res'} is relative to the project directory; when dcc32
+                   # runs at the original path, -R lets it find the file from the tree.
+                   '-R' + str(directory)]
+        original = GAME / (name + ('.exe' if name in PROGRAMS else '.dpl'))
+        with pefile.PE(str(original), fast_load=True) as pe:
+            command.append('-K%X' % pe.OPTIONAL_HEADER.ImageBase)
+        if name not in PROGRAMS and package_info(original)[0] & 1:
+            command.append('-Z')
+        if name in PROGRAMS:
+            with pefile.PE(str(GAME / (name + '.exe'))) as pe:
+                packages = list(dict.fromkeys(i.dll.decode('ascii')[:-4]
+                                for i in pe.DIRECTORY_ENTRY_IMPORT if i.dll.lower().endswith(b'.dpl')))
+            command.append('-LU' + ';'.join(packages))
+        run(command + [project.name], cwd, build / 'logs' / (name + '.log'))
 
 
 def bind_import_package(name, build):

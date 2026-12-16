@@ -3355,7 +3355,7 @@
    "source_line": "EngineLoaded: Boolean absolute VerifyEObjectEnabled;"
   },
   {
-   "file": "src/delphi3/HSEPack/HSMEdit.pas",
+   "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
    "line": 1015,
    "cast_type": "TShiftState",
    "cast_type_kind": "prim",
@@ -3369,7 +3369,7 @@
     "decl": "local",
     "routine": "THSMEdit.UpdateMouseCoordinates",
     "type": "TShiftState",
-    "file": "src/delphi3/HSEPack/HSMEdit.pas",
+    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
     "line": 1008
    },
    "cell_type": "tshiftstate"

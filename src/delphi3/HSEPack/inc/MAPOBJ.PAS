@@ -59,17 +59,14 @@ begin
   Assert(Owner <> nil, 'Owner not set');
   Result := TMapField(Owner).FLhx;
 end;
-
 function TMapObject.GetResourceList(AEngine: TEngine): TMapObjectResourceList;
 begin
   Result := THSEngine(AEngine).FHSSet.FMapObjectResourceList;
 end;
-
 procedure TMapObject.SetResource(Value: TMapObjectResource);
 begin
   FResource := Value;
 end;
-
 function TMapObject.GetResourceID: Integer;
 begin
   if moResourceLinked in FStatus then
@@ -77,19 +74,16 @@ begin
   else
     Result := Integer(FResource);
 end;
-
 procedure TMapObject.SetResourceID(Value: Integer);
 begin
   if moResourceLinked in FStatus then
     raise Exception.Create('Cannot set ResourceID when resource is linked!');
   FResource := TMapObjectResource(Value);
 end;
-
 function TMapObject.GetResourceLinked: Boolean;
 begin
   Result := moResourceLinked in FStatus;
 end;
-
 procedure TMapObject.SetResourceLinked(Value: Boolean);
 begin
   if Value then
@@ -97,7 +91,6 @@ begin
   else
     FStatus := FStatus - [moResourceLinked];
 end;
-
 function TMapObject.LinkToResource(AEngine: TEngine): Boolean;
 var
   R: TEResource;
@@ -113,7 +106,6 @@ begin
   end;
   Result := moResourceLinked in FStatus;
 end;
-
 procedure TMapObject.MakeVisible(VisibilityList: TVisibilityList);
 begin
   if not (moVisible in FStatus) then
@@ -122,64 +114,53 @@ begin
     VisibilityList.AddSortChild(Self, GetShowPriority);
   end;
 end;
-
 function TMapObject.CanSelect(Xhp, Yhp: Integer): Boolean;
 begin
   Result := (msEditting in FResource.FEngine.FHSMap.FStatus) and
     (FResource.FTerrainList.FCount <> 0) and
     ((FResource.FTerrainList.GetTerrain(0) >= 0) or (FResource.FTerrainList.GetOverlay(0) >= 0));
 end;
-
 function TMapObject.GetSelected: Boolean;
 begin
   Result := moSelected in FStatus;
 end;
-
 function TMapObject.GetTerrain(Index: Integer): Shortint;
 begin
   Result := FResource.FTerrainList.GetTerrain(Index);
   if (moEditMode in FStatus) and (Result >= 0) then
     Result := -1;
 end;
-
 procedure TMapObject.SetTerrain(Index: Integer; Value: Shortint);
 begin
   FResource.FTerrainList.SetTerrain(Index, Value);
 end;
-
 function TMapObject.GetTerrainCount: Integer;
 begin
   Result := FResource.FTerrainList.FCount;
 end;
-
 function TMapObject.GetOverlay(Index: Integer): Shortint;
 begin
   Result := FResource.FTerrainList.GetOverlay(Index);
   if (moEditMode in FStatus) and (Result >= 0) then
     Result := -1;
 end;
-
 procedure TMapObject.SetOverlay(Index: Integer; Value: Shortint);
 begin
   FResource.FTerrainList.SetOverlay(Index, Value);
 end;
-
 function TMapObject.GetOverlayCount: Integer;
 begin
   Result := FResource.FTerrainList.FCount;
 end;
-
 procedure TMapObject.Select;
 begin
   FStatus := FStatus + [moSelected];
 end;
-
 procedure TMapObject.Unselect;
 begin
   inherited Unselect;
   FStatus := FStatus - [moSelected];
 end;
-
 { The object is persisted as the id of its resource (id 1). Reading links it to the resource of
   the stream's engine and raises EMapObjectResourceMissing when there is none. }
 procedure TMapObject.ReadWrite(Stream: TEStorageStream);
@@ -202,7 +183,6 @@ begin
       Stream.rwInteger(ID, 1);
     end;
 end;
-
 function TMapObject.Place(MapContainer: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean;
 var
   Xhx, Yhx: Integer;
@@ -210,7 +190,6 @@ begin
   HPtoHX(Xhp, Yhp, Xhx, Yhx);
   Result := PlaceHX(MapContainer, Xhx, Yhx, Lhx);
 end;
-
 function TMapObject.GetShowPriority: Integer;
 var
   Xhp, Yhp: Integer;
@@ -218,7 +197,6 @@ begin
   HXtoHP(TMapField(Owner).FXhx, TMapField(Owner).FYhx, Xhp, Yhp);
   Result := FResource.FShowPriorityOffset + Yhp shl 13 + Xhp;
 end;
-
 procedure TMapObject.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
   Xhp, Yhp: Integer;
@@ -231,24 +209,20 @@ begin
     FResource.ShowComplexImage(Xhp - XhpSurf - 8, Yhp - YhpSurf, SurfaceDesc, 0,
       TMapField(Owner).FXhx + TMapField(Owner).FYhx * 16);
 end;
-
 procedure TMapObject.Connect;
 begin
   FStatus := FStatus + [moPlacedOnMap];
 end;
-
 procedure TMapObject.Disconnect;
 begin
   Owner := nil;
   FStatus := FStatus - [moPlacedOnMap];
 end;
-
 function TMapObject.Loaded: Boolean;
 begin
   Connect;
   Result := True;
 end;
-
 function TMapObject.PlaceOnMap: Boolean;
 begin
   Connect;
@@ -262,7 +236,6 @@ begin
       TMapLevel(Owner).FMap.TerrainChangedRad(FXhx, FYhx, FLhx, 0);
   Result := True;
 end;
-
 procedure TMapObject.RemoveFromMap;
 var
   MapField: TMapField;
@@ -287,7 +260,6 @@ begin
     FStatus := FStatus - [moPlacedOnMap];
   end;
 end;
-
 procedure TMapObject.Remove;
 var
   MapField: TMapField;
@@ -303,7 +275,6 @@ begin
     SetVisible(False);
   end;
 end;
-
 function TMapObject.CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   HS: THexagonSprite;
@@ -320,24 +291,20 @@ begin
   else
     Result := False;
 end;
-
 function TMapObject.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 begin
   Owner := MapContainer.GetField(Xhx, Yhx, Lhx);
   Result := PlaceOnMap;
 end;
-
 procedure TMapObject.Activate;
 begin
   FStatus := FStatus + [moActivated];
 end;
-
 procedure TMapObject.Deactivate;
 begin
   inherited Deactivate;
   FStatus := FStatus - [moActivated];
 end;
-
 function TMapObject.MainPlace(MapContainer: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean;
 var
   Xhx, Yhx: Integer;
@@ -359,7 +326,6 @@ begin { Tried Boolean staging/cast and receiver scope/cast; result and coordinat
   else
     Result := False;
 end;
-
 procedure TMapObject.MainRemove;
 begin
   if moSelected in FStatus then
@@ -369,7 +335,6 @@ begin
   if moPlacedOnMap in FStatus then
     Remove;
 end;
-
 procedure TMapObject.MapFieldMsgProc(var Msg: TMapFieldMsg);
 begin
   inherited MapFieldMsgProc(Msg);
@@ -377,9 +342,7 @@ begin
     if (GetTerrain(Msg.HN) >= 0) or (Msg.HN = 0) then
       Destroy;
 end;
-
 { TMapObjectResource }
-
 constructor TMapObjectResource.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
@@ -387,7 +350,6 @@ begin
   FImageLibrary := TImageLibrary.Create(nil);
   SetLevel(26);
 end;
-
 destructor TMapObjectResource.Destroy;
 begin
   FTerrainList.Free;
@@ -396,27 +358,22 @@ begin
     FImageSequenceList.Free;
   inherited Destroy;
 end;
-
 function TMapObjectResource.GetEngine: TEngine;
 begin
   Result := FEngine;
 end;
-
 function TMapObjectResource.ClassVersion: Integer;
 begin
   Result := 1;
 end;
-
 class function TMapObjectResource.ClassID: Integer;
 begin
   Result := $10154;
 end;
-
 class function TMapObjectResource.ResourceEditName: string;
 begin
   Result := '';
 end;
-
 procedure TMapObjectResource.Draw(Canvas: TCanvas; Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor, Color: TColor);
 var
   I: Integer;
@@ -446,7 +403,6 @@ begin
   else
     BltLibraryImage(Canvas, Image, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False, DrawRect);
 end;
-
 function TMapObjectResource.GetCellImage: TLibraryImage;
 var
   I: Integer;
@@ -461,12 +417,10 @@ begin
   if (Result = nil) and (FImageSequenceList <> nil) then
     Result := FImageSequenceList.GetPreviewImage;
 end;
-
 procedure TMapObjectResource.SetCellImage(Value: TLibraryImage);
 begin
   FImageLibrary.SetImage(0, Value);
 end;
-
 procedure TMapObjectResource.ReadWrite(Stream: TEStorageStream);
 var
   Complex: Boolean;
@@ -503,7 +457,6 @@ begin
       Stream.rwStreamProc(10, FImageSequenceList.LoadFromStream, FImageSequenceList.SaveToStream);
   end;
 end;
-
 procedure TMapObjectResource.ShowComplexImage(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; Index: Integer; Offset: Cardinal);
 var
   Sequence: TImageSequence;
@@ -521,7 +474,6 @@ begin
     Sequence := Sequence.Next;
   end;
 end;
-
 function TMapObjectResource.CreateResourceUser: TEObject;
 var
   ID: Integer;
@@ -541,18 +493,15 @@ begin
     MO := nil;
   Result := MO;
 end;
-
 procedure TMapObjectResource.CalcShowPriorityOffset(dX, dY, Level: Integer);
 begin
   FShowPriorityOffset := dX + (Level shl 26 + dY shl 13);
 end;
-
 procedure TMapObjectResource.SetLevel(Value: Byte);
 begin
   FLevel := Value;
   CalcShowPriorityOffset(16, 32, FLevel);
 end;
-
 function TMapObjectResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject;
 var
   Xhp, Yhp: Integer;
@@ -567,7 +516,6 @@ begin
     Result := nil;
   end;
 end;
-
 procedure TMapObjectResource.ClearTerrain(X, Y, Lhx: Integer);
 var
   I: Integer;
@@ -580,7 +528,6 @@ begin
       FEngine.FHSMap.ClearTerrain(Xhx, Yhx, Lhx, 0, -1);
     end;
 end;
-
 { The resource was dropped on the map (message $10005): fill the hexagons in Param[1] rings around
   the drop point with its users, clearing the terrain first when Param[2] = 1 }
 procedure TMapObjectResource.EditDropMsg(var Msg: TEMsg);
@@ -616,7 +563,6 @@ begin
   else
     Msg.Result := -1;
 end;
-
 procedure TMapObjectResource.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin
   inherited MsgProc(Msg, Sender);
@@ -635,14 +581,11 @@ begin
   else if Msg.MsgID = $10055 then
     Msg.Result := 8;
 end;
-
 { TMapObjectResourceList }
-
 function TMapObjectResourceList.GetMOR(Index: Integer): TMapObjectResource;
 begin
   Result := TMapObjectResource(FChildren.List^[Index]);
 end;
-
 function TMapObjectResourceList.FindMOR(AClassID: Integer; TerrainList: TTerrainList; Mode: TTerrainCompareMode; var List: TList): Boolean;
 var
   R: TMapObjectResource;
@@ -660,47 +603,37 @@ begin
       end;
   end;
 end;
-
 { TAbstractHexagon }
-
 class function TAbstractHexagon.ClassID: Integer;
 begin
   Result := $10170;
 end;
-
 function TAbstractHexagon.GetShowPriority: Integer;
 var
-
   Xhp, Yhp: Integer;
 begin
-
   Xhp := TMapField(Owner).FXhx * 32 + 8;
   Yhp := (TMapField(Owner).FXhx and 1) * 16 + TMapField(Owner).FYhx * 32;
   Result := Xhp + Yhp shl 13;
 end;
-
 function TAbstractHexagon.GetLevel: Byte;
 begin
   Result := 0;
 end;
-
 procedure TAbstractHexagon.UpdateTransitions;
 begin
 end;
-
 procedure TAbstractHexagon.SetResource(Value: TMapObjectResource);
 begin
   inherited SetResource(Value);
   if moActivated in FStatus then
     UpdateTransitions;
 end;
-
 procedure TAbstractHexagon.Activate;
 begin
   inherited Activate;
   UpdateTransitions;
 end;
-
 procedure TAbstractHexagon.ChangeTerrain(const Msg: THSTerrainInfo);
 var
   Control: THexagonControl;
@@ -724,12 +657,10 @@ begin
     end;
   end;
 end;
-
 procedure TAbstractHexagon.TerrainChanged(const Msg: THSTerrainInfo);
 begin
   ChangeTerrain(Msg);
 end;
-
 function TAbstractHexagon.CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   MapField: TMapField;
@@ -746,7 +677,6 @@ begin
   else
     Result := False;
 end;
-
 function TAbstractHexagon.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   HS: THexagonSprite;
@@ -758,26 +688,21 @@ begin { Tried identity assignment, receiver scope, object type and result casts;
   if Result then
     UpdateTransitions;
 end;
-
 procedure TAbstractHexagon.MapFieldMsgProc(var Msg: TMapFieldMsg);
 begin
   if Msg.MsgID <> $10 then
     inherited MapFieldMsgProc(Msg);
 end;
-
 { TAbstractHexagonResource }
-
 constructor TAbstractHexagonResource.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
   SetLevel(0);
 end;
-
 function TAbstractHexagonResource.GetHexagonControl: THexagonControl;
 begin
   Result := FEngine.FHSSet.FHexagonControl;
 end;
-
 procedure TAbstractHexagonResource.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin
   inherited MsgProc(Msg, Sender);
@@ -785,46 +710,35 @@ begin
     if GetHexagonControl <> nil then
       GetHexagonControl.RegisterResource(Self);
 end;
-
 { TAbstractBorderHexagon }
-
 class function TAbstractBorderHexagon.ClassID: Integer;
 begin
   Result := $10171;
 end;
-
 { TAbstractRoad }
-
 class function TAbstractRoad.ClassID: Integer;
 begin
   Result := $10172;
 end;
-
 function TAbstractRoad.GetLevel: Byte;
 begin
   Result := 10;
 end;
-
 function TAbstractRoad.GetShowPriority: Integer;
 var
-
   Xhp, Yhp: Integer;
 begin
-
   Xhp := TMapField(Owner).FXhx * 32 + 8;
   Yhp := (TMapField(Owner).FXhx and 1) * 16 + TMapField(Owner).FYhx * 32;
   Result := Xhp + (Yhp shl 13 + $28000000);
 end;
-
 procedure TAbstractRoad.UpdateTransitions;
 begin
 end;
-
 procedure TAbstractRoad.Activate;
 begin
   UpdateTransitions;
 end;
-
 function TAbstractRoad.CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   HS: THexagonSprite;
@@ -839,12 +753,10 @@ begin
   else
     Result := False;
 end;
-
 procedure TAbstractRoad.NeighbourTerrainChanged(HN: Integer; const Msg: THSTerrainInfo);
 begin
   UpdateTransitions;
 end;
-
 procedure TAbstractRoad.ChangeTerrain(const Msg: THSTerrainInfo);
 var
   R: TMapObjectResource;
@@ -863,14 +775,11 @@ begin { Tried Pointer staging, object type and receiver/result casts; resource r
       Destroy;
   end;
 end;
-
 { TAbstractRoadResource }
-
 function TAbstractRoadResource.GetRoadControl: TRoadControl;
 begin
   Result := FEngine.FHSSet.FRoadControl;
 end;
-
 procedure TAbstractRoadResource.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin
   inherited MsgProc(Msg, Sender);
@@ -879,7 +788,6 @@ begin
   if Msg.MsgID = $10055 then
     Msg.Result := 6;
 end;
-
 function TAbstractRoadResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject;
 var
   Xhp, Yhp: Integer;
@@ -894,24 +802,19 @@ begin
     Result := nil;
   end;
 end;
-
 { TMultiHexMO }
-
 function TMultiHexMO.GetXhx: Shortint;
 begin
   Result := FXhx;
 end;
-
 function TMultiHexMO.GetYhx: Shortint;
 begin
   Result := FYhx;
 end;
-
 function TMultiHexMO.GetXYL: Integer;
 begin
   Result := GetLhx shl 16 + (FXhx + FYhx shl 8);
 end;
-
 function TMultiHexMO.GetShowPriority: Integer;
 var
   Xhp, Yhp: Integer;
@@ -919,14 +822,12 @@ begin
   HXtoHP(FXhx, FYhx, Xhp, Yhp);
   Result := FResource.FShowPriorityOffset + Yhp shl 13 + Xhp;
 end;
-
 procedure TMultiHexMO.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwByte(Byte(FXhx), 3);
   Stream.rwByte(Byte(FYhx), 4);
 end;
-
 procedure TMultiHexMO.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
   Xhp, Yhp: Integer;
@@ -939,7 +840,6 @@ begin
   else
     FResource.ShowComplexImage(Xhp - XhpSurf, Yhp - YhpSurf, SurfaceDesc, 0, Xhp + Yhp);
 end;
-
 { Connect adds the object to the fields of its terrain list around the main hexagon }
 procedure TMultiHexMO.Connect;
 var
@@ -968,7 +868,6 @@ begin
     end;
   end;
 end;
-
 procedure TMultiHexMO.Disconnect;
 var
   Count: Integer;
@@ -991,7 +890,6 @@ begin
     Owner := nil;
   end;
 end;
-
 function TMultiHexMO.PlaceOnMap: Boolean;
 var
   Count: Integer;
@@ -1019,7 +917,6 @@ begin
   end;
   Result := True;
 end;
-
 procedure TMultiHexMO.RemoveFromMap;
 var
   Count: Integer;
@@ -1055,7 +952,6 @@ begin
     end;
   end;
 end;
-
 procedure TMultiHexMO.UpdateTerrain(MapLevel: TMapLevel; Xhx, Yhx: Integer);
 var
   Count: Integer;
@@ -1071,7 +967,6 @@ begin
     WalkToNextHN(Walk);
   end;
 end;
-
 procedure TMultiHexMO.UpdateMapFields(MapLevel: TMapLevel; Xhx, Yhx: Integer);
 var
   Count: Integer;
@@ -1087,12 +982,10 @@ begin
     WalkToNextHN(Walk);
   end;
 end;
-
 function TMultiHexMO.CanPlaceOnHS(HS: THexagonSprite): Boolean;
 begin
   Result := HS.GetLevel < 10;
 end;
-
 function TMultiHexMO.CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   Count: Integer;
@@ -1118,7 +1011,6 @@ begin
   Result := Result and MapContainer.FMap.CanChangeTerrain(Self, Xhx, Yhx, Lhx,
     FResource.FTerrainList);
 end;
-
 function TMultiHexMO.CanSelect(Xhp, Yhp: Integer): Boolean;
 var
   Xhx, Yhx: Integer;
@@ -1134,14 +1026,12 @@ begin
   else
     Result := False;
 end;
-
 function TMultiHexMO.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 begin
   FXhx := Xhx;
   FYhx := Yhx;
   Result := inherited PlaceHX(MapContainer, Xhx, Yhx, Lhx);
 end;
-
 { The terrain type that most of the fields under the object have (the counts of Default win ties) }
 function TMultiHexMO.GetMostFrequentMapFieldTerrainType(MapLevel: TMapLevel; Xhx, Yhx, Default: Shortint): Shortint;
 var
@@ -1174,7 +1064,6 @@ begin
   if (Default >= 0) and (Counts[Result] = Counts[Default]) then
     Result := Default;
 end;
-
 procedure TMultiHexMO.OverrideTerrain;
 var
   Count: Integer;
@@ -1210,7 +1099,6 @@ begin
     WalkToNextHN(Walk);
   end;
 end;
-
 procedure TMultiHexMO.SortMapFields;
 var
   MapLevel: TMapLevel;
@@ -1226,33 +1114,27 @@ begin { Tried named X, record with, Integer casts and zero shifts; bounds tempor
     WalkToNextHN(Walk);
   end;
 end;
-
 { TMultiHexMOR }
-
 constructor TMultiHexMOR.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
   SetdXmainP(16);
   SetdYmainP(32);
 end;
-
 class function TMultiHexMOR.ClassID: Integer;
 begin
   Result := $10155;
 end;
-
 procedure TMultiHexMOR.SetdXmainP(Value: Integer);
 begin
   FdXmainP := Value;
   CalcShowPriorityOffset(FdXmainP, FdYmainP, FLevel);
 end;
-
 procedure TMultiHexMOR.SetdYmainP(Value: Integer);
 begin
   FdYmainP := Value;
   CalcShowPriorityOffset(FdXmainP, FdYmainP, FLevel);
 end;
-
 procedure TMultiHexMOR.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);

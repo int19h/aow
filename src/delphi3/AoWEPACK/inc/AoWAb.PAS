@@ -1,18 +1,9 @@
 function TAdjustableAbility.GetAbilityType: TAbilityType;
-begin
-  Result := FAbilityType;
-end;
-
+begin Result := FAbilityType; end;
 class function TDurationAbilityData.ClassID: Integer;
-begin
-  Result := $22002;
-end;
-
+begin Result := $22002; end;
 function TDurationAbilityData.GetAbilityID: Integer;
-begin
-  Result := FAbilityID;
-end;
-
+begin Result := FAbilityID; end;
 procedure TDurationAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -21,31 +12,19 @@ begin
   Stream.rwByte(FPlayerIndex, 13);
   Stream.rwInteger(FSource, 14);
 end;
-
 constructor TDurationAbility.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-end;
-
+begin inherited Create(AOwner); end;
 class function TDurationAbility.AbilityDataClass: TEObjectClass;
-begin
-  Result := TDurationAbilityData;
-end;
-
+begin Result := TDurationAbilityData; end;
 function TDurationAbility.GetTotalDuration: Integer;
-begin
-  Result := 3;
-end;
-
+begin Result := 3; end;
 procedure TDurationAbility.NewDay(A1: TAbilityOwner);
 begin
   if AoWHSMap.FDay = 1 then
     TAbilityOwner(A1).RemoveAbility(FAbilityID);
 end;
-
 procedure TDurationAbility.NewTurn(A1: TAbilityOwner; A2: Shortint);
-var
-  Data: TDurationAbilityData;
+var Data: TDurationAbilityData;
 begin
   if FDurationMode = dmDay then
   begin
@@ -63,10 +42,8 @@ begin
       A1.RemoveAbility(FAbilityID);
   end;
 end;
-
 procedure TDurationAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint);
-var
-  Data: TDurationAbilityData;
+var Data: TDurationAbilityData;
 begin
   if FDurationMode = dmCombatTurn then
   begin
@@ -84,7 +61,6 @@ begin
       A1.GetAbilityOwner.RemoveAbility(FAbilityID);
   end;
 end;
-
 procedure TDurationAbility.CombatDone(A1: TCombatObject);
 begin
   case FDurationMode of
@@ -92,7 +68,6 @@ begin
       A1.GetAbilityOwner.RemoveAbility(FAbilityID);
   end;
 end;
-
 function TDurationAbility.GetName(A1: TAbilityOwner): string;
 begin
   if A1 <> nil then
@@ -116,10 +91,8 @@ begin
   else
     Result := inherited GetName(A1);
 end;
-
 function TDurationAbility.GetDuration(AbilityOwner: TAbilityOwner): Byte;
-var
-  Data: TDurationAbilityData;
+var Data: TDurationAbilityData;
 begin
   Data := TDurationAbilityData(AbilityOwner.GetAbilityData(FAbilityID));
   if Data <> nil then
@@ -127,10 +100,8 @@ begin
   else
     Result := 0;
 end;
-
 function TDurationAbility.Expand(A1: TAbilityOwner): Boolean;
-var
-  Data: TDurationAbilityData;
+var Data: TDurationAbilityData;
 begin
   Result := False;
   Data := TDurationAbilityData(A1.GetAbilityData(FAbilityID));
@@ -149,44 +120,6 @@ begin
     Data.FDuration := GetTotalDuration;
   end;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function TDurationAbility.Remove(A1: TAbilityOwner): Boolean;
 { needs: P1 TAbility.Remove(AbilityOwner: TAbilityOwner): Boolean.
   Original 557650D8 returns success in AL; A2 is unused. }
@@ -227,37 +160,16 @@ asm
   POP ESI
   POP EBX
 end;
-
 procedure TMultiLevelAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
-begin
-  inherited ReadWrite(Stream);
-  Stream.rwByte(FLevel, 10);
-  Stream.rwWord(FLevelAbilityID, 11);
-end;
-
+begin inherited ReadWrite(Stream); Stream.rwByte(FLevel, 10); Stream.rwWord(FLevelAbilityID, 11); end;
 class function TMultiLevelAbilityData.ClassID: Integer;
-begin
-  Result := $22001;
-end;
-
+begin Result := $22001; end;
 function TMultiLevelAbilityData.GetAbilityID: Integer;
-begin
-  Result := FLevelAbilityID;
-end;
-
+begin Result := FLevelAbilityID; end;
 constructor TMultiLevelAbility.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FLevelCosts := TIntegerList.Create;
-  FMaxLevel := 4;
-end;
-
+begin inherited Create(AOwner); FLevelCosts := TIntegerList.Create; FMaxLevel := 4; end;
 destructor TMultiLevelAbility.Destroy;
-begin
-  FLevelCosts.Free;
-  inherited Destroy;
-end;
-
+begin FLevelCosts.Free; inherited Destroy; end;
 function TMultiLevelAbility.GetLevel(A1: TAbilityOwner): Integer;
 { needs: P1 inherited declaration returns Integer for TAbilityOwner in EDX. }
 asm
@@ -285,7 +197,6 @@ asm
   POP ESI
   POP EBX
 end;
-
 function TMultiLevelAbility.GetInherentLevel(Owner: TAbilityOwner): Integer;
 { needs: P1 inherited declaration returns Integer for TAbilityOwner in EDX. }
 asm
@@ -313,17 +224,12 @@ asm
   POP ESI
   POP EBX
 end;
-
 class function TMultiLevelAbility.AbilityDataClass: TEObjectClass;
 asm
   MOV EAX, DWORD PTR [P4MultiLevelDataClass]
 end;
-
 function TMultiLevelAbility.GetLevelName(A1: Integer): string;
-begin
-  Result := 'Unknown ' + IntToStr(A1);
-end;
-
+begin Result := 'Unknown ' + IntToStr(A1); end;
 function TMultiLevelAbility.GetName(A1: TAbilityOwner): string;
 asm
   PUSH EBX
@@ -345,7 +251,6 @@ asm
   POP ESI
   POP EBX
 end;
-
 function TMultiLevelAbility.ExpandName(A1: TAbilityOwner): string;
 asm
   PUSH EBX
@@ -368,13 +273,9 @@ asm
   POP ESI
   POP EBX
 end;
-
 { Engine's private list accessor is reached through its public property. }
 function P4LevelCost(Costs: TIntegerList; Level: Integer): Integer;
-begin
-  Result := Costs[Level];
-end;
-
+begin Result := Costs[Level]; end;
 function TMultiLevelAbility.ExpandCost(A1: TAbilityOwner): Integer;
 { needs: P1 TAbility.ExpandCost(AbilityOwner: TAbilityOwner): Integer; EDX is forwarded at 557652E4. }
 asm
@@ -394,7 +295,6 @@ asm
   XOR EAX, EAX
   POP EBX
 end;
-
 function TMultiLevelAbility.CanExpand(A1: TAbilityOwner): Boolean;
 { needs: P1 selection-types and inherent-level virtuals have results; 55765312/5576532E. }
 asm
@@ -425,7 +325,6 @@ asm
   POP ESI
   POP EBX
 end;
-
 function TMultiLevelAbility.GetSkillPoints(A1: TAbilityOwner): Integer;
 { Original bug: charges the current level's cost repeatedly, rather than each preceding level's cost. }
 asm
@@ -456,7 +355,6 @@ asm
   POP ESI
   POP EBX
 end;
-
 function TMultiLevelAbility.Expand(A1: TAbilityOwner): Boolean;
 { needs: P1 TAbility.Expand returns Boolean and takes one ability owner. }
 asm
@@ -506,7 +404,6 @@ asm
   POP ESI
   POP EBX
 end;
-
 function TMultiLevelAbility.Remove(A1: TAbilityOwner): Boolean;
 { needs: P1 TAbility.Remove returns Boolean and takes one ability owner. }
 asm
@@ -551,44 +448,28 @@ asm
   POP ESI
   POP EBX
 end;
-
 constructor TUnitEnchantmentAbilityData.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FEnchantmentPlayerIndex := -1;
-  FEnchantmentDuration := -1;
-end;
-
+begin inherited Create(AOwner); FEnchantmentPlayerIndex := -1; FEnchantmentDuration := -1; end;
 class function TUnitEnchantmentAbilityData.ClassID: Integer;
-begin
-  Result := $202AC;
-end;
-
+begin Result := $202AC; end;
 destructor TUnitEnchantmentAbilityData.Destroy;
-var
-  Enchantment: TUnitEnchantment;
+var Enchantment: TUnitEnchantment;
 begin
   Enchantment := FEnchantment;
   if Enchantment <> nil then
     Enchantment.Free;
   inherited Destroy;
 end;
-
 function TUnitEnchantmentAbilityData.GetAbilityID: Integer;
-begin
-  Result := FEnchantmentAbilityID;
-end;
-
+begin Result := FEnchantmentAbilityID; end;
 procedure TUnitEnchantmentAbilityData.SetEnchantment(Enchantment: TUnitEnchantment);
-var
-  OldEnchantment: TUnitEnchantment;
+var OldEnchantment: TUnitEnchantment;
 begin
   OldEnchantment := FEnchantment;
   if OldEnchantment <> nil then
     OldEnchantment.Free;
   FEnchantment := Enchantment;
 end;
-
 procedure TUnitEnchantmentAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -597,19 +478,10 @@ begin
   Stream.rwShortintEx(FEnchantmentPlayerIndex, -1, 17);
   Stream.rwShortintEx(FEnchantmentDuration, -1, 18);
 end;
-
 constructor TUnitEnchantmentAbility.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FAbilityType := atEnchantment;
-  FSelectionTypes := [];
-end;
-
+begin inherited Create(AOwner); FAbilityType := atEnchantment; FSelectionTypes := []; end;
 function TUnitEnchantmentAbility.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
-begin
-  Result := 0;
-end;
-
+begin Result := 0; end;
 function TUnitEnchantmentAbility.GetName(A1: TAbilityOwner): string;
 begin
   if A1 <> nil then
@@ -633,7 +505,6 @@ begin
   else
     Result := inherited GetName(A1);
 end;
-
 function TUnitEnchantmentAbility.GetSourceName(A1: TAbilityOwner): string;
 var
   Data: TUnitEnchantmentAbilityData;
@@ -654,28 +525,22 @@ begin
   else
     Result := TranslateRStr(UnknownRStr);
 end;
-
 class function TUnitEnchantmentAbility.AbilityDataClass: TEObjectClass;
-begin
-  Result := TUnitEnchantmentAbilityData;
-end;
-
+begin Result := TUnitEnchantmentAbilityData; end;
 function TUnitEnchantmentAbility.CreateEnchantment: TUnitEnchantment;
-begin
-  Result := TUnitEnchantment.Create(nil);
-end;
-
+begin Result := TUnitEnchantment.Create(nil); end;
 function TUnitEnchantmentAbility.Expand(A1: TAbilityOwner): Boolean; { Review fix: retain both original assertion diagnostics; registers still differ. Tried assert address forms, local order and receiver/result copies; still differs. }
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:28; Text:'D:\AoWDev\AoWE\inc\AoWAb.PAS'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:17; Text:'Assertion failure'#0); var
+var
   Data: TUnitEnchantmentAbilityData;
   Enchantment: TUnitEnchantment;
 begin
-  if not (A1 is TAbstractUnit) then asm MOV ECX,$B45F; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+  Assert(A1 is TAbstractUnit);
+
   Result := False;
   Data := TUnitEnchantmentAbilityData(A1.GetAbilityData(FAbilityID));
   if Data = nil then
   begin
-    if TAbstractUnit(A1).FUnitID <= 0 then asm MOV ECX,$B465; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+    Assert(TAbstractUnit(A1).FUnitID > 0);
     Data := TUnitEnchantmentAbilityData.Create(nil);
     Data.FEnchantmentAbilityID := FAbilityID;
     Data.FEnchantmentDuration := GetTotalDuration;
@@ -690,6 +555,355 @@ begin
   else
     Data.FEnchantmentDuration := GetTotalDuration;
 end;
+
+{ The original had 350 more lines here and 350 fewer before the Asserts of Expand (their line numbers and those of AoWHSMap.PAS tell). Their layout is unknown: the routines from TStructureControl.Register on are written compactly, and the blank lines below keep the Assert line numbers identical. }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function TUnitEnchantmentAbility.Remove(A1: TAbilityOwner): Boolean;
 var

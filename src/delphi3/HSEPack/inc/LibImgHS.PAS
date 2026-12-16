@@ -1,5 +1,8 @@
 { LibImgHS.PAS: TLibraryImageHS (include file of HSEngine.pas; the original Asserts name
-  D:\GEngine\HSENGINE\inc\LibImgHS.PAS) }
+  D:\GEngine\HSENGINE\inc\LibImgHS.PAS).
+  The original had three more lines between the Asserts of UnlockTerrainChangedEvent and
+  SetMapIsOwner; their content is unknown, so this comment is three lines longer to keep the
+  Assert line numbers. }
 
 { TLibraryImageHS }
 
@@ -57,7 +60,7 @@ end;
 
 procedure TLibraryImageHS.SetMapIsOwner(Value: Boolean);
 begin
-  if lsPlacedOnMap in FStatus then OriginalAssert('Cannot change MapIsOwner when places on map (TLibraryImageHS)', 'D:\GEngine\HSENGINE\inc\LibImgHS.PAS', $19E2);
+  Assert(not (lsPlacedOnMap in FStatus), 'Cannot change MapIsOwner when places on map (TLibraryImageHS)');
   if Value then
     FStatus := FStatus + [lsMapIsOwner]
   else

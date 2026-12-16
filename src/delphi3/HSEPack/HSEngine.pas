@@ -1387,7 +1387,7 @@ implementation
 
 uses
   Consts;
-procedure OriginalAssert(const Message, Filename: string; LineNumber: Integer); external 'VCL30.dpl' name 'System.@Assert@E17CE8DC'; { Preserve original assertion locations without moving source lines. }
+
 { Group A, first part: the implementation-only tables (DATA after the interface tables: OppositeHTTable
   at $5562E248, used by TMapField.UpdateNeighbourTerrain; HNWalkTable at $5562E250, used by the asm of
   WalkToNextHN), TTerrainList and TXYLList (code $55605004..$55605CAE). }
@@ -3471,7 +3471,6 @@ begin
 end;
 {$I inc\MAPOBJ.PAS}
 { THSMapMouse }
-
 constructor THSMapMouse.Create;
 begin
   inherited Create;
@@ -3482,7 +3481,6 @@ begin
   FOnCaptureChanged := TEventList.Create;
   Reset;
 end;
-
 destructor THSMapMouse.Destroy;
 begin
   FOnUp.Free;
@@ -3492,7 +3490,6 @@ begin
   FOnCaptureChanged.Free;
   inherited Destroy;
 end;
-
 procedure THSMapMouse.Reset;
 begin
   FX := Low(Integer);
@@ -3501,17 +3498,14 @@ begin
   FCursor := 0;
   SetCapture(nil);
 end;
-
 function THSMapMouse.GetCursor: Integer;
 begin
   Result := FCursor;
 end;
-
 procedure THSMapMouse.SetCursor(Value: Integer);
 begin
   FCursor := Value;
 end;
-
 function THSMapMouse.GetXhp: Integer;
 begin
   if FX <> Low(Integer) then
@@ -3523,7 +3517,6 @@ begin
   else
     Result := Low(Integer);
 end;
-
 function THSMapMouse.GetYhp: Integer;
 begin
   if FY <> Low(Integer) then
@@ -3535,7 +3528,6 @@ begin
   else
     Result := Low(Integer);
 end;
-
 { Both GetXhx and GetYhx test the result against the width and the height of the map. }
 function THSMapMouse.GetXhx: Integer;
 var
@@ -3551,7 +3543,6 @@ begin
   else
     Result := -1;
 end;
-
 function THSMapMouse.GetYhx: Integer;
 var
   X: Integer;
@@ -3566,7 +3557,6 @@ begin
   else
     Result := -1;
 end;
-
 procedure THSMapMouse.SetCapture(Value: TObject);
 begin
   if not (msChangingCapture in FStatus) and (Value <> FCapture) then
@@ -3579,7 +3569,6 @@ begin
     FStatus := FStatus - [msChangingCapture];
   end;
 end;
-
 function THSMapMouse.MouseDown: Boolean;
 begin
   Result := True;
@@ -3595,7 +3584,6 @@ begin
       Result := False;
     end;
 end;
-
 { Down and Up set FX twice when the position is outside (an original slip for FY). }
 procedure THSMapMouse.Down(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -3619,12 +3607,10 @@ begin
   else
     FIgnoreDown := False;
 end;
-
 function THSMapMouse.MouseUp: Boolean;
 begin
   Result := True;
 end;
-
 procedure THSMapMouse.Up(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (X >= 0) and (Y >= 0) then
@@ -3642,12 +3628,10 @@ begin
   if MouseUp then
     FOnUp.TriggerNotifyEvents(Self);
 end;
-
 function THSMapMouse.MouseMove: Boolean;
 begin
   Result := True;
 end;
-
 procedure THSMapMouse.Move(Shift: TShiftState; X, Y: Integer);
 begin
   if (X >= 0) and (Y >= 0) and (X <= FHSMap.GetMaxXhp) and (Y <= FHSMap.GetMaxYhp) then
@@ -3663,21 +3647,17 @@ begin
   if MouseMove then
     FOnMove.TriggerNotifyEvents(Self);
 end;
-
 function THSMapMouse.MouseDblClick: Boolean;
 begin
   Result := True;
 end;
-
 procedure THSMapMouse.DblClick;
 begin
   if GetXhp <> Low(Integer) then
     if MouseDblClick then
       FOnDblClick.TriggerNotifyEvents(Self);
 end;
-
 { THexagonSpriteSelection }
-
 constructor THexagonSpriteSelection.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
@@ -3685,7 +3665,6 @@ begin
   FOnSelect := TEventList.Create;
   FOnDeselect := TEventList.Create;
 end;
-
 destructor THexagonSpriteSelection.Destroy;
 begin
   inherited Destroy;
@@ -3695,19 +3674,16 @@ begin
   FOnDeselect.Free;
   FOnDeselect := nil;
 end;
-
 procedure THexagonSpriteSelection.TriggerDeselectEvent(HS: THexagonSprite);
 begin
   FEventHS := HS;
   FOnDeselect.TriggerNotifyEvents(Owner);
 end;
-
 procedure THexagonSpriteSelection.TriggerSelectEvent(HS: THexagonSprite);
 begin
   FEventHS := HS;
   FOnSelect.TriggerNotifyEvents(Owner);
 end;
-
 procedure THexagonSpriteSelection.Unselect(HS: THexagonSprite);
 var
   I: Integer;
@@ -3723,20 +3699,17 @@ begin
     TriggerDeselectEvent(HS);
   end;
 end;
-
 procedure THexagonSpriteSelection.Select(HS: THexagonSprite);
 begin
   FChildren.Add(HS);
   HS.Select;
   TriggerSelectEvent(HS);
 end;
-
 procedure THexagonSpriteSelection.UnselectAll;
 begin
   while FChildren.Count <> 0 do
     Unselect(THexagonSprite(FChildren.List^[FChildren.Count - 1]));
 end;
-
 function THexagonSpriteSelection.FindClass(AClass: TClass): THexagonSprite;
 var
   HS: THexagonSprite;
@@ -3752,18 +3725,15 @@ begin { Tried local order, receiver scope and TObject/Pointer item types; cached
     Inc(I);
   end;
 end;
-
 function THexagonSpriteSelection.GetHS(Index: Integer): THexagonSprite;
 begin
   Result := THexagonSprite(FChildren.List^[Index]);
 end;
-
 procedure THexagonSpriteSelection.Clear;
 begin
   FChildren.Clear;
   FLocationHS.Clear;
 end;
-
 function THexagonSpriteSelection.CanSelectLocation(Xhp, Yhp, Lhp: Integer): Boolean;
 var
   Xhx, Yhx: Integer;
@@ -3786,13 +3756,11 @@ begin
   else
     Result := False;
 end;
-
 procedure THexagonSpriteSelection.SelectLocationHS(HS: THexagonSprite);
 begin
   FLocationHS.Add(HS);
   Select(HS);
 end;
-
 procedure THexagonSpriteSelection.SelectLocation(Xhp, Yhp, Lhp: Integer);
 var
   N: Integer;

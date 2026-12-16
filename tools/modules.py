@@ -33,12 +33,26 @@ PACKAGES = ['Gfxepack', 'Dcpack', 'Ilpack', 'Enginep', 'aowDPlay', 'VideoP',
 IMPORTS = ['Vcladdon', 'Localize', 'ims']
 PROGRAMS = ['AoW', 'AoWEd']
 
+# The path text each source directory (relative to src/delphi3) was compiled
+# from, as the Assert filenames in the original binaries record it. Builds of
+# a project in one of these directories run there (tools/original_paths.py).
+# 'search' maps a subdirectory to the -U text that found its units.
+ORIGINAL = {
+    '': {'path': r'D:\GEngine\Engine'},
+    'Gfxepack': {'path': r'D:\GEngine\GFXE\GFXMAIN'},
+    'Dcpack': {'path': r'D:\GEngine\GFXE\DisplayC'},
+    'HSEPack': {'path': r'D:\GEngine\HSENGINE', 'search': {'edit': r'd:\gengine\hsengine\edit'}},
+    'AoWEPACK': {'path': r'D:\AoWDev\AoWE'},
+    'AoWTCPCK': {'path': r'D:\AoWDev\AoWTC'},
+    'AoW': {'path': r'D:\AoWDev'},
+}
+
 # One -U string, relative to the host directory, as the host's build line uses it.
 _U_ENGINE = r'..;..\Ilpack;..\Gfxepack'
-_U_AOWEPACK = r'..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\HSEPack;..\Localize'
-_U_GAME = (r'..\AoWEPACK;..\AoWTCPCK;..\AbilityP;..\AOWTools;..\ILToolsP;..\HSEPack;..;'
+_U_AOWEPACK = r'..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\HSEPack;..\HSEPack\edit;..\Localize'
+_U_GAME = (r'..\AoWEPACK;..\AoWTCPCK;..\AbilityP;..\AOWTools;..\ILToolsP;..\HSEPack;..\HSEPack\edit;..;'
            r'..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize')
-_U_TOOL = (r'..\AoWEPACK;..\HSEPack;..;..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;'
+_U_TOOL = (r'..\AoWEPACK;..\HSEPack;..\HSEPack\edit;..;..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;'
            r'..\Network;..\aowFXpck;..\aowInt;..\Localize')
 
 
@@ -154,12 +168,12 @@ GROUPS = [
             'AOWInterfaceEditor'],
            ['aowInt/match-aliases.json']),
     _group('HSEPack', 'HSEPack', 'HSEPack.dpl', 'HSEPack', 'HSEPack', 'matchtest',
-           r'..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP',
+           r'edit;..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP',
            ['HSEngine', 'HSMEdit', 'IsoHex', 'ILTer', 'HSLib', 'Terrain', 'HSSEdit', 'Hexagon',
             'Bridge', 'Road', 'BorderHx', 'TerCBox', 'RndHex', 'ProgDlg', 'HSEdMod', 'HSEdData'],
            ['HSEPack/match-aliases.json']),
     _group('AoWTCPCK', 'AoWTCPCK', 'AoWTCPCK.dpl', 'AoWTCPCK', 'AoWTCPCK', 'matchtest',
-           r'..;..\AoWEPACK;..\HSEPack;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize',
+           r'..;..\AoWEPACK;..\HSEPack;..\HSEPack\edit;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize',
            ['AoWTC', 'AoWTCPCK', 'AoWTCReg', 'CMapCtrl', 'CenterViewLoc', 'CityWall', 'CombatFire',
             'CombatHex', 'CombatILTer', 'CombatObstacle', 'CombatRoad', 'CombatStructure',
             'CombatTE', 'CombatTerrain', 'FleeLoc', 'House', 'IsoCombatHex', 'MainStructure',
@@ -188,7 +202,10 @@ GROUPS = [
            _U_TOOL,
            ['AbilPack', 'AbilityP', 'ImmAb', 'MoveAb', 'ShootAb', 'StrikeAb', 'UnitAb'],
            'directory'),
-    _group('AoW', 'AoW', 'AoW.exe', 'AoW', 'AoW', 'matchtest', _U_GAME, [], 'directory', 'program'),
+    # VideoP and aowDPlay are on the path rather than named with ..\ in matchtest.dpr: AoW
+    # compiles from its original path (ORIGINAL), where ..\ is not src/delphi3.
+    _group('AoW', 'AoW', 'AoW.exe', 'AoW', 'AoW', 'matchtest', _U_GAME + r';..\VideoP;..\aowDPlay', [],
+           'directory', 'program'),
     _group('AoWEd', 'AoWEd', 'AoWEd.exe', 'AoWEd', 'AoWEd', 'matchtest', _U_GAME, [], 'directory', 'program'),
 ]
 

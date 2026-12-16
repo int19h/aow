@@ -486,14 +486,14 @@ begin
 end;
 
 procedure TAIGroup.Deactivate; { Review fix: retain the original assertion filename and line. }
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:30; Text:'D:\AoWDev\AoWE\inc\AIGroup.pas'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:17; Text:'Assertion failure'#0); var
-  Player: Shortint;
-begin
-  if not (agsActivated in FStatus) then asm MOV ECX,$5E1E; MOV EDX,OFFSET OriginalAssertFile + 8; MOV EAX,OFFSET OriginalAssertMessage + 8; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+var Player: Shortint;
+begin Assert(agsActivated in FStatus);
   FStatus := FStatus - [agsActivated];
   Player := FPlayer;
   if Player <> -1 then AoWHSMap.FPlayers.GetPlayers(Player).FAIGroups.RemoveChild(Self);
 end;
+
+
 
 procedure TAIGroup.SetPlayer(Player: Shortint);
 begin

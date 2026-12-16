@@ -522,7 +522,7 @@ begin
 end;
 
 procedure TCombatPredictor.AddWall(A1: TWallType);
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:38; Text:'D:\AoWDev\AoWE\inc\CombatPredictor.pas'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:23; Text:'Use DeleteWall instead!'#0); var Wall: TWallUnit; UnitObj: TCombatPredictorUnit;
+var Wall: TWallUnit; UnitObj: TCombatPredictorUnit;
 begin Self := Self;
 
 
@@ -697,7 +697,7 @@ begin Self := Self;
 
 
 
-  if A1 = wtNone then asm MOV ECX,$47D7; MOV EDX,OFFSET OriginalAssertFile.Text; MOV EAX,OFFSET OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+  Assert(A1 <> wtNone, 'Use DeleteWall instead!');
   UnitObj := TCombatPredictorUnit(FWall);
   if UnitObj = nil then
   begin

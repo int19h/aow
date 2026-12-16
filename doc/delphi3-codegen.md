@@ -1653,7 +1653,15 @@ O-: A `Run: 0014: mov dword ptr [ebp - 0x10], eax; ...; 002b: mov dword ptr [ebp
 
 Reason: [AoWEPACK review](../data/equiv-review/AoWEPACK.dpl.tsv), TCombatPredictor.AddWall and TAIGroup.Deactivate; [HSEPack review](../data/equiv-review/HSEPack.dpl.tsv), THSMap.UnlockTerrainChangedEvent.
 
-Splitting Assert across a line moves its ecx line argument from $0F to $10. Putting the same statement in r2_assert_fragment.inc changes the embedded filename; the Assert call/register forms are otherwise unchanged (literal positions move because the filenames have different lengths). An explicit three-argument import of System.@Assert@E17CE8DC preserves the original filename/line without rearranging source. Both calls use eax=message, edx=filename, ecx=line. These diagnostics are observable; matching only masked pointers is insufficient.
+Splitting Assert across a line moves its ecx line argument from $0F to $10. Putting the same statement in r2_assert_fragment.inc changes the embedded filename; the Assert call/register forms are otherwise unchanged (literal positions move because the filenames have different lengths). An explicit three-argument import of System.@Assert@E17CE8DC (r2_assert_manual) reproduces a filename and line without rearranging source, but the recovered source does not use it: every Assert is a plain `Assert`, built from the original path (below). Both calls use eax=message, edx=filename, ecx=line. These diagnostics are observable; matching only masked pointers is insufficient.
+
+How dcc32 3.02 forms the filename (probed 2026-12-15 with programs built under `-LUvcl30` and read back with `tools/asserts.py`):
+
+* The directory part is path text, never the disk's case and never a resolved junction: for a unit in the current directory, the current directory as the process was started (Windows upper-cases the drive letter, nothing else); for a unit found through `-U` or named by an `in` clause, that text made absolute against the current directory (`-Ud:\build\TMP\...` records `d:\build\TMP\...`, lower-case drive kept); for `{$I dir\name}`, the including file's directory followed by the directive's `dir` text (`{$I INC\AINC.inc}` records `...\INC\ainc.INC`). An include is looked up next to the including file first, then in the current directory, then on `-I`.
+* The file name part is the name on disk (`unitb.pas` on disk, `uses UnitB`, records `unitb.pas`; `in 'SUB\unitc.pas'` with `UNITC.PAS` on disk records `SUB\UNITC.PAS`).
+* The line counts carriage returns from the start of the unit: a file with LF-only line ends compiles as one line. An include of L lines at directive line N numbers its line k as N+k-1, and the line after the directive becomes N+L+1, so moving lines a..b into an include costs one line unless the directive takes the place of a dropped blank line. A multi-line Assert records the line where it ends.
+
+`tools/original_paths.py` builds every module that has original paths from them; doc/match.md, "Original source paths", has the layout. A related compiler limit: dcc32 stopped with "Line too long (more than 1023 characters)" on a 1898-character line of Army.PAS only after text earlier in the file shrank by about 140 bytes, so the limit depends on where the line falls; source lines stay under 1024 characters.
 
 **r2_assert_endline: O+: different; O-: different.**
 

@@ -472,7 +472,7 @@ begin
 end;
 
 function TMoveControl.SetupMove: Boolean; { Tried assert address forms, field/receiver staging and local layout; still differs. }
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:28; Text:'D:\AoWDev\AoWE\inc\MoveT.PAS'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:31; Text:'Invalid settings (TMoveControl)'#0); var
+var
   Field: TAoWMapField;
   SubMove: TSubMove;
 begin
@@ -487,7 +487,7 @@ begin
     FSettings.FProcessedMapFields.Capacity := $1000;
   end;
   { Original bug: the Y bound also uses the map width. }
-  if not ((FMapLevel <> nil) and (FSourceX >= 0) and (FSourceX < FMapLevel.Width) and
+  Assert((FMapLevel <> nil) and (FSourceX >= 0) and (FSourceX < FMapLevel.Width) and
 
 
 
@@ -1222,7 +1222,7 @@ begin
 
 
 
-    (FSourceY >= 0) and (FSourceY < FMapLevel.Width)) then asm MOV ECX,$7DBB; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+    (FSourceY >= 0) and (FSourceY < FMapLevel.Width), 'Invalid settings (TMoveControl)');
   if ((FSettings.FSourceX <> FSettings.FDestinationX) or
     (FSettings.FSourceY <> FSettings.FDestinationY) or
     (FSettings.FSourceL <> FSettings.FDestinationL)) and
@@ -1355,7 +1355,7 @@ begin
 end;
 
 procedure TMoveControl.CalculatePathEx(Path: TMovepath; X, Y, L: Shortint); { Tried assert address forms, field/receiver staging and local layout; still differs. }
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:28; Text:'D:\AoWDev\AoWE\inc\MoveT.PAS'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:17; Text:'Assertion failure'#0); var
+var
   Field, Previous, Neighbor: TAoWMapField;
   Points, Cost, OverCode, Parity, Direction: Integer;
   Failed, Found: Boolean;
@@ -1370,7 +1370,7 @@ begin
 
 
 
-  if not (mcsActivated in FStatus) then asm MOV ECX,$7E4F; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+  Assert(mcsActivated in FStatus);
   Path.Clear;
   Neighbor := nil;
   Failed := False;
@@ -1453,14 +1453,14 @@ begin
 end;
 
 function TMoveControl.Activate(Settings: TMoveControlSettings): Boolean; { Tried assert address forms, field/receiver staging and local layout; still differs. }
-type TOriginalAssertText = packed record RefCount, Len: Integer; Text: array[0..127] of Char; end; const OriginalAssertFile: TOriginalAssertText = (RefCount:-1; Len:28; Text:'D:\AoWDev\AoWE\inc\MoveT.PAS'#0); OriginalAssertMessage: TOriginalAssertText = (RefCount:-1; Len:17; Text:'Assertion failure'#0); begin
+begin
 
 
 
 
 
-  if mcsActivated in FStatus then asm MOV ECX,$7EA8; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
-  if (Settings.FSourceX = -1) or (Settings.FSourceY = -1) or (Settings.FSourceL = -1) then asm MOV ECX,$7EA9; LEA EDX,OriginalAssertFile.Text; LEA EAX,OriginalAssertMessage.Text; CALL System.@Assert end; { Preserve the original assertion diagnostic. }
+  Assert(not (mcsActivated in FStatus));
+  Assert((Settings.FSourceX <> -1) and (Settings.FSourceY <> -1) and (Settings.FSourceL <> -1));
   if Settings.FStatus <> mcssFailed then
   begin
     FStatus := FStatus + [mcsActivated];

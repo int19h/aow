@@ -9,7 +9,8 @@ several groups share it (the AoWEPACK parts). Usage, from the repository root:
 --source head compiles git archive HEAD (the committed tree). --source worktree
 compiles the src/delphi3 tree as it is. Checkers read aliases and interface
 slices from that same tree (AOW_COVERAGE_SOURCE), not from a later edit.
-Build products stay under --out.
+Build products stay under --out. A host in a directory that has an original path
+(modules.ORIGINAL) compiles from that path, see tools/original_paths.py.
 A checker that finds differences still leaves its log; a failed build stops
 the run. The summary is out/summary.json.
 """
@@ -25,6 +26,7 @@ import tarfile
 from pathlib import Path
 
 import modules
+import original_paths
 
 ROOT = modules.ROOT
 CHECKS = ('match', 'addr', 'case', 'call')
@@ -56,14 +58,16 @@ def compile_host(item, source_root, out):
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
-    command = [str(modules.DELPHI / 'BIN' / 'DCC32.EXE'), '-GD', '-B', '-Q',
-               '-U' + item['unit_path'], '-O' + str(source_root),
-               '-E' + str(dest), '-N' + str(dest), item['host'] + '.dpr']
     log_dir = out / 'logs'
     log_dir.mkdir(parents=True, exist_ok=True)
     print('BUILD ' + item['name'], flush=True)
-    proc = subprocess.run([str(part) for part in command], cwd=directory,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    with original_paths.staged(source_root, directory) as (cwd, translate):
+        units = ';'.join(translate(directory / part, part) for part in item['unit_path'].split(';'))
+        command = [str(modules.DELPHI / 'BIN' / 'DCC32.EXE'), '-GD', '-B', '-Q',
+                   '-U' + units, '-O' + translate(source_root, str(source_root)),
+                   '-E' + str(dest), '-N' + str(dest), item['host'] + '.dpr']
+        proc = subprocess.run([str(part) for part in command], cwd=cwd,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     output = proc.stdout.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
     (log_dir / (item['name'] + '-build.log')).write_text(output, encoding='utf-8')
     for drc in directory.rglob('*.drc'):

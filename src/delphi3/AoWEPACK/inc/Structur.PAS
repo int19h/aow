@@ -3302,34 +3302,20 @@ begin
   FStructures.AddChild(Structure);
   if Structure.ClassID = $20108 then Inc(FCityCount);
 end;
-
 procedure TStructureControl.Unregister(Structure: TStructure);
 begin
   FStructures.FChildren.Remove(Structure);
   if Structure.ClassID = $20108 then Dec(FCityCount);
 end;
-
 procedure TStructureControl.Activate;
-begin
-  FCityCount := 0;
-end;
-
+begin FCityCount := 0; end;
 { TStructureAIPA (instance size 28; $14 phase, $18 structure IDs). }
 constructor TStructureAIPA.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FStructureIDs := TIntegerList.Create;
-end;
-
+begin inherited Create(AOwner); FStructureIDs := TIntegerList.Create; end;
 destructor TStructureAIPA.Destroy;
-begin
-  FStructureIDs.Free;
-  inherited Destroy;
-end;
-
+begin FStructureIDs.Free; inherited Destroy; end;
 function TStructureAIPA.Activate: Boolean;
-var
-  I: Integer;
+var I: Integer;
 begin
   inherited Activate;
   if FControl.FPlayer.FPlayerIndex > 0 then
@@ -3340,7 +3326,6 @@ begin
   end
   else Result := False;
 end;
-
 function TStructureAIPA.Process: Boolean;
 var
   Waiting: Boolean;
@@ -3356,31 +3341,16 @@ begin
   end;
   Result := FStructureIDs.Count <> 0;
 end;
-
 { TStructurePhase1AIPA (instance size 28; inherited $14 phase). }
 constructor TStructurePhase1AIPA.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FPhase := 1;
-end;
-
+begin inherited Create(AOwner); FPhase := 1; end;
 class function TStructurePhase1AIPA.Priority: Integer;
-begin
-  Result := 21;
-end;
-
+begin Result := 21; end;
 { TStructurePhase2AIPA (instance size 28): inherited $14 FPhase. }
 constructor TStructurePhase2AIPA.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FPhase := 2;
-end;
-
+begin inherited Create(AOwner); FPhase := 2; end;
 class function TStructurePhase2AIPA.Priority: Integer;
-begin
-  Result := 15;
-end;
-
+begin Result := 15; end;
 { TFire (instance size 44): $1C mode, $1D lifetime, $1E age,
   $20 priority, $24 owner player, $28 explosion frame. }
 constructor TFire.Create(AOwner: Engine.TECustomNode);
@@ -3393,12 +3363,8 @@ begin
   FMode := [fmExpandable];
   FExplosionFrame := 0;
 end;
-
 class function TFire.ClassID: Integer;
-begin
-  Result := $2077E;
-end;
-
+begin Result := $2077E; end;
 procedure TFire.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -3407,18 +3373,13 @@ begin
   Stream.rwByte(Byte(FPlayer), 7);
   Stream.rwByte(FAge, 8);
 end;
-
 function TFire.GetTerrain(Index: Integer): ShortInt;
 begin
   Result := FResource.TerrainList.GetTerrain(Index);
   if Result >= 0 then Result := -1;
 end;
-
 function TFire.GetShowPriority: Integer;
-begin
-  Result := FShowPriority;
-end;
-
+begin Result := FShowPriority; end;
 procedure TFire.CalcShowPriority(MapField: TMapField);
 var
   X, Y: Integer;
@@ -3431,13 +3392,8 @@ begin
     if HS.GetShowPriority >= FShowPriority then
       FShowPriority := HS.GetShowPriority + 1;
 end;
-
 function TFire.PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean;
-begin
-  CalcShowPriority(MapContainer.GetField(Xhx, Yhx, Lhx));
-  Result := inherited PlaceHX(MapContainer, Xhx, Yhx, Lhx);
-end;
-
+begin CalcShowPriority(MapContainer.GetField(Xhx, Yhx, Lhx)); Result := inherited PlaceHX(MapContainer, Xhx, Yhx, Lhx); end;
 function TFire.GetMostFrequentMapFieldTerrainType(MapLevel: HSEngine.TMapLevel; Xhx, Yhx, Default: Shortint): Shortint;
 var
   Terrains: TTerrainList;
@@ -3468,22 +3424,15 @@ begin
   if Default >= 0 then
     if Counts[Result] = Counts[Default] then Result := Default;
 end;
-
 procedure TFire.Connect;
-begin
-  CalcShowPriority(TMapField(Owner));
-  inherited Connect;
-end;
-
+begin CalcShowPriority(TMapField(Owner)); inherited Connect; end;
 function TFire.PlaceOnMap: Boolean;
 begin
   Result := inherited PlaceOnMap;
   if Result then TMapField(Owner).UpdateMapField;
 end;
-
 procedure TFire.RemoveFromMap; { Tried guarded untyped owner pointer; guarded owner with typed explicit receiver; still differs. }
-var
-  MapField: TMapField;
+var MapField: TMapField;
 begin
   MapField := TMapField(Owner);
   if MapField <> nil then
@@ -3493,19 +3442,16 @@ begin
       UpdateMapField;
     end;
 end;
-
 function TFire.CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean;
 begin
   Result := inherited CanPlace(MapContainer, Xhx, Yhx, Lhx);
   if Result then Result := MapContainer.GetField(Xhx, Yhx, Lhx).FindOwnedChild(ClassID) = nil;
 end;
-
 procedure TFire.SetupExplosion(Delay: Integer);
 begin
   if FResource.ImageSequenceList.GetImageSequence(20) <> nil then
     FExplosionFrame := Delay + AoWHSMap.Frame;
 end;
-
 procedure TFire.MakeVisible(VisibilityList: HSEngine.TVisibilityList);
 begin
   if not (moVisible in FStatus) and (FExplosionFrame <> 0) and
@@ -3513,10 +3459,8 @@ begin
     PlaySample(ExplosionSFX[(GetXhx + AoWHSMap.Frame) mod 2]);
   inherited MakeVisible(VisibilityList);
 end;
-
 procedure TFire.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
-var
-  Frame, X, Y: Integer;
+var Frame, X, Y: Integer;
 begin
   if FExplosionFrame <> 0 then
   begin
@@ -3535,17 +3479,14 @@ begin
   end
   else inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
-
 procedure TFire.TriggerDamage;
-var
-  Msg: TMapFieldMsg;
+var Msg: TMapFieldMsg;
 begin
   Msg.MsgID := $1105;
   Msg.Param[0] := Integer(Self);
   Msg.Result := 0;
   TMapField(Owner).SendMapFieldMsg(Msg);
 end;
-
 function TFire.CanDoDamage(Units: TUnitList): Boolean;
 var
   I: Integer;
@@ -3560,13 +3501,11 @@ begin
     Result := not (dtFire in AUnit.GetImmunityTypes);
   end;
 end;
-
 procedure TFire.UpdateMapField(const Info: HSEngine.THSMapFieldInfo);
 begin
   if FResource.TerrainList.GetTerrain(Info.HN) >= 0 then
     TAoWMapField(Info.MapField).FFieldFlags := TAoWMapField(Info.MapField).FFieldFlags or $2000;
 end;
-
 function TFire.CanMoveOver(const Info: HSEngine.THSSenderInfo): Integer;
 begin
   if FResource.TerrainList.GetTerrain(Info.HN) >= 0 then
@@ -3580,12 +3519,10 @@ begin
   end
   else Result := 1;
 end;
-
 procedure TFire.ArmyPlaced(ArmyHS: TArmyHS);
 begin
   if not (msEditting in AoWHSMap.Status) then ArmyHS.FArmy.TriggerFireDamage;
 end;
-
 procedure TFire.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
   if (Msg.MsgID <> $10) or (msEditting in AoWHSMap.Status) then inherited MapFieldMsgProc(Msg);
@@ -3597,7 +3534,6 @@ begin
   if (Msg.MsgID = $1120) and (FResource.TerrainList.GetTerrain(Msg.HN) >= 0) then
     if not (dtFire in TArmyHS(Msg.Param[0]).FArmy.ImmunityTypes($FF)) then Msg.Result := 1;
 end;
-
 function IgnitionChance(MapField: TAoWMapField): Integer;
 begin
   if (MapField.TerrainType in [1..5, 12]) and (MapField.FindOwnedChild($2077E) = nil) and not MapField.GetMagicShieldActive then
@@ -3618,12 +3554,10 @@ begin
   end
   else Result := 0;
 end;
-
 procedure TFire.NewTurn;
 begin
   if FAge < 99 then Inc(FAge);
 end;
-
 procedure TFire.NewTurnDone;
 var
   Walk: THNWalkData;
@@ -3663,12 +3597,10 @@ begin
   end
   else TriggerDamage;
 end;
-
 procedure TFire.WaterMasteryCast;
 begin
   if FTurnsLeft <> 0 then Destroy;
 end;
-
 procedure TFire.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
@@ -3680,7 +3612,6 @@ begin
   if (Msg.MsgID = $20020003) and (Msg.Value = FPlayer) then NewTurnDone
   else if (Msg.MsgID = $20020102) and (Byte(Msg.Param[1]) = 6) then WaterMasteryCast;
 end;
-
 { TFireResource (instance size 72): $44 FFireType. }
 destructor TFireResource.Destroy;
 begin
@@ -3688,47 +3619,24 @@ begin
     AoWHSSet.FFireControl.UnregisterFireResource(Self);
   inherited Destroy;
 end;
-
 class function TFireResource.ResourceEditName: string;
-begin
-  Result := TranslateRStr(FireRStr);
-end;
-
+begin Result := TranslateRStr(FireRStr); end;
 class function TFireResource.ClassID: Integer;
-begin
-  Result := $2077F;
-end;
-
+begin Result := $2077F; end;
 function TFireResource.ResourceUserClassID: Integer;
-begin
-  Result := $2077E;
-end;
-
+begin Result := $2077E; end;
 procedure TFireResource.ReadWrite(Stream: Engine.TEStorageStream);
-begin
-  inherited ReadWrite(Stream);
-  Stream.rwData(FFireType, 1, 20);
-end;
-
+begin inherited ReadWrite(Stream); Stream.rwData(FFireType, 1, 20); end;
 procedure TFireResource.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
   if Msg.MsgID = $20000008 then AoWHSSet.FFireControl.RegisterFireResource(Self);
 end;
-
 { TFireControl (instance size 8): $04 FResources. }
 constructor TFireControl.Create;
-begin
-  inherited Create;
-  FResources := TList.Create;
-end;
-
+begin inherited Create; FResources := TList.Create; end;
 destructor TFireControl.Destroy;
-begin
-  FResources.Free;
-  inherited Destroy;
-end;
-
+begin FResources.Free; inherited Destroy; end;
 function TFireControl.GetRndFireResource(FireType: TFireType): TFireResource;
 var
   I: Integer;
@@ -3743,7 +3651,6 @@ begin
   else Result := nil;
   Resources.Free;
 end;
-
 function TFireControl.PlaceFire(X, Y, L: Integer; FireType: TFireType): TFire;
 var
   Resource: TFireResource;
@@ -3767,17 +3674,10 @@ begin
   end
   else Result := nil;
 end;
-
 procedure TFireControl.RegisterFireResource(Resource: TFireResource);
-begin
-  FResources.Add(Resource);
-end;
-
+begin FResources.Add(Resource); end;
 procedure TFireControl.UnregisterFireResource(Resource: TFireResource);
-begin
-  FResources.Remove(Resource);
-end;
-
+begin FResources.Remove(Resource); end;
 { TTargetSelectionControl (instance size 92): $04 images, $08 HNs,
   $0C status, $0D mode, $10/$18 callbacks, $20 range, $24..$2C source
   coordinates, $30 source, $34 change events, $38 change, $39..$3B target,
@@ -3789,7 +3689,6 @@ begin
   FHNs := TShortIntList.Create;
   FText := TStringList.Create;
 end;
-
 destructor TTargetSelectionControl.Destroy;
 begin
   FText.Free;
@@ -3805,22 +3704,18 @@ begin
   end;
   inherited Destroy;
 end;
-
 procedure TTargetSelectionControl.TriggerOnChangeEvent(Change: TTargetSelectionChange);
 begin
   FChange := Change;
   FOnChange.TriggerNotifyEvents(Self);
   FChange := tscNone;
 end;
-
 procedure TTargetSelectionControl.DeselectHS(Sender: TObject);
 begin
   if tsActivated in FStatus then Deactivate;
 end;
-
 procedure TTargetSelectionControl.MouseDownEvent(Sender: TObject); { Tried Self identity, Pointer identity, typed with; typed mouse receiver; still differs. }
-var
-  Mouse: THSMapMouse;
+var Mouse: THSMapMouse;
 begin
   if tsActivated in FStatus then
   begin
@@ -3841,10 +3736,8 @@ begin
     end;
   end;
 end;
-
 function TTargetSelectionControl.ValidTarget(X, Y, L: Shortint): Boolean;
-var
-  MapField: TMapField;
+var MapField: TMapField;
 begin
   if (X <> -1) and (Y <> -1) then
   begin
@@ -3858,7 +3751,6 @@ begin
   end
   else Result := False;
 end;
-
 procedure TTargetSelectionControl.NewFrameEvent(Sender: TObject);
 begin
   if tsActivated in FStatus then
@@ -3873,7 +3765,6 @@ begin
       AoWHSMap.Mouse.CursorVisible := False;
     end;
 end;
-
 procedure TTargetSelectionControl.MouseMoveEvent(Sender: TObject);
 begin
   if tsActivated in FStatus then
@@ -3887,10 +3778,8 @@ begin
     else FStatus := FStatus - [tsVisible];
   end;
 end;
-
 procedure TTargetSelectionControl.ShowSelection(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { Tried Self identity, Pointer identity, typed with; addressable coordinates and X parameter identity; still differs. }
-var
-  I, DX, DY, X, Y, XS, YS: Integer;
+var I, DX, DY, X, Y, XS, YS: Integer;
 begin
   if (tsActivated in FStatus) and (FTargetX <> -1) and (tsVisible in FStatus) then
   begin
@@ -3911,7 +3800,6 @@ begin
       end;
   end;
 end;
-
 procedure TTargetSelectionControl.Initialize(A1: TObject);
 begin
   if FImageLibrary = nil then
@@ -3924,7 +3812,6 @@ begin
   end
   else raise Exception.Create('please deactivate before initializing (TTargetSelectionControl)');
 end;
-
 procedure TTargetSelectionControl.Activate;
 begin
   if not (tsActivated in FStatus) then
@@ -3942,10 +3829,8 @@ begin
   end
   else raise Exception.Create('Already activated');
 end;
-
 procedure TTargetSelectionControl.Deactivate;
-var
-  ArmyHS: TArmyHS;
+var ArmyHS: TArmyHS;
 begin
   if tsActivated in FStatus then
   begin
@@ -3970,13 +3855,11 @@ begin
     FOnValidateTarget := nil;
   end;
 end;
-
 procedure TTargetSelectionControl.UnitChanged(AUnit: TObject);
 begin
   if (tsActivated in FStatus) and (FSource <> nil) and (AUnit = FSource) and
     (usKilled in TAbstractUnit(AUnit).FUnitStatus) then Deactivate;
 end;
-
 { TMovepath (instance size 20): inherited $04 locations and $08 count. }
 function TMovepath.MovePointsToPos(MovePoints: Integer): Integer;
 begin
@@ -3992,20 +3875,14 @@ begin
   end
   else Result := Count - 1;
 end;
-
 function TMovepath.PosToMovePoints(Pos: Integer): Integer;
-var
-  I: Integer;
+var I: Integer;
 begin
   Result := 0;
   for I := Count - 1 downto Pos do Inc(Result, List^[I].Flag);
 end;
-
 function TMovepath.GetMovePoints: Integer;
-begin
-  Result := PosToMovePoints(0);
-end;
-
+begin Result := PosToMovePoints(0); end;
 { TMoveSettings (instance size 44): $08 path, $0C path cost, $10 object,
   $14 available points, $1C priority, $20 selection, $24 position, $28 valid. }
 constructor TMoveSettings.Create(AOwner: Engine.TECustomNode);
@@ -4014,13 +3891,8 @@ begin
   FPath := TMovepath.Create;
   FPriority := 1;
 end;
-
 destructor TMoveSettings.Destroy;
-begin
-  FPath.Free;
-  inherited Destroy;
-end;
-
+begin FPath.Free; inherited Destroy; end;
 function TMoveSettings.GetMoveLoc: TXYL;
 begin
   if (FPath.Count > FMovePos) and (FMovePos >= 0) then
@@ -4030,21 +3902,13 @@ begin
   end
   else Integer(Result) := $FFFFFF;
 end;
-
 function TMoveSettings.GetMovePrio: Integer;
-begin
-  Result := (FPath.Count - FMovePos) * FPriority;
-end;
-
+begin Result := (FPath.Count - FMovePos) * FPriority; end;
 { TMoveSettingsList (instance size 12): inherited $08 FChildren. }
 function TMoveSettingsList.GetMoveSettings(Index: Integer): TMoveSettings;
-begin
-  Result := TMoveSettings(FChildren.List^[Index]);
-end;
-
+begin Result := TMoveSettings(FChildren.List^[Index]); end;
 function TMoveSettingsList.GetNoneValidMove: Integer;
-var
-  I, MinPriority, Priority: Integer;
+var I, MinPriority, Priority: Integer;
 begin
   Result := -1;
   MinPriority := $FFFFFF;
@@ -4060,7 +3924,6 @@ begin
         end;
       end;
 end;
-
 function TMoveSettingsList.IndexOfMoveObject(MoveObject: TObject): Integer;
 begin
   Result := GetCount;
@@ -4071,11 +3934,8 @@ begin
   end;
   Result := -1;
 end;
-
 procedure TMoveSettingsList.CalculateMovePositions(Validate: TValidateMovePositionProc);
-var
-  I, Index: Integer;
-  Settings: TMoveSettings;
+var I, Index: Integer; Settings: TMoveSettings;
 begin
   for I := GetCount - 1 downto 0 do
   begin
@@ -4103,7 +3963,6 @@ begin
     Index := GetNoneValidMove;
   end;
 end;
-
 { TMoveSelector (instance size 24): $04 control settings, $08 moves, $0C current move,
   $10 map, $14 status. }
 constructor TMoveSelector.Create;
@@ -4114,7 +3973,6 @@ begin
   FCurrentMove := -1;
   FMap := nil;
 end;
-
 destructor TMoveSelector.Destroy;
 begin
   Clear;
@@ -4122,51 +3980,32 @@ begin
   FMoveSettingsList.Free;
   inherited Destroy;
 end;
-
 function TMoveSelector.CreateMCS: TMoveControlSettings;
-begin
-  Result := TMoveControlSettings.Create(nil);
-end;
-
+begin Result := TMoveControlSettings.Create(nil); end;
 procedure TMoveSelector.Clear;
 begin
   FMoveControlSettings.Clear;
   FMoveSettingsList.Clear;
   FCurrentMove := -1;
 end;
-
 procedure TMoveSelector.SetCurrentMove(A1: Integer);
-begin
-  FCurrentMove := A1;
-end;
-
+begin FCurrentMove := A1; end;
 procedure TMoveSelector.Unselect;
-begin
-  Deactivate;
-  Clear;
-end;
-
+begin Deactivate; Clear; end;
 function TMoveSelector.ValidateSelection(Field: TAoWMapField): Boolean;
-begin
-  Result := True;
-end;
-
+begin Result := True; end;
 procedure TMoveSelector.ExecuteMove;
 begin end;
-
 function TMoveSelector.AddMoveObject(Obj: THexagonSprite): Integer;
-var
-  Settings: TMoveSettings;
+var Settings: TMoveSettings;
 begin
   Settings := TMoveSettings.Create(nil);
   Settings.FMoveObject := Obj;
   Settings.SetOwner(FMoveSettingsList);
   Result := FMoveSettingsList.Count - 1;
 end;
-
 procedure TMoveSelector.DeleteMoveObject(A1: Integer);
-var
-  Obj: TObject;
+var Obj: TObject;
 begin
   if FCurrentMove <> -1 then
     Obj := FMoveSettingsList.GetMoveSettings(FCurrentMove).FMoveObject
@@ -4179,24 +4018,17 @@ begin
     else SetCurrentMove(A1);
   end;
 end;
-
 procedure TMoveSelector.DeleteMoves;
 begin
   while FMoveSettingsList.Count <> 0 do
     DeleteMoveObject(FMoveSettingsList.Count - 1);
 end;
-
 procedure TMoveSelector.UpdateMoveCursor;
 begin end;
-
 procedure TMoveSelector.MouseMoveEvent(Sender: TObject);
-begin
-  UpdateMoveCursor;
-end;
-
+begin UpdateMoveCursor; end;
 procedure TMoveSelector.CalculateMovePath(Index: Integer; X, Y, L: Shortint);
 begin end;
-
 procedure TMoveSelector.SelectPath(X, Y, L: Shortint); { Tried Self identity, Pointer identity, typed with; typed settings receiver at each path access; still differs. }
 begin
   if (FCurrentMove <> -1) and (X <> -1) then
@@ -4210,7 +4042,6 @@ begin
     else FPath.Clear;
   end;
 end;
-
 procedure TMoveSelector.MouseDownEvent(Sender: TObject); var Capture: TObject; Mouse: THSMapMouse;
 begin
   Mouse := FMap.Mouse; Capture := Mouse.Capture;
@@ -4221,7 +4052,6 @@ begin
         if (Capture = Self) and (Button = mbLeft) then
           SelectPath(Xhx, FMap.Mouse.Yhx, FMap.ViewL);
 end;
-
 procedure TMoveSelector.Activate(Map: TAbstractAoWHSMap);
 begin
   if mssActivated in FStatus then Deactivate;
@@ -4235,7 +4065,6 @@ begin
   FStatus := FStatus + [mssActivated];
   FMap.ShowHexagonSelector;
 end;
-
 procedure TMoveSelector.Deactivate;
 begin
   if mssActivated in FStatus then
@@ -4249,7 +4078,6 @@ begin
     UpdateMoveCursor;
   end;
 end;
-
 procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc); { Tried Self identity, Pointer identity, typed with; still differs. }
 var
   X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction, Turns: Integer;
@@ -4390,24 +4218,12 @@ begin
     end;
   end;
 end;
-
 constructor TTextControlItem.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FText := TStringList.Create;
-end;
-
+begin inherited Create(AOwner); FText := TStringList.Create; end;
 destructor TTextControlItem.Destroy;
-begin
-  FText.Free;
-  inherited Destroy;
-end;
-
+begin FText.Free; inherited Destroy; end;
 class function TTextControlItem.ClassID: Integer;
-begin
-  Result := $2029A;
-end;
-
+begin Result := $2029A; end;
 procedure TTextControlItem.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -4415,27 +4231,20 @@ begin
   Stream.rwStrings(FText, 10);
   if not (smTextOnly in Stream.StorageMode) then Stream.rwString(FName, 11);
 end;
-
 function TTextControl.GetItem(Index: Integer): TTextControlItem;
 begin
   if (Index >= 0) and (Index < FChildren.Count) then
     Result := TTextControlItem(FChildren.List^[Index])
   else Result := nil;
 end;
-
 procedure TTextControl.Delete(Index: Integer);
 begin
   if GetItem(Index) <> nil then GetItem(Index).Free;
 end;
-
 function TTextControl.New: TTextControlItem;
-begin
-  Result := TTextControlItem.Create(Self);
-end;
-
+begin Result := TTextControlItem.Create(Self); end;
 function TTextControl.FindID(ID: Integer): TTextControlItem;
-var
-  I: Integer;
+var I: Integer;
 begin
   I := Count;
   Result := nil;
@@ -4446,7 +4255,6 @@ begin
       Result := TTextControlItem(FChildren.List^[I]);
   end;
 end;
-
 function CompareTextControlItems(Item1, Item2: Pointer): Integer;
 begin
   Result := TTextControlItem(Item1).FID - TTextControlItem(Item2).FID;
@@ -4454,43 +4262,27 @@ begin
     Result := TTextControlItem(Item1).FText.Count - TTextControlItem(Item2).FText.Count;
   if Result = 0 then Result := Integer(Item1) - Integer(Item2);
 end;
-
 procedure TTextControl.Sort;
-begin
-  FChildren.Sort(CompareTextControlItems);
-end;
-
+begin FChildren.Sort(CompareTextControlItems); end;
 function TTextControl.IndexOf(Item: TTextControlItem): Integer;
-begin
-  Result := FindChildIndex(Item);
-end;
-
+begin Result := FindChildIndex(Item); end;
 procedure TTextControl.RetrieveText(ID: Integer; Text: TStrings);
-var
-  Item: TTextControlItem;
+var Item: TTextControlItem;
 begin
   Text.Clear;
   Item := FindID(ID);
   if Item <> nil then Text.Text := Item.FText.Text;
 end;
-
 class function TFrozenWaterHS.ClassID: Integer;
-begin
-  Result := $2016C;
-end;
-
+begin Result := $2016C; end;
 function TFrozenWaterHS.GetLevel: Byte;
-begin
-  Result := $1C;
-end;
-
+begin Result := $1C; end;
 procedure TFrozenWaterHS.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwShortint(FDaysRemaining, $1E);
   Stream.rwShortint(FCasterPlayer, $1F);
 end;
-
 procedure TFrozenWaterHS.MeltIce;
 begin
   if TMapField(Owner).TerrainType = 6 then
@@ -4499,13 +4291,11 @@ begin
     AoWHSMap.ChangeTerrain(Self, Xhx, Yhx, Lhx, 0, 10)
   else Destroy;
 end;
-
 procedure TFrozenWaterHS.TerrainChanged(const Info: HSEngine.THSTerrainInfo);
 begin
   inherited TerrainChanged(Info);
   if (Info.HN = 0) and not (Info.TerrainType in [6, 13]) then Destroy;
 end;
-
 procedure TFrozenWaterHS.NewTurn(Player: Shortint);
 begin
   if Player = FCasterPlayer then
@@ -4514,16 +4304,13 @@ begin
     if FDaysRemaining <= 0 then MeltIce;
   end;
 end;
-
 procedure TFrozenWaterHS.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
   if Msg.MsgID = $20020002 then NewTurn(Msg.Value);
 end;
-
 procedure TFrozenWaterHS.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
-var
-  X, Y: Integer;
+var X, Y: Integer;
 begin
   HXtoHP(Xhx, Yhx, X, Y);
   X := X - XhpSurf + 16;
@@ -4531,4 +4318,3 @@ begin
   AoWHSSet.FImageSequences.ShowLoopedEx(70, X, Y, AoWHSMap.Frame,
     Xhx + Yhx + Yhx * 2, SurfaceDesc);
 end;
-

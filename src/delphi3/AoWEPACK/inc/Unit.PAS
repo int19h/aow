@@ -624,13 +624,13 @@ begin
 end;
 
 
-procedure TAbstractUnit.UpdateOffensiveStrength; const AssertFile: string = 'D:\AoWDev\AoWE\inc\Unit.PAS'; { Preserve the original diagnostic; asm references both strings so cleanup stays paired. } { Tried managed local declaration order; hidden managed expression instead of explicit names; still differs. }
+procedure TAbstractUnit.UpdateOffensiveStrength; { Tried managed local declaration order; hidden managed expression instead of explicit names; still differs. }
 var
   DamageType: TDamageType;
   Ability: TP2AbilityCalls;
   DamageTypes: TDamageTypes;
   I, Strength: Integer;
-  Abilities: TAbilityTypeList; AssertMessage, AssertName: string;
+  Abilities: TAbilityTypeList;
 begin
   Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).CombatAbilities;
   FMaxOffensiveStrength := 0;
@@ -642,7 +642,7 @@ begin
     begin
       Ability.OffensiveStrength(Self, Strength, DamageTypes);
       if Strength > 255 then Strength := 255;
-      if DamageTypes = [] then begin AssertName := Ability.AbilityName(nil); AssertMessage := 'Ability: ' + AssertName; asm LEA EAX,AssertName; MOV ECX,$E2B4; MOV EDX,AssertFile; MOV EAX,AssertMessage; CALL System.@Assert end end;
+      Assert(DamageTypes <> [], 'Ability: ' + Ability.AbilityName(nil));
       if DamageTypes <> [] then
       begin
         if FMaxOffensiveStrength < Strength then FMaxOffensiveStrength := Strength;
