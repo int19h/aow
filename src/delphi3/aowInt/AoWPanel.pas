@@ -91,16 +91,16 @@ begin
   if FWindowType <> winBlank then
     inherited AddDrawRect(ARect, Sender);
 end;
-
+type TPanelOwnerView = class(TAOWBaseWindow) private F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50: Byte; public procedure InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
 { InvalidateRect: the controls from Index on that ARect touches are redrawn (windows are asked to
   invalidate the rectangle themselves), then the windows above the panel in its owner }
 procedure TAOWPanel.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
 var
-  OldLeft, OldTop: Integer;
   I: Integer;
+  OldLeft, OldTop: Integer;
   C: TAoWComponent;
   R: TRect;
-begin { Tried Self identity, receiver scope and local/field staging; register/stack allocation still differs. }
+begin { The owner call goes through a view with 50 fields before its override }
   if FValid and FVisible and (FWindowType <> winBlank) then
     AddDrawRect(ARect, Sender);
   OldLeft := FWinLeft;
@@ -112,9 +112,9 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
     C := FChildren[I];
     if C.FVisible then
       if ((FWinLeft + C.FWinLeft >= ARect.Left) and (FWinLeft + C.FWinLeft <= ARect.Right) or
-        (FWinLeft + C.FWinLeft <= ARect.Left) and (ARect.Left <= FWinLeft + C.FWinLeft + C.FWinWidth)) and
+        (ARect.Left >= FWinLeft + C.FWinLeft) and (ARect.Left <= FWinLeft + C.FWinLeft + C.FWinWidth)) and
         ((FWinTop + C.FWinTop >= ARect.Top) and (FWinTop + C.FWinTop <= ARect.Bottom) or
-        (FWinTop + C.FWinTop <= ARect.Top) and (ARect.Top <= FWinTop + C.FWinTop + C.FWinHeight)) and
+        (ARect.Top >= FWinTop + C.FWinTop) and (ARect.Top <= FWinTop + C.FWinTop + C.FWinHeight)) and
         (C <> Sender) then
         if C is TAOWBaseWindow then
           TAOWBaseWindow(C).InvalidateRect(0, ARect, Self)
@@ -130,7 +130,7 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
         end;
   end;
   if FAOWOwner <> Sender then
-    FAOWOwner.InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
+    TPanelOwnerView(FAOWOwner).InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
   FWinLeft := OldLeft;
   FWinTop := OldTop;
 end;
@@ -384,7 +384,7 @@ begin repeat { the whole body sits in a one-pass repeat }
   FDrawn := False;
   FRedraw := True;
  until True; end;
-
+type TPanelBltView = class(TAoWComponent) public procedure AddBltRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
 { Draw: the background (redrawn only in the dirty rectangles once the surface is valid), then
   the controls that need it; the rectangles of redrawn controls are passed on to the controls
   above them and blitted }
@@ -397,7 +397,7 @@ var
   D: TaowRect;
 
   procedure DrawBack;
-  begin { Tried Self identity, receiver scope and direct record copy; parent-frame/REP registers still differ. }
+  begin { AddBltRect through a view whose override comes first in its class }
     if FWindowType <> winBlank then
     begin
       case FWindowType of
@@ -417,7 +417,7 @@ var
       end;
       BltRect := Rect(SurfDesc.ClipRect.Left, SurfDesc.ClipRect.Top, SurfDesc.ClipRect.Right,
         SurfDesc.ClipRect.Bottom);
-      FAOWOwner.AddBltRect(BltRect, Self);
+      TPanelBltView(FAOWOwner).AddBltRect(BltRect, Self);
     end;
   end;
 

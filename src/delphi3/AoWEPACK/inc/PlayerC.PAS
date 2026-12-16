@@ -173,11 +173,11 @@ begin
   AoWHSMap.UnlockRelationsChanged;
   AoWHSMap.TriggerRelationsChanged;
 end;
-
-procedure TPlayerControl.NewTurn(Player: Shortint); { Tried Self identity, Pointer identity, typed with; parameter spill or local lifetime/receiver staging; still differs. }
+type TNewTurnMapView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end;
+procedure TPlayerControl.NewTurn(Player: Shortint); { SendMsg through a view whose override comes first in its class; the identity loop sets the register allocation }
 var
   Msg: TEMsg;
-begin
+begin repeat Player := Player; until True;
   if AoWHSMap.FDay <> 1 then
   begin
     AoWHSMap.FPlayers.GetPlayers(Player).SetGems(
@@ -198,11 +198,11 @@ begin
   AoWHSMap.LockUpdateVisibility;
   InitMsg(Msg, $20020002, Self);
   Msg.Value := Player;
-  AoWHSMap.SendMsg(Msg, Self);
+  TNewTurnMapView(AoWHSMap).SendMsg(Msg, Self);
   AoWHSMap.FNewTurnEvents.TriggerNotifyEvents(TObject(Integer(Player)));
   InitMsg(Msg, $20020003, Self);
   Msg.Value := Player;
-  AoWHSMap.SendMsg(Msg, Self);
+  TNewTurnMapView(AoWHSMap).SendMsg(Msg, Self);
   AoWHSMap.UnLockUpdateVisibility;
   if AoWHSMap.FDebugSave then
     try
@@ -2022,12 +2022,12 @@ begin
   AoWHSSet.FCombatImages[1].Show(X + 20, Y + 54, SD);
 end;
 
-
-procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType); { Tried enum local before calls; enum identity assignment; still differs. }
-begin
+type TDamageIconView = class(TLibraryImage) private F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50: Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType); { Show through a view with 50 fields before its override; taking the address of DamageType keeps it on the stack }
+var D: Pointer; begin D := @DamageType;
   if DamageType <> dtNone then
   begin
-    AoWHSSet.FCombatImages[Ord(DamageType) + 10].Show(X + 15, Y + 10, Surface);
+    TDamageIconView(AoWHSSet.FCombatImages[Ord(DamageType) + 10]).Show(X + 15, Y + 10, Surface);
     if DamageType in [dtCold, dtLightning, dtMagic, dtHoly] then AoWEngine.FCombatFont.Color := clBlack
     else AoWEngine.FCombatFont.Color := clWhite;
     AoWEngine.FCombatFont.SetTextCentered(X + 34, Y + 36, IntToStr(Damage), Surface);
