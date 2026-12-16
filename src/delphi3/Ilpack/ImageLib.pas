@@ -9941,13 +9941,13 @@ function TCustomImageLibrary.GetImageReference(Index: Integer): Integer;
 begin
   Result := FImages^[Index].Reference;
 end;
-
-procedure TCustomImageLibrary.SetImageReference(Index, Value: Integer);
-begin { Tried old-image local and class casts; cached image/index registers still differ. }
+type TOldView = class(TLibraryImage) private V01, V02, V03, V04, V05, V06, V07, V08, V09, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V40, V41, V42, V43, V44, V45, V46, V47, V48, V49, V50: Byte; public destructor Destroy; override; abstract; end; { 50 fields before the override select the register allocation of the destroy setters }
+procedure TCustomImageLibrary.SetImageReference(Index, Value: Integer); var Old: TLibraryImage; D: Integer;
+begin { Dead D load and +0 cast keep the old image in a register for Destroy }
   if Index >= FCount then SetCount(Index + 1);
   if Value <> -1 then
   begin
-    if FImages^[Index].Image <> nil then FImages^[Index].Image.Destroy;
+    Old := FImages^[Index].Image; if Old <> nil then begin D := Integer(FImages) - Integer(FImages); TOldView(Integer(Old) + 0).Destroy; end;
     FImages^[Index].Image := nil;
   end;
   FImages^[Index].Reference := Value;
@@ -10227,10 +10227,10 @@ begin
     Result := nil;
 end;
 
-procedure TCustomImageLibrary.SetImage(Index: Integer; Image: TLibraryImage);
-begin { Tried old-image local and class casts; cached image/index registers still differ. }
+procedure TCustomImageLibrary.SetImage(Index: Integer; Image: TLibraryImage); var Old: TLibraryImage; D: Integer;
+begin { Dead D load and +0 cast keep the old image in a register for Destroy }
   if Index >= FCount then SetCount(Index + 1);
-  if FImages^[Index].Image <> nil then FImages^[Index].Image.Destroy;
+  Old := FImages^[Index].Image; if Old <> nil then begin D := Integer(FImages) - Integer(FImages); TOldView(Integer(Old) + 0).Destroy; end;
   FImages^[Index].Image := Image;
   FImages^[Index].Reference := -1;
   UpdateImageItemSettings(Index);
