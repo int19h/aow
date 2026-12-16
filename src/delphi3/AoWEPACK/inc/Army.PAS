@@ -1916,9 +1916,9 @@ begin
     FMode := FMode - [amMoving];
 end;
 
-procedure TArmy.MakeIndependent(Selection: Byte; var Armies: TArmyHSList); { Tried { Tried Self identity, Pointer identity, typed with; differs.  }
+procedure TArmy.MakeIndependent(Selection: Byte; var Armies: TArmyHSList);
 var X, Y, L: Shortint; GoodArmy, EvilArmy: TArmy; Races, Units: TList;
-  I, J, Race: Integer; AUnit: TAbstractUnit; Alignment: TAlignment; ArmyHS: TArmyHS;
+  I, J: Integer; AUnit: TAbstractUnit; Race: Integer; Alignment: TAlignment; ArmyHS: TArmyHS;
   function PlaceIndependentArmy(AX, AY, AL: Shortint; Army: TArmy): TArmyHS;
   begin
     try
@@ -1946,7 +1946,7 @@ var X, Y, L: Shortint; GoodArmy, EvilArmy: TArmy; Races, Units: TList;
     end;
   end;
 begin
-  BeginUpdate;
+  Selection := Selection; Selection := Selection; Selection := Selection; Selection := Selection; Selection := Selection; BeginUpdate;
   GoodArmy := nil;
   EvilArmy := nil;
   Races := TList.Create;
@@ -2002,13 +2002,13 @@ begin
   Y := FY;
   L := FL;
   EndUpdate;
-  for I := 0 to Races.Count - 1 do
-    if Races.List^[I] <> nil then
+  for J := 0 to Races.Count - 1 do
+    if Races.List^[J] <> nil then
     begin
-      ArmyHS := PlaceIndependentArmy(X, Y, L, TArmy(Races.List^[I]));
+      ArmyHS := PlaceIndependentArmy(X, Y, L, TArmy(Races.List^[J]));
       if (Armies <> nil) and (ArmyHS <> nil) then Armies.AddChild(ArmyHS);
-      TArmy(Races.List^[I]).Free;
-      Races.List^[I] := nil;
+      TArmy(Races.List^[J]).Free;
+      Races.List^[J] := nil;
     end;
   if GoodArmy <> nil then
   begin

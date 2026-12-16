@@ -713,7 +713,7 @@ begin
 end;
 
 
-procedure TUnitHS.Disconnect; { Tried Self identity assignment; Pointer-cast Self identity; still differs. }
+procedure TUnitHS.Disconnect;
 var
   Field: TMapField;
   Level: TMapLevel;
@@ -722,7 +722,7 @@ begin
   if Owner <> nil then
   begin
     Field := TMapField(Owner);
-    Level := TMapLevel(Field.Owner);
+    Level := TMapLevel(TMapField(Owner).Owner);
     InitHNWalk(Walk, Field.Xhx, Field.Yhx, 0);
     while Walk.Radius <= 1 do
     begin

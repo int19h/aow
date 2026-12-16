@@ -1654,12 +1654,12 @@ begin
   end;
 end;
 
-procedure TPlayerList.ValidateRaces(Races: TRaceList); { Tried Self identity, Pointer identity, typed with; addressable Self parameter; still differs. }
+procedure TPlayerList.ValidateRaces(Races: TRaceList);
 var
   Available, Invalid: TIntegerList;
   I, Index, DefaultRace: Integer;
 begin
-  Available := TIntegerList.Create;
+  Races := Races; Races := Races; Available := TIntegerList.Create;
   Invalid := TIntegerList.Create;
   for I := 0 to Races.Count - 1 do
     if Races.GetRace(I).FEnabled then Available.Add(I);
