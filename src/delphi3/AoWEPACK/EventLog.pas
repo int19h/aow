@@ -791,17 +791,17 @@ end;
 procedure TGameOverEventLog.Handled;
 begin AoWHSMap.GameOverEventHandled(FPlayer); end;
 
-function TGameOverEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; { Tried Self identity, Pointer identity, typed with; still differs. }
+{ Abstract map view: each call goes through the TriggerExecuteEventLog slot it declares. } type TLogMapView=class(TAoWHSMap) public procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); override; abstract; end; function TGameOverEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
 begin
   case Trigger of
     etUser:
       if AoWHSMap.FSeatedPlayer <> FPlayer then
-      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end
+      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end
       else Result := False;
     etEvent:
-      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
+      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
     etNewTurn:
-      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
+      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
   else Result := False;
   end;
 end;

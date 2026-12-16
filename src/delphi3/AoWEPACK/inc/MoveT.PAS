@@ -1457,7 +1457,7 @@ end;
 
 
 
-function TMoveControl.Activate(Settings: TMoveControlSettings): Boolean; { Tried assert address forms, field/receiver staging and local layout; still differs. }
+function TMoveControl.Activate(Settings: TMoveControlSettings): Boolean;
 begin
   Assert(not (mcsActivated in FStatus));
   Assert((Settings.FSourceX <> -1) and (Settings.FSourceY <> -1) and (Settings.FSourceL <> -1));
@@ -1469,7 +1469,7 @@ begin
     case FSettings.FStatus of
       mcssIdle:
         begin
-          with FMap.MapContainer do FSettings.SetupMovePointData(Width, Height, LevelCount);
+          FSettings.SetupMovePointData(FMap.MapContainer.Width, FMap.MapContainer.Height, FMap.MapContainer.LevelCount); { Repeated container loads, no with temp. }
           FMovePointsLimit := FSettings.FMovePointsMax;
         end;
       mcssProcessing: FMovePointsLimit := FSettings.FMovePointsLimit;
