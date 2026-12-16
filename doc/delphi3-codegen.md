@@ -64,6 +64,7 @@
 | Self saved in ESI even when EBX is unused | Check the virtual slot and the form of a set test. A byte mask can keep the same TEST and change the save (K78). |
 | Self and another receiver trade EBX and ESI | Count field reads before common subexpression elimination. Try repeating an already loaded field in place of a local (K79). |
 | One eliminated assignment leaves the same register order | Try repeated identities (K57) or put the assignment in a one-pass repeat loop (K80). Both are allocator tricks. |
+| A virtual call changes saves at a fixed VMT offset | Check where the selected declaration occurs among the members of its class. A cast to another declaration of the same slot can change allocation (K81). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -3899,9 +3900,10 @@ are not extra forms. Rx4's two enum/Ord matches are one claim, NR07.
 
 ### K78. A set test and a virtual call can change the only saved register
 
-In a small method with one long-lived receiver, changing the target VMT slot
+In a small method with one long-lived receiver, changing the virtual target
 can change the save even when nothing uses EBX in the body. At a fixed slot,
-the source form of a preceding condition can do the same.
+the source form of a preceding condition can do the same. The slot and
+declaration order vary together in this probe. K81 separates them.
 
 **slot_mask: O+: different.** TBase declares 64 empty virtual procedures
 Ping0 through Ping63 in order, starting at VMT offset zero. TObj descends
@@ -3978,3 +3980,37 @@ depends on which statements are in the loop.
 The loop can also surround existing statements. Keep Break and Continue
 bound to the same loops and check the whole instruction stream for
 changes to jumps, loads and spills.
+
+### K81. The position of a virtual declaration matters at a fixed slot
+
+**Override position, O+.** TBase declares Ping as its first virtual
+procedure at offset zero. TF50 descends from TBase and declares 50 byte
+fields, then `procedure Ping; override; abstract;`. TObj has a one-byte
+set FS at +4 and a TF50 reference F at +8. G is a global TObj, Touch is
+an empty nonvirtual method and msEditting is element 1.
+
+```pascal
+{ A } Touch; if not (msEditting in G.FS) then F.Ping;
+{ B } Touch; if not (msEditting in G.FS) then TBase(F).Ping;
+```
+
+A starts `+00 push esi; +01 mov esi,eax` and loads F with
+`+15 mov eax,[esi+8]`. B uses EBX in all three places. Both emit
+`+0f test byte ptr [eax+4],2; +13 jne +1c` and
+`+18 mov edx,[eax]; +1a call dword ptr [edx]`. Both have 12 instructions.
+The same exchange occurs with 50 ordinary nonvirtual procedures before
+the override. Moving the override ahead of 50 virtual procedures gives
+EBX in both versions. The number of VMT entries alone cannot explain it.
+
+The effect extends to Destroy at offset -4. In a setter that destroys
+the previous object, stores the new one and calls Touch, the override
+after 56 virtual declarations gives ESI for Self, EBP for Value and EDI
+for the old object. Casting the receiver to TObject gives EBX, ESI and
+EAX, respectively. Both calls use `call dword ptr [ecx-4]`.
+
+**Allocator trick.** A cast can select an override declaration without
+changing the virtual dispatch. For a cast through an implementation-only
+descendant, use an exact override of the inherited signature, never
+instantiate the descendant and never access any of its extra fields.
+The fields only set the position of the declaration. Check the call
+offset, argument setup and the entire caller after the change.
