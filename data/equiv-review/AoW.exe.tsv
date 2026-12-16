@@ -48,7 +48,7 @@ THeroInfoDlg.FinishDialog	MATCHED	matches after rewrite	two repeated Event self-
 THeroInfoDlg.U1MouseDown	MATCHED	matches after rewrite	assign Sender through a Pointer cast before its uses
 THeroInfoDlg.U1PreDraw	MATCHED	matches after rewrite	typed Sender/direct Tag
 THeroJoinDlg.FinishDialog	MATCHED	matches after rewrite	three repeated Event self-assignments after the field read move Self to ESI
-THeroJoinDlg.U1MouseDown	EQUIVALENT	Button in BL instead of stack; Self/Sender renamed	O5-O8/N5-N7, O25/N23: Button byte kept in BL instead of [ebp-1]; O16-O17/N15 same Sender.Fc compare. Same stores and calls. Rechecked: unmasked side by side with call targets, globals (paired through matching functions) and resource strings by text; same calls, arguments, stores and branch conditions.
+THeroJoinDlg.U1MouseDown	MATCHED	matches after rewrite	Button address, repeated Sender identity and receiver casts at both Tag reads reproduce the original saves.
 THeroJoinDlg.U1PreDraw	MATCHED	matches after rewrite	typed Sender/direct Tag
 TIWindow.CenterClick	MATCHED	matches after rewrite	Abstract implementation-only map view (no fields) receives CenterViewTo; item bag held in a local before the nil test, with an Exit after the first branch.
 TItemBanner.DrawBoxPreDraw	MATCHED	matches after rewrite	item view with fifty private bytes overriding Show moves Self to ESI

@@ -193,12 +193,12 @@ begin
   end;
 end;
 
-procedure THeroJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); { Tried with/local receiver; TObject Sender with component cast; TObject Sender identity; opaque Sender plus Self pointer identity; named opaque Sender local before validation; no exact match. }
-begin
+procedure THeroJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); var D: Pointer;
+begin D := @Button; repeat Sender := Sender; Sender := Sender; until True; { K80 and K87 keep Button on the stack and copy Sender for Tag. }
   if ValidateJoin then
-    if Sender.Tag < FUnits.GetCount then
+    if TAoWComponent(Integer(Sender) + 0).Tag < FUnits.GetCount then
     begin
-      General.FSelectedUnit := FUnits.GetUnit(Sender.Tag);
+      General.FSelectedUnit := FUnits.GetUnit(TAoWComponent(Integer(Sender) + 0).Tag);
       if Button = mbLeft then
       begin
         FDetailsOpen := True;
