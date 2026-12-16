@@ -74,6 +74,7 @@
 | Compare a stored function result directly in its stack slot | Insert `repeat until True;` between the assignment and test (K90, trick). |
 | Hidden record buffers below a spilled parameter | View a virtual procedure's final var argument as a record result when the calling sequences agree (K91, trick). |
 | Global address cached across calls and a Boolean spilled | Use the same local for both branches of the Boolean test (K92, trick). |
+| Extra sign extension after an enum mask | Compare a saved ordinal with direct Ord expressions in the guard and subscript (K93). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4322,6 +4323,15 @@ Placement matters. Putting the assignment inside the loop leaves the
 EBX copy. Putting `Result := Result` in the loop after the assignment
 gets the direct store but adds a byte load and store before the test.
 
+The empty loop can also affect code before it. In TArena.ExecuteTE,
+take Self's address into an unused Pointer to force the spill at
+[EBP-4]. Put `repeat until True` immediately before the training loop,
+inside the branch guarded by CanTrainUnits. Without it the call loads
+ECX through a saved copy of the event at instruction 26. With it the
+load is `mov ecx,[ebx+$28]`. The unit goes in ESI and the loop count
+in EDI. ErrorText at [EBP-$10] and two temporaries are then cleared
+together by one three-string array clear.
+
 ### K91. Record results can move buffers past a spilled parameter
 
 **Stack layout trick, O-.** In TCombatUnitSelectionControl.MouseDownEvent
@@ -4396,3 +4406,59 @@ to EBX. Assigning the result to an Integer before testing it gives
 `mov eax,[edx+$3c]`, `mov edx,[edx+$10]`, `call`, `test eax,eax`.
 The local adds no store and the save disappears. Staging the sequence
 or the frame counter alone still saves EBX.
+
+### K93. Two direct Ord expressions can produce one full-width mask
+
+**Allocator trick, O+.** THeroItems.GetPositionItem takes a
+THeroItemPosition enum in EDX. Compare three ways of testing the
+index against FChildren.Count and using it in FChildren.List.
+
+| Source | First instructions |
+| --- | --- |
+| `Index := Ord(Position) and $7F` | `and dx,$7f`, `movsx edx,dx` |
+| `Index := Ord(Position)` | `and edx,$7f` |
+| Direct Ord in both places | `push esi`, `mov esi,edx`, `and esi,$7f` |
+
+```pascal
+if Ord(Position) < FChildren.Count then
+  Result := TItem(FChildren.List^[Ord(Position)])
+else Result := nil;
+```
+
+The last form uses the masked ESI for both the signed comparison and
+the scaled index. Both returns pop ESI. All three forms select the
+same low seven bits here. Check the generated mask for other enum
+types before removing an explicit mask.
+
+**Related load-order tricks.** In TTurnPlayerControl.SetPlayerGameOverStatus
+taking the address of Player forces a byte spill. After the first
+player lookup, copy Player to a signed Integer I for the status store
+and the termination event. With `GetPlayers(I)`, the receiver loads
+before `mov edx,ebx`. With `GetPlayers(I+0)`, the argument comes first
+as `lea edx,[ebx]`. With `GetPlayers(I shl 0)` the argument comes first
+as `mov edx,ebx`. No shift survives. In TAoWHexagon.UpdateTransition
+the same zero shift gives `mov eax,edi` before the zero test. An empty
+repeat after the sentinel check (K90) and direct transition reads in
+the guard and subscript restore the byte load at instruction 213.
+
+**Combining K80 and K81.** In TAoWHSMap.ExitGame, use the override after
+50 named fields and place `repeat Mode:=Mode; Self:=Self; until True`
+after both branches. Weighting Self alone there spills Mode at [EBP-1].
+Together they keep Mode in EBX, Self in ESI and PlayerControl in EDI.
+In TCity.FinalizeCombat the final Combat identity needs the first-position
+override of SetPlayer. Redeclaring UpdatePlayer instead uses ESI, EDI
+and EBP for Combat, Self and the combat data. The SetPlayer view gives
+EBX, ESI and EDI. The final identities emit no instructions.
+
+In THSMEdit.CopyHS one-pass identities after initializing Result and
+Selection give BL and ESI respectively. Staging GetHS in a local then
+retains its result in EAX while loading the list through EDX. An XCHG
+puts the arguments in place. In TMoveControl.Activate spelling out
+the three MapContainer field paths in the call removes an XCHG instead.
+
+**Shipped language arms.** TAoWRegistry.GetLanguage always returns
+alEnglish. The unreachable alAuto arms in TMainForm.FormCreate and
+TAoWEngine.Create use short inline assembler to preserve the observed
+`add edx,1` and `or edx,1` respectively. This trick relies on Self in
+EBX at these two sites. The instructions use the incoming EDX without
+initializing it. Recheck both sites if the language getter ever changes.

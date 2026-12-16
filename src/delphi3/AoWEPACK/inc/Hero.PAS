@@ -550,8 +550,8 @@ end;
 function THeroItems.GetPositionItem(Position: THeroItemPosition): TItem;
 { Ord(Position) used directly: the compiler masks the enum to $7F in ESI. }
 begin
-  { No index local. }
-  if Ord(Position) < FChildren.Count then Result := TItem(FChildren.List^[Ord(Position)])
+  if Ord(Position) < FChildren.Count then
+    Result := TItem(FChildren.List^[Ord(Position)])
   else Result := nil;
 end;
 

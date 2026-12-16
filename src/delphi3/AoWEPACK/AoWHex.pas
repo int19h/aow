@@ -147,14 +147,14 @@ begin
         GetXhx, GetYhx, GetLhx, 0);
 end;
 
-procedure TAoWHexagon.UpdateTransition(Side: Byte); { Unmatched: tried reverse terrain comparison, stage zero comparison, independent byte reload; terrain ordering and repeated transition-byte expressions; separate typed transition reload and repeat typed getter index (7 variants total). }
+procedure TAoWHexagon.UpdateTransition(Side: Byte);
 var
   Shifted: Boolean;
   NXhx, NYhx: Integer;
   MapLevel: TMapLevel;
   NeighbourTerrain, OwnTerrain: Integer;
   IL: TCustomImageLibrary;
-  { No image local: FTransitions[Side] is read twice as in the original. }
+  { Read the transition again after the sentinel check. }
 begin
   Shifted := False;
   FTransitions[Side] := 255;
@@ -241,7 +241,7 @@ begin
   if FTransitions[Side] <> 255 then
   begin
     repeat until True; IL := TAoWHexagonResource(FResource).FTransitionLibrary; { empty repeat orders the loads }
-    { Bounds check and lookup re-read FTransitions[Side]. }
+    { The compiler shares the index between the bounds check and lookup. }
     if FTransitions[Side] < IL.Count then
       if IL[FTransitions[Side]] <> nil then
       begin

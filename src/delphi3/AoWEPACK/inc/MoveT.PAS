@@ -1469,7 +1469,7 @@ begin
     case FSettings.FStatus of
       mcssIdle:
         begin
-          FSettings.SetupMovePointData(FMap.MapContainer.Width, FMap.MapContainer.Height, FMap.MapContainer.LevelCount); { Repeated container loads, no with temp. }
+          FSettings.SetupMovePointData(FMap.MapContainer.Width, FMap.MapContainer.Height, FMap.MapContainer.LevelCount); { Repeating the field path avoids an XCHG. }
           FMovePointsLimit := FSettings.FMovePointsMax;
         end;
       mcssProcessing: FMovePointsLimit := FSettings.FMovePointsLimit;
