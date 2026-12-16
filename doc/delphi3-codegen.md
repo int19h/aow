@@ -72,6 +72,7 @@
 | Different load order at the second use of a string literal | Use the same untyped constant at both sites (K88, trick). |
 | A table address copied through EAX into a local pointer | Try `PTitleString(Integer(@TitleButtons) + 0)` (K89, trick). |
 | Compare a stored function result directly in its stack slot | Insert `repeat until True;` between the assignment and test (K90, trick). |
+| Hidden record buffers below a spilled parameter | View a virtual procedure's final var argument as a record result when the calling sequences agree (K91, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4268,6 +4269,15 @@ compiler still loads EAX from [EBP-8] before the literal in EDX. At 169
 it now loads EDX first. Using AcgExt only for the second test does not
 produce this order. Check both sites when trying this trick.
 
+In TWorldMap.UpdateCampaignState the path occurs both in a preview
+filename and in a SetCurrentDir argument. With two literal paths the
+second concatenation loads EDX from [EAX+$2C], takes the destination
+address in EAX and loads the suffix in ECX. With one untyped CampaignDir
+constant, instruction 974 loads EAX from [EAX+$2C]. Delphi pushes EAX,
+takes the destination address in EAX, pushes it too, loads ECX and pops
+EAX and EDX. This adds four bytes before the last case arm and restores
+its table offset from $CF7 to $CFB.
+
 ### K89. Adding zero to a table address can stage it through EAX
 
 **Allocator trick, O+.** TTitleScene.DrawScene walks five strings with
@@ -4310,3 +4320,35 @@ instructions. All 114 instructions match.
 Placement matters. Putting the assignment inside the loop leaves the
 EBX copy. Putting `Result := Result` in the loop after the assignment
 gets the direct store but adds a byte load and store before the test.
+
+### K91. Record results can move buffers past a spilled parameter
+
+**Stack layout trick, O-.** In TCombatUnitSelectionControl.MouseDownEvent
+the two GetCombatInfo procedures take a source object and a final var
+record. Compare an explicit local with a function result at the same
+virtual slot. The spell branch illustrates both forms.
+
+```pascal
+Spell.GetCombatInfo(Source, SpellInfo);
+Targets := SpellInfo.TargetTypes;
+
+Targets := TSpellResultView(Spell).ReadSpellInfo(Source).TargetTypes;
+```
+
+The views are implementation-only classes used in hard casts. No instance
+is created. The first new virtual slot of a TEObject descendant is $4C.
+Twelve abstract methods put ReadSpellInfo at $7C. Another 33 after that
+function put ReadAbilityInfo at $104. In both calls Self is in EAX, Source
+in EDX and the buffer address in ECX. Both records are unmanaged and use
+a hidden result pointer (K06). Check the ABI and slot before using this
+trick with another method.
+
+| Location relative to EBP | Explicit locals | Function results |
+| --- | --- | --- |
+| Frame size | $28 | $2C |
+| Unused Sender spill | -$28 | -$1C |
+| Spell buffer / TargetTypes | -$1D / -$16 | -$24 / -$1D |
+| Ability buffer / TargetTypes | -$23 / -$23 | -$2C / -$2C |
+
+The two instructions loading ECX are at 536 and 555. The second form
+matches all 652 instructions, including the two indirect calls.
