@@ -3184,13 +3184,13 @@ begin
   FArmy.EndUpdate;
 end;
 
-function TArmyHS.PlaceHX(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; { Tried zero-shift field receiver; differs. }
-var Field: TMapField; Army: TEObject;
+function TArmyHS.PlaceHX(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
+var Army: TEObject; { One slot holds the field, then the child; the double self-assignment selects EDI. }
 begin
   if FArmy.CanPlace(Xhx, Yhx, Lhx) then
   begin
-    Field := Map.GetField(Xhx, Yhx, Lhx);
-    Army := Field.FindOwnedChild($20217);
+    Army := Map.GetField(Xhx, Yhx, Lhx); repeat Army := Army; Army := Army; until True;
+    Army := TMapField(Army).FindOwnedChild($20217);
     if (Army = nil) or GetEditMode then Result := inherited PlaceHX(Map, Xhx, Yhx, Lhx)
     else Result := False;
   end
