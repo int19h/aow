@@ -2338,13 +2338,13 @@ begin
   Source.ExecuteDamage(Source.GetHitPoints);
 end;
 
-procedure TSelfDestructCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); { Tried receiver/parameter casts and comparison order; still differs. }
-begin
+procedure TSelfDestructCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); { Self/A2 identity loop swaps ESI/EDI; T stages FTime. }
+var T: Integer; begin repeat Self := Self; A2 := A2; until True;
   inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if ((A2.FID = FTargetID) or (A2.FID = FSourceID)) and
-    (A1.FTime >= A1.FDelay - 2) then
+  if ((A2.FID = FTargetID) or (A2.FID = FSourceID)) then
+    begin T := A1.FTime; if T >= A1.FDelay - 2 then
     AoWHSSet.FAbilityControl.GetAbility(65).FImageSequences.Show(40,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      A5 + 32, A6 + 32, A1.FTime, A7); end;
 end;
 
 constructor TSelfDestructAbility.Create(AOwner: Engine.TECustomNode);
