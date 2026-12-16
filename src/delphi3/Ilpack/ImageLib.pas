@@ -10366,9 +10366,9 @@ procedure TCustomImageLibrary.SetSubImage(Index, SubIndex: Integer; Image: TLibr
 var
   Old: TLibraryImage;
   Node: TImageNode;
-begin { Tried local order, receiver scope and index identity; old-image/index registers still differ. }
+begin
   if Index < FCount then
-    Old := FImages^[Index].Image
+    begin Old := FImages^[Index].Image; Old := Old end
   else
     Old := nil;
   if Old <> nil then
@@ -10379,7 +10379,7 @@ begin { Tried local order, receiver scope and index identity; old-image/index re
       if (SubIndex >= 0) and (SubIndex < Node.FCount) then
       begin
         Old := Node.FImages^[SubIndex];
-        if Old <> nil then Old.Destroy;
+        if Old <> nil then TObject(Old).Destroy;
         Node.FImages^[SubIndex] := Image;
         Image.SetOwner(Self);
         SetModified(True);

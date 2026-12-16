@@ -9822,7 +9822,7 @@ var
   Outer: TEBufferStream;
   Start, AClassID: Integer;
   O: TEObject;
-begin { Match trials (3): named temporaries, with scopes, identity assignments, try-entry lifetimes; still differs. }
+begin
   if not FPropertyTable.PropertyExist(ID) then
   begin
     Start := FBuffer.Position;
@@ -9848,7 +9848,7 @@ begin { Match trials (3): named temporaries, with scopes, identity assignments, 
           FPropertyTable.RestoreSettings;
           FBuffer.Free;
           FBuffer := Outer;
-          Outer.Position := Start;
+          FBuffer.Position := Start;
           if not HandleException(E) then raise;
         end;
       end;
@@ -9898,7 +9898,7 @@ procedure TEWriteStorageStream.rwEObject(Obj: TEObject; ID: Integer);
 var
   Outer: TEBufferStream;
   Start: Integer;
-begin { Match trials (3): named temporaries, with scopes, identity assignments, try-entry lifetimes; still differs. }
+begin
   if not FPropertyTable.PropertyExist(ID) then
   begin
     Start := FBuffer.Position;
@@ -9919,7 +9919,7 @@ begin { Match trials (3): named temporaries, with scopes, identity assignments, 
         FPropertyTable.RestoreSettings;
         FBuffer.Free;
         FBuffer := Outer;
-        Outer.Position := Start;
+        FBuffer.Position := Start;
         if not HandleException(E) then raise;
       end;
     end;

@@ -214,12 +214,12 @@ constructor TPerformanceThread.Create(ADlg: TPerformanceDlg; AImage: TLibraryIma
 var
   Stream: TMemoryStream;
   N, I: Integer;
-begin { Tried local order, receiver scope and count identity; stream/count registers still differ. }
+begin
   FreeOnTerminate := True;
   FDone := False;
   FImage := AImage;
   FImageLibrary := TImageLibrary.Create(nil);
-  Stream := TMemoryStream.Create;
+  Stream := TMemoryStream.Create; Stream := Stream;
   FImage.SaveToStream(Stream);
   N := $40000 div Stream.Position;
   Stream.Free;
