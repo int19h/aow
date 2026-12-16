@@ -130,12 +130,12 @@ begin
   if Assigned(FOnCenterView) and (Lhx < FMapContainer.FLevelCount) then
     FOnViewLevel(Lhx);
 end;
-
+type { TMakeView: implementation-only view of THSMap for the centering call; never instantiated. } TMakeView = class(THSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
 procedure THSMap.MakeVisible(Xhx, Yhx, Lhx, Radius: Integer);
-begin { Tried parameter identities, receiver casts/scopes and zero shifts; coordinate spills still differ. }
+begin
   if (FViewL <> Lhx) or (Xhx - Radius < FViewXhx) or (Xhx + Radius >= FViewXhx + FViewWidthHX) or
     (Yhx - Radius < FViewYhx) or (Yhx + Radius >= FViewYhx + FViewHeightHX) then
-    CenterViewTo(Xhx, Yhx, Lhx);
+    TMakeView(Self).CenterViewTo(Xhx, Yhx, Lhx);
 end;
 
 procedure THSMap.TriggerTerrainChangedEvent(const R: TRect; L: Shortint);
