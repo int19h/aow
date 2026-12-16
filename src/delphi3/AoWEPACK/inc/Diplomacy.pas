@@ -1560,16 +1560,17 @@ begin
   else Result := nil;
 end;
 
-function TDiplomacyAIPA.ExecuteDiplomacy(Player: Shortint): Boolean; { Tried local order, player/action address-taking and player cast; still differs. }
+function TDiplomacyAIPA.ExecuteDiplomacy(Player: Shortint): Boolean;
 var
-  Action: TDiplomaticAction;
+  Rel: TDiplomaticRelation;
   Peace, War, Unknown: TByteList;
   IdealPeace, IdealWar: TByteList;
   Candidates: TDoubleItemList;
-  I, J, Index, Score: Integer;
-  Source, Candidate: Shortint;
-  ErrorText: string;
+  Index, I, Score: Integer;
+  Source, Candidate: Shortint; Action: TDiplomaticAction;
+  ErrorText: string; D: Pointer;
 begin
+  D := @Action; D := @Score; { Taking these addresses keeps Action and Score in separate stack slots. }
   { Original bug: the result remains False even when an action is sent. }
   Result := False;
   Action := nil;
@@ -1581,48 +1582,64 @@ begin
   Unknown := TByteList.Create;
   TAIPlayerControl(FControl).ListPeaceWarUnknownPlayers(Peace, War, Unknown);
   TAIPlayerControl(FControl).ListIdealPeaceWarPlayers(IdealPeace, IdealWar);
-  case P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), Byte(Source), Player) of
-    drUnknown:
+  Rel := P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), Byte(Source), Player);
+  if Rel = drUnknown then { An if chain keeps the original test order; case would sort the tests. }
+  begin
+    if IdealPeace.IndexOf(Player) <> -1 then
+      if TAIPlayerControl(FControl).CanOfferPeace(Player) then Action := CreateDA(daOfferPeace, Player, -1, 10)
+      else Action := CreateDA(daDeclareWar, Player, -1, -1);
+    if IdealWar.IndexOf(Player) <> -1 then
+      if TAIPlayerControl(FControl).CanDeclareWar(Player) then Action := CreateDA(daDeclareWar, Player, -1, -1)
+      else Action := CreateDA(daOfferPeace, Player, -1, 10);
+  end else if Rel = drPeace then begin
+    if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
     begin
-      if IdealPeace.IndexOf(Player) <> -1 then
-        if TAIPlayerControl(FControl).CanOfferPeace(Player) then Action := CreateDA(daOfferPeace, Player, -1, 10)
-        else Action := CreateDA(daDeclareWar, Player, -1, -1);
-      if IdealWar.IndexOf(Player) <> -1 then
-        if TAIPlayerControl(FControl).CanDeclareWar(Player) then Action := CreateDA(daDeclareWar, Player, -1, -1)
-        else Action := CreateDA(daOfferPeace, Player, -1, 10);
+      RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source;
+      Index := System.Random(IdealWar.Count);
+      if IdealWar[Index] = Player then Action := CreateDA(daDeclareWar, Player, -1, -1);
+    end
+    else if TAIPlayerControl(FControl).CanProposeAlliance(Player) then
+    begin
+      RandSeed := (AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source) shr 2;
+      if System.Random(100) < 30 then Action := CreateDA(daProposeAlliance, Player, -1, 10);
     end;
-    drPeace:
-      if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
+  end else if Rel = drAlliance then begin
+    if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
+    begin
+      RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source + 1;
+      Index := System.Random(IdealWar.Count);
+      if IdealWar[Index] = Player then Action := CreateDA(daBreakAlliance, Player, -1, -1);
+    end;
+  end else if Rel = drWar then begin
+    if not TAIPlayerControl(FControl).CanDeclareWar(Player) then
+    begin
+      Candidates := TDoubleItemList.Create;
+      for I := 0 to IdealPeace.Count - 1 do
       begin
-        RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source;
-        Index := System.Random(IdealWar.Count);
-        if IdealWar[Index] = Player then Action := CreateDA(daDeclareWar, Player, -1, -1);
-      end
-      else if TAIPlayerControl(FControl).CanProposeAlliance(Player) then
-      begin
-        RandSeed := (AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source) shr 2;
-        if System.Random(100) < 30 then Action := CreateDA(daProposeAlliance, Player, -1, 10);
-      end;
-    drAlliance:
-      if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
-      begin
-        RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source + 1;
-        Index := System.Random(IdealWar.Count);
-        if IdealWar[Index] = Player then Action := CreateDA(daBreakAlliance, Player, -1, -1);
-      end;
-    drWar:
-      if not TAIPlayerControl(FControl).CanDeclareWar(Player) then
-      begin
-        Candidates := TDoubleItemList.Create;
-        for I := 0 to IdealPeace.Count - 1 do
+        Candidate := Shortint(IdealPeace[I]);
+        if (War.IndexOf(Byte(Candidate)) <> -1) and TAIPlayerControl(FControl).CanOfferPeace(Byte(Candidate)) then
         begin
-          Candidate := Shortint(IdealPeace[I]);
-          if (War.IndexOf(Byte(Candidate)) <> -1) and TAIPlayerControl(FControl).CanOfferPeace(Byte(Candidate)) then
+          Action := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace, darNone, Source, Candidate, -1);
+          if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
+          begin
+            Score := -I;
+            Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drPeace]) * 5);
+            Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drAlliance]) * 10);
+            Candidates.AddAB(Candidate, Score);
+          end;
+          Action := nil;
+        end;
+      end;
+      if (Candidates.Count = 0) and (War.Count - Peace.Count > 2) then
+        for I := 0 to IdealWar.Count - 1 do
+        begin
+          Candidate := Shortint(IdealWar[I]);
+          if War.IndexOf(Byte(Candidate)) <> -1 then
           begin
             Action := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace, darNone, Source, Candidate, -1);
             if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
             begin
-              Score := -I;
+              Score := I;
               Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drPeace]) * 5);
               Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drAlliance]) * 10);
               Candidates.AddAB(Candidate, Score);
@@ -1630,30 +1647,13 @@ begin
             Action := nil;
           end;
         end;
-        if (Candidates.Count = 0) and (War.Count - Peace.Count > 2) then
-          for J := 0 to IdealWar.Count - 1 do
-          begin
-            Candidate := Shortint(IdealWar[J]);
-            if War.IndexOf(Byte(Candidate)) <> -1 then
-            begin
-              Action := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace, darNone, Source, Candidate, -1);
-              if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
-              begin
-                Score := J;
-                Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drPeace]) * 5);
-                Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drAlliance]) * 10);
-                Candidates.AddAB(Candidate, Score);
-              end;
-              Action := nil;
-            end;
-          end;
-        if Candidates.Count <> 0 then
-        begin
-          Candidates.SortDescendingItemB;
-          if Candidates[0].A = Player then Action := CreateDA(daOfferPeace, Shortint(Candidates[0].A), -1, -1);
-        end;
-        Candidates.Free;
+      if Candidates.Count <> 0 then
+      begin
+        Candidates.SortDescendingItemB;
+        if Candidates[0].A = Player then Action := CreateDA(daOfferPeace, Shortint(Candidates[0].A), -1, -1);
       end;
+      Candidates.Free;
+    end;
   end;
   if Action <> nil then
   begin
