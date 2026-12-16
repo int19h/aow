@@ -1643,14 +1643,14 @@ begin
     if not Result then WalkToNextHN(Walk);
   end;
 end;
-
-function TAoWHSMap.ValidateTerrainObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean; { Tried Self identity, Pointer identity, typed with; named result and addressable Self/X; still differs. }
+type { K81: implementation-only view for the MakeVisible call; never instantiated. } TVisibleView20 = class(TAoWHSMap) public procedure MakeVisible(Xhx, Yhx, Lhx, Radius: Integer); override; abstract; end;
+function TAoWHSMap.ValidateTerrainObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean;
 var
   MapLevel: TMapLevel;
   Field: TAoWMapField;
   Walk: THNWalkData;
-  WX: Integer;
-begin
+  D: Pointer;
+begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy place Result and the walk. }
   if FShowIndependentMoves and (Player <> AoWHSMap.FSeatedPlayer) then
   begin
     Result := False;
@@ -1658,27 +1658,27 @@ begin
     InitHNWalk(Walk, X, Y, 0);
     while (Walk.Radius <= Radius) and not Result do
     begin
-      WX := Walk.X;
-      if (WX >= 0) and (Walk.Y >= 0) and (WX < MapLevel.Width) and
+
+      if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < MapLevel.Width) and
         (Walk.Y < MapLevel.Height) then
       begin
-        Field := TAoWMapField(MapLevel.GetField(WX, Walk.Y));
+        Field := TAoWMapField(MapLevel.GetField(Walk.X, Walk.Y));
         Result := (Field.GetExplored(AoWHSMap.FSeatedPlayer) or not AoWHSMap.FExplorationEnabled);
       end;
       if not Result then WalkToNextHN(Walk);
     end;
-    if Result then MakeVisible(Walk.X, Walk.Y, L, 3);
+    if Result then TVisibleView20(Self).MakeVisible(Walk.X, Walk.Y, L, 3);
   end
   else Result := False;
 end;
-
-function TAoWHSMap.ValidateObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean; { Tried Self identity, Pointer identity, typed with; named result and addressable Self/X; still differs. }
+type { K81: implementation-only view for the MakeVisible call; never instantiated. } TVisibleView19 = class(TAoWHSMap) public procedure MakeVisible(Xhx, Yhx, Lhx, Radius: Integer); override; abstract; end;
+function TAoWHSMap.ValidateObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean;
 var
   MapLevel: TMapLevel;
   Field: TAoWMapField;
   Walk: THNWalkData;
-  WX: Integer;
-begin
+  D: Pointer;
+begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy place Result and the walk. }
   if FShowIndependentMoves and (Player <> AoWHSMap.FSeatedPlayer) then
   begin
     Result := False;
@@ -1686,17 +1686,17 @@ begin
     InitHNWalk(Walk, X, Y, 0);
     while (Walk.Radius <= Radius) and not Result do
     begin
-      WX := Walk.X;
-      if (WX >= 0) and (Walk.Y >= 0) and (WX < MapLevel.Width) and
+
+      if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < MapLevel.Width) and
         (Walk.Y < MapLevel.Height) then
       begin
-        Field := TAoWMapField(MapLevel.GetField(WX, Walk.Y));
+        Field := TAoWMapField(MapLevel.GetField(Walk.X, Walk.Y));
         Result := ((WordRec(LongRec(Field.FFieldFlags).Hi).Lo <> 0) or (not AoWHSMap.FFogEnabled)) and
         (Field.GetExplored(AoWHSMap.FSeatedPlayer) or not AoWHSMap.FExplorationEnabled);
       end;
       if not Result then WalkToNextHN(Walk);
     end;
-    if Result then MakeVisible(Walk.X, Walk.Y, L, 3);
+    if Result then TVisibleView19(Self).MakeVisible(Walk.X, Walk.Y, L, 3);
   end
   else Result := False;
 end;

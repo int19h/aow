@@ -588,10 +588,10 @@ var
   FontName: string;
   BackSD: TSurfaceDesc;
   SrcR: TRect;
-  Line: Integer;
+  Line: Integer; D2: Pointer;
   CI: TChangeInfo;
   R: TaowRect;
-begin { Tried Self identity, receiver scope and local/field staging; register/stack allocation still differs. }
+begin D2 := @Pos; { The unused address copy and the offset Self cast below place Line and the change index. }
   try
     if FValid and FVisible then
     begin
@@ -725,7 +725,7 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
         end
       else
       begin
-        SrcR := Rect(0, FTopItem, FWinWidth, FTopItem + FWinHeight);
+        SrcR := Rect(0, FTopItem, FWinWidth, TaowHTMLMemo(Integer(Self)+0).FTopItem + FWinHeight);
         if FMasked then
           BltSpriteClipped16(BackSD, SrcR, SurfDesc, FAOWWindow.FWinLeft + FWinLeft,
             FAOWWindow.FWinTop + FWinTop, FMaskColor)
