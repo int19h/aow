@@ -10505,11 +10505,11 @@ end;
 procedure TDebugWriteStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
 var
   AClassID: Integer;
-  O: TEObject;
-begin { Match trials (3): declaration/operand order, named temporaries, Pointer casts, identity assignments; still differs. }
+  O: TEObject; D: Pointer;
+begin
   if not FPropertyTable.PropertyExist(ID) then
   begin
-    O := Obj;
+    O := Obj; D := @Obj; { The unused address copy moves Obj's address to ESI. }
     if O <> nil then AClassID := O.ClassID else AClassID := 0;
     if AClassID <> 0 then
     begin

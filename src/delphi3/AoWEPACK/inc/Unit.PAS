@@ -2129,11 +2129,11 @@ begin
       UpdateDefaultAbilities(FUnitResource.FAbilities[Rank]);
   end;
 end;
-procedure TUnit.ReadWrite(Stream: Engine.TEStorageStream); { Tried untyped resource result; store lookup in field before named local; still differs. }
+procedure TUnit.ReadWrite(Stream: Engine.TEStorageStream);
 var
   ResourceIndex: Smallint;
-  Resource: TUnitResource;
-begin
+
+begin { The read branch reuses the dead Stream parameter for the resource; the write branch reads the field twice. }
   inherited ReadWrite(Stream);
   Stream.rwByte(FExperience,7);
   Stream.rwByte(Byte(FMovePoints),8);
@@ -2147,14 +2147,14 @@ begin
     else if smRead in Stream.StorageMode then
     begin
       Stream.rwWord(Word(ResourceIndex),10);
-      Resource := TUnitResourceList(AoWHSSet.FUnitResources).GetUnitResource(ResourceIndex);
-      FUnitResource := Resource;
-      if Resource = nil then raise Exception.Create('unit resource missing (' + IntToStr(ResourceIndex) + ')');
+      Stream := Engine.TEStorageStream(TUnitResourceList(AoWHSSet.FUnitResources).GetUnitResource(ResourceIndex));
+      FUnitResource := TUnitResource(Stream);
+      if Stream = nil then raise Exception.Create('unit resource missing (' + IntToStr(ResourceIndex) + ')');
     end
     else
     begin
-      Resource := FUnitResource;
-      if Resource <> nil then ResourceIndex := Resource.UnitResourceIndex
+
+      if FUnitResource <> nil then ResourceIndex := FUnitResource.UnitResourceIndex
       else ResourceIndex := -1;
       Stream.rwWord(Word(ResourceIndex),10);
     end;

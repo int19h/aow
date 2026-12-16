@@ -2564,16 +2564,16 @@ begin
   end;
 end;
 
-procedure THeroControl.MsgProc(var Msg: TEMsg; Sender: TEObject); { Tried Self identity, Pointer identity, typed with; parameter spill or local lifetime/receiver staging; still differs. }
-var I: Integer;
-begin
+type { THeroView: implementation-only view of THero for the MsgProc call; never instantiated. } THeroView = class(THero) public procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override; abstract; end;
+procedure THeroControl.MsgProc(var Msg: TEMsg; Sender: TEObject);
+var I: Integer; begin { The cast selects the override declaration, which keeps the hero in EAX. }
   inherited MsgProc(Msg, Sender);
   if Msg.MsgID = $20000008 then
   begin ValidateLibraryHeroes; Activate; end
   else if Msg.MsgID = $20010017 then Deactivate
   else
     for I := FHeroes.GetCount - 1 downto 0 do
-      with THero(FHeroes.FChildren.List^[I]) do
+      with THeroView(FHeroes.FChildren.List^[I]) do
         if Owner = nil then MsgProc(Msg, Sender);
 end;
 

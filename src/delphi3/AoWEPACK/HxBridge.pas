@@ -206,12 +206,12 @@ begin
     (DirectionValid(MapField, 0) or DirectionValid(MapField, 1) or DirectionValid(MapField, 2));
 end;
 
-function THexagonBridge.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; { Unmatched: tried swap map-field and road declaration order; identity assignment to road; separate road and old-owner lifetimes. }
+function THexagonBridge.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   Road: THexagonSprite;
-  MapField: TMapField;
+  MapField: TMapField; D: TMapField;
 begin
-  MapField := MapContainer.GetField(Xhx, Yhx, Lhx);
+  MapField := MapContainer.GetField(Xhx, Yhx, Lhx); D := MapField; { The unused copy exchanges ESI and EDI. }
   Road := MapField.FindHS(TAbstractRoad);
   if Road <> nil then Road.Destroy;
   Road := THexagonSprite(Owner);
