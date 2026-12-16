@@ -2,9 +2,13 @@
 
 dcc32 compiles Assert(Cond, Msg) to `mov ecx, Line; mov edx, Filename;
 mov eax, Msg; call System.@Assert`. This finds every call to the
-System.@Assert import and reads the three arguments from the instructions
-before it. Filename and message are the string literals the immediates point
-to; a message built at run time prints as `<eax: ...>`.
+System.@Assert import (through its jmp thunk or the import cell) and reads
+the three arguments from the instructions before it. Filename and message are
+the string literals the immediates point to. Every call is listed: an
+argument that is not such an immediate prints as `<ecx: ...>`, `<edx: ...>` or
+`<eax: ...>` with the instruction that sets it (a message built at run time),
+or says that no instruction before the call sets it or that no string is at
+the address.
 
 Usage: python tools/asserts.py [--where] MODULE [MODULE2]
 With two modules, prints both lists and exits 1 unless they agree: the
@@ -13,6 +17,7 @@ same calls (filename, line, message), counted with repeats, in any order.
 module, from the .map next to a compiled module.
 """
 import bisect
+import collections
 import json
 import os
 import re
@@ -20,6 +25,7 @@ import struct
 import sys
 
 import capstone
+from capstone import x86
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -36,14 +42,26 @@ def _literal(img, va):
     return img.bytes_at(va, length).decode('latin1')
 
 
-def _arguments(md, img, call):
-    """ecx/edx/eax immediates of the instructions that end at call.
+# The registers that hold each argument, with their parts: a write to any of
+# them (also an implicit one, as pop or xchg) replaces the argument.
+_REGISTERS = {
+    'ecx': {x86.X86_REG_ECX, x86.X86_REG_CX, x86.X86_REG_CL, x86.X86_REG_CH},
+    'edx': {x86.X86_REG_EDX, x86.X86_REG_DX, x86.X86_REG_DL, x86.X86_REG_DH},
+    'eax': {x86.X86_REG_EAX, x86.X86_REG_AX, x86.X86_REG_AL, x86.X86_REG_AH},
+}
+WINDOW = 48
 
-    Tries every start up to 48 bytes back and keeps the longest decode that
-    lands exactly on the call. The last write to each register wins.
+
+def _arguments(md, img, call):
+    """What sets ecx/edx/eax in the instructions that end at call.
+
+    Tries every start up to WINDOW bytes back and keeps the longest decode
+    that lands exactly on the call. The last write to each register wins: an
+    int for `mov reg, imm`, else the text of the instruction. A register that
+    no instruction writes is missing from the result.
     """
     best = None
-    for back in range(48, 0, -1):
+    for back in range(WINDOW, 0, -1):
         start = call - back
         code = img.bytes_at(start, back)
         insns = list(md.disasm(code, start))
@@ -53,60 +71,85 @@ def _arguments(md, img, call):
         break
     found = {}
     for ins in best or ():
-        for reg in ('ecx', 'edx', 'eax'):
-            if ins.op_str.startswith(reg + ','):
-                operand = ins.op_str.split(',', 1)[1].strip()
-                if ins.mnemonic == 'mov' and re.fullmatch(r'0x[0-9a-f]+|\d+', operand):
-                    found[reg] = int(operand, 0)
-                else:
-                    found[reg] = ins.mnemonic + ' ' + operand
+        written = set(ins.regs_access()[1])
+        for reg, parts in _REGISTERS.items():
+            if not written & parts:
+                continue
+            operand = ins.op_str.split(',', 1)[1].strip() if ins.op_str.startswith(reg + ',') else None
+            if ins.mnemonic == 'mov' and operand and re.fullmatch(r'0x[0-9a-f]+|\d+', operand):
+                found[reg] = int(operand, 0)
+            else:
+                found[reg] = (ins.mnemonic + ' ' + ins.op_str).strip()
     return found
 
 
-def _assert_thunks(img):
-    """Every 'jmp [iat]' thunk of an import named System.@Assert.
+def _assert_imports(img):
+    """The import cells of System.@Assert and every 'jmp [cell]' thunk to them.
 
     A module can import it twice (two hashes), so match.find_import_thunk,
     which returns one, is not enough.
     """
     match.parse_imports_once(img)
-    found = set()
+    cells, thunks = set(), set()
     data = bytes(img.data)
     for entry in getattr(img.pe, 'DIRECTORY_ENTRY_IMPORT', []):
         for imp in entry.imports:
             if imp.name and imp.name.decode('latin1').split('@')[:2] == ['System.', 'Assert']:
-                offset = data.find(bytes([0xFF, 0x25]) + struct.pack('<I', imp.address))
-                if offset >= 0:
-                    found.add(img.base + offset)
-    return found
+                cells.add(imp.address)
+                pattern = bytes([0xFF, 0x25]) + struct.pack('<I', imp.address)
+                offset = data.find(pattern)
+                while offset >= 0:
+                    thunks.add(img.base + offset)
+                    offset = data.find(pattern, offset + 1)
+    return cells, thunks
+
+
+def _argument(img, args, reg, kind):
+    """The text of a filename or message argument."""
+    value = args.get(reg)
+    if value is None:
+        return '<%s: not set in the %d bytes before the call>' % (reg, WINDOW)
+    if not isinstance(value, int):
+        return '<%s: %s>' % (reg, value)
+    text = _literal(img, value)
+    return text if text is not None else '<%s: 0x%x, no %s string there>' % (reg, value, kind)
 
 
 def asserts(path):
+    """(line, filename, message, call address) of every call to System.@Assert.
+
+    line is an int, or a `<ecx: ...>` text when the call does not pass an
+    immediate; no call is left out.
+    """
     img = match.Image(path)
-    thunks = _assert_thunks(img)
-    if not thunks:
+    cells, thunks = _assert_imports(img)
+    if not cells:
         return []
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
-    section = img.pe.sections[0]
-    lo = section.VirtualAddress
-    data = bytes(img.data[lo:lo + section.Misc_VirtualSize])
+    md.detail = True
     rows = []
-    for position in range(len(data) - 4):
-        if data[position] != 0xE8:
+    for section in img.pe.sections:
+        if not section.Characteristics & 0x20000000:  # IMAGE_SCN_MEM_EXECUTE
             continue
-        call = img.base + lo + position
-        target = (call + 5 + struct.unpack_from('<i', data, position + 1)[0]) & 0xFFFFFFFF
-        if target not in thunks:
-            continue
-        args = _arguments(md, img, call)
-        line = args.get('ecx')
-        if not isinstance(line, int):
-            continue
-        filename = args.get('edx')
-        filename = _literal(img, filename) if isinstance(filename, int) else '<edx: %s>' % filename
-        message = args.get('eax')
-        message = _literal(img, message) if isinstance(message, int) else '<eax: %s>' % message
-        rows.append((line, filename, message, call))
+        lo = section.VirtualAddress
+        data = bytes(img.data[lo:lo + section.Misc_VirtualSize])
+        for position in range(len(data) - 4):
+            call = img.base + lo + position
+            if data[position] == 0xE8:
+                target = (call + 5 + struct.unpack_from('<i', data, position + 1)[0]) & 0xFFFFFFFF
+                if target not in thunks:
+                    continue
+            elif data[position] == 0xFF and data[position + 1] == 0x15 and position + 6 <= len(data):
+                if struct.unpack_from('<I', data, position + 2)[0] not in cells:
+                    continue
+            else:
+                continue
+            args = _arguments(md, img, call)
+            line = args.get('ecx')
+            if not isinstance(line, int):
+                line = '<ecx: %s>' % (line if line is not None else 'not set in the %d bytes before the call' % WINDOW)
+            rows.append((line, _argument(img, args, 'edx', 'filename'),
+                         _argument(img, args, 'eax', 'message'), call))
     return rows
 
 
@@ -138,17 +181,22 @@ def main(argv):
         for line, filename, message, call in rows:
             k = bisect.bisect_right(starts, call) - 1
             suffix = '  in ' + names[k] if where and k >= 0 else ''
-            print('  %6d  %s  %r%s' % (line, filename, message, suffix))
+            print('  %6s  %s  %r%s' % (line, filename, message, suffix))
     lists = [[row[:3] for row in rows] for rows in lists]
     if len(lists) == 2:
-        # Address order follows the link order of units, which a program's
-        # uses clause sets; the comparison is of the calls, in any order.
-        if sorted(lists[0]) == sorted(lists[1]):
+        # Address order is the order in which dcc32 lays out the units: a
+        # depth-first postorder over the interface and implementation uses of
+        # every unit, starting from the program's or package's own clause.
+        # A unit graph that differs from the original's (a split or merged
+        # unit) moves calls without changing them, so the comparison is of
+        # the calls, counted with repeats, in any order.
+        first, second = collections.Counter(lists[0]), collections.Counter(lists[1])
+        if first == second:
             order = '' if lists[0] == lists[1] else ' (in another address order)'
             print('same: %d asserts%s' % (len(lists[0]), order))
             return 0
-        for row in sorted(set(lists[0]) ^ set(lists[1])):
-            print('only in %s: %r' % (argv[0] if row in lists[0] else argv[1], row))
+        for row in sorted((first - second) + (second - first), key=repr):
+            print('only in %s: %r' % (argv[0] if first[row] > second[row] else argv[1], row))
         print('DIFFERENT')
         return 1
     return 0
