@@ -202,9 +202,4 @@ AoWHSSet.FAbilityControl.GetAbility(General.FCombatUnit.FSelectedAbility).GetCom
 TranslateRStr(DamageRStr)); if dtMagic in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(MagicRStr) + ' ' + TranslateRStr(DamageRStr)); if dtPoison in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(PoisonRStr) + ' ' + TranslateRStr(DamageRStr)); if dtDeath in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(DeathRStr) + ' ' + TranslateRStr(DamageRStr)); if dtHoly in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(HolyRStr) + ' ' + TranslateRStr(DamageRStr)); if dtPhysical in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(PhysicalRStr) + ' ' + TranslateRStr(DamageRStr)); if dtWall in AbilityInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(WallRStr) + ' ' + TranslateRStr(DamageRStr)); end; Window.UnitName.Items.Clear; Window.UnitName.Items.Add(U.GetName); Window.UnitHits.Max := U.GetHits;
 Window.UnitHits.Position := U.GetHitPoints; end; end; TCUnit.TCUnitWin.Visible := True; end;
 
-
-
-
-
-
 end.

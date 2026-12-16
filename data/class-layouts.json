@@ -6640,624 +6640,6 @@
     ]
    },
    {
-    "name": "THSMEditControl",
-    "module": "HSEPack",
-    "unit": "HSMEdit",
-    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
-    "line": 21,
-    "parent": "TEUser",
-    "size": 16,
-    "size_source": "classes.json",
-    "classes_json_size": 16,
-    "computed_size": 16,
-    "comment_size": 16,
-    "base_offset": 12,
-    "base_offset_source": "classes.json",
-    "default_visibility": "public",
-    "fields": [
-     {
-      "name": "FHSMEdit",
-      "offset": 12,
-      "size": 4,
-      "type": "THSMEdit",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 12,
-      "comment_offset": 12,
-      "comment": "class comment",
-      "line": 23
-     }
-    ]
-   },
-   {
-    "name": "THSMPlaceControl",
-    "module": "HSEPack",
-    "unit": "HSMEdit",
-    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
-    "line": 32,
-    "parent": "TEObject",
-    "size": 24,
-    "size_source": "classes.json",
-    "classes_json_size": 24,
-    "computed_size": 24,
-    "comment_size": 24,
-    "base_offset": 8,
-    "base_offset_source": "classes.json",
-    "default_visibility": "public",
-    "fields": [
-     {
-      "name": "FMode",
-      "offset": 8,
-      "size": 1,
-      "type": "THSMPlaceControlMode",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 8,
-      "comment_offset": 8,
-      "comment": "class comment",
-      "line": 34
-     },
-     {
-      "name": "FTerrainType",
-      "offset": 9,
-      "size": 1,
-      "type": "Shortint",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 9,
-      "comment_offset": 9,
-      "comment": "class comment",
-      "line": 35
-     },
-     {
-      "name": "FHSEngine",
-      "offset": 12,
-      "size": 4,
-      "type": "THSEngine",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 12,
-      "comment_offset": 12,
-      "comment": "class comment",
-      "line": 36
-     },
-     {
-      "name": "FRoadControl",
-      "offset": 16,
-      "size": 4,
-      "type": "TMORTerrainControl",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 16,
-      "comment_offset": 16,
-      "comment": "class comment",
-      "line": 37
-     },
-     {
-      "name": "FHSMEdit",
-      "offset": 20,
-      "size": 4,
-      "type": "THSMEdit",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 20,
-      "comment_offset": 20,
-      "comment": "class comment",
-      "line": 38
-     }
-    ]
-   },
-   {
-    "name": "THSMEdit",
-    "module": "HSEPack",
-    "unit": "HSMEdit",
-    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
-    "line": 47,
-    "parent": "TDisplay",
-    "size": 624,
-    "size_source": "classes.json",
-    "classes_json_size": 624,
-    "computed_size": 624,
-    "comment_size": 624,
-    "base_offset": 428,
-    "base_offset_source": "classes.json",
-    "default_visibility": "published",
-    "fields": [
-     {
-      "name": "FBrushSize",
-      "offset": 428,
-      "size": 1,
-      "type": "Byte",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 428,
-      "comment_offset": null,
-      "comment": null,
-      "line": 49
-     },
-     {
-      "name": "FBrushes",
-      "offset": 432,
-      "size": 12,
-      "type": "array[1..3] of TLibraryHS",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 432,
-      "comment_offset": 432,
-      "comment": "class comment",
-      "line": 50
-     },
-     {
-      "name": "FActivated",
-      "offset": 444,
-      "size": 1,
-      "type": "Boolean",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 444,
-      "comment_offset": null,
-      "comment": null,
-      "line": 51
-     },
-     {
-      "name": "FHSEngine",
-      "offset": 448,
-      "size": 4,
-      "type": "THSEngine",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 448,
-      "comment_offset": null,
-      "comment": null,
-      "line": 52
-     },
-     {
-      "name": "FHorzScrollBar",
-      "offset": 452,
-      "size": 4,
-      "type": "TScrollBar",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 452,
-      "comment_offset": null,
-      "comment": null,
-      "line": 53
-     },
-     {
-      "name": "FVertScrollBar",
-      "offset": 456,
-      "size": 4,
-      "type": "TScrollBar",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 456,
-      "comment_offset": null,
-      "comment": null,
-      "line": 53
-     },
-     {
-      "name": "FControl",
-      "offset": 460,
-      "size": 4,
-      "type": "THSMEditControl",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 460,
-      "comment_offset": null,
-      "comment": null,
-      "line": 54
-     },
-     {
-      "name": "FPopupMenu",
-      "offset": 464,
-      "size": 4,
-      "type": "TPopupMenu",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 464,
-      "comment_offset": null,
-      "comment": null,
-      "line": 55
-     },
-     {
-      "name": "FIgnoreMouseDown",
-      "offset": 468,
-      "size": 1,
-      "type": "Boolean",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 468,
-      "comment_offset": null,
-      "comment": null,
-      "line": 56
-     },
-     {
-      "name": "FPlaceControl",
-      "offset": 472,
-      "size": 4,
-      "type": "THSMPlaceControl",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 472,
-      "comment_offset": null,
-      "comment": null,
-      "line": 57
-     },
-     {
-      "name": "FLoadMapFileFilter",
-      "offset": 476,
-      "size": 4,
-      "type": "string",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 476,
-      "comment_offset": null,
-      "comment": null,
-      "line": 58
-     },
-     {
-      "name": "FSaveMapFileFilter",
-      "offset": 480,
-      "size": 4,
-      "type": "string",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 480,
-      "comment_offset": null,
-      "comment": null,
-      "line": 58
-     },
-     {
-      "name": "FHSMapFileName",
-      "offset": 484,
-      "size": 4,
-      "type": "string",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 484,
-      "comment_offset": null,
-      "comment": null,
-      "line": 58
-     },
-     {
-      "name": "FViewMode",
-      "offset": 488,
-      "size": 1,
-      "type": "THSMEditViewMode",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 488,
-      "comment_offset": null,
-      "comment": null,
-      "line": 59
-     },
-     {
-      "name": "FReserved",
-      "offset": 492,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 492,
-      "comment_offset": null,
-      "comment": null,
-      "line": 60
-     },
-     {
-      "name": "FPlaceHS",
-      "offset": 496,
-      "size": 4,
-      "type": "THexagonSprite",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 496,
-      "comment_offset": 496,
-      "comment": "class comment",
-      "line": 61
-     },
-     {
-      "name": "FPlaceDX",
-      "offset": 500,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 500,
-      "comment_offset": 500,
-      "comment": "class comment",
-      "line": 62
-     },
-     {
-      "name": "FPlaceDY",
-      "offset": 504,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 504,
-      "comment_offset": null,
-      "comment": null,
-      "line": 62
-     },
-     {
-      "name": "FHSPlaceControl",
-      "offset": 508,
-      "size": 4,
-      "type": "TEObject",
-      "visibility": "private",
-      "offset_source": "both-agree",
-      "computed_offset": 508,
-      "comment_offset": 508,
-      "comment": "class comment",
-      "line": 63
-     },
-     {
-      "name": "FPlaceOptions",
-      "offset": 512,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 512,
-      "comment_offset": null,
-      "comment": null,
-      "line": 64
-     },
-     {
-      "name": "FOnShowMessage",
-      "offset": 516,
-      "size": 8,
-      "type": "TShowMessageEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 516,
-      "comment_offset": null,
-      "comment": null,
-      "line": 65
-     },
-     {
-      "name": "FOnStaticSceneUpdated",
-      "offset": 524,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 524,
-      "comment_offset": null,
-      "comment": null,
-      "line": 66
-     },
-     {
-      "name": "FOnUpdateCaption",
-      "offset": 532,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 532,
-      "comment_offset": null,
-      "comment": null,
-      "line": 66
-     },
-     {
-      "name": "FSceneValid",
-      "offset": 540,
-      "size": 1,
-      "type": "Boolean",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 540,
-      "comment_offset": null,
-      "comment": null,
-      "line": 67
-     },
-     {
-      "name": "FSceneLevel",
-      "offset": 541,
-      "size": 1,
-      "type": "Shortint",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 541,
-      "comment_offset": null,
-      "comment": null,
-      "line": 68
-     },
-     {
-      "name": "FOnActivate",
-      "offset": 544,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 544,
-      "comment_offset": null,
-      "comment": null,
-      "line": 69
-     },
-     {
-      "name": "FOnDeactivate",
-      "offset": 552,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 552,
-      "comment_offset": null,
-      "comment": null,
-      "line": 69
-     },
-     {
-      "name": "FOnSelectPlaceHS",
-      "offset": 560,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 560,
-      "comment_offset": null,
-      "comment": null,
-      "line": 69
-     },
-     {
-      "name": "FOnDeselectPlaceHS",
-      "offset": 568,
-      "size": 8,
-      "type": "TNotifyEvent",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 568,
-      "comment_offset": null,
-      "comment": null,
-      "line": 69
-     },
-     {
-      "name": "FPreviewX",
-      "offset": 576,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 576,
-      "comment_offset": null,
-      "comment": null,
-      "line": 70
-     },
-     {
-      "name": "FPreviewY",
-      "offset": 580,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 580,
-      "comment_offset": null,
-      "comment": null,
-      "line": 70
-     },
-     {
-      "name": "FStaticDrawTime",
-      "offset": 584,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 584,
-      "comment_offset": null,
-      "comment": null,
-      "line": 71
-     },
-     {
-      "name": "FDynamicDrawTime",
-      "offset": 588,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 588,
-      "comment_offset": null,
-      "comment": null,
-      "line": 71
-     },
-     {
-      "name": "FStaticUpdateTime",
-      "offset": 592,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 592,
-      "comment_offset": null,
-      "comment": null,
-      "line": 71
-     },
-     {
-      "name": "FDynamicUpdateTime",
-      "offset": 596,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 596,
-      "comment_offset": null,
-      "comment": null,
-      "line": 71
-     },
-     {
-      "name": "FStaticBltTime",
-      "offset": 600,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 600,
-      "comment_offset": null,
-      "comment": null,
-      "line": 72
-     },
-     {
-      "name": "FBltTime",
-      "offset": 604,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 604,
-      "comment_offset": null,
-      "comment": null,
-      "line": 72
-     },
-     {
-      "name": "FIdleTime",
-      "offset": 608,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 608,
-      "comment_offset": null,
-      "comment": null,
-      "line": 72
-     },
-     {
-      "name": "FMaxFrameRate",
-      "offset": 612,
-      "size": 4,
-      "type": "Integer",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 612,
-      "comment_offset": null,
-      "comment": null,
-      "line": 72
-     },
-     {
-      "name": "FOverwrite",
-      "offset": 616,
-      "size": 1,
-      "type": "Boolean",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 616,
-      "comment_offset": null,
-      "comment": null,
-      "line": 73
-     },
-     {
-      "name": "FProgressDlg",
-      "offset": 620,
-      "size": 4,
-      "type": "TProgressDlg",
-      "visibility": "private",
-      "offset_source": "computed",
-      "computed_offset": 620,
-      "comment_offset": null,
-      "comment": null,
-      "line": 74
-     }
-    ]
-   },
-   {
     "name": "THSSEditControl",
     "module": "HSEPack",
     "unit": "HSSEdit",
@@ -7994,6 +7376,624 @@
     "base_offset_source": "classes.json",
     "default_visibility": "public",
     "fields": []
+   },
+   {
+    "name": "THSMEditControl",
+    "module": "HSEPack",
+    "unit": "HSMEdit",
+    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
+    "line": 21,
+    "parent": "TEUser",
+    "size": 16,
+    "size_source": "classes.json",
+    "classes_json_size": 16,
+    "computed_size": 16,
+    "comment_size": 16,
+    "base_offset": 12,
+    "base_offset_source": "classes.json",
+    "default_visibility": "public",
+    "fields": [
+     {
+      "name": "FHSMEdit",
+      "offset": 12,
+      "size": 4,
+      "type": "THSMEdit",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 12,
+      "comment_offset": 12,
+      "comment": "class comment",
+      "line": 23
+     }
+    ]
+   },
+   {
+    "name": "THSMPlaceControl",
+    "module": "HSEPack",
+    "unit": "HSMEdit",
+    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
+    "line": 32,
+    "parent": "TEObject",
+    "size": 24,
+    "size_source": "classes.json",
+    "classes_json_size": 24,
+    "computed_size": 24,
+    "comment_size": 24,
+    "base_offset": 8,
+    "base_offset_source": "classes.json",
+    "default_visibility": "public",
+    "fields": [
+     {
+      "name": "FMode",
+      "offset": 8,
+      "size": 1,
+      "type": "THSMPlaceControlMode",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 8,
+      "comment_offset": 8,
+      "comment": "class comment",
+      "line": 34
+     },
+     {
+      "name": "FTerrainType",
+      "offset": 9,
+      "size": 1,
+      "type": "Shortint",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 9,
+      "comment_offset": 9,
+      "comment": "class comment",
+      "line": 35
+     },
+     {
+      "name": "FHSEngine",
+      "offset": 12,
+      "size": 4,
+      "type": "THSEngine",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 12,
+      "comment_offset": 12,
+      "comment": "class comment",
+      "line": 36
+     },
+     {
+      "name": "FRoadControl",
+      "offset": 16,
+      "size": 4,
+      "type": "TMORTerrainControl",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 16,
+      "comment_offset": 16,
+      "comment": "class comment",
+      "line": 37
+     },
+     {
+      "name": "FHSMEdit",
+      "offset": 20,
+      "size": 4,
+      "type": "THSMEdit",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 20,
+      "comment_offset": 20,
+      "comment": "class comment",
+      "line": 38
+     }
+    ]
+   },
+   {
+    "name": "THSMEdit",
+    "module": "HSEPack",
+    "unit": "HSMEdit",
+    "file": "src/delphi3/HSEPack/edit/Hsmedit.pas",
+    "line": 47,
+    "parent": "TDisplay",
+    "size": 624,
+    "size_source": "classes.json",
+    "classes_json_size": 624,
+    "computed_size": 624,
+    "comment_size": 624,
+    "base_offset": 428,
+    "base_offset_source": "classes.json",
+    "default_visibility": "published",
+    "fields": [
+     {
+      "name": "FBrushSize",
+      "offset": 428,
+      "size": 1,
+      "type": "Byte",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 428,
+      "comment_offset": null,
+      "comment": null,
+      "line": 49
+     },
+     {
+      "name": "FBrushes",
+      "offset": 432,
+      "size": 12,
+      "type": "array[1..3] of TLibraryHS",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 432,
+      "comment_offset": 432,
+      "comment": "class comment",
+      "line": 50
+     },
+     {
+      "name": "FActivated",
+      "offset": 444,
+      "size": 1,
+      "type": "Boolean",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 444,
+      "comment_offset": null,
+      "comment": null,
+      "line": 51
+     },
+     {
+      "name": "FHSEngine",
+      "offset": 448,
+      "size": 4,
+      "type": "THSEngine",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 448,
+      "comment_offset": null,
+      "comment": null,
+      "line": 52
+     },
+     {
+      "name": "FHorzScrollBar",
+      "offset": 452,
+      "size": 4,
+      "type": "TScrollBar",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 452,
+      "comment_offset": null,
+      "comment": null,
+      "line": 53
+     },
+     {
+      "name": "FVertScrollBar",
+      "offset": 456,
+      "size": 4,
+      "type": "TScrollBar",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 456,
+      "comment_offset": null,
+      "comment": null,
+      "line": 53
+     },
+     {
+      "name": "FControl",
+      "offset": 460,
+      "size": 4,
+      "type": "THSMEditControl",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 460,
+      "comment_offset": null,
+      "comment": null,
+      "line": 54
+     },
+     {
+      "name": "FPopupMenu",
+      "offset": 464,
+      "size": 4,
+      "type": "TPopupMenu",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 464,
+      "comment_offset": null,
+      "comment": null,
+      "line": 55
+     },
+     {
+      "name": "FIgnoreMouseDown",
+      "offset": 468,
+      "size": 1,
+      "type": "Boolean",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 468,
+      "comment_offset": null,
+      "comment": null,
+      "line": 56
+     },
+     {
+      "name": "FPlaceControl",
+      "offset": 472,
+      "size": 4,
+      "type": "THSMPlaceControl",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 472,
+      "comment_offset": null,
+      "comment": null,
+      "line": 57
+     },
+     {
+      "name": "FLoadMapFileFilter",
+      "offset": 476,
+      "size": 4,
+      "type": "string",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 476,
+      "comment_offset": null,
+      "comment": null,
+      "line": 58
+     },
+     {
+      "name": "FSaveMapFileFilter",
+      "offset": 480,
+      "size": 4,
+      "type": "string",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 480,
+      "comment_offset": null,
+      "comment": null,
+      "line": 58
+     },
+     {
+      "name": "FHSMapFileName",
+      "offset": 484,
+      "size": 4,
+      "type": "string",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 484,
+      "comment_offset": null,
+      "comment": null,
+      "line": 58
+     },
+     {
+      "name": "FViewMode",
+      "offset": 488,
+      "size": 1,
+      "type": "THSMEditViewMode",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 488,
+      "comment_offset": null,
+      "comment": null,
+      "line": 59
+     },
+     {
+      "name": "FReserved",
+      "offset": 492,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 492,
+      "comment_offset": null,
+      "comment": null,
+      "line": 60
+     },
+     {
+      "name": "FPlaceHS",
+      "offset": 496,
+      "size": 4,
+      "type": "THexagonSprite",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 496,
+      "comment_offset": 496,
+      "comment": "class comment",
+      "line": 61
+     },
+     {
+      "name": "FPlaceDX",
+      "offset": 500,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 500,
+      "comment_offset": 500,
+      "comment": "class comment",
+      "line": 62
+     },
+     {
+      "name": "FPlaceDY",
+      "offset": 504,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 504,
+      "comment_offset": null,
+      "comment": null,
+      "line": 62
+     },
+     {
+      "name": "FHSPlaceControl",
+      "offset": 508,
+      "size": 4,
+      "type": "TEObject",
+      "visibility": "private",
+      "offset_source": "both-agree",
+      "computed_offset": 508,
+      "comment_offset": 508,
+      "comment": "class comment",
+      "line": 63
+     },
+     {
+      "name": "FPlaceOptions",
+      "offset": 512,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 512,
+      "comment_offset": null,
+      "comment": null,
+      "line": 64
+     },
+     {
+      "name": "FOnShowMessage",
+      "offset": 516,
+      "size": 8,
+      "type": "TShowMessageEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 516,
+      "comment_offset": null,
+      "comment": null,
+      "line": 65
+     },
+     {
+      "name": "FOnStaticSceneUpdated",
+      "offset": 524,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 524,
+      "comment_offset": null,
+      "comment": null,
+      "line": 66
+     },
+     {
+      "name": "FOnUpdateCaption",
+      "offset": 532,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 532,
+      "comment_offset": null,
+      "comment": null,
+      "line": 66
+     },
+     {
+      "name": "FSceneValid",
+      "offset": 540,
+      "size": 1,
+      "type": "Boolean",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 540,
+      "comment_offset": null,
+      "comment": null,
+      "line": 67
+     },
+     {
+      "name": "FSceneLevel",
+      "offset": 541,
+      "size": 1,
+      "type": "Shortint",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 541,
+      "comment_offset": null,
+      "comment": null,
+      "line": 68
+     },
+     {
+      "name": "FOnActivate",
+      "offset": 544,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 544,
+      "comment_offset": null,
+      "comment": null,
+      "line": 69
+     },
+     {
+      "name": "FOnDeactivate",
+      "offset": 552,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 552,
+      "comment_offset": null,
+      "comment": null,
+      "line": 69
+     },
+     {
+      "name": "FOnSelectPlaceHS",
+      "offset": 560,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 560,
+      "comment_offset": null,
+      "comment": null,
+      "line": 69
+     },
+     {
+      "name": "FOnDeselectPlaceHS",
+      "offset": 568,
+      "size": 8,
+      "type": "TNotifyEvent",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 568,
+      "comment_offset": null,
+      "comment": null,
+      "line": 69
+     },
+     {
+      "name": "FPreviewX",
+      "offset": 576,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 576,
+      "comment_offset": null,
+      "comment": null,
+      "line": 70
+     },
+     {
+      "name": "FPreviewY",
+      "offset": 580,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 580,
+      "comment_offset": null,
+      "comment": null,
+      "line": 70
+     },
+     {
+      "name": "FStaticDrawTime",
+      "offset": 584,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 584,
+      "comment_offset": null,
+      "comment": null,
+      "line": 71
+     },
+     {
+      "name": "FDynamicDrawTime",
+      "offset": 588,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 588,
+      "comment_offset": null,
+      "comment": null,
+      "line": 71
+     },
+     {
+      "name": "FStaticUpdateTime",
+      "offset": 592,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 592,
+      "comment_offset": null,
+      "comment": null,
+      "line": 71
+     },
+     {
+      "name": "FDynamicUpdateTime",
+      "offset": 596,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 596,
+      "comment_offset": null,
+      "comment": null,
+      "line": 71
+     },
+     {
+      "name": "FStaticBltTime",
+      "offset": 600,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 600,
+      "comment_offset": null,
+      "comment": null,
+      "line": 72
+     },
+     {
+      "name": "FBltTime",
+      "offset": 604,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 604,
+      "comment_offset": null,
+      "comment": null,
+      "line": 72
+     },
+     {
+      "name": "FIdleTime",
+      "offset": 608,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 608,
+      "comment_offset": null,
+      "comment": null,
+      "line": 72
+     },
+     {
+      "name": "FMaxFrameRate",
+      "offset": 612,
+      "size": 4,
+      "type": "Integer",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 612,
+      "comment_offset": null,
+      "comment": null,
+      "line": 72
+     },
+     {
+      "name": "FOverwrite",
+      "offset": 616,
+      "size": 1,
+      "type": "Boolean",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 616,
+      "comment_offset": null,
+      "comment": null,
+      "line": 73
+     },
+     {
+      "name": "FProgressDlg",
+      "offset": 620,
+      "size": 4,
+      "type": "TProgressDlg",
+      "visibility": "private",
+      "offset_source": "computed",
+      "computed_offset": 620,
+      "comment_offset": null,
+      "comment": null,
+      "line": 74
+     }
+    ]
    }
   ],
   "AoWEPACK": [
@@ -49115,7 +49115,7 @@
     "module": "AoWEPACK",
     "unit": "HeroCtrl",
     "file": "src/delphi3/AoWEPACK/HeroCtrl.pas",
-    "line": 55,
+    "line": 52,
     "parent": "TObject",
     "size": 384,
     "size_source": "computed",
@@ -49136,7 +49136,7 @@
       "computed_offset": 4,
       "comment_offset": null,
       "comment": null,
-      "line": 56
+      "line": 53
      },
      {
       "name": "ItemControl",
@@ -49148,7 +49148,7 @@
       "computed_offset": 244,
       "comment_offset": null,
       "comment": null,
-      "line": 57
+      "line": 54
      },
      {
       "name": "HeroControl",
@@ -49160,7 +49160,7 @@
       "computed_offset": 248,
       "comment_offset": null,
       "comment": null,
-      "line": 58
+      "line": 55
      },
      {
       "name": "ReservedFC",
@@ -49172,7 +49172,7 @@
       "computed_offset": 252,
       "comment_offset": null,
       "comment": null,
-      "line": 59
+      "line": 56
      },
      {
       "name": "Players",
@@ -49184,7 +49184,7 @@
       "computed_offset": 320,
       "comment_offset": null,
       "comment": null,
-      "line": 60
+      "line": 57
      },
      {
       "name": "Reserved144",
@@ -49196,7 +49196,7 @@
       "computed_offset": 324,
       "comment_offset": null,
       "comment": null,
-      "line": 61
+      "line": 58
      },
      {
       "name": "LeaderEvent",
@@ -49208,7 +49208,7 @@
       "computed_offset": 380,
       "comment_offset": null,
       "comment": null,
-      "line": 62
+      "line": 59
      }
     ]
    },
@@ -50022,7 +50022,7 @@
     "module": "AoWEPACK",
     "unit": "HeroCtrl",
     "file": "src/delphi3/AoWEPACK/HeroCtrl.pas",
-    "line": 55,
+    "line": 52,
     "parent": "TObject",
     "size": 384,
     "size_source": "computed",
@@ -50043,7 +50043,7 @@
       "computed_offset": 4,
       "comment_offset": null,
       "comment": null,
-      "line": 56
+      "line": 53
      },
      {
       "name": "ItemControl",
@@ -50055,7 +50055,7 @@
       "computed_offset": 244,
       "comment_offset": null,
       "comment": null,
-      "line": 57
+      "line": 54
      },
      {
       "name": "HeroControl",
@@ -50067,7 +50067,7 @@
       "computed_offset": 248,
       "comment_offset": null,
       "comment": null,
-      "line": 58
+      "line": 55
      },
      {
       "name": "ReservedFC",
@@ -50079,7 +50079,7 @@
       "computed_offset": 252,
       "comment_offset": null,
       "comment": null,
-      "line": 59
+      "line": 56
      },
      {
       "name": "Players",
@@ -50091,7 +50091,7 @@
       "computed_offset": 320,
       "comment_offset": null,
       "comment": null,
-      "line": 60
+      "line": 57
      },
      {
       "name": "Reserved144",
@@ -50103,7 +50103,7 @@
       "computed_offset": 324,
       "comment_offset": null,
       "comment": null,
-      "line": 61
+      "line": 58
      },
      {
       "name": "LeaderEvent",
@@ -50115,7 +50115,7 @@
       "computed_offset": 380,
       "comment_offset": null,
       "comment": null,
-      "line": 62
+      "line": 59
      }
     ]
    },
@@ -50499,7 +50499,7 @@
     "module": "AoWEPACK",
     "unit": "HeroCtrl",
     "file": "src/delphi3/AoWEPACK/HeroCtrl.pas",
-    "line": 55,
+    "line": 52,
     "parent": "TObject",
     "size": 384,
     "size_source": "computed",
@@ -50520,7 +50520,7 @@
       "computed_offset": 4,
       "comment_offset": null,
       "comment": null,
-      "line": 56
+      "line": 53
      },
      {
       "name": "ItemControl",
@@ -50532,7 +50532,7 @@
       "computed_offset": 244,
       "comment_offset": null,
       "comment": null,
-      "line": 57
+      "line": 54
      },
      {
       "name": "HeroControl",
@@ -50544,7 +50544,7 @@
       "computed_offset": 248,
       "comment_offset": null,
       "comment": null,
-      "line": 58
+      "line": 55
      },
      {
       "name": "ReservedFC",
@@ -50556,7 +50556,7 @@
       "computed_offset": 252,
       "comment_offset": null,
       "comment": null,
-      "line": 59
+      "line": 56
      },
      {
       "name": "Players",
@@ -50568,7 +50568,7 @@
       "computed_offset": 320,
       "comment_offset": null,
       "comment": null,
-      "line": 60
+      "line": 57
      },
      {
       "name": "Reserved144",
@@ -50580,7 +50580,7 @@
       "computed_offset": 324,
       "comment_offset": null,
       "comment": null,
-      "line": 61
+      "line": 58
      },
      {
       "name": "LeaderEvent",
@@ -50592,7 +50592,7 @@
       "computed_offset": 380,
       "comment_offset": null,
       "comment": null,
-      "line": 62
+      "line": 59
      }
     ]
    },

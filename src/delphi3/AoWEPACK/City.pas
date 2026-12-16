@@ -356,11 +356,6 @@ const
   WoodWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
   StoneWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
 
-
-
-
-
-
 function TCityProductionControl.CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean;
 begin
   case ProductionIDToCityAction(Item.FProductionID) of

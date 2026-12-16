@@ -1143,6 +1143,9 @@ begin
   end;
 end;
 
+
+
+
 function TPlayer.GetLocal: Boolean;
 var
   Control: TPlayerCommunicationControl;
@@ -1150,9 +1153,6 @@ begin Self := Self;
   Control := AoWHSMap.FPlayerCommunicator.PCC;
   if Control <> nil then
     Result := Control.GetPlayers(FPlayerIndex).ConnectionMode in [cmLocal, cmGlobal]
-
-
-
   else Result := True;
 end;
 
@@ -1345,48 +1345,48 @@ begin
   else Count := 0; Result := Count;
 end;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TPlayer.ValidAttackRelation(Player, IndependentRelation: Shortint): Boolean;
 begin
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   Assert(FPlayerIndex <> 0);
   if FPlayerType in [ptCPU1, ptCPU2, ptCPU3, ptCPU4, ptCPU5] then
     Result := FAIValidAttackPlayers[Player]

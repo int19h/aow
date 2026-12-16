@@ -242,11 +242,11 @@ begin
   end;
 end;
 
+
+
+
 procedure TUnitIndexList.SetUnitIndex(Index, Value: Integer);
 begin
-
-
-
   Assert(Index >= 0, 'List index out of bounds (TUnitIndexList)');
   if Index >= Count then Count := Index + 1;
   List^[Index] := Value;

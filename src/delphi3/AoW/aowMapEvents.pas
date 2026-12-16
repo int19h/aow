@@ -761,31 +761,6 @@ begin
   end;
 end;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 procedure ShowHeroUpgrade(Dialog: THeroUpgradeDlg; Event: THeroUpgradeEventLog; Completed: TExecuteDoneEvent);
 begin
   with Dialog do

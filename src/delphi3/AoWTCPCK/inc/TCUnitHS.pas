@@ -29,6 +29,10 @@ begin
   end;
 end;
 
+
+
+
+
 procedure TTacticalCombatUnitHS.CanMoveOn(const Info: HSEngine.THSMoveOnInfo; var MoveResult: HSEngine.THSMoveOnResult); { Combat-info locals have the original eight-byte storage. }
 label Touch; var
   X, Y: Integer;
@@ -65,10 +69,6 @@ begin
   AoWHSSet.FAbilityControl.GetAbility(TCombatMoveControl(Info.Sender).FUnitHS.FSelectedAbility).GetCombatInfo(
     TCombatMoveControl(Info.Sender).FUnitHS.FUnit.FUnit, AbilityInfo.Data);
   if (cttFriend in AbilityInfo.Data.TargetTypes) and (FUnit.GetSide = TCombatMoveControl(Info.Sender).FUnitHS.FUnit.GetSide) then goto Touch;
-
-
-
-
   AoWHSSet.FAbilityControl.GetAbility(TCombatMoveControl(Info.Sender).FUnitHS.FSelectedAbility).GetCombatInfo(
     TCombatMoveControl(Info.Sender).FUnitHS.FUnit.FUnit, EnemyInfo.Data);
   if not (cttEnemy in EnemyInfo.Data.TargetTypes) then Exit;

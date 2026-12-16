@@ -1766,17 +1766,6 @@ begin
   Result := False; end else Result := True;
 end;
 
-
-
-
-
-
-
-
-
-
-
-
 constructor TTornado.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -2038,14 +2027,6 @@ begin
   Result := False; end else Result := True;
 end;
 
-
-
-
-
-
-
-
-
 constructor TVortex.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -2251,10 +2232,6 @@ begin
   else Result := True;
 end;
 
-
-
-
-
 constructor THealingShowers.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -2379,15 +2356,6 @@ begin
   end;
   Result := False;
 end;
-
-
-
-
-
-
-
-
-
 
 type
   TSpellEngineSetFields = packed record

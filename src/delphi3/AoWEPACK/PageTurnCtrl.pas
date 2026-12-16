@@ -64,24 +64,24 @@ begin
   FHalfWidth := FWidth shr 1;
 end;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TPageTurnControl.GetInvCos(Value: Single): Single;
 begin
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   Assert((Value >= -1.0) and (Value <= 1.0));
   if Value >= 0 then Result := FInvCos[Round(Value * 511)]
   else Result := Pi - FInvCos[Round(-Value * 511)];

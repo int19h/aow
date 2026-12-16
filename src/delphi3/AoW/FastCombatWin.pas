@@ -121,41 +121,41 @@ uses AoWWinMan, aowIntGfxMod, E2Globals, E3Globals;
 
 procedure InitializeCombatDialog(Dialog: TFastCombatWindow; Logbook: TCombatLogbook); forward;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 procedure ShowCombatEvent(Dialog: TFastCombatWindow; Event: TCombatEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
   begin
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     Assert(FEvent = nil);
     General.Manager.OverlayPriority := 49;
     FEvent := Event; FEvent.AddRef;

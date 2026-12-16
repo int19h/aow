@@ -75,21 +75,6 @@ begin
   end;
 end;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 procedure TAlignmentBox.SetAlignments(Value: TAlignments);
 var I: Integer;
 begin

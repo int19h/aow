@@ -621,7 +621,6 @@ begin
 end;
 function TAbstractAoWHSMap.UnFogExploreArea(X, Y, Level: Integer; Player: Shortint; Range: Integer): TFogExplorationChanged; var Radius: Integer;
 begin Radius := Range; Assert(Radius <= 15, 'Invalid Unfog Range');
-
   { Original leaves Result undefined when a fog-only operation changes nothing. }
   if not (msEditting in Status) then
   begin
@@ -637,6 +636,7 @@ begin Radius := Range; Assert(Radius <= 15, 'Invalid Unfog Range');
      ((feExploration in Result) and FExplorationEnabled and (Player = FSeatedPlayer))) then
     MapChangedRad(X, Y, Level, Radius);
 end;
+
 procedure TAbstractAoWHSMap.DrawGrid(const SurfaceDesc: TSurfaceDesc);
 var
   X, Y, MaxX, MaxY, Xhp, Yhp, Step: Integer;
@@ -3041,18 +3041,18 @@ begin
 end;
 
 
+
+
+
+
+
+
+
+
+
+
 procedure TAoWHSMap.UnlockRelationsChanged;
 begin
-
-
-
-
-
-
-
-
-
-
   Assert(FRelationsChangedLockCount <> 0, 'Invalid MapChanged Lock usage');
   Dec(FRelationsChangedLockCount);
 end;

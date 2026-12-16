@@ -681,9 +681,9 @@ begin
     Text := Text + '/Transporter(' + IntToStr(FTransporterID) + ')';
 end;
 
+
 function TAIGroupControlTargetList.GetTargets(Index: Integer): TAIGroupControlTarget;
 begin
-
   Assert((Index >= 0) and (Index < FChildren.Count));
   Result := TAIGroupControlTarget(FChildren.List^[Index]);
 end;

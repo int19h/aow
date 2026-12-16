@@ -58,25 +58,25 @@ implementation
 
 uses AoWWinMan, aowIntGfxMod, E3Globals, E2CampaignSupport;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
 var
   Hero: THero;
 begin
   with Dialog do
   begin
-
-
-
-
-
-
-
-
-
-
-
-
-
     Assert(FArmyInfo = nil);
     FDone := Done;
     FArmyInfo := Event; FArmyInfo.AddRef;

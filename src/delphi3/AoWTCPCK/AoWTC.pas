@@ -4144,9 +4144,6 @@ begin
   else SiteCombat := Combat.FExplorationSite = 1;
   if Combat = nil then RandomTerrain := True
   else RandomTerrain := not (SiteCombat or (Combat.FExplorationSite = 2));
-
-
-
   FRandomTerrain := RandomTerrain;
   CombatXLoc := X;
   CombatYLoc := Y;

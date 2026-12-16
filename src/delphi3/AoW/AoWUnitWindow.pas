@@ -478,12 +478,6 @@ begin
   if Enabled then Sender.TextColor := $DFFEFF else Sender.TextColor := $8FA9A0;
 end;
 
-
-
-
-
-
-
 procedure TUnitWindow.HelpClick(Sender: TObject);
 begin
   General.PlayButtonSound(0);
@@ -537,12 +531,6 @@ begin
       T1UseBut.Visible := False;
   end;
 end;
-
-
-
-
-
-
 
 procedure TUnitWindow.T1SbarChange(Sender: TObject);
 begin

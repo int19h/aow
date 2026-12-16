@@ -484,22 +484,6 @@ begin
 
 end;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 procedure TGeneral.ReturnToTitle;
 begin
   AoWEngine.CloseHSM(nil); AoWEngine.CloseCampaign;

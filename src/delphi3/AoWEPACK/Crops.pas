@@ -219,12 +219,6 @@ begin
   else FTerrainType := Info.TerrainType;
 end;
 
-
-
-
-
-
-
 function TCrop.GetTerrainTypeImage(TerrainType: Integer): Integer;
 begin
   Result := TerrainType;

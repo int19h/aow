@@ -169,14 +169,8 @@ end;
 
 function TDynamicIsometricHexagon.GetShowPriority: Integer;
 var
-
-
-
   Xhp, Yhp: Integer;
 begin
-
-
-
   Xhp := TMapField(Owner.Owner).Xhx * 32 + 8;
   Yhp := (TMapField(Owner.Owner).Xhx and 1) * 16 + TMapField(Owner.Owner).Yhx * 32;
   Result := TIsometricHexagonResource(TIsometricHexagon(Owner).FResource).FDynamicLevel shl 26 +

@@ -1620,7 +1620,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 1801,
+   "line": 1790,
    "expression": "TSpellNameView(Pointer(Self)^).Name",
    "view_type": "TSpellNameView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:313",
@@ -1655,7 +1655,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 1969,
+   "line": 1958,
    "expression": "TMapSeatedPlayerView(Pointer(SpellEngine^)^).Reserved[$6D]",
    "view_type": "TMapSeatedPlayerView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:356",
@@ -1694,7 +1694,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 1970,
+   "line": 1959,
    "expression": "TMapSeatedPlayerView(Pointer(SpellEngine^)^).Reserved[$6D]",
    "view_type": "TMapSeatedPlayerView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:356",
@@ -1733,7 +1733,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2072,
+   "line": 2053,
    "expression": "TSpellNameView(Pointer(Self)^).Name",
    "view_type": "TSpellNameView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:313",
@@ -1768,7 +1768,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2126,
+   "line": 2107,
    "expression": "TTargetSelectionView(A2).OnValidate",
    "view_type": "TTargetSelectionView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:321",
@@ -1782,7 +1782,7 @@
     "routine": "TVortex.SetupTargetSelection",
     "type": "TTargetSelectionControl",
     "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-    "line": 2120
+    "line": 2101
    },
    "kind": "other",
    "subkind": "view-class",
@@ -1807,7 +1807,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2280,
+   "line": 2257,
    "expression": "TSpellNameView(Pointer(Self)^).Name",
    "view_type": "TSpellNameView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:313",
@@ -1842,7 +1842,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2328,
+   "line": 2305,
    "expression": "TSpellNameView(Pointer(Self)^).Name",
    "view_type": "TSpellNameView",
    "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:313",
@@ -1877,10 +1877,10 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2420,
+   "line": 2388,
    "expression": "TSpellEngineSetFields(Pointer(A1)^).HSSet",
    "view_type": "TSpellEngineSetFields",
-   "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:2412",
+   "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:2380",
    "through_pointer": true,
    "routine": "RegisterGlobalTargetSpells",
    "base": "A1",
@@ -1891,7 +1891,7 @@
     "routine": "RegisterGlobalTargetSpells",
     "type": "TAoWEngine",
     "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-    "line": 2417
+    "line": 2385
    },
    "kind": "view-record",
    "view_member": "HSSet",
@@ -1916,10 +1916,10 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2438,
+   "line": 2406,
    "expression": "TSpellEngineSetFields(Pointer(A1)^).HSSet",
    "view_type": "TSpellEngineSetFields",
-   "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:2412",
+   "view_type_declared_at": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas:2380",
    "through_pointer": true,
    "routine": "UnregisterGlobalTargetSpells",
    "base": "A1",
@@ -1931,7 +1931,7 @@
     "routine": "UnregisterGlobalTargetSpells",
     "type": "Integer",
     "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-    "line": 2435
+    "line": 2403
    },
    "kind": "view-record",
    "view_member": "HSSet",
@@ -3330,7 +3330,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-   "line": 534,
+   "line": 335,
    "expression": "PP4TokenExecuterState(TE)^.ExecuteCount",
    "view_type": "TP4TokenExecuterState",
    "view_type_declared_at": "src/delphi3/AoWEPACK/inc/Combat.pas:831",
@@ -3344,7 +3344,7 @@
     "routine": "TSpellTE.Execute",
     "type": "TTokenExecuter",
     "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-    "line": 526
+    "line": 331
    },
    "kind": "view-record",
    "view_member": "ExecuteCount",
@@ -3368,7 +3368,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-   "line": 537,
+   "line": 338,
    "expression": "PP4TokenExecuterState(TE)^.ExecuteCount",
    "view_type": "TP4TokenExecuterState",
    "view_type_declared_at": "src/delphi3/AoWEPACK/inc/Combat.pas:831",
@@ -3382,7 +3382,7 @@
     "routine": "TSpellTE.Execute",
     "type": "TTokenExecuter",
     "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-    "line": 526
+    "line": 331
    },
    "kind": "view-record",
    "view_member": "ExecuteCount",
@@ -3406,7 +3406,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-   "line": 914,
+   "line": 976,
    "expression": "PP4MapUnitControl(AoWHSMap)^.UnitControl",
    "view_type": "TP4MapUnitControl",
    "view_type_declared_at": "src/delphi3/AoWEPACK/inc/Combat.pas:822",
@@ -3443,7 +3443,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-   "line": 930,
+   "line": 992,
    "expression": "PP4MapUnitControl(AoWHSMap)^.UnitControl",
    "view_type": "TP4MapUnitControl",
    "view_type_declared_at": "src/delphi3/AoWEPACK/inc/Combat.pas:822",
@@ -3480,7 +3480,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/Spells.PAS",
-   "line": 1092,
+   "line": 1154,
    "expression": "PP4MapUnitControl(AoWHSMap)^.UnitControl",
    "view_type": "TP4MapUnitControl",
    "view_type_declared_at": "src/delphi3/AoWEPACK/inc/Combat.pas:822",
@@ -14759,7 +14759,7 @@
   {
    "name": "TSpellRegistryFields",
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2130,
+   "line": 2111,
    "kind": "padding-record",
    "packed": true,
    "section": "implementation",
@@ -14786,7 +14786,7 @@
   {
    "name": "TSpellEngineSetFields",
    "file": "src/delphi3/AoWEPACK/GlobalTargetSpells.pas",
-   "line": 2412,
+   "line": 2380,
    "kind": "padding-record",
    "packed": true,
    "section": "implementation",
@@ -17833,7 +17833,7 @@
   {
    "name": "THSMHeader",
    "file": "src/delphi3/HSEPack/HSEngine.pas",
-   "line": 4919,
+   "line": 4887,
    "why": "record with Reserved/padding members but no use as a view over an object"
   },
   {
@@ -17858,7 +17858,7 @@
  "excluded_record_casts": [
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 2394,
+   "line": 2389,
    "expression": "TBattleFieldInfo(Pointer(Msg.Param[0])^)",
    "view_type": "TBattleFieldInfo",
    "base": "Msg.Param[0]",

@@ -514,7 +514,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 613,
+   "line": 597,
    "cast_type": "TMWindow",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -534,7 +534,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 613,
+   "line": 597,
    "cast_type": "TMWindow",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -554,7 +554,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 614,
+   "line": 598,
    "cast_type": "TMWindow",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -574,7 +574,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 614,
+   "line": 598,
    "cast_type": "TMWindow",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -594,7 +594,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 641,
+   "line": 625,
    "cast_type": "TVideoDialog",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -614,7 +614,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 641,
+   "line": 625,
    "cast_type": "TVideoDialog",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -634,7 +634,7 @@
   },
   {
    "file": "src/delphi3/AoW/AoWWinMan.pas",
-   "line": 641,
+   "line": 625,
    "cast_type": "TVideoDialog",
    "cast_type_kind": "class",
    "routine": "StartGame",
@@ -786,7 +786,7 @@
   },
   {
    "file": "src/delphi3/AoW/E3EventDialogs.pas",
-   "line": 14,
+   "line": 13,
    "kind": "absolute-alias",
    "name": "HelpWindow",
    "type": "THelpWindow",
@@ -797,7 +797,7 @@
   },
   {
    "file": "src/delphi3/AoW/E3EventDialogs.pas",
-   "line": 21,
+   "line": 20,
    "kind": "absolute-alias",
    "name": "TutorialWindow",
    "type": "TTutorialWindow",
@@ -1378,7 +1378,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 365,
+   "line": 360,
    "kind": "pointer-view-constant",
    "subkind": "object-cell",
    "name": "WorldMap",
@@ -1391,7 +1391,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 366,
+   "line": 361,
    "kind": "pointer-view-constant",
    "subkind": "object-cell",
    "name": "WorldSet",
@@ -1404,7 +1404,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 367,
+   "line": 362,
    "kind": "pointer-view-constant",
    "subkind": "object-cell",
    "name": "WorldEngine",
@@ -1417,7 +1417,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 369,
+   "line": 364,
    "kind": "pointer-view-constant",
    "subkind": "value-cell",
    "name": "RandomSeed",
@@ -1430,7 +1430,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 371,
+   "line": 366,
    "kind": "pointer-view-constant",
    "subkind": "data",
    "name": "RaceTerrainTable",
@@ -1443,7 +1443,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 372,
+   "line": 367,
    "kind": "pointer-view-constant",
    "subkind": "data",
    "name": "StatusNames",
@@ -1456,7 +1456,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 373,
+   "line": 368,
    "kind": "pointer-view-constant",
    "subkind": "data",
    "name": "RaceNames",
@@ -1469,7 +1469,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 384,
+   "line": 379,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "CapturedText",
@@ -1482,7 +1482,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 385,
+   "line": 380,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "MaxUpgradeText",
@@ -1495,7 +1495,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 386,
+   "line": 381,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "MaxFortifyText",
@@ -1508,7 +1508,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 387,
+   "line": 382,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "BaseIncomeText",
@@ -1521,7 +1521,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 388,
+   "line": 383,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "XCropFieldsText",
@@ -1534,7 +1534,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 389,
+   "line": 384,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "ProducingMerchandiseText",
@@ -1547,7 +1547,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 390,
+   "line": 385,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "GoldRushText",
@@ -1560,7 +1560,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 391,
+   "line": 386,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "CityText",
@@ -1573,7 +1573,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 392,
+   "line": 387,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "RebellionText",
@@ -1586,7 +1586,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 393,
+   "line": 388,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "RaceRelationXText",
@@ -1599,7 +1599,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 394,
+   "line": 389,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "TerrainPenaltyXText",
@@ -1612,7 +1612,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 395,
+   "line": 390,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "TerrainBonusXText",
@@ -1625,7 +1625,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 396,
+   "line": 391,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "AverageText",
@@ -1638,7 +1638,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 397,
+   "line": 392,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "StrongText",
@@ -1651,7 +1651,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 398,
+   "line": 393,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "WeakText",
@@ -1664,7 +1664,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 399,
+   "line": 394,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "OccupationForcesXText",
@@ -1677,7 +1677,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 400,
+   "line": 395,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "CityBattleWonText",
@@ -1690,7 +1690,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 401,
+   "line": 396,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "CityBattleLostText",
@@ -1703,7 +1703,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 402,
+   "line": 397,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "CityBattleDrawnText",
@@ -1716,7 +1716,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 403,
+   "line": 398,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "NotEnoughGold",
@@ -1729,7 +1729,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 404,
+   "line": 399,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "WarningText",
@@ -1742,7 +1742,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 405,
+   "line": 400,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "WoodenWallText",
@@ -1755,7 +1755,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/City.pas",
-   "line": 406,
+   "line": 401,
    "kind": "pointer-view-constant",
    "subkind": "resourcestring",
    "name": "StoneWallText",
@@ -2376,7 +2376,7 @@
   },
   {
    "file": "src/delphi3/AoWEPACK/inc/AoWHSMap.PAS",
-   "line": 3090,
+   "line": 3075,
    "cast_type": "TAoWHSMap",
    "cast_type_kind": "class",
    "routine": "TAoWHSMap.GetTurnTimeLeft",
