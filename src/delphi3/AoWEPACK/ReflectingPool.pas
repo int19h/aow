@@ -96,8 +96,8 @@ end;
 function ComparePools(Item1, Item2: Pointer): Integer;
 begin Result := Integer(Item1) - Integer(Item2); end;
 
-procedure TReflectingPool.NewFrame(Sender: TObject); { Unmatched: tried stage frame quotient before count getter; reverse quotient/count comparison operands; staged quotient with typed Self and pool result cast. }
-var List: TPlayerStructureList; Pool: TPlayerStructure;
+type TPoolCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end; { K81: never instantiated; this override position gives the original registers for both centering calls } procedure TReflectingPool.NewFrame(Sender: TObject);
+var List: TPlayerStructureList; Pool: TPlayerStructure; Q: Integer;
 begin
   if AoWHSMap.FSeatedPlayer = FPlayer then
   begin
@@ -108,14 +108,14 @@ begin
       ListReflectingPools(List);
       List.RemoveChild(Self);
       List.Sort(ComparePools);
-      if FCenterFrame div 8 < List.Count then
+      Q := FCenterFrame div 8; if Q < List.Count then
       begin
-        Pool := List.GetStructure(FCenterFrame div 8);
-        AoWHSMap.CenterViewTo(Pool.GetXhx, Pool.GetYhx, Pool.GetLhx);
+        Pool := List.GetStructure(Q);
+        TPoolCenterView(AoWHSMap).CenterViewTo(Pool.GetXhx, Pool.GetYhx, Pool.GetLhx);
       end
       else
       begin
-        AoWHSMap.CenterViewTo(GetXhx, GetYhx, GetLhx);
+        TPoolCenterView(AoWHSMap).CenterViewTo(GetXhx, GetYhx, GetLhx);
         DeactivatePoolCentering;
       end;
       List.Free;

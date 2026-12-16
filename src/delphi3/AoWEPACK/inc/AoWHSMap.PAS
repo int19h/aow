@@ -2499,38 +2499,38 @@ begin
 end;
 
 
-procedure TAoWHSMap.ResetSeatedPlayerView; { Read the fallback army once, as in the original. } { Tried Self identity, Pointer identity, typed with; scalar coordinates and typed player identity; still differs. }
+type TSeatCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end; { K81: never instantiated; this override position gives the original frame for the centering call } procedure TAoWHSMap.ResetSeatedPlayerView; { Read the fallback army once, as in the original; separate Shortint coordinates and the inverted branches give the original frame and block order. }
 var
   Player: TPlayer; Army: TArmy;
-  XYL: Integer;
+  X, Y, L: Shortint;
 begin
   if FSeatedPlayer <> -1 then
   begin
     Player := FPlayers.GetPlayers(FSeatedPlayer);
-    if Shortint(Player.FViewX) > 0 then
+    if Shortint(Player.FViewX) <= 0 then
     begin
-      WordRec(LongRec(XYL).Lo).Lo := Player.FViewX;
-      WordRec(LongRec(XYL).Lo).Hi := Player.FViewY;
-      WordRec(LongRec(XYL).Hi).Lo := Player.FViewL;
-    end
-    else
-    begin
-      Player.GetLeaderLocation(Shortint(WordRec(LongRec(XYL).Lo).Lo), Shortint(WordRec(LongRec(XYL).Lo).Hi), Shortint(WordRec(LongRec(XYL).Hi).Lo));
-      if Shortint(WordRec(LongRec(XYL).Lo).Lo) = -1 then
-        if Player.FArmies.Count = 0 then
+      Player.GetLeaderLocation(X, Y, L);
+      if X = -1 then
+        if Player.FArmies.Count <> 0 then
         begin
-          WordRec(LongRec(XYL).Lo).Lo := 0;
-          WordRec(LongRec(XYL).Lo).Hi := 0;
-          WordRec(LongRec(XYL).Hi).Lo := 0;
+          Army := Player.FArmies.GetArmy(0); X := Shortint(Army.FX);
+          Y := Shortint(Army.FY);
+          L := Shortint(Army.FL);
         end
         else
         begin
-          Army := Player.FArmies.GetArmy(0); WordRec(LongRec(XYL).Lo).Lo := Army.FX;
-          WordRec(LongRec(XYL).Lo).Hi := Army.FY;
-          WordRec(LongRec(XYL).Hi).Lo := Army.FL;
+          X := 0;
+          Y := 0;
+          L := 0;
         end;
+    end
+    else
+    begin
+      X := Shortint(Player.FViewX);
+      Y := Shortint(Player.FViewY);
+      L := Shortint(Player.FViewL);
     end;
-    CenterViewTo(Shortint(WordRec(LongRec(XYL).Lo).Lo), Shortint(WordRec(LongRec(XYL).Lo).Hi), Shortint(WordRec(LongRec(XYL).Hi).Lo));
+    TSeatCenterView(Self).CenterViewTo(X, Y, L);
   end;
 end;
 
