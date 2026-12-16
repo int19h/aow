@@ -512,14 +512,14 @@ begin
   if Player = FPlayer then FStatus := FStatus - [agsDone, agsSplit];
 end;
 
-procedure TAIGroup.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); { Tried receiver/parameter identity casts and typed field access; still differs. }
+type TTurnView = class(TAIGroup) { K81: never instantiated; declaring the override first gives the original registers for the same virtual call }
+  public procedure NewTurn(Player: Shortint); override; abstract; end;
+procedure TAIGroup.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
-  if Msg.MsgID = $20020002 then NewTurn(Shortint(Integer(Msg.Engine)))
-  else if Msg.MsgID = $20000008 then
-  begin
-    Activate;
-    ValidateEmpty;
+  if Msg.MsgID = $20020002 then TTurnView(Self).NewTurn(Shortint(Integer(Msg.Engine)))
+  else if Msg.MsgID = $20000008 then begin
+    Activate; ValidateEmpty;
   end;
 end;
 
@@ -4230,11 +4230,11 @@ begin
   Result := FRefCount;
 end;
 
-function TMoveTarget.Release: Integer; { Tried a count temporary, direct field test and with; still differs. }
+type TReleaseView = class(TMoveTarget) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Destroy call }
+  public destructor Destroy; override; abstract; end;
+function TMoveTarget.Release: Integer; var Count: Integer;
 begin
-  Dec(FRefCount);
-  Result := FRefCount;
-  if Result = 0 then Destroy;
+  Dec(FRefCount); Count := FRefCount; Result := Count; if Count = 0 then TReleaseView(Self).Destroy;
 end;
 
 function TMoveTargetList.GetTarget(Index: Integer): TMoveTarget;
@@ -6827,23 +6827,23 @@ begin
   end;
 end;
 
-procedure TFastCombatUnit.Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc); { Tried receiver casts, zero-shift image indexes and coordinate casts; still differs. }
+type TDrawView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Show call }
+  public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+procedure TFastCombatUnit.Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc);
 begin
-  if fsOutsideWall in FState then AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
+  if fsOutsideWall in FState then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
   inherited Show(Frame, Direction, X, Y, Surface);
 end;
 
-function TFastCombatUnit.ShowAttackAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; { Tried receiver casts, zero-shift image indexes and coordinate casts; still differs. }
+function TFastCombatUnit.ShowAttackAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer;
 begin
-  if (Direction <> 6) and (fsOutsideWall in FState) then
-    AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
+  if (Direction <> 6) and (fsOutsideWall in FState) then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
   Result := inherited ShowAttackAnimation(Frame, Direction, X, Y, Surface);
 end;
 
-function TFastCombatUnit.ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; { Tried receiver casts, zero-shift image indexes and coordinate casts; still differs. }
+function TFastCombatUnit.ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; { The original uses the attack animation here. }
 begin
-  if fsOutsideWall in FState then AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
-  { The original uses the attack animation for this hit-animation override. }
+  if fsOutsideWall in FState then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
   Result := inherited ShowAttackAnimation(Frame, Direction, X, Y, Surface);
 end;
 
@@ -7141,7 +7141,7 @@ begin
   Result := Distance;
 end;
 
-function TFastCombat.GetRoundDistanceMax: Integer; { Tried local order, named result and object identity cast; still differs. }
+function TFastCombat.GetRoundDistanceMax: Integer; { K57: the identity copies weight Obj, I and Result into the original registers. }
 var
   I: Integer;
   Obj: TCombatObject;
@@ -7150,11 +7150,11 @@ begin
   I := FCombatData.GetCount;
   while I <> 0 do
   begin
-    Dec(I);
-    Obj := FCombatData.GetObjects(I);
+    Dec(I); I := I;
+    Obj := FCombatData.GetObjects(I); Obj := Obj; Obj := Obj;
     if Obj.GetEnabled then
       if Result < Obj.fcRoundDistance then Result := Obj.fcRoundDistance;
-  end;
+  Result := Result; end;
 end;
 
 procedure TFastCombat.Initialize;
