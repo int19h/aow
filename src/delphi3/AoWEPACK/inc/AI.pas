@@ -308,6 +308,8 @@ begin
   { Original checks player status at $45; Unknown is not cleared before appending. }
 end;
 
+
+
 procedure TAIPlayerControl.ListIdealPeaceWarPlayers(Peace, War: TByteList);
 var
   I: Integer;
@@ -364,8 +366,6 @@ begin
   begin
     Item := Players[Players.Count div 2]; MiddlePlayer := Item.A;
     { The middle player relation is evaluated directly below. }
-
-
     if AoWHSMap.FRaces.GetRace(AoWHSMap.FPlayers.GetPlayers(FPlayer.FPlayerIndex).FPlayerRace).GetDefaultRaceRelation(AoWHSMap.FPlayers.GetPlayers(MiddlePlayer).FPlayerRace) in [sHostile, sWary] then War.Add(MiddlePlayer)
     else Peace.Add(MiddlePlayer);
   end;
@@ -423,6 +423,8 @@ begin
   else Result := False;
 end;
 
+
+
 function TAIPlayerControl.CanDeclareWar(Player: Byte): Boolean;
 var
   Peace, War, Unknown, IdealPeace, IdealWar: TByteList;
@@ -458,8 +460,6 @@ begin
     end;
     Result := not ((WarCount > PeaceCount) and
       (FPlayer.FDiplomaticRelations.GetHistory(Shortint(Player)).GetRelationOnDay(0) <> drWar));
-
-
     Peace.Free;
     War.Free;
     Unknown.Free;

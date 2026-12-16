@@ -1235,9 +1235,11 @@ begin
   end;
 end;
 
+
+
+
+
 constructor TAoWHSMap.Create(AOwner: Engine.TECustomNode);
-
-
 begin
   inherited Create(AOwner);
   FItemControl := TItemControl.Create(nil);
@@ -1307,8 +1309,6 @@ begin
   FStructureChangedEvents := TEventList.Create;
   FTokenControlActivatedEvents := TEventList.Create;
   FUnitChangedEvents := TEventList.Create;
-
-
   FUnitChangedEvents.Add(FTargetSelection.UnitChanged);
   FArmyDestroyedEvents := TEventList.Create;
   FArmyDestroyedEvents.Add(FSelectedArmy.OnDestroyArmy);

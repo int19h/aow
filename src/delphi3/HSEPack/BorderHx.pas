@@ -81,12 +81,8 @@ end;
 
 function TBorderHexagon.GetShowPriority: Integer;
 var
-
-
   Xhp, Yhp: Integer;
 begin
-
-
   Xhp := TMapField(Owner).Xhx * 32 + 8;
   Yhp := (TMapField(Owner).Xhx and 1) * 16 + TMapField(Owner).Yhx * 32;
   Result := (Yhp + 32) shl 13 + 11 shl 26 + (Xhp + 8);

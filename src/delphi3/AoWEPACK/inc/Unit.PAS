@@ -105,13 +105,13 @@ end;
 
 
 
+
+
 destructor TAbstractUnit.Destroy;
 begin
   if usActivated in FUnitStatus then Deactivate;
   if AoWHSMap <> nil then
   begin
-
-
     AoWHSMap.UnitDestroyed(Self);
   end;
   inherited Destroy;
@@ -587,10 +587,10 @@ begin
 end;
 
 
+
+
 function TAbstractUnit.GetOwnerName: string;
 begin
-
-
   Result := TranslateRStr(InherentRStr);
 end;
 function TAbstractUnit.RemoveAbility(A1: Integer): Boolean;
@@ -1408,9 +1408,9 @@ begin
 end;
 
 
+
+
 procedure TAbstractUnit.Changed;
-
-
 begin
   if usActivated in FUnitStatus then
   begin

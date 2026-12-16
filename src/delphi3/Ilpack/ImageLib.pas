@@ -6689,8 +6689,6 @@ var
   ACol, ARow: Integer;
   R: TGridRect;
 begin { Tried zero shift, receiver cast and with scope; extra Index save remains. }
-
-
   IndexToCell(Index, ACol, ARow);
   if SelectCell(ACol, ARow) then
   begin

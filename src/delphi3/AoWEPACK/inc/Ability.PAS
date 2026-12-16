@@ -659,15 +659,15 @@ asm
   MOV AL, 1
 end;
 
+
+
+
+
+
+
+
+
 procedure TUnitSelector.Setup(Source: TAbstractUnit; Units: TUnitList);
-
-
-
-
-
-
-
-
 var
   I: Integer;
 begin
@@ -1591,17 +1591,17 @@ end;
 procedure TAbility.CombatDone(A1: TCombatObject);
 begin
 end;
+
+
+
+
+
+
+
 function TAbility.CanActivate(A1: TAbilityOwner; var A2: string): Boolean;
 begin
   A2 := '';
   Result := acAction in GetControlType(A1);
-
-
-
-
-
-
-
 end;
 function TAbility.Activate(A1: TAbilityOwner; var A2: string): Boolean;
 var
@@ -1621,18 +1621,18 @@ begin
   end
   else Result := False;
 end;
+
+
+
+
+
+
+
+
 function TAbility.CanActivateCombat(A1: TAbilityOwner; var A2: string): Boolean;
 begin
   A2 := '';
   Result := acCombatAction in GetControlType(A1);
-
-
-
-
-
-
-
-
 end;
 function TAbility.ActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean;
 var
