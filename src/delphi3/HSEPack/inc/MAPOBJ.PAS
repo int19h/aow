@@ -757,16 +757,16 @@ procedure TAbstractRoad.NeighbourTerrainChanged(HN: Integer; const Msg: THSTerra
 begin
   UpdateTransitions;
 end;
-procedure TAbstractRoad.ChangeTerrain(const Msg: THSTerrainInfo);
+type TRoadView = class(TAbstractRoad) public procedure SetResource(Value: TMapObjectResource); override; abstract; end; { Re-declared override makes the call bind the resource register like the original. } procedure TAbstractRoad.ChangeTerrain(const Msg: THSTerrainInfo);
 var
   R: TMapObjectResource;
-begin { Tried Pointer staging, object type and receiver/result casts; resource register still differs. }
+begin
   if (Msg.HN = 0) and (GetTerrain(0) <> Msg.TerrainType) then
   begin
     R := TAbstractRoadResource(FResource).GetRoadControl.GetRndResource(Msg.TerrainType, FResource.ClassID);
     if R <> nil then
     begin
-      SetResource(R);
+      TRoadView(Self).SetResource(R);
       UpdateTransitions;
       FResource.FEngine.FHSMap.FMapContainer.FMap.InvalidateStaticScene(GetXhx, GetYhx, GetLhx);
     end
