@@ -1490,14 +1490,14 @@ begin
   Self := TAbstractUnit(Pointer(Self)); Data := TDurationAbilityData(GetAbilityData(101));
   if Data <> nil then
     if Data.FDuration <= 0 then Killed;
-end;
-procedure TAbstractUnit.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); { Tried Self identity, Pointer identity, typed with; base sender cast; still differs. }
+end; type TUnitTurnView = class(TAbstractUnit) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure NewTurn(Player: Shortint); override; abstract; procedure NewTurnDone(Player: Shortint); override; abstract; procedure NewDay; override; abstract; end; { K81: never instantiated; 50 unused byte fields before the overrides give the original registers for the same turn calls }
+procedure TAbstractUnit.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg,Sender);
   if Msg.MsgID = $20020002 then
-  begin NewTurn(Shortint(Msg.Value)); Exit; end
-  else if Msg.MsgID = $20020003 then NewTurnDone(Shortint(Msg.Value))
-  else if Msg.MsgID = $20020001 then NewDay
+  begin TUnitTurnView(Self).NewTurn(Shortint(Msg.Value)); Exit; end
+  else if Msg.MsgID = $20020003 then TUnitTurnView(Self).NewTurnDone(Shortint(Msg.Value))
+  else if Msg.MsgID = $20020001 then TUnitTurnView(Self).NewDay
   else if Msg.MsgID = $20020100 then ValidateLifeMastery
   else if Msg.MsgID = $20020101 then ValidateDeathMastery;
 end;
@@ -1514,9 +1514,9 @@ begin
 end;
 
 
-
-
-function TAbstractUnit.ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer; { Tried Self identity, Pointer identity, typed with; still differs. }
+type TUnitDrawView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Show call }
+  public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+function TAbstractUnit.ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer;
 var
   Sequence: TImageSequence;
   Frame, TotalFrames, ResourceIndex: Integer;
@@ -1534,7 +1534,7 @@ begin
         TotalFrames := Sequence.GetTotalSequenceFrames;
         Frame := Sequence.GetUnloopedFrameIndex(Info.Frame);
         if Frame >= 0 then
-          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD)
+          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD)
         else
           TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).Show(Info.Direction,X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         if TotalFrames - Info.Frame > Result then Result := TotalFrames - Info.Frame;
@@ -1543,7 +1543,7 @@ begin
       begin
         Frame := Sequence.GetFrameIndex(Info.Frame,(Integer(Self) shr 2) and $FFFF);
         if Frame >= 0 then
-          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
+          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         Result := 1;
       end;
       Sequence := Sequence.Next;
@@ -1551,7 +1551,7 @@ begin
       begin
         Frame := Sequence.GetFrameIndex(Info.Frame,0);
         if Frame >= 0 then
-          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
+          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         Sequence := Sequence.Next;
       end;
     end

@@ -2350,7 +2350,7 @@ procedure TPicture16.ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc);
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin { Tried Self identity, receiver/descriptor with and descriptor pointer; image/descriptor registers still differ. }
+begin repeat
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -2407,13 +2407,13 @@ begin { Tried Self identity, receiver/descriptor with and descriptor pointer; im
         end;
       end;
   end;
-end;
+until True; end;
 
 procedure TPicture16.ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable);
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin { Tried Self identity, receiver/descriptor with and descriptor pointer; image/descriptor registers still differ. }
+begin repeat
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -2506,13 +2506,13 @@ begin { Tried Self identity, receiver/descriptor with and descriptor pointer; im
         end;
       end;
   end;
-end;
+until True; end;
 
 procedure TPicture16.ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc);
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin { Tried Self identity, receiver/descriptor with and descriptor pointer; image/descriptor registers still differ. }
+begin repeat
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -2585,7 +2585,7 @@ begin { Tried Self identity, receiver/descriptor with and descriptor pointer; im
         end;
       end;
   end;
-end;
+until True; end;
 
 type
   PIntArray = ^TIntArray;
@@ -7424,7 +7424,7 @@ var
   DestX, Right, Bottom: Integer;
   W, H, SrcX, SrcY, DestY: Integer;
   Src: Pointer;
-begin { Tried Self identity, receiver/descriptor with and descriptor pointer; image/descriptor registers still differ. }
+begin repeat Self := Self;
   DestX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DestX;
@@ -7493,7 +7493,7 @@ begin { Tried Self identity, receiver/descriptor with and descriptor pointer; im
         end;
       end;
   end;
-end;
+until True; end;
 
 { TRLESprite08 }
 

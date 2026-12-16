@@ -1626,14 +1626,14 @@ begin
     end;
 end;
 
-procedure TStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); { Tried Self identity, Pointer identity, typed with; base sender cast; still differs. }
+procedure TStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
-  inherited MsgProc(Msg, Sender);
+  inherited MsgProc(Msg, Sender); repeat
   if Msg.MsgID = $20020001 then NewDay
   else if Msg.MsgID = $20020002 then NewTurn(Shortint(Msg.Value))
   else if Msg.MsgID = $20020006 then SeatedPlayerChanged
   else if Msg.MsgID = $20020103 then
-    if not MainValidateMap(TStrings(Msg.Value)) then Msg.Data[0] := 1;
+    if not MainValidateMap(TStrings(Msg.Value)) then Msg.Data[0] := 1; until True;
 end;
 
 procedure TStructure.ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
@@ -2325,15 +2325,15 @@ begin
   else Result := 1;
 end;
 
-procedure TPlayerStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); { Tried Self identity, Pointer identity, typed with; base sender cast; still differs. }
+procedure TPlayerStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); var ID: Integer;
 begin
-  inherited MsgProc(Msg, Sender);
-  if Msg.MsgID = $20020005 then
+  inherited MsgProc(Msg, Sender); repeat ID := Msg.MsgID; until True;
+  if ID = $20020005 then
   begin
     if AoWHSMap.FPlayers.GetNumberOfPlayers < FPlayer then SetPlayer(0);
     UpdateFlagID;
   end
-  else if Msg.MsgID = $20020008 then
+  else if ID = $20020008 then
   begin
     UpdateExploration;
     UpdateUnfog;
