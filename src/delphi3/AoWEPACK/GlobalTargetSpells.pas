@@ -1382,11 +1382,11 @@ begin
   TMapField(Owner).UpdateMapField;
 end;
 
-procedure TWatcherHS.RemoveFromMap; { Tried receiver/owner casts and alternate pointer local types; still differs. }
+procedure TWatcherHS.RemoveFromMap; { K81: TAoWMapField selects its UpdateMapField declaration at the same slot, keeping the owner in EBX }
 var
-  MapF: TMapField;
+  MapF: TAoWMapField;
 begin
-  MapF := TMapField(Owner);
+  MapF := TAoWMapField(Owner);
   inherited RemoveFromMap;
   MapF.UpdateMapField;
 end;
