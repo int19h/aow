@@ -680,10 +680,10 @@ begin
   FShellAnimation := saFade;
   FShellEndFrame := AoWE.AoWHSMap.Frame + 20;
 end;
-
-procedure TCityOverlayHS.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { Unmatched: tried intensity before coordinates and index after frame. }
+type TCityImageView = class(TLibraryImage) public procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end;
+procedure TCityOverlayHS.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { ShowBlended through a view whose override comes first in its class }
 var
-  Xhp, Yhp, Intensity, Index, Frame: Integer;
+  Intensity, Xhp, Yhp, Index, Frame: Integer;
   Sequence: TImageSequence;
 begin
   HXtoHP(FCity.FXhx, FCity.FYhx, Xhp, Yhp);
@@ -699,10 +699,10 @@ begin
       begin
         Index := Sequence.GetFrameIndex(0, 0);
         if Sequence = FCity.FResource.ImageSequenceList.ImageSequences[17] then
-          Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
+          TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
             YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity])
         else
-          Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
+          TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
             YhpSurf + Sequence.dYshift, SurfaceDesc, AlphaBlendTable.LookupTables[Intensity]);
         Sequence := Sequence.Next;
       end;
@@ -717,7 +717,7 @@ begin
         begin
           Index := Sequence.GetFrameIndex(0, 0);
           if Sequence.ImageLibrary.ImageExist(Index) then
-            Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
+            TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
               YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity]);
         end
         else
@@ -753,7 +753,7 @@ begin
               end;
           end;
         end;
-        Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
+        TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
           YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity]);
       end;
     end;
