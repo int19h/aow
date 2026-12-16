@@ -75,6 +75,8 @@
 | Hidden record buffers below a spilled parameter | View a virtual procedure's final var argument as a record result when the calling sequences agree (K91, trick). |
 | Global address cached across calls and a Boolean spilled | Use the same local for both branches of the Boolean test (K92, trick). |
 | Extra sign extension after an enum mask | Compare a saved ordinal with direct Ord expressions in the guard and subscript (K93). |
+| One base plus fixed offsets instead of independent table pointers | Give each row its own typed constant (K95). |
+| An extra stack slot or the wrong loop counter | Reuse a local whose earlier value is dead (K96, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4483,3 +4485,59 @@ That leaves just the load of R.Top in the palette loop. Writing
 EAX and its Top into ECX. Plain `R.Top` uses ECX twice. A separate
 PRect local assigned @R also works. Keep the later R.Left read
 unchanged.
+
+### K95. Separate typed constants give separate induction pointers
+
+In P2InitializeMovePoints, eight consecutive TMovePointTable values
+in one array use a single pointer with displacements of $100, $200
+and so on. Giving each value its own typed constant P2Move0 through
+P2Move7 makes Delphi 3 maintain eight pointers. The stack allocation
+grows from $18 to $50. Keep the template order and the tests for bits
+1, 4, 2, 8, $10, $20, $40 and $80 in that order.
+
+**Stack slot trick, O+.** Declare Moves before Mask, then Overlay
+before Terrain. Reversing just the last two swaps [ESP+8] and [ESP+$C]
+at the initializations and decrements of the two loop counts. Check
+the data at each address as well as the instructions. The instruction
+comparison can hide a reference to the wrong table.
+
+### K96. Reuse locals across disjoint parts of a method
+
+**Allocator tricks, O+.** TMoveSelector.ShowMovePaths uses J first as
+an index and then as the turn count. X1 later holds the result of
+MovePointsToPos. Their earlier values are dead. This gives the turn
+count EDI and the last index EBX. A separate Turns needs another
+four bytes of stack. Keep the division before the font test.
+
+The three ShowTransparent calls with coordinate arithmetic use
+`TAbstractAoWHSMap(Integer(FMap) shl 0).ViewXhp` and plain
+`FMap.ViewYhp`. This restores the second map load and push/pop
+without an actual shift. A Pointer cast alone still shares the map
+load. A zero shift on AoWEngine at SetTextCentered keeps the font
+test in memory. The final test against -1 reloads FCurrentMove with
+`TMoveSelector(Pointer(Self)).FCurrentMove`.
+
+In TItemControlGrid.UpdateItems, I holds Integer(FMap) for the nil
+test and GetCount, then starts at zero for the item loop. This keeps
+the map and index in ESI and the bound in EDI. Keep the fresh FMap
+read in the loop. In TWorldFXHS.NewFrame, use I for the first water
+particle loop and Count for the later path Z loop. With Count before
+J, the path index is at [EBP-8]. Using J there changes four operands
+to [EBP-$C]. The Single locals are Z, Speed, VZ and Gravity in order.
+
+**Placement of one-pass loops (K80).** In TMainForm.RemoveLeaderFromMapClick
+place the Leader identity after the conditional. Placing it immediately
+after the getter leaves the result in EAX. At the end it gives EBX to
+Leader and ESI to Self. Likewise the Source identity after the msAll
+assignment in TPlayerMagicControl.Create keeps Source in ESI. In
+TExplorationSite.Search, spelling out both AoWHSMap.FPlayers paths
+restores the redundant load. The Self identity belongs just before
+TE.Release. At the end of the method it displaces the virtual call
+scratch register at instruction 57.
+
+In TUnitWindow.ShowUnit put the hero arm first and combine an identity
+loop on U after loading the selected unit with a one-pass loop around
+UnitTab.Items.Clear. Neither loop on its own puts the global address
+in ESI. In THealingShowersTE.Process the identity on Anim goes just
+before storing FAnimation. The resulting swap of ESI and EDI also
+affects the later terrain walk.

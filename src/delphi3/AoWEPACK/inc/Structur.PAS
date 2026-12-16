@@ -4121,7 +4121,7 @@ begin
                   AoWHSSet.FCursorImages[ImageIndex].Show(Xhp - FMap.ViewXhp - 8,
                     Yhp - FMap.ViewYhp - 8, Surface)
                 else
-                  AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
+                  AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAbstractAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                     Yhp - FMap.ViewYhp - 8, Surface);
               end;
             end
@@ -4145,12 +4145,12 @@ begin
             begin
               if PointsLeft <= Settings.FMovePoints then ImageIndex := 41 else ImageIndex := 48;
               HXtoHP(X1, Y1, Xhp, Yhp);
-              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
+              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAbstractAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                 Yhp - FMap.ViewYhp - 8, Surface);
               if PointsLeft - Settings.FPath[J].Flag <= Settings.FMovePoints then
                 ImageIndex := 41 else ImageIndex := 48;
               HXtoHP(X2, Y2, Xhp, Yhp);
-              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
+              AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp - TAbstractAoWHSMap(Integer(FMap) shl 0).ViewXhp - 8,
                 Yhp - FMap.ViewYhp - 8, Surface);
             end;
           end;
