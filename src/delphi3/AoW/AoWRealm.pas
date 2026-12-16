@@ -510,12 +510,12 @@ begin
   end;
 end;
 
-procedure TRealmWin.HeroListDoubleClick(Sender: TObject); { Tried separate selection cast; no exact match. }
+procedure TRealmWin.HeroListDoubleClick(Sender: TObject); var List: TAOWListBox; { The guard casts Sender again; the index reads through List. }
 begin
-  with TAOWListBox(Sender) do
+  List := TAOWListBox(Sender);
+  if TAOWListBox(Sender).Selected <> -1 then
   begin
-  if Selected <> -1 then
-    AoWHSMap.Select(TArmy(T5Name.Items.Objects[Selected]).GetArmyHS, True);
+    AoWHSMap.Select(TArmy(T5Name.Items.Objects[List.Selected]).GetArmyHS, True);
   end;
 end;
 

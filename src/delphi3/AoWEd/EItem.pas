@@ -85,7 +85,7 @@ type
 
 implementation
 
-uses MDIForm, SelAbDlg, ItemSel;
+uses MDIForm, SelAbDlg, ItemSel, Hsmedit;
 
 procedure TItemEditForm.UpdateControls;
 begin
@@ -197,11 +197,11 @@ begin
     Item.Changed;
   end;
 end;
-
+{ View of THSMEdit with abstract overrides, so the loop calls go through the VMT; MainCell gives the dead MainForm load. } type TDisplayView = class(TCustomDisplay) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; type PMainForm = ^TMainForm; const MainCell: PMainForm = @MainForm;
 procedure TItemEditForm.FormCreate(Sender: TObject);
-var List: TStringList; I: Integer;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  with MainForm.HSMEdit do if Activated then PauseFrameUpdateLoop;
+var List: TStringList; I: Integer; H: THSMEdit; D: Integer;
+begin { D is unused; the subtraction loads MainCell. }
+  H := MainForm.HSMEdit; if H.Activated then begin D := Integer(MainCell) - Integer(MainCell); TDisplayView(H).PauseFrameUpdateLoop; end;
   List := TStringList.Create;
   for I := 0 to AoWHSSet.FSpellControl.GetCount - 1 do
     if AoWHSSet.FSpellControl.GetSpell(I) <> nil then
@@ -212,9 +212,9 @@ begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-sh
 end;
 
 
-procedure TItemEditForm.FormDestroy;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  with MainForm.HSMEdit do if Activated then ResumeFrameUpdateLoop;
+procedure TItemEditForm.FormDestroy; var H: THSMEdit; D: Integer;
+begin { D is unused; the subtraction loads MainCell. }
+  H := MainForm.HSMEdit; if H.Activated then begin D := Integer(MainCell) - Integer(MainCell); TDisplayView(H).ResumeFrameUpdateLoop; end;
   if FItem <> nil then begin FItem.Free; FItem := nil; end;
 end;
 
