@@ -547,11 +547,11 @@ begin
   end;
 end;
 
-function THeroItems.GetPositionItem(Position: THeroItemPosition): TItem; { Tried unmasked enum index after parameter identity; explicit ordinal copy with self identity; still differs. }
-var Index: Integer;
+function THeroItems.GetPositionItem(Position: THeroItemPosition): TItem;
+{ Ord(Position) used directly: the compiler masks the enum to $7F in ESI. }
 begin
-  Index := Ord(Position) and $7F;
-  if Index < FChildren.Count then Result := TItem(FChildren.List^[Index])
+  { No index local. }
+  if Ord(Position) < FChildren.Count then Result := TItem(FChildren.List^[Ord(Position)])
   else Result := nil;
 end;
 
