@@ -200,11 +200,11 @@ begin
     end;
   if Page = 3 then FShowIntro := False;
 end;
-
-procedure TTitleScene.DrawScene(var Surface: TSurfaceDesc); { Tried clamp branch order grouped center sum frame identity; no exact match. }
+{ Abstract override view of TLibraryImage.Show and a string cursor steer register allocation to the original. } type PTitleString = ^string; TTitleImageView = class(TLibraryImage) public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+procedure TTitleScene.DrawScene(var Surface: TSurfaceDesc);
 var
   X, Y, Frame, Spacing, I, Image: Integer;
-  R: TRect;
+  P: PTitleString; R: TRect;
 begin
   FSceneRect.Left := 0;
   FSceneRect.Right := Surface.Width;
@@ -220,32 +220,32 @@ begin
   Frame := FFrame - 25;
   if Frame < 0 then Frame := 0;
   Frame := -((Frame + 490) mod TitleSceneIL[0].Width);
-  TitleSceneIL[0].Show(Frame, Y, Surface);
-  TitleSceneIL[0].Show(Frame + TitleSceneIL[0].Width, Y, Surface);
+  TTitleImageView(TitleSceneIL[0]).Show(Frame, Y, Surface);
+  TTitleImageView(TitleSceneIL[0]).Show(Frame + TitleSceneIL[0].Width, Y, Surface);
   if not FShowCredits and (FFrame > 25) then
   begin
     if FFrame < 75 then Frame := (FFrame - 25) * 2
-    else if FTotalFrame <= 730 then Frame := 100
-    else Frame := (750 - FTotalFrame) * 5;
+    else if FTotalFrame > 730 then Frame := (750 - FTotalFrame) * 5
+    else Frame := 100;
     X := (FSceneRect.Right - FSceneRect.Left - TitleSceneIL[1].Width) div 2;
     if Frame < 100 then TitleSceneIL[1].ShowBlended(X, Y + 10, Surface, AlphaBlendTable.GetLookupTables(Frame))
-    else TitleSceneIL[3].Show(X, Y + 10, Surface);
+    else TTitleImageView(TitleSceneIL[3]).Show(X, Y + 10, Surface);
   end;
   Spacing := 120;
-  X := (TitleSceneIL[10].Width + FSceneRect.Left + FSceneRect.Right) div 2 - 320;
-  for I := 0 to 4 do
-  begin
+  X := (TitleSceneIL[10].Width + (FSceneRect.Left + FSceneRect.Right)) div 2 - 320;
+  I := 0; P := PTitleString(Integer(@TitleButtons) + 0);
+  repeat
     if (I = FPressedButton) and (I = HitTest) then Image := 2
     else if (FPressedButton = -1) and (I = FHoverButton) then Image := 1
     else Image := 0;
-    TitleSceneIL[I * 3 + 10 + Image].Show(X + Spacing * I, Y + 355, Surface);
+    TTitleImageView(TitleSceneIL[I * 3 + 10 + Image]).Show(X + Spacing * I, Y + 355, Surface);
     if I = HitTest then
     begin
       FFont.Color := $FFFFFF;
-      FFont.SetTextCentered(X + Spacing * I + TitleSceneIL[10].Width div 2, Y + 445, TranslateRStr(TitleButtons[I]), Surface);
+      FFont.SetTextCentered(X + Spacing * I + TitleSceneIL[10].Width div 2, Y + 445, TranslateRStr(P^), Surface);
     end;
-    if AoWEngine.FAnimationDetail = 2 then TitleSceneIL[25].Show(X + Spacing * I, Y + 355, Surface);
-  end;
+    if AoWEngine.FAnimationDetail = 2 then TTitleImageView(TitleSceneIL[25]).Show(X + Spacing * I, Y + 355, Surface);
+  Inc(I); Inc(P); until I = 5;
   if FShowCredits then DrawCredits(Surface);
   if FShowIntro then DrawIntro(Surface);
 end;

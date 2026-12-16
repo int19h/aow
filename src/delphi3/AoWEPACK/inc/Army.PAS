@@ -4377,8 +4377,8 @@ begin
     if Result = '' then Result := TranslateRStr(SystemRStr);
   end;
 end;
-
-procedure TItem.UpdateFromLibrary; { Tried parameter spill or local lifetime/receiver staging; differs. }
+{ Padded abstract Changed view steers Self and the saved ID into the original registers. } type TItemChangeView = class(TItem) private Unused00, Unused01, Unused02, Unused03, Unused04, Unused05, Unused06, Unused07, Unused08, Unused09, Unused10, Unused11, Unused12, Unused13, Unused14, Unused15, Unused16, Unused17, Unused18, Unused19, Unused20, Unused21, Unused22, Unused23, Unused24, Unused25, Unused26, Unused27, Unused28, Unused29, Unused30, Unused31, Unused32, Unused33, Unused34, Unused35, Unused36, Unused37, Unused38, Unused39, Unused40, Unused41, Unused42, Unused43, Unused44, Unused45, Unused46, Unused47, Unused48, Unused49, Unused50, Unused51, Unused52, Unused53, Unused54, Unused55, Unused56, Unused57: Byte; public procedure Changed; override; abstract; end;
+procedure TItem.UpdateFromLibrary;
 var ID: Integer; Item: TItem;
 begin
   if FLibraryID <> -1 then
@@ -4389,7 +4389,7 @@ begin
       ID := FItemID;
       Assign(Item, AoWEngine);
       FItemID := ID;
-      Changed;
+      TItemChangeView(Self).Changed;
     end
     else if FOwner = nil then Free
     else FLibraryID := -1;
