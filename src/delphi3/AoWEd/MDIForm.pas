@@ -1183,14 +1183,14 @@ begin
 end;
 
 procedure TMainForm.About1Click(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  with HSMEdit do if Activated then PauseFrameUpdateLoop;
-  with TAboutDlg.Create(Application) do
-  begin
-    ShowModal;
-    Free;
-  end;
-  with HSMEdit do if Activated then ResumeFrameUpdateLoop;
+var Dlg: TAboutDlg; H: THSMEdit;
+begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
+  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  Dlg := TAboutDlg.Create(Application);
+  Dlg := Dlg; Dlg := Dlg;
+  Dlg.ShowModal;
+  Dlg.Free;
+  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.RaceGridLinkToResourceList(Sender: TObject);
@@ -1295,13 +1295,13 @@ begin
 end;
 
 procedure TMainForm.OpenHeroLibraryClick(Sender: TObject);
-var Dlg: THeroLibraryEditForm;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  with HSMEdit do if HSMEdit.Activated then PauseFrameUpdateLoop;
-  Dlg := THeroLibraryEditForm.Create(Self);
+var Dlg: THeroLibraryEditForm; H: THSMEdit;
+begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
+  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  Dlg := THeroLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  with HSMEdit do if HSMEdit.Activated then ResumeFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.SortItemsNameClick(Sender: TObject);
@@ -1377,13 +1377,13 @@ end;
 
 
 procedure TMainForm.OpenItemLibraryClick(Sender: TObject);
-var Dlg: TItemLibraryEditForm;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  with HSMEdit do if HSMEdit.Activated then PauseFrameUpdateLoop;
-  Dlg := TItemLibraryEditForm.Create(Self);
+var Dlg: TItemLibraryEditForm; H: THSMEdit;
+begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
+  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  Dlg := TItemLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  with HSMEdit do if HSMEdit.Activated then ResumeFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.NewItemBtnClick(Sender: TObject);
@@ -2188,16 +2188,16 @@ end;
 
 
 procedure TMainForm.GameSettingsClick(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+var Dlg: TGameSettingsDlg; H: THSMEdit;
+begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
   if AoWHSMap <> nil then
   begin
-    with HSMEdit do if Activated then PauseFrameUpdateLoop;
-    with TGameSettingsDlg.Create(Self) do
-    begin
-      ShowModal;
-      Free;
-    end;
-    with HSMEdit do if Activated then ResumeFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+    Dlg := TGameSettingsDlg.Create(Self);
+    Dlg := Dlg; Dlg := Dlg;
+    Dlg.ShowModal;
+    Dlg.Free;
+    H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
   end;
 end;
 
@@ -2245,16 +2245,16 @@ end;
 
 procedure TMainForm.MapTextEditorMIClick(Sender: TObject);
 var
-  Dlg: TTextControlEditForm;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+  Dlg: TTextControlEditForm; H: THSMEdit;
+begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
   if AoWHSMap <> nil then
   begin
-    with HSMEdit do if HSMEdit.Activated then PauseFrameUpdateLoop;
-    Dlg := TTextControlEditForm.Create(Self);
+    H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+    Dlg := TTextControlEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
     Dlg.EditTextControl(AoWHSMap.FTextControl);
     Dlg.Free;
     AoWHSMap.SetModified;
-    with HSMEdit do if HSMEdit.Activated then ResumeFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
   end;
 end;
 
