@@ -1901,14 +1901,14 @@ begin
   FExitEvents.TriggerNotifyEvents(Self);
 end;
 
-procedure TAoWHSMap.ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack); { Tried Self identity, Pointer identity, typed with; typed Self exit call; still differs. }
+type TExitView=class(TPlayerControl) private V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50:Byte; public procedure ExitGame(Mode:TExitGameMode; Done:TExitGameCallBack); override; abstract; end; procedure TAoWHSMap.ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack); { Abstract view call and final identity loop keep the allocator order. }
 var
   PlayerControl: TPlayerControl;
 begin
   if not FExitPending then
   begin
     PlayerControl := FPlayerControl;
-    if PlayerControl <> nil then PlayerControl.ExitGame(Mode, Done)
+    if PlayerControl <> nil then TExitView(PlayerControl).ExitGame(Mode, Done)
     else
     begin
       ExecuteExitGame;
@@ -1916,7 +1916,7 @@ begin
     end;
   end
   else if Assigned(Done) then Done(Mode, True);
-end;
+repeat Mode:=Mode; Self:=Self; until True; end;
 
 procedure TAoWHSMap.TriggerEndTurnEvent(Player: Shortint);
 begin

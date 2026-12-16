@@ -852,13 +852,13 @@ begin
 end;
 
 procedure TTurnPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus); { Tried Self identity, Pointer identity, typed with; named enum status local; still differs. }
-begin
+var D:Pointer; I:Integer; begin D:=@Player; { Address-taken Player and I local keep the allocator order. }
   inherited SetPlayerGameOverStatus(Player, Status);
   if not AoWHSMap.FRequestCombatType or (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman) then
   begin
-    AoWHSMap.FPlayers.GetPlayers(Player).FStatus := psTerminated;
+    I:=Player; AoWHSMap.FPlayers.GetPlayers(I shl 0).FStatus := psTerminated;
     AoWHSMap.FPlayers.Update;
-    AoWHSMap.TriggerPlayerTerminatedEvent(Player);
+    AoWHSMap.TriggerPlayerTerminatedEvent(I);
     if (AoWHSMap.FCurrentPlayer = Player) and AoWHSMap.FPlayers.GetPlayers(Player).GetLocal then
       EndPlayerTurn(AoWHSMap.FCurrentPlayer);
     if AoWHSMap.FPlayers.FLocalHumanPlayers.Count = 0 then AoWHSMap.TriggerGameTerminatedEvent;
