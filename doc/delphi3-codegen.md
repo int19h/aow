@@ -4221,3 +4221,21 @@ all three forms that have one. The stack frame stays at $30 bytes. Only
 those three instructions change in the 102-instruction comparison. The
 last two variants match. This is a narrower way to obtain the effect in
 K77 when there are no live conversion results to rearrange.
+
+### K87. Adding zero to the receiver can separate two field reads
+
+**Allocator trick, O+.** In TaowHTMLMemo.Draw, taking the unused address
+of Pos at entry puts Pos at [EBP-$14] and Line in ESI. The first remaining
+difference is instruction 719 in the 801-instruction method.
+
+```pascal
+SrcR := Rect(0, FTopItem, FWinWidth,
+  TaowHTMLMemo(Integer(Self) + 0).FTopItem + FWinHeight);
+```
+
+With a plain FTopItem in both arguments, the fourth argument loads
+`mov ebx,[eax+$210]` and copies EBX to EAX. The second argument uses
+`mov edx,ebx`. Adding zero to either field value still caches it in EBX.
+Adding zero to the receiver in the fourth argument instead gives
+`mov eax,[eax+$210]` at 719 and `mov edx,[eax+$210]` at 728.
+The compiler emits no addition for the cast. The whole method matches.
