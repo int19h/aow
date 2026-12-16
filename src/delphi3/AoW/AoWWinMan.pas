@@ -149,20 +149,20 @@ begin
   Lists.Free;
 end;
 
-procedure TGeneral.RegisterDialog(Window: TAOWWindow); { Tried direct initial map alignment receiver; no exact match. }
+procedure TGeneral.RegisterDialog(Window: TAOWWindow); { Without with, each MapWindow use rereads the global. }
 begin
-  with MWindow.MapWindow do
-    if (Alignment.AlignWidth = awBoth) and (Window.Alignment.AlignWidth = awBoth) then
-    begin
-      with MWindow.MapWindow do
-      begin
-        Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight + Window.WinHeight;
-        FAligned := False;
-        if Visible then Window.Alignment.RightOffset := Alignment.RightOffset
-        else Window.Alignment.RightOffset := 0;
-      end;
-      Window.FAligned := False;
-    end;
+
+  if (MWindow.MapWindow.Alignment.AlignWidth = awBoth) and (Window.Alignment.AlignWidth = awBoth) then
+  begin
+
+
+    MWindow.MapWindow.Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight + Window.WinHeight;
+    MWindow.MapWindow.FAligned := False;
+    if MWindow.MapWindow.Visible then Window.Alignment.RightOffset := MWindow.MapWindow.Alignment.RightOffset
+    else Window.Alignment.RightOffset := 0;
+
+    Window.FAligned := False;
+  end;
 end;
 
 procedure TGeneral.UnregisterDialog(Window: TAOWWindow); { Tried direct initial map alignment receiver; no exact match. }

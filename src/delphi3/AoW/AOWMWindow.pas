@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses AoWE, AoWTC, AoWExeForms, AoWWinMan, AoWUnit, AoWFileDialog;
+uses AoWSWindow, AoWE, AoWTC, AoWExeForms, AoWWinMan, AoWUnit, AoWFileDialog;
 
 procedure TMWindow.MWindowCreate;
 begin
@@ -90,7 +90,7 @@ begin
     end;
 end;
 
-procedure TMWindow.MapViewerSceneChanged; { Tried scanner-first comparison; no exact match. }
+procedure TMWindow.MapViewerSceneChanged; { Level read through a typed const pointer to SWindow. } type PSWindowRef = ^TSWindow; const SWindowRef: PSWindowRef = @SWindow;
 begin
   if AoWHSMap.FSeatedPlayer <> -1 then
   begin
@@ -104,13 +104,13 @@ begin
     TCScanner.Scanner.SetTTop(MWindow.MapViewer.SceneY div 32 - 6);
   end;
   if AoWHSMap.FCombatMap = nil then
-    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindow.Scanner.FLevel then
+    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindowRef^.Scanner.FLevel then
     begin
-      with SWindow.Scanner do
-      begin
-        FUpdateStep := -1;
-        SetLevel(AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL));
-      end;
+
+
+      SWindow.Scanner.FUpdateStep := -1;
+      SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL));
+
       SWindow.ScannerTab.SetIndex(MapViewer.SceneL);
     end;
   if AoWHSMap.FCombatMap <> nil then
