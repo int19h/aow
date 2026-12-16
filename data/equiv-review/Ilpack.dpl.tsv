@@ -8,7 +8,7 @@ TCustomImageLibrary.RemoveSub	MATCHED	matches after rewrite	named typed node rec
 TCustomImageLibrary.SetImage	MATCHED	matches after rewrite	Old-image local with dead FImages load and Destroy through a 50-field override view
 TCustomImageLibrary.SetImageReference	MATCHED	matches after rewrite	Old-image local with dead FImages load and Destroy through a 50-field override view
 TCustomImageLibrary.SetSubImage	MATCHED	matches after rewrite	TObject(Old).Destroy and Old := Old after the in-range read give Old EBX and Index EDI
-TCustomImageLibraryGrid.CutCell	EQUIVALENT	FS frame zero register EDX instead of EAX	Only O16/O19-20 vs N16/N19-20 differ: xor edx,edx vs xor eax,eax used to address fs:[0] for the same try frame; the register is overwritten before use. Calls (callcheck), class refs, globals, string literals and constants agree. Rechecked: unmasked O/N with named refs: only the FS zero register differs.
+TCustomImageLibraryGrid.CutCell	MATCHED	matches after rewrite	An unused Integer assignment inside try selects EDX for FS registration (K86).
 TImageLibraryEditGrid.UpdateSettings	MATCHED	matches after rewrite	retain row-count identity through Integer/Longint casts
 TImageLibraryEditor.Edit	EQUIVALENT	Editor/library registers exchange EBX/ESI	O7-105/N7-105 are identical under EBX<->ESI (checked mechanically). Strings "Save changes to ", "?" and MessageDlg call agree. Calls (callcheck), class refs, globals, string literals and constants agree. Rechecked: unmasked O/N identical under EBX<->ESI; literal strings, MessageDlg DL=3 and button-set word $000B agree.
 TLibraryImage.Show	MATCHED	matches after rewrite	Y spill reproduced by calling ShowBlended through a field-padded abstract subclass cast.

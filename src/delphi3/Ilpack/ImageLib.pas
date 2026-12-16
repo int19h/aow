@@ -6850,13 +6850,13 @@ end;
 procedure TCustomImageLibraryGrid.CutCell;
 var
   L: TCustomImageLibrary;
-  C, R: Integer;
-begin { Tried Pointer/TObject constructor staging, identity and receiver scope; FS register still differs. }
+  C, R: Integer; T: Integer;
+begin
   if (igCut in FEditMode) and (FImageLibrary <> nil) then
   begin
 
     L := TCustomImageLibrary.Create(nil);
-    try
+    try T := 0; { K86: unused assignment selects EDX for the exception frame. }
       FImageLibrary.DisableOnChangeEvent;
       for R := Selection.Top to Selection.Bottom do
         for C := Selection.Left to Selection.Right do

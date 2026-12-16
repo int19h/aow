@@ -4202,3 +4202,22 @@ is `Integer(FImages) - Integer(FImages)`. After the redundant load of
 FImages, `TOldView(Old).Destroy` sets DL to 1 before copying EBP to EAX.
 With the same K81 override, `TOldView(Integer(Old) + 0).Destroy` emits
 `mov eax,ebp` before `mov dl,1`. Both dispatch through `[ecx-4]`.
+
+### K86. An unused assignment inside try can select the FS register
+
+**Allocator trick, O+.** In TCustomImageLibraryGrid.CutCell the constructor
+result goes to [EBP-4]. Declare T as an Integer after C and R and vary
+only the placement of its unused assignment.
+
+| Source after the constructor assignment | Instruction 16 | Instructions 19 and 20 |
+| --- | --- | --- |
+| `try` | `xor eax,eax` | `push fs:[eax]`, `mov fs:[eax],esp` |
+| `T := 0; try` | `xor eax,eax` | same |
+| `try T := 0;` | `xor edx,edx` | `push fs:[edx]`, `mov fs:[edx],esp` |
+| `try T := 1;` | `xor edx,edx` | same as the preceding row |
+
+Instruction numbers are zero-based. Delphi discards the assignment in
+all three forms that have one. The stack frame stays at $30 bytes. Only
+those three instructions change in the 102-instruction comparison. The
+last two variants match. This is a narrower way to obtain the effect in
+K77 when there are no live conversion results to rearrange.
