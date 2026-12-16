@@ -575,11 +575,11 @@ begin
     HSSEdit.Activate(False);
   end;
 end;
-type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end;
+type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
 procedure TMainForm.EditMapSettings(AllowCancel: Boolean);
 var
   Dlg: TMapSettingsDlg;
-begin { Match trials (4): addressable/absolute locals, declaration/operand order, with scopes; still differs. }
+begin
   if HSMEdit.Activated and (AoWHSMap <> nil) then
   begin
     TDisplayView(HSMEdit).PauseFrameUpdateLoop;
@@ -1331,7 +1331,7 @@ end;
 
 
 procedure TMainForm.DeleteHeroBtnClick(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
   if MessageDlg(DeleteSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.DeleteHero;
@@ -1340,7 +1340,7 @@ end;
 
 
 procedure TMainForm.RemoveFromMapClick(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
   if MessageDlg(RemoveSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.RemoveFromMap;
@@ -1349,7 +1349,7 @@ end;
 
 
 procedure TMainForm.DeleteItemBtnClick(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
   if MessageDlg(DeleteSelectedItemsRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
   begin
@@ -1360,7 +1360,7 @@ begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-sh
 end;
 
 procedure TMainForm.RemoveItemClick(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
   if MessageDlg(RemoveSelectedItemsRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     ItemControlGrid.RemoveItemFromMap;

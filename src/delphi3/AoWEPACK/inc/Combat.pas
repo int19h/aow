@@ -1083,13 +1083,13 @@ end;
 
 class function TCombatUnit.ClassID: Integer;
 begin Result := $202A1; end;
-
-procedure TCombatUnit.Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte); { Tried Self identity, Pointer identity, typed with; uncast unit argument; still differs. }
+type TSetupView=class(TCombatUnit) procedure SetCombatPlayer(Player:Byte); override; abstract; procedure SetUnit(AUnit:TAbstractUnit); override; abstract; end; { K81: cast-only view, never instantiated; its SetUnit declaration keeps Self in EBX in Setup }
+procedure TCombatUnit.Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte);
 begin
   FID := A1;
   FPosition := A4;
   SetCombatPlayer(A5);
-  SetUnit(TAbstractUnit(A3));
+  TSetupView(Self).SetUnit(TAbstractUnit(A3));
 end;
 
 function TCombatUnit.GetVisibilityRange: Integer;
