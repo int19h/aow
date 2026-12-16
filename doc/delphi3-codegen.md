@@ -67,6 +67,7 @@
 | A virtual call changes saves at a fixed VMT offset | Check where the selected declaration occurs among the members of its class. A cast to another declaration of the same slot can change allocation (K81). |
 | Loop index and hidden count exchanged | Copy the index to an unused local inside the loop (K82, trick). |
 | A parameter needs a saved register or the saves are reversed | Weight the parameter and Self together in a one-pass loop. Compare a local copy with the incoming parameter (K83, trick). |
+| Two reads of one global collapse into one | Separate typed constant pointers to the same variable can force two loads (K84, trick). |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -4120,3 +4121,33 @@ The joint identities change the register assignment. Using a local for
 the incoming argument can then reverse the order of the two moves while
 preserving that assignment. Compare the scrollbar setters with
 TDrawImagePanel.DrawLibraryImage, which needs the parameter move first.
+
+### K84. Two constant cells for one global can force a second load
+
+**Allocator trick, O+.** TObj has three Integer fields Width, Height
+and Tag in that order. Both typed constants point to the same global
+variable. Neither pointer is reassigned.
+
+```pascal
+type PObj = ^TObj;
+var G: TObj;
+const C1: PObj = @G;
+      C2: PObj = @G;
+
+{ A } Tag := (C1^.Width and $FFFF) or (C1^.Height shl 16);
+{ B } Tag := (C1^.Width and $FFFF) or (C2^.Height shl 16);
+```
+
+Both methods start with `mov edx,[C1]` and `mov edx,[edx]`. A keeps
+that object in EDX, reads Width into ECX at +08 and reads Height with
+`+11 mov edx,[edx+8]`. After the shift it emits `or ecx,edx` and stores
+ECX. B reads Width into EDX at +08 and emits `+11 mov ecx,[C2]`,
+`+17 mov ecx,[ecx]`, `+19 mov ecx,[ecx+8]`. It shifts ECX, combines
+with `or edx,ecx` and stores EDX. A has 9 instructions and B has 11.
+
+This adds a data cell. Use it only when both accesses must refer to the
+same variable and the original also fetches the pointer twice. In the
+Air, Death and Fire mastery effects the second read restores the packed
+dimensions. The saved registers also need the K81 view of Activate
+with 50 byte fields before the override. With 58 fields the local
+frame grows from eight to twelve bytes.
