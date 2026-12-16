@@ -255,7 +255,7 @@ begin
   else Result := False;
 end;
 
-function TExplorationSite.Search: Boolean; { Unmatched: tried avoid sign extension of packed level argument. }
+function TExplorationSite.Search: Boolean;
 var
   ArmyHS: TArmyHS;
   Request: TCombatTypeRequestEventLog;
@@ -264,8 +264,8 @@ begin
   ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
   if (ArmyHS <> nil) and CanSearch(ArmyHS.FArmy.FPlayer) then
   begin
-    with AoWHSMap.FPlayers do
-    if (FLocalPlayers.Count = 1) or AoWHSMap.FRequestCombatType then
+    { Spelled-out FPlayers uses and a one-pass Self identity before TE.Release select the original code. }
+    if (AoWHSMap.FPlayers.FLocalPlayers.Count = 1) or AoWHSMap.FRequestCombatType then
     begin
       Request := TCombatTypeRequestEventLog.Create(nil);
       Request.SetCenterLocation(GetXhx, GetYhx, GetLhx);
@@ -275,14 +275,14 @@ begin
       Request.Release;
       Result := True;
     end
-    else if not GetPlayers(ArmyHS.FArmy.FPlayer).GetBusy then
+    else if not AoWHSMap.FPlayers.GetPlayers(ArmyHS.FArmy.FPlayer).GetBusy then
     begin
       TE := CreateTE;
       SetupTE(TE);
       TE.FAction := 0;
       TE.FParam := 1;
       AoWHSMap.FTokenManager.GetTokenControl(TE.FPlayer).AddEvent(TE);
-      TE.Release;
+      repeat Self:=Self; until True; TE.Release;
       Result := True;
     end
     else Result := False;

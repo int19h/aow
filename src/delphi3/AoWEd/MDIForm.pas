@@ -1369,10 +1369,10 @@ end;
 
 
 procedure TMainForm.RemoveLeaderFromMapClick(Sender: TObject); var Leader: TLeader;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
+begin { A one-pass Leader identity after both ifs selects the original register allocation. }
   Leader := LeaderSelectionGrid.GetSelectedLeader; if (Leader <> nil) and (Leader.Owner <> nil) then
       if MessageDlg(RemoveLeaderRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
-        LeaderSelectionGrid.RemoveFromMap;
+        LeaderSelectionGrid.RemoveFromMap; repeat Leader:=Leader; until True;
 end;
 
 
