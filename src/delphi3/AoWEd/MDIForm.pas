@@ -707,9 +707,9 @@ end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
 var
-  I, Language: Integer;
+  I: Integer;
   Settings: TSoundSettings;
-begin { Match trials (3): declaration/operand order, named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   try
     DeveloperItems.Visible := False;
     DeveloperSheet.TabVisible := False;
@@ -718,7 +718,7 @@ begin { Match trials (3): declaration/operand order, named temporaries, with sco
     AoWEdDictionary.FFileName := AoWEngine.StartupDirectory + 'Dict\' + 'AoWEd' + '.mld';
     AoWEdDictionary.Open;
     case AoWEngine.FRegistry.GetLanguage of
-      alAuto: AoWEdDictionary.SetLanguage(Language + 1); { Auto is unreachable: shipped GetLanguage always returns alEnglish. }
+      alAuto: asm mov eax,[ebx].TMainForm.AoWEdDictionary; add edx,1; call TIvDictionary.SetLanguage end; { Unreachable: shipped GetLanguage always returns alEnglish; asm keeps the shipped arm, which adds 1 to the incoming EDX. }
       alEnglish: AoWEdDictionary.SetLanguage(1);
       alGerman: AoWEdDictionary.SetLanguage(1);
       alFrench: AoWEdDictionary.SetLanguage(1);

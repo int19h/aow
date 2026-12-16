@@ -5764,7 +5764,7 @@ procedure P2RegisterAbilities(Control: TAbilityControl); begin AoWEngine.Registe
   Control.RegisterAbility(TLeadershipAbility.Create(nil)); Control.RegisterAbility(TEntangleAbility.Create(nil)); Control.RegisterAbility(TWebAbility.Create(nil)); Control.RegisterAbility(TSelfDestructAbility.Create(nil)); Control.RegisterAbility(TRoundAttackAbility.Create(nil)); Control.RegisterAbility(TCharmAbility.Create(nil)); Control.RegisterAbility(TCharmedAbility.Create(nil)); Control.RegisterAbility(TDominateAbility.Create(nil)); Control.RegisterAbility(TDominatedAbility.Create(nil));
   Control.RegisterAbility(TSeduceAbility.Create(nil)); Control.RegisterAbility(TSeducedAbility.Create(nil)); Control.RegisterAbility(THealingAbility.Create(nil)); Control.RegisterAbility(TSpellCastingAbility.Create(nil)); Control.RegisterAbility(TTurnUndeadAbility.Create(nil)); Control.RegisterAbility(TInvokeDeathAbility.Create(nil)); Control.RegisterAbility(TConstructAbility.Create(nil)); Control.RegisterAbility(TDispelMagicAbility.Create(nil)); Control.RegisterAbility(TWallCrushingAbility.Create(nil)); Control.RegisterAbility(TTransportAbility.Create(nil)); Control.RegisterAbility(TPossessAbility.Create(nil)); Control.RegisterAbility(TPossessedAbility.Create(nil)); P2RegisterEnhancements(Control); P2RegisterTouches(Control); end;
 procedure P2RegisterSpells(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TSpellTE]); AEngine.RegisterEClasses([TSpellCastEventLog]); AEngine.RegisterEClasses([TUnitSpellTE, TUnitSpellCA]); end;
-constructor TAoWEngine.Create(AOwner: Engine.TECustomNode); { Tried typed language selector; still differs. }
+constructor TAoWEngine.Create(AOwner: Engine.TECustomNode);
 begin
   AoWEngine := Self;
   SetVersion(1, 36, 53);
@@ -5778,7 +5778,7 @@ begin
   FDictionary.SetDictionaryName('ResourceStringDictionary');
   { Original selects English for every explicit language here. }
   case FRegistry.GetLanguage of
-    alAuto: FDictionary.SetLanguage(-1);
+    alAuto: asm or edx,1; mov eax,[ebx].TAoWEngine.FDictionary; call TIvDictionary.SetLanguage end; { Unreachable (GetLanguage returns alEnglish); asm keeps the shipped OR of the incoming EDX. }
     alEnglish: FDictionary.SetLanguage(1);
     alGerman: FDictionary.SetLanguage(1);
     alFrench: FDictionary.SetLanguage(1);
