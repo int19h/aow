@@ -997,9 +997,9 @@ begin
   Result := (FStructure.GetShowPriority and $03FFFFFF) + $30000000;
 end;
 
-procedure TStructureShadow.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); { Tried coordinate identity assignment; zero-shift Y argument; still differs. }
+{ Calling ShowShadow through this field-padded subclass keeps ECX in a register instead of spilling it. } type TStructureShadowCall=class(TStructure) private F01,F02,F03,F04,F05,F06,F07,F08,F09,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F20,F21,F22,F23,F24,F25,F26,F27,F28,F29,F30,F31,F32,F33,F34,F35,F36,F37,F38,F39,F40,F41,F42,F43,F44,F45,F46,F47,F48,F49,F50: Byte; public procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override; abstract; end; procedure TStructureShadow.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 begin
-  FStructure.ShowShadow(XhpSurf, YhpSurf, SurfaceDesc);
+  TStructureShadowCall(FStructure).ShowShadow(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
 class function TStructure.ClassID: Integer;
