@@ -2370,8 +2370,8 @@ begin
   end;
 end;
 
-function TCity.GetTopBorderImage: TLibraryImage; { Unmatched: tried swap fallback index and sequence declarations; cast fallback sequence receiver. }
-var Index: Integer; Sequences: TImageSequenceList;
+function TCity.GetTopBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
+var Index: Integer;
 begin
   Result := GetTopCityActionImage(GetActiveAction);
   if Result = nil then
@@ -2385,11 +2385,11 @@ begin
   end;
   if cmRazed in FMode then
   begin
-    Index := 42;
-    Sequences := FResource.ImageSequenceList;
-    if Sequences <> nil then
+    Index := 42; Index := Index; Index := Index;
+    { The sequence list is read again rather than kept in a local. }
+    if FResource.ImageSequenceList <> nil then
     begin
-      if Sequences.GetImageSequence(Index) <> nil then
+      if FResource.ImageSequenceList.GetImageSequence(Index) <> nil then
         Result := FResource.ImageSequenceList.GetImageSequence(Index).GetPreviewImage
       else Result := nil;
     end
@@ -2397,8 +2397,8 @@ begin
   end;
 end;
 
-function TCity.GetMiddleBorderImage: TLibraryImage; { Unmatched: tried swap fallback index and sequence declarations; cast fallback sequence receiver. }
-var Index: Integer; Sequences: TImageSequenceList;
+function TCity.GetMiddleBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
+var Index: Integer;
 begin
   Result := GetMiddleCityActionImage(GetActiveAction);
   if Result = nil then
@@ -2412,11 +2412,11 @@ begin
   end;
   if cmRazed in FMode then
   begin
-    Index := 43;
-    Sequences := FResource.ImageSequenceList;
-    if Sequences <> nil then
+    Index := 43; Index := Index; Index := Index;
+    { The sequence list is read again rather than kept in a local. }
+    if FResource.ImageSequenceList <> nil then
     begin
-      if Sequences.GetImageSequence(Index) <> nil then
+      if FResource.ImageSequenceList.GetImageSequence(Index) <> nil then
         Result := FResource.ImageSequenceList.GetImageSequence(Index).GetPreviewImage
       else Result := nil;
     end
@@ -2424,8 +2424,8 @@ begin
   end;
 end;
 
-function TCity.GetBottomBorderImage: TLibraryImage; { Unmatched: tried swap fallback index and sequence declarations; cast fallback sequence receiver. }
-var Index: Integer; Sequences: TImageSequenceList;
+function TCity.GetBottomBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
+var Index: Integer;
 begin
   Result := GetBottomCityActionImage(GetActiveAction);
   if Result = nil then
@@ -2439,11 +2439,11 @@ begin
   end;
   if cmRazed in FMode then
   begin
-    Index := 44;
-    Sequences := FResource.ImageSequenceList;
-    if Sequences <> nil then
+    Index := 44; Index := Index; Index := Index;
+    { The sequence list is read again rather than kept in a local. }
+    if FResource.ImageSequenceList <> nil then
     begin
-      if Sequences.GetImageSequence(Index) <> nil then
+      if FResource.ImageSequenceList.GetImageSequence(Index) <> nil then
         Result := FResource.ImageSequenceList.GetImageSequence(Index).GetPreviewImage
       else Result := nil;
     end
