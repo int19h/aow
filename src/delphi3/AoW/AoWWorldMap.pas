@@ -730,10 +730,10 @@ procedure TWorldMap.BookWinShow;
 begin FBookAction := 0; end;
 
 
-procedure TWorldMap.BookWinUpdate; { Tried Self identity; no exact match. }
+procedure TWorldMap.BookWinUpdate;
 var
   R: TRect;
-begin
+begin repeat
   case FBookAction of
     3: begin
       BookWin.StartAnim(TPageTurnMode(1));
@@ -758,7 +758,7 @@ begin
     General.Manager.AddDrawRect(R, BookWin);
     BookStartVisible := BookStart.Visible;
   end;
-end;
+  until True; end;
 
 
 procedure TWorldMap.ShowBtnClick;

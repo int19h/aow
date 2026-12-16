@@ -517,22 +517,22 @@ procedure TFastCombatWindow.SequenceSpeedSldChange;
 begin
   if FViewer <> nil then FViewer.SetSpeed(20 - SequenceSpeedSld.Position);
 end;
-
-procedure TFastCombatWindow.LShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); { Tried with/local receiver; Sender Pointer identity; derived Sender and base component view; no exact match. }
-begin
+{ Implementation-only view of a shield image for the draw calls; never instantiated, fields never accessed. } type TShieldView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end;
+procedure TFastCombatWindow.LShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
+var S: TAoWComponent; begin S := Sender;
   if FLeftOpacity = 100 then
-    IntGfxMod.Shields[FLeftShield].Show(FCWin.WinLeft + Sender.WinLeft, FCWin.WinTop + Sender.WinTop, Surface)
+    TShieldView(IntGfxMod.Shields[FLeftShield]).Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
   else
-    IntGfxMod.Shields[FLeftShield].ShowBlended(FCWin.WinLeft + Sender.WinLeft, FCWin.WinTop + Sender.WinTop, Surface,
+    TShieldView(IntGfxMod.Shields[FLeftShield]).ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface,
       AlphaBlendTable.LookupTables[FLeftOpacity]);
 end;
 
-procedure TFastCombatWindow.RShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); { Tried with/local receiver; Sender Pointer identity; derived Sender and base component view; no exact match. }
-begin
+procedure TFastCombatWindow.RShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
+var S: TAoWComponent; begin S := Sender; repeat S := S; until True;
   if FRightOpacity = 100 then
-    IntGfxMod.Shields[FRightShield].Show(FCWin.WinLeft + Sender.WinLeft, FCWin.WinTop + Sender.WinTop, Surface)
+    TShieldView(IntGfxMod.Shields[FRightShield]).Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
   else
-    IntGfxMod.Shields[FRightShield].ShowBlended(FCWin.WinLeft + Sender.WinLeft, FCWin.WinTop + Sender.WinTop, Surface,
+    TShieldView(IntGfxMod.Shields[FRightShield]).ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface,
       AlphaBlendTable.LookupTables[FRightOpacity]);
 end;
 

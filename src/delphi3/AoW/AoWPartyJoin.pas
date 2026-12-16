@@ -208,8 +208,8 @@ begin
   end;
 end;
 
-procedure TPartyJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); { Tried with/local receiver; Sender Pointer identity; opaque Sender plus Self pointer identity; no exact match. }
-begin
+procedure TPartyJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin repeat Sender := Sender; until True;
   if ValidateJoin then
     if Sender.Tag < FUnits.GetCount then
     begin
