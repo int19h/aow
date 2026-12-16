@@ -4072,6 +4072,22 @@ unused Pointer D puts the incoming address in ESI and O in EDI.
 `Obj := Obj` also changes the registers but emits a load and a store.
 Check the complete body, including any new stack slot.
 
+For another probe, take HNtoHX with Integer arguments HN, var Xhx and
+var Yhx. Leave the table lookup and sector calculation intact. Declare
+D and E as unused Pointers. The first five pushes are EBX, ESI, EDI,
+EBP and ECX in all three builds. These are the next three moves.
+
+| Statements at entry | +05 | +07 | +09 |
+| --- | --- | --- | --- |
+| None | `mov ebp,ecx` | `mov edi,edx` | `mov ebx,eax` |
+| `D := @Yhx; E := @Xhx` | `mov edi,ecx` | `mov esi,edx` | `mov ebx,eax` |
+| Same pair in `repeat ... until True` | `mov esi,ecx` | `mov ebx,edx` | `mov edi,eax` |
+
+The middle version matches HNtoHX. Its table path stores through
+[ESI] at +17 and [EDI] at +20. CenterHNtoHX needs the one-pass loop
+around the two address copies. Neither version reads either output
+before the routine assigns it.
+
 ### K83. Keeping a parameter in a saved register and ordering the saves
 
 **Allocator trick, O+.** TObj has fields Bar of type TObj, FP of type
