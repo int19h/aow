@@ -63,6 +63,7 @@
 | Recomputed coordinate sums instead of shared sums | Try a hard class cast at each Sender field read in the multi-argument expression (K76, O+). |
 | Self saved in ESI even when EBX is unused | Check the virtual slot and the form of a set test. A byte mask can keep the same TEST and change the save (K78). |
 | Self and another receiver trade EBX and ESI | Count field reads before common subexpression elimination. Try repeating an already loaded field in place of a local (K79). |
+| One eliminated assignment leaves the same register order | Try repeated identities (K57) or put the assignment in a one-pass repeat loop (K80). Both are allocator tricks. |
 | A program's main block keeping a value in ESI/EBX with no store | Declare it as a program-level `var` used only in the main block; such globals become register variables (`H := CreateFileMapping(...); ... if H <> 0 then CloseHandle(H)`, AoW.dpr). In a program built with runtime packages, unit globals are reached through pointer cells while program-level globals use direct addresses. |
 
 ## Setup and how to reproduce
@@ -3144,6 +3145,27 @@ The simpler `r4_self_assign` prefixes a call-heavy method with
 `Sender:=Sender` and is **same code O+**, different O-. An identity assignment
 does not universally change allocation.
 
+**Event callback trick, O+.** The number of eliminated assignments can
+matter. Here B is a Boolean, FD a method pointer taking an object, and FE
+an object with a virtual Release method. D and E are locals of the same
+types as FD and FE.
+
+```pascal
+if B then begin B:=False; Ping; end;
+D:=FD; E:=FE;
+E:=E; E:=E;
+{ B only } E:=E;
+FD:=nil; FE:=nil;
+if Assigned(D) then D(E);
+if E<>nil then E.Release;
+```
+
+With two identities, A gives `+05 mov ebx,eax; ... +25 mov esi,[ebx+$10]`.
+With three, B gives `+05 mov esi,eax; ... +25 mov ebx,[esi+$10]`.
+Both have 34 instructions. The two JoinDlg finishers need three identities
+in this position. THeroInfoDlg.FinishDialog and TArmyInfoDlg.ClearEvent
+need only two in their shorter bodies.
+
 ### K58. A Pointer-cast identity assignment exchanges Self and Sender
 
 Report: `rw4.md`. Functions: `TArmyInfoDlg.U1MouseDown`,
@@ -3898,7 +3920,8 @@ For Ping0 through Ping63, A saves ESI at 47..62 and B at 55..62.
 Both save EBX at 46 and 63. These ranges apply to this body. In particular,
 the slot alone does not predict the result in a different method.
 
-TStructure.Select uses the mask derived from Ord(msEditting). In
+TStructure.Select uses the mask derived from Ord(msEditting) as an
+allocator trick. In
 TAOWBaseWindow.SetVisible and TAOWPanel.SetVisible the reverse direction
 works. The trick `if FVisible in [False] then` in place of
 `if not FVisible then` keeps `test al,al` just after the store but moves
@@ -3929,4 +3952,29 @@ supplies the selected index. With `Index := FSelectedIndex` before the
 guard, Self gets EBX and the dialog gets ESI. Reading FSelectedIndex
 directly in both the guard and the setter argument exchanges them.
 Both versions load the field once, then use `cmp eax,-1; je ...; mov edx,eax`.
-There is no intervening call or write to the field.
+There is no intervening call or write to the field. The repeated read is
+an allocator trick that relies on that property.
+
+### K80. A one-pass repeat loop changes saved registers
+
+**One-pass loop trick, O+.** Use the same field, Sender parameter and
+Touch procedure as in K79. The loop can affect register allocation even
+when the entire loop, including its body, disappears.
+
+```pascal
+Touch(0);
+{ A } { no loop }
+{ B } repeat Sender:=Sender; until True;
+Touch(F); Touch(F); Touch(F);
+Touch(Sender.F);
+```
+
+A starts `+02 mov esi,edx; +04 mov ebx,eax` after the two pushes.
+B starts `+02 mov ebx,edx; +04 mov esi,eax`. Both have 17 instructions,
+with four field loads at +0d, +15, +1d and +25 and a RET at +2f.
+Wrapping just the last Touch call instead leaves A unchanged. The effect
+depends on which statements are in the loop.
+
+The loop can also surround existing statements. Keep Break and Continue
+bound to the same loops and check the whole instruction stream for
+changes to jumps, loads and spills.
