@@ -1792,10 +1792,10 @@ begin
   Defenders.Free;
 end;
 
-procedure TStructure.ShowRazeAnimation(Animation: TAnimation; X, Y: Integer; const SurfaceDesc: TSurfaceDesc); { Tried with animation receiver; same animation cast for frame argument; still differs. }
-begin
-  if (TImageSequenceAnimation(Animation).FImageSequence.GetUnloopedFrameIndex(Animation.FFrameCounter) = 0) and
-    (AoWEngine.FAnimationDetail <> Byte(dtlLow)) then Sound.PlaySample(ExplosionSFX[System.Random(2)]);
+procedure TStructure.ShowRazeAnimation(Animation: TAnimation; X, Y: Integer; const SurfaceDesc: TSurfaceDesc);
+var Frame: Integer; { Stage the result so Animation stays in EDX. }
+begin Frame := TImageSequenceAnimation(Animation).FImageSequence.GetUnloopedFrameIndex(Animation.FFrameCounter);
+  if (Frame = 0) and (AoWEngine.FAnimationDetail <> Byte(dtlLow)) then Sound.PlaySample(ExplosionSFX[System.Random(2)]);
 end;
 
 function TStructure.ExecuteRaze(Player: Shortint): Boolean;

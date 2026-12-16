@@ -4388,3 +4388,11 @@ in its class, `G^.PlayButtonSound(0)` gives `xor edx,edx` before
 `mov eax,[ebx]`. The K87 trick `TGeneral(Integer(G^)+0)` reverses
 these instructions without emitting an addition. EBX holds the address
 of General across both calls.
+
+A shorter example of a local changing earlier loads occurs in
+TStructure.ShowRazeAnimation. Testing the result of
+`GetUnloopedFrameIndex` inline saves EBX and moves Animation from EDX
+to EBX. Assigning the result to an Integer before testing it gives
+`mov eax,[edx+$3c]`, `mov edx,[edx+$10]`, `call`, `test eax,eax`.
+The local adds no store and the save disappears. Staging the sequence
+or the frame counter alone still saves EBX.
