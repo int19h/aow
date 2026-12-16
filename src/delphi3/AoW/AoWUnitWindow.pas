@@ -217,7 +217,7 @@ begin
   if Result = 0 then Result := CompareStr(S1, S2);
 end;
 
-procedure TUnitWindow.ShowUnit; { Tried reverse local declarations and hero identity use; no exact match. }
+procedure TUnitWindow.ShowUnit; { Hero branch first; one-pass loops around U and the tab clear set the original register use. }
 var
   H: THero;
   U: TAbstractUnit;
@@ -225,7 +225,7 @@ begin
   if General.FSelectedUnit <> nil then
   begin
     General.BuildAbilities;
-    U := General.FSelectedUnit;
+    U := General.FSelectedUnit; repeat U:=U; until True;
     if (U <> nil) and (AoWHSMap.FSeatedPlayer = U.FPlayer) then
       AoWHSMap.FTutorialControl.ShowMessage(64, True, True);
     if U is THero then H := THero(U) else H := nil;
@@ -239,7 +239,7 @@ begin
       UnitWindow.PPrev.Visible := False; UnitWindow.PNext.Visible := False;
     end;
     UnitWindow.Mana.Visible := False; UnitWindow.ManaIcon.Visible := False;
-    UnitWindow.UnitTab.Items.Clear;
+    repeat UnitWindow.UnitTab.Items.Clear; until True;
     UnitWindow.UnitTab.Items.Add(TranslateRStr(AbilitiesRStr));
     UnitWindow.UnitTab.Items.Add(TranslateRStr(InfoRStr));
     if U.GetRace > -1 then
@@ -281,14 +281,7 @@ begin
       else UnitWindow.TypeV.Text := UnitWindow.TypeV.Text + ' ' + TranslateRStr(HeroRStr);
       UnitWindow.TypeIcn.CurrentImage := 23;
     end;
-    if H = nil then
-    begin
-      UnitWindow.Level.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(U.GetUnitLevel);
-      UnitWindow.T2Leader.Visible := False; UnitWindow.T2Text.Visible := True;
-      UnitWindow.T2Memo.Items.Assign(U.GetDescription); UnitWindow.T2SBar.Position := 0;
-      UnitWindow.UnitName.Text := U.GetName;
-    end
-    else
+    if H <> nil then
     begin
       if H.FPlayer = 0 then
       begin
@@ -356,6 +349,13 @@ begin
       UnitWindow.Level.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(H.GetLevel);
       UnitWindow.T2Leader.Visible := True; UnitWindow.T2Text.Visible := False;
       UnitWindow.UnitName.Text := H.FHeroName + ' ' + H.GetNickname;
+    end
+    else
+    begin
+      UnitWindow.Level.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(U.GetUnitLevel);
+      UnitWindow.T2Leader.Visible := False; UnitWindow.T2Text.Visible := True;
+      UnitWindow.T2Memo.Items.Assign(U.GetDescription); UnitWindow.T2SBar.Position := 0;
+      UnitWindow.UnitName.Text := U.GetName;
     end;
     UnitWindow.XP.Text := TranslateRStr(ExpRStr) + ' (' + IntToStr(U.GetExperience) + '/' + IntToStr(U.GetNextLevelExperience) + ')';
     UnitWindow.UnitWin.Cursor := 0;
