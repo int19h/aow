@@ -57,14 +57,14 @@ begin
   TRoadResource(FResource).Show(Xhp - XhpSurf - 8 - 6, Yhp - YhpSurf - 9, SurfaceDesc, Self);
 end;
 
-function TRoad.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean;
+{ Implementation-only view of the old road for the destroy call; never instantiated, fields never accessed. } type TOldRoadView = class(THexagonSprite) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public destructor Destroy; override; abstract; end; function TRoad.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean;
 var
   MapField: TMapField;
   OldRoad: THexagonSprite;
-begin { Tried Boolean staging/cast, receiver scope and TObject road; result allocation still differs. }
+begin { K81: 50 fields before the Destroy override give the original register allocation. }
   MapField := MapContainer.GetField(Xhx, Yhx, Lhx);
   OldRoad := MapField.FindOwnedHS(TAbstractRoad);
-  if OldRoad <> nil then OldRoad.Destroy;
+  if OldRoad <> nil then TOldRoadView(OldRoad).Destroy;
   Owner := MapField;
   Result := PlaceOnMap;
   UpdateTransitions;

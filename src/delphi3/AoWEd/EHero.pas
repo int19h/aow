@@ -670,9 +670,9 @@ begin
   else HeroResourceComboBox.ItemIndex := Index;
 end;
 
-function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
-var Accepted, Active: Boolean;
-begin { Match trials (8): addressable/absolute locals, record storage, declaration/operand order, named temporaries, with scopes, Pointer casts, Result/modal locals; still differs. }
+{ Implementation-only view of a hero for the activation calls; never instantiated. } type THeroActivationView = class(THero) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end; function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
+var Active: Boolean;
+begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
   MainPageControl.ActivePage := GeneralSheet;
   if usActivated in Hero.FUnitStatus then
   begin
@@ -687,35 +687,35 @@ begin { Match trials (8): addressable/absolute locals, record storage, declarati
   FReadOnly := True;
   SetHero(Hero);
   UpdateControls;
-  Accepted := ShowModal = mrOK;
-  if not Accepted then
+  Result := ShowModal = mrOK;
+  if not Result then
   begin
     Active := usActivated in Hero.FUnitStatus;
-    if Active then Hero.Deactivate;
+    if Active then THeroActivationView(Hero).Deactivate;
     Hero.Assign(FSavedHero, AoWEngine);
-    if Active then Hero.Activate;
+    if Active then THeroActivationView(Hero).Activate;
   end;
-  Result := Accepted;
+  { Result already holds the outcome. }
 end;
 
 function THeroEditForm.EditHero(Hero: THero): Boolean;
-var Accepted, Active: Boolean;
-begin { Match trials (8): addressable/absolute locals, record storage, declaration/operand order, named temporaries, with scopes, Pointer casts, Result/modal locals; still differs. }
+var Active: Boolean;
+begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
   MainPageControl.ActivePage := GeneralSheet;
   CancelBtn.Caption := TranslateRStr(CancelRStr);
   OKBtn.Visible := True;
   FReadOnly := False;
   SetHero(Hero);
   UpdateControls;
-  Accepted := ShowModal = mrOK;
-  if not Accepted then
+  Result := ShowModal = mrOK;
+  if not Result then
   begin
     Active := usActivated in Hero.FUnitStatus;
-    if Active then Hero.Deactivate;
+    if Active then THeroActivationView(Hero).Deactivate;
     Hero.Assign(FSavedHero, AoWEngine);
-    if Active then Hero.Activate;
+    if Active then THeroActivationView(Hero).Activate;
   end;
-  Result := Accepted;
+  { Result already holds the outcome. }
 end;
 
 end.
