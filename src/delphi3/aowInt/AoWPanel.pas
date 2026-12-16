@@ -78,10 +78,10 @@ begin
   inherited SetOwner(Value);
   FAOWWindow := TAOWBaseWindow(FAOWOwner);
 end;
-
+{ Implementation-only view of the owner for the forwarded blit call; never instantiated. } type TOwnerBltView = class(TAoWComponent) public procedure AddBltRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
 procedure TAOWPanel.AddBltRect(var ARect: TRect; Sender: TAoWComponent);
-begin { Tried owner with/cast and receiver scope; extra receiver/rectangle saves remain. }
-  FAOWOwner.AddBltRect(ARect, Self);
+begin
+  TOwnerBltView(FAOWOwner).AddBltRect(ARect, Self);
 end;
 
 procedure TAOWPanel.AddDrawRect(var ARect: TRect; Sender: TAoWComponent);
@@ -334,7 +334,7 @@ procedure TAOWPanel.Update;
 var
   I: Integer;
   R: TRect;
-begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/temporary registers still differ. }
+begin repeat { the whole body sits in a one-pass repeat }
   if FVisible then
   begin
     FOrgLeft := FWinLeft;
@@ -383,7 +383,7 @@ begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/
   FSurfaceValid := FDrawn;
   FDrawn := False;
   FRedraw := True;
-end;
+ until True; end;
 
 { Draw: the background (redrawn only in the dirty rectangles once the surface is valid), then
   the controls that need it; the rectangles of redrawn controls are passed on to the controls
