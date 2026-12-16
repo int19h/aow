@@ -3930,6 +3930,10 @@ works. The trick `if FVisible in [False] then` in place of
 Self to ESI. It depends on the byte already being available in AL. In a
 control reading the field from memory, the singleton test adds a load.
 For the menu's comparison with True, `in [True]` changes CMP to SUB.
+K81 gives another way to change the register while keeping CMP.
+In TStructure.MapFieldMsgProc the return value of GetDefenseRequirements
+is already in AL. The trick `not (GetDefenseRequirements(...) in [False])`
+keeps `test al,al; je` and moves Self and Msg to EDI and ESI.
 
 ### K79. Field reference counts can outweigh parameter order
 
@@ -3957,6 +3961,11 @@ Both versions load the field once, then use `cmp eax,-1; je ...; mov edx,eax`.
 There is no intervening call or write to the field. The repeated read is
 an allocator trick that relies on that property.
 
+The same trick works after a store in the exception handlers of
+TEWriteStorageStream.rwCreateEObject and rwEObject. Immediately after
+`FBuffer := Outer`, use `FBuffer.Position := Start`. The two receivers
+are equal here. Naming the field instead of Outer changes the saves.
+
 ### K80. A one-pass repeat loop changes saved registers
 
 **One-pass loop trick, O+.** Use the same field, Sender parameter and
@@ -3980,6 +3989,11 @@ depends on which statements are in the loop.
 The loop can also surround existing statements. Keep Break and Continue
 bound to the same loops and check the whole instruction stream for
 changes to jumps, loads and spills.
+In TStructure.MsgProc the loop encloses the tests after inherited.
+In TPlayerStructure.MsgProc it encloses only the assignment of Msg.MsgID
+to a local. The tests then use the local. In THealingAbility.GetCombatInfo
+the loop encloses both `Self:=Self` and the existing body. The loop around
+just the assignment and the loop around just the old body both miss.
 
 ### K81. The position of a virtual declaration matters at a fixed slot
 
@@ -4014,3 +4028,11 @@ descendant, use an exact override of the inherited signature, never
 instantiate the descendant and never access any of its extra fields.
 The fields only set the position of the declaration. Check the call
 offset, argument setup and the entire caller after the change.
+
+For example, the three TFastCombatUnit display methods call Show through
+TDrawView with 50 fields before the override. The original call remains
+at +$84, with the dispatch pointer in EBX. Declaring the override first
+loses the match. In TAIGroup.MsgProc the first position works for NewTurn
+at +$C8. These counts are specific to the call sites. In the two shield
+handlers the cast also needs a local for Sender to give the right order
+of the two register saves after the surface copy.
