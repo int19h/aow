@@ -21,7 +21,7 @@ sure that the code stays the same:
 
 AoWEPACK reads some fields through layout views instead of field names. Examples are
 `TRawObject(Pointer(AoWEngine)^).Fields[$48 div 4]`, `PMapState(Pointer(AoWHSMap))^.Day` and
-`TIsoFields(Pointer(Self)^).Sides`. Workers wrote these views when the fields had no name, the wrong
+`TIsoFields(Pointer(Self)^).Sides`. These views were written when the fields had no name, the wrong
 type, or private visibility in another unit. Most of those fields have names now.
 
 A survey on 2026-10-24 resolved 147 of the 162 `Fields[$N div 4]` views:

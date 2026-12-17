@@ -8,19 +8,19 @@
       "id": "proposal-03",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original IAT DLL/name GFXE.AlphaBlendTable and compiled initial pointee against unambiguous MAP AlphaBlendTable."
+        "evidence": "Verified original IAT DLL/name GFXE.AlphaBlendTable and compiled initial pointee against unambiguous MAP AlphaBlendTable."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-03; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-03; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoW.exe.pointer-cells",
@@ -41,7 +41,7 @@
         "immutability": {
           "class": "loader-iat",
           "evidence": [
-            "Fable independently reviewed immutability; loader writes the IAT before entry only",
+            "Immutability independently reviewed; loader writes the IAT before entry only",
             "Source grep of Symbol := and @Symbol is recorded in source-reference-audit.json; assignments to pointees are permitted, not evidence of cell mutation."
           ]
         }
@@ -65,7 +65,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/Gfxepack/GFXE.pas:795: AlphaBlendTable: TLookupBlendTableCollection100;",
             "src/delphi3/Gfxepack/GFXE.pas:12881: AlphaBlendTable := TLookupBlendTableCollection100.Create;",
             "Source grep of Symbol := and @Symbol is recorded in source-reference-audit.json; assignments to pointees are permitted, not evidence of cell mutation."
@@ -77,19 +77,19 @@
       "id": "proposal-04",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original IAT DLL/name AoWE.AoWHSMap and compiled initial pointee against unambiguous MAP AoWHSMap."
+        "evidence": "Verified original IAT DLL/name AoWE.AoWHSMap and compiled initial pointee against unambiguous MAP AoWHSMap."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-04; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-04; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoW.exe.pointer-cells",
@@ -110,7 +110,7 @@
         "immutability": {
           "class": "loader-iat",
           "evidence": [
-            "Fable independently reviewed immutability; loader writes the IAT before entry only",
+            "Immutability independently reviewed; loader writes the IAT before entry only",
             "Source grep of Symbol := and @Symbol is recorded in source-reference-audit.json; assignments to pointees are permitted, not evidence of cell mutation."
           ]
         }
@@ -134,7 +134,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEd/NewMapDialog.pas:52: AoWHSMap := TAoWHSMap(AoWEngine.NewHSM($20011));",
             "src/delphi3/AoWEPACK/AGCPlugins.pas:86: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
             "src/delphi3/AoWEPACK/AoWHex.pas:104: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
@@ -175,19 +175,19 @@
       "id": "proposal-07",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original IAT DLL/name AoWE.AoWHSSet and compiled initial pointee against unambiguous MAP AoWHSSet."
+        "evidence": "Verified original IAT DLL/name AoWE.AoWHSSet and compiled initial pointee against unambiguous MAP AoWHSSet."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-07; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-07; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoW.exe.pointer-cells",
@@ -208,7 +208,7 @@
         "immutability": {
           "class": "loader-iat",
           "evidence": [
-            "Fable independently reviewed immutability; loader writes the IAT before entry only",
+            "Immutability independently reviewed; loader writes the IAT before entry only",
             "Source grep of Symbol := and @Symbol is recorded in source-reference-audit.json; assignments to pointees are permitted, not evidence of cell mutation."
           ]
         }
@@ -232,7 +232,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/AoWHex.pas:105: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/BloodShrine.pas:51: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/City.pas:366: WorldSet: PAoWSet = @AoWE.AoWHSSet;",
@@ -261,10 +261,10 @@
       "id": "batch2-proposal-01",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-01",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-01",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: TUnitOverlayModes [] byte 00 at 0x441390 / 0x5fec2c, CurrentActionImageDraw\nSource expression [] in independently named function TProductionScreen.CurrentActionImageDraw has type TUnitOverlayModes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: TUnitOverlayModes [] byte 00 at 0x441390 / 0x5fec2c, CurrentActionImageDraw\nSource expression [] in independently named function TProductionScreen.CurrentActionImageDraw has type TUnitOverlayModes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TProductionScreen.CurrentActionImageDraw",
         "symbol": "literal.441390"
       },
@@ -274,7 +274,7 @@
         "evidence": "TUnitOverlayModes source expression []; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: TUnitOverlayModes [] byte 00 at 0x441390 / 0x5fec2c, CurrentActionImageDraw"
       },
       "source_evidence": [
@@ -320,10 +320,10 @@
       "id": "batch2-proposal-02",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-02",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-02",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions\nCompiled relocation payload identifies unique MAP AoWSWindow.SWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions\nCompiled relocation payload identifies unique MAP AoWSWindow.SWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AoWSWindow",
         "symbol": "SWindow"
       },
@@ -333,8 +333,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions"
       },
       "source_evidence": [
         {
@@ -390,7 +390,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -415,7 +415,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -433,10 +433,10 @@
       "id": "batch2-proposal-03",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-03",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-03",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions\nCompiled relocation payload identifies unique MAP AoWUnitBanner.UnitBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions\nCompiled relocation payload identifies unique MAP AoWUnitBanner.UnitBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AoWUnitBanner",
         "symbol": "UnitBanner"
       },
@@ -446,8 +446,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions"
       },
       "source_evidence": [
         {
@@ -489,7 +489,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -514,7 +514,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -532,10 +532,10 @@
       "id": "batch2-proposal-04",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-04",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-04",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions\nCompiled relocation payload identifies unique MAP AoWWinMan.General; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions\nCompiled relocation payload identifies unique MAP AoWWinMan.General; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AoWWinMan",
         "symbol": "General"
       },
@@ -545,8 +545,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions"
       },
       "source_evidence": [
         {
@@ -588,7 +588,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -613,7 +613,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -631,10 +631,10 @@
       "id": "batch2-proposal-05",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-05",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-05",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions\nCompiled relocation payload identifies unique MAP AoWVideoDlg.VideoDialog; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions\nCompiled relocation payload identifies unique MAP AoWVideoDlg.VideoDialog; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AoWVideoDlg",
         "symbol": "VideoDialog"
       },
@@ -644,8 +644,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions"
       },
       "source_evidence": [
         {
@@ -694,7 +694,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -719,7 +719,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -737,10 +737,10 @@
       "id": "batch2-proposal-06",
       "kind": "pointer-cell",
       "disposition": "pending",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-06",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-06",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions\nCompiled relocation payload identifies unique MAP AoWItemBanner.ItemBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions\nCompiled relocation payload identifies unique MAP AoWItemBanner.ItemBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AoWItemBanner",
         "symbol": "ItemBanner"
       },
@@ -750,7 +750,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "accept when a MATCH function references the pair, or under R-C sole-user if both users are the only readers on both sides and no other cell in either module points at ItemBanner/0x45b05c"
       },
       "source_evidence": [
@@ -800,7 +800,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -825,7 +825,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -843,10 +843,10 @@
       "id": "batch2-proposal-07",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-07",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-07",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions\nCompiled relocation payload identifies unique MAP aowIntGfxMod.IntGfxMod; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions\nCompiled relocation payload identifies unique MAP aowIntGfxMod.IntGfxMod; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "aowIntGfxMod",
         "symbol": "IntGfxMod"
       },
@@ -856,8 +856,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions"
       },
       "source_evidence": [
         {
@@ -913,7 +913,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -938,7 +938,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -956,10 +956,10 @@
       "id": "batch2-proposal-08",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-08",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-08",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions\nCompiled relocation payload identifies unique MAP AOWMWindow.MWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
+        "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions\nCompiled relocation payload identifies unique MAP AOWMWindow.MWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
         "scope": "AOWMWindow",
         "symbol": "MWindow"
       },
@@ -969,8 +969,8 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions"
+        "reviewer": "independent",
+        "reason": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions"
       },
       "source_evidence": [
         {
@@ -1019,7 +1019,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Relocated address slot; no decoded direct writes to cell in selected module functions; original immutability must be reviewed",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -1044,7 +1044,7 @@
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
             "All decoded direct writes and named-source assignments are retained in batch2-address-audit.json; bounded no-write evidence alone is not a proof",
-            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). Astra records the addrcheck pair count from raw_pairs per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions",
+            "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
         },
@@ -1062,10 +1062,10 @@
       "id": "batch2-proposal-09",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-09",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-09",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: ItemID: Integer (AoWItemBanner.pas:42); addrcheck uses in IBannerPopupShow, ItemRHMouseDown; 4 bytes\nUnique compiled MAP AoWItemBanner.ItemID plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for Fable reviewed-source assessment.",
+        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: ItemID: Integer (AoWItemBanner.pas:42); addrcheck uses in IBannerPopupShow, ItemRHMouseDown; 4 bytes\nUnique compiled MAP AoWItemBanner.ItemID plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
         "scope": "AoWItemBanner",
         "symbol": "ItemID"
       },
@@ -1075,7 +1075,7 @@
         "evidence": "Source type/record layout or explicit literal representation; see source_evidence and extent_proposal"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: ItemID: Integer (AoWItemBanner.pas:42); addrcheck uses in IBannerPopupShow, ItemRHMouseDown; 4 bytes"
       },
       "source_evidence": [
@@ -1119,10 +1119,10 @@
       "id": "batch2-proposal-10",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-10",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-10",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user: BookStartVisible: Boolean (AoWWorldMap.pas:145); only TWorldMap.BookWinUpdate on both sides; 1 byte\nUnique compiled MAP AoWWorldMap.BookStartVisible plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for Fable reviewed-source assessment.",
+        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user: BookStartVisible: Boolean (AoWWorldMap.pas:145); only TWorldMap.BookWinUpdate on both sides; 1 byte\nUnique compiled MAP AoWWorldMap.BookStartVisible plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
         "scope": "AoWWorldMap",
         "symbol": "BookStartVisible"
       },
@@ -1132,7 +1132,7 @@
         "evidence": "Source type/record layout or explicit literal representation; see source_evidence and extent_proposal"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user: BookStartVisible: Boolean (AoWWorldMap.pas:145); only TWorldMap.BookWinUpdate on both sides; 1 byte"
       },
       "source_evidence": [
@@ -1176,10 +1176,10 @@
       "id": "batch2-proposal-11",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-11",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-11",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: MWindow variable (AOWMWindow.pas:47); addrcheck uses in MapWindowKeyDown; 4 bytes\nUnique compiled MAP AOWMWindow.MWindow plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for Fable reviewed-source assessment.",
+        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: MWindow variable (AOWMWindow.pas:47); addrcheck uses in MapWindowKeyDown; 4 bytes\nUnique compiled MAP AOWMWindow.MWindow plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
         "scope": "AOWMWindow",
         "symbol": "MWindow"
       },
@@ -1189,7 +1189,7 @@
         "evidence": "Source type/record layout or explicit literal representation; see source_evidence and extent_proposal"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: MWindow variable (AOWMWindow.pas:47); addrcheck uses in MapWindowKeyDown; 4 bytes"
       },
       "source_evidence": [
@@ -1233,7 +1233,7 @@
       "id": "batch2-proposal-12",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-12",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-12",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSSet -> MAP AoWHSSet\nOriginal PE IAT DLL/import AoWE.AoWHSSet; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSSet. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -1246,7 +1246,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSSet -> MAP AoWHSSet"
       },
       "source_evidence": [
@@ -1323,7 +1323,7 @@
       "id": "batch2-proposal-13",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-13",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-13",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSMap -> MAP AoWHSMap\nOriginal PE IAT DLL/import AoWE.AoWHSMap; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSMap. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -1336,7 +1336,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSMap -> MAP AoWHSMap"
       },
       "source_evidence": [

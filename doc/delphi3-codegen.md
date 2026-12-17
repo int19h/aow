@@ -97,8 +97,9 @@ The increment, Byte-assignment and Word-for tests additionally used `O- Q+`
 interface routines without calling them. This is the game-package compilation setting.
 
 There are 135 source pairs and 278 pair/switch configurations. Inputs, copied
-units, compiler logs, packages, maps and `results.json` remain under
-`D:\Build\tmp\cx_cg1`. Input names are `inputs\<id>_a.pas` and `_b.pas`;
+units, compiler logs, packages, maps and `results.json` remain in the probe
+work directory `WORK\cg1`, outside the repository (`WORK` stands for its
+location here and below). Input names are `inputs\<id>_a.pas` and `_b.pas`;
 output directories are `<id>_<mode>_a` and `_b`, where mode is `opt`, `noopt`,
 `overflow` or `checked`. The IDs below identify these files. This study's
 scratch generator was deleted; test inputs and results were retained. No game
@@ -111,10 +112,10 @@ also point there. Keep the input outside
 that generated directory. Include directives resolve relative to the input directory.
 
 ```powershell
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg1\inputs\b06_bool_local_b.pas `
-  --out D:\Build\tmp\cx_cg1\reprobe -- TProbe.Run
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg1\inputs\k09_nested_b.pas `
-  --out D:\Build\tmp\cx_cg1\reprobe_noopt --switch O- -- Run 'Inner<Run'
+python -B tools/dcc_probe.py WORK\cg1\inputs\b06_bool_local_b.pas `
+  --out WORK\cg1\reprobe -- TProbe.Run
+python -B tools/dcc_probe.py WORK\cg1\inputs\k09_nested_b.pas `
+  --out WORK\cg1\reprobe_noopt --switch O- -- Run 'Inner<Run'
 ```
 
 The probe reuses `match.Image`, map resolution and `match.decode_stream`, plus
@@ -166,18 +167,18 @@ Thus Self arrives in eax, A in edx and B in ecx; F, G and P are at offsets 4, 8
 and `$C`. Plain Run receives A in eax and B in edx. Touch changes only Global,
 but the caller must assume a call can invalidate a field read.
 
-The earlier worker-report audit is in section 10, with inputs and output under
-`D:\Build\tmp\cx_cg2`. Section 11 audits nine fourth-round rewrite reports
-under `D:\Build\tmp\cx_cg3`; section 12 audits the latest five, rx1..rx5,
-under `D:\Build\tmp\cx_cg4`. Earlier round counts above and below remain
+The earlier rewrite-report audit is in section 10, with inputs and output under
+`WORK\cg2`. Section 11 audits nine fourth-round rewrite reports
+under `WORK\cg3`; section 12 audits the latest five, rx1..rx5,
+under `WORK\cg4`. Earlier round counts above and below remain
 historical counts for their respective directories.
 
-The four forms in `D:\Build\tmp\cx_cg5\forms.txt` were audited on
+The four forms in `WORK\cg5\forms.txt` were audited on
 2026-10-24. The receiver zero shift is already covered by K43. Three new
 refinements are recorded under K09, K12 and K24 below, with motivating
 functions and paired snippets. Their inputs are
-`D:\Build\tmp\cx_cg5\inputs\r6_<name>.pas`; output directories are
-`cx_cg5\r6_<name>_opt` and `_noopt`, with full disassembly in sibling
+`WORK\cg5\inputs\r6_<name>.pas`; output directories are
+`WORK\cg5\r6_<name>_opt` and `_noopt`, with full disassembly in sibling
 `.txt` files. Each input contains both forms, compiled together with
 `python -B tools/dcc_probe.py <input> --out <directory> -- <routines>`;
 `_noopt` additionally uses `--switch O-` before `--`. Other switches are
@@ -873,13 +874,13 @@ The source comments beside unmatched functions, all 556 rows of `data/equiv-revi
 
 **143 additional pairs, 287 pair/switch configurations**: every pair has O+ and O- results, and the overflow guard also has O- Q+ R+. Four extra enum flag controls isolate the probe bug. All paired builds were repeated with the corrected probe. Sixteen representative first-round configurations were also rebuilt and remained unchanged (regression_checks.json). The deliberately broken numeric-CLI enum control is the stated exception. No game was run.
 
-Complete inputs and results are under `D:\Build\tmp\cx_cg1\round2`: `inputs\<id>_a.pas` / `_b.pas`, output `<id>_<mode>_a` / `_b`, and `round2_results.json`. `review_inventory.json` retains the review rows and `pair_sources.json` the tested source pairs. Temporary Python drivers were deleted; the probe remains the only repository tool.
+Complete inputs and results are under `WORK\cg1\round2`: `inputs\<id>_a.pas` / `_b.pas`, output `<id>_<mode>_a` / `_b`, and `round2_results.json`. `review_inventory.json` retains the review rows and `pair_sources.json` the tested source pairs. Temporary Python drivers were deleted; the probe remains the only repository tool.
 
 For example:
 
 ```powershell
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg1\round2\inputs\r2_try_carrier_a.pas `
-  --out D:\Build\tmp\cx_cg1\round2\reprobe -- Run
+python -B tools/dcc_probe.py WORK\cg1\round2\inputs\r2_try_carrier_a.pas `
+  --out WORK\cg1\round2\reprobe -- Run
 ```
 
 The source fragments below show the changed declarations/statements and, where needed, the shared body. Complete units are retained in the named input files. O+/O- outcomes refer to the **named routines**: assembler-callee controls intentionally compare the caller, and unit-lifetime controls name init/fini as well as Run. Excerpts retain instruction offsets; omitted instructions are not permission to drop calls or cleanup. Same-code results were compared across the full printed streams. These probes test generation, not runtime equivalence; some controls intentionally change contracts, call counts, undefined paths or side-effect order.
@@ -1224,7 +1225,7 @@ O+: A `Run: 0000: push ebp; 0001: mov ebp, esp; ...; 005f: pop ebp; 0060: ret`; 
 O-: A `Run: 0003: add esp, -8; ...; 005e: pop ecx`; B `Run: 0003: add esp, 0xfffffefc; ...; 001d: mov esp, ebp`.
 
 **r6_unused_live: O+: same code; O-: different.**
-Report: `cx_cg5\forms.txt`, am4. Function:
+Report: `WORK\cg5\forms.txt`, am4. Function:
 `TLeaderSetupWin.DefaultBtnClick` (AoW.exe). An unused method parameter
 can change managed-string initialization even though the body never reads it.
 TObj has F:string and virtual `function GetValue:string`, implemented as
@@ -1346,7 +1347,7 @@ O+: A `Run: 0000: mov eax, image+0x3024; 0005: call System.UniqueString@40929B27
 O-: A `Run: 0004: mov eax, image+0x3024; 0009: call System.UniqueString@40929B27`; B `Run: 0004: mov eax, dword ptr [image+0x3024]`.
 
 **r6_move: O+: different; O-: different.**
-Report: `cx_cg5\forms.txt`, am5. Functions:
+Report: `WORK\cg5\forms.txt`, am5. Functions:
 `CopyStreamToClipboard` and `PasteStreamFromClipboard` (ILToolsP).
 This extends the address/constness probes above with a statement-scoped
 range-check switch. CopyA/B take `const S:string; P:Pointer; L:Integer`;
@@ -1796,7 +1797,7 @@ O+: A `Run: 0000: add edx, eax; 0002: mov eax, edx`; B `Run: 0000: add eax, edx`
 O-: A `Run: 000c: mov eax, dword ptr [ebp - 4]; 000f: add eax, dword ptr [ebp - 8]`; B `Run: 000c: mov eax, dword ptr [ebp - 8]; 000f: add eax, dword ptr [ebp - 4]`.
 
 **r6_shift_live: O+: different; O-: same code.**
-Report: `cx_cg5\forms.txt`, am1. Function: `TItemHS.GetShowPriority`
+Report: `WORK\cg5\forms.txt`, am1. Function: `TItemHS.GetShowPriority`
 (AoWEPACK). Unlike the simple doubling controls above, a larger power of
 two can change allocation even though multiplication already becomes SHL.
 TObj has F:Integer, P:TObj and virtual `Priority:Integer` returning F;
@@ -2007,7 +2008,7 @@ O+: Both `Run: 0016: call Send 001b: pop edi 001c: pop esi 001d: pop ebx / Send:
 O-: Both `Run: 0020: call Send 0025: mov esp, ebp 0027: pop ebp 0028: ret / Send: 0000: push ebp 0001: mov ebp, esp 0003: add esp, -0xc 0006: mov byte ptr [ebp - 9], cl`.
 
 **Fourth-round refinement: an enum local before construction reproduces the
-extra EAX copy.** Source: `D:\Build\tmp\cx_cg3\reports\rw4.md`,
+extra EAX copy.** Source: `WORK\cg3\reports\rw4.md`,
 `TCompressStream.SaveToStreamEx`. This extends K27's same-code formal-type
 controls; changing the formal type alone was insufficient.
 
@@ -2031,7 +2032,7 @@ A +16: push ebx                    B +16: mov al,[esp]
 
 No zero extension is added: the enum argument is still in CL. Under O-, B
 stores AL to the extra enum byte at `[ebp-$0D]` and later loads CL from it;
-A loads CL straight from B's `[ebp-5]`. Inputs/output are in `cx_cg3`, as
+A loads CL straight from B's `[ebp-5]`. Inputs/output are in `WORK\cg3`, as
 specified in section 11. This also resolves the narrow enum-conversion
 example listed as unexplained in `match.md`; it does not identify another
 compiler build.
@@ -2352,12 +2353,12 @@ B: `begin case A of 0:Sink(1); 2:Sink(2); 3:Sink(3); 4:Sink(4); else Sink(9) end
 O+: A `Run: 0003: xor eax, eax; 0005: mov al, bl; ...; 000c: jmp dword ptr [eax*4 + +0x13]; .table 27 61 33 3f 4b`; B `Run: 0003: mov eax, ebx; 0005: sub al, 1; ...; 0013: je +0x3b; 0015: jmp +0x47`.
 O-: A `Run: 0009: xor eax, eax; ...; .table 2e 68 3a 46 52`; B `Run: 000c: sub al, 1; ...; 001c: jmp +0x4e`.
 
-## 10. Worker-report audit (third round)
+## 10. Rewrite-report audit (third round)
 
-Read every file in `D:\Build\tmp\cx_cg2\reports` on 2026-10-23: **150 files**,
+Read every file in `WORK\cg2\reports` on 2026-10-23: **150 files**,
 rather than the expected 148. This includes integration, conflict-resolution,
 layout and behavior reports as well as near-miss, flow-fix, review and rewrite
-reports. `report_audit.tsv` in `cx_cg2` lists every filename, SHA256 and disposition.
+reports. `report_audit.tsv` in `WORK\cg2` lists every filename, SHA256 and disposition.
 Repeated reports of one mechanism count once; a mismatch reason without a source
 variation is not a newly established compiler rule. Wrong fields, constants,
 call targets, signatures and comparison extents are not new source spellings.
@@ -2375,21 +2376,21 @@ controls also have O- Q+ R+ results. These switches are relevant to
 `AoWTCPCK/AoWTC.pas` (`{$O-,R+,Q+}`). No package or routine was executed.
 The compiler hash still agrees with the setup section.
 
-Inputs are `cx_cg2\inputs\r3_<name>_a.pas` and `_b.pas`; full disassembly is
-`cx_cg2\r3_<name>_<mode>_<side>.txt`, with generated files in the corresponding
+Inputs are `WORK\cg2\inputs\r3_<name>_a.pas` and `_b.pas`; full disassembly is
+`WORK\cg2\r3_<name>_<mode>_<side>.txt`, with generated files in the corresponding
 directory. Modes are `opt`, `noopt`, `checked`. `worker_probe_results.json`
 records each command, named routine, output and exit status. Sources and logs
 are retained; no scratch scripts or additional probe tool were created.
 
 ```powershell
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg2\inputs\r3_index_local_shl0_b.pas `
-  --out D:\Build\tmp\cx_cg2\reprobe -- TObj.Run
+python -B tools/dcc_probe.py WORK\cg2\inputs\r3_index_local_shl0_b.pas `
+  --out WORK\cg2\reprobe -- TObj.Run
 ```
 
 Report references such as `mr2.md` below are relative to that reports directory.
 The motivating functions are named even when a small probe has a different
 class layout. A successful probe confirms the mechanism, not an independent
-recheck of the entire game function. The worker's original call/data identity
+recheck of the entire game function. The report's original call/data identity
 checks remain necessary when applying a form.
 
 The common class for `sender_guard`, `sender_string`, `signed_reload`,
@@ -2469,12 +2470,12 @@ A +00: movsx ecx,byte ptr [edx+10]  B +00: movsx ecx,byte ptr [edx+10]
                                      +0d: mov [eax+4],edx
 ```
 
-O- already reloads the typed field and both streams agree. The worker uses
+O- already reloads the typed field and both streams agree. The report uses
 `$2F` for resource level and `$24` for player. PChar indexing alone reads an
 unsigned Char; the ShortInt cast restores the field's signed interpretation.
 
 **Fourth-round refinement: Boolean as well as ShortInt.** Source:
-`D:\Build\tmp\cx_cg3\reports\rw3.md`, `TAOWMemo.CheckMouseUp`, whose
+`WORK\cg3\reports\rw3.md`, `TAOWMemo.CheckMouseUp`, whose
 FEditable is at `$158`. The probe uses B at `$0C` in section 11's TObj.
 
 **r4_bool_reload: O+: different; O-: same code.**
@@ -2578,7 +2579,7 @@ A receiver shifted by zero works the same way: `TProductionControlList(Integer(P
 loads the receiver into EAX before the index into EDX, where `P.GetPC(I)` loads the index first
 (report `mf1.md`; it made `TAutoProduceAIPA.Process` match).
 
-The am1 report in `cx_cg5\forms.txt` repeats this receiver form as
+The am1 report in `WORK\cg5\forms.txt` repeats this receiver form as
 `TImageSequenceList(Integer(Sequences) shl 0).GetImageSequence(...)` in
 `TCity.GetTopBorderImage`, `GetMiddleBorderImage` and `GetBottomBorderImage`.
 It is already covered here, including receiver-before-index scheduling;
@@ -2667,7 +2668,7 @@ byte used in the frame-offset expression.
 
 A: `+00 mov eax,[eax+4]; +03 shr eax,10; +06 and eax,ff; +0b ret`.
 B: `+00 movzx eax,byte ptr [eax+6]; +04 ret`.
-O- retains the dword/shift/mask versus byte-load distinction. The worker also
+O- retains the dword/shift/mask versus byte-load distinction. The report also
 needed explicit pointer stepping, already covered by K29.
 
 **r3_byte_overlay: O+: different; O-: different.** With X:Integer a register
@@ -2695,7 +2696,7 @@ B: `+00 mov ecx,[edx]; +02 add eax,2; +05 imul ecx,eax;
 +08 mov [edx],ecx`.
 O- also swaps the field load and Count addition.
 `r3_multiply_order`, using fields in `F:=(G+2)*F` versus `F:=F*(G+2)`, is
-**same code in both modes**. The worker's register-local Count is significant;
+**same code in both modes**. The report's register-local Count is significant;
 K24's equivalent doubling examples are unchanged as well.
 
 ### K49. Eight-byte storage for a six-byte packed local
@@ -2794,7 +2795,7 @@ A saves EBX/ESI and after Find has `+0e mov edx,eax; +10 add edx,24`.
 B saves EBX only and after Find has `+09 lea edx,[eax+24]`.
 Both then load L and call the same `Classes.TList.Get`.
 O- materializes I and also changes staging. This is a measured positive case
-for K24's qualified LEA observation; the whole worker recipe has two changes.
+for K24's qualified LEA observation; the whole reported recipe has two changes.
 K05 separately isolates a redundant cast on a call result. Do not infer that
 any extra index local forces LEA.
 
@@ -2822,7 +2823,7 @@ pointer directly in EAX. B adds an EDI save and `+06 xor esi,esi; +08 jmp +1d`;
 its test is `+1d test ecx,ecx; +1f je +25; +21 test esi,esi; +23 je +0a`.
 Success uses `+19 mov esi,edi; +1b jmp +25; ... +25 mov eax,esi`.
 The result is explicitly live during B's loop. O- preserves its different
-loop/Result-slot structure. This is the whole worker search recipe, not a claim
+loop/Result-slot structure. This is the whole reported search recipe, not a claim
 about changing Break alone; o05 covers that smaller experiment.
 
 ### K54. Stack arguments, including hidden results, frame assembler tails
@@ -2893,14 +2894,14 @@ The fourth-round audit now confirms the mechanism in `r4_inplace_blit`,
 blit call. A spills X at `+09 mov [ebp-4],ecx`, then doubles a copy with
 `+2f mov ebx,[ebp-4]; +32 add ebx,ebx`. B keeps X in ECX and doubles it
 with `+28 add ecx,ecx; +2a add esi,ecx`. Its local allocation shrinks from
-8 to 4 bytes. The actual temporary register depends on context; the worker's
+8 to 4 bytes. The actual temporary register depends on context; the report's
 full method used ECX for the temporary that disappeared.
 
 The minimal `r4_inplace_double` control, `function Run(Base,X:Integer):Pointer`
 with just D and Result, is **same code O+**, different O-: both optimized
 forms are `add edx,edx; add eax,edx; ret`. `r4_inplace_live` and
 `r4_inplace_desc` retain additional uses/descriptors and differ in both modes.
-These inputs/output are under `cx_cg3` (section 11). The source form was
+These inputs/output are under `WORK\cg3` (section 11). The source form was
 already cataloged before that audit and is not counted as new there.
 
 ### Reported, not reproduced
@@ -2910,7 +2911,7 @@ the exact limit of the small test instead of promoting an unconfirmed detail
 to a compiler guarantee.
 
 **NR01. SmallInt casts alone did not reproduce repeated overlay loads.**
-Report: `mr4.md`, `TCrop.TerrainChanged`. The successful worker recipe combined
+Report: `mr4.md`, `TCrop.TerrainChanged`. The successful reported recipe combined
 destruction predicates, direct inherited fields, and repeated SmallInt overlay
 reads. Isolating its casts in `r3_smallint_memory` gives **same code** under
 O+, O-, and O- Q+ R+:
@@ -2925,7 +2926,7 @@ Both O+: `+00 movsx edx,byte ptr [eax+4]; +04 test dx,dx;
 +07 jl +0f; +09 cmp dx,4; +0d jne +12`.
 Both O-: `+0c cmp byte ptr [eax+4],0; ... +15 movsx eax,byte ptr [eax+4];
 +19 cmp ax,4`. The size-one const-record control `r3_smallint_overlay` is also
-identical in both modes. This does not undo the worker's complete matched
+identical in both modes. This does not undo the report's complete matched
 rewrite; predicate combination is already covered by b03/b05 and K37.
 
 **NR02. Unit qualification by itself did not force global reloads.**
@@ -3073,7 +3074,7 @@ builds in this round use the correction; all compiler outputs remain on D:.
 
 ## 11. Rewrite-report audit (fourth round)
 
-Read **all nine complete reports** in `D:\Build\tmp\cx_cg3\reports` on
+Read **all nine complete reports** in `WORK\cg3\reports` on
 2026-10-23, including their bodies and restored trials. Report names in this
 section refer to that directory, not section 10's older reports with the same
 names. `report_audit.tsv` records every report's SHA256 and disposition.
@@ -3106,15 +3107,15 @@ included in those totals. The compiler SHA256 still agrees with the setup.
 Nothing was executed. No game copy, additional probe tool or scratch script
 was created; `dcc_probe.py` needed no change.
 
-Inputs are `cx_cg3\inputs\r4_<name>_<side>.pas`; generated files and full
-printed disassembly are `cx_cg3\r4_<name>_<side>_<mode>\` and the sibling
+Inputs are `WORK\cg3\inputs\r4_<name>_<side>.pas`; generated files and full
+printed disassembly are `WORK\cg3\r4_<name>_<side>_<mode>\` and the sibling
 `.txt`, respectively. Side is a/b; mode is opt/noopt.
 `worker_probe_results.json` records sources, commands, compile status and full
 outputs; `pair_summary.json` records pair outcomes. For example:
 
 ```powershell
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg3\inputs\r4_self_set_b.pas `
-  --out D:\Build\tmp\cx_cg3\reprobe -- TObj.Run
+python -B tools/dcc_probe.py WORK\cg3\inputs\r4_self_set_b.pas `
+  --out WORK\cg3\reprobe -- TObj.Run
 ```
 
 Unless an entry supplies another declaration, its TObj has F/G:Integer,
@@ -3293,7 +3294,7 @@ A: `+00 add edx,edx; +02 add eax,edx; +04 shr eax,4`.
 B: `+00 lea eax,[edx+eax]; +03 add edx,eax; +05 shr edx,4;
 +08 mov eax,edx`.
 `r4_double_live`, passing the coordinate and original X/Y to Put, also differs
-in both modes; B uses `lea ecx,[edx+eax]; add ecx,edx`. The worker described
+in both modes; B uses `lea ecx,[edx+eax]; add ecx,edx`. The report described
 A as a scaled LEA in the larger method; these small A controls use ADD/ADD.
 The reproducible rule is the changed sequence and destination, not a universal
 scaled-LEA promise. K24's same-code isolated `2*(A-B)` controls still stand.
@@ -3363,7 +3364,7 @@ A keeps pixel width in ESI, then spills byte width:
 ... +cc mov ecx,[ebp-8]; +cf push ecx`.
 B carries both successive widths in EDX:
 `+90 imul ebx,edx; +93 shr ebx,3; +96 mov edx,ebx; ... +ce push edx`.
-B spills S instead, so both small O+ frames reserve $18; the worker's full
+B spills S instead, so both small O+ frames reserve $18; the report's full
 method shrank $20 to $18. O- here shrinks $30 to $2C when Bytes is removed.
 `r4_reuse_width`, using a parameter and simpler pointer calls, is **same code
 O+**, different O-. Width reuse is a scheduling option, not a fixed frame-size
@@ -3460,7 +3461,7 @@ if (Sender.F=P.F) and
 Both initially load P to ECX. A: `+0c mov ecx,[ecx+8];
 +0f cmp ecx,[edx+8]`. B: `+0c mov ebx,[edx+8]; +0f cmp ebx,[ecx+8]`.
 The materialized member and memory operand exchange sides; no cast instruction
-is emitted. O- also reverses which member is loaded first. The worker also
+is emitted. O- also reverses which member is loaded first. The report also
 reversed the source equality: `r4_equality_order`, A `(P.G=Sender.G)` against
 B's Pointer-view form, reproduces the same distinction in both modes.
 
@@ -3516,7 +3517,7 @@ B has the count at `[ebp-4]` and adjacent hidden strings at -8/-$0C:
 O- likewise changes two scalar clears into one array clear.
 
 `r4_inline_strings` combines this with K61's unused `IndexAddress:=@I`, as
-the worker did: it keeps I at -4 and strings at -$0C/-$10, still cleared by
+the report did: it keeps I at -4 and strings at -$0C/-$10, still cleared by
 one `LStrArrayClr`. `r4_string_index_address` keeps S and changes only the
 index address-taking; its strings stay separated and need two `LStrClr`s.
 K09's unused Integer-gap control does not contradict this: the loop-count
@@ -3525,7 +3526,7 @@ slot here is allocated and live, not an unused declaration.
 ### Reported, not reproduced
 
 **NR05. Sharing the typed pixel pointer did not newly spill SD in the probes.**
-Source: `rw3.md`, `TPicture16.GrabImage`. The worker reports that replacing
+Source: `rw3.md`, `TPicture16.GrabImage`. The report says that replacing
 separate S/S24 pointers with shared S and PByteArray(S) casts spills SD and
 changes pixel/counter registers; the complete function remained unmatched and
 was restored.
@@ -3616,9 +3617,9 @@ issues, not compiler source-form rules.
 ## 12. Latest rewrite-report audit (fifth round)
 
 Read **all five complete reports, rx1.md through rx5.md**, including their
-bodies and New source forms sections, in `D:\Build\tmp\cx_cg4\reports`
+bodies and New source forms sections, in `WORK\cg4\reports`
 on 2026-10-23. Report names in this section refer to that directory.
-`cx_cg4\report_audit.tsv` records hashes and dispositions.
+`WORK\cg4\report_audit.tsv` records hashes and dispositions.
 
 **7 new forms: 6 confirmed (K72..K77), 1 reported, not reproduced (NR07);
 18 already-present form groups.** Counts deduplicate reports/functions and
@@ -3644,21 +3645,21 @@ the compiler SHA256 still agrees with the setup. Nothing was executed.
 No game copy, scratch script or additional probe tool was created, and
 `dcc_probe.py` needed no change.
 
-Inputs are `cx_cg4\inputs\r5_<name>.pas`; each has A/B routines with the
+Inputs are `WORK\cg4\inputs\r5_<name>.pas`; each has A/B routines with the
 same declarations except the stated change. Outputs are
-`cx_cg4\r5_<name>_<mode>\`, with full printed disassembly in the sibling
+`WORK\cg4\r5_<name>_<mode>\`, with full printed disassembly in the sibling
 `.txt`; mode is opt/noopt. `worker_probe_results.json` retains commands,
 compile status and complete output; `pair_summary.json` records outcomes.
 For example:
 
 ```powershell
-python -B tools/dcc_probe.py D:\Build\tmp\cx_cg4\inputs\r5_selection.pas `
-  --out D:\Build\tmp\cx_cg4\reprobe -- TObj.A TObj.B
+python -B tools/dcc_probe.py WORK\cg4\inputs\r5_selection.pas `
+  --out WORK\cg4\reprobe -- TObj.A TObj.B
 ```
 
 Complete declarations are in those small inputs. Excerpts below are O+
 unless stated; offsets are hexadecimal. The evidence establishes these
-small source pairs, not the full worker functions or universal register choices.
+small source pairs, not the full reported functions or universal register choices.
 
 ### K72. A zero addition changes a byte memory operand into a separate load
 

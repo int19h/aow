@@ -20,7 +20,7 @@ class Records(unittest.TestCase):
             endpoint = dict(address='0x402000',scope='fixture.Unit',symbol='global',section='DATA')
             entry = dict(id='a',kind='mutable-data',disposition='pending',origin='MATCH proposal',original=endpoint,
                          compiled=dict(endpoint,address='0x402010'),
-                         review=dict(reviewer='Fable',reason='independent source review'),
+                         review=dict(reviewer='independent',reason='independent source review'),
                          identity=dict(class_='reviewed-source',evidence='fixture source'),
                          extent=dict(size=8,basis='reviewed-annotation',evidence='fixture type'))
             entry['identity']['class'] = entry['identity'].pop('class_')

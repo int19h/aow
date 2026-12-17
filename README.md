@@ -25,8 +25,6 @@ numbers, and `doc/open-items.md` the work that is known to be open.
   RTTI, forms, field tables and the per-function review verdicts.
 - `src/`, `tools/`, `tests/`: the recovered source, the tools and the tests.
 
-Prompts and briefs for the coding agents are not part of the repository.
-
 ## Documentation, data and early tools
 
 - `doc/binary-inventory.md`: what the binaries are and what metadata they carry.
@@ -67,6 +65,9 @@ packages under `WINDOWS\SYSTEM`. After the 3.02 patch, `vcl30.dpl`, `vcldb30.dpl
 byte-identical to the game's copies. Recovered units can therefore be compiled with the original compiler and
 compared with the original code byte for byte.
 
+The Python tools import `pefile`, `capstone` and `z3` (the `z3-solver` package). Install them, or put the
+directory that holds them on `PYTHONPATH`.
+
 ## Byte-matching
 
 `src/delphi3/` holds one directory per package (the `Engine` unit sits in `src/delphi3/` itself);
@@ -92,8 +93,7 @@ python tools/match.py --quiet --alias src/delphi3/match-aliases.json src/delphi3
 equivalent to the original with z3 (relational translation validation). A verdict is PROVEN,
 "PROVEN under H...", which names the premises it relies on, NOT PROVEN or UNSUPPORTED; anything the
 checker does not model fails closed. `doc/checker-plan.md` defines the premises H1 to H9, the
-observation contract and the steps of its repair plan, written and reviewed by two independent
-reviewers. `tools/equiv_tests/` holds its regression fixtures:
+observation contract and the steps of its repair plan. `tools/equiv_tests/` holds its regression fixtures:
 
 ```bash
 python -B tools/equiv.py --selftest --synthetic-only
@@ -121,9 +121,8 @@ and the rebuilt copy on a hidden desktop and compares their saves turn by turn.
 
 ## Working method
 
-The work is done by coding agents, one brief per kind of task, each with the measure that says when
-it is done. The briefs are kept outside the repository. Merges keep every existing match and do not raise the
-address-check findings.
+Each kind of task has a stated measure that says when it is done. Merges keep every existing match and do
+not raise the address-check findings.
 
 ## Recovered source
 

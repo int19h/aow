@@ -105,7 +105,7 @@ def load_aliases(path, inp, addresses, document=None):
         if entry.get('kind') not in ('mutable-data','immutable-data','bss','import-cell','pointer-cell'):
             raise ValueError('unknown alias storage kind')
         review, identity, extent = entry['review'], entry['identity'], entry['extent']
-        if (review['reviewer'] != 'Fable'
+        if (review['reviewer'] != 'independent'
                 or not all(isinstance(v,str) and v.strip() for v in
                            (review['reason'],entry['origin'],identity['evidence'],extent['evidence']))
                 or identity['class'] not in ('scoped-symbol', 'import', 'reviewed-layout', 'reviewed-source')

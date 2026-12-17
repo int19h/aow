@@ -58,7 +58,7 @@ class AliasesV2(unittest.TestCase):
     def test_anonymous_literal_recipe_checks_bytes_and_moves(self):
         checker,_=self.fixture();inp=checker.inp
         entry=dict(id='literal',kind='immutable-data',disposition='accepted',origin='reviewed typed operand',
-            identity={'class':'reviewed-source','evidence':'typed literal'},review=dict(reviewer='Fable',reason='R-D'),
+            identity={'class':'reviewed-source','evidence':'typed literal'},review=dict(reviewer='independent',reason='R-D'),
             extent=dict(size=4,basis='type-layout',evidence='fixture dword'),
             original=dict(address='0x402004',section='DATA',scope='literal',symbol='old',content_sha256=hashlib.sha256(bytes(4)).hexdigest()),
             compiled=dict(section='DATA',scope='literal',symbol='new',function_symbol='CellReader',operand_occurrence=0,content_sha256=hashlib.sha256(bytes(4)).hexdigest()))

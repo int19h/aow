@@ -8,19 +8,19 @@
       "id": "proposal-01",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original IAT DLL/name System.RandSeed and compiled initial pointee against unambiguous MAP RandSeed."
+        "evidence": "Verified original IAT DLL/name System.RandSeed and compiled initial pointee against unambiguous MAP RandSeed."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-01; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-01; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoWEPACK.dpl.pointer-cells",
@@ -41,7 +41,7 @@
         "immutability": {
           "class": "loader-iat",
           "evidence": [
-            "Fable independently reviewed immutability; loader writes the IAT before entry only",
+            "Immutability independently reviewed; loader writes the IAT before entry only",
             "Source grep of Symbol := and @Symbol is recorded in source-reference-audit.json; assignments to pointees are permitted, not evidence of cell mutation."
           ]
         }
@@ -65,7 +65,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/Animation.pas:547: RandSeed := GetXhx + AoWHSMap.FInitialRandomSeed + GetYhx * 3;",
             "src/delphi3/AoWEPACK/Animation.pas:571: RandSeed := OldSeed;",
             "src/delphi3/AoWEPACK/City.pas:369: RandomSeed: ^Integer = @System.RandSeed;",
@@ -193,19 +193,19 @@
       "id": "proposal-12",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original PE export AoWE.AoWHSMap and compiled initial pointee against unambiguous MAP AoWHSMap."
+        "evidence": "Verified original PE export AoWE.AoWHSMap and compiled initial pointee against unambiguous MAP AoWHSMap."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-12; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-12; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoWEPACK.dpl.pointer-cells",
@@ -225,7 +225,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEd/NewMapDialog.pas:52: AoWHSMap := TAoWHSMap(AoWEngine.NewHSM($20011));",
             "src/delphi3/AoWEPACK/AGCPlugins.pas:86: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
             "src/delphi3/AoWEPACK/AoWHex.pas:104: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
@@ -322,7 +322,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEd/NewMapDialog.pas:52: AoWHSMap := TAoWHSMap(AoWEngine.NewHSM($20011));",
             "src/delphi3/AoWEPACK/AGCPlugins.pas:86: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
             "src/delphi3/AoWEPACK/AoWHex.pas:104: WorldMap: PAoWHSMap = @AoWE.AoWHSMap;",
@@ -363,19 +363,19 @@
       "id": "proposal-13",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original PE export AoWE.AoWEngine and compiled initial pointee against unambiguous MAP AoWEngine."
+        "evidence": "Verified original PE export AoWE.AoWEngine and compiled initial pointee against unambiguous MAP AoWEngine."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-13; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-13; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoWEPACK.dpl.pointer-cells",
@@ -395,7 +395,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/AoWE.pas:104: AoWEngine := nil;",
             "src/delphi3/AoWEPACK/City.pas:367: WorldEngine: ^TAoWEngine = @AoWE.AoWEngine;",
             "src/delphi3/AoWEPACK/GlobalEnchantmentSpells.pas:351: WorldEngine: PAoWEngine = @AoWE.AoWEngine;",
@@ -429,7 +429,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/AoWE.pas:104: AoWEngine := nil;",
             "src/delphi3/AoWEPACK/City.pas:367: WorldEngine: ^TAoWEngine = @AoWE.AoWEngine;",
             "src/delphi3/AoWEPACK/GlobalEnchantmentSpells.pas:351: WorldEngine: PAoWEngine = @AoWE.AoWEngine;",
@@ -449,19 +449,19 @@
       "id": "proposal-14",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-1.md; pinned step2b inputs",
+      "origin": "alias decision record 1; pinned step2b inputs",
       "identity": {
         "class": "scoped-symbol",
-        "evidence": "Fable verified original PE export AoWE.AoWHSSet and compiled initial pointee against unambiguous MAP AoWHSSet."
+        "evidence": "Verified original PE export AoWE.AoWHSSet and compiled initial pointee against unambiguous MAP AoWHSSet."
       },
       "extent": {
         "size": 4,
         "basis": "type-layout",
-        "evidence": "32-bit pointer cell, independently reviewed by Fable"
+        "evidence": "32-bit pointer cell, independently reviewed"
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT pointer-cell only, alias-decisions-1.md proposal-14; no cell-to-cell storage identity."
+        "reviewer": "independent",
+        "reason": "ACCEPT pointer-cell only, alias decision record 1 proposal-14; no cell-to-cell storage identity."
       },
       "original": {
         "scope": "AoWEPACK.dpl.pointer-cells",
@@ -481,7 +481,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/AoWHex.pas:105: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/BloodShrine.pas:51: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/City.pas:366: WorldSet: PAoWSet = @AoWE.AoWHSSet;",
@@ -524,7 +524,7 @@
         "immutability": {
           "class": "typed-pointer-constant",
           "evidence": [
-            "Fable independently reviewed immutability; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
+            "Immutability independently reviewed; typed pointer address constant / compiler-generated unit-global address slot; not the mutable pointee",
             "src/delphi3/AoWEPACK/AoWHex.pas:105: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/BloodShrine.pas:51: WorldSet: PAoWHSSet = @AoWE.AoWHSSet;",
             "src/delphi3/AoWEPACK/City.pas:366: WorldSet: PAoWSet = @AoWE.AoWHSSet;",
@@ -553,7 +553,7 @@
       "id": "proposal-11",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable review_step2b2_fable.txt",
+      "origin": "step2b2 review record",
       "original": {
         "address": "0x558e84b4",
         "section": "DATA",
@@ -569,7 +569,7 @@
       },
       "identity": {
         "class": "reviewed-source",
-        "evidence": "Fable accepted source layout plus equality of all 48 initial bytes at corrected object bases."
+        "evidence": "Accepted on source layout plus equality of all 48 initial bytes at corrected object bases."
       },
       "extent": {
         "size": 48,
@@ -577,8 +577,8 @@
         "evidence": "Combat.pas:293-300: six records of two 4-byte Integers; MAP 0002:1560..1590."
       },
       "review": {
-        "reviewer": "Fable",
-        "reason": "ACCEPT immutable-data in review_step2b2_fable.txt; original next dword 29 is outside the object."
+        "reviewer": "independent",
+        "reason": "ACCEPT immutable-data in the step2b2 review record; original next dword 29 is outside the object."
       },
       "immutability": {
         "evidence": "Typed constant declaration; MATCH audit and proof-time write guard."
@@ -588,7 +588,7 @@
       "id": "batch2-proposal-14",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-14",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-14",
       "identity": {
         "class": "reviewed-layout",
         "evidence": "BattleWonRStr resourcestring record: export-named on the original, but the record payload is a per-build resource ID (65370 vs 64761); content equality must be the resource string text looked up by ID in each module's resource table. Needs a resourcestring content source (module pointer + ID -> text) before acceptance; H5 would otherwise reject it, correctly\nOriginal named PE export AoWE.BattleWonRStr@8276FCC3 and the compiled source-unit resource descriptor independently resolve to RT_STRING text Battle Won. The record layout is two 32-bit fields (module-handle address, resource ID).",
@@ -601,7 +601,7 @@
         "evidence": "Delphi resourcestring record"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "BattleWonRStr resourcestring record: export-named on the original, but the record payload is a per-build resource ID (65370 vs 64761); content equality must be the resource string text looked up by ID in each module's resource table. Needs a resourcestring content source (module pointer + ID -> text) before acceptance; H5 would otherwise reject it, correctly; condition discharged by own-module RT_STRING content source; raw IDs opaque, startup module-handle identity checked."
       },
       "source_evidence": [
@@ -687,10 +687,10 @@
       "id": "batch2-proposal-15",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-15",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-15",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: set [pmScanArea] byte 01, TCombatUnit.Finalize\nSource expression [pmScanArea] in independently named function TCombatUnit.Finalize has type TUnitPlaceMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: set [pmScanArea] byte 01, TCombatUnit.Finalize\nSource expression [pmScanArea] in independently named function TCombatUnit.Finalize has type TUnitPlaceMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCombatUnit.Finalize",
         "symbol": "literal.55724f28"
       },
@@ -700,7 +700,7 @@
         "evidence": "TUnitPlaceMode source expression [pmScanArea]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: set [pmScanArea] byte 01, TCombatUnit.Finalize"
       },
       "source_evidence": [
@@ -746,10 +746,10 @@
       "id": "batch2-proposal-16",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-16",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-16",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.DestroyObject\nSource expression [csDestroyed] in independently named function TCombatUnit.DestroyObject has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.DestroyObject\nSource expression [csDestroyed] in independently named function TCombatUnit.DestroyObject has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCombatUnit.DestroyObject",
         "symbol": "literal.557257b4"
       },
@@ -759,7 +759,7 @@
         "evidence": "TCombatObjectStatus source expression [csDestroyed]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.DestroyObject"
       },
       "source_evidence": [
@@ -805,10 +805,10 @@
       "id": "batch2-proposal-17",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-17",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-17",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.Surrender\nSource expression [csDestroyed] in independently named function TCombatUnit.Surrender has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.Surrender\nSource expression [csDestroyed] in independently named function TCombatUnit.Surrender has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCombatUnit.Surrender",
         "symbol": "literal.55725828"
       },
@@ -818,7 +818,7 @@
         "evidence": "TCombatObjectStatus source expression [csDestroyed]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.Surrender"
       },
       "source_evidence": [
@@ -864,10 +864,10 @@
       "id": "batch2-proposal-18",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-18",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-18",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmConquerObject] byte 01, TCombat.AddArmy\nSource expression [cmConquerObject] in independently named function TCombat.AddArmy has type TCombatObjectControlMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmConquerObject] byte 01, TCombat.AddArmy\nSource expression [cmConquerObject] in independently named function TCombat.AddArmy has type TCombatObjectControlMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCombat.AddArmy",
         "symbol": "literal.557279cc"
       },
@@ -877,7 +877,7 @@
         "evidence": "TCombatObjectControlMode source expression [cmConquerObject]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmConquerObject] byte 01, TCombat.AddArmy"
       },
       "source_evidence": [
@@ -923,10 +923,10 @@
       "id": "batch2-proposal-19",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-19",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-19",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cExecuting] byte 01, TCombat.Initialize\nSource expression [cExecuting] in independently named function TCombat.Initialize has type TCombatStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cExecuting] byte 01, TCombat.Initialize\nSource expression [cExecuting] in independently named function TCombat.Initialize has type TCombatStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCombat.Initialize",
         "symbol": "literal.55727e34"
       },
@@ -936,7 +936,7 @@
         "evidence": "TCombatStatus source expression [cExecuting]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cExecuting] byte 01, TCombat.Initialize"
       },
       "source_evidence": [
@@ -982,10 +982,10 @@
       "id": "batch2-proposal-20",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-20",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-20",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TDamageCA.Play\nSource expression [] in independently named function TDamageCA.Play has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TDamageCA.Play\nSource expression [] in independently named function TDamageCA.Play has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TDamageCA.Play",
         "symbol": "literal.55729e18"
       },
@@ -995,7 +995,7 @@
         "evidence": "TDamageTypes source expression []; encoded read width 2 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TDamageCA.Play"
       },
       "source_evidence": [
@@ -1090,10 +1090,10 @@
       "id": "batch2-proposal-21",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-21",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-21",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmFast] byte 01, TAIMoveControl.ProcessCanMove\nSource expression [mmFast] in independently named function TAIMoveControl.ProcessCanMove has type TCanMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmFast] byte 01, TAIMoveControl.ProcessCanMove\nSource expression [mmFast] in independently named function TAIMoveControl.ProcessCanMove has type TCanMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TAIMoveControl.ProcessCanMove",
         "symbol": "literal.5573e26c"
       },
@@ -1103,7 +1103,7 @@
         "evidence": "TCanMoveMode source expression [mmFast]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmFast] byte 01, TAIMoveControl.ProcessCanMove"
       },
       "source_evidence": [
@@ -1149,10 +1149,10 @@
       "id": "batch2-proposal-22",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-22",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-22",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmAvoidArmies] byte 10, TAIMoveControl.ProcessTransporterCanMove\nSource expression [mmAvoidArmies] in independently named function TAIMoveControl.ProcessTransporterCanMove has type TMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmAvoidArmies] byte 10, TAIMoveControl.ProcessTransporterCanMove\nSource expression [mmAvoidArmies] in independently named function TAIMoveControl.ProcessTransporterCanMove has type TMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TAIMoveControl.ProcessTransporterCanMove",
         "symbol": "literal.5573e7d4"
       },
@@ -1162,7 +1162,7 @@
         "evidence": "TMoveMode source expression [mmAvoidArmies]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmAvoidArmies] byte 10, TAIMoveControl.ProcessTransporterCanMove"
       },
       "source_evidence": [
@@ -1208,10 +1208,10 @@
       "id": "batch2-proposal-23",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-23",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-23",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [esReady, esDone] byte 12, TAdjacentMEC.CalculateMeetingPoint\nSource expression [esReady, esDone] in independently named function TAdjacentMEC.CalculateMeetingPoint has type TAIMoveExecuterUnitStatusSet. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [esReady, esDone] byte 12, TAdjacentMEC.CalculateMeetingPoint\nSource expression [esReady, esDone] in independently named function TAdjacentMEC.CalculateMeetingPoint has type TAIMoveExecuterUnitStatusSet. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TAdjacentMEC.CalculateMeetingPoint",
         "symbol": "literal.55740504"
       },
@@ -1221,7 +1221,7 @@
         "evidence": "TAIMoveExecuterUnitStatusSet source expression [esReady, esDone]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [esReady, esDone] byte 12, TAdjacentMEC.CalculateMeetingPoint"
       },
       "source_evidence": [
@@ -1267,10 +1267,10 @@
       "id": "batch2-proposal-24",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-24",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-24",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [usMoving] byte 04, TArmyCombatMoveTE.CombatExecuted\nSource expression [usMoving] in independently named function TArmyCombatMoveTE.CombatExecuted has type TUnitStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [usMoving] byte 04, TArmyCombatMoveTE.CombatExecuted\nSource expression [usMoving] in independently named function TArmyCombatMoveTE.CombatExecuted has type TUnitStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TArmyCombatMoveTE.CombatExecuted",
         "symbol": "literal.5574991c"
       },
@@ -1280,7 +1280,7 @@
         "evidence": "TUnitStatus source expression [usMoving]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [usMoving] byte 04, TArmyCombatMoveTE.CombatExecuted"
       },
       "source_evidence": [
@@ -1326,10 +1326,10 @@
       "id": "batch2-proposal-25",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-25",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-25",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TTouchAbility.GetCombatInfo\nSource expression [] in independently named function TTouchAbility.GetCombatInfo has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TTouchAbility.GetCombatInfo\nSource expression [] in independently named function TTouchAbility.GetCombatInfo has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TTouchAbility.GetCombatInfo",
         "symbol": "literal.55768124"
       },
@@ -1339,7 +1339,7 @@
         "evidence": "TDamageTypes source expression []; encoded read width 2 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TTouchAbility.GetCombatInfo"
       },
       "source_evidence": [
@@ -1434,10 +1434,10 @@
       "id": "batch2-proposal-26",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-26",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-26",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TPossessedAbility.CombatObjectDestroyed\nSource expression [csDestroyed] in independently named function TPossessedAbility.CombatObjectDestroyed has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TPossessedAbility.CombatObjectDestroyed\nSource expression [csDestroyed] in independently named function TPossessedAbility.CombatObjectDestroyed has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TPossessedAbility.CombatObjectDestroyed",
         "symbol": "literal.55769aa4"
       },
@@ -1447,7 +1447,7 @@
         "evidence": "TCombatObjectStatus source expression [csDestroyed]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TPossessedAbility.CombatObjectDestroyed"
       },
       "source_evidence": [
@@ -1493,10 +1493,10 @@
       "id": "batch2-proposal-27",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-27",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-27",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, THealingAbility.GetCombatInfo\nSource expression [cttFriend] in independently named function THealingAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, THealingAbility.GetCombatInfo\nSource expression [cttFriend] in independently named function THealingAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "THealingAbility.GetCombatInfo",
         "symbol": "literal.5576c210"
       },
@@ -1506,7 +1506,7 @@
         "evidence": "TCombatTargetType source expression [cttFriend]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, THealingAbility.GetCombatInfo"
       },
       "source_evidence": [
@@ -1552,10 +1552,10 @@
       "id": "batch2-proposal-28",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-28",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-28",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, THealingAbility.fcGetDamageValueEx\nSource expression [] in independently named function THealingAbility.fcGetDamageValueEx has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, THealingAbility.fcGetDamageValueEx\nSource expression [] in independently named function THealingAbility.fcGetDamageValueEx has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "THealingAbility.fcGetDamageValueEx",
         "symbol": "literal.5576c370"
       },
@@ -1565,7 +1565,7 @@
         "evidence": "TDamageTypes source expression []; encoded read width 2 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, THealingAbility.fcGetDamageValueEx"
       },
       "source_evidence": [
@@ -1660,10 +1660,10 @@
       "id": "batch2-proposal-29",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-29",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-29",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagicAbility.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagicAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagicAbility.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagicAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TDispelMagicAbility.GetCombatInfo",
         "symbol": "literal.5576cea4"
       },
@@ -1673,7 +1673,7 @@
         "evidence": "TCombatTargetType source expression [cttFriend, cttEnemy]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagicAbility.GetCombatInfo"
       },
       "source_evidence": [
@@ -1719,10 +1719,10 @@
       "id": "batch2-proposal-30",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-30",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-30",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, TUnitSpell.GetCombatInfo\nSource expression [cttFriend] in independently named function TUnitSpell.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, TUnitSpell.GetCombatInfo\nSource expression [cttFriend] in independently named function TUnitSpell.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TUnitSpell.GetCombatInfo",
         "symbol": "literal.5577ac9c"
       },
@@ -1732,7 +1732,7 @@
         "evidence": "TCombatTargetType source expression [cttFriend]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, TUnitSpell.GetCombatInfo"
       },
       "source_evidence": [
@@ -1778,10 +1778,10 @@
       "id": "batch2-proposal-31",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-31",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-31",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [aumGuard] byte 01, TSelectedArmy.ToggleGuard\nSource expression [aumGuard] in independently named function TSelectedArmy.ToggleGuard has type TArmyUserMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [aumGuard] byte 01, TSelectedArmy.ToggleGuard\nSource expression [aumGuard] in independently named function TSelectedArmy.ToggleGuard has type TArmyUserMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TSelectedArmy.ToggleGuard",
         "symbol": "literal.55793d90"
       },
@@ -1791,7 +1791,7 @@
         "evidence": "TArmyUserMode source expression [aumGuard]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [aumGuard] byte 01, TSelectedArmy.ToggleGuard"
       },
       "source_evidence": [
@@ -1837,10 +1837,10 @@
       "id": "batch2-proposal-32",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-32",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-32",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [moPlacedOnMap] byte 08, THexagonBridge.PlaceHX\nSource expression [moPlacedOnMap] in independently named function THexagonBridge.PlaceHX has type TMapObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [moPlacedOnMap] byte 08, THexagonBridge.PlaceHX\nSource expression [moPlacedOnMap] in independently named function THexagonBridge.PlaceHX has type TMapObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "THexagonBridge.PlaceHX",
         "symbol": "literal.55799c00"
       },
@@ -1850,7 +1850,7 @@
         "evidence": "TMapObjectStatus source expression [moPlacedOnMap]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [moPlacedOnMap] byte 08, THexagonBridge.PlaceHX"
       },
       "source_evidence": [
@@ -1896,10 +1896,10 @@
       "id": "batch2-proposal-33",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-33",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-33",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmWarmode] byte 01, TCity.UpdatePlayer\nSource expression [cmWarmode] in independently named function TCity.UpdatePlayer has type TCityMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmWarmode] byte 01, TCity.UpdatePlayer\nSource expression [cmWarmode] in independently named function TCity.UpdatePlayer has type TCityMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCity.UpdatePlayer",
         "symbol": "literal.557aab74"
       },
@@ -1909,7 +1909,7 @@
         "evidence": "TCityMode source expression [cmWarmode]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmWarmode] byte 01, TCity.UpdatePlayer"
       },
       "source_evidence": [
@@ -1955,10 +1955,10 @@
       "id": "batch2-proposal-34",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-34",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-34",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (cdcc...fb3f, 10 bytes), TFountainOfLife.ShowFountain\nSource expression 0.1 in independently named function TFountainOfLife.ShowFountain has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (cdcc...fb3f, 10 bytes), TFountainOfLife.ShowFountain\nSource expression 0.1 in independently named function TFountainOfLife.ShowFountain has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TFountainOfLife.ShowFountain",
         "symbol": "literal.557b17b4"
       },
@@ -1968,7 +1968,7 @@
         "evidence": "Extended source expression 0.1; encoded read width 10 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (cdcc...fb3f, 10 bytes), TFountainOfLife.ShowFountain"
       },
       "source_evidence": [
@@ -2007,10 +2007,10 @@
       "id": "batch2-proposal-35",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-35",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-35",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Single 0.25 (0000803e), TProductionPlace.GetIncome\nSource expression 0.25 in independently named function TProductionPlace.GetIncome has type Single. The original and compiled operands read the corresponding 4-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Single 0.25 (0000803e), TProductionPlace.GetIncome\nSource expression 0.25 in independently named function TProductionPlace.GetIncome has type Single. The original and compiled operands read the corresponding 4-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TProductionPlace.GetIncome",
         "symbol": "literal.557be554"
       },
@@ -2020,7 +2020,7 @@
         "evidence": "Single source expression 0.25; encoded read width 4 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Single 0.25 (0000803e), TProductionPlace.GetIncome"
       },
       "source_evidence": [
@@ -2059,10 +2059,10 @@
       "id": "batch2-proposal-36",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-36",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-36",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [ppsSummoning] byte 01, TPoisonPlantSpellTE.CreatePoisonPlant\nSource expression [ppsSummoning] in independently named function TPoisonPlantSpellTE.CreatePoisonPlant has type TPoisonPlantStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [ppsSummoning] byte 01, TPoisonPlantSpellTE.CreatePoisonPlant\nSource expression [ppsSummoning] in independently named function TPoisonPlantSpellTE.CreatePoisonPlant has type TPoisonPlantStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TPoisonPlantSpellTE.CreatePoisonPlant",
         "symbol": "literal.557c4934"
       },
@@ -2072,7 +2072,7 @@
         "evidence": "TPoisonPlantStatus source expression [ppsSummoning]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [ppsSummoning] byte 01, TPoisonPlantSpellTE.CreatePoisonPlant"
       },
       "source_evidence": [
@@ -2118,10 +2118,10 @@
       "id": "batch2-proposal-37",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-37",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-37",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [hgSummoning] byte 01, TUnholyGroundSpellTE.CreateUnholyGround\nSource expression [hgSummoning] in independently named function TUnholyGroundSpellTE.CreateUnholyGround has type TUnHolyGround.FMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [hgSummoning] byte 01, TUnholyGroundSpellTE.CreateUnholyGround\nSource expression [hgSummoning] in independently named function TUnholyGroundSpellTE.CreateUnholyGround has type TUnHolyGround.FMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TUnholyGroundSpellTE.CreateUnholyGround",
         "symbol": "literal.557c9898"
       },
@@ -2131,7 +2131,7 @@
         "evidence": "TUnHolyGround.FMode source expression [hgSummoning]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [hgSummoning] byte 01, TUnholyGroundSpellTE.CreateUnholyGround"
       },
       "source_evidence": [
@@ -2177,10 +2177,10 @@
       "id": "batch2-proposal-38",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-38",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-38",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [memAdjacent] byte 01, TAIGroupDefendTargetSelector.Process\nSource expression [memAdjacent] in independently named function TAIGroupDefendTargetSelector.Process has type TAIMoveExecuterMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [memAdjacent] byte 01, TAIGroupDefendTargetSelector.Process\nSource expression [memAdjacent] in independently named function TAIGroupDefendTargetSelector.Process has type TAIMoveExecuterMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TAIGroupDefendTargetSelector.Process",
         "symbol": "literal.557d7a24"
       },
@@ -2190,7 +2190,7 @@
         "evidence": "TAIMoveExecuterMode source expression [memAdjacent]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [memAdjacent] byte 01, TAIGroupDefendTargetSelector.Process"
       },
       "source_evidence": [
@@ -2236,10 +2236,10 @@
       "id": "batch2-proposal-39",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-39",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-39",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (10 bytes), TFortifyAGC.UpdateRequiredStrength\nSource expression 0.1 in independently named function TFortifyAGC.UpdateRequiredStrength has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (10 bytes), TFortifyAGC.UpdateRequiredStrength\nSource expression 0.1 in independently named function TFortifyAGC.UpdateRequiredStrength has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TFortifyAGC.UpdateRequiredStrength",
         "symbol": "literal.557daecc"
       },
@@ -2249,7 +2249,7 @@
         "evidence": "Extended source expression 0.1; encoded read width 10 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (10 bytes), TFortifyAGC.UpdateRequiredStrength"
       },
       "source_evidence": [
@@ -2288,10 +2288,10 @@
       "id": "batch2-proposal-40",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-40",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-40",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttEnemy] byte 02, TCosmeticSurgery.GetCombatInfo\nSource expression [cttEnemy] in independently named function TCosmeticSurgery.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttEnemy] byte 02, TCosmeticSurgery.GetCombatInfo\nSource expression [cttEnemy] in independently named function TCosmeticSurgery.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TCosmeticSurgery.GetCombatInfo",
         "symbol": "literal.557e8898"
       },
@@ -2301,7 +2301,7 @@
         "evidence": "TCombatTargetType source expression [cttEnemy]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttEnemy] byte 02, TCosmeticSurgery.GetCombatInfo"
       },
       "source_evidence": [
@@ -2347,10 +2347,10 @@
       "id": "batch2-proposal-41",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-41",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-41",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagic.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagic.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagic.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagic.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TDispelMagic.GetCombatInfo",
         "symbol": "literal.557e8c80"
       },
@@ -2360,7 +2360,7 @@
         "evidence": "TCombatTargetType source expression [cttFriend, cttEnemy]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagic.GetCombatInfo"
       },
       "source_evidence": [
@@ -2406,10 +2406,10 @@
       "id": "batch2-proposal-42",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-42",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-42",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petLifeMastery] byte 10, TLifeMasteryEnchantment.Deactivate\nSource expression [petLifeMastery] in independently named function TLifeMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petLifeMastery] byte 10, TLifeMasteryEnchantment.Deactivate\nSource expression [petLifeMastery] in independently named function TLifeMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TLifeMasteryEnchantment.Deactivate",
         "symbol": "literal.557f2154"
       },
@@ -2419,7 +2419,7 @@
         "evidence": "TPlayerEnchantmentTypes source expression [petLifeMastery]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petLifeMastery] byte 10, TLifeMasteryEnchantment.Deactivate"
       },
       "source_evidence": [
@@ -2465,10 +2465,10 @@
       "id": "batch2-proposal-43",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-43",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-43",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petDeathMastery] byte 20, TDeathMasteryEnchantment.Deactivate\nSource expression [petDeathMastery] in independently named function TDeathMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for Fable reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
+        "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petDeathMastery] byte 20, TDeathMasteryEnchantment.Deactivate\nSource expression [petDeathMastery] in independently named function TDeathMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
         "scope": "TDeathMasteryEnchantment.Deactivate",
         "symbol": "literal.557f2574"
       },
@@ -2478,7 +2478,7 @@
         "evidence": "TPlayerEnchantmentTypes source expression [petDeathMastery]; encoded read width 1 byte(s); padding excluded"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petDeathMastery] byte 20, TDeathMasteryEnchantment.Deactivate"
       },
       "source_evidence": [
@@ -2524,7 +2524,7 @@
       "id": "batch2-proposal-44",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-44",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-44",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: NUL string 'SFX\\EVENTS\\NEWEVENT.WAV' (24 bytes equal), TEventLog.Execute; extent = string length + NUL\nThe source calls PlaySample with the exact PChar literal SFX\\EVENTS\\NEWEVENT.WAV in TEventLog.Execute; both objects contain the full NUL-terminated string. Its extent is 23 text bytes plus one terminator. This is a PChar constant, not a Delphi AnsiString header record; content equality alone does not supply an accepted identity.",
@@ -2537,7 +2537,7 @@
         "evidence": "23-character PChar literal plus one NUL terminator = 24 bytes; source PlaySample call"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: NUL string 'SFX\\EVENTS\\NEWEVENT.WAV' (24 bytes equal), TEventLog.Execute; extent = string length + NUL"
       },
       "source_evidence": [
@@ -2576,7 +2576,7 @@
       "id": "batch2-proposal-45",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-45",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-45",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "mutable-data, scoped-symbol: export AoWE.RaceTerrain -> MAP RaceTerrain; extent 48 from TRaceTerrainTable; no content obligation\nOriginal PE export AoWE.RaceTerrain@7F5920D0 is 0x558e8394; unique compiled MAP AoWE.RaceTerrain is 0x5833f4. The reported 0x558e8396 and compiled operand 0x5833f6 are corresponding +2 Penalty fields. Twelve records of two set-of-0..15 fields: 12 * (2 + 2) = 48 bytes. All 48 initial bytes agree.",
@@ -2589,7 +2589,7 @@
         "evidence": "12 TRaceTerrainInfo records * 2 TCityTerrainSet fields * 2 bytes = 48; base = reported address - 2"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "mutable-data, scoped-symbol: export AoWE.RaceTerrain -> MAP RaceTerrain; extent 48 from TRaceTerrainTable; no content obligation"
       },
       "source_evidence": [
@@ -2640,7 +2640,7 @@
       "id": "batch2-proposal-46",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-46",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-46",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user with equal contents: P5SideDirections typed constant (Combat.pas:1048), 56 bytes equal, only TMoveControl.ProcessHexagon, no writes in the module audit\nUnique MAP AoWE.P5SideDirections supplies the compiled object; the source declaration is array[0..6,0..1] of Integer, containing exactly the 14 independently stated direction values. Original 0x558e8cf4 is indexed by Direction*8 in ProcessHexagon and all 56 bytes encode that declared table; matching bytes and operand shape are corroboration only.",
@@ -2653,7 +2653,7 @@
         "evidence": "array[0..6,0..1] of 4-byte Integer: 7 * 2 * 4 = 56"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user with equal contents: P5SideDirections typed constant (Combat.pas:1048), 56 bytes equal, only TMoveControl.ProcessHexagon, no writes in the module audit"
       },
       "source_evidence": [
@@ -2697,7 +2697,7 @@
       "id": "batch2-proposal-47",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-47",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-47",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.itAll -> MAP AllItemTypes cell pointing at itAll\nOriginal relocated cell points to named PE export AoWE.itAll; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.itAll. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -2710,7 +2710,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.itAll -> MAP AllItemTypes cell pointing at itAll"
       },
       "source_evidence": [
@@ -2797,7 +2797,7 @@
       "id": "batch2-proposal-48",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-48",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-48",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSSet, 17 compiled cells (WorldSet/SpellHSSet...) all pointing at MAP AoWHSSet\nOriginal relocated cell points to named PE export AoWE.AoWHSSet; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSSet. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -2810,7 +2810,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSSet, 17 compiled cells (WorldSet/SpellHSSet...) all pointing at MAP AoWHSSet"
       },
       "source_evidence": [
@@ -3142,7 +3142,7 @@
       "id": "batch2-proposal-49",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-49",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-49",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWEngine, 8 compiled cells pointing at MAP AoWEngine\nOriginal relocated cell points to named PE export AoWE.AoWEngine; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWEngine. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -3155,7 +3155,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWEngine, 8 compiled cells pointing at MAP AoWEngine"
       },
       "source_evidence": [
@@ -3352,7 +3352,7 @@
       "id": "batch2-proposal-50",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-50",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-50",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSMap, 30 compiled cells pointing at MAP AoWHSMap\nOriginal relocated cell points to named PE export AoWE.AoWHSMap; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSMap. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -3365,7 +3365,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSMap, 30 compiled cells pointing at MAP AoWHSMap"
       },
       "source_evidence": [
@@ -3871,10 +3871,10 @@
       "id": "batch2-proposal-51",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-51",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-51",
       "identity": {
         "class": "reviewed-source",
-        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: SortingCity: TCity (City.pas:2003); addrcheck use in TCity.SetUpgradeLevel; 4 bytes\nUnique compiled MAP City.SortingCity plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for Fable reviewed-source assessment.",
+        "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: SortingCity: TCity (City.pas:2003); addrcheck use in TCity.SetUpgradeLevel; 4 bytes\nUnique compiled MAP City.SortingCity plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
         "scope": "City",
         "symbol": "SortingCity"
       },
@@ -3884,7 +3884,7 @@
         "evidence": "Source type/record layout or explicit literal representation; see source_evidence and extent_proposal"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: SortingCity: TCity (City.pas:2003); addrcheck use in TCity.SetUpgradeLevel; 4 bytes"
       },
       "source_evidence": [
@@ -3928,7 +3928,7 @@
       "id": "batch2-proposal-52",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "Fable alias-decisions-2.md; batch2-proposals.json batch2-proposal-52",
+      "origin": "alias decision record 2; batch2-proposals.json batch2-proposal-52",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT System.RandSeed, 6 compiled RandomSeed cells pointing at MAP System.RandSeed; the source note about assignments concerns the pointee RandSeed, not the cells; the proof-time write guard covers any cell write\nOriginal PE IAT DLL/import System.RandSeed; every listed compiled cell initially points to the independently scoped MAP symbol System.RandSeed. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -3941,7 +3941,7 @@
         "evidence": "32-bit pointer cell; PE32 image and relocated four-byte payload"
       },
       "review": {
-        "reviewer": "Fable",
+        "reviewer": "independent",
         "reason": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT System.RandSeed, 6 compiled RandomSeed cells pointing at MAP System.RandSeed; the source note about assignments concerns the pointee RandSeed, not the cells; the proof-time write guard covers any cell write"
       },
       "source_evidence": [

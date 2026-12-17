@@ -28,7 +28,7 @@ class PointerCells(unittest.TestCase):
         entry = dict(id='cell',kind='pointer-cell',disposition='accepted',origin='fixture',
                      original=original,compiled=compiled,identity={'class':'scoped-symbol','evidence':'export and MAP'},
                      extent=dict(size=4,basis='type-layout',evidence='32-bit pointer'),
-                     review=dict(reviewer='Fable',reason='fixture evidence'))
+                     review=dict(reviewer='independent',reason='fixture evidence'))
         return checker,fn,entry
 
     def install(self,checker,entries):

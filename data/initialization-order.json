@@ -1,6 +1,6 @@
 {
-  "command": "python D:\\build\\tmp\\cx_reply\\item1\\make_init_order.py",
-  "generated_by": "D:\\build\\tmp\\cx_reply\\item1\\make_init_order.py",
+  "command": "python tools/portdata/make_init_order.py data/initialization-order.json",
+  "generated_by": "tools/portdata/make_init_order.py",
   "modules": [
     {
       "dependency_check": {
@@ -305,7 +305,7 @@
         "replay_length": 340,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 296,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\AoW\\AoW.dpr (recovered project file: uses list)",
+        "replay_roots_from": "src/delphi3/AoW/AoW.dpr (recovered project file: uses list)",
         "slots_filled_by_replay": 5,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 113
@@ -4753,7 +4753,7 @@
         "replay_length": 303,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 276,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\AoWEd\\AoWEd.dpr (recovered project file: uses list)",
+        "replay_roots_from": "src/delphi3/AoWEd/AoWEd.dpr (recovered project file: uses list)",
         "slots_filled_by_replay": 5,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 106
@@ -8719,7 +8719,7 @@
         "replay_length": 13,
         "replay_matches_named_order": true,
         "replay_named_positions_differing": 0,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\aowDPlay\\aowDPlay.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/aowDPlay/aowDPlay.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 2,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 0
@@ -8979,7 +8979,7 @@
         "replay_length": 174,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 44,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\AoWEPACK\\AoWEPACK.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/AoWEPACK/AoWEPACK.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 6,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 84
@@ -11581,7 +11581,7 @@
         "replay_length": 11,
         "replay_matches_named_order": true,
         "replay_named_positions_differing": 0,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\aowFXpck\\aowFXpck.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/aowFXpck/aowFXpck.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 2,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 11
@@ -12243,7 +12243,7 @@
         "replay_length": 80,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 21,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\aowInt\\aowInt.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/aowInt/aowInt.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 6,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 11
@@ -13692,7 +13692,7 @@
         "replay_length": 177,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 126,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\AoWTCPCK\\AoWTCPCK.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/AoWTCPCK/AoWTCPCK.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 0,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 95
@@ -16096,7 +16096,7 @@
         "replay_length": 177,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 138,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\AOWTools\\AOWTools.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/AOWTools/AOWTools.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 6,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 88
@@ -18030,7 +18030,7 @@
         "replay_length": 29,
         "replay_matches_named_order": true,
         "replay_named_positions_differing": 0,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\Dcpack\\Dcpack.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/Dcpack/Dcpack.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 5,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 4
@@ -18454,7 +18454,7 @@
         "replay_length": 59,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 24,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\Enginep.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/Enginep.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 0,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 11
@@ -19318,7 +19318,7 @@
         "replay_length": 28,
         "replay_matches_named_order": true,
         "replay_named_positions_differing": 0,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\Gfxepack\\Gfxepack.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/Gfxepack/Gfxepack.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 3,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 4
@@ -19753,7 +19753,7 @@
         "replay_length": 74,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 40,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\HSEPack\\HSEPack.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/HSEPack/HSEPack.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 0,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 12
@@ -20818,7 +20818,7 @@
         "replay_length": 50,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 23,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\Ilpack\\Ilpack.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/Ilpack/Ilpack.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 3,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 10
@@ -21551,7 +21551,7 @@
         "replay_length": 55,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 29,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\ILToolsP\\ILToolsP.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/ILToolsP/ILToolsP.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 1,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 11
@@ -22318,7 +22318,7 @@
         "replay_length": 41,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 38,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\imports\\ims\\ims.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/imports/ims/ims.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 1,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 4
@@ -23306,7 +23306,7 @@
         "replay_length": 64,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 57,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\imports\\Localize\\Localize.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/imports/Localize/Localize.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 3,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 5
@@ -24814,7 +24814,7 @@
         "replay_length": 54,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 28,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\Network\\Network.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/Network/Network.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 2,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 11
@@ -25543,7 +25543,7 @@
         "replay_length": 60,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 27,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\SoundP\\SoundP.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/SoundP/SoundP.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 4,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 12
@@ -27805,7 +27805,7 @@
         "replay_length": 25,
         "replay_matches_named_order": true,
         "replay_named_positions_differing": 0,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\imports\\Vcladdon\\Vcladdon.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/imports/Vcladdon/Vcladdon.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 3,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 4
@@ -29724,7 +29724,7 @@
         "replay_length": 30,
         "replay_matches_named_order": false,
         "replay_named_positions_differing": 14,
-        "replay_roots_from": "C:\\git\\int19h\\aow\\src\\delphi3\\VideoP\\VideoP.dpk (recovered project file: contains list)",
+        "replay_roots_from": "src/delphi3/VideoP/VideoP.dpk (recovered project file: contains list)",
         "slots_filled_by_replay": 6,
         "units_without_source": [],
         "used_unit_later_but_mutual_uses": 4

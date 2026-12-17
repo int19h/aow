@@ -24,8 +24,8 @@ local variable order, loop shape.
    procedures that Ghidra named `FUN_xxxxxxxx` to map symbols (`"DefaultRun<TByteList.SaveToStream"`
    picks the nested function emitted right before that method; `"5551761c:5"` names a function
    Ghidra did not create).
-5. When a method differs, try source variants. `scratchpad/var/inplace.py` appends variant copies of
-   one method to its class, builds, and compares each one against the original.
+5. When a method differs, try source variants: append variant copies of one method to its class,
+   build, and compare each one against the original.
 
 ## State (2026-10-19)
 
@@ -300,7 +300,7 @@ date and version as `DCC32.EXE`), and Delphi 3 builds other than 3.0 and 3.01.
 
 ## AoWEPACK.dpl (2026-10-20)
 
-About 6,155 of 6,872 functions identical, recovered by Codex sessions. The AoWE unit is one interface cut into per-package include runs and one
+About 6,155 of 6,872 functions identical. The AoWE unit is one interface cut into per-package include runs and one
 implementation file `inc\AoWEimpl.inc` in the original's address order; all 52 of its Asserts are on
 the original lines since 2026-12-15 (see "Original source paths" below). Of the roughly
 690 functions that differ, about 490 differ first in a register, a saved register or the frame size,
@@ -341,7 +341,7 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
 - `tools/addrcheck.py` pairs address operands of functions that pass the strict control-flow
   check, names both sides (the original's imports, exports and signatures; the map file's
   symbols) and reports name conflicts and inconsistent pairings. It runs in about a minute for all
-  modules. After the fix round, 72 findings remain; the workers classified most of them as false
+  modules. After the fix round, 72 findings remain; most of them were classified as false
   (identical constant tables placed twice, same-named `Register` routines in different units).
 - `tools/callcheck.py` checks direct call identities, indirect memory selectors (including VMT
   slots), and Delphi dynamic indexes independently of MATCH. `--all` uses qualified symbols and

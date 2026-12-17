@@ -8,7 +8,7 @@ no automatic proposal application. The document has exactly `schema_version`,
 - `original` and `compiled`: address (hex), section, scope, symbol;
 - `identity`: class and independent evidence;
 - `extent`: size in bytes, basis and evidence;
-- `review`: reviewer and reason. Fable accepts each entry individually.
+- `review`: reviewer and reason. The reviewer is `independent`; each entry is accepted individually.
 
 `equiv_records.load_aliases` defines the accepted evidence classes/bases and
 rejects stale hashes, ambiguous names, incompatible overlaps and invalid imports.
