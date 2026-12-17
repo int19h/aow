@@ -1,7 +1,7 @@
 """Deterministic query/search effort; elapsed time is only a visible safety net."""
 import time
 
-# Fixed host calibration (Z3 5.3.1); see cx_rva/rlimit/calibration.json.
+# Fixed host calibration (Z3 5.3.1), measured once on the development machine.
 # Deliberately generous limits: stable proofs take precedence over shortest runs.
 UNITS_PER_MS = 2500
 EXPECTED_MS = dict(prove=5000, filter=2000, ownership=2000,

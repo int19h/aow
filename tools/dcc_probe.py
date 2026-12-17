@@ -1,6 +1,6 @@
 """Compile a Delphi 3 unit body and print named routines; never runs the package.
 
-Example: python -B tools/dcc_probe.py body.pas --out D:\\Build\\tmp\\probe \
+Example: python -B tools/dcc_probe.py body.pas --out OUT_DIR \
     --switch O- -- TThing.Run Helper
 The body contains interface ... implementation ... end. (a full unit also works).
 Each output directory is disposable: ProbeHost.* and the copied unit are replaced.

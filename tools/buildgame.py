@@ -20,11 +20,7 @@ import subprocess
 import sys
 import time
 
-try:
-    import pefile
-except ImportError:
-    sys.path.append(r'C:\Tools\pylib')
-    import pefile
+import pefile
 
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'src' / 'delphi3'

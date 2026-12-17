@@ -30,10 +30,7 @@ External address identity remains a separate address-checking obligation.
 whose bare name is a symbol of the map file, so only nested and unnamed functions need aliases.
 """
 import json, os, re, struct, sys
-try:
-    import pefile
-except ImportError:  # the Codex sandbox cannot see the user's site-packages
-    import sys as _s; _s.path.append(r'C:\Tools\pylib'); import pefile
+import pefile
 import capstone
 
 
@@ -55,10 +52,10 @@ class Image:
 
 def parse_imports_once(img):
     # pefile's cumulative import-symbol counter is not reset by reparsing.
-    if not getattr(img.pe, '_cx_imports_parsed', False):
+    if not getattr(img.pe, '_aow_imports_parsed', False):
         if not hasattr(img.pe, 'DIRECTORY_ENTRY_IMPORT'):
             img.pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
-        img.pe._cx_imports_parsed = True
+        img.pe._aow_imports_parsed = True
 
 
 def find_import_thunk(img, name):

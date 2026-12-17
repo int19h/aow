@@ -54,7 +54,7 @@ class ClassReferences(unittest.TestCase):
         c.inp.new.data[0x2660:0x2669]=b'\x08External'
         d.vmts[1][0x402640]='External';d.names[1][0x402640]='vmt:External'
         d.names[1][0x402600]='vmtref:External';d.relocs[1].update((0x402600,0x402620))
-        with tempfile.TemporaryDirectory(dir=r'D:\Build\tmp') as directory:
+        with tempfile.TemporaryDirectory() as directory:
             c.cache=Cache(c,directory)
             self.assertTrue(c.check(f)[0].startswith('PROVEN'));self.assertIsNone(c.cache_hit)
             self.assertTrue(c.check(f)[0].startswith('PROVEN'));self.assertTrue(c.cache_hit)

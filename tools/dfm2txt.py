@@ -113,12 +113,7 @@ def forms(path):
     if path.read_bytes()[:4] == b'TPF0':
         yield path.stem, path.read_bytes()
         return
-    try:
-        import pefile
-    except ImportError:
-        import sys
-        sys.path.append(r'C:\Tools\pylib')
-        import pefile
+    import pefile
     pe = pefile.PE(str(path))
     for resource in getattr(getattr(pe, 'DIRECTORY_ENTRY_RESOURCE', None), 'entries', []):
         if resource.id != 10: continue

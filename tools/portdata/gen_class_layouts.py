@@ -1,7 +1,7 @@
 """Generate class-layouts.json from the recovered Delphi 3 source class declarations.
 
 Usage: python gen_class_layouts.py [repo_root] [out.json]
-  repo_root defaults to C:\\git\\int19h\\aow, out.json to class-layouts.json next to this script.
+  repo_root defaults to the repository that holds this script, out.json to class-layouts.json next to this script.
 
 Layout rules (Delphi 3, defaults; the source sets no $A/$Z/$M switches): VMT pointer at +0, own fields
 start at the parent's instance size (classes.json size when known, else the computed parent size), each
@@ -11,7 +11,7 @@ Visibility before the first section keyword is published when TPersistent is an 
 """
 import json, os, re, sys, collections
 
-ROOT = sys.argv[1] if len(sys.argv) > 1 else r'C:\git\int19h\aow'
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'class-layouts.json')
 SRC = os.path.join(ROOT, 'src', 'delphi3')
 

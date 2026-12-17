@@ -14,9 +14,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-REPO = Path(r'C:\git\int19h\aow')
+REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'tools'))
-sys.path.insert(0, r'C:\Tools\pylib')
 import buildgame as bg  # noqa: E402
 import pefile  # noqa: E402
 
@@ -506,7 +505,7 @@ def project_roots(name):
             m = re.search(r'\b' + key + r'\b([^;]*);', text, re.I)
             if m:
                 return ([u.strip().split()[0].lower() for u in m[1].split(',') if u.strip()],
-                        str(path) + ' (recovered project file: ' + key + ' list)')
+                        path.relative_to(REPO).as_posix() + ' (recovered project file: ' + key + ' list)')
     return None, None
 
 def solve_weak(entries, unresolved, weak_units, contained, taken, assign):
@@ -649,8 +648,9 @@ def main():
         'local': sum(m['summary']['local'] for m in allmods),
         'local_unresolved': sum(m['summary']['local_unresolved'] for m in allmods),
     }
-    result = {'note': note, 'generated_by': str(Path(__file__).resolve()),
-              'command': 'python ' + str(Path(__file__).resolve()), 'totals': totals,
+    script = Path(__file__).resolve().relative_to(REPO).as_posix()
+    result = {'note': note, 'generated_by': script,
+              'command': 'python ' + script + ' data/initialization-order.json', 'totals': totals,
               'modules': modules}
     out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     for m in modules:

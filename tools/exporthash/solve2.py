@@ -1,4 +1,4 @@
-import sys, itertools, subprocess
+import os, sys, itertools, subprocess
 def nh(s):
     h = 0
     for c in s: h = (h * 17 + ord(c)) & 0xffffffff
@@ -18,7 +18,7 @@ for s in S:
         name = 'TS' + s.split('_s')[1]
         t = (nh(name) + (target - H) * inv) % M
         tg[t] = (s, p)
-words = open('C:/Users/int19h/AppData/Local/Temp/hse_A/tools/words.txt').read().split()
+words = open(os.path.join(os.environ['TEMP'], 'hse_A', 'tools', 'words.txt')).read().split()
 pre = ['T', 'P', '', 'TPacked', 'THS', 'TMap', 'THex', 'TH']
 for p in pre:
     for n in range(1, 4):
@@ -27,6 +27,6 @@ for p in pre:
             if nh(s) in tg: print('FOUND', s, tg[nh(s)])
 for t, v in tg.items():
     if t < 2**32:
-        r = subprocess.run([sys.executable, 'C:/Users/int19h/AppData/Local/Temp/hse_A/tools/inv.py', str(t), '8'], capture_output=True, text=True).stdout.split()
+        r = subprocess.run([sys.executable, os.path.join(os.environ['TEMP'], 'hse_A', 'tools', 'inv.py'), str(t), '8'], capture_output=True, text=True).stdout.split()
         if r[-1] != '0': print('DFS', v, r[:10])
 print('done')

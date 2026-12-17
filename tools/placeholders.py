@@ -11,7 +11,7 @@ linker dropped, whose name still matches a stub body, is recorded the same way.
 
 Usage, from the repository root, after tools/checkall.py has built the hosts:
 
-    python tools/placeholders.py --build D:/Build/tmp/gk_cov/after --out data/placeholders.json
+    python tools/placeholders.py --build BUILD_DIR --out data/placeholders.json
 
 --parse-only classifies source bodies and does not read the game.
 """

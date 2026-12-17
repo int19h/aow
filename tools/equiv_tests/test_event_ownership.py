@@ -1,4 +1,4 @@
-"""Fable's below-prologue publication mutants and side-address collisions."""
+"""Below-prologue publication mutants and side-address collisions."""
 from types import SimpleNamespace as NS
 import unittest
 import equiv as e

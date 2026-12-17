@@ -49,7 +49,7 @@ def main(argv=None):
     parser.add_argument('--native', action='store_true', help='native CPU integer checks (Windows x64 only)')
     parser.add_argument('--build-root')
     parser.add_argument('--game-root')
-    parser.add_argument('--json', type=Path, help='write results outside the repository, e.g. cx_rva')
+    parser.add_argument('--json', type=Path, help='write results outside the repository')
     parser.add_argument('--survey-unbound', nargs='*', help='optional expensive complete survey by suite group')
     args = parser.parse_args(argv)
     started = time.monotonic()

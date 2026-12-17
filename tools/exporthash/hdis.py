@@ -1,7 +1,7 @@
 """Disassemble HSEPack.dpl functions with call targets resolved: local functions by name, import
 thunks (jmp [IAT]) by the imported name, VMT calls annotated with the slot offset.
 Usage: hsedis.py [--module=X.dpl] name-substring... (a trailing dot lists a whole class)"""
-import json, sys, struct, re
+import json, os, sys, struct, re
 import pefile, capstone
 def strip(n):
     return re.sub(r'@[0-9A-F]{8}$', '', n)
@@ -14,7 +14,7 @@ for a in sys.argv[1:]:
 pe = pefile.PE(G + mod)
 base = pe.OPTIONAL_HEADER.ImageBase
 data = pe.get_memory_mapped_image()
-sigs = json.load(open('C:/git/int19h/aow/data/signatures/%s.json' % mod))
+sigs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'signatures', '%s.json' % mod)))
 names = {int(f['addr'], 16): strip(f['name']) for f in sigs}
 iat = {}
 for e in getattr(pe, 'DIRECTORY_ENTRY_IMPORT', []):

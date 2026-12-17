@@ -50,11 +50,7 @@ import equiv_context as context
 import equiv_emit as certificates
 from equiv_ownership import Ownership, outside, guarded, premise as ownership_premise, clone_ownership
 
-try:
-    import z3
-except ImportError:
-    sys.path.append(r'C:\Tools\pylib')
-    import z3
+import z3
 
 z3.set_param('smt.random_seed', 0)
 z3.set_param('sat.random_seed', 0)
@@ -3434,9 +3430,9 @@ def main(argv=None):
             insns, index, kind = mutation
             status, reason = checker.check(fn, insns)
             tested += 1
-            # Survivors need Fable's separate adjudication, even after replay.
+            # Survivors need separate adjudication, even after replay.
             if status.startswith('PROVEN'):
-                reason = 'UNRESOLVED survivor for Fable: '+mutation_explanation(b,index,kind)
+                reason = 'UNRESOLVED survivor for adjudication: '+mutation_explanation(b,index,kind)
             print('%s MUTANT %s %s [%s at %d]' % (fn.name, status, reason, kind, index), flush=True)
     n = sum(counts.values())
     print('%d differ: %d proven, %d not proven, %d unsupported' % (n, counts['PROVEN'], counts['NOT PROVEN'], counts['UNSUPPORTED']))

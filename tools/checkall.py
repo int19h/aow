@@ -3,7 +3,7 @@
 The groups come from tools/modules.py. One host program is compiled once when
 several groups share it (the AoWEPACK parts). Usage, from the repository root:
 
-    python tools/checkall.py --out D:/Build/tmp/gk_cov/before
+    python tools/checkall.py --out OUT_DIR
     python tools/checkall.py --out DIR Gfxepack P1
 
 --source head compiles git archive HEAD (the committed tree). --source worktree

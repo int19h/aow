@@ -1,4 +1,4 @@
-import json,unittest
+import json,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -7,7 +7,7 @@ from equiv_cache import Cache
 from .support import build,call,p32,Image
 class VerdictCache(unittest.TestCase):
     def setUp(self):
-        self.disk={};self.shared=Path('D:/Build/tmp/cx_rva/cache8a/shared.dpl')
+        self.disk={};work=tempfile.TemporaryDirectory();self.addCleanup(work.cleanup);self.shared=Path(work.name)/'cache'/'shared.dpl'
         self.dll=Image(''.encode(),[(0x1100,bytes.fromhex('b801000000c3'))]);self.dll.path=str(self.shared)
         self.dll.pe.DIRECTORY_ENTRY_EXPORT=NS(symbols=[NS(name=b'leaf',address=0x1100,forwarder=None)])
         self.dll.pe.OPTIONAL_HEADER=NS(SizeOfHeaders=64,DATA_DIRECTORY=[NS(VirtualAddress=0,Size=0)])

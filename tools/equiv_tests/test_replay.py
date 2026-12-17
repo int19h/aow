@@ -60,7 +60,7 @@ def adjudicate():
             c,f=fixture(True)
             force(c,route);status,reason=c.check(f)
             rows.append(dict(route=route,kind=kind,status=status,reason=reason,baseline=control,differing_instruction=change,
-                             adjudication=('equivalent: dead volatile-register write' if kind=='register-immediate' else 'unresolved; Fable review required') if status.startswith('PROVEN') else 'rejected'))
+                             adjudication=('equivalent: dead volatile-register write' if kind=='register-immediate' else 'unresolved; separate adjudication required') if status.startswith('PROVEN') else 'rejected'))
     return rows
 
 
@@ -69,8 +69,8 @@ class Replay(unittest.TestCase):
         c,f=build(body,other or body);self.assertTrue(c.check(f)[0].startswith('PROVEN'))
         return c,json.loads(json.dumps(c.last_certificate))
     def test_disk_roundtrip_and_no_discovery(self):
-        c,cert=self.certificate();root=pathlib.Path('D:/Build/tmp/cx_rva/step9');root.mkdir(parents=True,exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=root) as d:
+        c,cert=self.certificate()
+        with tempfile.TemporaryDirectory() as d:
             path=pathlib.Path(d)/'certificate.json';path.write_text(json.dumps(cert));cert=json.loads(path.read_text())
         with patch.object(e.Checker,'check',side_effect=AssertionError('producer called')),patch.object(e,'cfg_variants',side_effect=AssertionError('alignment called')),patch.object(e,'conditional_facts',side_effect=AssertionError('inference called')):
             self.assertTrue(replay.validate(cert,c.inp))
@@ -140,7 +140,7 @@ class Replay(unittest.TestCase):
         from equiv_certificate import code
         good,f=build('b801000000c3','b801000000c3');good.check(f)
         bad,f=build('b801000000c3','b802000000c3')
-        with tempfile.TemporaryDirectory(dir='D:/Build/tmp') as folder:
+        with tempfile.TemporaryDirectory() as folder:
             bad.cache=Cache(bad,folder);bad.check(f);path=next(pathlib.Path(folder).glob('*.json'));entry=json.loads(path.read_text())
             cert=copy.deepcopy(good.last_certificate);cert['recipes'][0]['codes'][1]=code(bad.instructions(f)[1])
             entry['payload']['result']=['PROVEN under H6','forged'];entry['payload']['certificate']=cert;entry['key']=digest(packed(entry['payload']).encode());path.write_text(json.dumps(entry))

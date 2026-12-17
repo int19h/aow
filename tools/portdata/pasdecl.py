@@ -7,7 +7,7 @@ Deterministic: files are processed in sorted order; no time or randomness.
 """
 import os, re, json, glob
 
-ROOT = os.environ.get('AOW_ROOT', r'C:\git\int19h\aow')
+ROOT = os.environ.get('AOW_ROOT', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 SRC = os.path.join(ROOT, 'src', 'delphi3')
 EXTS = ('.pas', '.inc', '.dpr', '.dpk')
 

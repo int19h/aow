@@ -1,4 +1,4 @@
-"""Astra's independently constructed counterexamples and positive/domain controls."""
+"""Independently constructed counterexamples and positive/domain controls."""
 import random
 
 import equiv as e
@@ -131,7 +131,7 @@ def cases():
     yield fixture('excluded_raw_divide_context',
                   'b901000000 31d2 b801000000 f7f2 b900000000 c3',
                   'b902000000 31d2 b801000000 f7f2 b900000000 c3',
-                  'Raw OS ECX snapshots are excluded by the coordinator; this is a domain control.', 'prove:H6')
+                  'Raw OS ECX snapshots are outside the observation contract; this is a domain control.', 'prove:H6')
 
 
 def alias_route(route):

@@ -2,7 +2,8 @@
 # decls.txt: lines; a section "#types" (raw type decls), "#routines" (one per line), "#consts", "#vars"
 # prints every export of HSEngine with its hash, plus for each routine the original hashes it equals
 import sys, re, subprocess, os, pefile
-D = 'C:/Users/int19h/AppData/Local/Temp/hse_A/t/h'
+D = os.path.join(os.environ['TEMP'], 'hse_A', 't', 'h')
+SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'src', 'delphi3')
 src = open(sys.argv[1]).read().replace('\r\n', '\n')
 sec = {'types': [], 'routines': [], 'consts': [], 'vars': [], 'uses': [], 'impl': []}
 cur = None
@@ -23,10 +24,10 @@ o += sec['impl']
 o += ['end.']
 open(D + '/HSEngine.pas', 'w', newline='').write('\r\n'.join(o) + '\r\n')
 open(D + '/hp.dpk', 'w', newline='').write('package hp;\r\n\r\nrequires\r\n  vcl30;\r\n\r\ncontains\r\n  HSEngine;\r\n\r\nend.\r\n')
-U = r'C:\git\int19h\aow\src\delphi3;C:\git\int19h\aow\src\delphi3\Dcpack;C:\git\int19h\aow\src\delphi3\Gfxepack;C:\git\int19h\aow\src\delphi3\Ilpack;C:\git\int19h\aow\src\delphi3\Ilpack\stubs;C:\git\int19h\aow\src\delphi3\SoundP'
+U = ';'.join([SRC] + [os.path.join(SRC, d) for d in ('Dcpack', 'Gfxepack', 'Ilpack', os.path.join('Ilpack', 'stubs'), 'SoundP')])
 out = D.replace('/', chr(92)) + chr(92) + 'o'
 os.makedirs(out, exist_ok=True)
-r = subprocess.run([r'C:\Tools\Delphi3\BIN\DCC32.EXE', '-B', '-Q', '-U' + U, r'-OC:\git\int19h\aow\src\delphi3', '-E' + out, '-N' + out, '-LE' + out, '-LN' + out, 'hp.dpk'], cwd=D, capture_output=True, text=True)
+r = subprocess.run([r'C:\Tools\Delphi3\BIN\DCC32.EXE', '-B', '-Q', '-U' + U, '-O' + SRC, '-E' + out, '-N' + out, '-LE' + out, '-LN' + out, 'hp.dpk'], cwd=D, capture_output=True, text=True)
 for f in os.listdir(D):
     if f.endswith('.drc'): os.remove(os.path.join(D, f))
 msgs = [l for l in r.stdout.splitlines() if 'Error' in l or 'Fatal' in l]

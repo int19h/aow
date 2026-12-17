@@ -1,4 +1,4 @@
-"""Fable's wrong2.py/unbound.py experiments, without embedded game bytes."""
+"""The wrong-global and unbound-reference experiments, without embedded game bytes."""
 import copy
 import dataclasses
 import time
@@ -113,7 +113,7 @@ def cases(build_root=None, game_root=None, evidence=None):
                        lambda fn=fn, address=address, replacement=replacement, checker=checker:
                            substitute(checker, fn, address, replacement),
                        'reject', 'An unbound replacement is verified without a positional identity.')
-    # Fable finding 3: the dropped private store exposes noncompositional garbage handling.
+    # The dropped private store exposes noncompositional garbage handling.
     inp = e.Inputs(dict(suite(build_root, game_root))['AoWTCPCK'])
     checker = e.Checker(inp)
     fn = find(inp, 'TCenterViewLocation.CanPlace')
@@ -141,7 +141,7 @@ def drop_private_store(checker, fn):
 
 
 def survey(groups, build_root=None, game_root=None):
-    """Optional complete Fable-style survey; only metadata is returned."""
+    """Optional complete unbound-reference survey; only metadata is returned."""
     result = []
     for group, argv in suite(build_root, game_root):
         if group not in groups:

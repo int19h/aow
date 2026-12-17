@@ -786,7 +786,7 @@ def compare_runs(build, left, right):
     left, right = build / 'playtest' / left, build / 'playtest' / right
     output = build / 'playtest' / ('compare-' + left.name + '-' + right.name)
     output.mkdir(parents=True, exist_ok=True)
-    decomp = Path(r'C:\git\int19h\aow\data\decomp')
+    decomp = REPO / 'data' / 'decomp'
     paths = ';'.join(str(decomp / name) for name in
                      ('Enginep-typed-all', 'HSEPack-typed-all', 'AoWEPACK-typed-all', 'AoWTCPCK-typed-all'))
     a, b = {p.name: p for p in left.glob('*day-*.asg')}, {p.name: p for p in right.glob('*day-*.asg')}
@@ -899,7 +899,7 @@ def probe(build, variant, seconds, save=None, commands=''):
 
 
 def decomp_paths():
-    base = Path(r'C:\git\int19h\aow\data\decomp')
+    base = REPO / 'data' / 'decomp'
     return ';'.join(str(base / name) for name in
                     ('Enginep-typed-all', 'HSEPack-typed-all', 'AoWEPACK-typed-all', 'AoWTCPCK-typed-all'))
 
