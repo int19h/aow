@@ -112,7 +112,7 @@ def _method_same_group():
 
 
 def _method_sibling_alias():
-    # rv_ck4: P4 aliases the routine P6c pairs by signature. One measurement, no conflict.
+    # P4 aliases the routine P6c pairs by signature. One measurement, no conflict.
     sigs = {'AlgnmBox.TAlignmentBox.Create': (0x557fec2c, 53)}
     syms = {'TAlignmentBox.Create': [('0001', 0x10)]}
     ranges = [('0001', 0, 0x1000, 'AlgnmBox')]
@@ -144,7 +144,7 @@ def _method_different_routine():
 
 
 def _method_foreign_package():
-    # rv_ck5 3-N1: AbilityP's class fold does not pull in AoWE or PassiveAb.
+    # AbilityP's class fold does not pull in AoWE or PassiveAb.
     ability = _scope(unit_fold={'abilpack', 'abilityp', 'immab', 'moveab', 'shootab', 'strikeab', 'unitab'},
                      class_fold={'tstrikeability', 'timmunityability'}, group_name='AbilityP',
                      original_path=callcheck.Path('AbilityP.dpl'))
@@ -198,7 +198,7 @@ def _class_method_group():
 
 
 def _name_owner_symbol():
-    # rv_ck4: ShowGlobal<TWorldFXHS.Show and ReturnAddr<TByteList.
+    # ShowGlobal<TWorldFXHS.Show and ReturnAddr<TByteList.
     scope = _scope(group_name='P2', original_path=callcheck.Path('AoWEPACK.dpl'),
                    aliases={'FUN_55796b84': 'ShowGlobal<TWorldFXHS.Show'},
                    syms={'TWorldFXHS.Show': [('0001', 0x20)], 'ShowGlobal': [('0001', 0x10)]},
@@ -217,7 +217,7 @@ def _name_owner_symbol():
 
 
 def _name_owner_disambiguate():
-    # rv_ck5 3-N3: the class lives in two units. The group's units pick one.
+    # The class lives in two units. The group's units pick one.
     def place(group, binary, owner, syms, ranges):
         scope = _scope(group_name=group, original_path=callcheck.Path(binary),
                        aliases={'FUN_1': 'NestedHelper<' + owner}, syms=syms, ranges=ranges)
@@ -308,7 +308,7 @@ def _program_unit():
 
 
 def _multimap_unlocated_conflict():
-    # rv_ck5 1-N1a: Small's PlugInM.Register is a claim on the Grids map even
+    # Small's PlugInM.Register is a claim on the Grids map even
     # when Register lives in another unit. Aliasing it to Register<EResGrid conflicts.
     sigs = {'PlugInM.Register': (0x55521a24, 12)}
     syms = {'Register': [('0001', 0x10)]}
@@ -331,7 +331,7 @@ def _multimap_unlocated_conflict():
 
 
 def _multimap_same_and_different():
-    # rv_ck5 1-N1b and 1-N1c.
+    # One sibling claim on the same map, and claims on different maps.
     write = 'FMemStr.TFastMemoryStream.Write'
     create = 'EResGrid.TEResourceGrid.Create'
     sigs = {write: (0x55520000, 40), create: (0x55520e9c, 140)}
@@ -362,7 +362,7 @@ def _multimap_same_and_different():
 
 
 def _two_alias_rows_one_routine():
-    # rv_ck4: two keys are a conflict; one alias plus the signature is not; a reload is one claim.
+    # Two keys are a conflict; one alias plus the signature is not; a reload is one claim.
     sigs = {'FUN_00455dfc': (0x455dfc, 61)}
     syms = {'Sound': [('0001', 0)]}
     two = match.alias_conflicts(
@@ -456,7 +456,7 @@ def _class_method_alias_is_the_signature():
 
 
 def _alias_keeps_different_unit_signature():
-    # rv_ck4: Engine.CRC32 aliased to OtherFunc keeps both and conflicts.
+    # Engine.CRC32 aliased to OtherFunc keeps both and conflicts.
     sigs = {'Engine.CRC32': (0x55500000, 40)}
     aliases = {'Engine.CRC32': 'OtherFunc'}
     syms = {'CRC32': [('0001', 0)], 'OtherFunc': [('0001', 0x40)]}

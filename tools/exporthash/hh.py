@@ -1,8 +1,8 @@
-# hh.py decls.txt : test declarations in a scratch HSEngine unit (package), print export hashes
+# hh.py decls.txt : test declarations in a temporary HSEngine unit (package), print export hashes
 # decls.txt: lines; a section "#types" (raw type decls), "#routines" (one per line), "#consts", "#vars"
 # prints every export of HSEngine with its hash, plus for each routine the original hashes it equals
 import sys, re, subprocess, os, pefile
-D = os.path.join(os.environ['TEMP'], 'hse_A', 't', 'h')
+D = os.path.join(os.environ['TEMP'], 'exporthash', 't', 'h')
 SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'src', 'delphi3')
 src = open(sys.argv[1]).read().replace('\r\n', '\n')
 sec = {'types': [], 'routines': [], 'consts': [], 'vars': [], 'uses': [], 'impl': []}

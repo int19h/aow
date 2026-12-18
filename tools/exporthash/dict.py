@@ -11,7 +11,7 @@ tg = {}
 for a in sys.argv[3:]:
     n, h = a.split('=')
     tg[(nh(n) + (target - int(h, 16)) * inv) % M] = a
-words = open(os.path.join(os.environ['TEMP'], 'hse_A', 'tools', 'words.txt')).read().split()
+words = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'words.txt')).read().split()
 pre = ['T', 'P', '', 'TPacked', 'THS', 'TMap', 'THex']
 found = 0
 for p in pre:

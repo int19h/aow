@@ -108,7 +108,7 @@ class Replay(unittest.TestCase):
         c,cert=self.certificate('83ec0439e17507c704240100000089c883c404c3','83ec0439e17507c704240200000089c883c404c3')
         with patch.object(e.limits,'check',return_value=e.z3.unknown),self.assertRaises((ValueError,e.Unsupported,e.NotProven)):replay.validate(cert,c.inp)
         with patch.object(e.limits,'check',side_effect=e.limits.SafetyCap('solver safety cap')),self.assertRaises(e.limits.SafetyCap):replay.validate(cert,c.inp)
-    def test_mutants_are_rejected_or_listed_for_Fable(self):
+    def test_mutants_are_rejected_or_listed_for_adjudication(self):
         rows=adjudicate()
         self.assertEqual(55,len(rows))
         self.assertTrue(all(r['baseline'][0].startswith('PROVEN') for r in rows))

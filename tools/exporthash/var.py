@@ -4,7 +4,7 @@ p, func, vf = sys.argv[1:4]
 orig = open(p, newline='').read()
 txt = open(vf).read().replace('\r\n', '\n')
 T = os.environ['TEMP']
-S = os.path.join(T, 'hse_A', 'src')
+S = os.path.join(T, 'exporthash', 'src')
 try:
     for k, var in enumerate(txt.split('\n%%%%\n')):
         s = orig.replace('\r\n', '\n')
@@ -15,7 +15,7 @@ try:
             s = s.replace(old, new)
         if not ok: continue
         open(p, 'w', newline='').write(s.replace('\n', '\r\n'))
-        r = subprocess.run([sys.executable, os.path.join(T, 'hse_tools', 'check.py'), S, os.path.join(T, 'hse_A', 'o'), '--units', 'HSEngine', 'TNewHSMapSettings', 'TTerrainList', 'TXYLList'], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, os.path.join(T, 'exporthash', 'check.py'), S, os.path.join(T, 'exporthash', 'o'), '--units', 'HSEngine', 'TNewHSMapSettings', 'TTerrainList', 'TXYLList'], capture_output=True, text=True)
         if 'functions match' not in r.stdout: print(k, r.stdout[-300:]); continue
         for f in func.split(','):
             lines = [l for l in r.stdout.splitlines() if l.startswith(f + ' ') and ('differs' in l or 'not in map' in l)]

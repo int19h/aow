@@ -24,7 +24,7 @@ def find(inp, name):
 
 
 def unbound_references(checker, fn):
-    """Same survey as unbound.py; annotate image references absent from the global map."""
+    """The unbound-reference survey: annotate image references absent from the global map."""
     refs = []
     addr = checker.inp.addresses
     for side, code in enumerate(checker.instructions(fn)):

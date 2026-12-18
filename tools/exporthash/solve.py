@@ -10,5 +10,5 @@ inv = pow(w, -1, M)
 for a in sys.argv[3:]:
     n, h = a.split('=')
     t = (nh(n) + (target - int(h, 16)) * inv) % M
-    r = subprocess.run([sys.executable, os.path.join(os.environ['TEMP'], 'hse_A', 'tools', 'inv.py'), str(t), '10'], capture_output=True, text=True).stdout.split()
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inv.py'), str(t), '10'], capture_output=True, text=True).stdout.split()
     print(a, t, r[:20])
