@@ -1,4 +1,4 @@
-# Checker review fixtures
+# Checker regression fixtures
 
 Run from the repository root:
 

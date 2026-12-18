@@ -35,10 +35,10 @@ and concrete indirect writes to approved cells fail UNSUPPORTED. Potentially
 aliasing stores fail closed when the function uses a cell; stack/image separation
 is not silently assumed. Store guards include implicit pushes and REP elements.
 `--explain` distinguishes pointer-cell review evidence from pointee name evidence.
-The eight reviewed records are in `equiv_data_aliases/`, pinned to the review
-snapshot hashes; loading them remains explicit via `--data-alias`.
+The reviewed records are in `equiv_data_aliases/`, pinned to the original module
+hashes; loading them remains explicit via `--data-alias`.
 
-Proposal batches live in the review build directory, with initial bytes, extent
+Proposal batches live outside the repository, with initial bytes, extent
 proposals and use sites; they contain no accepted entries by default. Identical
 bytes or MATCH alignment may propose an entry but cannot justify its acceptance.
 

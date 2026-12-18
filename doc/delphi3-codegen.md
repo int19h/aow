@@ -97,12 +97,12 @@ The increment, Byte-assignment and Word-for tests additionally used `O- Q+`
 interface routines without calling them. This is the game-package compilation setting.
 
 There are 135 source pairs and 278 pair/switch configurations. Inputs, copied
-units, compiler logs, packages, maps and `results.json` remain in the probe
-work directory `WORK\cg1`, outside the repository (`WORK` stands for its
-location here and below). Input names are `inputs\<id>_a.pas` and `_b.pas`;
+units, compiler logs, packages, maps and `results.json` remain in `WORK\cg1`,
+where `WORK` stands for a probe work directory outside the repository, here and
+below. Input names are `inputs\<id>_a.pas` and `_b.pas`;
 output directories are `<id>_<mode>_a` and `_b`, where mode is `opt`, `noopt`,
 `overflow` or `checked`. The IDs below identify these files. This study's
-scratch generator was deleted; test inputs and results were retained. No game
+one-off generator was not kept; test inputs and results were retained. No game
 files were copied and the game was not run.
 
 `tools/dcc_probe.py` accepts a file containing `interface ... implementation ... end.`
@@ -169,7 +169,7 @@ but the caller must assume a call can invalidate a field read.
 
 The earlier rewrite-report audit is in section 10, with inputs and output under
 `WORK\cg2`. Section 11 audits nine fourth-round rewrite reports
-under `WORK\cg3`; section 12 audits the latest five, rx1..rx5,
+under `WORK\cg3`; section 12 audits the latest five
 under `WORK\cg4`. Earlier round counts above and below remain
 historical counts for their respective directories.
 
@@ -1225,7 +1225,7 @@ O+: A `Run: 0000: push ebp; 0001: mov ebp, esp; ...; 005f: pop ebp; 0060: ret`; 
 O-: A `Run: 0003: add esp, -8; ...; 005e: pop ecx`; B `Run: 0003: add esp, 0xfffffefc; ...; 001d: mov esp, ebp`.
 
 **r6_unused_live: O+: same code; O-: different.**
-Report: `WORK\cg5\forms.txt`, am4. Function:
+Source: `WORK\cg5\forms.txt`. Function:
 `TLeaderSetupWin.DefaultBtnClick` (AoW.exe). An unused method parameter
 can change managed-string initialization even though the body never reads it.
 TObj has F:string and virtual `function GetValue:string`, implemented as
@@ -1347,7 +1347,7 @@ O+: A `Run: 0000: mov eax, image+0x3024; 0005: call System.UniqueString@40929B27
 O-: A `Run: 0004: mov eax, image+0x3024; 0009: call System.UniqueString@40929B27`; B `Run: 0004: mov eax, dword ptr [image+0x3024]`.
 
 **r6_move: O+: different; O-: different.**
-Report: `WORK\cg5\forms.txt`, am5. Functions:
+Source: `WORK\cg5\forms.txt`. Functions:
 `CopyStreamToClipboard` and `PasteStreamFromClipboard` (ILToolsP).
 This extends the address/constness probes above with a statement-scoped
 range-check switch. CopyA/B take `const S:string; P:Pointer; L:Integer`;
@@ -1797,7 +1797,7 @@ O+: A `Run: 0000: add edx, eax; 0002: mov eax, edx`; B `Run: 0000: add eax, edx`
 O-: A `Run: 000c: mov eax, dword ptr [ebp - 4]; 000f: add eax, dword ptr [ebp - 8]`; B `Run: 000c: mov eax, dword ptr [ebp - 8]; 000f: add eax, dword ptr [ebp - 4]`.
 
 **r6_shift_live: O+: different; O-: same code.**
-Report: `WORK\cg5\forms.txt`, am1. Function: `TItemHS.GetShowPriority`
+Source: `WORK\cg5\forms.txt`. Function: `TItemHS.GetShowPriority`
 (AoWEPACK). Unlike the simple doubling controls above, a larger power of
 two can change allocation even though multiplication already becomes SHL.
 TObj has F:Integer, P:TObj and virtual `Priority:Integer` returning F;
@@ -2008,7 +2008,7 @@ O+: Both `Run: 0016: call Send 001b: pop edi 001c: pop esi 001d: pop ebx / Send:
 O-: Both `Run: 0020: call Send 0025: mov esp, ebp 0027: pop ebp 0028: ret / Send: 0000: push ebp 0001: mov ebp, esp 0003: add esp, -0xc 0006: mov byte ptr [ebp - 9], cl`.
 
 **Fourth-round refinement: an enum local before construction reproduces the
-extra EAX copy.** Source: `WORK\cg3\reports\rw4.md`,
+extra EAX copy.** Source: section 11's report 9,
 `TCompressStream.SaveToStreamEx`. This extends K27's same-code formal-type
 controls; changing the formal type alone was insufficient.
 
@@ -2357,7 +2357,7 @@ O-: A `Run: 0009: xor eax, eax; ...; .table 2e 68 3a 46 52`; B `Run: 000c: sub a
 
 Read every file in `WORK\cg2\reports` on 2026-10-23: **150 files**,
 rather than the expected 148. This includes integration, conflict-resolution,
-layout and behavior reports as well as near-miss, flow-fix, review and rewrite
+layout and behavior reports as well as near-miss, flow-fix, verdict and rewrite
 reports. `report_audit.tsv` in `WORK\cg2` lists every filename, SHA256 and disposition.
 Repeated reports of one mechanism count once; a mismatch reason without a source
 variation is not a newly established compiler rule. Wrong fields, constants,
@@ -2378,16 +2378,15 @@ The compiler hash still agrees with the setup section.
 
 Inputs are `WORK\cg2\inputs\r3_<name>_a.pas` and `_b.pas`; full disassembly is
 `WORK\cg2\r3_<name>_<mode>_<side>.txt`, with generated files in the corresponding
-directory. Modes are `opt`, `noopt`, `checked`. `worker_probe_results.json`
+directory. Modes are `opt`, `noopt`, `checked`. A JSON probe log
 records each command, named routine, output and exit status. Sources and logs
-are retained; no scratch scripts or additional probe tool were created.
+are retained; no one-off scripts or additional probe tool were created.
 
 ```powershell
 python -B tools/dcc_probe.py WORK\cg2\inputs\r3_index_local_shl0_b.pas `
   --out WORK\cg2\reprobe -- TObj.Run
 ```
 
-Report references such as `mr2.md` below are relative to that reports directory.
 The motivating functions are named even when a small probe has a different
 class layout. A successful probe confirms the mechanism, not an independent
 recheck of the entire game function. The report's original call/data identity
@@ -2416,7 +2415,7 @@ Other probes declare their smaller class or record in the retained input.
 
 ### K39. A Sender local moves preservation past a guard or frame setup
 
-Reports: `mr2.md`, `mr5.md`. Functions: `TControlWin.Unit1FramePreDraw`,
+Functions: `TControlWin.Unit1FramePreDraw`,
 `TRelWindow.P1CBPreDraw`, `TUnitWindow.Gnd1Draw`,
 `TWorldMap.PPawnMouseMove`, and `TFileDlgWindow.FileLBChange`.
 
@@ -2452,7 +2451,7 @@ This is more specific than l02's removed argument reload.
 
 ### K40. An indexed Char view defeats narrow-field reuse
 
-Report: `mr1.md`. Functions: `TProductionControl.GetProduceUnitLevelMax`,
+Functions: `TProductionControl.GetProduceUnitLevelMax`,
 `TProductionControl.GetResearchUnitLevelMax`, `TLeader.MsgProc`.
 
 **r3_signed_reload: O+: different; O-: same code.**
@@ -2475,7 +2474,7 @@ O- already reloads the typed field and both streams agree. The report uses
 unsigned Char; the ShortInt cast restores the field's signed interpretation.
 
 **Fourth-round refinement: Boolean as well as ShortInt.** Source:
-`WORK\cg3\reports\rw3.md`, `TAOWMemo.CheckMouseUp`, whose
+section 11's report 8, `TAOWMemo.CheckMouseUp`, whose
 FEditable is at `$158`. The probe uses B at `$0C` in section 11's TObj.
 
 **r4_bool_reload: O+: different; O-: same code.**
@@ -2494,7 +2493,7 @@ it does not normalize a noncanonical Boolean byte.
 
 ### K41. Nested predicates can change reuse even under B-
 
-Report: `mr3.md`. Function: `TAOWWindow.CheckMouseMove`.
+Function: `TAOWWindow.CheckMouseMove`.
 
 **r3_nested_reuse: O+: different; O-: same code.**
 
@@ -2532,7 +2531,7 @@ it is not a general command to disable all reuse.
 
 ### K42. Rebasing a const-record address forces a second field access
 
-Report: `mr3.md`. Function: `DrawLine16`, using
+Function: `DrawLine16`, using
 `PSurfaceDesc(@SD.Width)^.ClipRect.Left` at the repeated clip-left read.
 
 **r3_record_rebase: O+: different; O-: same code.**
@@ -2553,7 +2552,7 @@ rebasing through a later field changes the object addressed.
 
 ### K43. Zero shifts change expression scheduling
 
-Report: `mr5.md`. Function: `TRealmWin.HeroInfoClick`.
+Function: `TRealmWin.HeroInfoClick`.
 
 **r3_index_local_shl0: O+: different; O-: different.**
 
@@ -2577,9 +2576,9 @@ it has affected scheduling.
 
 A receiver shifted by zero works the same way: `TProductionControlList(Integer(P) shl 0).GetPC(I)`
 loads the receiver into EAX before the index into EDX, where `P.GetPC(I)` loads the index first
-(report `mf1.md`; it made `TAutoProduceAIPA.Process` match).
+(this made `TAutoProduceAIPA.Process` match).
 
-The am1 report in `WORK\cg5\forms.txt` repeats this receiver form as
+`WORK\cg5\forms.txt` repeats this receiver form as
 `TImageSequenceList(Integer(Sequences) shl 0).GetImageSequence(...)` in
 `TCity.GetTopBorderImage`, `GetMiddleBorderImage` and `GetBottomBorderImage`.
 It is already covered here, including receiver-before-index scheduling;
@@ -2587,7 +2586,7 @@ the literal index does not establish a new mechanism.
 
 ### K44. Casting through Pointer changes an argument's member load timing
 
-Report: `mr2.md`. Function: `ShowTutorialEvent` at both FMessage argument reads.
+Function: `ShowTutorialEvent` at both FMessage argument reads.
 
 **r3_pointer_string_arg: O+: different; O-: different.** Here TObj has
 `P,Q:TStringList`, and Run receives Sender:TObj.
@@ -2610,7 +2609,7 @@ matters.
 
 ### K45. An inline view of a global pointer cell changes reuse
 
-Report: `mr2.md`. Function: `StartGame<AoWWinMan`, for the MWindow and
+Function: `StartGame<AoWWinMan`, for the MWindow and
 VideoDialog expressions. This differs from K02's named pointer-cell local.
 
 **r3_global_cell_cast: O+: different; O-: different.**
@@ -2634,7 +2633,7 @@ different addresses and must not be interchanged.
 
 ### K46. Field-first equality retains the common receiver
 
-Report: `mr2.md`. Function: `TTCUnit.UAbilLBPreDrawItem`, the comparison of
+Function: `TTCUnit.UAbilLBPreDrawItem`, the comparison of
 movement points against the unit's GetMoves result.
 
 **r3_field_first_chain: O+: different; O-: same code.** TObj has
@@ -2656,7 +2655,7 @@ A getter that changes Sender.P can distinguish these forms.
 
 ### K47. WordRec/LongRec overlays select a memory byte
 
-Report: `mr1.md`. Function: `TEnchantedRoads.ShowAnimation`, the FFieldFlags
+Function: `TEnchantedRoads.ShowAnimation`, the FFieldFlags
 byte used in the frame-offset expression.
 
 **r3_byte_field: O+: different; O-: different.** O:TObj, F:Integer at +4:
@@ -2680,7 +2679,7 @@ register parameter.
 
 ### K48. Multiplication operand order changes load order and destination
 
-Report: `mr1.md`. Function: `TFastCombatUnit.GetTargetPriority`, multiplication
+Function: `TFastCombatUnit.GetTargetPriority`, multiplication
 of the priority field by Count+2.
 
 **r3_multiply_local: O+: different; O-: different.**
@@ -2701,7 +2700,7 @@ K24's equivalent doubling examples are unchanged as well.
 
 ### K49. Eight-byte storage for a six-byte packed local
 
-Report: `mr6.md`. Function: `TTacticalCombatUnitHS.CanMoveOn`, whose two
+Function: `TTacticalCombatUnitHS.CanMoveOn`, whose two
 TAbilityCombatInfo values needed slots at `-$20/-$28` in the full method.
 
 **r3_packed_storage: O+: different; O-: different; O- Q+ R+: different.**
@@ -2733,7 +2732,7 @@ not a reliable way to choose an exact address.
 
 ### K50. A Pointer temporary removes the Self copy before FS setup
 
-Report: `mr6.md`. Function: `TEngine.GetEClass`.
+Function: `TEngine.GetEClass`.
 
 **r3_pointer_result: O+: different; O-: different.** TObj has P:TObj at +4;
 Find(X) is virtual and returns Pointer. Run returns TClass:
@@ -2758,7 +2757,7 @@ optimized saved-Self conclusion follows.
 
 ### K51. Taking an otherwise unused parameter address still spills it
 
-Report: `mr2.md`. Function: `TTextControlEditForm.SetText`.
+Function: `TTextControlEditForm.SetText`.
 
 **r3_parameter_address: O+: different; O-: different.** TObj has F:Integer,
 P:TObj, virtual Work(X), and Run(Item:TObj). Both declare Saved:TObj:
@@ -2781,7 +2780,7 @@ a real call; that call is not required for this spill.
 
 ### K52. A separate search index plus removal of a result cast yields LEA
 
-Report: `mr5.md`. Function: `TRelWindow.HighlightRace`.
+Function: `TRelWindow.HighlightRace`.
 
 **r3_index_local_lea: O+: different; O-: different.** TObj has L:TList at +4,
 virtual Find(X):Integer, Run(X):TObject:
@@ -2801,7 +2800,7 @@ any extra index local forces LEA.
 
 ### K53. A nil-result search loop has a different result lifetime
 
-Report: `mr4.md`. Function: `TEventLogList.FindID`.
+Function: `TEventLogList.FindID`.
 
 **r3_nil_search: O+: different; O-: different.** L:TList; objects have ID:Integer:
 
@@ -2828,8 +2827,8 @@ about changing Break alone; o05 covers that smaller experiment.
 
 ### K54. Stack arguments, including hidden results, frame assembler tails
 
-Reports: `p2.md`, `p4.md`. Named example: `P2StatisticsToDV`, forwarding the
-stack-argument call used by `TAbstractUnit.RetrieveDamageInfo`; p4 reports a
+Named example: `P2StatisticsToDV`, forwarding the
+stack-argument call used by `TAbstractUnit.RetrieveDamageInfo`; another report describes a
 string-result forwarding adapter without naming that adapter.
 
 **r3_asm_stack: O+: different; O-: different.** Target and Run have
@@ -2859,7 +2858,7 @@ integer tail remains frame-free as well. Inspect the complete signature.
 
 ### K55. Callback destination scope changes the retained target register
 
-Report: `mr6.md`. Function: `THSMapViewer.SetHSMap`.
+Function: `THSMapViewer.SetHSMap`.
 
 **r3_callback_assign: O+: different; O-: different.** TMap has only
 OnA/OnB/OnC:TNotifyEvent. TObj has P:TMap and its own Event(Sender:TObject):
@@ -2881,7 +2880,7 @@ the viewer's handler in both forms, not a same-named destination method.
 
 ### K56. Doubling an index in place removes a temporary
 
-Report: `mf1.md`. Function: `BltSpriteClipped16` (Gfxepack), which matches after the change.
+Function: `BltSpriteClipped16` (Gfxepack), which matches after the change.
 
 ```pascal
 { A } D := Pointer(Base + X * 2);
@@ -2911,7 +2910,7 @@ the exact limit of the small test instead of promoting an unconfirmed detail
 to a compiler guarantee.
 
 **NR01. SmallInt casts alone did not reproduce repeated overlay loads.**
-Report: `mr4.md`, `TCrop.TerrainChanged`. The successful reported recipe combined
+Function: `TCrop.TerrainChanged`. The successful reported recipe combined
 destruction predicates, direct inherited fields, and repeated SmallInt overlay
 reads. Isolating its casts in `r3_smallint_memory` gives **same code** under
 O+, O-, and O- Q+ R+:
@@ -2930,7 +2929,7 @@ identical in both modes. This does not undo the report's complete matched
 rewrite; predicate combination is already covered by b03/b05 and K37.
 
 **NR02. Unit qualification by itself did not force global reloads.**
-Report: `mr1.md`, `TEarthMastery.ShowAnimation`,
+Function: `TEarthMastery.ShowAnimation`,
 `TEnchantedRoads.ShowAnimation`, `TTeleport.MapFieldMsgProc`,
 `TWatcherHS.UpdateUnfog`. The report credits direct `AoWE.AoWHSMap` reads.
 The narrow reading that adding only a unit qualifier forces reloads was not
@@ -2955,10 +2954,10 @@ qualified reads reload Obj before and after Get. O+ cached:
 direct: `+00 mov eax,[Obj]; +08 mov eax,[Obj]; ... +12 call [ecx];
 +14 mov edx,[Obj]; +1a add eax,[edx+4]`. This is K02, not a special property
 of the unit-name spelling. Qualification can also resolve a different symbol;
-that is an address-identity correction, as in the rf reports.
+that is an address-identity correction, as other reports found.
 
 **NR03. A reported method-address typed-constant rejection was not localized.**
-Report: `p6c.md`, adapters for `TFlagEvent.UpdateInstantTrigger` and
+Source: adapters for `TFlagEvent.UpdateInstantTrigger` and
 `TFlagEvent.UpdateNewTurnTrigger`. The report omits the rejected constant's
 complete type and initializer. In `r3_method_constant`, a nonvirtual
 Work(Sender:TObject) supports:
@@ -2976,7 +2975,7 @@ justify a rule that Delphi 3 rejects all method-address constants. They do not
 test every method-pointer constant type, virtual method or imported initializer.
 
 **NR04. C1820 on an unspecified call variant was not reproduced.**
-Report: `p5.md`, the recovered negotiation group containing
+Source: the recovered negotiation group containing
 `CreateNegotiateTE`; the exact failing call was not recorded.
 `r3_c1820_control` checks these small class-reference constructor forms:
 
@@ -2995,21 +2994,21 @@ variant, so no C1820 trigger is claimed.
 These **27** rows are the already-present count. Several reports contribute to
 one row; several rows can describe one successful rewrite. Routine mismatch
 counts, ordinary behavioral fixes and comparison-tool artifacts are not counted
-as new forms. Later mr reports sometimes give more precise recipes than an
+as new forms. Later reports sometimes give more precise recipes than an
 earlier near-miss report's register-only explanation.
 
 | Existing mechanism | Report examples and function where it mattered | Catalog evidence |
 |---|---|---|
-| Invert a condition and exchange physical branches | `mr2`: ShowProductionInfo, TRelWindow.P1CBPreDraw; `mr3`: ShowTrail<TfxHS.Show, TCAbTouchMoveTE.LastMove; `mr5`: TFileDlgWindow.FileLBChange | b01 |
-| Preserve source order of case bodies | `cf2`: TMainForm.PlayInterfaceSound, TGeneral.PlayButtonSound; `cf3`: Color2PixelInfo | c01/c02 |
-| Named copies, declaration order and split expressions change staging | `mr1`: TAbstractUnit.ExecuteDamageRole; `mr5`: TArmyEventDlg.DrawUnits centered origin | l02/l04, e03 |
-| Cache a field or product across calls | `mr1`: TUnitIndexListCollection.DeleteUnit, caching stride and delete index | l01, K01 |
-| Direct members versus receiver locals/with | `mr1`: TDefaultMEC.CalculateMoves; `mr4`: TSetupControl.Create, TSpellCC.GetName, TStructure.GetRebuildInfo; `mr5`: TItemEditForm.UpdateControls, TArmyEventDlg.DrawUnits | e01, K03/K04 |
-| A redundant Self cast changes allocation | `mr5`: TFileDlgWindow.FileLBChange | e10 |
-| Global value snapshot versus repeated cell reads | `mr1`: the four map-global rewrites in NR02; `mr2`: TProductionScreen.ShowPlace's retained center and reloaded Y receiver | K02 |
-| Explicit receiver/argument assignments set staging order | `mr4`: TArmyCombineMoveTE.CanMoveNext | e05, K04 |
-| Separate Boolean decisions materialize a value | `mr4`: THeroJoinEventLog.Execute, THeroUpgradeEventLog.Execute (with receiver, uncast FindUnit result, subsequent cast, separate popup decision) | b06, K05/K37 |
-| Explicit pointer arithmetic versus typed stepping | `mr1`: TEnchantedRoads.ShowAnimation | K29 |
+| Invert a condition and exchange physical branches | ShowProductionInfo, TRelWindow.P1CBPreDraw; ShowTrail<TfxHS.Show, TCAbTouchMoveTE.LastMove; TFileDlgWindow.FileLBChange | b01 |
+| Preserve source order of case bodies | TMainForm.PlayInterfaceSound, TGeneral.PlayButtonSound; Color2PixelInfo | c01/c02 |
+| Named copies, declaration order and split expressions change staging | TAbstractUnit.ExecuteDamageRole; TArmyEventDlg.DrawUnits centered origin | l02/l04, e03 |
+| Cache a field or product across calls | TUnitIndexListCollection.DeleteUnit, caching stride and delete index | l01, K01 |
+| Direct members versus receiver locals/with | TDefaultMEC.CalculateMoves; TSetupControl.Create, TSpellCC.GetName, TStructure.GetRebuildInfo; TItemEditForm.UpdateControls, TArmyEventDlg.DrawUnits | e01, K03/K04 |
+| A redundant Self cast changes allocation | TFileDlgWindow.FileLBChange | e10 |
+| Global value snapshot versus repeated cell reads | the four map-global rewrites in NR02; TProductionScreen.ShowPlace's retained center and reloaded Y receiver | K02 |
+| Explicit receiver/argument assignments set staging order | TArmyCombineMoveTE.CanMoveNext | e05, K04 |
+| Separate Boolean decisions materialize a value | THeroJoinEventLog.Execute, THeroUpgradeEventLog.Execute (with receiver, uncast FindUnit result, subsequent cast, separate popup decision) | b06, K05/K37 |
+| Explicit pointer arithmetic versus typed stepping | TEnchantedRoads.ShowAnimation | K29 |
 | String temporaries change destinations/lifetimes | `er4`: TSendEmailGameDlg.ShowSendDialog | K10 |
 | Resourcestrings versus literals/cells | `nm11`: TDispelMagic.Create/ExecuteSpell, TPlayerComboBox.GenerateItems; `er1`/`er2`: assertion text | K13 |
 | Class versus instance receivers | `er2`: TCommandAbility.Command; `nm1`: TAbstractUnit.ReadWrite | K15 |
@@ -3051,7 +3050,7 @@ are in the same inputs/results inventory:
   under O+; O- also differs. This preserves the TStructure.GetRebuildInfo kind.
 
 Integration/build-only reports and the remaining recovery summaries add no
-further concrete source-pair mechanism. The rf/rv/cf reviews also document
+further concrete source-pair mechanism. Other reports also document
 wrong symbol identities, missing parameters, incorrect constants, omitted
 branches and signature extents. Their corrections must not be replaced by
 code-shape tricks; section 9's comparison-artifact qualification still applies.
@@ -3070,14 +3069,13 @@ The framing evidence in K54 now ends at the tail jump. The separate
 `@HandleOnException` and its `.handlers ADDR:55` target, managed string cleanup,
 and `@HandleFinally` continuations are still printed. Its full output is
 `probe_handler_regression.txt`. The corrected probe is 118 lines. All 182 paired
-builds in this round use the correction; all compiler outputs remain on D:.
+builds in this round use the correction; all compiler outputs remain in the work directory.
 
 ## 11. Rewrite-report audit (fourth round)
 
 Read **all nine complete reports** in `WORK\cg3\reports` on
-2026-10-23, including their bodies and restored trials. Report names in this
-section refer to that directory, not section 10's older reports with the same
-names. `report_audit.tsv` records every report's SHA256 and disposition.
+2026-10-23, including their bodies and restored trials. Report numbers in this
+section follow the table below. `report_audit.tsv` records every report's SHA256 and disposition.
 
 **19 new forms: 17 confirmed, 2 reported, not reproduced in full; 22 already
 present mechanisms.** The 17 comprise K57..K71 and the refinements to K27
@@ -3090,27 +3088,27 @@ source form; concrete code-changing restored trials are included.
 
 | Report read in full | Findings accounted for here |
 |---|---|
-| mf1.md | K69; existing parameter/set forms, K43 and K56 (now probed) |
-| mf2.md | Existing Pointer argument casts, Sender locals and comparison order |
-| mr4.md | Existing receiver/decision staging, search loop and NR01 overlay claim |
-| mr5.md | Existing DrawUnits, FileLBChange, HighlightRace, HeroInfoClick and UpdateControls forms |
-| mr6.md | Existing K49, K50 and K55; no additional concrete form in the leftovers |
-| rw1.md | K57, K59..K63, including the restored ProcessHexagon arithmetic trial |
-| rw2.md | K61, K64..K66, K69/K70; existing owner paths/Self casts; LoadBMP trial retained as evidence |
-| rw3.md | K67/K68, Boolean extension of K40, NR05; existing named receiver/bounds |
-| rw4.md | K58/K61/K71, enum extension of K27, NR06; existing cast-result, component, Self, global-cell and packed-storage forms |
+| Report 1 | K69; existing parameter/set forms, K43 and K56 (now probed) |
+| Report 2 | Existing Pointer argument casts, Sender locals and comparison order |
+| Report 3 | Existing receiver/decision staging, search loop and NR01 overlay claim |
+| Report 4 | Existing DrawUnits, FileLBChange, HighlightRace, HeroInfoClick and UpdateControls forms |
+| Report 5 | Existing K49, K50 and K55; no additional concrete form in the leftovers |
+| Report 6 | K57, K59..K63, including the restored ProcessHexagon arithmetic trial |
+| Report 7 | K61, K64..K66, K69/K70; existing owner paths/Self casts; LoadBMP trial retained as evidence |
+| Report 8 | K67/K68, Boolean extension of K40, NR05; existing named receiver/bounds |
+| Report 9 | K58/K61/K71, enum extension of K27, NR06; existing cast-result, component, Self, global-cell and packed-storage forms |
 
 There are **32 plain source pairs, 64 pair/switch configurations, 128 retained
 successful builds**, all through `tools/dcc_probe.py` with the setup's switches,
 once O+ and once O-. Controls and refinements of already-present entries are
 included in those totals. The compiler SHA256 still agrees with the setup.
-Nothing was executed. No game copy, additional probe tool or scratch script
+Nothing was executed. No game copy, additional probe tool or one-off script
 was created; `dcc_probe.py` needed no change.
 
 Inputs are `WORK\cg3\inputs\r4_<name>_<side>.pas`; generated files and full
 printed disassembly are `WORK\cg3\r4_<name>_<side>_<mode>\` and the sibling
 `.txt`, respectively. Side is a/b; mode is opt/noopt.
-`worker_probe_results.json` records sources, commands, compile status and full
+A JSON probe log records sources, commands, compile status and full
 outputs; `pair_summary.json` records pair outcomes. For example:
 
 ```powershell
@@ -3128,9 +3126,9 @@ not every register or the complete original function's address identities.
 
 ### K57. An eliminated self assignment still changes allocation
 
-Report: `rw1.md`. Function: `TAbstractUnit.ExecuteDamageEffects`. Also retained
+Report 6. Function: `TAbstractUnit.ExecuteDamageEffects`. Also retained
 in TCity.MoveArmiesOutOfCity, TUnitHS.SetUnitGFXResourceIndex,
-TAoWHSMap.Select, TTurnUndeadAbility.CreateTurnUndeadCA and other rw1 rewrites.
+TAoWHSMap.Select, TTurnUndeadAbility.CreateTurnUndeadCA and other rewrites in report 6.
 
 **r4_self_set: O+: different; O-: different.** TS=set of 0..9; Immune returns
 TS, Expand(X) returns Boolean:
@@ -3182,7 +3180,7 @@ need only two in their shorter bodies.
 
 ### K58. A Pointer-cast identity assignment exchanges Self and Sender
 
-Report: `rw4.md`. Functions: `TArmyInfoDlg.U1MouseDown`,
+Report 9. Functions: `TArmyInfoDlg.U1MouseDown`,
 `THeroInfoDlg.U1MouseDown`. This differs from K39's extra Sender local.
 
 **r4_sender_cast: O+: different; O-: different.** Run receives Sender:TObject:
@@ -3204,7 +3202,7 @@ This extends e10's cast-sensitive allocation to an assignment to the parameter.
 
 ### K59. Reusing a consumed parameter changes its next lifetime
 
-Report: `rw1.md`. Functions: THolyGround.NewFrameSummonAnimation,
+Report 6. Functions: THolyGround.NewFrameSummonAnimation,
 TUnHolyGround.NewFrameSummonAnimation, TPoisonPlant.NewFrameSummonAnimation,
 TRaisedMountain.NewFrameRaiseTerrainAnimation; TArmy.GetUnitConcealedForPlayer
 similarly reuses Index for a selected unit pointer.
@@ -3230,7 +3228,7 @@ on Delphi 3's 32-bit Integer/Pointer representation.
 
 ### K60. Splitting successive object generations can remove a save
 
-Report: `rw1.md`. Function: `TAoWCampaignTransferSettings.Retrieve`, which
+Report 6. Function: `TAoWCampaignTransferSettings.Retrieve`, which
 uses CopyItem for a copied Item. The report's lifetime splits also include
 TUnitHS.SetUnitGFXResourceIndex's Old and TArmy.IncommingNegotiateOffer's Side.
 
@@ -3252,11 +3250,11 @@ this is a concrete nonoverlapping-generation refinement of l02/l03/K03.
 
 ### K61. Unused address-taking spills Boolean locals and loop indexes
 
-Reports: `rw1.md`, `rw2.md`, `rw4.md`. Functions:
+Reports 6, 7, 9. Functions:
 TEmailGameControl.ValidateIncommingGame, TTransportMEC.UpdateTransportMeetingPoint,
 TMapField.DestroyLevelHS, THSMEdit.MouseDown, TMapObjectResourceList.FindMOR,
 TPlugInControl.InitializePlugIns. This extends K51 from an incoming parameter
-to locals; rw2's `@Self` is already a parameter case.
+to locals; report 7's `@Self` is already a parameter case.
 
 **r4_bool_address: O+: different; O-: different.** Both declare Flag:Boolean;
 B also declares Spill:Pointer:
@@ -3281,7 +3279,7 @@ K71; neither the pointer assignment nor inlining alone explains both effects.
 
 ### K62. Repeated addition changes a doubled-coordinate expression
 
-Report: `rw1.md`. Function: `TArmyHS.ShowEnchantments`.
+Report 6. Function: `TArmyHS.ShowEnchantments`.
 
 **r4_double_add: O+: different; O-: different.**
 
@@ -3301,7 +3299,7 @@ scaled-LEA promise. K24's same-code isolated `2*(A-B)` controls still stand.
 
 ### K63. A cancelling constant pair survives as DEC plus ADD
 
-Report: `rw1.md`. Function: `TMoveControl.ProcessHexagon`; the trial changed
+Report 6. Function: `TMoveControl.ProcessHexagon`; the trial changed
 code but did not produce the complete match and was restored.
 
 **r4_dec_add: O+: different; O-: different.**
@@ -3319,7 +3317,7 @@ with checked arithmetic intermediate overflow would require separate analysis.
 
 ### K64. Repeating a difference retains its input call result
 
-Report: `rw2.md`. Functions: `TestQWordAligned`, `TestDWordAligned`,
+Report 7. Functions: `TestQWordAligned`, `TestDWordAligned`,
 `TestWordAligned`, `TestMissAligned`.
 
 **r4_difference_dead: O+: different; O-: different.**
@@ -3342,7 +3340,7 @@ changes under O+. This is expression-lifetime information beyond l01 caching.
 
 ### K65. Overwriting a consumed width changes the blit allocation
 
-Report: `rw2.md`. Function: `BltSDRectClipped`.
+Report 7. Function: `BltSDRectClipped`.
 
 **r4_width_clipped: O+: different; O-: different.** The small clipped-rectangle
 probe uses two const descriptors, a by-value TRect, and the same six-argument
@@ -3372,7 +3370,7 @@ saving, and no later expression may require the old pixel width.
 
 ### K66. A short-lived source avoids storing through an addressable pointer
 
-Report: `rw2.md`. Function: `LoadBMP`, Move paths; partial improvement,
+Report 7. Function: `LoadBMP`, Move paths; partial improvement,
 restored because the complete function still did not match.
 
 **r4_move_source: O+: different; O-: different.** Run(S,D:Pointer; N:Integer)
@@ -3396,7 +3394,7 @@ an expression that only needs a register. S's updated value must be dead.
 
 ### K67. Even unused absolute views force addressable storage
 
-Report: `rw3.md`. Functions: `TSprite16.GrabImage`, `TAOWMemo.CheckMouseUp`,
+Report 8. Functions: `TSprite16.GrabImage`, `TAOWMemo.CheckMouseUp`,
 `TAOWMenu.CheckMouseMove`.
 
 **r4_absolute_local: O+: different; O-: different.** Both have Q:TObj;
@@ -3423,7 +3421,7 @@ alias does not universally force another field read.
 
 ### K68. Absolute-view declaration order changes early stack slots
 
-Report: `rw3.md`. Functions: `TSprite16.GrabImage`, `TAOWMemo.CheckMouseUp`,
+Report 8. Functions: `TSprite16.GrabImage`, `TAOWMemo.CheckMouseUp`,
 `TAOWMenu.CheckMouseMove`; the order is significant in addition to addressability.
 
 **r4_absolute_order: O+: different; O-: different.** Same Q/I/body as K67,
@@ -3445,7 +3443,7 @@ unchanged: the alias declarations themselves request the early allocations.
 
 ### K69. A Pointer view changes member-load order inside an equality
 
-Reports: `mf1.md`, `rw2.md`. Functions: `TTerrainMO.FindDecorationResource`,
+Reports 1, 7. Functions: `TTerrainMO.FindDecorationResource`,
 `TTerrainMO.FindTerrainResource`, `TTerrainMO.ClearTerrain`. This refines K44:
 the effect also occurs in a comparison, without an argument getter or a call
 between the compared reads; it is not K46's across-call receiver retention.
@@ -3467,7 +3465,7 @@ B's Pointer-view form, reproduces the same distinction in both modes.
 
 ### K70. Assigning a stdcall result first changes argument scratch registers
 
-Report: `rw2.md`. Function: `TWindows08DIBSurface.BltDC`.
+Report 7. Function: `TWindows08DIBSurface.BltDC`.
 
 **r4_stdcall_result: O+: different; O-: different.** Send is a five-Integer
 stdcall function; Run receives DC:Integer and R:PRect:
@@ -3492,7 +3490,7 @@ change or a different target.
 
 ### K71. Inlining strings packs cleanup around an active loop-count slot
 
-Report: `rw4.md`. Function: `TPlugInControl.InitializePlugIns`. This refines
+Report 9. Function: `TPlugInControl.InitializePlugIns`. This refines
 K09/K10: the change is cleanup grouping, beyond temporary destination order.
 
 **r4_string_inline_only: O+: different; O-: different.** A declares S:string;
@@ -3526,7 +3524,7 @@ slot here is allocated and live, not an unused declaration.
 ### Reported, not reproduced
 
 **NR05. Sharing the typed pixel pointer did not newly spill SD in the probes.**
-Source: `rw3.md`, `TPicture16.GrabImage`. The report says that replacing
+Source: report 8, `TPicture16.GrabImage`. The report says that replacing
 separate S/S24 pointers with shared S and PByteArray(S) casts spills SD and
 changes pixel/counter registers; the complete function remained unmatched and
 was restored.
@@ -3550,7 +3548,7 @@ slot ($24 to $20 frame), which is not the reported optimized SD spill.
 The exact descriptor-spill effect is therefore not a confirmed recipe.
 
 **NR06. Reading restored FBuffer changed restore order, but not the FS zero register.**
-Source: `rw4.md`, `TEWriteStorageStream.rwCreateEObject`, `rwEObject`,
+Source: report 9, `TEWriteStorageStream.rwCreateEObject`, `rwEObject`,
 `rwEObjectStream`. The three writer trials were restored after an address gate;
 the report names an existing Exception-cell/VMT inconsistency. They are not
 accepted address-clean game rewrites.
@@ -3584,28 +3582,28 @@ This is a mechanism count, not a count of functions, trials or matching gains.
 
 | Existing form | Reports and motivating functions | Catalog entry |
 |---|---|---|
-| Invert a condition / place success branch first | mr5: TFileDlgWindow.FileLBChange | b01 |
-| Reverse comparison operands | mf2: TResultsWin.P1CBChange; rw1: TEmailGameControl.ValidateIncommingGame | b07 |
-| Use a parameter directly, or introduce an ordinary named copy | mf1: TItemControlGrid.GetItem; rw4: TECustomResourceGrid.SetEComponent | l02 |
-| Byte-sized set operations instead of integer masks | mf1: TMine.SetRazed | K26 |
-| Zero shift schedules an index or receiver earlier | mf1: TAutoProduceAIPA.Process; mr5: TRealmWin.HeroInfoClick | K43 |
-| Split pointer arithmetic and double the consumed index in place | mf1: BltSpriteClipped16 | K56, now snippet-confirmed |
-| Cast through Pointer at argument member reads | mf2: THelpWindow.ShowHelpEvent | K44 |
-| Copy Sender into a local | mf2: TResultsWin.P1CBChange, TScenSetup.RaceBehaviorCBChange, TWorldMap.PPawnMouseDown; mr5: FileLBChange | K39 |
-| Cast Self, including a typed Self with | mr5: FileLBChange; rw2: TBorderHexagon.SetOwner; rw4: TDrawImageGrid.SetCellCount | e10 |
-| Direct member paths versus locals/with/named receivers | mr4: TSetupControl.Create, TSpellCC.GetName, TStructure.GetRebuildInfo; mr5: DrawUnits/UpdateControls; rw2: GetShowPriority owner paths; rw3: TCustomImageLibrary.RemoveSub | e01, K03/K04 |
-| Explicit source/receiver assignment order | mr4: TArmyCombineMoveTE.CanMoveNext | e05, K04 |
-| Uncast result then cast, with a separate Boolean decision | mr4: THeroJoinEventLog.Execute, THeroUpgradeEventLog.Execute | b06, K05/K37 |
-| Nil-result search loop with Break | mr4: TEventLogList.FindID | K53 |
-| Combined predicate / repeated SmallInt overlay claim | mr4: TCrop.TerrainChanged | b03/b05, K37, NR01; still not a confirmed cast-only rule |
-| Separate search index and remove result cast for LEA | mr5: TRelWindow.HighlightRace | K52 |
-| Eight-byte variant storage for packed locals | mr6: TTacticalCombatUnitHS.CanMoveOn; rw4: TCombatUnitSelectionControl.UpdateMoveCursor | K49 |
-| Pointer local before cast-result/FS setup | mr6: TEngine.GetEClass | K50 |
-| Explicit callback destination fields instead of with | mr6: THSMapViewer.SetHSMap | K55 |
-| Name a scalar call result before using it | rw4: TEReadStorageStream.rwBool | e03 |
-| Read a global pointer through an inline cell view | rw4: TGeneral.SaveLayout | K45 |
-| Separate a lookup's Pointer result from its result cast | rw4: TECopyComponent.GetEObject, GetEngine | K05 |
-| Name rectangle bounds or a centered origin | mr5: TArmyEventDlg.DrawUnits; rw3: TSprite16.GrabImage | l02, e03, K01 |
+| Invert a condition / place success branch first | report 4: TFileDlgWindow.FileLBChange | b01 |
+| Reverse comparison operands | report 2: TResultsWin.P1CBChange; report 6: TEmailGameControl.ValidateIncommingGame | b07 |
+| Use a parameter directly, or introduce an ordinary named copy | report 1: TItemControlGrid.GetItem; report 9: TECustomResourceGrid.SetEComponent | l02 |
+| Byte-sized set operations instead of integer masks | report 1: TMine.SetRazed | K26 |
+| Zero shift schedules an index or receiver earlier | report 1: TAutoProduceAIPA.Process; report 4: TRealmWin.HeroInfoClick | K43 |
+| Split pointer arithmetic and double the consumed index in place | report 1: BltSpriteClipped16 | K56, now snippet-confirmed |
+| Cast through Pointer at argument member reads | report 2: THelpWindow.ShowHelpEvent | K44 |
+| Copy Sender into a local | report 2: TResultsWin.P1CBChange, TScenSetup.RaceBehaviorCBChange, TWorldMap.PPawnMouseDown; report 4: FileLBChange | K39 |
+| Cast Self, including a typed Self with | report 4: FileLBChange; report 7: TBorderHexagon.SetOwner; report 9: TDrawImageGrid.SetCellCount | e10 |
+| Direct member paths versus locals/with/named receivers | report 3: TSetupControl.Create, TSpellCC.GetName, TStructure.GetRebuildInfo; report 4: DrawUnits/UpdateControls; report 7: GetShowPriority owner paths; report 8: TCustomImageLibrary.RemoveSub | e01, K03/K04 |
+| Explicit source/receiver assignment order | report 3: TArmyCombineMoveTE.CanMoveNext | e05, K04 |
+| Uncast result then cast, with a separate Boolean decision | report 3: THeroJoinEventLog.Execute, THeroUpgradeEventLog.Execute | b06, K05/K37 |
+| Nil-result search loop with Break | report 3: TEventLogList.FindID | K53 |
+| Combined predicate / repeated SmallInt overlay claim | report 3: TCrop.TerrainChanged | b03/b05, K37, NR01; still not a confirmed cast-only rule |
+| Separate search index and remove result cast for LEA | report 4: TRelWindow.HighlightRace | K52 |
+| Eight-byte variant storage for packed locals | report 5: TTacticalCombatUnitHS.CanMoveOn; report 9: TCombatUnitSelectionControl.UpdateMoveCursor | K49 |
+| Pointer local before cast-result/FS setup | report 5: TEngine.GetEClass | K50 |
+| Explicit callback destination fields instead of with | report 5: THSMapViewer.SetHSMap | K55 |
+| Name a scalar call result before using it | report 9: TEReadStorageStream.rwBool | e03 |
+| Read a global pointer through an inline cell view | report 9: TGeneral.SaveLayout | K45 |
+| Separate a lookup's Pointer result from its result cast | report 9: TECopyComponent.GetEObject, GetEngine | K05 |
+| Name rectangle bounds or a centered origin | report 4: TArmyEventDlg.DrawUnits; report 8: TSprite16.GrabImage | l02, e03, K01 |
 
 The report bodies' remaining function lists describe unsuccessful classes of
 trials, often without an exact pair or a claimed code effect. Their receiver,
@@ -3616,9 +3614,9 @@ issues, not compiler source-form rules.
 
 ## 12. Latest rewrite-report audit (fifth round)
 
-Read **all five complete reports, rx1.md through rx5.md**, including their
+Read **all five complete reports**, numbered 1 to 5 in the table below, including their
 bodies and New source forms sections, in `WORK\cg4\reports`
-on 2026-10-23. Report names in this section refer to that directory.
+on 2026-10-23.
 `WORK\cg4\report_audit.tsv` records hashes and dispositions.
 
 **7 new forms: 6 confirmed (K72..K77), 1 reported, not reproduced (NR07);
@@ -3632,23 +3630,23 @@ address-check findings are comparison issues, not new source forms.
 
 | Report read in full | Findings accounted for here |
 |---|---|
-| rx1.md | K72; existing identity assignments/casts, addressability, declaration order, branches and comparisons |
-| rx2.md | K73/K74; existing receiver/cache, spill, comparison, constructor and zero-shift forms |
-| rx3.md | K75; existing addressability, lookup-result casts, copies, local order, typed access, assertions and Boolean staging |
-| rx4.md | K76/K77 and NR07; existing Self casts, zero shifts, dimension lifetimes and Sender/index staging |
-| rx5.md | No new claim; existing split lifetimes, removal of with, self assignment and eight-byte overlay |
+| Report 1 | K72; existing identity assignments/casts, addressability, declaration order, branches and comparisons |
+| Report 2 | K73/K74; existing receiver/cache, spill, comparison, constructor and zero-shift forms |
+| Report 3 | K75; existing addressability, lookup-result casts, copies, local order, typed access, assertions and Boolean staging |
+| Report 4 | K76/K77 and NR07; existing Self casts, zero shifts, dimension lifetimes and Sender/index staging |
+| Report 5 | No new claim; existing split lifetimes, removal of with, self assignment and eight-byte overlay |
 
 There are **10 plain paired test units, each built once O+ and once O-:
 20 successful builds and 40 printed routine bodies**, including three
 controls. Every build used `tools/dcc_probe.py` and the setup's switches;
 the compiler SHA256 still agrees with the setup. Nothing was executed.
-No game copy, scratch script or additional probe tool was created, and
+No game copy, one-off script or additional probe tool was created, and
 `dcc_probe.py` needed no change.
 
 Inputs are `WORK\cg4\inputs\r5_<name>.pas`; each has A/B routines with the
 same declarations except the stated change. Outputs are
 `WORK\cg4\r5_<name>_<mode>\`, with full printed disassembly in the sibling
-`.txt`; mode is opt/noopt. `worker_probe_results.json` retains commands,
+`.txt`; mode is opt/noopt. A JSON probe log retains commands,
 compile status and complete output; `pair_summary.json` records outcomes.
 For example:
 
@@ -3663,7 +3661,7 @@ small source pairs, not the full reported functions or universal register choice
 
 ### K72. A zero addition changes a byte memory operand into a separate load
 
-Report: `rx1.md`. Function: `EncodeSecurityID`. This refines K24's
+Report 1. Function: `EncodeSecurityID`. This refines K24's
 constant-expression controls: adding zero can disappear while still changing
 the way its byte operand is evaluated. It is not an ordinary named copy.
 
@@ -3693,7 +3691,7 @@ Q-/R- settings.
 
 ### K73. Naming a reused quotient removes its saved-register copy
 
-Report: `rx2.md`. Function: `THero.LevelToExperience`. This refines l01/e03
+Report 2. Function: `THero.LevelToExperience`. This refines l01/e03
 and K25: the optimized repeated division is already computed once, but naming
 its result changes allocation even without removing another IDIV.
 
@@ -3723,7 +3721,7 @@ rounding or permission to cache a side-effecting expression.
 
 ### K74. Staging the first byte result changes Boolean materialization
 
-Report: `rx2.md`. Function: `TCity.JoinAmount`. This refines e03 and K37:
+Report 2. Function: `TCity.JoinAmount`. This refines e03 and K37:
 both forms still use SETE, but the explicit byte local changes its destination
 and the subsequent full-register copy.
 
@@ -3746,7 +3744,7 @@ O- B instead stores Selection at `[ebp-7]` and compares
 
 ### K75. An enum local removes an incoming byte spill before membership
 
-Report: `rx3.md`. Function: the standalone `ValidAttackRelation`.
+Report 3. Function: the standalone `ValidAttackRelation`.
 This extends K05's call-result staging and K27's enum-local control to set
 membership and preservation of an incoming parameter.
 
@@ -3775,7 +3773,7 @@ not a different calling convention or set test.
 
 ### K76. Hard Sender casts prevent reuse of coordinate sums
 
-Report: `rx4.md`. Functions: `TArenaDlg.MapViewDraw`,
+Report 4. Functions: `TArenaDlg.MapViewDraw`,
 `TDisjunctionDlg.MapViewDraw`. This refines e10/K44/K69: besides selecting
 another address register, a class cast can separate repeated arithmetic
 expressions within a call. No AsClass check is involved.
@@ -3806,7 +3804,7 @@ field layout; an `as` cast or a getter with side effects is a different case.
 
 ### K77. Integer locals inside try change its entry zero register
 
-Report: `rx4.md`. Function: `TGeneral.SortLists`. This refines K21:
+Report 4. Function: `TGeneral.SortLists`. This refines K21:
 both conversions are **inside** try, yet choosing their later destinations
 changes FS registration before either call has run.
 
@@ -3840,7 +3838,7 @@ reported FS effect without reading a restored object field.
 ### Reported, not reproduced
 
 **NR07. Enum/Ord alone did not select the reported single AND EAX,7F.**
-Source: `rx4.md`, `TArmyInfoDlg.DrawUnit` and `TUnitSelectionDlg.DrawUnit`.
+Source: report 4, `TArmyInfoDlg.DrawUnit` and `TUnitSelectionDlg.DrawUnit`.
 The report claims that a Byte local plus `[Alignment and 127]` becomes an
 enum local plus `[Ord(Alignment)]`, with one AND EAX,7F after the full-byte
 guard. This is a new claim beyond K27's constructor-local and K28's mask
@@ -3886,28 +3884,28 @@ New refinements above are counted only as new.
 
 | Existing form | Reports and body descriptions | Catalog entry |
 |---|---|---|
-| Identity assignment or Pointer-cast identity | rx1: identity assignments/casts; rx5: retain self-assignment | K57/K58 |
-| Make a parameter/local addressable | rx1/rx3: address-taking; rx2: parameter spills | K07/K51/K61 |
-| Reorder declarations | rx1/rx3: declaration order | l04/l07 |
-| Change branch layout | rx1/rx2: branches | b01/b02/K37 |
-| Reverse comparison operands | rx1/rx2: comparisons | b07 |
-| Direct field/list receiver or remove with | rx2: direct field/list receivers; rx5: remove with | e01/K03/K04/K32 |
-| Map/global access and caching | rx2: map access/cache forms | l01/K04/K45 |
-| Add/remove an ordinary named copy | rx2: selection/relation temporaries; rx3: removing local copies; the new Boolean destination effect is K74 | l02/l03/e03 |
-| Cast a lookup result or separate its cast | rx3: lookup-result casts | K05 |
-| Inline a constructor receiver | rx2: inline constructor receiver | K05 |
-| Typed object access and Self casts | rx3: typed object access; rx4: Self casts | e10/K04 |
-| Zero-shift an argument | rx2/rx4: zero-shift arguments | K43 |
-| Change dimension lifetimes | rx4: dimension lifetimes | l02/K60/K65 |
-| Stage Sender or an index | rx4: Sender/index staging | K39/K52 |
-| Explicit assertion immediates | rx3: assertion immediates | K22 |
-| Stage a Boolean/event decision | rx3: Boolean/event staging | b06/e03/K37 |
-| Separate successive value lifetimes | rx5: separate locals/lifetimes | K60 |
-| Eight-byte storage for a packed local | rx5: eight-byte overlay | K49 |
+| Identity assignment or Pointer-cast identity | report 1: identity assignments/casts; report 5: retain self-assignment | K57/K58 |
+| Make a parameter/local addressable | report 1/3: address-taking; report 2: parameter spills | K07/K51/K61 |
+| Reorder declarations | report 1/3: declaration order | l04/l07 |
+| Change branch layout | report 1/2: branches | b01/b02/K37 |
+| Reverse comparison operands | report 1/2: comparisons | b07 |
+| Direct field/list receiver or remove with | report 2: direct field/list receivers; report 5: remove with | e01/K03/K04/K32 |
+| Map/global access and caching | report 2: map access/cache forms | l01/K04/K45 |
+| Add/remove an ordinary named copy | report 2: selection/relation temporaries; report 3: removing local copies; the new Boolean destination effect is K74 | l02/l03/e03 |
+| Cast a lookup result or separate its cast | report 3: lookup-result casts | K05 |
+| Inline a constructor receiver | report 2: inline constructor receiver | K05 |
+| Typed object access and Self casts | report 3: typed object access; report 4: Self casts | e10/K04 |
+| Zero-shift an argument | report 2/4: zero-shift arguments | K43 |
+| Change dimension lifetimes | report 4: dimension lifetimes | l02/K60/K65 |
+| Stage Sender or an index | report 4: Sender/index staging | K39/K52 |
+| Explicit assertion immediates | report 3: assertion immediates | K22 |
+| Stage a Boolean/event decision | report 3: Boolean/event staging | b06/e03/K37 |
+| Separate successive value lifetimes | report 5: separate locals/lifetimes | K60 |
+| Eight-byte storage for a packed local | report 5: eight-byte overlay | K49 |
 
-Rx3's enum temporary and rx4's numeric locals are accounted for by K75 and
+Report 3's enum temporary and Report 4's numeric locals are accounted for by K75 and
 K77, respectively; repeated mentions in the body and New source forms section
-are not extra forms. Rx4's two enum/Ord matches are one claim, NR07.
+are not extra forms. Report 4's two enum/Ord matches are one claim, NR07.
 
 ## 13. Saved registers under O+
 
