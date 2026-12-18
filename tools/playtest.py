@@ -786,9 +786,7 @@ def compare_runs(build, left, right):
     left, right = build / 'playtest' / left, build / 'playtest' / right
     output = build / 'playtest' / ('compare-' + left.name + '-' + right.name)
     output.mkdir(parents=True, exist_ok=True)
-    decomp = REPO / 'data' / 'decomp'
-    paths = ';'.join(str(decomp / name) for name in
-                     ('Enginep-typed-all', 'HSEPack-typed-all', 'AoWEPACK-typed-all', 'AoWTCPCK-typed-all'))
+    paths = decomp_paths()
     a, b = {p.name: p for p in left.glob('*day-*.asg')}, {p.name: p for p in right.glob('*day-*.asg')}
     manifests = [json.loads((directory / 'run.json').read_text()) for directory in (left, right)]
     complete = all(manifest.get('complete') and (manifest.get('game_ended') or
@@ -899,9 +897,18 @@ def probe(build, variant, seconds, save=None, commands=''):
 
 
 def decomp_paths():
-    base = REPO / 'data' / 'decomp'
-    return ';'.join(str(base / name) for name in
-                    ('Enginep-typed-all', 'HSEPack-typed-all', 'AoWEPACK-typed-all', 'AoWTCPCK-typed-all'))
+    """The typed decompilation directories that give the save dumps their class IDs.
+
+    data/decomp is generated and not tracked, so a fresh checkout or worktree lacks it;
+    AOW_DECOMP names another copy. Without any of the directories the dumps would
+    silently lose every class ID, so that is an error.
+    """
+    base = Path(os.environ['AOW_DECOMP']) if os.environ.get('AOW_DECOMP') else REPO / 'data' / 'decomp'
+    names = ('Enginep-typed-all', 'HSEPack-typed-all', 'AoWEPACK-typed-all', 'AoWTCPCK-typed-all')
+    if not any((base / name).is_dir() for name in names):
+        raise RuntimeError('no typed decompilation under %s (expected %s); generate data/decomp '
+                           'or set AOW_DECOMP to a directory that holds them' % (base, ', '.join(names)))
+    return ';'.join(str(base / name) for name in names)
 
 
 def editor_roundtrip(build, variant, scenario, label, timeout=120):
