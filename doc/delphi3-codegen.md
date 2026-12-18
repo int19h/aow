@@ -3009,23 +3009,23 @@ earlier near-miss report's register-only explanation.
 | Explicit receiver/argument assignments set staging order | TArmyCombineMoveTE.CanMoveNext | e05, K04 |
 | Separate Boolean decisions materialize a value | THeroJoinEventLog.Execute, THeroUpgradeEventLog.Execute (with receiver, uncast FindUnit result, subsequent cast, separate popup decision) | b06, K05/K37 |
 | Explicit pointer arithmetic versus typed stepping | TEnchantedRoads.ShowAnimation | K29 |
-| String temporaries change destinations/lifetimes | `er4`: TSendEmailGameDlg.ShowSendDialog | K10 |
-| Resourcestrings versus literals/cells | `nm11`: TDispelMagic.Create/ExecuteSpell, TPlayerComboBox.GenerateItems; `er1`/`er2`: assertion text | K13 |
-| Class versus instance receivers | `er2`: TCommandAbility.Command; `nm1`: TAbstractUnit.ReadWrite | K15 |
-| Exact True versus a nonzero Boolean test | `er4`: TMultiWindow.JoinBtnClick | K27 |
-| Signedness and narrow parameter/result width | `nm2`: TCombat.DefendersAvailable, TFastCombat.ExecuteCombatRound; `nm6`: combat/player comparisons; `nm21`: GetUpkeep; `er4`: UpdateScenarioRow | section 5, K27 |
-| Mask timing and overflow-sensitive guards | `er4`: TUnitSelectionDlg.DrawUnit, TArmyInfoDlg.DrawUnit, TUnitWindow.ShowUnit | K28 |
-| Unsigned open-array high test | `er6`: SortStringsEx | K18 |
-| Checked class cast versus hard cast | `nm15`: TCityAIPA.UpgradeCity/FortifyCity; `nm19`: TMainForm.ApplicationShowHint | K33 |
-| Consuming versus reraising exceptions and handler shape | `er2`: TAIMoveExecuterMove.Destroy; `er6`: TCompareStorageStream.rwCreateEObject; `nm20`: TAdjacentMEC.CalculateMoves | K20 |
-| Assertion filename/line and include position | `al2`, `relayout`, `er1`, `er2`, `er6`: named assertion repairs, including THSMap.UnlockTerrainChangedEvent | K22 |
-| Checked getter calls versus direct backing storage | `nm1`: TAbilityTypeList.GetAbility; `er2`: TAIMoveTargetSelector.ProcessStates; `er3`: TSmokeCloud.UpdateConcealment's cached terrain list | K32, K02 |
-| Calling convention controls stack order | `nm11`: BltColumn changed to pascal | K17 |
-| Const versus value record copy/ABI | `g1`: TConstructionResourceEditForm.vmt98; `t1c`: TAnimation.SetDimensions | k03, K08 |
-| String Pointer/PChar/index conversions | `er5`: CopyStreamToClipboard | K12 |
-| Uninitialized results/stack bytes remain observable | `er5`: TestQWordAligned/TestDWordAligned/TestWordAligned/TestMissAligned; `er6`: THSMEdit.UpdateMouseCoordinates; `nm9`: TAbility.CanActivate | K30 |
-| Constructor/destructor declaration and hidden flags | `i2`: resource form vmt80 constructors; `nm13`: TAoWMapEditForm.vmt90, TAoWResourceEditForm.Destroy | K16 |
-| Set Include versus constructing a defined set | `nm16`: THeroEditForm.SetHero | K26, K30 |
+| String temporaries change destinations/lifetimes | report 11: TSendEmailGameDlg.ShowSendDialog | K10 |
+| Resourcestrings versus literals/cells | report 12: TDispelMagic.Create/ExecuteSpell, TPlayerComboBox.GenerateItems; report 13/report 14: assertion text | K13 |
+| Class versus instance receivers | report 14: TCommandAbility.Command; report 15: TAbstractUnit.ReadWrite | K15 |
+| Exact True versus a nonzero Boolean test | report 11: TMultiWindow.JoinBtnClick | K27 |
+| Signedness and narrow parameter/result width | report 16: TCombat.DefendersAvailable, TFastCombat.ExecuteCombatRound; report 17: combat/player comparisons; report 18: GetUpkeep; report 11: UpdateScenarioRow | section 5, K27 |
+| Mask timing and overflow-sensitive guards | report 11: TUnitSelectionDlg.DrawUnit, TArmyInfoDlg.DrawUnit, TUnitWindow.ShowUnit | K28 |
+| Unsigned open-array high test | report 19: SortStringsEx | K18 |
+| Checked class cast versus hard cast | report 20: TCityAIPA.UpgradeCity/FortifyCity; report 21: TMainForm.ApplicationShowHint | K33 |
+| Consuming versus reraising exceptions and handler shape | report 14: TAIMoveExecuterMove.Destroy; report 19: TCompareStorageStream.rwCreateEObject; report 22: TAdjacentMEC.CalculateMoves | K20 |
+| Assertion filename/line and include position | report 23, report 24, report 13, report 14, report 19: named assertion repairs, including THSMap.UnlockTerrainChangedEvent | K22 |
+| Checked getter calls versus direct backing storage | report 15: TAbilityTypeList.GetAbility; report 14: TAIMoveTargetSelector.ProcessStates; report 25: TSmokeCloud.UpdateConcealment's cached terrain list | K32, K02 |
+| Calling convention controls stack order | report 12: BltColumn changed to pascal | K17 |
+| Const versus value record copy/ABI | report 26: TConstructionResourceEditForm.vmt98; report 27: TAnimation.SetDimensions | k03, K08 |
+| String Pointer/PChar/index conversions | report 28: CopyStreamToClipboard | K12 |
+| Uninitialized results/stack bytes remain observable | report 28: TestQWordAligned/TestDWordAligned/TestWordAligned/TestMissAligned; report 19: THSMEdit.UpdateMouseCoordinates; report 29: TAbility.CanActivate | K30 |
+| Constructor/destructor declaration and hidden flags | report 30: resource form vmt80 constructors; report 31: TAoWMapEditForm.vmt90, TAoWResourceEditForm.Destroy | K16 |
+| Set Include versus constructing a defined set | report 32: THeroEditForm.SetHero | K26, K30 |
 
 Additional small controls preserve context for the already-covered rows. They
 are in the same inputs/results inventory:

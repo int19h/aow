@@ -1,6 +1,6 @@
 """One row per key form and situation for the shared owner and the claim registry.
 
-The rows include the round-4 and round-5 counterexamples. A checker that grows
+The rows include counterexamples. A checker that grows
 its own parser fails these rows, because owner unit, owner group, scope and
 claim count all come from tools/ownership.py.
 """

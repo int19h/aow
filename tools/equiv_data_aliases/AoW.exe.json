@@ -261,7 +261,7 @@
       "id": "batch2-proposal-01",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 01",
+      "origin": "alias decision record 2; proposal group 2, entry 01",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: TUnitOverlayModes [] byte 00 at 0x441390 / 0x5fec2c, CurrentActionImageDraw\nSource expression [] in independently named function TProductionScreen.CurrentActionImageDraw has type TUnitOverlayModes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -294,7 +294,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -320,7 +320,7 @@
       "id": "batch2-proposal-02",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 02",
+      "origin": "alias decision record 2; proposal group 2, entry 02",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions\nCompiled relocation payload identifies unique MAP AoWSWindow.SWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -360,7 +360,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 3,
         "raw_partner_conflict": false,
@@ -414,7 +414,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee SWindow (AoWSWindow.pas:45), 6 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -433,7 +433,7 @@
       "id": "batch2-proposal-03",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 03",
+      "origin": "alias decision record 2; proposal group 2, entry 03",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions\nCompiled relocation payload identifies unique MAP AoWUnitBanner.UnitBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -459,7 +459,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 2,
         "raw_partner_conflict": false,
@@ -513,7 +513,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee UnitBanner (AoWUnitBanner.pas:47), 4 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -532,7 +532,7 @@
       "id": "batch2-proposal-04",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 04",
+      "origin": "alias decision record 2; proposal group 2, entry 04",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions\nCompiled relocation payload identifies unique MAP AoWWinMan.General; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -558,7 +558,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 327,
         "raw_partner_conflict": false,
@@ -612,7 +612,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee General (AoWWinMan.pas:67), 341 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -631,7 +631,7 @@
       "id": "batch2-proposal-05",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 05",
+      "origin": "alias decision record 2; proposal group 2, entry 05",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions\nCompiled relocation payload identifies unique MAP AoWVideoDlg.VideoDialog; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -664,7 +664,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 8,
         "raw_partner_conflict": false,
@@ -718,7 +718,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee VideoDialog (AoWVideoDlg.pas:129), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -737,7 +737,7 @@
       "id": "batch2-proposal-06",
       "kind": "pointer-cell",
       "disposition": "pending",
-      "origin": "alias decision record 2; proposal batch 2, entry 06",
+      "origin": "alias decision record 2; proposal group 2, entry 06",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions\nCompiled relocation payload identifies unique MAP AoWItemBanner.ItemBanner; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -770,7 +770,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -824,7 +824,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee ItemBanner (AoWItemBanner.pas:41), 2 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -843,7 +843,7 @@
       "id": "batch2-proposal-07",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 07",
+      "origin": "alias decision record 2; proposal group 2, entry 07",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions\nCompiled relocation payload identifies unique MAP aowIntGfxMod.IntGfxMod; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -883,7 +883,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 29,
         "raw_partner_conflict": false,
@@ -937,7 +937,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee IntGfxMod (aowIntGfxMod.pas:71), 38 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -956,7 +956,7 @@
       "id": "batch2-proposal-08",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 08",
+      "origin": "alias decision record 2; proposal group 2, entry 08",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions\nCompiled relocation payload identifies unique MAP AOWMWindow.MWindow; compiled source declaration and original-address annotations (where present) are recorded below. MATCH counts and conflicts are supporting audits only. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -989,7 +989,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 5,
         "raw_partner_conflict": false,
@@ -1043,7 +1043,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-B pointer-cell, reviewed-source: compiled pointee is a MAP-named unit variable whose declaration is quoted from source; the original pointee is unnamed BSS. Accepted on: the source declaration, the compiled MAP symbol, and the module-wide addrcheck bijection carrying the pair across the MATCH functions that use it with no conflict finding (AoW.exe: 2 findings, none on these cells). The addrcheck pair count from raw_pairs is recorded per entry at installation; an entry with a conflict in raw_pairs reverts to pending.\nR-B: pointee MWindow (AOWMWindow.pas:47), 8 functions",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -1062,7 +1062,7 @@
       "id": "batch2-proposal-09",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 09",
+      "origin": "alias decision record 2; proposal group 2, entry 09",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: ItemID: Integer (AoWItemBanner.pas:42); addrcheck uses in IBannerPopupShow, ItemRHMouseDown; 4 bytes\nUnique compiled MAP AoWItemBanner.ItemID plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
@@ -1095,7 +1095,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 1,
         "raw_partner_conflict": false,
@@ -1119,7 +1119,7 @@
       "id": "batch2-proposal-10",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 10",
+      "origin": "alias decision record 2; proposal group 2, entry 10",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user: BookStartVisible: Boolean (AoWWorldMap.pas:145); only TWorldMap.BookWinUpdate on both sides; 1 byte\nUnique compiled MAP AoWWorldMap.BookStartVisible plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
@@ -1152,7 +1152,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1176,7 +1176,7 @@
       "id": "batch2-proposal-11",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 11",
+      "origin": "alias decision record 2; proposal group 2, entry 11",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: MWindow variable (AOWMWindow.pas:47); addrcheck uses in MapWindowKeyDown; 4 bytes\nUnique compiled MAP AOWMWindow.MWindow plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
@@ -1209,7 +1209,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 1,
         "raw_partner_conflict": false,
@@ -1233,7 +1233,7 @@
       "id": "batch2-proposal-12",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 12",
+      "origin": "alias decision record 2; proposal group 2, entry 12",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSSet -> MAP AoWHSSet\nOriginal PE IAT DLL/import AoWE.AoWHSSet; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSSet. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -1259,7 +1259,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 35,
         "raw_partner_conflict": false,
@@ -1304,7 +1304,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSSet -> MAP AoWHSSet",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -1323,7 +1323,7 @@
       "id": "batch2-proposal-13",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 13",
+      "origin": "alias decision record 2; proposal group 2, entry 13",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSMap -> MAP AoWHSMap\nOriginal PE IAT DLL/import AoWE.AoWHSMap; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSMap. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -1349,7 +1349,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 132,
         "raw_partner_conflict": false,
@@ -1394,7 +1394,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT AoWE.AoWHSMap -> MAP AoWHSMap",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]

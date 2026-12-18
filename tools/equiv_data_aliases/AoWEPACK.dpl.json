@@ -588,7 +588,7 @@
       "id": "batch2-proposal-14",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 14",
+      "origin": "alias decision record 2; proposal group 2, entry 14",
       "identity": {
         "class": "reviewed-layout",
         "evidence": "BattleWonRStr resourcestring record: export-named on the original, but the record payload is a per-build resource ID (65370 vs 64761); content equality must be the resource string text looked up by ID in each module's resource table. Needs a resourcestring content source (module pointer + ID -> text) before acceptance; H5 would otherwise reject it, correctly\nOriginal named PE export AoWE.BattleWonRStr@8276FCC3 and the compiled source-unit resource descriptor independently resolve to RT_STRING text Battle Won. The record layout is two 32-bit fields (module-handle address, resource ID).",
@@ -621,7 +621,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -687,7 +687,7 @@
       "id": "batch2-proposal-15",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 15",
+      "origin": "alias decision record 2; proposal group 2, entry 15",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: set [pmScanArea] byte 01, TCombatUnit.Finalize\nSource expression [pmScanArea] in independently named function TCombatUnit.Finalize has type TUnitPlaceMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -720,7 +720,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -746,7 +746,7 @@
       "id": "batch2-proposal-16",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 16",
+      "origin": "alias decision record 2; proposal group 2, entry 16",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.DestroyObject\nSource expression [csDestroyed] in independently named function TCombatUnit.DestroyObject has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -779,7 +779,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -805,7 +805,7 @@
       "id": "batch2-proposal-17",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 17",
+      "origin": "alias decision record 2; proposal group 2, entry 17",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TCombatUnit.Surrender\nSource expression [csDestroyed] in independently named function TCombatUnit.Surrender has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -838,7 +838,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -864,7 +864,7 @@
       "id": "batch2-proposal-18",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 18",
+      "origin": "alias decision record 2; proposal group 2, entry 18",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmConquerObject] byte 01, TCombat.AddArmy\nSource expression [cmConquerObject] in independently named function TCombat.AddArmy has type TCombatObjectControlMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -897,7 +897,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -923,7 +923,7 @@
       "id": "batch2-proposal-19",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 19",
+      "origin": "alias decision record 2; proposal group 2, entry 19",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cExecuting] byte 01, TCombat.Initialize\nSource expression [cExecuting] in independently named function TCombat.Initialize has type TCombatStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -956,7 +956,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -982,7 +982,7 @@
       "id": "batch2-proposal-20",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 20",
+      "origin": "alias decision record 2; proposal group 2, entry 20",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TDamageCA.Play\nSource expression [] in independently named function TDamageCA.Play has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1064,7 +1064,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1090,7 +1090,7 @@
       "id": "batch2-proposal-21",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 21",
+      "origin": "alias decision record 2; proposal group 2, entry 21",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmFast] byte 01, TAIMoveControl.ProcessCanMove\nSource expression [mmFast] in independently named function TAIMoveControl.ProcessCanMove has type TCanMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1123,7 +1123,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1149,7 +1149,7 @@
       "id": "batch2-proposal-22",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 22",
+      "origin": "alias decision record 2; proposal group 2, entry 22",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [mmAvoidArmies] byte 10, TAIMoveControl.ProcessTransporterCanMove\nSource expression [mmAvoidArmies] in independently named function TAIMoveControl.ProcessTransporterCanMove has type TMoveMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1182,7 +1182,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1208,7 +1208,7 @@
       "id": "batch2-proposal-23",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 23",
+      "origin": "alias decision record 2; proposal group 2, entry 23",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [esReady, esDone] byte 12, TAdjacentMEC.CalculateMeetingPoint\nSource expression [esReady, esDone] in independently named function TAdjacentMEC.CalculateMeetingPoint has type TAIMoveExecuterUnitStatusSet. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1241,7 +1241,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1267,7 +1267,7 @@
       "id": "batch2-proposal-24",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 24",
+      "origin": "alias decision record 2; proposal group 2, entry 24",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [usMoving] byte 04, TArmyCombatMoveTE.CombatExecuted\nSource expression [usMoving] in independently named function TArmyCombatMoveTE.CombatExecuted has type TUnitStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1300,7 +1300,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1326,7 +1326,7 @@
       "id": "batch2-proposal-25",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 25",
+      "origin": "alias decision record 2; proposal group 2, entry 25",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, TTouchAbility.GetCombatInfo\nSource expression [] in independently named function TTouchAbility.GetCombatInfo has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1408,7 +1408,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1434,7 +1434,7 @@
       "id": "batch2-proposal-26",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 26",
+      "origin": "alias decision record 2; proposal group 2, entry 26",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [csDestroyed] byte 01, TPossessedAbility.CombatObjectDestroyed\nSource expression [csDestroyed] in independently named function TPossessedAbility.CombatObjectDestroyed has type TCombatObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1467,7 +1467,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1493,7 +1493,7 @@
       "id": "batch2-proposal-27",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 27",
+      "origin": "alias decision record 2; proposal group 2, entry 27",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, THealingAbility.GetCombatInfo\nSource expression [cttFriend] in independently named function THealingAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1526,7 +1526,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1552,7 +1552,7 @@
       "id": "batch2-proposal-28",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 28",
+      "origin": "alias decision record 2; proposal group 2, entry 28",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [] word 0000, THealingAbility.fcGetDamageValueEx\nSource expression [] in independently named function THealingAbility.fcGetDamageValueEx has type TDamageTypes. The original and compiled operands read the corresponding 2-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1634,7 +1634,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1660,7 +1660,7 @@
       "id": "batch2-proposal-29",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 29",
+      "origin": "alias decision record 2; proposal group 2, entry 29",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagicAbility.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagicAbility.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1693,7 +1693,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1719,7 +1719,7 @@
       "id": "batch2-proposal-30",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 30",
+      "origin": "alias decision record 2; proposal group 2, entry 30",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend] byte 01, TUnitSpell.GetCombatInfo\nSource expression [cttFriend] in independently named function TUnitSpell.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1752,7 +1752,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1778,7 +1778,7 @@
       "id": "batch2-proposal-31",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 31",
+      "origin": "alias decision record 2; proposal group 2, entry 31",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [aumGuard] byte 01, TSelectedArmy.ToggleGuard\nSource expression [aumGuard] in independently named function TSelectedArmy.ToggleGuard has type TArmyUserMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1811,7 +1811,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1837,7 +1837,7 @@
       "id": "batch2-proposal-32",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 32",
+      "origin": "alias decision record 2; proposal group 2, entry 32",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [moPlacedOnMap] byte 08, THexagonBridge.PlaceHX\nSource expression [moPlacedOnMap] in independently named function THexagonBridge.PlaceHX has type TMapObjectStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1870,7 +1870,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1896,7 +1896,7 @@
       "id": "batch2-proposal-33",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 33",
+      "origin": "alias decision record 2; proposal group 2, entry 33",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cmWarmode] byte 01, TCity.UpdatePlayer\nSource expression [cmWarmode] in independently named function TCity.UpdatePlayer has type TCityMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1929,7 +1929,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -1955,7 +1955,7 @@
       "id": "batch2-proposal-34",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 34",
+      "origin": "alias decision record 2; proposal group 2, entry 34",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (cdcc...fb3f, 10 bytes), TFountainOfLife.ShowFountain\nSource expression 0.1 in independently named function TFountainOfLife.ShowFountain has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -1981,7 +1981,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2007,7 +2007,7 @@
       "id": "batch2-proposal-35",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 35",
+      "origin": "alias decision record 2; proposal group 2, entry 35",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Single 0.25 (0000803e), TProductionPlace.GetIncome\nSource expression 0.25 in independently named function TProductionPlace.GetIncome has type Single. The original and compiled operands read the corresponding 4-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2033,7 +2033,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2059,7 +2059,7 @@
       "id": "batch2-proposal-36",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 36",
+      "origin": "alias decision record 2; proposal group 2, entry 36",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [ppsSummoning] byte 01, TPoisonPlantSpellTE.CreatePoisonPlant\nSource expression [ppsSummoning] in independently named function TPoisonPlantSpellTE.CreatePoisonPlant has type TPoisonPlantStatus. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2092,7 +2092,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2118,7 +2118,7 @@
       "id": "batch2-proposal-37",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 37",
+      "origin": "alias decision record 2; proposal group 2, entry 37",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [hgSummoning] byte 01, TUnholyGroundSpellTE.CreateUnholyGround\nSource expression [hgSummoning] in independently named function TUnholyGroundSpellTE.CreateUnholyGround has type TUnHolyGround.FMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2151,7 +2151,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2177,7 +2177,7 @@
       "id": "batch2-proposal-38",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 38",
+      "origin": "alias decision record 2; proposal group 2, entry 38",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [memAdjacent] byte 01, TAIGroupDefendTargetSelector.Process\nSource expression [memAdjacent] in independently named function TAIGroupDefendTargetSelector.Process has type TAIMoveExecuterMode. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2210,7 +2210,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2236,7 +2236,7 @@
       "id": "batch2-proposal-39",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 39",
+      "origin": "alias decision record 2; proposal group 2, entry 39",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: Extended 0.1 (10 bytes), TFortifyAGC.UpdateRequiredStrength\nSource expression 0.1 in independently named function TFortifyAGC.UpdateRequiredStrength has type Extended. The original and compiled operands read the corresponding 10-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2262,7 +2262,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2288,7 +2288,7 @@
       "id": "batch2-proposal-40",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 40",
+      "origin": "alias decision record 2; proposal group 2, entry 40",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttEnemy] byte 02, TCosmeticSurgery.GetCombatInfo\nSource expression [cttEnemy] in independently named function TCosmeticSurgery.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2321,7 +2321,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2347,7 +2347,7 @@
       "id": "batch2-proposal-41",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 41",
+      "origin": "alias decision record 2; proposal group 2, entry 41",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [cttFriend, cttEnemy] byte 03, TDispelMagic.GetCombatInfo\nSource expression [cttFriend, cttEnemy] in independently named function TDispelMagic.GetCombatInfo has type TCombatTargetType. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2380,7 +2380,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2406,7 +2406,7 @@
       "id": "batch2-proposal-42",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 42",
+      "origin": "alias decision record 2; proposal group 2, entry 42",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petLifeMastery] byte 10, TLifeMasteryEnchantment.Deactivate\nSource expression [petLifeMastery] in independently named function TLifeMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2439,7 +2439,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2465,7 +2465,7 @@
       "id": "batch2-proposal-43",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 43",
+      "origin": "alias decision record 2; proposal group 2, entry 43",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: [petDeathMastery] byte 20, TDeathMasteryEnchantment.Deactivate\nSource expression [petDeathMastery] in independently named function TDeathMasteryEnchantment.Deactivate has type TPlayerEnchantmentTypes. The original and compiled operands read the corresponding 1-byte encoded constant from nonwritable CODE storage. The named function and typed source expression are offered for reviewed-source annotation. Equal literal bytes, duplicate-pool ordering and MATCH/CFG alignment alone are not independent identity evidence.",
@@ -2498,7 +2498,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2524,7 +2524,7 @@
       "id": "batch2-proposal-44",
       "kind": "immutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 44",
+      "origin": "alias decision record 2; proposal group 2, entry 44",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-D immutable literal (CODE, relocation-free): bytes equal over the typed extent on both sides, referenced by the same named function at the corresponding operand. Such a literal is observationally interchangeable with any equal-content read-only object; the checker re-validates the bytes at load. Accepted as immutable-data, extent from the source type.\nR-D: NUL string 'SFX\\EVENTS\\NEWEVENT.WAV' (24 bytes equal), TEventLog.Execute; extent = string length + NUL\nThe source calls PlaySample with the exact PChar literal SFX\\EVENTS\\NEWEVENT.WAV in TEventLog.Execute; both objects contain the full NUL-terminated string. Its extent is 23 text bytes plus one terminator. This is a PChar constant, not a Delphi AnsiString header record; content equality alone does not supply an accepted identity.",
@@ -2550,7 +2550,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2576,7 +2576,7 @@
       "id": "batch2-proposal-45",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 45",
+      "origin": "alias decision record 2; proposal group 2, entry 45",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "mutable-data, scoped-symbol: export AoWE.RaceTerrain -> MAP RaceTerrain; extent 48 from TRaceTerrainTable; no content obligation\nOriginal PE export AoWE.RaceTerrain@7F5920D0 is 0x558e8394; unique compiled MAP AoWE.RaceTerrain is 0x5833f4. The reported 0x558e8396 and compiled operand 0x5833f6 are corresponding +2 Penalty fields. Twelve records of two set-of-0..15 fields: 12 * (2 + 2) = 48 bytes. All 48 initial bytes agree.",
@@ -2616,7 +2616,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2640,7 +2640,7 @@
       "id": "batch2-proposal-46",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 46",
+      "origin": "alias decision record 2; proposal group 2, entry 46",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C sole-user with equal contents: P5SideDirections typed constant (Combat.pas:1048), 56 bytes equal, only TMoveControl.ProcessHexagon, no writes in the module audit\nUnique MAP AoWE.P5SideDirections supplies the compiled object; the source declaration is array[0..6,0..1] of Integer, containing exactly the 14 independently stated direction values. Original 0x558e8cf4 is indexed by Direction*8 in ProcessHexagon and all 56 bytes encode that declared table; matching bytes and operand shape are corroboration only.",
@@ -2673,7 +2673,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2697,7 +2697,7 @@
       "id": "batch2-proposal-47",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 47",
+      "origin": "alias decision record 2; proposal group 2, entry 47",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.itAll -> MAP AllItemTypes cell pointing at itAll\nOriginal relocated cell points to named PE export AoWE.itAll; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.itAll. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -2730,7 +2730,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 0,
         "raw_partner_conflict": false,
@@ -2776,7 +2776,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.itAll -> MAP AllItemTypes cell pointing at itAll",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -2797,7 +2797,7 @@
       "id": "batch2-proposal-48",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 48",
+      "origin": "alias decision record 2; proposal group 2, entry 48",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSSet, 17 compiled cells (WorldSet/SpellHSSet...) all pointing at MAP AoWHSSet\nOriginal relocated cell points to named PE export AoWE.AoWHSSet; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSSet. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -2949,7 +2949,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 130,
         "raw_partner_conflict": false,
@@ -2995,7 +2995,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSSet, 17 compiled cells (WorldSet/SpellHSSet...) all pointing at MAP AoWHSSet",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -3142,7 +3142,7 @@
       "id": "batch2-proposal-49",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 49",
+      "origin": "alias decision record 2; proposal group 2, entry 49",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWEngine, 8 compiled cells pointing at MAP AoWEngine\nOriginal relocated cell points to named PE export AoWE.AoWEngine; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWEngine. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -3231,7 +3231,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 54,
         "raw_partner_conflict": false,
@@ -3277,7 +3277,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWEngine, 8 compiled cells pointing at MAP AoWEngine",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -3352,7 +3352,7 @@
       "id": "batch2-proposal-50",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 50",
+      "origin": "alias decision record 2; proposal group 2, entry 50",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSMap, 30 compiled cells pointing at MAP AoWHSMap\nOriginal relocated cell points to named PE export AoWE.AoWHSMap; every listed compiled cell initially points to the independently scoped MAP symbol AoWE.AoWHSMap. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -3574,7 +3574,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 438,
         "raw_partner_conflict": false,
@@ -3620,7 +3620,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: export AoWE.AoWHSMap, 30 compiled cells pointing at MAP AoWHSMap",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
@@ -3871,7 +3871,7 @@
       "id": "batch2-proposal-51",
       "kind": "mutable-data",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 51",
+      "origin": "alias decision record 2; proposal group 2, entry 51",
       "identity": {
         "class": "reviewed-source",
         "evidence": "R-C mutable-data, reviewed-source: identity by source declaration plus either an addrcheck record of consistent use in MATCH functions, or sole use by the function under test on both sides (then any cell no other code touches is observationally interchangeable); extent = declared type width; no content obligation.\nR-C: SortingCity: TCity (City.pas:2003); addrcheck use in TCity.SetUpgradeLevel; 4 bytes\nUnique compiled MAP City.SortingCity plus its source variable declaration establish the proposed compiled identity and type. Original-address annotations and the module-wide MATCH audit are supplied for reviewed-source assessment.",
@@ -3904,7 +3904,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 1,
         "raw_partner_conflict": false,
@@ -3928,7 +3928,7 @@
       "id": "batch2-proposal-52",
       "kind": "pointer-cell",
       "disposition": "accepted",
-      "origin": "alias decision record 2; proposal batch 2, entry 52",
+      "origin": "alias decision record 2; proposal group 2, entry 52",
       "identity": {
         "class": "scoped-symbol",
         "evidence": "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT System.RandSeed, 6 compiled RandomSeed cells pointing at MAP System.RandSeed; the source note about assignments concerns the pointee RandSeed, not the cells; the proof-time write guard covers any cell write\nOriginal PE IAT DLL/import System.RandSeed; every listed compiled cell initially points to the independently scoped MAP symbol System.RandSeed. Extent is exactly one four-byte PE32 pointer cell on each side. Several compiled cells can share this one named pointee; no cell-to-cell storage identity is proposed.",
@@ -4052,7 +4052,7 @@
         }
       ],
       "audit": {
-        "file": "batch 2 address audit",
+        "file": "address audit 2",
         "sha256": "ef715c9493628436d9180c77f21d72d82a2575ed2ecbea02c7fa26ff10b295b1",
         "match_function_count": 39,
         "raw_partner_conflict": false,
@@ -4097,7 +4097,7 @@
           "class": "typed-pointer-constant",
           "evidence": [
             "Source typed pointer constants or compiler-generated unit-global address slots; initial named pointee payloads verified",
-            "All decoded direct writes and named-source assignments are retained in the batch 2 address audit; bounded no-write evidence alone is not a proof",
+            "All decoded direct writes and named-source assignments are retained in the address audit 2; bounded no-write evidence alone is not a proof",
             "R-A pointer-cell, scoped-symbol: original pointee named by PE export/IAT, every compiled cell's initial word is the MAP symbol of the same scoped name; several compiled cells may share one pointee; immutability by the step 2b module write audit (zero explicit cell writes) plus the proof-time write guard. Accepted.\nR-A: IAT System.RandSeed, 6 compiled RandomSeed cells pointing at MAP System.RandSeed; the source note about assignments concerns the pointee RandSeed, not the cells; the proof-time write guard covers any cell write",
             "Module audit: zero explicit cell writes; proof-time accepted-cell write guard remains mandatory."
           ]
