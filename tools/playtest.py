@@ -41,6 +41,7 @@ import zlib
 
 sys.dont_write_bytecode = True
 import buildgame
+import regguard
 
 REPO = Path(__file__).resolve().parents[1]
 CDB = Path(r'C:\Tools\cdb_x86\cdb.exe')
@@ -132,41 +133,15 @@ def seed_map(path, target, seed, simultaneous=False, cpu=1):
     print('Prepared', target, map_info(target), flush=True)
 
 
-def registry_snapshot(path):
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_READ | VIEW) as key:
-            return {'values': [winreg.EnumValue(key, i) for i in range(winreg.QueryInfoKey(key)[1])],
-                    'children': {winreg.EnumKey(key, i): registry_snapshot(path + '\\' + winreg.EnumKey(key, i))
-                                 for i in range(winreg.QueryInfoKey(key)[0])}}
-    except FileNotFoundError:
-        return None
-
-
-def registry_restore(path, saved):
-    current = registry_snapshot(path)
-    if current == saved:
-        return
-    for name in (current or {}).get('children', {}):
-        if saved is None or name not in saved['children']:
-            registry_restore(path + '\\' + name, None)
-    if saved is None:
-        if current is not None:
-            winreg.DeleteKeyEx(winreg.HKEY_CURRENT_USER, path, VIEW)
-        return
-    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, path, 0, winreg.KEY_WRITE | VIEW) as key:
-        wanted = {name for name, value, kind in saved['values']}
-        for name, value, kind in (current or {}).get('values', []):
-            if name not in wanted:
-                winreg.DeleteValue(key, name)
-        for name, value, kind in saved['values']:
-            winreg.SetValueEx(key, name, 0, kind, value)
-    for name, child in saved['children'].items():
-        registry_restore(path + '\\' + name, child)
+registry_snapshot = regguard.registry_snapshot
+registry_restore = regguard.registry_restore
 
 
 @contextlib.contextmanager
-def environment(copy, output):
+def environment(copy, output, pending_path=None):
     """Snapshot before mutation; restore even when launching or debugging fails."""
+    if not output.exists():
+        output.mkdir(parents=True)
     user = ctypes.WinDLL('user32', use_last_error=True)
     user.GetProcessWindowStation.restype = w.HANDLE
     user.GetUserObjectInformationW.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p,
@@ -177,43 +152,71 @@ def environment(copy, output):
         raise ctypes.WinError(ctypes.get_last_error())
     if name.value.lower() != 'winsta0':
         raise RuntimeError('requires the user session (WinSta0), found ' + name.value)
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, GAME_KEY + r'\Video', 0, winreg.KEY_READ | VIEW) as key:
-        if winreg.QueryValueEx(key, 'Display Mode')[0] != 0:
-            raise RuntimeError('the existing game settings must select windowed mode')
-        if winreg.QueryValueEx(key, 'Allow Resolution Switches')[0] != 0:
-            raise RuntimeError('the existing game settings must disable resolution switches')
-    saved = {key: registry_snapshot(key) for key in (GAME_KEY, DP_KEY)}
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'registry-before.json').write_text(json.dumps(saved, indent=2,
-        default=lambda b: {'hex': b.hex()}))
-    user.CreateDesktopW.argtypes = [w.LPCWSTR, w.LPCWSTR, ctypes.c_void_p, w.DWORD, w.DWORD, ctypes.c_void_p]
-    user.CreateDesktopW.restype = w.HANDLE
-    user.CloseDesktop.argtypes = [w.HANDLE]
-    desktop = user.CreateDesktopW('AoWTest', None, None, 0, 0x1ff, None)
-    if not desktop:
-        raise ctypes.WinError(ctypes.get_last_error())
-    buildgame._TEST_DESKTOP, buildgame._TEST_DESKTOP_HANDLE = r'WinSta0\AoWTest', desktop
-    try:
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, GAME_KEY + r'\General', 0, winreg.KEY_SET_VALUE | VIEW) as key:
-            for value in ('Root Directory', 'Startup Directory'):
-                winreg.SetValueEx(key, value, 0, winreg.REG_SZ, str(copy.resolve()) + '\\')
-        yield
-    finally:
-        for process in list(buildgame._TEST_PROCESSES):
-            try:
-                process.terminate()
-                process.wait(timeout=5)
-            finally:
-                process.close()
-        buildgame._TEST_DESKTOP, buildgame._TEST_DESKTOP_HANDLE = None, None
-        user.CloseDesktop(desktop)
-        for key, before in saved.items():
-            registry_restore(key, before)
-        restored = all(registry_snapshot(key) == before for key, before in saved.items())
+
+    def video_check():
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, GAME_KEY + r'\Video', 0,
+                            winreg.KEY_READ | VIEW) as key:
+            if winreg.QueryValueEx(key, 'Display Mode')[0] != 0:
+                raise RuntimeError('the existing game settings must select windowed mode')
+            if winreg.QueryValueEx(key, 'Allow Resolution Switches')[0] != 0:
+                raise RuntimeError('the existing game settings must disable resolution switches')
+
+    def on_restored(outcome):
+        regguard._validate_output_roots(pending_path, (output, copy))
         (output / 'isolation.json').write_text(json.dumps({'desktop': r'WinSta0\AoWTest',
-            'registry_restored': restored, 'switched_desktop': False, 'changed_display_mode': False}, indent=2))
-        if not restored:
-            raise RuntimeError('registry restoration failed')
+            'registry_restored': bool(outcome),
+            'game_registry_restored': outcome.game == 'verified',
+            'directplay_captured': outcome.local_capture == 'captured',
+            'directplay_restored': outcome.local == 'verified',
+            'local_restore_outcome': outcome.local,
+            'overall_complete': bool(outcome), 'error': str(outcome.error or ''),
+            'switched_desktop': False, 'changed_display_mode': False}, indent=2),
+            encoding='utf-8', newline='\n')
+
+    capture_directplay, restore_directplay = regguard.local_registry(
+        DP_KEY, registry_snapshot, registry_restore)
+
+    record_path = output / 'registry-before.json'
+    if pending_path is None:
+        pending_path = regguard.registry_pending_path()
+    with regguard.registry_session(GAME_KEY, pending_path=pending_path,
+                                   before_persist=video_check, on_restored=on_restored,
+                                   output_roots=(output, copy),
+                                   after_drain=restore_directplay, capture_local=capture_directplay,
+                                   local_pending_path=pending_path.with_name('directplay-before.json'),
+                                   local_key=DP_KEY) as saved:
+        desktop = None
+        try:
+            regguard._validate_output_roots(pending_path, (output, copy))
+            record_path.write_text(json.dumps(regguard._canonical_document(saved), indent=2,
+                default=lambda value: {'hex': value.hex()}), encoding='utf-8', newline='\n')
+            user.CreateDesktopW.argtypes = [w.LPCWSTR, w.LPCWSTR, ctypes.c_void_p,
+                                            w.DWORD, w.DWORD, ctypes.c_void_p]
+            user.CreateDesktopW.restype = w.HANDLE
+            user.CloseDesktop.argtypes = [w.HANDLE]
+            desktop = user.CreateDesktopW('AoWTest', None, None, 0, 0x1ff, None)
+            if not desktop:
+                raise ctypes.WinError(ctypes.get_last_error())
+            buildgame._TEST_DESKTOP = r'WinSta0\AoWTest'
+            buildgame._TEST_DESKTOP_HANDLE = desktop
+            regguard.require_registry_lease(GAME_KEY)
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, GAME_KEY + r'\General', 0,
+                                winreg.KEY_SET_VALUE | VIEW) as key:
+                for value in ('Root Directory', 'Startup Directory'):
+                    winreg.SetValueEx(key, value, 0, winreg.REG_SZ, str(copy.resolve()) + '\\')
+            yield
+        finally:
+            try:
+                for process in list(buildgame._TEST_PROCESSES):
+                    try:
+                        process.terminate()
+                        process.wait(timeout=5)
+                    finally:
+                        process.close()
+            finally:
+                buildgame._TEST_DESKTOP, buildgame._TEST_DESKTOP_HANDLE = None, None
+                if desktop:
+                    user.CloseDesktop(desktop)
 
 
 class Debugger:
@@ -237,10 +240,6 @@ class Debugger:
         kernel.SetHandleInformation.argtypes = [w.HANDLE, w.DWORD, w.DWORD]
         kernel.CreateProcessW.argtypes = [w.LPCWSTR, w.LPWSTR, ctypes.c_void_p, ctypes.c_void_p,
             w.BOOL, w.DWORD, ctypes.c_void_p, w.LPCWSTR, ctypes.POINTER(SI), ctypes.POINTER(PI)]
-        kernel.CreateJobObjectW.argtypes = [ctypes.c_void_p, w.LPCWSTR]
-        kernel.CreateJobObjectW.restype = w.HANDLE
-        kernel.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
-        kernel.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
         kernel.TerminateJobObject.argtypes = [w.HANDLE, w.UINT]
         kernel.CloseHandle.argtypes = [w.HANDLE]
         kernel.ResumeThread.argtypes = [w.HANDLE]
@@ -263,13 +262,6 @@ class Debugger:
                 raise ctypes.WinError(ctypes.get_last_error())
             if not kernel.SetHandleInformation(self.input, 1, 0):
                 raise ctypes.WinError(ctypes.get_last_error())
-            self.job = kernel.CreateJobObjectW(None, None)
-            if not self.job:
-                raise ctypes.WinError(ctypes.get_last_error())
-            limits = ctypes.create_string_buffer(144)
-            struct.pack_into('<I', limits, 16, 0x2000)  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-            if not kernel.SetInformationJobObject(self.job, 9, limits, len(limits)):
-                raise ctypes.WinError(ctypes.get_last_error())
             script = output / 'startup.cdb'
             script.write_text(commands + '\n')
             command = ctypes.create_unicode_buffer(subprocess.list2cmdline(
@@ -282,8 +274,7 @@ class Debugger:
                                          None, str(copy), ctypes.byref(startup), ctypes.byref(info)):
                 raise ctypes.WinError(ctypes.get_last_error())
             self.handle, self.pid = info.process, info.pid
-            if not kernel.AssignProcessToJobObject(self.job, self.handle):
-                raise ctypes.WinError(ctypes.get_last_error())
+            self.job = regguard.nest_debugger_process(self.handle, self.pid)
             if kernel.ResumeThread(info.thread) == 0xffffffff:
                 raise ctypes.WinError(ctypes.get_last_error())
         except BaseException:
@@ -427,50 +418,57 @@ def run_game(build, variant, save, label, turns=20, seed=123456789, timeout=3600
     output = build / 'playtest' / label
     if output.exists():
         raise ValueError('run label already exists: ' + label)
-    newday = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TPlayerControl.NewDay')
-    autosave = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TPlayerControl.AutoSave')
-    gameend = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TAoWHSMap.TriggerGameTerminatedEvent')
-    commands = seed_commands(seed) + (
-        'bp vcl30+3fe4 "da poi(@eax+4); kb; .echo PT_EXCEPTION"; '
-        '.dvalloc 1000; bp ' + newday + ' ".echo PT_DAY"; bp ' + gameend + ' ".echo PT_END"; g')
-    if tactical:
-        # Select the native tactical resolver at the same combat boundary in
-        # both copies; all players remain CPU controlled. No game code changes.
-        select = 'eb @eax+39 2; .echo PT_FEATURE tactical_selected'
-        if tactical_battles:
-            select = '.if (@$t19 < %x) { r @$t19=@$t19+1; ' % tactical_battles + select + ' }'
-        commands = commands[:-1] + 'r @$t19=0; bp ' + expression(build, variant, 'AoWEPACK.dpl',
-            'AoWE.TArmyCombatMoveTE.ExecuteCombat') + ' "' + select + '; gc"; g'
-        # The stock tactical initializer selects a human as host, leaving -1
-        # in all-CPU games. Supply the local independent player's PCC identity
-        # as the host input, preserving CPU control of every combatant.
-        commands = commands[:-1] + 'bp ' + expression(build, variant, 'AoWTCPCK.dpl',
-            'AoWTC.TTacticalCombat.Execute') + ' "eb @eax+4c 0; .echo PT_FEATURE tactical_host; gc"; g'
-    if coverage:
-        features = [('hero_spell', 'AoWEPACK.dpl', 'AoWE.THero.CastSpell'),
-                    ('spell_event', 'AoWEPACK.dpl', 'AoWE.TSpellTE.Execute'),
-                    ('hero_item_place', 'AoWEPACK.dpl', 'AoWE.THero.ExecutePlaceItem'),
-                    ('item_equipped', 'AoWEPACK.dpl', 'AoWE.THeroItems.PlaceItem'),
-                    ('item_action', 'AoWEPACK.dpl', 'AoWE.TItemTE.Execute'),
-                    ('item_use', 'AoWEPACK.dpl', 'AoWE.TItem.ExecuteUse'),
-                    ('global_cast', 'AoWEPACK.dpl', 'AoWE.TGlobalEnchantment.Cast'),
-                    ('combat', 'AoWEPACK.dpl', 'AoWE.TArmyCombatMoveTE.ExecuteCombat'),
-                    ('tactical_ai', 'AoWTCPCK.dpl', 'AoWTC.TCAI.BeginTurn')]
-        for feature, module, name in features:
-            # The tactical selector already owns the ExecuteCombat breakpoint.
-            if tactical and feature == 'combat':
-                continue
-            commands = commands[:-1] + 'bp ' + expression(build, variant, module, name) + (
-                ' ".echo PT_FEATURE ' + feature + '; gc"; g')
+    pending_path = regguard.registry_pending_path()
+    regguard._validate_output_roots(pending_path, (output, copy))
+    output.mkdir(parents=True)
     started, collected = time.monotonic(), []
+    completed = False
+    primary = None
     status = {'variant': variant, 'input': str(save), 'seed': seed,
-              'input_sha256': buildgame.digest(save),
-              'modules': {p.name: buildgame.digest(p) for p in sorted(copy.iterdir())
-                          if p.suffix.lower() in ('.exe', '.dpl', '.dll')},
-              'requested_turns': turns, 'tactical': tactical, 'tactical_battles': tactical_battles, 'coverage_enabled': coverage,
-              'exercise_items': exercise_items, 'global_spell': global_spell, 'saves': collected, 'complete': False}
+              'saves': collected, 'complete': False}
     try:
-        with environment(copy, output):
+        newday = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TPlayerControl.NewDay')
+        autosave = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TPlayerControl.AutoSave')
+        gameend = expression(build, variant, 'AoWEPACK.dpl', 'AoWE.TAoWHSMap.TriggerGameTerminatedEvent')
+        commands = seed_commands(seed) + (
+            'bp vcl30+3fe4 "da poi(@eax+4); kb; .echo PT_EXCEPTION"; '
+            '.dvalloc 1000; bp ' + newday + ' ".echo PT_DAY"; bp ' + gameend + ' ".echo PT_END"; g')
+        if tactical:
+            # Select the native tactical resolver at the same combat boundary in
+            # both copies; all players remain CPU controlled. No game code changes.
+            select = 'eb @eax+39 2; .echo PT_FEATURE tactical_selected'
+            if tactical_battles:
+                select = '.if (@$t19 < %x) { r @$t19=@$t19+1; ' % tactical_battles + select + ' }'
+            commands = commands[:-1] + 'r @$t19=0; bp ' + expression(build, variant, 'AoWEPACK.dpl',
+                'AoWE.TArmyCombatMoveTE.ExecuteCombat') + ' "' + select + '; gc"; g'
+            # The stock tactical initializer selects a human as host, leaving -1
+            # in all-CPU games. Supply the local independent player's PCC identity
+            # as the host input, preserving CPU control of every combatant.
+            commands = commands[:-1] + 'bp ' + expression(build, variant, 'AoWTCPCK.dpl',
+                'AoWTC.TTacticalCombat.Execute') + ' "eb @eax+4c 0; .echo PT_FEATURE tactical_host; gc"; g'
+        if coverage:
+            features = [('hero_spell', 'AoWEPACK.dpl', 'AoWE.THero.CastSpell'),
+                        ('spell_event', 'AoWEPACK.dpl', 'AoWE.TSpellTE.Execute'),
+                        ('hero_item_place', 'AoWEPACK.dpl', 'AoWE.THero.ExecutePlaceItem'),
+                        ('item_equipped', 'AoWEPACK.dpl', 'AoWE.THeroItems.PlaceItem'),
+                        ('item_action', 'AoWEPACK.dpl', 'AoWE.TItemTE.Execute'),
+                        ('item_use', 'AoWEPACK.dpl', 'AoWE.TItem.ExecuteUse'),
+                        ('global_cast', 'AoWEPACK.dpl', 'AoWE.TGlobalEnchantment.Cast'),
+                        ('combat', 'AoWEPACK.dpl', 'AoWE.TArmyCombatMoveTE.ExecuteCombat'),
+                        ('tactical_ai', 'AoWTCPCK.dpl', 'AoWTC.TCAI.BeginTurn')]
+            for feature, module, name in features:
+                # The tactical selector already owns the ExecuteCombat breakpoint.
+                if tactical and feature == 'combat':
+                    continue
+                commands = commands[:-1] + 'bp ' + expression(build, variant, module, name) + (
+                    ' ".echo PT_FEATURE ' + feature + '; gc"; g')
+        status.update({
+            'input_sha256': buildgame.digest(save),
+            'modules': {p.name: buildgame.digest(p) for p in sorted(copy.iterdir())
+                        if p.suffix.lower() in ('.exe', '.dpl', '.dll')},
+            'requested_turns': turns, 'tactical': tactical, 'tactical_battles': tactical_battles,
+            'coverage_enabled': coverage, 'exercise_items': exercise_items, 'global_spell': global_spell})
+        with environment(copy, output, pending_path):
             debugger = Debugger(copy, output, [save], 'lm')
             debugger.deadline = started + timeout
             try:
@@ -537,7 +535,7 @@ def run_game(build, variant, save, label, turns=20, seed=123456789, timeout=3600
                     print('%s: saved day %d (%.1fs)' % (label, day, time.monotonic() - started), flush=True)
                     (output / 'run.json').write_text(json.dumps(status, indent=2))
                     if initial_only or ended or len(collected) >= turns + 1:
-                        status['complete'] = True
+                        completed = True
                         status['game_ended'] = ended
                         break
                     restore = '; '.join('r %s=%x' % item for item in context.items())
@@ -546,17 +544,33 @@ def run_game(build, variant, save, label, turns=20, seed=123456789, timeout=3600
                     stopped = debugger.command(restore + '; g', timeout)
                 else:
                     raise TimeoutError('run exceeded time limit')
+            except BaseException as exc:
+                primary = exc
+                raise
             finally:
-                status['coverage'] = {feature: len(re.findall(r'(?:^|> )PT_FEATURE ' + feature + r'\s*$', debugger.text(), re.M))
-                                      for feature in re.findall(r'(?:^|> )PT_FEATURE (\w+)\s*$', debugger.text(), re.M)}
-                debugger.close()
-    except Exception as exc:
+                try:
+                    status['coverage'] = {feature: len(re.findall(r'(?:^|> )PT_FEATURE ' + feature + r'\s*$', debugger.text(), re.M))
+                                          for feature in re.findall(r'(?:^|> )PT_FEATURE (\w+)\s*$', debugger.text(), re.M)}
+                    debugger.close()
+                except BaseException as cleanup_error:
+                    if primary is None:
+                        raise
+                    primary.add_note('debugger cleanup failed: ' + str(cleanup_error))
+        status['complete'] = completed
+    except BaseException as exc:
+        primary = exc
         status['error'] = str(exc)
         raise
     finally:
         status['seconds'] = round(time.monotonic() - started, 2)
-        if output.exists():
-            (output / 'run.json').write_text(json.dumps(status, indent=2))
+        try:
+            if output.exists():
+                regguard._validate_output_roots(pending_path, (output, copy))
+                (output / 'run.json').write_text(json.dumps(status, indent=2))
+        except BaseException as report_error:
+            if primary is None:
+                raise
+            primary.add_note('final reporting failed: ' + str(report_error))
     return status
 
 
@@ -919,41 +933,47 @@ def editor_roundtrip(build, variant, scenario, label, timeout=120):
     output = build / 'editor' / label
     if output.exists():
         raise ValueError('editor label already exists: ' + label)
+    pending_path = regguard.registry_pending_path()
+    regguard._validate_output_roots(pending_path, (output, copy))
     output.mkdir(parents=True)
-    source = build / 'original/Scenario/Custom' / SCENARIOS[scenario]
-    target = output / source.name
-    shutil.copy2(source, target)
-    before = target.stat().st_mtime_ns
-    status = {'variant': variant, 'scenario': scenario, 'input': str(source),
-              'input_sha256': buildgame.digest(source), 'output': str(target),
-              'complete': False, 'method': 'WM_COMMAND to observed File > Save menu ID'}
-    user = ctypes.WinDLL('user32', use_last_error=True)
-    user.GetMenu.argtypes = [w.HWND]
-    user.GetMenu.restype = w.HANDLE
-    user.GetSubMenu.argtypes = [w.HANDLE, ctypes.c_int]
-    user.GetSubMenu.restype = w.HANDLE
-    user.GetMenuItemCount.argtypes = [w.HANDLE]
-    user.GetMenuItemID.argtypes = [w.HANDLE, ctypes.c_int]
-    user.GetMenuItemID.restype = w.UINT
-    user.GetMenuState.argtypes = [w.HANDLE, w.UINT, w.UINT]
-    user.GetMenuState.restype = w.UINT
-    user.GetMenuStringW.argtypes = [w.HANDLE, w.UINT, w.LPWSTR, ctypes.c_int, w.UINT]
-    user.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
-    def menu_items(menu):
-        items = []
-        for index in range(user.GetMenuItemCount(menu)):
-            name = ctypes.create_unicode_buffer(512)
-            user.GetMenuStringW(menu, index, name, len(name), 0x400)
-            sub = user.GetSubMenu(menu, index)
-            item = {'text': name.value, 'id': user.GetMenuItemID(menu, index),
-                    'state': user.GetMenuState(menu, index, 0x400)}
-            items.append(item)
-            if sub:
-                item['children'] = menu_items(sub)
-        return items
+    completed = False
+    primary = None
+    status = {'complete': False}
     try:
-        with environment(copy, output):
-            process = buildgame.HiddenProcess(copy / 'AoWEd.exe', copy, arguments=[target])
+        source = build / 'original/Scenario/Custom' / SCENARIOS[scenario]
+        target = output / source.name
+        shutil.copy2(source, target)
+        before = target.stat().st_mtime_ns
+        status.update({'variant': variant, 'scenario': scenario, 'input': str(source),
+                       'input_sha256': buildgame.digest(source), 'output': str(target),
+                       'method': 'WM_COMMAND to observed File > Save menu ID'})
+        user = ctypes.WinDLL('user32', use_last_error=True)
+        user.GetMenu.argtypes = [w.HWND]
+        user.GetMenu.restype = w.HANDLE
+        user.GetSubMenu.argtypes = [w.HANDLE, ctypes.c_int]
+        user.GetSubMenu.restype = w.HANDLE
+        user.GetMenuItemCount.argtypes = [w.HANDLE]
+        user.GetMenuItemID.argtypes = [w.HANDLE, ctypes.c_int]
+        user.GetMenuItemID.restype = w.UINT
+        user.GetMenuState.argtypes = [w.HANDLE, w.UINT, w.UINT]
+        user.GetMenuState.restype = w.UINT
+        user.GetMenuStringW.argtypes = [w.HANDLE, w.UINT, w.LPWSTR, ctypes.c_int, w.UINT]
+        user.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
+        def menu_items(menu):
+            items = []
+            for index in range(user.GetMenuItemCount(menu)):
+                name = ctypes.create_unicode_buffer(512)
+                user.GetMenuStringW(menu, index, name, len(name), 0x400)
+                sub = user.GetSubMenu(menu, index)
+                item = {'text': name.value, 'id': user.GetMenuItemID(menu, index),
+                        'state': user.GetMenuState(menu, index, 0x400)}
+                items.append(item)
+                if sub:
+                    item['children'] = menu_items(sub)
+            return items
+        with environment(copy, output, pending_path):
+            process = regguard.hidden_process(buildgame.HiddenProcess, copy / 'AoWEd.exe',
+                                              copy, arguments=[target])
             try:
                 deadline = time.monotonic() + timeout
                 while time.monotonic() < deadline:
@@ -998,22 +1018,38 @@ def editor_roundtrip(build, variant, scenario, label, timeout=120):
                     time.sleep(.2)
                 else:
                     raise TimeoutError('Save command did not write the map')
-                status['complete'] = True
+                completed = True
                 status['output_sha256'] = buildgame.digest(target)
                 status['bytes'] = target.stat().st_size
                 status['changed_from_input'] = target.read_bytes() != source.read_bytes()
-                dump_save(target, output / 'saved-dump.txt', decomp_paths())
-                print(label + ': saved ' + target.name, flush=True)
+            except BaseException as exc:
+                primary = exc
+                raise
             finally:
-                process.terminate()
-                process.wait(timeout=5)
-                status['process_exit_code'] = process.returncode
-                process.close()
-    except Exception as exc:
+                try:
+                    process.terminate()
+                    process.wait(timeout=5)
+                    status['process_exit_code'] = process.returncode
+                    process.close()
+                except BaseException as cleanup_error:
+                    if primary is None:
+                        raise
+                    primary.add_note('editor cleanup failed: ' + str(cleanup_error))
+        dump_save(target, output / 'saved-dump.txt', decomp_paths())
+        print(label + ': saved ' + target.name, flush=True)
+        status['complete'] = completed
+    except BaseException as exc:
+        primary = exc
         status['error'] = str(exc)
         raise
     finally:
-        (output / 'run.json').write_text(json.dumps(status, indent=2))
+        try:
+            regguard._validate_output_roots(pending_path, (output, copy))
+            (output / 'run.json').write_text(json.dumps(status, indent=2))
+        except BaseException as report_error:
+            if primary is None:
+                raise
+            primary.add_note('final reporting failed: ' + str(report_error))
     return status
 
 

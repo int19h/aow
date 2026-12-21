@@ -25,6 +25,8 @@ import pefile
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'src' / 'delphi3'
 GAME = Path(r'D:\Games\GOG\Age of Wonders')
+DIRECTPLAY_KEY = (r'Software\Classes\VirtualStore\MACHINE\SOFTWARE\WOW6432Node'
+                  r'\Microsoft\DirectPlay\Applications\Age Of Wonders')
 DELPHI = Path(r'C:\Tools\Delphi3')
 from modules import PACKAGES, IMPORTS, PROGRAMS
 import original_paths
@@ -391,131 +393,6 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def diagnose_game(build, target, name):
-    """Capture the first real Win32/Delphi exception, including its message."""
-    from ctypes import wintypes as w
-    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-    kernel.WaitForDebugEvent.argtypes = [ctypes.c_void_p, w.DWORD]
-    kernel.ContinueDebugEvent.argtypes = [w.DWORD, w.DWORD, w.DWORD]
-    kernel.GetFinalPathNameByHandleW.argtypes = [w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD]
-    kernel.ReadProcessMemory.argtypes = [w.HANDLE, ctypes.c_void_p, ctypes.c_void_p,
-                                         ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
-    kernel.CloseHandle.argtypes = [w.HANDLE]
-    kernel.OpenThread.argtypes = [w.DWORD, w.BOOL, w.DWORD]
-    kernel.OpenThread.restype = w.HANDLE
-    kernel.Wow64GetThreadContext.argtypes = [w.HANDLE, ctypes.c_void_p]
-    pointer_size = ctypes.sizeof(ctypes.c_void_p)
-    pointer = '<Q' if pointer_size == 8 else '<I'
-    union_offset = 16 if pointer_size == 8 else 12
-    process = HiddenProcess(target / (name + '.exe'), target, 2)  # DEBUG_ONLY_THIS_PROCESS
-    modules, module_sizes, module_code = {}, {}, {}
-    result = {'module': name, 'exception': None}
-    event_handles = []
-    stopping = False
-    deadline = time.monotonic() + 30
-
-    def read(address, length):
-        buffer = ctypes.create_string_buffer(length)
-        received = ctypes.c_size_t()
-        kernel.ReadProcessMemory(int(process._handle), address, buffer, length, ctypes.byref(received))
-        return buffer.raw[:received.value]
-
-    def module_at(address):
-        candidates = [base for base in modules if base <= address < base + module_sizes.get(base, 0)]
-        if not candidates:
-            return None
-        base = max(candidates)
-        return {'file': modules[base], 'offset': '0x%X' % (address - base)}
-
-    try:
-        while time.monotonic() < deadline:
-            event = ctypes.create_string_buffer(1024)
-            if not kernel.WaitForDebugEvent(event, 250):
-                continue
-            kind, pid, tid = struct.unpack_from('<III', event.raw)
-            info = event.raw[union_offset:]
-            status = 0x10002  # DBG_CONTINUE
-            if kind in (3, 6):  # CREATE_PROCESS / LOAD_DLL
-                handle, = struct.unpack_from(pointer, info)
-                base, = struct.unpack_from(pointer, info, pointer_size * (3 if kind == 3 else 1))
-                filename = ctypes.create_unicode_buffer(32768)
-                kernel.GetFinalPathNameByHandleW(handle, filename, len(filename), 0)
-                modules[base] = filename.value
-                try:
-                    with pefile.PE(filename.value, fast_load=True) as loaded:
-                        module_sizes[base] = loaded.OPTIONAL_HEADER.SizeOfImage
-                        module_code[base] = [(base + s.VirtualAddress,
-                                              base + s.VirtualAddress + s.Misc_VirtualSize)
-                                             for s in loaded.sections if s.Characteristics & 0x20000000]
-                except OSError:
-                    module_sizes[base] = 0
-                if handle:
-                    kernel.CloseHandle(handle)
-                if kind == 3:
-                    for offset in (pointer_size, pointer_size * 2):
-                        handle, = struct.unpack_from(pointer, info, offset)
-                        event_handles.append(handle)
-            elif kind == 7:  # UNLOAD_DLL
-                modules.pop(struct.unpack_from(pointer, info)[0], None)
-            elif kind == 1:  # EXCEPTION_DEBUG_EVENT
-                code, = struct.unpack_from('<I', info)
-                address, = struct.unpack_from(pointer, info, 16 if pointer_size == 8 else 12)
-                if code not in (0x80000003, 0x80000004, 0x4000001f) and not stopping:
-                    exception = {'code': '0x%08X' % code, 'address': '0x%X' % address,
-                                 'location': module_at(address)}
-                    thread = kernel.OpenThread(0x48, False, tid)
-                    if thread:
-                        context = ctypes.create_string_buffer(716)
-                        struct.pack_into('<I', context, 0, 0x10007)
-                        if kernel.Wow64GetThreadContext(thread, context):
-                            esp, = struct.unpack_from('<I', context.raw, 196)
-                            stack = read(esp, 4096)
-                            frames = []
-                            for offset in range(0, len(stack) - 3, 4):
-                                value, = struct.unpack_from('<I', stack, offset)
-                                location = module_at(value)
-                                is_code = any(lo <= value < hi for ranges in module_code.values() for lo, hi in ranges)
-                                if is_code and location and location['file'].removeprefix('\\\\?\\').lower().startswith(str(target).lower()):
-                                    location['stack_offset'] = offset
-                                    frames.append(location)
-                            exception['stack'] = frames[:48]
-                        kernel.CloseHandle(thread)
-                    if code == 0xeedfade:
-                        count, = struct.unpack_from('<I', info, 24 if pointer_size == 8 else 16)
-                        params = struct.unpack_from('<' + ('Q' if pointer_size == 8 else 'I') * count,
-                                                    info, 32 if pointer_size == 8 else 20)
-                        if len(params) >= 2:
-                            exception['raised_at'] = module_at(params[0])
-                            obj = read(params[1], 8)
-                            if len(obj) == 8:
-                                message, = struct.unpack_from('<I', obj, 4)
-                                length = read(message - 4, 4)
-                                if len(length) == 4:
-                                    length, = struct.unpack('<I', length)
-                                    if length < 65536:
-                                        exception['message'] = read(message, length).decode('cp1252', errors='replace')
-                    result['exception'] = exception
-                    process.terminate()
-                    stopping = True
-                    deadline = min(deadline, time.monotonic() + 5)
-                if code not in (0x80000003, 0x80000004):
-                    status = 0x80010001  # DBG_EXCEPTION_NOT_HANDLED
-            elif kind == 5:  # EXIT_PROCESS
-                result['exit_code'], = struct.unpack_from('<I', info)
-                kernel.ContinueDebugEvent(pid, tid, status)
-                break
-            kernel.ContinueDebugEvent(pid, tid, status)
-    finally:
-        if process.poll() is None:
-            process.terminate()
-        for handle in set(event_handles):
-            if handle != int(process._handle):
-                kernel.CloseHandle(handle)
-        process.close()
-        (build / (name + '-exception.json')).write_text(json.dumps(result, indent=2))
-    summary = {key: value for key, value in (result['exception'] or {}).items() if key != 'stack'}
-    print(name + ': first exception ' + json.dumps(summary), flush=True)
-    return result
 
 
 def build_game(build):
@@ -714,54 +591,12 @@ class HiddenProcess:
 
 
 @contextmanager
-def isolated_test_environment(build):
+def _isolated_test_environment_unguarded(build, original, state):
     """Keep GUI tests off the user's desktop and restore the game's user settings."""
     import winreg
     import base64
     from ctypes import wintypes as w
     global _TEST_DESKTOP, _TEST_DESKTOP_HANDLE
-    key_path = r'Software\Triumph Studios\Age of Wonders'
-    access = winreg.KEY_READ | winreg.KEY_WOW64_32KEY
-
-    def snapshot(path):
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path, 0, access) as key:
-                values = [winreg.EnumValue(key, i) for i in range(winreg.QueryInfoKey(key)[1])]
-                children = {winreg.EnumKey(key, i): snapshot(path + '\\' + winreg.EnumKey(key, i))
-                            for i in range(winreg.QueryInfoKey(key)[0])}
-                return {'values': values, 'children': children}
-        except FileNotFoundError:
-            return None
-
-    def remove(path):
-        current = snapshot(path)
-        if current is None:
-            return
-        for child in current['children']:
-            remove(path + '\\' + child)
-        winreg.DeleteKeyEx(winreg.HKEY_CURRENT_USER, path, winreg.KEY_WOW64_32KEY)
-
-    def restore(path, original):
-        current = snapshot(path)
-        if current == original:
-            return
-        if original is None:
-            remove(path)
-            return
-        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, path, 0,
-                winreg.KEY_WRITE | winreg.KEY_WOW64_32KEY) as key:
-            wanted = {name for name, value, kind in original['values']}
-            for name, value, kind in (current or {}).get('values', []):
-                if name not in wanted:
-                    winreg.DeleteValue(key, name)
-            for name, value, kind in original['values']:
-                winreg.SetValueEx(key, name, 0, kind, value)
-        for child in (current or {}).get('children', {}):
-            if child not in original['children']:
-                remove(path + '\\' + child)
-        for child, content in original['children'].items():
-            restore(path + '\\' + child, content)
-
     machine_paths = [r'Software\Microsoft\DirectPlay\Applications\Age Of Wonders',
                      r'Software\Classes\.hsm', r'Software\Classes\AOWMAP']
     def machine_snapshot():
@@ -775,8 +610,12 @@ def isolated_test_environment(build):
                 return None
         return {str(view) + ':' + path: read(path, view) for view in
                 (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY) for path in machine_paths}
-    machine_before = machine_snapshot()
-    original = snapshot(key_path)
+    state['machine_snapshot'] = machine_snapshot
+    try:
+        state['machine_before'] = machine_snapshot()
+    except OSError as exc:
+        state['machine_error'] = exc
+        raise
     (build / 'registry-before.json').write_text(json.dumps(original,
         default=lambda value: {'bytes_base64': base64.b64encode(value).decode()}, indent=2))
     user, kernel = ctypes.WinDLL('user32', use_last_error=True), ctypes.WinDLL('kernel32')
@@ -794,6 +633,7 @@ def isolated_test_environment(build):
     if station.value.lower() != 'winsta0':
         raise RuntimeError('startup test requires WinSta0; found ' + station.value)
     name = r'WinSta0\AoWTest'
+    state['name'] = name
     desktop = user.CreateDesktopW('AoWTest', None, None, 0, 0x01ff, None)
     if not desktop:
         raise ctypes.WinError(ctypes.get_last_error())
@@ -809,32 +649,78 @@ def isolated_test_environment(build):
                 process.close()
         _TEST_DESKTOP, _TEST_DESKTOP_HANDLE = None, None
         user.CloseDesktop(desktop)
-        restore(key_path, original)
-        restored = snapshot(key_path) == original
-        machine_unchanged = machine_snapshot() == machine_before
+
+
+@contextmanager
+def isolated_test_environment(build, target=None):
+    import regguard
+    key_path = r'Software\Triumph Studios\Age of Wonders'
+    state = {}
+
+    capture_local, restore_local = regguard.local_registry(DIRECTPLAY_KEY)
+
+    def after_drain():
+        local_error = None
+        try:
+            local_result = restore_local()
+        except BaseException as exc:
+            local_error = exc
+        try:
+            if 'machine_error' not in state:
+                try:
+                    state['machine_unchanged'] = state['machine_snapshot']() == state['machine_before']
+                except OSError as exc:
+                    state['machine_error'] = exc
+                    raise
+        except BaseException as exc:
+            if local_error is not None:
+                local_error.add_note('machine comparison failed: ' + str(exc))
+        if local_error is not None:
+            raise local_error
+        return local_result
+
+    def on_restored(outcome):
+        regguard._validate_output_roots(pending_path, roots)
+        machine_unchanged = state.get('machine_unchanged') if 'machine_error' not in state else None
         (build / 'test-isolation.json').write_text(json.dumps({
-            'hidden_desktop': name, 'switched_input_desktop': False,
-            'registry_key': 'HKCU\\' + key_path, 'registry_restored': restored,
-            'machine_registry_unchanged': machine_unchanged}, indent=2))
-        if not restored or not machine_unchanged:
+            'hidden_desktop': state.get('name', r'WinSta0\AoWTest'),
+            'switched_input_desktop': False, 'registry_key': 'HKCU\\' + key_path,
+            'registry_restored': bool(outcome), 'game_registry_restored': outcome.game == 'verified',
+            'machine_registry_unchanged': machine_unchanged,
+            'machine_registry_unavailable': 'machine_error' in state,
+            'error': '; '.join(str(error) for error in (outcome.error, state.get('machine_error')) if error)},
+            indent=2))
+        if not outcome or machine_unchanged is not True:
             raise RuntimeError('game registry preservation check failed')
+
+    roots = (build,) if target is None else (build, target)
+    pending_path = regguard.registry_pending_path()
+    with regguard.registry_session(key_path, pending_path=pending_path, output_roots=roots,
+                                   after_drain=after_drain, on_restored=on_restored,
+                                   capture_local=capture_local,
+                                   local_pending_path=pending_path.with_name('directplay-before.json'),
+                                   local_key=DIRECTPLAY_KEY) as saved:
+        with _isolated_test_environment_unguarded(build, saved[key_path], state):
+            yield
 
 
 def smoke_test(build, target):
-    with isolated_test_environment(build):
+    with isolated_test_environment(build, target):
         _smoke_test(build, target)
 
 
 def _smoke_test(build, target):
     """Check only the hidden desktop; stop all launches after the first failure."""
+    import regguard
     from ctypes import wintypes as w
     user = ctypes.WinDLL('user32', use_last_error=True)
     user.PostMessageW.argtypes = [w.HWND, w.UINT, w.WPARAM, w.LPARAM]
     results = {}
     for name in PROGRAMS:
         started = time.monotonic()
-        process = HiddenProcess(target / (name + '.exe'), target)
+        process = regguard.hidden_process(HiddenProcess, target / (name + '.exe'), target)
         visible = []
+        primary = None
         try:
             history = []
             while time.monotonic() - started < 30:
@@ -862,16 +748,24 @@ def _smoke_test(build, target):
                   json.dumps({'exit_code': result['exit_code'], 'desktop': _TEST_DESKTOP,
                               'windows': visible if not passed else
                                   [{k: v for k, v in item.items() if k != 'children'} for item in visible]}), flush=True)
+        except BaseException as exc:
+            primary = exc
+            raise
         finally:
-            for window in visible:
-                user.PostMessageW(window['handle'], 0x10, 0, 0)
             try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                process.terminate()
-                process.wait(timeout=5)
-            finally:
-                process.close()
+                for window in visible:
+                    user.PostMessageW(window['handle'], 0x10, 0, 0)
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.terminate()
+                    process.wait(timeout=5)
+                finally:
+                    process.close()
+            except BaseException as cleanup_error:
+                if primary is None:
+                    raise
+                primary.add_note('startup cleanup failed: ' + str(cleanup_error))
         if not passed:
             raise RuntimeError('hidden-desktop startup failed; stopping all launches; see ' + str(build / 'startup.json'))
 
