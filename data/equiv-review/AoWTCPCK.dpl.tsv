@@ -1,9 +1,0 @@
-ChooseTarget<TCAbRangedTE.NextStrike	MATCHED	matches after rewrite	Original reuses Index (ebp-8) for the distance (O85-106); drop the Distance local. Rechecked: MATCH, callcheck clean; Index is reassigned before its later use as the list index.
-FindTarget<TCAbRangedTE.NextStrike	MATCHED	matches after rewrite	Original ($O-) shares slot ebp-18 between J and the distance and stores BestDistance before Result (O111-123); declare I, BestDistance, J and reuse J. Rechecked: MATCH, callcheck clean; J is dead after the inner loop, so reusing it for the distance changes nothing.
-ShowTrail<TfxHS.Show	MATCHED	matches after rewrite	invert compound condition; draw single frame before midpoint
-TCAbTouchMoveTE.LastMove	MATCHED	matches after rewrite	put both failure branches before the action block
-TCombatUnitSelectionControl.MouseDownEvent	MATCHED	matches after rewrite	read TargetTypes from record-result views of the GetCombatInfo VMT slots
-TCombatUnitSelectionControl.UpdateMoveCursor	MATCHED	matches after rewrite	overlay the packed result local with eight-byte storage
-TTacticalCombatUnitHS.AbTouchMoveTC	MATCHED	matches after rewrite	overlay packed combat info with eight-byte storage (K49)
-TTacticalCombatUnitHS.CanMoveOn	MATCHED	matches after rewrite	give each packed combat-info local aligned eight-byte storage
-TTacticalCombatUnitHS.Show	MATCHED	matches after rewrite	verified existing assertion and message-box argument repairs Asserts: a plain Assert since the build runs from the original source paths (doc/match.md, Original source paths); checkall after the change: still matches; the TTacticalCombatUnitHS methods sit in inc\TCUnitHS.pas, an include of AoWTC.pas, so the Assert line agrees.

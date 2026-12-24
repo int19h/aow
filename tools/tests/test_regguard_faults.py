@@ -13,7 +13,7 @@ from unittest import mock
 import winreg
 
 import regguard
-from equiv_tests import test_regguard as fixture
+from tests import test_regguard as fixture
 
 
 class DirectFaultTests(unittest.TestCase):

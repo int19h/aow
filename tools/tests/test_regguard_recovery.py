@@ -14,7 +14,7 @@ import winreg
 
 import buildgame
 import regguard
-from equiv_tests import test_regguard as fixture
+from tests import test_regguard as fixture
 
 
 def _crash_child(key, local_key, pending, local_pending, mutex, run_mutex, started):
@@ -165,7 +165,7 @@ class RecoveryTests(unittest.TestCase):
 
     def test_process_death_recovers_local_on_next_run(self):
         started = self.root / 'started'
-        command = [sys.executable, '-B', '-m', 'equiv_tests.test_regguard_recovery', '--crash',
+        command = [sys.executable, '-B', '-m', 'tests.test_regguard_recovery', '--crash',
                    self.key, self.local_key, str(self.pending), str(self.local_pending),
                    self.mutex, self.run_mutex, str(started)]
         result = subprocess.run(command, cwd=Path(__file__).parents[1], timeout=30)
@@ -519,8 +519,10 @@ class SmokeLocalTests(RecoveryTests):
         fail_comparison = []
 
         def open_key(handle, *args):
-            if handle == winreg.HKEY_LOCAL_MACHINE and fail_comparison:
-                raise OSError('machine comparison failed')
+            if handle == winreg.HKEY_LOCAL_MACHINE:
+                if fail_comparison:
+                    raise OSError('machine comparison failed')
+                raise FileNotFoundError
             return real_open(handle, *args)
 
         def change_local(_build, _target):

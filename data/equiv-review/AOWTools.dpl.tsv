@@ -1,3 +1,0 @@
-TAoWBookWindow.Blt	MATCHED	matches after rewrite	RenderScene returns TRect directly into R. The top reset still uses the inclusive WinTop through WinTop + FrameTop range.
-TScanner.CheckMouseDown	MATCHED	matches after rewrite	separate projected Y from the consumed parameter (K59)
-TStartMenu.SetVisible	MATCHED	matches after rewrite	Abstract implementation-only priority view with 58 byte fields keeps Self in ESI.

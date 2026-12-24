@@ -12,7 +12,7 @@ import winreg
 import buildgame
 import playtest
 import regguard
-from equiv_tests import test_regguard as fixture
+from tests import test_regguard as fixture
 
 _REAL_WIN_DLL = playtest.ctypes.WinDLL
 

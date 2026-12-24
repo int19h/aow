@@ -1,3 +1,0 @@
-TDisplayCtrl.ShowError	MATCHED	matches after rewrite	static cast of FDisplay to an implementation-only TCustomDisplay descendant with 58 private byte fields and an abstract ShowError override (K81)
-TUpdateFrameThread.TriggerUpdateFrame	EQUIVALENT	Control pointer in EDX versus saved ESI	O2-9 hold the +28 control in EDX; N0/N3-10/N13 hold it in ESI with push/pop. Same +C, +184 bit 20, +20 bit 8 and +1A8 tests, same branch exits, same VMT +AC call with the control in EAX. Rechecked: same four guards in the same order, branch exits to ret (O) / pop esi; ret (N), VMT +AC call on the +28 control.
-TWindows08DIBSurface.BltDC	MATCHED	matches after rewrite	assign StretchDIBits to Result before comparing
