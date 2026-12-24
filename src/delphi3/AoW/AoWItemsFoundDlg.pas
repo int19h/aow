@@ -175,7 +175,7 @@ begin
       if Item <> nil then
       begin
         Box.PopupMenu := ItemBanner.IBannerPopup;
-        ItemID := Item.FItemID;
+        LastItemNr := Item.FItemID;
       end;
     end;
   end;

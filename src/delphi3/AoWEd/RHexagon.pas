@@ -41,8 +41,13 @@ uses
   TerCBox, TerTSFrm;
 
 var
-  EditHexagonResource: TMapObjectResource;
   EditHexagonResources: TEObjectList;
+  EditHexagonResource: TMapObjectResource;
+
+class function THexagonResourceEditor.EditorClassID: Integer;
+begin
+  Result := $20153;
+end;
 
 class procedure THexagonResourceEditor.ChangeTerrain(Sender: TObject);
 var Dlg: TTerrainTypeSelectionForm;
@@ -52,6 +57,17 @@ begin
   if Dlg.ShowModal = mrOK then
     EditHexagonResource.TerrainList.SetTerrain(0, Dlg.GetTerrainType);
   { The original leaves the terrain selection form allocated. }
+end;
+
+class procedure THexagonResourceEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
+var Item: TMenuItem;
+begin
+  EditHexagonResource := TMapObjectResource(Obj);
+  Item := TMenuItem.Create(Menu);
+  Item.Caption := 'Change Terrain';
+  Item.OnClick := ChangeTerrain;
+  Menu.Items.Add(NewLine);
+  Menu.Items.Add(Item);
 end;
 
 class procedure THexagonResourceEditor.ChangeSelectedTerrain(Sender: TObject);
@@ -64,22 +80,6 @@ begin
       if EditHexagonResources[I] <> nil then
         TMapObjectResource(EditHexagonResources[I]).TerrainList.SetTerrain(0, Dlg.GetTerrainType);
   { The original leaves the terrain selection form allocated. }
-end;
-
-class function THexagonResourceEditor.EditorClassID: Integer;
-begin
-  Result := $20153;
-end;
-
-class procedure THexagonResourceEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
-var Item: TMenuItem;
-begin
-  EditHexagonResource := TMapObjectResource(Obj);
-  Item := TMenuItem.Create(Menu);
-  Item.Caption := 'Change Terrain';
-  Item.OnClick := ChangeTerrain;
-  Menu.Items.Add(NewLine);
-  Menu.Items.Add(Item);
 end;
 
 class procedure THexagonResourceEditor.UpdateMultiPopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu; Objects: Engine.TEObjectList);

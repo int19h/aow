@@ -63,9 +63,9 @@ type
     published procedure PlayerInfoMapControlGemsChanged(Player: Shortint); public
     published procedure PlayerInfoMapControlUpkeepChanged(Player: Shortint); public
     published procedure PlayerInfoMapControlIncomeChanged(Player: Shortint); public
-    published procedure PlayerInfoMapControlStructureChanged(Sender: TObject); public
     published procedure PlayerComboBoxChange(Sender: TObject); public
     published procedure StructureGridDblClick(Sender: TObject); public
+    published procedure PlayerInfoMapControlStructureChanged(Sender: TObject); public
     published procedure PlayerInfoMapControlMapSettingsChanged(Sender: TObject); public
     published procedure FormClose(Sender: TObject); public
   end;

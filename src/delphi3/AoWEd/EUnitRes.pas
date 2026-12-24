@@ -70,11 +70,11 @@ type
     FRank: TUnitRank; { $2D8 }
     F_UnitResourceEditForm_2D9: array[0..2] of Byte;
     procedure SetRank(Rank: TUnitRank);
-    published procedure FormCreate(Sender: TObject); public
     published procedure FormDestroy(Sender: TObject); public
     published procedure RaceBoxChange(Sender: TObject); public
     published procedure AbilityBtnClick(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure AbilityRankTabsChange(Sender: TObject); public
   end;
 

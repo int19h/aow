@@ -175,7 +175,7 @@ function ReleaseGalaxy: Boolean;
 implementation
 
 const
-  GalaxyDLLName: string = 'galaxy.dll';
+  GalaxyDLLName: string = 'galaxy.dll'#0;
   GalaxyHandle: THandle = 0;
   GalaxyRefCount: Integer = 0;
 

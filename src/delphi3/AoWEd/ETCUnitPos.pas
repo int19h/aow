@@ -28,8 +28,8 @@ type
     Dir3: TRadioButton; { +0224 }
     Dir4: TRadioButton; { +0228 }
     public
-    published procedure FormCreate; public
     published procedure DirectionChanged; public
+    published procedure FormCreate; public
   end;
 
   { TUnitPositionEditor (instance size 8, VMT 0041DC1C) }

@@ -95,13 +95,11 @@ type
 
 var
   MultiWindow: TMultiWindow;
+  SessionRefreshDelay: Integer; { $45B170 }
 
 implementation
 
 uses Windows, SysUtils, Sound, AoWE, AoWSetup, AoWReg, AoWWinMan, AOWTitleWindow, AoWPOP3Dlg, AoWEmailSettingsDlg, AoWMessageDlg, AoWScenSetup, AoWTitleScene, AoWFileDialog, aowSetupEvents, ShellAPI, mssmtp, AoWVideoDlg;
-
-var
-  SessionRefreshDelay: Integer; { $45B170 }
 
 procedure TMultiWindow.Execute(const MapName: string);
 var I: Integer;

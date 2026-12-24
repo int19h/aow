@@ -35,12 +35,12 @@ type
     public
     procedure UpdateControls;
     published procedure FormCreate(Sender: TObject); public
-    published procedure RaceCBChange(Sender: TObject); public
-    published procedure RazedBoxClick(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
     published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
     published procedure PlayerComboBoxChange; public
     published procedure DefendersCBChange(Sender: TObject); public
+    published procedure RazedBoxClick(Sender: TObject); public
+    published procedure RaceCBChange(Sender: TObject); public
   end;
 
   { TCityEditor (instance size 8, VMT 00418DE0) }

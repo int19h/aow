@@ -1442,10 +1442,10 @@ var
 
 implementation uses Forms, Clipbrd, Consts, zlib;
 
-{ CRC32 }
-
 var
-  CRC32Table: PIntegerArray;
+  Packages: TStringList; Engines, PlugIns: TList; CRC32Table: PIntegerArray;
+  ClipboardFormat: Cardinal; { $555329E0: full-width RegisterClipboardFormat result. }
+  CopyEngine: TEngine;
 
 procedure BuildCRC32Table;
 var
@@ -1782,11 +1782,11 @@ type
 
 
 var
-  Engines: TList;
-  PlugIns: TList;
-  CopyEngine: TEngine;
-  Packages: TStringList;
-  ClipboardFormat: Cardinal; { $555329E0: full-width RegisterClipboardFormat result. }
+
+
+
+
+
   EngineLoaded: Boolean absolute VerifyEObjectEnabled;
 
 

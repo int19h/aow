@@ -24,10 +24,10 @@ type
     AddBtn: TButton; { +0384 }
     DeleteBtn: TButton; { +0388 }
     public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
     published procedure AddBtnClick(Sender: TObject); public
     published procedure DeleteBtnClick(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
+    published procedure FormDestroy(Sender: TObject); public
     published procedure MainPageControlChange(Sender: TObject); public
     published procedure CloseBtnClick(Sender: TObject); public
   end;

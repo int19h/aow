@@ -803,7 +803,7 @@ const { in shipped DATA order; before the classes, as the import tables of other
   RaceTerrain: array[0..11] of TRaceTerrain = (
     (Bonus: []; Penalty: []), (Bonus: [ttDesert]; Penalty: [ttSnow, ttIce, ttUndergroundIce]), (Bonus: [ttWater]; Penalty: [ttDesert, ttWasteland]), (Bonus: [ttSnow, ttIce, ttUndergroundIce]; Penalty: [ttDesert]),
     (Bonus: [ttGrass]; Penalty: [ttWasteland]), (Bonus: [ttGrass]; Penalty: [ttWasteland]), (Bonus: [ttDirt]; Penalty: []), (Bonus: []; Penalty: []),
-    (Bonus: [ttDirt]; Penalty: []), (Bonus: []; Penalty: []), (Bonus: [ttDirt]; Penalty: []), (Bonus: [ttWasteland]; Penalty: [ttGrass]));
+    (Bonus: [ttDirt]; Penalty: []), (Bonus: []; Penalty: []), (Bonus: [ttDirt]; Penalty: []), (Bonus: [ttWasteland]; Penalty: [ttGrass])); var MovePointTables: array[0..255] of TMovePointTable; { $558EA040 } const
   DefenseRankProgression: array[TUnitRank] of Shortint = (0, 1, 1); AttackRankProgression: array[TUnitRank] of Shortint = (0, 1, 1); DamageRankProgression: array[TUnitRank] of Shortint = (0, 0, 1);
   ResistanceRankProgression: array[TUnitRank] of Shortint = (0, 0, 1); HitsRankProgression: array[TUnitRank] of Shortint = (0, 1, 2);
   MoraleResistanceModifier: array[TMorale] of Shortint = (-2, -1, 0, 0, 0); MoraleDefenseModifier: array[TMorale] of Shortint = (-2, -1, 0, 0, 0);

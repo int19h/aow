@@ -1,8 +1,12 @@
 package AOWTools;
 
+{$I-}
+{$MINSTACKSIZE $00000000}
+{$MAXSTACKSIZE $00000000}
 {$DESCRIPTION 'AOW Tools'}
 
-{ Delphi lists the contained units in PACKAGEINFO by a pre-order walk of the contains list, followed by the implicitly contained units, from its end; a unit leads to the contained units of its implementation uses and then of its interface uses, each clause from its end. Unit-specific switches live in the units. }
+{ Delphi lists the contained units in PACKAGEINFO by a pre-order walk of the contains list, followed by the implicitly contained units, from its end; a unit leads to the contained units of its implementation uses and then of its interface uses, each clause from its end. Unit-specific switches live in the units. The
+  project switches and stack sizes are those that the original's PACKAGEOPTIONS resource records. }
 
 {$R '..\..\res\AOWTools.res'}
 

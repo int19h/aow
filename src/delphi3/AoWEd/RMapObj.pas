@@ -117,11 +117,11 @@ type
     procedure DisableWindows;
     procedure EnableWindows;
     procedure DisableComplex;
-    published procedure FormCreate(Sender: TObject); public
     published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
     published procedure CloseBtnClick(Sender: TObject); public
     published procedure CancelBtnClick(Sender: TObject); public
     published procedure MORComboBoxChange(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure ComplexBoxClick(Sender: TObject); public
     published procedure TerrainComboBoxChange(Sender: TObject); public
     published procedure OverlayComboBoxChange(Sender: TObject); public
@@ -132,7 +132,6 @@ type
     published procedure PreviewFramesEditChange(Sender: TObject); public
     published procedure MainPageControlChange(Sender: TObject); public
     published procedure DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure FrameTableEditChange(Sender: TObject); public
     published procedure ILManagerComboBoxChange(Sender: TObject); public
     published procedure ImageSequencerChange(Sender: TObject); public
@@ -143,6 +142,7 @@ type
     published procedure SequenceModeBoxChange(Sender: TObject); public
     published procedure SequenceSpeedBoxChange(Sender: TObject); public
     published procedure SequenceDisplayEditorActivateDC(Sender: TObject); public
+    published procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure OpenLayerBtnClick(Sender: TObject); public
     published procedure CloseLayerBtnClick(Sender: TObject); public
     published procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public

@@ -53,9 +53,9 @@ begin
     for I := 0 to 255 do
       with FPalette.Entries[I] do
       begin
-        FColors[I].rgbRed := R;
-        FColors[I].rgbGreen := G;
-        FColors[I].rgbBlue := B;
+        FInfo.bmiColors[I].rgbRed := R;
+        FInfo.bmiColors[I].rgbGreen := G;
+        FInfo.bmiColors[I].rgbBlue := B;
       end;
     Result := GFXE_OK;
   end
@@ -77,7 +77,7 @@ begin
         FPixelFormatID := APixelFormatID;
         FPalette := TGFXEPalette.Create;
         FPalette.PixelFormatID := pfRGB24;
-        with FInfo do
+        with FInfo.bmiHeader do
         begin
           biSize := SizeOf(TBitmapInfoHeader);
           biPlanes := 1;
@@ -99,7 +99,7 @@ begin
         FWidth := AWidth;
         FHeight := AHeight;
         FPixelFormatID := APixelFormatID;
-        with FInfo do
+        with FInfo.bmiHeader do
         begin
           biSize := SizeOf(TBitmapInfoHeader);
           biPlanes := 1;
@@ -116,15 +116,15 @@ begin
         case FPixelFormatID of
           pfRGB565:
             begin
-              Integer(FColors[0]) := $F800;
-              Integer(FColors[1]) := $07E0;
-              Integer(FColors[2]) := $001F;
+              Integer(FInfo.bmiColors[0]) := $F800;
+              Integer(FInfo.bmiColors[1]) := $07E0;
+              Integer(FInfo.bmiColors[2]) := $001F;
             end;
           pfRGB555:
             begin
-              Integer(FColors[0]) := $7C00;
-              Integer(FColors[1]) := $03E0;
-              Integer(FColors[2]) := $001F;
+              Integer(FInfo.bmiColors[0]) := $7C00;
+              Integer(FInfo.bmiColors[1]) := $03E0;
+              Integer(FInfo.bmiColors[2]) := $001F;
             end;
         end;
         DC := GetDC(0);
@@ -152,7 +152,7 @@ begin
         FWidth := AWidth;
         FHeight := AHeight;
         FPixelFormatID := APixelFormatID;
-        with FInfo do
+        with FInfo.bmiHeader do
         begin
           biSize := SizeOf(TBitmapInfoHeader);
           biPlanes := 1;
@@ -392,7 +392,7 @@ begin
   inherited Create;
   FPalette := TGFXEPalette.Create;
   FPalette.PixelFormatID := pfRGB24;
-  with FInfo do
+  with FInfo.bmiHeader do
   begin
     biSize := SizeOf(TBitmapInfoHeader);
     biPlanes := 1;
@@ -531,7 +531,7 @@ begin
     FWidth := AWidth;
     FHeight := AHeight;
     FPitch := -((FWidth + 7) and not 7);
-    with FInfo do
+    with FInfo.bmiHeader do
     begin
       biWidth := Abs(FPitch);
       biHeight := FHeight;
@@ -562,9 +562,9 @@ begin
     for I := 0 to 255 do
       with Palette.Entries[I] do
       begin
-        FColors[I].rgbRed := R;
-        FColors[I].rgbGreen := G;
-        FColors[I].rgbBlue := B;
+        FInfo.bmiColors[I].rgbRed := R;
+        FInfo.bmiColors[I].rgbGreen := G;
+        FInfo.bmiColors[I].rgbBlue := B;
       end;
     if Palette <> TGFXEPalette(@FPalette) then FPalette.Assign(Palette);
   end;
@@ -578,7 +578,7 @@ begin
   FWidth := 0;
   FHeight := 0;
   FPixelFormatID := APixelFormatID;
-  with FInfo do
+  with FInfo.bmiHeader do
   begin
     biSize := SizeOf(TBitmapInfoHeader);
     biPlanes := 1;
@@ -623,15 +623,15 @@ begin
     case FPixelFormatID of
       pfRGB565:
         begin
-          FMasks[0] := $F800;
-          FMasks[1] := $07E0;
-          FMasks[2] := $001F;
+          FInfo.bmiColors[0] := $F800;
+          FInfo.bmiColors[1] := $07E0;
+          FInfo.bmiColors[2] := $001F;
         end;
       pfRGB555:
         begin
-          FMasks[0] := $7C00;
-          FMasks[1] := $03E0;
-          FMasks[2] := $001F;
+          FInfo.bmiColors[0] := $7C00;
+          FInfo.bmiColors[1] := $03E0;
+          FInfo.bmiColors[2] := $001F;
         end;
     end;
   end
@@ -697,7 +697,7 @@ begin
   end;
   SetStretchBltMode(DC, COLORONCOLOR);
   Result := StretchDIBits(DC, DestRect.Left, DestRect.Top, DestRect.Right - DestRect.Left,
-    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.biHeight - SrcRect.Bottom,
+    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.bmiHeader.biHeight - SrcRect.Bottom,
     SrcRect.Right - SrcRect.Left, SrcRect.Bottom - SrcRect.Top, FBits, PBitmapInfo(@FInfo)^,
     DIB_RGB_COLORS, SRCCOPY);
   if Result = DestRect.Bottom - DestRect.Top then
@@ -778,7 +778,7 @@ begin
     begin
       DC := GetDC(0);
       BI := @FInfo;
-      with FInfo do
+      with FInfo.bmiHeader do
       begin
         biWidth := AWidth;
         biHeight := AHeight;
@@ -828,7 +828,7 @@ end;
 constructor TDIB24Surface.Create(AWidth, AHeight: Integer);
 begin
   inherited Create;
-  with FInfo do
+  with FInfo.bmiHeader do
   begin
     biSize := SizeOf(TBitmapInfoHeader);
     biPlanes := 1;
@@ -919,7 +919,7 @@ begin
     DestRect := @DR;
   end;
   Result := StretchDIBits(DC, DestRect.Left, DestRect.Top, DestRect.Right - DestRect.Left,
-    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.biHeight - SrcRect.Bottom,
+    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.bmiHeader.biHeight - SrcRect.Bottom,
     SrcRect.Right - SrcRect.Left, SrcRect.Bottom - SrcRect.Top, FBits, PBitmapInfo(@FInfo)^,
     DIB_RGB_COLORS, SRCCOPY);
   if Result = DestRect.Bottom - DestRect.Top then
@@ -989,7 +989,7 @@ begin
     begin
       DC := GetDC(0);
       BI := @FInfo;
-      with FInfo do
+      with FInfo.bmiHeader do
       begin
         biWidth := AWidth;
         biHeight := AHeight;
@@ -1036,7 +1036,7 @@ end;
 constructor TDIB32Surface.Create(AWidth, AHeight: Integer);
 begin
   inherited Create;
-  with FInfo do
+  with FInfo.bmiHeader do
   begin
     biSize := SizeOf(TBitmapInfoHeader);
     biPlanes := 1;
@@ -1122,7 +1122,7 @@ begin
     DestRect := @DR;
   end;
   Result := StretchDIBits(DC, DestRect.Left, DestRect.Top, DestRect.Right - DestRect.Left,
-    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.biHeight - SrcRect.Bottom,
+    DestRect.Bottom - DestRect.Top, SrcRect.Left, FInfo.bmiHeader.biHeight - SrcRect.Bottom,
     SrcRect.Right - SrcRect.Left, SrcRect.Bottom - SrcRect.Top, FBits, PBitmapInfo(@FInfo)^,
     DIB_RGB_COLORS, SRCCOPY);
   if Result = DestRect.Bottom - DestRect.Top then
@@ -1173,7 +1173,7 @@ begin
     FWidth := AWidth;
     FHeight := AHeight;
     FPitch := -((FWidth * 4 + 7) and not 7);
-    with FInfo do
+    with FInfo.bmiHeader do
     begin
       biWidth := Abs(FPitch) shr 2;
       biHeight := FHeight;

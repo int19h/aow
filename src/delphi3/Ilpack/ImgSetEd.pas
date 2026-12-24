@@ -3,7 +3,7 @@ unit ImgSetEd;
 { The ImgSetEd unit of Ilpack.dpl: the panel of the image library editor that shows the
   settings of one image: the index of the image it refers to (an image reference, -1 for none)
   and its dimensions. The sub controls are created when the panel gets a parent. }
-
+{$L+}
 interface
 
 uses

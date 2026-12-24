@@ -102,13 +102,11 @@ procedure ShowSoundSettings(Dialog: TSoundDlg);
 
 var
   SoundDlg: TSoundDlg;
+  SongFiles: TStringList;
 
 implementation
 
 uses SysUtils, Engine, ImageLib, AoWE, aowIntGfxMod, AoWWinMan;
-
-var
-  SongFiles: TStringList;
 
 
 

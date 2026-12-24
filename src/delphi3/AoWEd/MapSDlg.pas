@@ -93,22 +93,21 @@ type
     FRaces: TRaceList; { $2F8 }
     FSongs: TSonglist; { $2FC }
     published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
     published procedure RaceListCheckBoxClickCheck(Sender: TObject); public
-    published procedure PlayerCBChange(Sender: TObject); public
-    published procedure ObjectiveMemoChange(Sender: TObject); public
     published procedure ExternalGoldIncomeEditChange(Sender: TObject); public
     published procedure StartGoldEditChange(Sender: TObject); public
     published procedure PlayerFixedClick(Sender: TObject); public
     published procedure PlayerRaceBoxChange(Sender: TObject); public
-    published procedure PlayerTypeBoxChange(Sender: TObject); public
-    published procedure BehaviorCBChange(Sender: TObject); public
-    published procedure StartManaEditChange(Sender: TObject); public
-    published procedure ExternalPowerIncomeEditChange(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
+    published procedure FormDestroy(Sender: TObject); public
     published procedure AddSongClick(Sender: TObject); public
     published procedure DeleteSongClick(Sender: TObject); public
     published procedure ObjectiveBoxooClick(Sender: TObject); public
+    published procedure ObjectiveMemoChange(Sender: TObject); public
+    published procedure PlayerTypeBoxChange(Sender: TObject); public
+    published procedure PlayerCBChange(Sender: TObject); public
+    published procedure StartManaEditChange(Sender: TObject); public
+    published procedure ExternalPowerIncomeEditChange(Sender: TObject); public
     published procedure NumberOfPlayersEditChange(Sender: TObject); public
     published procedure RelationGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure RelationGridDrawCell(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState); public
@@ -116,6 +115,7 @@ type
     published procedure ChangePasswordBtnClick(Sender: TObject); public
     published procedure VictoryConditionClick(Sender: TObject); public
     published procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean); public
+    published procedure BehaviorCBChange(Sender: TObject); public
     procedure LoadSettings;
     procedure SaveSettings;
     procedure UpdateRaceList;
@@ -322,7 +322,7 @@ procedure TMapSettingsDlg.OKBtnClick(Sender: TObject);
 var Valid: Boolean; Msg: TEMsg;
 begin
   Valid := FPlayers.VerifyRaces(FRaces) = 0;
-  if not Valid then MessageDlg(UniqueRacesRStr, mtWarning, [mbOK], 0);
+  if not Valid then MessageDlg(UniqueRacesRequiredStr, mtWarning, [mbOK], 0);
   if Valid then
   begin
     Hide;

@@ -24,8 +24,8 @@ type
     PlaySong: TSpeedButton; { +0230 }
     SFXManagerBox: TSFXManagerComboBox; { +0234 }
     public
-    published procedure FormCreate(Sender: TObject); public
     published procedure PlaySongClick(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
   end;
 

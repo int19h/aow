@@ -36,13 +36,13 @@ type
     FItemHS: TItemHS; { $230 }
     procedure SetItemsMode(Mode: Integer);
     procedure vmt84; override;
-    published procedure FormCreate(Sender: TObject); public
     published procedure FormShow(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure FormDestroy(Sender: TObject); public
     published procedure AddItemBtnClick(Sender: TObject); public
+    published procedure AutoGenerateItemsBtnClick(Sender: TObject); public
     published procedure DeleteItemBtnClick(Sender: TObject); public
     published procedure GenerateItemBoxChange(Sender: TObject); public
-    published procedure AutoGenerateItemsBtnClick(Sender: TObject); public
     published procedure UserDefinedItemsBtnClick(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
     published procedure ItemGridDblClick; public  { draft }

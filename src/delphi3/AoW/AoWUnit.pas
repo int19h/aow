@@ -57,9 +57,9 @@ type
 
 var
   MainForm: TMainForm;
-  DeferredSetupAction: Byte; { $45B2B5 }
-  ExitState: Byte absolute DeferredSetupAction; { $45B2B5; 0041FC14 }
   DisplayActivated: Boolean; { $45B2B4 }
+  DelayedEvent: Byte; { $45B2B5 }
+
 
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 
@@ -181,13 +181,13 @@ var
   Surface: TSurfaceDesc;
 begin
   if AoWEngine.FRegistry.GetDebugMode then Sleep(1) else Sleep(0);
-  case DeferredSetupAction of
+  case DelayedEvent of
     1: begin
-         DeferredSetupAction := 0;
+         DelayedEvent := 0;
          ScenSetup.FSetupControl.hPlayerSetupDone;
        end;
     2: begin
-         DeferredSetupAction := 0;
+         DelayedEvent := 0;
          OpenSelectedGame(FileDlgWindow);
        end;
   end;
@@ -218,7 +218,7 @@ begin
         DC.GetSurface(1).Unlock;
       end;
     FLastCursorRect := R;
-    DialogWin.FrameLbl.Text := IntToStr(Display.CurrentFrameRate);
+    DWin.FrameLbl.Text := IntToStr(Display.CurrentFrameRate);
   end;
   if (AoWHSMap <> nil) and AoWHSMap.FExitPending then General.ReturnToTitle;
   VideoDialog.ApplyMode;
@@ -435,7 +435,7 @@ begin
       (CompareText(ExtractFileExt(ParamStr(1)), '.acg') = 0)) then
     begin
       TitleScene.ShowScene(False);
-      DeferredSetupAction := 2;
+      DelayedEvent := 2;
       FileDlgWindow.FLastFileName := ParamStr(1);
       Exit;
     end;
@@ -468,7 +468,7 @@ begin
     end
     else
     begin
-      DialogWin.Confirm( TranslateRStr(ConfirmRStr), TranslateRStr(QuitCombatRStr), 6);
+      DWin.Confirm( TranslateRStr(ConfirmRStr), TranslateRStr(SurrenderRStr), 6);
       CanClose := False;
     end
   end

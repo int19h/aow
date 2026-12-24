@@ -25,6 +25,9 @@ type
     function CanBeOpened: Byte; override;
     function TranslateString(A1: Integer; A2: Integer): Integer; override;
     procedure LoadTranslation; virtual; abstract;  { +074 draft }
+  published
+    property FileName: string read FFileName;
+    property Storage: Integer read FLanguage;
   end;
 
 

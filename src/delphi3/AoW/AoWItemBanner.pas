@@ -39,7 +39,7 @@ type
 
 var
   ItemBanner: TItemBanner;
-  ItemID: Integer;
+  LastItemNr: Integer;
 
 implementation uses SysUtils, Engine, AoWE, AoWWinMan;
 
@@ -48,7 +48,7 @@ var
   Item: TItem;
   X, Y: Integer;
 begin
-  Item := AoWHSMap.FItemControl.FindItem(ItemID);
+  Item := AoWHSMap.FItemControl.FindItem(LastItemNr);
   if Item <> nil then
   begin
     ItemNameLbl.Text := Item.FOwnerName;
@@ -146,7 +146,7 @@ procedure TItemBanner.DrawBoxPreDraw(Sender: TObject; SurfDesc: TSurfaceDesc);
 var
   Item: TItem;
 begin
-  Item := AoWHSMap.FItemControl.FindItem(ItemID);
+  Item := AoWHSMap.FItemControl.FindItem(LastItemNr);
   if Item <> nil then Item.Show(DrawBox.WinLeft, DrawBox.WinTop, SurfDesc);
 end;
 

@@ -195,7 +195,7 @@ begin
       FSetupControl.FSettings.GetSettings(Index).FEmailAddress := FEmailAddresses[I];
     end;
     FSetupControl.FSettings.FEmailGameName := EmailGameNameEdit.Text;
-    AoWUnit.DeferredSetupAction := 1;
+    AoWUnit.DelayedEvent := 1;
     Dlg.Visible := False;
     end;
   end

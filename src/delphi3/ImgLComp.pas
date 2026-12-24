@@ -173,8 +173,8 @@ type
   protected
     procedure Paint; override;
     procedure DrawImage(Rect: TRect); virtual;
-    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure DrawFocus(Rect: TRect);
     procedure DrawLibraryImage(Image: TLibraryImage; Rect: TRect; Selected: Boolean);
   public

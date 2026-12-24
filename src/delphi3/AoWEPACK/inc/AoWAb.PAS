@@ -225,8 +225,8 @@ asm
   POP EBX
 end;
 class function TMultiLevelAbility.AbilityDataClass: TEObjectClass;
-asm
-  MOV EAX, DWORD PTR [P4MultiLevelDataClass]
+begin
+  Result := TMultiLevelAbilityData;
 end;
 function TMultiLevelAbility.GetLevelName(A1: Integer): string;
 begin Result := 'Unknown ' + IntToStr(A1); end;
@@ -2794,7 +2794,7 @@ end;
 
 class function TPossessedAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4PossessedDataClass;
+  Result := TPossessedAbilityData;
 end;
 
 function TPossessedAbility.Expand(A1: TAbilityOwner): Boolean;
@@ -3349,7 +3349,7 @@ begin
 end;
 class function TTurnUndeadAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4MultiLevelDataClass;
+  Result := TMultiLevelAbilityData;
 end;
 procedure TTurnUndeadAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 var
@@ -3844,7 +3844,7 @@ begin
 end;
 class function THealingAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4HealingDataClass;
+  Result := THealingAbilityData;
 end;
 function THealingAbility.GetName(A1: TAbilityOwner): string;
 begin
@@ -4277,7 +4277,7 @@ begin
 end;
 class function TDispelMagicAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4DispelMagicDataClass;
+  Result := TDispelMagicAbilityData;
 end;
 function TDispelMagicAbility.GetLevel(A1: TAbilityOwner): Integer;
 var
@@ -5211,7 +5211,7 @@ begin
 end;
 class function TCommandedAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4CommandedDataClass;
+  Result := TCommandedAbilityData;
 end;
 function TCommandedAbility.Remove(A1: TAbilityOwner): Boolean;
 begin
@@ -5285,7 +5285,7 @@ begin
 end;
 class function TCommandAbility.AbilityDataClass: TEObjectClass;
 begin
-  Result := P4CommandDataClass;
+  Result := TCommandAbilityData;
 end;
 function TCommandAbility.Remove(A1: TAbilityOwner): Boolean;
 begin

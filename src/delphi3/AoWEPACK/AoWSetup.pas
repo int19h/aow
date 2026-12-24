@@ -5,12 +5,21 @@ unit AoWSetup;
 interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
-type
-  TSetupPackage = class;
-  TPlayerSetupID = record
+type TPlayerSetupID = record
     PlayerType: TPlayerType;
     Flags: Integer;
   end;
+const
+  pidFree: TPlayerSetupID = (PlayerType: ptFree; Flags: 0);
+  pidHuman: TPlayerSetupID = (PlayerType: ptHuman; Flags: 0);
+  pidCPU1: TPlayerSetupID = (PlayerType: ptCPU1; Flags: 0);
+  pidCPU2: TPlayerSetupID = (PlayerType: ptCPU2; Flags: 0);
+  pidCPU3: TPlayerSetupID = (PlayerType: ptCPU3; Flags: 0);
+  pidCPU4: TPlayerSetupID = (PlayerType: ptCPU4; Flags: 0);
+  pidCPU5: TPlayerSetupID = (PlayerType: ptCPU5; Flags: 0);
+  pidIdependent: TPlayerSetupID = (PlayerType: ptIndependent; Flags: 0);
+type
+  TSetupPackage = class;
   TSetupPlayerBehavior = TPlayerSetupID;
   TRemotePlayer = class;
   TRemotePlayerList = class;
@@ -209,15 +218,6 @@ type
     property OnEjectPlayer: TEjectPlayerEvent read FOnEjectPlayer write FOnEjectPlayer; property OnIncompatibleVersion: TIncompatibleVersionEvent read FOnIncompatibleVersion write FOnIncompatibleVersion; property OnSendingMaps: TSetupControlEvent read FOnSendingMaps write FOnSendingMaps; end;
 procedure RegisterSetupClasses(AEngine: TEngine);
 procedure Register;
-const
-  pidFree: TPlayerSetupID = (PlayerType: ptFree; Flags: 0);
-  pidHuman: TPlayerSetupID = (PlayerType: ptHuman; Flags: 0);
-  pidCPU1: TPlayerSetupID = (PlayerType: ptCPU1; Flags: 0);
-  pidCPU2: TPlayerSetupID = (PlayerType: ptCPU2; Flags: 0);
-  pidCPU3: TPlayerSetupID = (PlayerType: ptCPU3; Flags: 0);
-  pidCPU4: TPlayerSetupID = (PlayerType: ptCPU4; Flags: 0);
-  pidCPU5: TPlayerSetupID = (PlayerType: ptCPU5; Flags: 0);
-  pidIdependent: TPlayerSetupID = (PlayerType: ptIndependent; Flags: 0);
 implementation
 type
   TLeaderSetupView = class(TObject)

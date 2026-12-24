@@ -381,7 +381,7 @@ begin
   end;
   Result := Count;
 end;
-
+const SideDirections: array[1..8, 0..1] of Integer = ((6,2),(1,3),(2,4),(3,5),(4,6),(5,1),(0,0),(0,0)); OppositeDirections: array[1..6] of Integer = (4,5,6,1,2,3);  OddDirections: array[1..6, 0..2] of Byte = ((1,3,5),(3,1,5),(3,5,1),(5,3,1),(5,1,3),(1,5,3)); EvenDirections: array[1..6, 0..2] of Byte = ((2,4,6),(4,2,6),(4,6,2),(6,4,2),(6,2,4),(2,6,4));
 procedure TMoveControl.ProcessHexagon(MapF: TAoWMapField; Direction, Count: Integer);
 var
   LeftCount, RightCount, OverCode, HT: Integer;
@@ -390,8 +390,8 @@ begin
   Inc(FProcessedCount);
   if MapF.FFieldFlags and $2000 = 0 then OverCode := 1
   else OverCode := MapF.CanMoveOver(Self);
-  LeftCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 0], OverCode);
-  RightCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 1], OverCode);
+  LeftCount := CalculateMovePointLine(MapF, SideDirections[Direction, 0], OverCode);
+  RightCount := CalculateMovePointLine(MapF, SideDirections[Direction, 1], OverCode);
   if Count and $FF <> 0 then
   begin
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, Direction] + Integer(MapF));
@@ -400,32 +400,32 @@ begin
   end;
   if LeftCount <> 0 then
   begin
-    HT := P5SideDirections[Direction, 0];
+    HT := SideDirections[Direction, 0];
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
     if OverCode = 2 then ProcessHexagon(Next, HT, LeftCount - 1 + $100)
     else ProcessHexagon(Next, HT, LeftCount - 1);
   end;
   if RightCount <> 0 then
   begin
-    HT := P5SideDirections[Direction, 1];
+    HT := SideDirections[Direction, 1];
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
     if OverCode = 2 then ProcessHexagon(Next, HT, RightCount - 1 + $100)
     else ProcessHexagon(Next, HT, RightCount - 1);
   end;
   if Count and $100 <> 0 then
   begin
-    Direction := P5OppositeDirections[Direction];
-    LeftCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 0], OverCode);
-    RightCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 1], OverCode);
+    Direction := OppositeDirections[Direction];
+    LeftCount := CalculateMovePointLine(MapF, SideDirections[Direction, 0], OverCode);
+    RightCount := CalculateMovePointLine(MapF, SideDirections[Direction, 1], OverCode);
     if LeftCount <> 0 then
     begin
-      HT := P5SideDirections[Direction, 0];
+      HT := SideDirections[Direction, 0];
       Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
       ProcessHexagon(Next, HT, LeftCount - 1);
     end;
     if RightCount <> 0 then
     begin
-      HT := P5SideDirections[Direction, 1];
+      HT := SideDirections[Direction, 1];
       Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
       ProcessHexagon(Next, HT, RightCount - 1);
     end;
@@ -1278,13 +1278,13 @@ begin
     else Direction := 1;
     for I := 0 to 2 do
     begin
-      HT := P5OddDirections[Direction, I];
+      HT := OddDirections[Direction, I];
       Count := CalculateMovePointLine(MapF, HT, OverCode);
       if Count <> 0 then SubMove.AddMovePointLine(HT, Count);
     end;
     for I := 0 to 2 do
     begin
-      HT := P5EvenDirections[Direction, I];
+      HT := EvenDirections[Direction, I];
       Count := CalculateMovePointLine(MapF, HT, OverCode);
       if Count <> 0 then SubMove.AddMovePointLine(HT, Count);
     end;

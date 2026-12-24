@@ -140,7 +140,19 @@ type
   end;
 
   TDDEnumModesCallback = function(lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer): HResult; stdcall;
+const
+  CLSID_DirectDraw: TGUID = (D1: $D7B70EE0; D2: $4340; D3: $11CF; D4: ($B0, $63, $00, $20, $AF, $C2, $CD, $35));
+  CLSID_DirectDrawClipper: TGUID = (D1: $593817A0; D2: $7DB3; D3: $11CF; D4: ($A2, $DE, $00, $AA, $00, $B9, $33, $56));
+  IID_IDirectDraw: TGUID = (D1: $6C14DB80; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
+  IID_IDirectDraw2: TGUID = (D1: $B3A6F3E0; D2: $2B43; D3: $11CF; D4: ($A2, $DE, $00, $AA, $00, $B9, $33, $56));
+  IID_IDirectDrawSurface: TGUID = (D1: $6C14DB81; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
+  IID_IDirectDrawSurface2: TGUID = (D1: $57805885; D2: $6EEC; D3: $11CF; D4: ($94, $41, $A8, $23, $03, $C1, $0E, $27));
+  IID_IDirectDrawSurface3: TGUID = (D1: $DA044E00; D2: $69B2; D3: $11D0; D4: ($A1, $D5, $00, $AA, $00, $B8, $DF, $BB));
+  IID_IDirectDrawPalette: TGUID = (D1: $6C14DB84; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
+  IID_IDirectDrawClipper: TGUID = (D1: $6C14DB85; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
+  IID_IDirectDrawColorControl: TGUID = (D1: $4B9F0EE0; D2: $0D7E; D3: $11D0; D4: ($9B, $06, $00, $A0, $C9, $03, $A3, $B8));
 
+type
   IDirectDrawSurface = interface;
   IDirectDrawPalette = interface;
   IDirectDrawClipper = interface;
@@ -328,18 +340,6 @@ type
     function SetColorControls(lpColorControl: Pointer): HResult; stdcall;
   end;
 
-const
-  CLSID_DirectDraw: TGUID = (D1: $D7B70EE0; D2: $4340; D3: $11CF; D4: ($B0, $63, $00, $20, $AF, $C2, $CD, $35));
-  CLSID_DirectDrawClipper: TGUID = (D1: $593817A0; D2: $7DB3; D3: $11CF; D4: ($A2, $DE, $00, $AA, $00, $B9, $33, $56));
-  IID_IDirectDraw: TGUID = (D1: $6C14DB80; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
-  IID_IDirectDraw2: TGUID = (D1: $B3A6F3E0; D2: $2B43; D3: $11CF; D4: ($A2, $DE, $00, $AA, $00, $B9, $33, $56));
-  IID_IDirectDrawSurface: TGUID = (D1: $6C14DB81; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
-  IID_IDirectDrawSurface2: TGUID = (D1: $57805885; D2: $6EEC; D3: $11CF; D4: ($94, $41, $A8, $23, $03, $C1, $0E, $27));
-  IID_IDirectDrawSurface3: TGUID = (D1: $DA044E00; D2: $69B2; D3: $11D0; D4: ($A1, $D5, $00, $AA, $00, $B8, $DF, $BB));
-  IID_IDirectDrawPalette: TGUID = (D1: $6C14DB84; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
-  IID_IDirectDrawClipper: TGUID = (D1: $6C14DB85; D2: $A733; D3: $11CE; D4: ($A5, $21, $00, $20, $AF, $0B, $E5, $60));
-  IID_IDirectDrawColorControl: TGUID = (D1: $4B9F0EE0; D2: $0D7E; D3: $11D0; D4: ($9B, $06, $00, $A0, $C9, $03, $A3, $B8));
-
 var
   DirectDrawCreate: function(lpGUID: PGUID; out lplpDD: IDirectDraw; pUnkOuter: IUnknown): HResult; stdcall;
   DirectDrawEnumerate: function(lpCallback: Pointer; lpContext: Pointer): HResult; stdcall;
@@ -460,8 +460,8 @@ type
     FBits: Pointer;
     FPitch: Integer;
     FPixelFormatID: Integer;
-    FInfo: TBitmapInfoHeader;
-    FColors: array[0..255] of TRGBQuad;
+    FInfo: record bmiHeader: TBitmapInfoHeader;
+      bmiColors: array[0..255] of TRGBQuad; end;
     FPalette: TGFXEPalette;
   public
     destructor Destroy; override;
@@ -494,8 +494,8 @@ type
     FMem: Pointer;
     FBits: Pointer;
     FPitch: Integer;
-    FInfo: TBitmapInfoHeader;
-    FColors: array[0..255] of TRGBQuad;
+    FInfo: record bmiHeader: TBitmapInfoHeader;
+      bmiColors: array[0..255] of TRGBQuad; end;
     FPalette: TGFXEPalette;
   public
     constructor Create(AWidth, AHeight: Integer; APalette: TGFXEPalette);
@@ -524,8 +524,8 @@ type
     FBits: Pointer;
     FPitch: Integer;
     FPixelFormatID: Integer;
-    FInfo: TBitmapInfoHeader;
-    FMasks: array[0..2] of Integer;
+    FInfo: record bmiHeader: TBitmapInfoHeader;
+      bmiColors: array[0..2] of Integer; end;
     procedure SetPixelFormatID(Value: Integer);
   public
     constructor Create(AWidth, AHeight, APixelFormatID: Integer);
@@ -552,7 +552,7 @@ type
     FHeight: Integer;
     FBits: Pointer;
     FPitch: Integer;
-    FInfo: TBitmapInfoHeader;
+    FInfo: record bmiHeader: TBitmapInfoHeader; end;
   public
     constructor Create(AWidth, AHeight: Integer);
     destructor Destroy; override;
@@ -577,7 +577,7 @@ type
     FMem: Pointer;
     FBits: Pointer;
     FPitch: Integer;
-    FInfo: TBitmapInfoHeader;
+    FInfo: record bmiHeader: TBitmapInfoHeader; end;
   public
     constructor Create(AWidth, AHeight: Integer);
     destructor Destroy; override;
@@ -621,7 +621,7 @@ type
     FPixelFormatID: Integer;
     FWidth: Integer;
     FHeight: Integer;
-    FSurface: IDirectDrawSurface2;
+    FSurface: IDirectDrawSurface;
     FCreationFlags: TDDSCreationFlags;
     FStatus: TDDrawSurfaceStatus;
     FLockCount: Integer;
@@ -644,7 +644,7 @@ type
     function Restore: HResult;
     function AsyncCls(Color: TColor): HResult;
     function Cls(Color: TColor): HResult; override;
-    property Surface: IDirectDrawSurface2 read FSurface;
+    property Surface: IDirectDrawSurface read FSurface;
     property Status: TDDrawSurfaceStatus read FStatus;
     property CreationFlags: TDDSCreationFlags read FCreationFlags;
     property OnSurfaceLost: TNotifyEvent read FOnSurfaceLost write FOnSurfaceLost;
@@ -668,7 +668,7 @@ type
   end;
 
   TOnProgressEvent = procedure(Sender: TObject; Progress: Integer; const ProgressMessage: string) of object;
-  TOnDrawRectEvent = procedure(Sender: TObject; const R: TRect) of object;
+  TOnDrawRectEvent = procedure(Sender: TObject; const Rect: TRect) of object;
 
   { GFXE.TDrawPanel (instance size 324): a panel that paints through OnDraw. +$138
     FEraseBkgndEnabled, +$13C FOnDraw. }

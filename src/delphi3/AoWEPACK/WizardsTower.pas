@@ -60,10 +60,10 @@ implementation
 type
   PAoWHSMap = ^TAoWHSMap;
   PAoWHSSet = ^TAoWHSSet;
-  PMagicSpheres = ^TMagicSpheres;
-const
-  AllMagicSpheres: TMagicSpheres = [msCosmos..msSecret];
-  MagicSpheres: PMagicSpheres = @AllMagicSpheres;
+
+
+
+
 
 
 
@@ -77,7 +77,7 @@ constructor TWizardsTower.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FGenerateSpell := True;
-  FMagicSpheres := MagicSpheres^;
+  FMagicSpheres := msAll;
   FSpellLevel := 2;
 end;
 

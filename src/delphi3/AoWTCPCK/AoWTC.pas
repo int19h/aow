@@ -12,6 +12,9 @@ interface
 uses
   Engine, HSEngine, AoWE, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, GFXE, ImageLib, Sound, NetworkE, aowFX, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle, FleeLoc;
 
+const
+  DefPosX: array[0..47] of Integer = (32,30,34,32,28,36,30,34,34,36,32,38,30,36,32,34,36,34,38,32,36,30,34,32,32,34,30,32,36,28,34,30,30,28,32,26,34,28,32,30,28,30,26,32,28,34,30,32);
+  DefPosY: array[0..47] of Integer = (26,27,27,28,28,28,29,29,27,28,26,29,27,30,28,29,30,31,29,32,28,31,29,30,32,31,31,30,30,30,29,29,31,30,32,29,31,28,30,29,28,27,29,26,30,27,29,28);
 type
   TCombatMoveMode = set of (mmWallCrushing, mmMelee, mmMoveRanged, mmaiMove, mmaiWall, mmClimbing); { ot=1 }
   TFireStart = (fsNew, fsSpread);  { ot=1 }
@@ -23,8 +26,6 @@ type
   TaiStatus = (aiIdle, aiBusy, aiDone);  { ot=1 }
   TaiMoveType = (aiMove, aiTouch, aiMelee, aiRanged, aiFake, aiMoveRanged, aiWallTouch, aiWallRanged);  { ot=1 }
 const
-  DefPosX: array[0..47] of Integer = (32,30,34,32,28,36,30,34,34,36,32,38,30,36,32,34,36,34,38,32,36,30,34,32,32,34,30,32,36,28,34,30,30,28,32,26,34,28,32,30,28,30,26,32,28,34,30,32);
-  DefPosY: array[0..47] of Integer = (26,27,27,28,28,28,29,29,27,28,26,29,27,30,28,29,30,31,29,32,28,31,29,30,32,31,31,30,30,30,29,29,31,30,32,29,31,28,30,29,28,27,29,26,30,27,29,28);
   TCAttack: array[0..1] of Integer = (6, 10);
   TCDamage: array[0..1] of Integer = (6, 1);
   raDir: array[0..17] of Integer = (0,0,0,1,0,2,3,4,5,6,0,0,0,0,0,0,0,0);
@@ -193,7 +194,7 @@ const
     rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
     rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
     rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone);
-resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; type
+resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; var CombatXLoc, CombatYLoc, CombatLLoc: Integer; type
   TTCAbility = class;
   TROb = class;
   TAoWNewCombatMapSettings = class;
@@ -732,7 +733,6 @@ function GetRangedDirIndex(A1: Integer; A2: Integer): Word;
 { conflict: function GetRangedDirIndex(A1: Integer; A2: Integer): Integer; }
 
 var
-  CombatXLoc, CombatYLoc, CombatLLoc: Integer;
   AoWCombatMap: TAoWCombatMap;
 
 implementation

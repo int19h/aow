@@ -24,8 +24,8 @@ type
     Label2: TLabel; { +0234 }
     public
     function DefendersEnabled: Boolean;
-    published procedure FormCreate(Sender: TObject); public
     published procedure PlayerComboBoxChange(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
   end;
 
@@ -44,16 +44,6 @@ implementation
 uses
   PrdPlace;
 
-procedure RegisterProductionPlaceEditor(AEngine: TEngine);
-begin
-  AEngine.Editors.RegisterClass(TProductionPlaceEditor);
-end;
-
-function TProductionPlaceEditForm.DefendersEnabled: Boolean;
-begin
-  Result := True;
-end;
-
 class function TProductionPlaceEditor.EditorClassID: Integer;
 begin
   Result := $203BA;
@@ -67,6 +57,16 @@ end;
 class procedure TProductionPlaceEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterProductionPlaceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TProductionPlaceEditor);
+end;
+
+function TProductionPlaceEditForm.DefendersEnabled: Boolean;
+begin
+  Result := True;
 end;
 
 procedure TProductionPlaceEditForm.FormCreate(Sender: TObject);

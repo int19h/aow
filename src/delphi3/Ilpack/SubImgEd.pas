@@ -4,7 +4,7 @@ unit SubImgEd;
   images of one image (an image node), with buttons that move the selected sub image up and
   down and a popup menu for cut, copy, paste and delete through the clipboard. The selection
   is passed on to a TSubImageSettingsEditor and to the SubImageSelected event. }
-
+{$L+}
 interface
 
 uses

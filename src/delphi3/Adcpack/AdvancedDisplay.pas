@@ -5,7 +5,7 @@ unit AdvancedDisplay;
   (Alt+Enter), written for the original compiler (Delphi 3.02) and compared function by function
   with the shipped module (tools/match.py). Declarations follow the original instance layout
   (data/classes.json, data/rtti/Adcpack.dpl.txt); the class has no published properties. It is
-  TZoomControl (ZoomControl unit) reworked: SetDisplayMode(dmFullScreen) does what
+  TZoomControl (ZoomControl unit) reworked: SetDisplayMode(dmFullscreen) does what
   MaximizeZoom does, with the window sized to the screen, and SwapDisplayMode then takes the
   DirectDraw object of GFXE (GFXE.DD) into exclusive full-screen mode.
 
@@ -28,7 +28,7 @@ const
   DDSCL_ALLOWMODEX = $00000040;
 
 type
-  TDisplayMode = (dmWindowed, dmFullScreen);
+  TDisplayMode = (dmWindowed, dmFullscreen);
   TDisplayModeStatus = (dmChanging, dmActivated, dmVisible);
   { AdvancedDisplay.TAdvancedDisplay (instance size 340): +$118 FDisplayMode, +$11C FOldParent,
     +$120 FOldExStyle, +$124 FOldStyle, +$128 FPlacement (44 bytes). VMT: Create (+$24), WndProc
@@ -94,9 +94,9 @@ var
   L: Longint;
 begin
   if Mode <> FDisplayMode then
-    if Mode = dmFullScreen then
+    if Mode = dmFullscreen then
     begin
-      FDisplayMode := dmFullScreen;
+      FDisplayMode := dmFullscreen;
       HideApplicationForms;
       FOldParent := Windows.SetParent(Handle, 0);
       FOldExStyle := SetWindowLong(Handle, GWL_EXSTYLE, WS_EX_TOPMOST);
@@ -134,9 +134,9 @@ begin
   begin
     { sic: the second test reads Msg instead of WParam, as in TZoomControl.WndProc }
     if ((Message.WParam and $FF = WA_ACTIVE) or (Message.Msg and $FF = WA_CLICKACTIVE)) and
-      (FDisplayMode = dmFullScreen) and IsIconic(Handle) then
+      (FDisplayMode = dmFullscreen) and IsIconic(Handle) then
       OpenIcon(Handle);
-    if (Message.WParam and $FF = WA_INACTIVE) and (FDisplayMode = dmFullScreen) then
+    if (Message.WParam and $FF = WA_INACTIVE) and (FDisplayMode = dmFullscreen) then
       ShowWindow(Handle, SW_SHOWMINIMIZED);
   end;
 end;
@@ -145,11 +145,11 @@ procedure TAdvancedDisplay.SwapDisplayMode;
 var
   HR: HResult;
 begin
-  if FDisplayMode = dmFullScreen then
+  if FDisplayMode = dmFullscreen then
     SetDisplayMode(dmWindowed)
   else
   begin
-    SetDisplayMode(dmFullScreen);
+    SetDisplayMode(dmFullscreen);
     HR := DD.SetCooperativeLevel(Handle, DDSCL_FULLSCREEN or DDSCL_ALLOWREBOOT or
       DDSCL_NOWINDOWCHANGES or DDSCL_EXCLUSIVE or DDSCL_ALLOWMODEX);
     HR := DD.SetDisplayMode(640, 480, 16, 0, 0);

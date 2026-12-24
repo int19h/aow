@@ -83,15 +83,15 @@ implementation
 
 type
   PAoWHSMap = ^TAoWHSMap;
-  PDamageTypes = ^TDamageTypes;
-const
 
-  AllDamageTypes: TDamageTypes = [dtFire..dtNone];
-  DamageTypes: PDamageTypes = @AllDamageTypes;
+
+
+
+
 
 procedure TAIGroupRazeControl.Reset;
 begin
-  FDamageTypes := DamageTypes^ - [dtWall];
+  FDamageTypes := dtAll - [dtWall];
   FMode := [rcmCannotDefend];
   FCityStrengthFactor := 2;
   FStructureStrengthFactor := 2;
@@ -181,7 +181,7 @@ begin
     FTargetInfo.Mode := tmDefend;
   end;
   FPathStep := 7;
-  FDamageTypes := DamageTypes^ - [dtWall];
+  FDamageTypes := dtAll - [dtWall];
   FBattleFieldRadius := 10;
   FMovePointsFactor := -1;
   FMode := [];

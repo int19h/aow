@@ -127,7 +127,9 @@ type
 
 
 
-var WorldMap: TWorldMap; { $45B0F8 }
+var
+  WorldMap: TWorldMap; { $45B0F8 }
+  BookStartVisible: Boolean;
 
 procedure ShowInformationBook(Dialog: TWorldMap; Event: TShowBookEventLog; Done: TExecuteDoneEvent);
 procedure LoadWorldCampaign(Dialog: TWorldMap; Name: string);
@@ -168,12 +170,12 @@ begin
     LabelL.Text := AoWHSMap.FMapName;
     MemoL.Items.Clear;
     MemoL.Items.AddStrings(AoWHSMap.FDescription);
-    LabelR.Text := TranslateRStr(MapSettingsRStr);
+    LabelR.Text := TranslateRStr(ScenInfoRStr);
     MemoR.Items.Clear;
     if AoWHSMap.FVictoryCondition = TVictoryCondition(0) then
       MemoR.Items.Add(AoWE.Format(TranslateRStr(ObjectiveXRStr), [TranslateRStr(ConquerTheMapRStr)]))
     else MemoR.Items.Add(AoWE.Format(TranslateRStr(ObjectiveXRStr), [TranslateRStr(AoWE.TVictoryConditionRStr[AoWHSMap.FVictoryCondition])]));
-    if AoWHSMap.FDayLimit > 0 then MemoR.Items.Add(AoWE.Format(TranslateRStr(DayLimitXRStr), [IntToStr(AoWHSMap.FDayLimit)]));
+    if AoWHSMap.FDayLimit > 0 then MemoR.Items.Add(AoWE.Format(TranslateRStr(TurnLimitRStr), [IntToStr(AoWHSMap.FDayLimit)]));
     if AoWHSMap.FAlliedVictory then
       MemoR.Items.Add(AoWE.Format(TranslateRStr(AlliedVictoryXRStr), [TranslateRStr(EnabledRStr)]))
     else MemoR.Items.Add(AoWE.Format(TranslateRStr(AlliedVictoryXRStr), [TranslateRStr(DisabledRStr)]));
@@ -662,9 +664,6 @@ begin
 end;
 
 
-var
-  BookStartVisible: Boolean;
-
 procedure TWorldMap.PPawnMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Control: TObject; begin Control := Sender;
   if (X > 20) and (Control = PPawn) then
@@ -683,9 +682,9 @@ var
 begin
   Pawn := Sender; if X > 20 then { Original hit test uses X. }
     if GetCampaign.FState = 1 then
-      if Pawn = PPawn then Description := TranslateRStr(ViewSummaryRStr)
+      if Pawn = PPawn then Description := TranslateRStr(ViewSumRStr)
       else
-        if GetCampaign.FFaction = 0 then Description := TranslateRStr(CultOfStormsRStr)
+        if GetCampaign.FFaction = 0 then Description := TranslateRStr(StormsRStr)
         else Description := TranslateRStr(KeepersRStr);
   if (DescLbl.Text <> Description) and (Description <> '') then
   begin
@@ -833,7 +832,7 @@ end;
 
 procedure TWorldMap.QuitBtnClick;
 begin
-  DialogWin.Confirm( TranslateRStr(ConfirmRStr), TranslateRStr(QuitCampaignRStr), 5);
+  DWin.Confirm( TranslateRStr(ConfirmRStr), TranslateRStr(QuitCampaignRStr), 5);
 end;
 
 procedure TWorldMap.StarImgUpdate;

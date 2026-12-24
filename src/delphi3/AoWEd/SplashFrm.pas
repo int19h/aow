@@ -32,7 +32,7 @@ type
 
 
 var
-  Splash: TSplashForm;
+  SplashForm: TSplashForm;
 
 implementation
 uses

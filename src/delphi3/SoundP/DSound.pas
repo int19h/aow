@@ -25,7 +25,6 @@ const
   IID_IDirectSoundCapture: TGUID = '{B0210781-89CD-11D0-AF08-00A0C925CD16}';
   IID_IDirectSoundCaptureBuffer: TGUID = '{B0210782-89CD-11D0-AF08-00A0C925CD16}';
   IID_IDirectSoundNotify: TGUID = '{B0210783-89CD-11D0-AF08-00A0C925CD16}';
-  IID_IKsPropertySet: TGUID = '{31EFAC30-515C-11D0-A9AA-00AA0061BE93}';
 
 type
   TWaveFormatEx = packed record
@@ -142,7 +141,6 @@ type
   IDirectSoundCapture = interface;
   IDirectSoundCaptureBuffer = interface;
   IDirectSoundNotify = interface;
-  IKsPropertySet = interface;
 
   IDirectSound = interface(IUnknown)
     ['{279AFA83-4981-11CE-A521-0020AF0BE560}']
@@ -256,6 +254,10 @@ type
     function SetNotificationPositions(cPositionNotifies: DWORD; const lpcPositionNotifies): HResult; stdcall;
   end;
 
+const
+  IID_IKsPropertySet: TGUID = '{31EFAC30-515C-11D0-A9AA-00AA0061BE93}';
+
+type
   IKsPropertySet = interface(IUnknown)
     ['{31EFAC30-515C-11D0-A9AA-00AA0061BE93}']
     function Get(const rguidPropSet: TGUID; ulId: DWORD; var pInstanceData; ulInstanceLength: DWORD;

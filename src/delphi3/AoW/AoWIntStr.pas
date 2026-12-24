@@ -10,14 +10,14 @@ unit aowIntStr;
 interface
 
 resourcestring
-  DayLimitXRStr = 'Turn Limit: %s';
+  TurnLimitRStr = 'Turn Limit: %s';
   LoadingRStr = 'Loading';
   BackgroundRStr = 'Background';
   CampaignRStr = 'Campaign';
   SurfaceRStr = 'Surface';
   CavernsRStr = 'Caverns';
   DepthsRStr = 'Depths';
-  QuitCombatRStr = 'Surrender your forces?';
+  SurrenderRStr = 'Surrender your forces?';
   AbilitiesRStr = 'Abilities';
   InfoRStr = 'Info';
   NoneRStr = 'None';
@@ -26,19 +26,19 @@ resourcestring
   UnitRStr = 'Unit';
   LeaderRStr = 'Leader';
   HeroRStr = 'Hero';
-  NoLeaderRStr = 'Hero has no Leader';
+  NoHeroLeaderRStr = 'Hero has no Leader';
   LeaderSpheresRStr = 'Leaders magic spheres';
   ItemsRStr = 'Items';
   LevelRStr = 'Level';
   ExpRStr = 'Exp';
-  DisbandUnitRStr = 'Disband this unit?';
+  DisbandRStr = 'Disband this unit?';
   ChooseFactionRStr = 'Choose a Faction';
-  CultOfStormsRStr = 'The Cult of Storms';
+  StormsRStr = 'The Cult of Storms';
   KeepersRStr = 'The Keepers';
   ShowInfoRStr = 'Show Info';
   HideInfoRStr = 'Hide Info';
-  MapSettingsRStr = 'Scenario Info:';
-  ViewSummaryRStr = 'View Summary';
+  ScenInfoRStr = 'Scenario Info:';
+  ViewSumRStr = 'View Summary';
   ConfirmRStr = 'Confirm';
   QuitCampaignRStr = 'Quit the Campaign?';
   DamageRStr = 'Damage';
@@ -46,7 +46,7 @@ resourcestring
   PatrollingRStr = 'Patrolling';
   GuardingRStr = 'Guarding';
   ScoutingRStr = 'Scouting';
-  SeekingRefugeRStr = 'Seeking Refuge';
+  RefugeRStr = 'Seeking Refuge';
   RaidingRStr = 'Raiding';
   HuntingRStr = 'Hunting';
   ProtectingRStr = 'Protecting';

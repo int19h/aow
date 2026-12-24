@@ -72,13 +72,12 @@ type
     FStaticBltTime, FBltTime, FIdleTime, FMaxFrameRate: Integer; public property StaticBltTime: Integer read FStaticBltTime; property BltTime: Integer read FBltTime; property IdleTime: Integer read FIdleTime; property MaxFrameRate: Integer read FMaxFrameRate; private
     FOverwrite: Boolean;
     FProgressDlg: TProgressDlg;
-    procedure CMWantSpecialKey(var Message: TCMWantSpecialKey); message CM_WANTSPECIALKEY;
   protected
-    public procedure KeyDown(var Key: Word; Shift: TShiftState); override; protected { AoWEd 0042813C }
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
     procedure DblClick; override;
+    procedure CMWantSpecialKey(var Message: TCMWantSpecialKey); message CM_WANTSPECIALKEY;
     procedure SetParent(AParent: TWinControl); override;
   public
     constructor Create(AOwner: TComponent); override;
@@ -87,6 +86,7 @@ type
     procedure UpdateScrollBars;
     procedure UpdateCaption;
     procedure SetHSMapFilename(Value: string);
+    procedure KeyDown(var Key: Word; Shift: TShiftState); override; { AoWEd 0042813C }
     procedure SetBrushSize(Value: Byte);
     function GetCopyPasteHSIDstring: string;
     function CutHS: Boolean; virtual;

@@ -78,6 +78,9 @@ type
     property ImageSequenceList: TImageSequenceList read GetImageSequenceList write SetImageSequenceList;
   end;
 
+var
+  ImageSequenceEditor: TImageSequenceEditor;
+
 implementation
 
 function TImageSequenceEditor.GetImageSequenceList: TImageSequenceList;

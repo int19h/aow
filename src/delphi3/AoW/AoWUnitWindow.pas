@@ -192,15 +192,13 @@ type
 
 var
   UnitWindow: TUnitWindow;
+  SelectedItem: TAOWCheckBox;
 
 implementation
 
 uses SysUtils, Engine, Sound, AoWTC, AoWWinGeneric, AoWIntStr, AOWDialogWin, AoWUnit, AoWWinMan, AOWControlWin, aowIntGfxMod, AoWItemBanner, AoWInfoBanner;
 
 
-
-var
-  SelectedItem: TAOWCheckBox;
 
 function CompareUnitAbilities(const S1, S2: string; O1, O2: TObject): Integer;
 var
@@ -310,7 +308,7 @@ begin
       if H.FPlayer = 0 then
       begin
         UnitWindow.SelPnl.Visible := False;
-        UnitWindow.SphereLbl.Text := TranslateRStr(NoLeaderRStr);
+        UnitWindow.SphereLbl.Text := TranslateRStr(NoHeroLeaderRStr);
       end
       else
       begin
@@ -582,7 +580,7 @@ procedure TUnitWindow.ItemRHMouseDown(Sender: TObject; Button: TMouseButton; Shi
 var Check: TAOWCheckBox;
 begin
   Check := TAOWCheckBox(Sender);
-  ItemID := Check.Tag;
+  LastItemNr := Check.Tag;
 end;
 
 procedure TUnitWindow.UnitWinResize(Sender: TObject);
@@ -874,7 +872,7 @@ var U:TAbstractUnit; Box:TAOWCheckBox; begin Box:=TAOWCheckBox(Sender); U:=Gener
       begin
         if Box.Tag = -1 then Box.PopupMenu := nil
         else Box.PopupMenu := ItemBanner.IBannerPopup;
-        ItemID := Box.Tag;
+        LastItemNr := Box.Tag;
       end
       else
         if Box = SelectedItem then SelectedItem.Checked := False;
@@ -933,7 +931,7 @@ end;
 
 procedure TUnitWindow.DisbandBtnClick;
 begin
-  DialogWin.Confirm(TranslateRStr(ConfirmRStr), TranslateRStr(DisbandUnitRStr), 7);
+  DWin.Confirm(TranslateRStr(ConfirmRStr), TranslateRStr(DisbandRStr), 7);
 end;
 
 procedure TUnitWindow.T1AbilityLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

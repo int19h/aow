@@ -41,10 +41,10 @@ type
     procedure PopupIns(Sender: TObject);
     procedure PopupDel(Sender: TObject);
     procedure SaveAsBmpClick(Sender: TObject);
-    procedure WMSize(var Message: TWMSize); message WM_SIZE;
   protected
-    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    procedure WMSize(var Message: TWMSize); message WM_SIZE;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure WndProc(var Message: TMessage); override;
     procedure DrawCell(ACol, ARow: Longint; ARect: TRect; AState: TGridDrawState); override;
     function SelectCell(ACol, ARow: Longint): Boolean; override;

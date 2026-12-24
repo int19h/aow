@@ -52,17 +52,17 @@ begin
   case Sender.FSelectedItem of
     0: VideoDialog.ShowModes;
     1: ShowSoundSettings(SoundDlg);
-    2: GamePlayDialog.GamePlayDlg.Visible := True;
+    2: GamePlayDlg.GamePlayDlg.Visible := True;
     3: General.ResetLayout;
     4: AoWEmailSettingsDlg.ShowEmailSettings(AoWEmailSettingsDlg.EmailSettingsDlg);
-    5: AOWDialogWin.DialogWin.DebugWin.Visible := True;
+    5: AOWDialogWin.DWin.DebugWin.Visible := True;
   end;
 end;
 
 procedure TPopupWindows.EndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: AOWDialogWin.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
+    0: AOWDialogWin.DWin.Confirm( TranslateRStr(ConfirmRStr),
          TranslateRStr(SurrenderYourEmpireRStr), 4);
     1: AoWHSMap.ExitGame(egmTerminate, nil);
     2: if AoWEngine.FDemo then AOWTitleWindow.TitleWindow.ShowExitSplash else MainForm.Close;
@@ -88,8 +88,8 @@ end;
 procedure TPopupWindows.TCEndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: AOWDialogWin.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
-         TranslateRStr(QuitCombatRStr), 6);
+    0: AOWDialogWin.DWin.Confirm( TranslateRStr(ConfirmRStr),
+         TranslateRStr(SurrenderRStr), 6);
   end;
 end;
 

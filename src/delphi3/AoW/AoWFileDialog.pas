@@ -118,6 +118,7 @@ procedure ShowSaveGameEvent(Dialog: TFileDlgWindow; Event: TSaveGameEventLog; Do
 
 var
   FileDlgWindow: TFileDlgWindow;
+  Drives, Files, Directories: TStringList;
   FileDialogText: string;
 
 procedure OpenSelectedGame(Dialog: TFileDlgWindow);
@@ -125,9 +126,6 @@ procedure OpenSelectedGame(Dialog: TFileDlgWindow);
 implementation
 
 uses SysUtils, Engine, ImageLib, aowIntGfxMod, AoWUnit, AOWMultiWin, AoWWinMan, AoWTBWindow, AoWWorldMap, AoWScenSetup, AoWTitleScene, AoWTCReg;
-
-var
-  Drives, Directories, Files: TStringList;
 
 
 procedure TFileDlgWindow.FinishDialog;
@@ -331,7 +329,7 @@ end;
 
 procedure TFileDlgWindow.ExitForLoad(Mode: TExitGameMode; Success: Boolean);
 begin
-  if Success then ExitState := 2;
+  if Success then DelayedEvent := 2;
 end;
 
 procedure TFileDlgWindow.OpenbutClick(Sender: TObject); { Tried pointer-cell setup argument staging; explicit PChar-to-string extension operand; no exact match. }

@@ -45,18 +45,18 @@ type
     procedure UpdateLibraries;
     procedure SetLibraryIndex(Index: Integer);
     published procedure AddBtnClick; public
-    published procedure CopyBtnClick; public
     published procedure FormShow; public
+    published procedure CopyBtnClick; public
     published procedure LibraryCBChange; public
     published procedure SortOnNamesBtnClick; public
     published procedure SortOnTypeBtnClick; public
+    published procedure NewItemClick; public
     published procedure DeleteItemClick; public
     published procedure NewLibraryClick; public
     published procedure DeleteLibraryClick; public
     published procedure CloseBtnClick; public
     published procedure LibraryItemGridDblClick; public
     published procedure EditItemBtnClick; public
-    published procedure NewItemClick; public
   end;
 
 

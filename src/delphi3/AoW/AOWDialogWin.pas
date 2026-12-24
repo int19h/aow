@@ -54,7 +54,7 @@ type
 
 
 var
-  DialogWin: TDWin;
+  DWin: TDWin;
 
 implementation
 

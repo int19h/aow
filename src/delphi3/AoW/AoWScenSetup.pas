@@ -664,7 +664,7 @@ begin
   General.PlayButtonSound(0);
   if FSetupControl.FSettings.FConnectionType = 2 then
     EmailGameSettingsDlg.Execute(FSetupControl)
-  else AoWUnit.DeferredSetupAction := 1;
+  else AoWUnit.DelayedEvent := 1;
 end;
 
 procedure TScenSetup.EjectBtnClick;

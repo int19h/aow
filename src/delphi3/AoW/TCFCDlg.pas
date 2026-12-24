@@ -76,7 +76,7 @@ end;
 procedure ShowCombatType(Dialog: TTCFCDialog; Event: TCombatTypeRequestEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
-    if AOWDialogWin.DialogWin.FSkipCombatChoice then
+    if AOWDialogWin.DWin.FSkipCombatChoice then
     begin
       if TCchk.Checked then Event.Select(TCombatType(2)) else Event.Select(TCombatType(1));
       Done(Event);

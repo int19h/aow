@@ -29,8 +29,8 @@ type
     ManaSpin: TSpin; { +0228 }
     UserDefined: TRadioButton; { +022C }
     public
-    published procedure FormCreate(Sender: TObject); public
     published procedure ManaSpinChange(Sender: TObject); public
+    published procedure FormCreate(Sender: TObject); public
     published procedure OKBtnClick(Sender: TObject); public
     published procedure AutoGenerateClick(Sender: TObject); public
     published procedure UserDefinedClick(Sender: TObject); public

@@ -89,7 +89,7 @@ type
 
 
 var
-  GamePlayDialog: TGamePlayDlg;
+  GamePlayDlg: TGamePlayDlg;
 
 implementation
 

@@ -34,9 +34,9 @@ type
     FItemGFX: TItemGFX; { $22C }
     constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
     published procedure FormCreate; public  { draft }
-    published procedure OKBtnClick; public  { draft }
     published procedure ILManagerComboBoxChange; public  { draft }
     published procedure ImageIndexSpinUpdate; public  { draft }
+    published procedure OKBtnClick; public  { draft }
     published procedure FormClose(Sender: TObject; var Action: TCloseAction); public  { draft }
   end;
 

@@ -248,11 +248,11 @@ type
     procedure SetUpdateFrameMode(Value: TUpdateFrameMode);
     procedure SetBackSurfaceWidth(Value: Integer);
     procedure SetBackSurfaceHeight(Value: Integer);
-    procedure CMWantSpecialKey(var Message: TCMWantSpecialKey); message CM_WANTSPECIALKEY;
-    procedure CMKeyUP(var Message: TWMKeyUp); message CN_KEYUP;
   protected
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
     function GetPalette: HPALETTE; override;
+    procedure CMWantSpecialKey(var Message: TCMWantSpecialKey); message CM_WANTSPECIALKEY;
+    procedure CMKeyUP(var Message: TWMKeyUp); message CN_KEYUP;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure CreateParams(var Params: TCreateParams); override;
     procedure CreateWnd; override;
@@ -1808,7 +1808,7 @@ begin
   if FSurface <> nil then
     FSurface := nil;
   FStatus := [];
-  FSurface := IDirectDrawSurface2(ASurface);
+  FSurface := ASurface;
   if FSurface <> nil then
   begin
     FillChar(DDSD, SizeOf(DDSD), 0);

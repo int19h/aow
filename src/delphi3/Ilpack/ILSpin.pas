@@ -112,13 +112,13 @@ type
     procedure WMPaste(var Message: TWMPaste);   message WM_PASTE;
     procedure WMCut(var Message: TWMCut);   message WM_CUT;
   protected
+    procedure DoExit; override;
     procedure GetChildren(Proc: TGetChildProc; Root: TComponent); override;
     function IsValidChar(Key: Char): Boolean; virtual;
     procedure UpClick (Sender: TObject); virtual;
     procedure DownClick (Sender: TObject); virtual;
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
     procedure KeyPress(var Key: Char); override;
-    procedure DoExit; override;
     procedure CreateParams(var Params: TCreateParams); override;
     procedure CreateWnd; override;
   public

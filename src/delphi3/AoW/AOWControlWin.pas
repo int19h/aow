@@ -177,7 +177,7 @@ begin
       1: PartyActionLbl2.Text := TranslateRStr(PatrollingRStr);
       2, 3: PartyActionLbl2.Text := TranslateRStr(GuardingRStr);
       4: PartyActionLbl2.Text := TranslateRStr(ScoutingRStr);
-      5: PartyActionLbl2.Text := TranslateRStr(SeekingRefugeRStr);
+      5: PartyActionLbl2.Text := TranslateRStr(RefugeRStr);
       6: PartyActionLbl2.Text := TranslateRStr(RaidingRStr);
       7: PartyActionLbl2.Text := TranslateRStr(HuntingRStr);
       8: PartyActionLbl2.Text := TranslateRStr(ProtectingRStr);

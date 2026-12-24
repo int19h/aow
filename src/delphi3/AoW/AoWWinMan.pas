@@ -245,7 +245,7 @@ end;
 
 procedure TGeneral.ManagerDebugMessage(Text: string);
 begin
-  DialogWin.AddDebugMessage(Text);
+  DWin.AddDebugMessage(Text);
 end;
 
 procedure LoadCampaign(Controller: TGeneral; Name: string);

@@ -11,7 +11,7 @@ unit ZoomControl;
   WS_EX_TOPMOST), remembers the old parent, styles and window placement, makes it the owner of
   the application window (GWL_HWNDPARENT), hides the application window and gives the window the
   application title. NormalizeZoom undoes all of it and shows the forms again. While zoomed,
-  deactivating the window minimizes it (zsMinimized) and activating it again restores it; F1
+  deactivating the window minimizes it (ztMinimized) and activating it again restores it; F1
   minimizes it too. The menu key (Alt+Enter arrives as WM_SYSCOMMAND SC_KEYMENU with key 13) is
   swallowed, and the arrow keys are kept by the control (CM_WANTSPECIALKEY).
 
@@ -27,7 +27,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs;
 
 type
-  TZoomState = (zsNormal, zsMaximized, zsMinimized);
+  TZoomState = (ztNormal, ztMaximized, ztMinimized);
 
   { ZoomControl.TZoomControl (instance size 340): +$118 FZoomState, +$11C FOldParent (the parent
     window before MaximizeZoom), +$120 FOldExStyle, +$124 FOldStyle, +$128 FPlacement (44 bytes).
@@ -64,7 +64,7 @@ begin
   Width := 100;
   Height := 100;
   Color := clBlack;
-  FZoomState := zsNormal;
+  FZoomState := ztNormal;
 end;
 
 procedure TZoomControl.CreateParams(var Params: TCreateParams);
@@ -109,7 +109,7 @@ procedure TZoomControl.MaximizeZoom;
 var
   L: Longint;
 begin
-  FZoomState := zsMaximized;
+  FZoomState := ztMaximized;
   HideApplicationForms;
   FOldParent := Windows.SetParent(Handle, 0);
   FOldExStyle := SetWindowLong(Handle, GWL_EXSTYLE, WS_EX_TOPMOST);
@@ -127,7 +127,7 @@ var
   L: Longint;
   Unused: Longint; { never used: the third stack slot of the original }
 begin
-  FZoomState := zsNormal;
+  FZoomState := ztNormal;
   L := SetWindowLong(Application.Handle, GWL_HWNDPARENT, 0);
   L := SetWindowLong(Handle, GWL_EXSTYLE, FOldExStyle);
   L := SetWindowLong(Handle, GWL_STYLE, FOldStyle or WS_CHILD);
@@ -149,15 +149,15 @@ begin
   begin
     { sic: the second test reads Msg instead of WParam, so WA_CLICKACTIVE never restores }
     if ((Message.WParam and $FF = WA_ACTIVE) or (Message.Msg and $FF = WA_CLICKACTIVE)) and
-      (FZoomState = zsMinimized) and IsIconic(Handle) then
+      (FZoomState = ztMinimized) and IsIconic(Handle) then
     begin
       OpenIcon(Handle);
-      FZoomState := zsMaximized;
+      FZoomState := ztMaximized;
     end;
-    if (Message.WParam and $FF = WA_INACTIVE) and (FZoomState = zsMaximized) then
+    if (Message.WParam and $FF = WA_INACTIVE) and (FZoomState = ztMaximized) then
     begin
       ShowWindow(Handle, SW_SHOWMINIMIZED);
-      FZoomState := zsMinimized;
+      FZoomState := ztMinimized;
     end;
   end;
   if Message.Msg = WM_INITMENU then
@@ -168,7 +168,7 @@ procedure TZoomControl.KeyDown(var Key: Word; Shift: TShiftState);
 begin
   inherited KeyDown(Key, Shift);
   if (Key = VK_RETURN) and (Shift = [ssAlt]) then
-    if FZoomState = zsNormal then
+    if FZoomState = ztNormal then
       MaximizeZoom
     else
       NormalizeZoom;

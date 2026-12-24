@@ -5,7 +5,7 @@ unit PerfDlg;
   memory surface again and again, in the show mode and pixel format the dialog selects, and
   shows frames per second, the time per frame and the processor cycles per frame. The form's
   components are plain published fields (no DFM is linked here). }
-
+{$L+}
 interface
 
 uses

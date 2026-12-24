@@ -867,26 +867,26 @@ type
     function CastingPoints: ShortInt; virtual; abstract;
   end;
 
-const
 
 
 
-  { Class-reference constants used by the recovered multilevel implementation. }
-  P4CommandDataClass: TEObjectClass = TCommandAbilityData;
-  P4CommandedDataClass: TEObjectClass = TCommandedAbilityData;
-  P4PossessedDataClass: TEObjectClass = TPossessedAbilityData;
-  P4DispelMagicDataClass: TEObjectClass = TDispelMagicAbilityData;
-  P4HealingDataClass: TEObjectClass = THealingAbilityData;
-  P4DurationDataClass: TEObjectClass = TDurationAbilityData;
-  P4MultiLevelDataClass: TEObjectClass = TMultiLevelAbilityData;
-  P4SelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255);
 
-  P4EmptyDamageTypes: TDamageTypes = [];
-  P4EmptyCombatModes: TCombatModes = [];
-  P4CastSpellActionClass: TEObjectClass = TAICastSpellAction;
-  P4CombatCasterClass: TEObjectClass = TCombatSpellCaster;
 
-  P4UnitSelectionClass: TEObjectClass = TUnitUserList;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1037,20 +1037,20 @@ const P5DefaultMsgProc: Pointer = @RetrieveDefaultDiplomaticActionMessage;
 
 
 var
-  DefenseSortGroupID: Integer; { $558FA0B4 }
   DefenseSortUnits: TUnitList; { $558FA0B0 }
+  DefenseSortGroupID: Integer; { $558FA0B4 }
 
 
 
 
-const
-  P5OppositeDirections: array[0..6] of Integer = (0,4,5,6,1,2,3);
-  P5SideDirections: array[0..6, 0..1] of Integer =
-    ((-1,-1),(6,2),(1,3),(2,4),(3,5),(4,6),(5,1));
-  P5OddDirections: array[1..6, 0..2] of Byte =
-    ((1,3,5),(3,1,5),(3,5,1),(5,3,1),(5,1,3),(1,5,3));
-  P5EvenDirections: array[1..6, 0..2] of Byte =
-    ((2,4,6),(4,2,6),(4,6,2),(6,4,2),(6,2,4),(2,6,4));
+
+
+
+
+
+
+
+
 
 
 

@@ -8,15 +8,15 @@ unit AoWEdStr;
 interface
 
 resourcestring
-  DeleteSelectedHeroesRStr = 'Do you want to delete the selected heroes?';
-  DeleteSelectedItemsRStr = 'Do you want to delete the selected items?';
-  RemoveSelectedHeroesRStr = 'Do you want to remove the selected heroes from the map?';
-  RemoveSelectedItemsRStr = 'Do you want to remove the selected items from the map?';
-  RemoveLeaderRStr = 'Do you want to remove this Leader from the map?';
-  AlreadyRunningRStr = 'AoWEd is already running';
-  CannotRemoveSurfaceRStr = 'Cannot Remove Surface Level';
-  RemoveCurrentLevelRStr = 'Are you sure you want to remove the current map level?';
-  UniqueRacesRStr = 'Please make sure that all players have an unique race!';
+  DeleteSelectedHeroesStr = 'Do you want to delete the selected heroes?';
+  DeleteSelectedItemsStr = 'Do you want to delete the selected items?';
+  RemoveSelectedHeroesFromMapStr = 'Do you want to remove the selected heroes from the map?';
+  RemoveSelectedItemsFromMapStr = 'Do you want to remove the selected items from the map?';
+  RemoveLeaderFromMapStr = 'Do you want to remove this Leader from the map?';
+  AlreadyRunningStr = 'AoWEd is already running';
+  CannotRemoveSurfaceLevelStr = 'Cannot Remove Surface Level';
+  RemoveSelectedLevelStr = 'Are you sure you want to remove the current map level?';
+  UniqueRacesRequiredStr = 'Please make sure that all players have an unique race!';
 
 implementation
 uses TextEdDlg;

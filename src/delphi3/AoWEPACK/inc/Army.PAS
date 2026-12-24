@@ -1207,15 +1207,15 @@ begin
     FStatus := FStatus - [asActivated];
   end;
 end;
-
+const SelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255);
 function TArmy.ValidateSelection(Selection: Byte): Byte;
 begin
-  Result := Selection and ArmySelectionMasks[FChildren.Count];
+  Result := Selection and SelectionMasks[FChildren.Count];
 end;
 
 function TArmy.SelectionCount(Selection: Byte): Integer;
-begin
-  Selection := Selection and ArmySelectionMasks[FChildren.Count];
+const SelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255); begin
+  Selection := Selection and SelectionMasks[FChildren.Count];
   Result := 0;
   while Selection <> 0 do
   begin
@@ -3445,7 +3445,7 @@ var ID: Integer; begin
     else if ID = $1130 then
     begin
       if Msg.Param[1] = 1 then Msg.Result := FArmy.FPlayer
-      else if FArmy.FConcealedUnits <> ArmySelectionMasks[FArmy.FChildren.Count] then Msg.Result := FArmy.FPlayer;
+      else if FArmy.FConcealedUnits <> SelectionMasks[FArmy.FChildren.Count] then Msg.Result := FArmy.FPlayer;
     end
     else if ID = $110A then
     begin

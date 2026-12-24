@@ -93,9 +93,9 @@ uses
   AoWDlg,
   MDIForm,
   AoWMapEF,
-  EFlagMsgEvent,
-  TerTSFrm,
-  Spin;
+  EFlagMsgEvent;
+
+
 
 
 
@@ -128,9 +128,9 @@ begin
   InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READONLY, 0, 32, 'AOWED');
   if (InstanceMapping = 0) or (GetLastError <> ERROR_ALREADY_EXISTS) then begin
     if CanStartEditor then begin
-      Splash := SplashFrm.TSplashForm.Create(Application);
-      Splash.Show;
-      Splash.Update;
+      SplashForm := SplashFrm.TSplashForm.Create(Application);
+      SplashForm.Show;
+      SplashForm.Update;
       Application.Initialize;
       Application.Title := 'AoWEd';
       Application.CreateForm(HSEdMod.THSEditModule, HSEdMod.HSEditModule);
@@ -145,11 +145,11 @@ begin
       Application.CreateForm(ValidateMapDlg.TMapValidationDlg, ValidateMapDlg.MapValidationDlg);
       MDIForm.MainForm.Show;
       MDIForm.MainForm.Update;
-      Splash.Hide;
-      Splash.Free;
+      SplashForm.Hide;
+      SplashForm.Free;
       Application.Run;
     end;
   end else
-    ShowMessage(AoWEdStr.AlreadyRunningRStr);
+    ShowMessage(AoWEdStr.AlreadyRunningStr);
   if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
 end.

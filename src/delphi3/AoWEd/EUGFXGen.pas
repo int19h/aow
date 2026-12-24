@@ -51,32 +51,6 @@ implementation
 const
   DirectionOrder: array[1..6] of Integer = (4, 3, 2, 1, 6, 5);
 
-function FirstFrameIndex(S: string): Integer;
-var I: Integer; Digits: string;
-begin
-  I := 1;
-  Digits := '';
-  while (I <= Length(S)) and (S[I] in ['0'..'9']) do
-  begin
-    Digits := Digits + S[I];
-    Inc(I);
-  end;
-  if Digits <> '' then Result := StrToInt(Digits) else Result := 0;
-end;
-
-function LastFrameIndex(S: string): Integer;
-var I: Integer; Digits: string;
-begin
-  I := Length(S);
-  Digits := '';
-  while (I <> 0) and (S[I] in ['0'..'9']) do
-  begin
-    Digits := S[I] + Digits;
-    Dec(I);
-  end;
-  if Digits <> '' then Result := StrToInt(Digits) else Result := 0;
-end;
-
 procedure TUnitGFXGeneraterDlg.SetResource(Resource: TEResource);
 var List: TImageSequenceList; S: string; Sequence: TImageSequence; I, Index: Integer;
 begin
@@ -112,6 +86,32 @@ begin
   end;
 end;
 
+
+function FirstFrameIndex(S: string): Integer;
+var I: Integer; Digits: string;
+begin
+  I := 1;
+  Digits := '';
+  while (I <= Length(S)) and (S[I] in ['0'..'9']) do
+  begin
+    Digits := Digits + S[I];
+    Inc(I);
+  end;
+  if Digits <> '' then Result := StrToInt(Digits) else Result := 0;
+end;
+
+function LastFrameIndex(S: string): Integer;
+var I: Integer; Digits: string;
+begin
+  I := Length(S);
+  Digits := '';
+  while (I <> 0) and (S[I] in ['0'..'9']) do
+  begin
+    Digits := S[I] + Digits;
+    Dec(I);
+  end;
+  if Digits <> '' then Result := StrToInt(Digits) else Result := 0;
+end;
 
 procedure TUnitGFXGeneraterDlg.GenerateBtnClick(Sender: TObject);
 var

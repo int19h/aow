@@ -97,8 +97,8 @@ type
     procedure EditSFX(SFX: TSFXLibrary);
     destructor Destroy; override;
     published procedure FormCreate(Sender: TObject); public
-    published procedure ILManagerComboBoxChange(Sender: TObject); public
     published procedure LayerSpinUpdate(Sender: TObject); public
+    published procedure ILManagerComboBoxChange(Sender: TObject); public
     published procedure SequenceModeBoxChange(Sender: TObject); public
     published procedure SequenceSpeedBoxChange(Sender: TObject); public
     published procedure FrameTableEditChange(Sender: TObject); public
@@ -106,13 +106,13 @@ type
     published procedure OpenLayerBtnClick(Sender: TObject); public
     published procedure CloseLayerBtnClick(Sender: TObject); public
     published procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure SequenceDisplayEditorStartUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer); public
     published procedure ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence); public
     published procedure UnitGFXNameEditChange(Sender: TObject); public
     published procedure FaceIndexSpinUpdate(Sender: TObject); public
     published procedure FaceILManagerComboBoxChange(Sender: TObject); public
     published procedure GenerateBtnClick(Sender: TObject); public
+    published procedure SequenceDisplayEditorStartUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure MoveSpeedBoxChange(Sender: TObject); public
     published procedure SequenceDisplayEditorShowImageSequence(Sequence: TImageSequence; ImageIndex, X, Y: Integer; SD: TSurfaceDesc); public
     published procedure EditStandstillSFXClick(Sender: TObject); public

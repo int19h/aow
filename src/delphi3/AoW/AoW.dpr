@@ -128,7 +128,7 @@ uses
 
 var
   InstanceMapping: THandle;
-  InstanceTTCMapEvents: aowTCMapEvents.TTCMapEvents;
+
 
 {$I AoWStart.inc}
 
@@ -144,14 +144,14 @@ begin
     Application.CreateForm(AoWTargetSelection.TTargetSelectionDlg, AoWTargetSelection.TargetSelectionDlg);
     Application.CreateForm(aowSetupEvents.TSetupEvents, aowSetupEvents.SetupEvents);
     Application.CreateForm(aowMapEvents.TMapEvents, aowMapEvents.MapEvents);
-    Application.CreateForm(aowTCMapEvents.TTCMapEvents, InstanceTTCMapEvents);
+    Application.CreateForm(aowTCMapEvents.TTCMapEvents, aowTCMapEvents.TCMapEvents);
     Application.CreateForm(AOWTitleWindow.TTitleWindow, AOWTitleWindow.TitleWindow);
     Application.CreateForm(AoWPWindows.TPopupWindows, AoWPWindows.PopupWindows);
     Application.CreateForm(AoWTBWindow.TTBWindow, AoWTBWindow.TBWindow);
     Application.CreateForm(AoWSWindow.TSWindow, AoWSWindow.SWindow);
     Application.CreateForm(AOWMWindow.TMWindow, AOWMWindow.MWindow);
     Application.CreateForm(AoWInfoWin.TIWindow, AoWInfoWin.IWindow);
-    Application.CreateForm(AOWDialogWin.TDWin, AOWDialogWin.DialogWin);
+    Application.CreateForm(AOWDialogWin.TDWin, AOWDialogWin.DWin);
     Application.CreateForm(AOWControlWin.TControlWin, AOWControlWin.ControlWin);
     Application.CreateForm(AoWUnitBanner.TUnitBanner, AoWUnitBanner.UnitBanner);
     Application.CreateForm(AoWUnitWindow.TUnitWindow, AoWUnitWindow.UnitWindow);
@@ -209,7 +209,7 @@ begin
     Application.CreateForm(aowHelpWin.THelpWindow, aowHelpWin.HelpWindow);
     Application.CreateForm(AoWCampaignJoin.TCampaignJoinDlg, AoWCampaignJoin.CampaignJoinDlg);
     Application.CreateForm(AoWItemsFoundDlg.TItemsFoundDlg, AoWItemsFoundDlg.ItemsFoundDlg);
-    Application.CreateForm(AoWGamePlayDlg.TGamePlayDlg, AoWGamePlayDlg.GamePlayDialog);
+    Application.CreateForm(AoWGamePlayDlg.TGamePlayDlg, AoWGamePlayDlg.GamePlayDlg);
     Application.CreateForm(AoWPasswordDlg.TPasswordDlg, AoWPasswordDlg.PasswordDlg);
     Application.CreateForm(AoWInfoBanner.TInfoBanner, AoWInfoBanner.InfoBanner);
     Application.CreateForm(AoWMessageDlg.TMessageDlg, AoWMessageDlg.MessageDlg);

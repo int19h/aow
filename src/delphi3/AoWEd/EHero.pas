@@ -145,14 +145,13 @@ type
     function EditLibraryHero(Hero: THero): Boolean;
     function EditHero(Hero: THero): Boolean;
     published procedure FormCreate; public  { }
-    published procedure FormDestroy; public  { }
     published procedure HeroResourceComboBoxChange(Sender: TObject); public  { }
     published procedure EditFaceBtnClick; public
     published procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect); public
     published procedure OKBtnClick; public  { }
-    published procedure ResetBtnClick; public  { }
     published procedure HeroLevelEditChange; public  { }
     published procedure AttackEditChange; public  { }
+    published procedure ResetBtnClick; public  { }
     published procedure DefenseEditChange; public  { }
     published procedure ResistanceEditChange; public  { }
     published procedure DamageEditChange; public  { }
@@ -162,6 +161,7 @@ type
     published procedure DeleteBtnClick; public  { }
     published procedure AvailableAbBoxClick; public  { }
     published procedure SelectedAbBoxClick; public  { }
+    published procedure FormDestroy; public  { }
     published procedure AddItemBtnClick; public
     published procedure DeleteItemBtnClick; public
     published procedure MainPageControlChange; public  { }

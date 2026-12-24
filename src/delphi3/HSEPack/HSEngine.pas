@@ -25,13 +25,13 @@ type
     X: Integer;
     Y: Integer;
   end;
-
-  TWalkAroundRouteCallBack = function(X: Integer; Y: Integer; var Cancel: Boolean): Boolean of object;
-
 const
   { the signature of a map file (THSEngine.SaveHSM, LoadPreviewHSM) }
   HSMID: THSMID = 'HSM'#0;
+type
+  TWalkAroundRouteCallBack = function(X: Integer; Y: Integer; var Cancel: Boolean): Boolean of object;
 
+const
   { offsets of the neighbours (HN 1..6) by column parity; 7: none }
   HNtoXYTable: array[0..1, 0..7] of XYTableEntry = (
     ((X: 0; Y: 0), (X: 0; Y: -1), (X: 1; Y: -1), (X: 1; Y: 0),

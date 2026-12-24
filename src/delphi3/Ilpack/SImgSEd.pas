@@ -4,7 +4,7 @@ unit SImgSEd;
   of a sub image (or of every image selected in the edit grid): its offset and size, its load
   mode, the file it was grabbed from, and its show mode (opaque, transparent, or blended with a
   blend mode and percentage). The sub controls are created when the panel gets a parent. }
-
+{$L+}
 interface
 
 uses

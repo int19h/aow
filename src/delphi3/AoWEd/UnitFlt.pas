@@ -32,9 +32,9 @@ type
     procedure ResetSelection;
     procedure SetShowHeroes(Value: Boolean);
     procedure SetShowUnits(Value: Boolean);
-    published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure HeroSelectionSheetEnter; public
     published procedure FormShow; public
+    published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure MapControlActivateHSM; public
     published procedure MapControlDeactivateHSM; public
   end;

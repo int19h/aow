@@ -41,15 +41,15 @@ type
     published procedure FormCreate(Sender: TObject); public
     published procedure CloseBtnClick(Sender: TObject); public
     published procedure PlayerComboBoxChange(Sender: TObject); public
-    published procedure BehaviourComboBoxChange(Sender: TObject); public
     published procedure FormShow(Sender: TObject); public
     published procedure FormDestroy(Sender: TObject); public
     published procedure AddBtnClick(Sender: TObject); public
     published procedure DeleteBtnClick(Sender: TObject); public
     published procedure UnitGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure EditBtnClick(Sender: TObject); public
-    published procedure UnitGridDblClick(Sender: TObject); public
+    published procedure BehaviourComboBoxChange(Sender: TObject); public
     published procedure DirectionChanged(Sender: TObject); public
+    published procedure UnitGridDblClick(Sender: TObject); public
   end;
 
   { TArmyHSEditor (instance size 8, VMT 00419C18) }

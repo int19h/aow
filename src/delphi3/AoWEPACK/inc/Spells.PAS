@@ -165,12 +165,12 @@ asm
   POP EBX
 end;
 function TSpell.CreateCastSpellAction: TAICastSpellAction;
-asm
-  XOR ECX, ECX
-  MOV DL, 1
-  MOV EAX, [P4CastSpellActionClass]
-  CALL TEObject.Create
+begin
+  Result := TAICastSpellAction.Create(nil);
 end;
+
+
+
 procedure TSpell.SetupCastSpellAction(A1: TAbstractUnit; A2: TAICastSpellAction);
 asm
   MOV EAX, [EAX].TSpell.FSpellID
@@ -1288,10 +1288,10 @@ begin Result := False; end;
 function TUnitSpell.ValidTargetUnit(Source, Target: TAbstractUnit): Boolean;
 begin Result := True; end;
 procedure TUnitSpell.ValidateUnitSelection(Source: TAbstractUnit; Targets: TUnitList; var Selection: Byte);
-var
+const SelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255); var
   I: Integer;
 begin
-  Selection := Selection and P4SelectionMasks[Targets.GetCount];
+  Selection := Selection and SelectionMasks[Targets.GetCount];
   for I := 0 to Targets.GetCount - 1 do
     if (Selection and (1 shl I)) <> 0 then
       if not ValidTargetUnit(Source, Targets.GetUnit(I)) then

@@ -1308,7 +1308,7 @@ end;
 procedure TMainForm.DeleteHeroBtnClick(Sender: TObject);
 begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
-  if MessageDlg(DeleteSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(DeleteSelectedHeroesStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.DeleteHero;
   if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
 end;
@@ -1317,7 +1317,7 @@ end;
 procedure TMainForm.RemoveFromMapClick(Sender: TObject);
 begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
-  if MessageDlg(RemoveSelectedHeroesRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(RemoveSelectedHeroesFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.RemoveFromMap;
   if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
 end;
@@ -1326,7 +1326,7 @@ end;
 procedure TMainForm.DeleteItemBtnClick(Sender: TObject);
 begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
-  if MessageDlg(DeleteSelectedItemsRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(DeleteSelectedItemsStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
   begin
     HSMEdit.DeselectPlaceHS;
     ItemControlGrid.DeleteItem;
@@ -1337,7 +1337,7 @@ end;
 procedure TMainForm.RemoveItemClick(Sender: TObject);
 begin
   if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
-  if MessageDlg(RemoveSelectedItemsRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+  if MessageDlg(RemoveSelectedItemsFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     ItemControlGrid.RemoveItemFromMap;
   if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
 end;
@@ -1346,7 +1346,7 @@ end;
 procedure TMainForm.RemoveLeaderFromMapClick(Sender: TObject); var Leader: TLeader;
 begin { A one-pass Leader identity after both ifs selects the original register allocation. }
   Leader := LeaderSelectionGrid.GetSelectedLeader; if (Leader <> nil) and (Leader.Owner <> nil) then
-      if MessageDlg(RemoveLeaderRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+      if MessageDlg(RemoveLeaderFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
         LeaderSelectionGrid.RemoveFromMap; repeat Leader:=Leader; until True;
 end;
 
@@ -1685,7 +1685,7 @@ var
 begin
   if AoWHSMap <> nil then
     if HSMEdit.SceneLevel <> 0 then begin
-    if MessageDlg(RemoveCurrentLevelRStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
+    if MessageDlg(RemoveSelectedLevelStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     begin
       Level := HSMEdit.SceneLevel;
       HSMEdit.SceneLevel := 0;
@@ -1694,7 +1694,7 @@ begin
       LevelUpBtn.Enabled := LevelDownBtn.Enabled;
       MORPageControl.ActivePage := SurfaceSheet;
       AoWHSMap.SetModified;
-    end; end else ShowMessage(CannotRemoveSurfaceRStr);
+    end; end else ShowMessage(CannotRemoveSurfaceLevelStr);
 end;
 
 procedure TMainForm.AddMapLevelClick(Sender: TObject);

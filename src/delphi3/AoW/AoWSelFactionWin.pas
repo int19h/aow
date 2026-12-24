@@ -151,7 +151,7 @@ begin
   begin
     DSphere.Visible := True;
     LSphere.Visible := False;
-    TopLbl.Text := TranslateRStr(CultOfStormsRStr);
+    TopLbl.Text := TranslateRStr(StormsRStr);
   end;
 end;
 

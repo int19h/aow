@@ -92,5 +92,5 @@ function CreateStrikeCA(A1, A2: TCombatObject; A3: Boolean): TStrikeCA;
 procedure Register;
 function ValidateAoWEngine: Boolean;
 
-var
-  MovePointTables: array[0..255] of TMovePointTable; { $558EA040 }
+
+

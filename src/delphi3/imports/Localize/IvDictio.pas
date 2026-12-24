@@ -43,6 +43,18 @@ type
     procedure SetDictionaryName(const Name: string);
     procedure SetLanguage(A1: Integer);
     function Translate(const S: string): string;
+  published { the names of the original; a descendant's type information counts them }
+    property DictionaryName: Integer read FLanguage;
+    property PrimaryLanguage: Integer read FLanguage;
+    property SubLanguage: Integer read FLanguage;
+    property Language: Integer read FLanguage;
+    property Binding: Integer read FLanguage;
+    property Options: Integer read FLanguage;
+    property MissingTranslation: Integer read FLanguage;
+    property Euro: Integer read FLanguage;
+    property CheckLevel: Integer read FLanguage;
+    property OnLanguageChange: Integer read FLanguage;
+    property OnLocaleChange: Integer read FLanguage;
   end;
 
   { TIvCustomTranslator (instance size 84, VMT 00405464) }

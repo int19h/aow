@@ -34,6 +34,8 @@ type
     published procedure TCMapTurnChanged; public  { draft }
   end;
 
+var
+  TCMapEvents: TTCMapEvents;
 
 implementation
 
