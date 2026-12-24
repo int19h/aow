@@ -28,8 +28,7 @@ U = ';'.join([SRC] + [os.path.join(SRC, d) for d in ('Dcpack', 'Gfxepack', 'Ilpa
 out = D.replace('/', chr(92)) + chr(92) + 'o'
 os.makedirs(out, exist_ok=True)
 r = subprocess.run([r'C:\Tools\Delphi3\BIN\DCC32.EXE', '-B', '-Q', '-U' + U, '-O' + SRC, '-E' + out, '-N' + out, '-LE' + out, '-LN' + out, 'hp.dpk'], cwd=D, capture_output=True, text=True)
-for f in os.listdir(D):
-    if f.endswith('.drc'): os.remove(os.path.join(D, f))
+if os.path.exists(os.path.join(D, 'hp.drc')): os.remove(os.path.join(D, 'hp.drc'))
 msgs = [l for l in r.stdout.splitlines() if 'Error' in l or 'Fatal' in l]
 if msgs: print('\n'.join(msgs)); sys.exit(1)
 def exps(p):
