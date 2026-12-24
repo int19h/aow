@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import match
+import peraw
 
 
 def _literal(img, va):
@@ -96,17 +97,16 @@ def _assert_imports(img):
     A module can import it twice (two hashes), so match.find_import_thunk,
     which returns one, is not enough.
     """
-    match.parse_imports_once(img)
     cells, thunks = set(), set()
-    data = bytes(img.data)
-    for entry in getattr(img.pe, 'DIRECTORY_ENTRY_IMPORT', []):
+    data = img.mapped()
+    for entry in peraw.imports(img):
         for imp in entry.imports:
-            if imp.name and imp.name.decode('latin1').split('@')[:2] == ['System.', 'Assert']:
+            if imp.name is not None and imp.name.split('@')[:2] == ['System.', 'Assert']:
                 cells.add(imp.address)
                 pattern = bytes([0xFF, 0x25]) + struct.pack('<I', imp.address)
                 offset = data.find(pattern)
                 while offset >= 0:
-                    thunks.add(img.base + offset)
+                    thunks.add(img.image_base + offset)
                     offset = data.find(pattern, offset + 1)
     return cells, thunks
 
@@ -122,26 +122,27 @@ def _argument(img, args, reg, kind):
     return text if text is not None else '<%s: 0x%x, no %s string there>' % (reg, value, kind)
 
 
-def asserts(path):
+def asserts(path, image=None):
     """(line, filename, message, call address) of every call to System.@Assert.
 
     line is an int, or a `<ecx: ...>` text when the call does not pass an
     immediate; no call is left out.
     """
-    img = match.Image(path)
+    img = image if image is not None else peraw.Image(Path(path).read_bytes())
     cells, thunks = _assert_imports(img)
     if not cells:
         return []
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
+    mapped = img.mapped()
     rows = []
-    for section in img.pe.sections:
-        if not section.Characteristics & 0x20000000:  # IMAGE_SCN_MEM_EXECUTE
+    for section in img.sections:
+        if not section['characteristics'] & 0x20000000:  # IMAGE_SCN_MEM_EXECUTE
             continue
-        lo = section.VirtualAddress
-        data = bytes(img.data[lo:lo + section.Misc_VirtualSize])
+        lo = section['rva']
+        data = mapped[lo:lo + section['virtual_size']]
         for position in range(len(data) - 4):
-            call = img.base + lo + position
+            call = img.image_base + lo + position
             if data[position] == 0xE8:
                 target = (call + 5 + struct.unpack_from('<i', data, position + 1)[0]) & 0xFFFFFFFF
                 if target not in thunks:
@@ -162,13 +163,13 @@ def asserts(path):
 
 def _functions(path):
     """(start addresses, names) of the module's functions, or None."""
-    img = match.Image(path)
+    img = peraw.Image(Path(path).read_bytes())
     signature = Path(__file__).resolve().parents[1] / 'data' / 'signatures' / (os.path.basename(path) + '.json')
     mapfile = os.path.splitext(path)[0] + '.map'
     found = []
     if os.path.isfile(mapfile):
         syms, _ = match.map_symbols(mapfile)
-        base = img.base + img.pe.sections[0].VirtualAddress
+        base = img.image_base + img.sections[0]['rva']
         found = [(base + off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001']
     elif signature.is_file():
         found = [(int(row['addr'], 16), row['name']) for row in json.loads(signature.read_text())]

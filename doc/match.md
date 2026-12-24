@@ -13,21 +13,23 @@ local variable order, loop shape.
    a function). The decompiled C in `data/decomp/` gives the logic; the disassembly gives the shape.
 2. Write the method in `src/delphi3/*.pas` (Delphi 3 syntax, CRLF line endings, `uses Consts` for the
    list error strings). Keep the original instance layout and VMT order from `data/classes.json`.
-3. Build: `C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B "-UIlpack;Gfxepack" matchtest.dpr` in `src/delphi3` (ImageLib comes from the Ilpack sources). The host program
-   references every class so that smart linking keeps the methods; a method that is not referenced
-   shows up as "not in map".
-4. Compare: `python tools/match.py --quiet --alias src/delphi3/match-aliases.json
-   src/delphi3/matchtest.exe src/delphi3/matchtest.map "<game dir>\Enginep.dpl"
+3. Build: `python tools/buildgame.py build <new build dir>` compiles every module from a copy of the source.
+4. Compare: `python tools/checkall.py --runtime <build dir> --out <new dir>` runs all checks on all
+   modules; group names at the end select some of them. For one class, `python tools/match.py --quiet
+   --alias src/delphi3/match-aliases.json <build dir>/Enginep.dpl <build dir>/Enginep.map "<game dir>\Enginep.dpl"
    data/signatures/Enginep.dpl.json TPropertyTable TIntegerList ...`. Call, jump and absolute
    addresses are masked; on-exception tables after `jmp @HandleOnException` are skipped. `--show
    Method` prints both streams side by side. The alias file maps nested functions and unit
    procedures that Ghidra named `FUN_xxxxxxxx` to map symbols (`"DefaultRun<TByteList.SaveToStream"`
    picks the nested function emitted right before that method; `"5551761c:5"` names a function
    Ghidra did not create).
-5. When a method differs, try source variants: append variant copies of one method to its class,
+5. When a method differs, `python tools/storecheck.py status <build dir>` shows where the files begin to
+   differ. Try source variants: append variant copies of one method to its class,
    build, and compare each one against the original.
 
 ## State (2026-10-19)
+
+The counts in this section are history: all files are byte-identical now.
 
 | unit / class | functions | matched |
 |---|---|---|
@@ -55,16 +57,12 @@ local variable order, loop shape.
 Enginep.dpl as a whole: 893 functions, 871 identical (2026-10-20). The Engine unit alone: 735 functions,
 717 identical (51,385 of 54,872 bytes); the value lists are back in it since 2026-10-20: every method of every class of the original Engine unit is
 written, plus the FMemStr unit. The 18 that differ are one register choice each (below); the five `Assert` line numbers
-match since the unit has the original's layout. `src/delphi3/matchpkg.dpk`
-builds the same units as a package, the way the original was built; the package code is identical
-to the program code. The Delphi 3.0 compiler from the original release CD (March 1997) gives worse
+match since the unit has the original's layout. The Delphi 3.0 compiler from the original release CD (March 1997) gives worse
 results (argument evaluation order differs in 20 more functions), and the 3.02 patch does not change
 DCC32.EXE, so the installed compiler is the right one.
 
 Every unit of Enginep.dpl is written. They build against the recovered ImageLib of Ilpack.dpl
-(`src/delphi3/Ilpack`), which uses GFXE (`src/delphi3/Gfxepack`). The small units have their own host
-programs (`hosts/misc.dpr`, `hosts/ui.dpr`) and alias files (`aliases/*.json`); build them from
-`src/delphi3/hosts` with `"-U..;..\Ilpack;..\Gfxepack" -O..`.
+(`src/delphi3/Ilpack`), which uses GFXE (`src/delphi3/Gfxepack`).
 
 ## What the compiler does (learned from the matches)
 
@@ -322,13 +320,167 @@ text (reverted in 3cac2e4). The first run of the address check found 337 suspect
 the game modules; in a sample of 20, 15 were real (`TLeader` for `THero`, swapped VMTs,
 "Holy Woods" for "Holy Ground", `CompareStr` for `CompareText`).
 
+`tools/match_fields.py` decides what an address is. An immediate or displacement is an address
+only when the image's base relocation directory has a HIGHLOW at exactly its four encoded bytes;
+a direct relative transfer is a target. Any other field is a literal and is compared by value,
+even when the value lies inside an image (a colour such as $678376, or `[ebp+$402000]`). When
+the directory is missing, stripped, malformed or partial, every encoded field and every data
+word is unverified, even one with a record exactly on it: the row equals no other row, not even
+its own copy, and it is no address evidence. An immediate whose bytes the decoder does not
+locate (ENTER, a far pointer) is unverified unless coverage is complete. Any known record, of any
+type, that touches an instruction anywhere but exactly on one of its four-byte fields makes the
+whole instruction unverified. A directory that could not be read to its end (truncated,
+malformed, outside initialized data) is opaque: the loader may patch bytes no record names, so
+every instruction is unverified. A missing or stripped directory patches nothing. A data word is
+read through `reloc_index.read`: a short, zero-filled, cross-section or unmapped word is
+unverified. The same rule applies to exception class words and
+handler pointers (a null class word stays a literal), case table bases and entries, absolute
+call slots, import thunk cells, and VMT class-name and type-information words. A word read as a
+count or an identifier must be a checked literal: exception descriptor counts (in the closure,
+the graph, the exception tables and the legacy decoder), the selector bound of a case dispatch
+and resource identifiers. `tools/reloc_index.py`
+holds the index: every relocation record as (address, size, type), complete only when nothing
+in the directory is missing, malformed, overlapping or unsupported; a checked query on an
+incomplete index raises instead of answering empty. Its `read` returns a span's status (ok,
+bad_length, unmapped, cross_section, short_raw or zero_fill), the bytes only when ok, and every
+relocation record that meets the span, including one that starts before it. Zero fill is only
+the part of a section past its declared raw data; bytes the file should hold but does not (a
+truncated file) are short_raw, and a function's bound stops where the file's bytes do.
+
 Case dispatch data and scalar constant loads are also part of MATCH. The shared decoder
 uses the selector's `cmp`/unsigned-branch bound to read every dword address entry, including
-entry zero, and compares sparse byte-index tables without masking. Direct memory reads
+entry zero, and compares sparse byte-index tables without masking. The bound counts only when
+it is proved on every path: `CMP r32, imm`, `JA` (imm+1 cases) or `JAE` (imm cases), an
+optional `MOVZX r32, byte [r32+index]` (or `MOV low8, byte [r32+index]` for at most 256 cases)
+and `JMP dword [r32*4+table]`, all on the same register with flat 32-bit addressing. After the
+closure, every instruction after the `CMP` must be entered only by fallthrough from the one
+before it: no branch, arm, handler, call or root may enter the guard, the load or the jump,
+and the guard may not branch into its own dispatch. A dispatch that fails is retracted (its
+arms are no evidence, the closure is recomputed) and the failure stays. A table without such a
+bound, such as an unguarded assembler table, is an unproved dispatch and never a MATCH; its
+run of plausible pointers is shown only as a diagnostic. Index bytes and entries must lie in
+initialized read-only data; every entry needs its HIGHLOW and a target inside the function,
+and index bytes may not carry one. Direct memory reads
 of initialized read-only cells with no overlapping relocations compare their contents at
 the operand's width. Mutable globals, pointer cells with relocations, indexed arrays and
 data reached through pointers still need separate checks; equal scalar bytes do not prove
 the identity of the object being read.
+
+Each side of a pair is bounded on its own and compared through what the entry reaches
+(`match_flow.analyze_pair`, shared by match, addrcheck, casecheck and callcheck).
+The original's bound is the next start of any signature or `address:size` alias of the binary
+(sibling groups' claims included), or the end of its code section; the compiled bound is the
+next CODE map start or the section end. A declared size is only a hint: a hint past the bound,
+an invalid hint or two different alias sizes without a signature is an incomplete extent.
+From the entry the closure follows fallthrough, both branch edges, loops, local calls,
+case arms, exception descriptors and their handlers, and finally pushes; RET stops. A
+recognized finally or descriptor push is an entry edge of its target whether or not that target
+was decoded first, so the dispatch and slot proofs see it; each root is tried once, and one
+analysis has one decode budget across all its rounds. A jump
+or a direct call out of the bound must reach a known start, an import thunk or a helper (an
+import thunk is six initialized bytes in an executable section, `JMP dword [cell]` with a lone
+HIGHLOW on the cell operand and the cell one of the image's import address cells; addrcheck
+names and resolves thunks by the same test, `match_fields.thunk_cell`, and a `JMP` through any
+other cell is local code or an unknown routine); the
+address and call layers compare only such a callee, so a call to an unnamed routine (one with
+no signature on the original, no map symbol on the compiled side) leaves the extent incomplete. An unexplained outside
+target, a fallthrough past the bound, a target inside an instruction or table, an instruction
+cut by the bound or a decode failure is an incomplete extent, never a MATCH. RET, `CALL r/m`
+and `JMP r/m` take their targets from data, so every relocated pointer into the function itself
+must name a reached instruction start, claimed data (a table, an index, a descriptor), a
+read-only relocation-free constant at a direct load's width, or a recognized literal: an
+AnsiString (refcount -1, length, characters, NUL), printable text up to a NUL, or a ShortString of
+printable characters. Constants and literals are claimed and compared byte for byte. Any other
+local pointer (unreached code such as `PUSH label; RET`, a set or record constant) is an
+`unfollowed_local_pointer`, an incomplete extent, and so is a pointer into an instruction, also
+a relocated word elsewhere in the image that points strictly inside a reached instruction. A
+word that points into an unreached gap of the bound names another routine or data there; that
+code is not this function's and is not compared. An indirect call leaves the function, and its
+callee is a question for the address and call layers. This
+assumes that code addresses are not computed by arithmetic and that a recognized literal is
+read as data, not executed. Unreached padding and data are ignored. The reached rows are compared in address order, and a relocated pointer
+into the function itself (a finally label, a string literal) must have the same offset on both
+sides. The byte totals stay the signatures' nominal sizes; match prints the instruction and
+data bytes the closures reached on a separate line. Each side's analysis keeps everything it
+saw: the claimed spans (instruction, table, index, exception descriptor, out-of-line tables
+included), the unclaimed gaps inside the bound, which are neither compared nor counted, and
+every typed field with its address, width, role, target, relocation and owner. A claim keeps
+its full span and its origin; storage that several origins share must be the same span of the
+same kind (each origin is listed), any other overlap, out-of-line storage included, is an
+incomplete extent, and every data field must lie in a span its own origin claimed. Only pooled
+constants may overlap each other (Delphi lets a byte load read the first byte of a dword
+constant); each is a checked read-only direct load with its own span, origin and row. A
+store, a transfer (`CALL`/`JMP` through the cell) or a read whose reach is not proved through a
+local cell makes it an `unfollowed_local_pointer`, not a constant.
+
+Some Gfxepack assembler routines keep code labels in their stack frame: `LEA r32, [label]`,
+`MOV [EBP-n], r32`, later `JMP dword [EBP-n]`. `tools/match_slots.py` follows such a jump only
+where it proves the slot's content on every path, by a finite path-sensitive interpretation
+from the entry. It needs a stable frame (`PUSH EBP; MOV EBP, ESP` and a fixed allocation) and
+tracks ESP relative to EBP (or unknown), the registers and the aligned four-byte slots of the
+locals. A label comes only from `LEA r32, [disp32]` with a HIGHLOW exactly on the displacement
+and a target inside the function. Any other write that can reach a slot kills it: a partial or
+ESP-relative store, an implicit stack write while ESP is unknown, a call, a string operation or
+a store through any register. Only a listed set of plain instructions is stepped; anything
+else (calls, string operations, `ENTER`, `PUSHAD`, MMX and FPU stores) loses the frame.
+
+One classifier, `match_fields.access`, decides for every checker (the closure's constants,
+the scalar constant comparison, the slots and addrcheck) whether a memory operand is read,
+written, a transfer or only an address, and how far it reaches. The mode is decided by
+position (the source of a two-operand instruction, `CMP`, `TEST`, `BT`, `PUSH`), never by the
+decoder's access flags. The reach is the operand's width, or the full size of what the
+instruction touches where that differs (`FXSAVE`/`FXRSTOR` 512, `FNSAVE`/`FRSTOR` 108,
+`FNSTENV`/`FLDENV` 28, a far pointer or descriptor-table register 6, `BOUND` both limits,
+`CMPXCHG8B` 8), or it is not proved: `BT`/`BTS`/`BTR`/`BTC` with a register bit offset
+reach `EA + 4*(offset >> 5)`, a repeated string operation runs `ECX` elements, and 16-bit
+addressing, an FS- or GS-relative operand and an operand of unknown size are not bounded
+either. A write of unproved reach kills every slot, a read of unproved reach of a read-only
+cell is an `unverified_constant`, and addrcheck counts such a site as variable. `PUSH` and `POP` move ESP by their real
+width, and only 32-bit pushes and pops of general registers (pushes also of immediates and dwords)
+are modelled; a 16-bit or segment push or pop, `POP ESP` and `POP` to memory lose the frame. Stack
+adjustments, frame displacements and the displacement of a destination-cursor `LEA` must be
+literal fields. An unknown ESP alone is harmless
+while the stack is not used (some loops count with `DEC ESP`); a saved ESP can be restored. After the frame is torn down
+nothing is used. Roots, exception handlers and helper returns start with nothing known. At a
+slot jump every reaching state must hold a label, each state continues
+at its own label, and the closure is recomputed with those edges; a jump that fails once stays
+an unresolved indirect jump. Nothing is inferred from matching unknowns.
+
+Stores through EDI would kill every slot, but ten Gfxepack routines copy rows into a
+caller's buffer that way: `RegisterBltRect`, `BltTransparent555`, `BltTransparent565`,
+`RemapSurface16to08`, `RemapSurface16to16`, `RemapSurface16to32`, `RemapSurface555to32`,
+`RemapSurface555to565`, `RemapSurface565to32` and `RemapSurface565to555`. For these alone the
+checker assumes a documented precondition: the destination buffer the caller passes does not
+overlap the routine's own frame (its locals, saved registers, return address and arguments).
+The routines are bound by original address and a digest of their bytes, inside the shipped
+`Gfxepack.dpl` only (its file name and the SHA-256 of the whole file), and the compiled side
+of the pair uses the original's contract. EDI counts as the destination cursor only when it is
+loaded from the declared destination argument (`[EBP+18h]`, or `[EBP+1Ch]` for the
+`RemapSurface16to*` routines) and then moved only by saved cursor loads and stores, `INC`,
+`LEA [EDI+constant]` or `ADD EDI` with the routine's row stride. Only `MOV byte, word or dword
+[EDI+constant], reg` through that cursor is admitted, and each admitted store is a row that must
+correspond on both sides. A stack-derived EDI, another destination or any other store still
+kills the slots. No other routine gets a non-alias assumption.
+
+One range check decides which bytes are initialized constant data, for these scalar reads
+and for addrcheck's pooled constants (`match_fields.checked_read`): the span has a positive
+width, does not wrap, lies wholly inside one section's virtual size and raw data, and no
+HIGHLOW `[r, r+4)` intersects it, so a relocation starting up to three bytes before the
+read counts. Unknown relocation coverage never passes. addrcheck accepts one original
+constant with two compiled partners (or the reverse) only when both slices pass, the
+original is read-only, the bytes are equal, every use of the pair is a direct read of one
+width on both sides, and every relocated reference that can touch either slice is a
+direct read, on the compiled side wholly inside the slice: a read starting before it, a
+write over it, an LEA, an indexed access or an escaping pointer into it keeps the bijection
+finding. A direct access counts for the bytes it covers, at whatever distance it starts.
+Nothing bounds any other reference (indexed or based, a register-selected bit string, LEA,
+an immediate address, a site outside the matched code): a map symbol or signature is a name,
+not a limit on how far an index reaches, so one such reference anywhere on a side blocks
+every exemption on that side. In practice no real image qualifies, so the exemption is
+inert and a split or merged pool keeps its bijection finding. Whether an operand is written
+and how far it reaches is decided by `match_fields.access`, since the decoder marks some
+stores (FSTP, MOVQ, CMPXCHG8B) as reads and gives a register-selected bit string the width
+of one dword.
 
 `tools/casecheck.py` takes the same arguments as `match.py` and audits tables even in
 functions whose instructions differ. Optional `--json FILE` writes the inventory and
@@ -350,9 +502,7 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   those are unsettled, not evidence of a wrong target or of equivalence. Computed or indexed
   indirect dispatches remain unresolved. It compares selectors, not receiver types or arguments. After `python tools/buildgame.py build <build>`, run
   `python tools/callcheck.py --build <build> --json <report.json>` to audit every runtime module
-  and the three link-only import packages. A nonzero exit includes coverage diagnostics. The AoW
-  comparison host also retains E2GameFlow.StartGame: smart linking previously removed this
-  duplicate while the aliases measured only AoWWinMan.StartGame, hiding its wrong calls.
+  and the three link-only import packages. A nonzero exit includes coverage diagnostics.
   A call pair is a `changed_call_target` when either target is bound, by an alias or a name
   pairing, to a routine the other side's target is not, even if one side has no name
   (`TTCMapEvents.TCMapActivateMap` called `FUN_00457584` in the original and
@@ -383,7 +533,31 @@ The following checks complement MATCH. Each accepts the arguments of `tools/matc
   A compiled body that another group of the same binary pairs is not an unpaired row of this group.
 
 `tools/ownership.py` is the only resolver those checkers use, and its claim registry is the
-only place that decides a conflict or a second measurement. A signature pairing, an alias, a
+only place that decides a conflict or a second measurement. `ownership.locate` places every
+signature and alias once, in CODE only: a key that names a unit (`Unit.Name`,
+`Unit.Class.Method`, including a renamed class) is placed inside that unit's map range, and
+`Name<Owner` is the closest `Name` before the one eligible `Owner` in Owner's unit: every
+`Owner` occurrence the required unit allows is eligible, whether or not a `Name` precedes it,
+and exactly one must remain. A two-part key `Head.Tail` names a unit when `Head` is a unit of
+the map. Otherwise the value it is placed by decides, never whether some unit declares a class
+called `Head`: a dotted value (`Class.Method`) makes the key a class method, which names no
+unit, also when the class was renamed; a bare value makes `Head` a required unit. A signature
+without a separate map name is `Class.Method` only when the map has that exact symbol. A key's
+unit is required even when the map has no such unit. A
+missing or repeated occurrence where a unit is required, or an ambiguous owner, is reported as
+not placed; it never falls back to another unit's copy. Only an executable's `Class.Method`
+signature keeps its first CODE occurrence. match, addrcheck, casecheck and callcheck use that
+placement instead of resolving the spelling again. An alias hides a signature only when both
+are the same original address placed at the same occurrence and name the same routine (the
+same identity, or, when one key is an address key (`FUN_`, `address:size`) that spells no
+routine, the same map symbol at that occurrence); the signature, with its real size, is then
+the measurement. Two named keys that spell different routines at one original address
+(`A.F` and `A.T.G`) are an alias conflict even when both resolve to one map symbol. Two
+routines at one address and
+occurrence are both kept and are an alias conflict, and a sibling group's alias suppresses
+only its own routine's claim. A routine whose original address is in conflict gives no
+positional address evidence. An alias for `B.F` does not hide `A.F` because both are spelt
+`F`. One identity placed at two compiled bodies is an alias conflict. A signature pairing, an alias, a
 sibling group's signature or alias, and a copy are claims. A copy is recorded and does not
 conflict, and it does not bind a compiled call.
 
@@ -399,35 +573,42 @@ conflict, and it does not bind a compiled call.
 | program `.pas` | After initializers, a program owns each unit in its directory. |
 | multi-map | A signature's identity is its key. The host map need not contain the symbol. One identity is measured by the group whose units own it, otherwise by the earliest group. |
 
-- `tools/equiv.py` proves a differing function equivalent to the original with z3: cut points at
-  block entries, Houdini invariants, calls as uninterpreted functions of their target, arguments
-  and memory. Anything it does not model fails closed. Since 7b3f9b7 it relates the two private
-  frames by a slot mapping, accepts different saved-register sets and models constant `rep movs`
-  and `rep stos`; it proves 125 of 491 differing functions. Its mutation test (4,093
-  single-instruction changes of matching functions, including frame-offset, dropped-restore and
-  rep-count changes) accepts no non-equivalent change. The test found two unsound proofs in the
-  first version (implicit BX arguments, dynamic dispatch); both are fixed. Most remaining failures
-  are state correspondences it cannot infer (230) and global addresses it cannot pair (71).
-
-"Register choice" leftovers are not proven equivalent by default. Rewriting a near miss until it
-matches is cheaper than proving it, and finds bugs: the first round
-fixed 96 of 171 functions and about 20 real behavior differences. A rewrite counts only when the
-address check stays clean for it.
+A rewrite of a near miss counts only when the address check stays clean for it. The first round fixed
+96 of 171 functions and about 20 real behavior differences.
 
 ## Coverage sweep (2026-12-15)
 
-`tools/modules.py` lists every module with recovered source: the source directory, the host
-program, the unit path, the units, the alias files and the AoWEPACK parts. Vcladdon, Localize and
-ims are link-only. AbilityP is measured with the rest. v1.36 does not load it, so the game build
-leaves it out.
+`tools/modules.py` lists every module with recovered source: the source directory, the units, the alias
+files and the AoWEPACK parts. Vcladdon, Localize and ims are link-only. v1.36 does not load AbilityP, so
+neither the game build nor the checks include it.
 
-`python tools/checkall.py --out DIR` builds each host and runs match, addrcheck, casecheck and
-callcheck. `sh tools/checkall.sh` calls that. `--source head` compiles the committed tree, and
-the checkers read that tree's aliases and interface slices. `--source worktree` uses the
-working tree for both. From the repository root the equivalence tests are
-`python -m unittest discover -s tools/equiv_tests -t tools`. The tests import the checkers
-from `tools` and use package-relative imports, so `python -m unittest discover tools/equiv_tests`
+`python tools/checkall.py --runtime BUILD --out DIR` runs match, addrcheck, casecheck and callcheck on
+a finished build, with the build's own copy of the source for aliases and interface slices. DIR must be
+new, empty or an earlier `--out` of this tool, which carries the marker file `.aow-output`. A DIR that is,
+contains or lies inside the repository, the installed game, the compiler, the build workspace, the lock
+file or a junction root is refused before anything is written, not even an error summary. `buildgame.py`
+refuses its build directory and game copy the same way (`tools/owned.py`).
+
+dcc32 3.02 can compile a routine differently when only the path text of a dependency changes (Assert
+embeds it; `GetSongName` and `Format<FmtTurnsStr` changed their `try` epilogue). So `buildgame.py`
+compiles under the original-paths lock, in one fixed workspace next to the lock file, whatever the build
+directory is. From the repository root the tests of the tools are
+`python -m unittest discover -s tools/tests -t tools`. The tests import the checkers
+from `tools` and use package-relative imports, so `python -m unittest discover tools/tests`
 does not discover them.
+
+dcc32 also changes a `try/finally` exit now and then with the same inputs and paths. The three
+routines where this was seen (`AoWE.Format`, `TAoWEngine.RegisteredTo`, `Sound.GetSongName`) are in
+`UNSTABLE_SITES` of `buildgame.py`: the build looks at their bytes and compiles the module again when
+they have the other form. If another routine does it, `storecheck.py status` reports the file and
+names the routine; build again, and add the routine to that list.
+
+What the four checkers do not see: a table in DATA that code reaches only through a pointer can
+change while every routine still matches. They compare the bytes that a routine reads directly.
+`storecheck.py status` compares every byte of a runtime build and names the changed variable.
+
+The rest of this section is history. Its counts come from separate host programs that linked one
+package each and are gone; `--runtime` checks the game's own modules instead.
 
 On d2713b0 the fifteen groups the old script named match 4089 of 4191. AoWEPACK matches in parts:
 P1 1310/1342, P2 991/1013, P3 364/375, P4 709/721, P5 855/895, P6a 479/491, P6b 473/492, P6c 309/310,
@@ -461,8 +642,8 @@ global name, so the address check reports 0 name conflicts in those 515 function
 at that address is gone. AoWEd.exe is 827 of 865 (83341 of 90518):
 `TAbilitySelectionDlg.CreateSelection` matches, and 818 of 864 remains the 2026-10-23
 measurement. P2 is 1005 of 1031 (90829 of 106860). Fourteen of the eighteen newly named routines
-match; `P2InitializeMovePoints`, `RegistrationCode`, `P2RegisterTouches` and
-`P2RegisterEnhancements` differ. P6c is 309 of 311 (38405 of 38687); `BltColumn` differs.
+match; `InitializeMovePoints`, `RegistrationCode`, `RegisterTouches` and
+`RegisterEnhancements` differ. P6c is 309 of 311 (38405 of 38687); `BltColumn` differs.
 P4 is 699 of 711 (64804 of 66152). Its ten `Register` routines belong to P6c, where they still
 match. P7 is 704 of 737 (79302 of 88560). `AoWEReg` belongs to P8, where it still matches.
 P5 stays 856 of 896 after `ConstructRoad` was recovered. Every other group keeps both its
@@ -562,23 +743,6 @@ drops Gfxepack's three false findings on `GFXE.TDIBSurface.Cls` (two `call_seque
 one `changed_call_target`). `GFXE.FillInt` and `GFXE.FillTrippleByte` meet at `0x55004868`. No
 other module's counts moved. P7's `changed_call_target` stays 1, and AoW's stays 6.
 
-`python tools/placeholders.py --build DIR --out data/placeholders.json` reads that build's
-`src/delphi3` tree for aliases and interface slices. Part slices are taken from the tree being
-read, and a source path is recorded as `src/delphi3/...` relative to that tree, including when
-`AOW_COVERAGE_SOURCE` points at a single `src/delphi3`. It
-lists source stubs whose original body is real, and original routines with no source
-counterpart. A constant result
-includes a negative literal and an enum-shaped name, and a placeholder may be a typecast
-`inherited`, several such statements, or a smart-linked-out routine whose name matches an
-original. A pair that matches is the original body, so it is not a stub. Unit initialization
-and finalization belong to the unit source and are not counted as missing. The sweep finds 5
-stubs, AbilityP's empty `Register*Abilities` procedures, 410 to 1987 bytes; nothing in a module
-the game loads calls them. `ConstructRoad` matches the original and is not a stub. Another 1,365
-paired routines have an empty, constant or inherited body and match the original. 295 original
-routines have no source counterpart: 241 still carry a `FUN_` name, 51 are the packages'
-`@GetPackageInfoTable`, `@PackageLoad` and `@PackageUnload` exports, and the rest are the two
-program `entry` points and the resourcestring `EStreamWriteErrorStr`.
-
 The original's Assert filenames show AoWE's original layout: one include file per topic under
 `D:\AoWDev\AoWE\inc\` (`AoWHSMap.PAS`, `Ability.PAS`, `Combat.pas`, `CombatPredictor.pas`,
 `UnitHS.PAS`, `AoWAb.PAS`, `AIGroup.pas`, `MoveT.PAS`, ...). Since c6464b5 our AoWE has the same 19 include files in address order
@@ -607,12 +771,12 @@ from the original paths instead of faking them: every Assert is a plain `Assert`
 holds `Hsmedit.pas`, is the `-U` text `d:\gengine\hsengine\edit`), AoWEPACK `D:\AoWDev\AoWE`,
 AoWTCPCK `D:\AoWDev\AoWTC` and AoW `D:\AoWDev`. When checkall.py or buildgame.py compiles a
 project in one of those directories, `tools/original_paths.py` points a junction at the original
-path to the directory of the tree being built (checkall's extracted tree, buildgame's copy), starts
+path to the directory of the tree being built (buildgame's copy), starts
 dcc32 there, and passes every other path absolute, because a relative `-U` entry would resolve
 against the original path. buildgame also passes the project directory with `-R`, so the packages'
 `{$R '..\..\res\X.res'}` still finds the resources. A project in any other directory, and
 dcc_probe.py, compile as before. An `in '..\Dir\Unit.pas'` clause cannot be used in a project
-that builds from an original path; the AoW host names VideoP and aowDPlay through `-U` instead.
+that builds from an original path.
 
 `D:\AoWDev` and `D:\GEngine` are single places on the machine, so builds take turns: staging,
 compiling and removing the junction happen under an exclusive lock: the build opens

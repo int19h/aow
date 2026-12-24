@@ -1,84 +1,44 @@
-"""Build every coverage group and run match, addrcheck, casecheck and callcheck.
+"""Check every routine of a game build with match, addrcheck, casecheck and callcheck.
 
-The groups come from tools/modules.py. One host program is compiled once when
-several groups share it (the AoWEPACK parts). Usage, from the repository root:
+    python tools/checkall.py --runtime BUILD --out OUT_DIR [group ...]
 
-    python tools/checkall.py --out OUT_DIR
-    python tools/checkall.py --out DIR Gfxepack P1
+BUILD is a build directory of tools/buildgame.py. Every group of
+tools/modules.py whose module is in the build is checked against that module's
+file and map, with the build's own source snapshot (BUILD/src) for the alias
+files and interface slices, and match lists every compared row. The build's
+manifest must be complete and every product must match it. Nothing is compiled.
 
---source head compiles git archive HEAD (the committed tree). --source worktree
-compiles the src/delphi3 tree as it is. Checkers read aliases and interface
-slices from that same tree (AOW_COVERAGE_SOURCE), not from a later edit.
-Build products stay under --out. A host in a directory that has an original path
-(modules.ORIGINAL) compiles from that path, see tools/original_paths.py.
-A checker that finds differences still leaves its log; a failed build stops
-the run. The summary is out/summary.json.
+OUT_DIR must be new, empty or an earlier --out of this tool (owned.py). A
+checker that finds differences still leaves its log. The summary is
+OUT_DIR/summary.json.
+
+storecheck.py status answers whether the files are equal. This tool says which
+routine is not, and whether a routine of another build still means the same.
 """
 import argparse
-import io
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tarfile
 from pathlib import Path
 
 import modules
 import original_paths
+import owned
 
 ROOT = modules.ROOT
 CHECKS = ('match', 'addr', 'case', 'call')
+TOOL = 'checkall.py'
 
 
 def revision():
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT).decode().strip()
 
 
-def extract_source(out, kind):
-    destination = out / 'src'
-    if destination.exists():
-        shutil.rmtree(destination)
-    destination.mkdir(parents=True)
-    if kind == 'head':
-        payload = subprocess.check_output(['git', 'archive', 'HEAD', 'src/delphi3'], cwd=ROOT)
-        with tarfile.open(fileobj=io.BytesIO(payload)) as archive:
-            archive.extractall(destination, filter='data')
-    else:
-        shutil.copytree(modules.SOURCE, destination / 'src' / 'delphi3',
-                        ignore=shutil.ignore_patterns('*.dcu', '*.exe', '*.dpl', '*.dcp',
-                                                      '*.map', '*.drc'))
-    return destination / 'src' / 'delphi3'
-
-
-def compile_host(item, source_root, out):
-    directory = modules.host_dir(item, source_root)
-    dest = out / 'hosts' / item['name']
-    if dest.exists():
-        shutil.rmtree(dest)
-    dest.mkdir(parents=True)
-    log_dir = out / 'logs'
-    log_dir.mkdir(parents=True, exist_ok=True)
-    print('BUILD ' + item['name'], flush=True)
-    with original_paths.staged(source_root, directory) as (cwd, translate, run):
-        units = ';'.join(translate(directory / part, part) for part in item['unit_path'].split(';'))
-        command = [str(modules.DELPHI / 'BIN' / 'DCC32.EXE'), '-GD', '-B', '-Q',
-                   '-U' + units, '-O' + translate(source_root, str(source_root)),
-                   '-E' + str(dest), '-N' + str(dest), item['host'] + '.dpr']
-        returncode, output = run(command, cwd)
-    output = output.decode('cp1252', errors='replace').replace('\r\r\n', '\n')
-    (log_dir / (item['name'] + '-build.log')).write_text(output, encoding='utf-8')
-    for drc in directory.rglob('*.drc'):
-        drc.unlink()
-    errors = [line for line in output.splitlines()
-              if re.search(r'\b(?:Error|Fatal)\b', line, re.I)]
-    exe = dest / (item['host'] + '.exe')
-    map_path = dest / (item['host'] + '.map')
-    if returncode or errors or not exe.is_file() or not map_path.is_file():
-        detail = errors[0] if errors else 'no %s.exe' % item['host']
-        raise RuntimeError('build %s failed: %s (see %s)' % (item['name'], detail, log_dir))
-    return exe, map_path
+def claim_output(out):
+    """Make out this tool's directory, or raise before anything is written."""
+    return owned.claim(out, TOOL, original_paths.protected())
 
 
 def run_check(script, args, log_path, source_root):
@@ -101,20 +61,31 @@ def last_line(text, pattern):
 
 
 def check_group(item, exe, map_path, out, checks, source_root):
+    """match lists every compared row, not only the differences: the group is expanded from the same source
+    snapshot, without --quiet."""
     log_dir = out / 'logs' / item['name']
     log_dir.mkdir(parents=True, exist_ok=True)
     group_args = ['--group', item['name'], str(exe), str(map_path)]
     result = {'name': item['name'], 'module': item['module'], 'binary': item['binary']}
     if 'match' in checks:
-        code, text = run_check('match.py', group_args, log_dir / 'match.txt', source_root)
+        with modules.using_source(source_root):
+            match_args = [a for a in modules.match_argv(item['name'], exe, map_path) if a != '--quiet']
+        code, text = run_check('match.py', match_args, log_dir / 'match.txt', source_root)
         line = last_line(text, r'\d+ of \d+ functions match')
-        if line is None:
-            raise RuntimeError('match produced no total for ' + item['name'])
+        if code or line is None:
+            raise RuntimeError('match failed for ' + item['name'])
         matched, total, matched_bytes, total_bytes = re.search(
             r'(\d+) of (\d+) functions match, (\d+) of (\d+) bytes', line).groups()
         result['match'] = {'line': line, 'matched': int(matched), 'total': int(total),
                            'matched_bytes': int(matched_bytes), 'total_bytes': int(total_bytes),
                            'log': str(log_dir / 'match.txt')}
+        patched_line = last_line(text, r'^post-link patched \(excluded from MATCH\):')
+        if patched_line is not None:
+            pa, pt, pab, ptb = re.search(
+                r'(\d+) of (\d+) agree, (\d+) of (\d+) bytes', patched_line).groups()
+            result['match']['post_link_patched'] = {
+                'line': patched_line, 'agreed': int(pa), 'total': int(pt),
+                'agreed_bytes': int(pab), 'total_bytes': int(ptb)}
         print('%-10s %s' % (item['name'], line), flush=True)
     if 'addr' in checks:
         code, text = run_check('addrcheck.py', group_args, log_dir / 'addrcheck.txt', source_root)
@@ -147,9 +118,10 @@ def check_group(item, exe, map_path, out, checks, source_root):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    import buildgame
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--runtime', type=Path, required=True, metavar='BUILD', help='the build to check')
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--source', choices=('head', 'worktree'), default='head')
     parser.add_argument('--checks', default=','.join(CHECKS))
     parser.add_argument('groups', nargs='*')
     args = parser.parse_args(argv)
@@ -157,26 +129,53 @@ def main(argv=None):
     unknown = [name for name in checks if name not in CHECKS]
     if unknown:
         raise SystemExit('unknown check: ' + ', '.join(unknown))
+    build, out = args.runtime.resolve(), args.out.resolve()
     selected = [modules.group(name) for name in args.groups] if args.groups else list(modules.GROUPS)
-    out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    source_root = extract_source(out, args.source)
-    summary = {'revision': revision(), 'source': args.source, 'checks': checks, 'groups': []}
+    try:
+        claim_output(out)
+    except RuntimeError as error:
+        print('ERROR ' + str(error), file=sys.stderr, flush=True)
+        return 2
+    summary = {'revision': revision(), 'runtime': str(build), 'checks': checks, 'groups': []}
     summary_path = out / 'summary.json'
-    built = {}
+    manifest = json.loads((build / 'build.json').read_text(encoding='utf-8')) if (build / 'build.json').is_file() \
+        else None
+    problems = buildgame.validate_manifest(build) if manifest else ['no manifest']
+    source_root = build / 'src'
+    if not source_root.is_dir():
+        problems.append('no source snapshot')
+    summary['snapshot'] = ((manifest or {}).get('snapshot') or {}).get('sha256')
+    if problems:
+        summary['error'] = 'runtime build invalid: ' + '; '.join(problems)
+        summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        print('ERROR ' + summary['error'], flush=True)
+        return 1
+    built = set(manifest['build'])
     try:
         for item in selected:
-            key = modules.host_key(item)
-            if key not in built:
-                owner = modules.group(item['links']) if item['links'] else item
-                built[key] = compile_host(owner, source_root, out)
-            summary['groups'].append(check_group(item, built[key][0], built[key][1], out, checks, source_root))
+            if item['module'] not in built:
+                summary['groups'].append({'name': item['name'], 'module': item['module'], 'binary': item['binary'],
+                                          'skipped': 'module not in the build'})
+                continue
+            summary['groups'].append(check_group(item, build / item['binary'], build / (item['module'] + '.map'),
+                                                 out, checks, source_root))
             summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
+        if 'call' in checks and not args.groups:
+            # the whole-build call coverage, every module and the link-only imports
+            json_path = out / 'logs' / 'callcheck-build.json'
+            code, text = run_check('callcheck.py', ['--build', str(build), '--json', str(json_path)],
+                                   out / 'logs' / 'callcheck-build.txt', source_root)
+            line = last_line(text, r'^Call audit:')
+            if line is None:
+                raise RuntimeError('callcheck --build produced no total')
+            summary['call_build'] = {'line': line, 'exit': code, 'json': str(json_path),
+                                     'log': str(out / 'logs' / 'callcheck-build.txt')}
     except Exception as error:
         summary['error'] = str(error)
         summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
         print('ERROR ' + str(error), flush=True)
         return 1
+    summary_path.write_text(json.dumps(summary, indent=2), encoding='utf-8')
     print('summary ' + str(summary_path), flush=True)
     return 0
 

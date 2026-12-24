@@ -2,14 +2,11 @@
 
 The game build reads PACKAGES, IMPORTS and PROGRAMS. IMPORTS are link-only:
 their declarations are compiled so other modules can link, and their vendor
-binaries are not replaced. Coverage reads GROUPS. AoWEPACK is one package and
-several groups, because one host program cannot hold it. A group names the
-host program, the compiler unit path, the units, the alias files and the
-classes that match.py, addrcheck.py, casecheck.py and callcheck.py compare.
-
-The fifteen groups that tools/checkall.sh used to hard-code are unchanged, so
-their match totals stay the baseline. AbilityP is covered here and is not part
-of the game build: v1.36 does not load it.
+binaries are not replaced. Coverage reads GROUPS: a group names the units, the
+alias files and the classes that match.py, addrcheck.py, casecheck.py and
+callcheck.py compare in one step. AoWEPACK is one package and several groups.
+AbilityP is not part of the game build, because v1.36 does not load it, so
+checkall.py skips its group.
 """
 import json
 import os
@@ -19,9 +16,9 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# Checkers are separate processes. checkall.py points them at the tree it
-# compiled (git archive HEAD, or a copy of the worktree) so alias files and
-# intf_*.inc come from that tree rather than from a later worktree edit.
+# Checkers are separate processes. checkall.py points them at the source
+# snapshot of the build, so alias files and intf_*.inc come from that tree
+# rather than from a later worktree edit.
 SOURCE = Path(os.environ['AOW_COVERAGE_SOURCE']) if os.environ.get('AOW_COVERAGE_SOURCE') else ROOT / 'src' / 'delphi3'
 GAME = Path(r'D:\Games\GOG\Age of Wonders')
 DELPHI = Path(r'C:\Tools\Delphi3')
@@ -48,34 +45,15 @@ ORIGINAL = {
     'AoW': {'path': r'D:\AoWDev'},
 }
 
-# One -U string, relative to the host directory, as the host's build line uses it.
-_U_ENGINE = r'..;..\Ilpack;..\Gfxepack'
-_U_AOWEPACK = r'..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\HSEPack;..\HSEPack\edit;..\Localize'
-_U_GAME = (r'..\AoWEPACK;..\AoWTCPCK;..\AbilityP;..\AOWTools;..\ILToolsP;..\HSEPack;..\HSEPack\edit;..;'
-           r'..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize')
-_U_TOOL = (r'..\AoWEPACK;..\HSEPack;..\HSEPack\edit;..;..\Gfxepack;..\Ilpack;..\Dcpack;..\SoundP;'
-           r'..\Network;..\aowFXpck;..\aowInt;..\Localize')
-
-
-def _group(name, module, binary, source, host_dir, host, unit_path, units,
-           aliases, classes='from-units', links=None):
-    """links is the host key of another group that compiles the same program.
-
-    AoWEPACK parts share one matchtest. The first part builds it; the others
-    only select units and classes.
-    """
+def _group(name, module, binary, source, units, aliases, classes='from-units'):
     return {
         'name': name,
         'module': module,
         'binary': binary,
         'source': source,
-        'host_dir': host_dir,
-        'host': host,
-        'unit_path': unit_path,
         'units': list(units),
         'aliases': aliases,
         'classes': classes,
-        'links': links,
         'link_only': False,
     }
 
@@ -127,43 +105,32 @@ _P8 = ['AirNode', 'AltDeath', 'AltFire', 'AltIce', 'AltLife', 'AltLight', 'AltPe
 _X1 = ['PrdPlace']
 
 
-def _aowepack(name, units, classes, links=None):
-    return _group(name, 'AoWEPACK', 'AoWEPACK.dpl', 'AoWEPACK', 'AoWEPACK', 'matchtest',
-                  _U_AOWEPACK, units, _part_aliases(name), classes, links)
+def _aowepack(name, units, classes):
+    return _group(name, 'AoWEPACK', 'AoWEPACK.dpl', 'AoWEPACK', units, _part_aliases(name), classes)
 
 
-# Coverage order: the historical fifteen groups, then the modules they left out.
 GROUPS = [
-    _group('Gfxepack', 'Gfxepack', 'Gfxepack.dpl', 'Gfxepack', 'Gfxepack', 'matchtest',
-           '.', ['GFXE', 'GFXDiag'], ['Gfxepack/match-aliases.json']),
-    _group('Dcpack', 'Dcpack', 'Dcpack.dpl', 'Dcpack', 'Dcpack', 'matchtest',
-           r'..\Gfxepack', ['DisplayC'], ['Dcpack/match-aliases.json']),
-    _group('Ilpack', 'Ilpack', 'Ilpack.dpl', 'Ilpack', 'Ilpack', 'matchtest',
-           r'..\Gfxepack',
+    _group('Gfxepack', 'Gfxepack', 'Gfxepack.dpl', 'Gfxepack',
+           ['GFXE', 'GFXDiag'], ['Gfxepack/match-aliases.json']),
+    _group('Dcpack', 'Dcpack', 'Dcpack.dpl', 'Dcpack', ['DisplayC'], ['Dcpack/match-aliases.json']),
+    _group('Ilpack', 'Ilpack', 'Ilpack.dpl', 'Ilpack',
            ['ImageLib', 'HashTabU', 'ILSpin', 'PerfDlg', 'ILEdGrid', 'ImgSetEd',
             'SImgSEd', 'SubImgEd', 'ILEdForm'],
            ['Ilpack/match-aliases.json']),
-    _group('Engine', 'Enginep', 'Enginep.dpl', '', '.', 'matchtest',
-           r'Ilpack;Gfxepack', ['Engine', 'FMemStr'], ['match-aliases.json']),
-    _group('Grids', 'Enginep', 'Enginep.dpl', '', 'hosts', 'ui',
-           _U_ENGINE, ['ImgLComp', 'EResGrid'], ['aliases/ui.json']),
-    _group('Small', 'Enginep', 'Enginep.dpl', '', 'hosts', 'misc',
-           _U_ENGINE, ['zlib', 'PlugInM', 'EList', 'DebMDlg'], ['aliases/misc.json']),
-    _group('aowDPlay', 'aowDPlay', 'aowDPlay.dpl', 'aowDPlay', 'aowDPlay', 'matchtest',
-           '.', ['aowDPlayComp', 'DPlay', 'DPLobby'], ['aowDPlay/match-aliases.json']),
-    _group('VideoP', 'VideoP', 'VideoP.dpl', 'VideoP', 'VideoP', 'matchtest',
-           r'..\Gfxepack', ['Video', 'VFW'], ['VideoP/match-aliases.json']),
-    _group('Network', 'Network', 'Network.dpl', 'Network', 'Network', 'matchtest',
-           _U_ENGINE, ['NetworkE'], ['Network/match-aliases.json']),
-    _group('SoundP', 'SoundP', 'SoundP.dpl', 'SoundP', 'SoundP', 'matchtest',
-           _U_ENGINE, ['Sound', 'GalSndS', 'SFXEdDlg', 'Galaxy', 'DSound'],
+    _group('Engine', 'Enginep', 'Enginep.dpl', '', ['Engine', 'FMemStr'], ['match-aliases.json']),
+    _group('Grids', 'Enginep', 'Enginep.dpl', '', ['ImgLComp', 'EResGrid'], ['aliases/ui.json']),
+    _group('Small', 'Enginep', 'Enginep.dpl', '',
+           ['zlib', 'PlugInM', 'EList', 'DebMDlg'], ['aliases/misc.json']),
+    _group('aowDPlay', 'aowDPlay', 'aowDPlay.dpl', 'aowDPlay',
+           ['aowDPlayComp', 'DPlay', 'DPLobby'], ['aowDPlay/match-aliases.json']),
+    _group('VideoP', 'VideoP', 'VideoP.dpl', 'VideoP', ['Video', 'VFW'], ['VideoP/match-aliases.json']),
+    _group('Network', 'Network', 'Network.dpl', 'Network', ['NetworkE'], ['Network/match-aliases.json']),
+    _group('SoundP', 'SoundP', 'SoundP.dpl', 'SoundP', ['Sound', 'GalSndS', 'SFXEdDlg', 'Galaxy', 'DSound'],
            ['SoundP/match-aliases.json']),
-    _group('Adcpack', 'Adcpack', 'Adcpack.dpl', 'Adcpack', 'Adcpack', 'matchtest',
-           r'..\Gfxepack', ['ZoomControl', 'AdvancedDisplay'], ['Adcpack/match-aliases.json']),
-    _group('aowFXpck', 'aowFXpck', 'aowFXpck.dpl', 'aowFXpck', 'aowFXpck', 'matchtest',
-           '.', ['aowFX'], ['aowFXpck/match-aliases.json']),
-    _group('aowInt', 'aowInt', 'aowInt.dpl', 'aowInt', 'aowInt', 'matchtest',
-           r'..\Dcpack;..\Gfxepack;..\Ilpack',
+    _group('Adcpack', 'Adcpack', 'Adcpack.dpl', 'Adcpack',
+           ['ZoomControl', 'AdvancedDisplay'], ['Adcpack/match-aliases.json']),
+    _group('aowFXpck', 'aowFXpck', 'aowFXpck.dpl', 'aowFXpck', ['aowFX'], ['aowFXpck/match-aliases.json']),
+    _group('aowInt', 'aowInt', 'aowInt.dpl', 'aowInt',
            ['AoWComp', 'AOWInterfaceImgLib', 'AoWWinControl', 'AoWWinGeneric', 'AOWToolTip',
             'AOWWinManager', 'AoWBaseWin', 'AoWControl', 'AoWVScroll', 'AoWHScroll', 'AOWMenu',
             'AOWMenuBar', 'AoWMemo', 'AoWComboBox', 'AoWListBox', 'AoWPanel', 'AOWGauge',
@@ -171,46 +138,39 @@ GROUPS = [
             'AoWDialogForm', 'AoWLabel', 'AoWWindow', 'aowUserDrawBox', 'AoWCheckBox',
             'AOWInterfaceEditor'],
            ['aowInt/match-aliases.json']),
-    _group('HSEPack', 'HSEPack', 'HSEPack.dpl', 'HSEPack', 'HSEPack', 'matchtest',
-           r'edit;..;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP',
+    _group('HSEPack', 'HSEPack', 'HSEPack.dpl', 'HSEPack',
            ['HSEngine', 'HSMEdit', 'IsoHex', 'ILTer', 'HSLib', 'Terrain', 'HSSEdit', 'Hexagon',
             'Bridge', 'Road', 'BorderHx', 'TerCBox', 'RndHex', 'ProgDlg', 'HSEdMod', 'HSEdData'],
            ['HSEPack/match-aliases.json']),
-    _group('AoWTCPCK', 'AoWTCPCK', 'AoWTCPCK.dpl', 'AoWTCPCK', 'AoWTCPCK', 'matchtest',
-           r'..;..\AoWEPACK;..\HSEPack;..\HSEPack\edit;..\Dcpack;..\Gfxepack;..\Ilpack;..\SoundP;..\Network;..\aowFXpck;..\aowInt;..\Localize',
+    _group('AoWTCPCK', 'AoWTCPCK', 'AoWTCPCK.dpl', 'AoWTCPCK',
            ['AoWTC', 'AoWTCPCK', 'AoWTCReg', 'CMapCtrl', 'CenterViewLoc', 'CityWall', 'CombatFire',
             'CombatHex', 'CombatILTer', 'CombatObstacle', 'CombatRoad', 'CombatStructure',
             'CombatTE', 'CombatTerrain', 'FleeLoc', 'House', 'IsoCombatHex', 'MainStructure',
             'OverviewUnit', 'SingleCombatHex', 'Townhall', 'WorkShop'],
            'directory'),
     _aowepack('P1', _P1_UNITS, 'intf'),
-    _aowepack('P2', [], 'intf', 'P1'),
-    _aowepack('P3', [], 'intf', 'P1'),
-    _aowepack('P4', [], 'intf', 'P1'),
-    _aowepack('P5', [], 'intf', 'P1'),
-    _aowepack('P6a', _P6A, 'from-units', 'P1'),
-    _aowepack('P6b', _P6B, 'from-units', 'P1'),
-    _aowepack('P6c', _P6C, 'from-units', 'P1'),
-    _aowepack('P7', _P7, 'from-units', 'P1'),
-    _aowepack('P8', _P8, 'from-units', 'P1'),
+    _aowepack('P2', [], 'intf'),
+    _aowepack('P3', [], 'intf'),
+    _aowepack('P4', [], 'intf'),
+    _aowepack('P5', [], 'intf'),
+    _aowepack('P6a', _P6A, 'from-units'),
+    _aowepack('P6b', _P6B, 'from-units'),
+    _aowepack('P6c', _P6C, 'from-units'),
+    _aowepack('P7', _P7, 'from-units'),
+    _aowepack('P8', _P8, 'from-units'),
     # PrdPlace is the AoWEPACK unit none of P1-P8 names. Its alias file is empty.
-    _aowepack('X1', _X1, 'from-units', 'P1'),
-    _group('AOWTools', 'AOWTools', 'AOWTools.dpl', 'AOWTools', 'AOWTools', 'matchtest',
-           _U_TOOL,
+    _aowepack('X1', _X1, 'from-units'),
+    _group('AOWTools', 'AOWTools', 'AOWTools.dpl', 'AOWTools',
            ['AOWTools', 'AoWArnoLine', 'AoWBookWindow', 'AoWLenLine', 'AowUserWindow',
             'Scanner', 'StartMenu', 'TurnButton'],
            'directory'),
-    _group('ILToolsP', 'ILToolsP', 'ILToolsP.dpl', 'ILToolsP', 'ILToolsP', 'matchtest',
-           _U_TOOL, ['ILSeqEd', 'ILTools', 'ILToolsP', 'Str2Clip'], 'directory'),
-    _group('AbilityP', 'AbilityP', 'AbilityP.dpl', 'AbilityP', 'AbilityP', 'matchtest',
-           _U_TOOL,
+    _group('ILToolsP', 'ILToolsP', 'ILToolsP.dpl', 'ILToolsP',
+           ['ILSeqEd', 'ILTools', 'ILToolsP', 'Str2Clip'], 'directory'),
+    _group('AbilityP', 'AbilityP', 'AbilityP.dpl', 'AbilityP',
            ['AbilPack', 'AbilityP', 'ImmAb', 'MoveAb', 'ShootAb', 'StrikeAb', 'UnitAb'],
            'directory'),
-    # VideoP and aowDPlay are on the path rather than named with ..\ in matchtest.dpr: AoW
-    # compiles from its original path (ORIGINAL), where ..\ is not src/delphi3.
-    _group('AoW', 'AoW', 'AoW.exe', 'AoW', 'AoW', 'matchtest', _U_GAME + r';..\VideoP;..\aowDPlay', [],
-           'directory', 'program'),
-    _group('AoWEd', 'AoWEd', 'AoWEd.exe', 'AoWEd', 'AoWEd', 'matchtest', _U_GAME, [], 'directory', 'program'),
+    _group('AoW', 'AoW', 'AoW.exe', 'AoW', [], 'directory', 'program'),
+    _group('AoWEd', 'AoWEd', 'AoWEd.exe', 'AoWEd', [], 'directory', 'program'),
 ]
 
 # Third-party packages. Source under src/delphi3/imports is declarations for
@@ -230,12 +190,6 @@ def group(name):
     except KeyError:
         known = ', '.join(_BY_NAME)
         raise KeyError('unknown coverage group %s; known groups: %s' % (name, known))
-
-
-def host_key(group):
-    """Groups that compile the same host program share one build."""
-    owner = _BY_NAME[group['links']] if group['links'] else group
-    return owner['host_dir'] + '/' + owner['host']
 
 
 @lru_cache(maxsize=None)
@@ -365,6 +319,21 @@ def _list_alias_paths(name):
     return paths
 
 
+def load_aliases(path):
+    """One alias file as a dictionary. JSON itself keeps the last of two equal keys; here they are an error."""
+    def pairs(items):
+        data = {}
+        for key, value in items:
+            if key in data:
+                raise ValueError('alias key %s appears twice in %s' % (key, path))
+            data[key] = value
+        return data
+    data = json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=pairs)
+    if not isinstance(data, dict):
+        raise ValueError('alias file %s is not an object' % path)
+    return data
+
+
 def alias_paths(name):
     """Alias files for one group, in load order.
 
@@ -375,10 +344,7 @@ def alias_paths(name):
     paths = _list_alias_paths(name)
     seen = {}
     for path in paths:
-        data = json.loads(path.read_text(encoding='utf-8'))
-        if not isinstance(data, dict):
-            raise ValueError('alias file %s is not an object' % path)
-        for key in data:
+        for key in load_aliases(path):
             if key in seen:
                 raise ValueError('alias key %s in %s overrides %s' % (key, path, seen[key]))
             seen[key] = path
@@ -586,8 +552,7 @@ def orphan_owners(binary):
     claimed = set()
     for item in groups:
         for path in _list_alias_paths(item['name']):
-            data = json.loads(Path(path).read_text(encoding='utf-8'))
-            for key in data:
+            for key in load_aliases(path):
                 alias_keys.add(key)
                 address = _alias_key_address(table, key)
                 if address is not None and (key in table or re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key)):
@@ -632,26 +597,9 @@ def covered_units():
     return found
 
 
-def host_dir(item, source_root):
-    return source_root / item['host_dir'] if item['host_dir'] != '.' else source_root
-
-
-def hosts():
-    seen = []
-    seen_keys = set()
-    for item in GROUPS:
-        key = host_key(item)
-        if key in seen_keys:
-            continue
-        seen_keys.add(key)
-        owner = _BY_NAME[item['links']] if item['links'] else item
-        seen.append(owner)
-    return seen
-
-
 if __name__ == '__main__':
     print('packages', len(PACKAGES), 'imports', len(IMPORTS), 'programs', len(PROGRAMS))
-    print('groups', len(GROUPS), 'hosts', len(hosts()))
+    print('groups', len(GROUPS))
     for item in GROUPS:
         print('%-10s classes %4d  units %3d  aliases %2d' % (
             item['name'], len(classes_of(item['name'])), len(units_of(item['name'])),

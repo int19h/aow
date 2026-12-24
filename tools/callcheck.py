@@ -32,7 +32,8 @@ import sys
 sys.dont_write_bytecode = True
 import addrcheck
 import match
-from match_flow import graph, helper_addresses, original_extent
+import match_fields
+from match_flow import compiled_analysis, graph, helper_addresses, original_analysis
 
 X = match.capstone.x86_const
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,22 +80,18 @@ def owned_copy_units(inp):
 
 def complete_inputs(inp, alias_files=()):
     """Pair by qualified symbols/explicit aliases, never by observed calls."""
+    import modules
     layout = addrcheck.MapLayout(inp)
-    code = collections.defaultdict(set)
     short = collections.defaultdict(set)
     offsets = sorted({off for locs in inp.syms.values() for seg, off in locs if seg == '0001'})
     for name, locs in inp.syms.items():
         for seg, off in locs:
-            if seg != '0001':
-                continue
-            unit = layout.owner(seg, off)
-            if unit:
-                code[(unit + '.' + name).casefold()].add(off)
-            short[name.casefold()].add(off)
+            if seg == '0001':
+                short[name.casefold()].add(off)
     aliases = list(inp.aliases.items())
     entries = []
     for path in alias_files:
-        data = json.loads(Path(path).read_text(encoding='utf-8'))
+        data = modules.load_aliases(path)
         aliases.extend(data.items())
         entries.extend((str(path), key, value) for key, value in data.items())
     inp.call_aliases = aliases
@@ -128,9 +125,12 @@ def complete_inputs(inp, alias_files=()):
         if not measure.keeps(group_name, ova, identity):
             return
         end = bisect.bisect_right(offsets, off)
-        nsize = offsets[end] - off if end < len(offsets) else size + 64
+        nsize = offsets[end] - off if end < len(offsets) else None
         pairs.setdefault((ova, inp.text + off), addrcheck.Function(name, on, ova, size, inp.text + off, nsize))
 
+    ranges = getattr(inp, 'ranges', None)
+    owned = tuple(owned_copy_units(inp) or ())
+    unit_of = lambda loc: layout.owner(loc[0], loc[1])
     for on in list(inp.sigs):
         if not addrcheck.known(on):
             continue
@@ -139,13 +139,11 @@ def complete_inputs(inp, alias_files=()):
         # routine that one alias names.
         if getattr(inp, 'scoped', False) and not inp.in_scope(on):
             continue
-        candidates = code.get(addrcheck.unhash(on).casefold(), set())
-        # Executable signatures omit the unit for class methods. Require a
-        # unique symbol, rather than picking the last same-named unit routine.
-        if not candidates and on.count('.') == 1:
-            candidates = short.get(on.casefold(), set())
-        if len(candidates) == 1:
-            off = next(iter(candidates))
+        # The placement select_pairs uses: Unit.Name and Unit.Class.Method in
+        # their unit, an executable's Class.Method at its first occurrence.
+        loc = ownership.place_signature(inp.syms, ranges, addrcheck.unhash(on), owned=owned, unit_of=unit_of)[0]
+        if loc is not None:
+            off = loc[1]
             add(on, on, off)
             named_pairs.append((on, on, ('0001', off)))
             explicit.add((inp.sigs[on][0], inp.text + off))
@@ -156,7 +154,7 @@ def complete_inputs(inp, alias_files=()):
                 inp.sigs[on] = int(address, 16), int(size)
             else:
                 continue
-        loc = match.locate_alias(inp.syms, name, on, getattr(inp, 'ranges', None))
+        loc = match.locate_alias(inp.syms, name, on, ranges, owned, unit_of)
         if loc and loc[0] == '0001':
             add(name, on, loc[1])
             explicit.add((inp.sigs[on][0], inp.text + loc[1]))
@@ -170,7 +168,7 @@ def complete_inputs(inp, alias_files=()):
         per_unit = '.' in bare or bare.casefold() in ('finalization', 'initialization')
         # Unit.Name constrains the copy. Class.Method and Class.vmtNN do not.
         owner = None if '.' in bare else ownership.alias_owner_unit(
-            on, inp.syms, getattr(inp, 'ranges', None))
+            on, inp.syms, getattr(inp, 'ranges', None), name)
         owned = None if owner or per_unit else owned_copy_units(inp)
         if len(alias_targets[bare.casefold()]) == 1 and not per_unit:
             for off in short.get(bare.casefold(), ()):
@@ -197,6 +195,8 @@ class Call:
     selector: object = None
     names: tuple = ()
     instruction: object = dataclasses.field(default=None, repr=False)
+    # (DLL, decorated name or ordinal) when the target is an import.
+    supplier: tuple | None = None
 
     def token(self):
         if self.kind in ('direct', 'tail'):
@@ -206,12 +206,19 @@ class Call:
         return self.kind, self.selector
 
     def record(self):
-        return dict(pc=hex(self.pc), kind=self.kind, target=hex(self.target) if self.target is not None else None,
-                    selector=self.selector, names=list(self.names))
+        found = dict(pc=hex(self.pc), kind=self.kind, target=hex(self.target) if self.target is not None else None,
+                     selector=self.selector, names=list(self.names))
+        if self.supplier is not None:
+            found['import'] = '!'.join(self.supplier)
+        return found
 
 
-def selector_before(instructions, register):
-    """A selector must have a dominating, literal definition in this block."""
+def selector_before(instructions, register, image=None):
+    """A selector must have a dominating, literal definition in this block.
+
+    MOV reg, imm counts only when its immediate is a literal field
+    (match_fields): a relocated or unverified immediate is no selector.
+    """
     family = {'bx': ('bx', 'ebx', 'bl', 'bh'), 'eax': ('eax', 'ax', 'al', 'ah')}[register]
     for ins in reversed(instructions):
         if ins.mnemonic.startswith(('j', 'ret', 'loop')) or ins.mnemonic == 'call':
@@ -222,6 +229,9 @@ def selector_before(instructions, register):
         ops = ins.operands
         if len(ops) == 2 and ops[0].type == X.X86_OP_REG and ins.reg_name(ops[0].reg) in family[:2]:
             if ins.mnemonic == 'mov' and ops[1].type == X.X86_OP_IMM:
+                kinds = {f.kind for f in match_fields.fields(ins, image) if f.role == 'imm'} if image else set()
+                if kinds != {'literal'}:
+                    return None
                 return ops[1].imm & (0xffff if register == 'bx' else 0xffffffff)
             if ins.mnemonic == 'xor' and ops[1].type == X.X86_OP_REG and ops[0].reg == ops[1].reg:
                 return 0
@@ -229,10 +239,24 @@ def selector_before(instructions, register):
     return None
 
 
-def memory_call(mem, image, names, side, previous=()):
+def memory_call(mem, image, names, side, previous=(), instruction=None):
+    """Classify CALL [mem] (or the MOV that loaded the register).
+
+    An absolute slot or table is an address only when the instruction's
+    displacement has a base relocation (match_fields); a literal or an
+    unverified displacement is an unresolved call, never a named one. A
+    based slot (a VMT entry) is a selector only when its displacement is a
+    literal field; a relocated or unverified one is a computed call.
+    """
     if mem.base in (X.X86_REG_EBP, X.X86_REG_ESP):
         return 'indirect_frame', None, None, ()
     target = mem.disp & 0xffffffff
+    kinds = ({f.kind for f in match_fields.fields(instruction, image) if f.role == 'mem'}
+             if instruction is not None else None)
+    if not mem.base and kinds != {'address'}:
+        return 'indirect_literal', None, None, ()
+    if mem.base and (kinds is None or not kinds <= {'literal'}):
+        return 'indirect_computed', None, None, ()
     identities = tuple(sorted(names.get(side, target)))
     if not mem.base and not mem.index:
         return ('direct' if identities else 'indirect_absolute'), target, None, identities
@@ -264,12 +288,22 @@ def register_family(name):
     return name
 
 
+DYNAMIC_HELPERS = ('@calldynainst', '@calldynaclass', '@finddynainst', '@finddynaclass')
+
+
 def calls(inp, names, side, f, md, helpers):
     image = (inp.old, inp.new)[side]
-    start, size = (f.ova, original_extent(inp.sigs, f.ova, f.osize)) if side == 0 else (f.nva, f.nsize)
-    exception = next((pc for pc, name in helpers.items() if name == '@HandleOnException'), None)
-    stream = match.decode_stream(md, image, start, size, exception)
+    starts = addrcheck.function_starts(inp)
+    if side == 0:
+        analysis = original_analysis(md, image, f.ova, f.osize, inp.sigs, helpers, starts[0])
+    else:
+        # The compiled side uses the paired original's destination contract.
+        rules = original_analysis(md, inp.old, f.ova, f.osize, inp.sigs, {}, starts[0]).rules
+        analysis = compiled_analysis(md, image, f.nva, f.nsize, helpers, starts[1], rules)
+    # The shared closure's reached rows and bound; its problems are coverage gaps.
+    start, size, stream = analysis.start, analysis.size, analysis.rows
     reached, edges, problems, _, _ = graph(stream, start, size, image, helpers)
+    problems = list(analysis.problems) + problems
     leaders = {target for k, targets in edges.items()
                if stream[k][1].mnemonic.startswith(('j', 'loop')) for target in targets}
     result, previous = [], []
@@ -286,10 +320,8 @@ def calls(inp, names, side, f, md, helpers):
             if op.type == X.X86_OP_IMM:
                 target = names.destination(side, image, op.imm & 0xffffffff)
                 identities = tuple(sorted(names.get(side, target)))
-                if any(n.casefold().split('.')[-1] in ('@calldynainst', '@calldynaclass', '@finddynainst', '@finddynaclass') for n in identities):
-                    kind, selector = 'dynamic', selector_before(previous, 'bx')
             elif op.type == X.X86_OP_MEM:
-                kind, target, selector, identities = memory_call(op.mem, image, names, side, previous)
+                kind, target, selector, identities = memory_call(op.mem, image, names, side, previous, ins)
             else:
                 kind = 'indirect_register'
                 # A register can hold a loaded VMT entry. Retain that selector
@@ -303,12 +335,16 @@ def calls(inp, names, side, f, md, helpers):
                         continue
                     args = prior.operands
                     if prior.mnemonic == 'mov' and len(args) == 2 and args[0].type == X.X86_OP_REG and args[0].reg == op.reg and args[1].type == X.X86_OP_MEM:
-                        kind, target, selector, identities = memory_call(args[1].mem, image, names, side, previous[:position])
+                        kind, target, selector, identities = memory_call(args[1].mem, image, names, side,
+                                                                         previous[:position], prior)
                     break
-            result.append(Call(ins.address, kind, target, selector, identities, ins))
+            # A dynamic call is its helper and the method number in BX, whether the helper is reached
+            # directly, through its import cell or through a register.
+            if kind in ('direct', 'tail') and any(n.casefold().split('.')[-1] in DYNAMIC_HELPERS for n in identities):
+                kind, selector = 'dynamic', selector_before(previous, 'bx', image)
+            supplier = names.supplier(side, target) if target is not None else None
+            result.append(Call(ins.address, kind, target, selector, identities, ins, supplier))
         previous.append(ins)
-    if size < f.osize and side == 0:
-        problems.append(dict(classification='truncated_extent', size=size, signature_size=f.osize))
     return result, problems, stream
 
 
@@ -410,6 +446,8 @@ def _token_components(edges):
 def equivalent(a, b, bindings):
     if a.kind != b.kind:
         return False
+    if a.supplier is not None and b.supplier is not None and a.supplier != b.supplier:
+        return False            # the same name from another DLL is another routine
     if a.kind in ('direct', 'tail', 'dynamic', 'indirect_table'):
         named = bool({n.casefold() for n in a.names} & {n.casefold() for n in b.names})
         # Independently conflicting names override an alias/address pairing.
@@ -528,7 +566,8 @@ def compare_calls(a, b, bindings, aligned_pcs=()):
         for call in seq:
             if side == 'original' and hex(call.pc) in contested_pcs:
                 continue
-            if (call.kind in ('indirect_register', 'indirect_absolute', 'indirect_frame', 'indirect_computed', 'indirect_table')
+            if (call.kind in ('indirect_register', 'indirect_absolute', 'indirect_frame', 'indirect_computed', 'indirect_table',
+                              'indirect_literal')
                     or call.kind == 'dynamic' and call.selector is None
                     or call.kind in ('direct', 'tail', 'indirect_table') and not call.names
                     and not any(call.target == pair[0 if side == 'original' else 1] for pair in bindings)):

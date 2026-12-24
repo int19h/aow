@@ -4,8 +4,28 @@ import os, struct, sys, re, collections
 def rd(b, off, fmt):
     return struct.unpack_from(fmt, b, off)
 
+def export_parts(name):
+    """(unit, symbol, hash) of a Delphi 3 package export Unit.Symbol@HHHHHHHH, or None."""
+    m = re.match(r'([A-Za-z0-9_]+)\.(.+)@([0-9A-F]{8})$', name)
+    return m.groups() if m else None
+
+
+def units_and_classes(exports):
+    """({unit: number of exports}, {(unit, class)}) of a package.
+
+    `Unit..Name` is type information, which every named type can have. Name is a class when the package also
+    exports `Unit.Name`, its VMT, or a method `Unit.Name.Method`.
+    """
+    parts = [p for p in map(export_parts, exports) if p]
+    symbols = {(unit, symbol) for unit, symbol, _ in parts}
+    classes = {(unit, symbol.split('.')[0]) for unit, symbol in symbols if '.' in symbol[1:] and symbol[0] != '.'}
+    classes |= {(unit, symbol[1:]) for unit, symbol in symbols if symbol[0] == '.' and (unit, symbol[1:]) in symbols}
+    return collections.Counter(unit for unit, _, _ in parts), classes
+
+
 def parse(path):
-    b = open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        b = f.read()
     pe = rd(b, 0x3C, '<I')[0]
     if b[pe:pe+4] != b'PE\0\0':
         return None
@@ -58,7 +78,7 @@ def parse(path):
                 else:
                     funcs.append(cstr(v + 2))
                 t += 4
-            imports[dll] = funcs
+            imports.setdefault(dll, []).extend(funcs)    # a DLL can have several descriptors
             o += 20
     return dict(secs=secs, exports=exports, imports=imports, size=len(b))
 
@@ -74,14 +94,7 @@ def main():
             summary.append('%-20s ERROR %s' % (f, e)); continue
         if r is None: continue
         code = sum(s[2] for s in r['secs'] if s[0] == 'CODE' or s[0] == '.text')
-        units = collections.Counter()
-        classes = set()
-        for e in r['exports']:
-            m = re.match(r'@([A-Za-z0-9_]+)@', e)
-            if m:
-                units[m.group(1)] += 1
-                m2 = re.match(r'@[A-Za-z0-9_]+@(T[A-Za-z0-9_]+)@', e)
-                if m2: classes.add((m.group(1), m2.group(1)))
+        units, classes = units_and_classes(r['exports'])
         summary.append('%-20s size=%8d code=%8d exports=%6d units=%3d classes=%4d imports=%s' % (
             f, r['size'], code, len(r['exports']), len(units), len(classes),
             ','.join('%s(%d)' % (k, len(v)) for k, v in r['imports'].items())))
@@ -99,4 +112,6 @@ def main():
             for e in r['exports']: fh.write(e + '\n')
     print('\n'.join(summary))
 
-main()
+
+if __name__ == '__main__':
+    main()

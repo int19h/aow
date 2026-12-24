@@ -9,7 +9,7 @@ the published fields (name, offset, type), the published methods, and the publis
 (name, type, getter and setter field offsets or method addresses).
 """
 import re, struct, sys
-import pefile
+import peraw
 
 # Delphi 3 VMT layout: offsets relative to the VMT address (first user virtual method slot).
 # Confirmed against Ilpack.dpl: the self pointer sits at -64 and the class name pointer at -32.
@@ -23,20 +23,20 @@ TK = ['tkUnknown', 'tkInteger', 'tkChar', 'tkEnumeration', 'tkFloat', 'tkString'
 
 class Image:
     def __init__(self, path):
-        self.pe = pefile.PE(path, fast_load=True)
-        self.pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_EXPORT'],
-                                                    pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
-        self.base = self.pe.OPTIONAL_HEADER.ImageBase
-        self.data = self.pe.get_memory_mapped_image()
-        self.code = [(self.base + s.VirtualAddress, self.base + s.VirtualAddress + max(s.Misc_VirtualSize, s.SizeOfRawData))
-                     for s in self.pe.sections if s.Name.rstrip(b'\0') in (b'CODE', b'.text')]
+        with open(path, 'rb') as f:
+            raw = peraw.Image(f.read())
+        self.raw = raw
+        self.base = raw.image_base
+        self.data = raw.mapped()
+        self.code = [(self.base + s['rva'], self.base + s['rva'] + max(s['virtual_size'], s['raw_size']))
+                     for s in raw.sections if s['name'] in ('CODE', '.text')]
         # IAT slot address -> imported symbol name (other packages' classes and type infos arrive this way)
         self.imports = {}
-        for entry in getattr(self.pe, 'DIRECTORY_ENTRY_IMPORT', []):
-            dll = entry.dll.decode('latin1')
+        for entry in peraw.imports(raw):
             for imp in entry.imports:
-                if imp.name:
-                    self.imports[imp.address] = '%s!%s' % (dll, imp.name.decode('latin1'))
+                if imp.name is not None:
+                    self.imports[imp.address] = '%s!%s' % (entry.dll, imp.name)
+        self._exports = peraw.exports(raw)
 
     def import_name(self, va):
         """Short name for an imported symbol: 'Unit..TClass@hash' -> 'TClass'."""
@@ -64,10 +64,11 @@ class Image:
 
     def exports(self):
         out = {}
-        if hasattr(self.pe, 'DIRECTORY_ENTRY_EXPORT'):
-            for e in self.pe.DIRECTORY_ENTRY_EXPORT.symbols:
-                if e.name:
-                    out[self.base + e.address] = e.name.decode('latin1')
+        for e in self._exports:
+            if e.name:
+                va = self.base + e.rva
+                if va not in out or re.match(r'^[A-Za-z0-9_]+\.\.T', e.name):
+                    out[va] = e.name
         return out
 
 
@@ -91,6 +92,9 @@ def find_vmts(img, exports):
     for va, name in exports.items():
         if re.match(r'^[A-Za-z0-9_]+\.\.T', name) and is_vmt(img, va):
             vmts.add(va)
+    for e in getattr(img, '_exports', ()):
+        if e.name and re.match(r'^[A-Za-z0-9_]+\.\.T', e.name) and is_vmt(img, img.base + e.rva):
+            vmts.add(img.base + e.rva)
     # always scan for self pointers too: some package classes (e.g. the AI groups in IndependentAG)
     # have no "Unit..TClass" export, and executables export nothing
     for lo, hi in img.code:
@@ -129,7 +133,6 @@ def dump_class(img, va, names, out):
     nvirt = 0
     while img.ok(va + nvirt * 4) and img.in_code(img.u32(va + nvirt * 4)) and not (nvirt and (va + nvirt * 4) in names):
         nvirt += 1
-        if nvirt > 400: break
     out.append('class %s (%s) size=%d virtuals=%d vmt=%08X' % (name, parent, size, nvirt, va))
     # field table: word count; entries: dword offset, word typeindex, shortstring name; then class table pointer first
     ft = img.u32(va + VMT['FieldTable'])
@@ -137,7 +140,7 @@ def dump_class(img, va, names, out):
         count = img.u16(ft)
         classtab = img.u32(ft + 2)
         p = ft + 6
-        for _ in range(min(count, 2000)):
+        for _ in range(count):
             off = img.u32(p); ti = img.u16(p + 4); fname, p = img.sstr(p + 6)
             tname = '?'
             if classtab and img.ok(classtab + 2 + 4 * ti):
@@ -154,7 +157,7 @@ def dump_class(img, va, names, out):
     if mt and img.ok(mt):
         count = img.u16(mt)
         p = mt + 2
-        for _ in range(min(count, 2000)):
+        for _ in range(count):
             sz = img.u16(p); addr = img.u32(p + 2); mname, _ = img.sstr(p + 6)
             out.append('  method %08X %s' % (addr, mname))
             p += sz
@@ -166,7 +169,7 @@ def dump_class(img, va, names, out):
         unit, p = img.sstr(p + 10)
         out.append('  unit %s' % unit)
         n = img.u16(p); p += 2
-        for _ in range(min(n, 2000)):
+        for _ in range(n):
             ptype = img.u32(p); getp = img.u32(p + 4); setp = img.u32(p + 8); stored = img.u32(p + 12)
             index = img.i32(p + 16); default = img.i32(p + 20); nameidx = img.u16(p + 24)
             pname, p = img.sstr(p + 26)

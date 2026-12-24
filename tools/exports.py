@@ -12,18 +12,15 @@ Prints, per unit, the number of exports with the same hash, a different hash, on
 and only in the build; --show lists the names of the differing and missing ones.
 """
 import collections, sys
-import pefile
+import peraw
 
 
 def exports(path):
-    pe = pefile.PE(path, fast_load=True)
-    pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_EXPORT']])
     out = {}
-    for e in getattr(pe, 'DIRECTORY_ENTRY_EXPORT', None).symbols if hasattr(pe, 'DIRECTORY_ENTRY_EXPORT') else []:
+    for e in peraw.file_exports(path):
         if not e.name:
             continue
-        n = e.name.decode('latin-1')
-        name, _, h = n.partition('@')
+        name, _, h = e.name.partition('@')
         out[name] = h
     return out
 
@@ -77,4 +74,5 @@ def main():
     print('%-20s same %4d  different %4d  missing %4d  extra %4d' % ('total', total['same'], total['different'], total['missing'], total['extra']))
 
 
-main()
+if __name__ == '__main__':
+    main()

@@ -13,7 +13,7 @@ sys.dont_write_bytecode = True
 import addrcheck
 import match
 from match_data import case_table, compare_constants
-from match_flow import original_extent
+from match_flow import original_analysis
 
 
 def tables(stream, image, start, size):
@@ -41,10 +41,12 @@ def audit(inp):
             continue
         seen.add((f.ova, f.nva))
         counts['functions'] += 1
-        extent = original_extent(inp.sigs, f.ova, f.osize)
-        a = match.decode_stream(md, inp.old, f.ova, extent, inp.old_exception)
-        b = match.decode_stream(md, inp.new, f.nva, f.nsize, inp.new_exception)
-        at, bt = tables(a, inp.old, f.ova, extent), tables(b, inp.new, f.nva, f.nsize)
+        # The tables the shared closure reached, on each side's own bound.
+        info = {}
+        ca, cb, flow, _, reached_a, reached_b = match.control_flow(
+            md, inp.old, inp.new, f.ova, f.nva, f.osize, f.nsize,
+            inp.sigs, helpers, include_reached=True, starts=addrcheck.function_starts(inp), out=info)
+        at, bt = info['pair'].a.tables, info['pair'].b.tables
         covered_tables.update(t['pc'] for t in at)
         counts['tables'] += len(at)
         counts['sparse'] += sum(t['index_base'] is not None for t in at)
@@ -61,9 +63,6 @@ def audit(inp):
                 problems.append(dict(classification='changed_case_targets', original=x['entries'], compiled=y['entries'], **context))
         # Constant comparison uses complete, corresponding reachable code only.
         # An unmatched function does not provide a positional data pairing.
-        ca, cb, flow, _, reached_a, reached_b = match.control_flow(
-            md, inp.old, inp.new, f.ova, f.nva, f.osize, f.nsize,
-            inp.sigs, helpers, include_reached=True)
         if not [c for c in flow if c not in ('changed_constant', 'unverified_constant')]:
             problems.extend(compare_constants(ca, cb, inp.old, inp.new, reached_a & reached_b))
         for problem in problems:
@@ -78,9 +77,9 @@ def audit(inp):
     for name, (start, size) in inp.sigs.items():
         if start in paired or not ownership.in_scope_symbol(inp, name):
             continue
-        extent = original_extent(inp.sigs, start, size)
-        stream = match.decode_stream(md, inp.old, start, extent, inp.old_exception)
-        for table in tables(stream, inp.old, start, extent):
+        analysis = original_analysis(md, inp.old, start, size, inp.sigs, helpers[0],
+                                     addrcheck.function_starts(inp)[0])
+        for table in analysis.tables:
             if table['pc'] not in covered_tables:
                 findings.append(dict(function=name, classification='unpaired_case_table',
                                      original_pc=hex(table['pc'])))

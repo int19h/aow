@@ -1,6 +1,6 @@
 """Which unit and which group owns a symbol, a key, or an original address.
 
-match, addrcheck, casecheck, callcheck and placeholders ask this module.
+match, addrcheck, casecheck and callcheck ask this module.
 A second parser of the same key is a second rule, and the neighbours of a
 one-case fix live in that gap. The claim registry is the only place that
 decides a conflict or which group measures an address.
@@ -57,24 +57,6 @@ def is_vmt_key(key):
     return bool(_VMT.fullmatch(key.split('.')[-1]))
 
 
-def describe_signature(name):
-    """(unit or None, symbol, kind) for a signature name, or None for FUN_.
-
-    kind is 'method', 'unit', 'class', 'vmt' or 'bare'. Placeholders and the
-    checkers share this split.
-    """
-    parts = [part for part in str(name).split('.') if part]
-    if not parts or parts[0].casefold().startswith('fun_'):
-        return None
-    if is_vmt_key(name):
-        return None, name.casefold(), 'vmt'
-    if len(parts) >= 3:
-        return parts[0].casefold(), '.'.join(parts[1:]).casefold(), 'method'
-    if len(parts) == 2:
-        return parts[0].casefold(), parts[1].casefold(), 'unit'
-    return None, parts[0].casefold(), 'bare'
-
-
 def routine_identity(symbol, unit):
     """One routine is (unit, symbol). Without a unit it is the symbol alone."""
     bare = str(symbol).split('<', 1)[0].casefold()
@@ -104,12 +86,11 @@ def _alias_map(group_name):
     import modules
     try:
         paths = modules.alias_paths(group_name)
-    except (FileNotFoundError, ValueError, KeyError, OSError):
+    except (FileNotFoundError, KeyError):
         return ()
     rows = []
     for path in paths:
-        data = json.loads(path.read_text(encoding='utf-8'))
-        rows.append((str(path), tuple(data.items())))
+        rows.append((str(path), tuple(modules.load_aliases(path).items())))
     return tuple(rows)
 
 
@@ -237,26 +218,33 @@ def _owner_token_unit(owner, syms, ranges, owned):
     return None
 
 
-def alias_owner_unit(key, syms, ranges):
-    """The unit a bare alias value is resolved in, or None for no constraint.
+def alias_owner_unit(key, syms, ranges, value=None):
+    """The unit a two-part key requires of its routine, or None for no constraint.
 
-    Unit.Name names that unit, including when this map has no range for it,
-    so a missing unit does not bind another unit's homonym. Class.Method and
-    Class.vmtNN do not name a unit.
+    Head.Tail is Unit.Name when Head is a unit of this map. Otherwise the
+    value it is placed by decides, never whether some unit has a class of
+    that name: a dotted value (Class.Method) means the key is a class
+    method too, which names no unit, also when the class was renamed; a
+    bare value means the key is Unit.Name, and that unit is required even
+    when this map has none (a missing unit does not bind another unit's
+    homonym). Without a value the key is Class.Method only when this map has
+    that exact symbol. Class.vmtNN names no unit.
     """
     if not key or key.count('.') != 1 or _FUN.fullmatch(key) or _SIZED.fullmatch(key):
         return None
     head, rest = key.split('.', 1)
     if _VMT.fullmatch(rest):
         return None
-    prefix = _key_prefix_unit(key, syms, ranges)
-    if prefix:
-        return prefix
-    if _class_method_units(head, syms, ranges):
-        return None
-    if ranges:
+    if ranges and head.casefold() in {unit.casefold() for *_, unit in ranges}:
         return head
-    return None
+    bare = str(value).split('<', 1)[0] if value is not None else None
+    if bare is None:
+        if any(seg == '0001' for seg, _ in (syms or {}).get(key, ())):
+            return None
+        return head if ranges else None
+    if '.' in bare:
+        return None
+    return head if ranges else None
 
 
 def _key_prefix_unit(key, syms, ranges):
@@ -267,7 +255,9 @@ def _key_prefix_unit(key, syms, ranges):
     if _FUN.fullmatch(head) or _VMT.fullmatch(rest) or _VMT.fullmatch(rest.split('.')[-1]):
         return None
     if not ranges:
-        if _class_method_units(head, syms, ranges):
+        # No map ranges: a fixture without units. Class.Method when the map
+        # has that exact symbol, else the head is the unit it wrote down.
+        if any(seg == '0001' for seg, _ in (syms or {}).get(key, ())):
             return None
         return head
     if head.casefold() in {unit.casefold() for *_, unit in ranges}:
@@ -338,6 +328,25 @@ def _adopt_unit(bare, signatures):
     return None
 
 
+def is_anonymous_key(key):
+    """FUN_xxxxxxxx and xxxxxxxx:size keys name an address, not a routine."""
+    return bool(key) and bool(_FUN.fullmatch(key) or _SIZED.fullmatch(key))
+
+
+def named_routine(key, syms, ranges):
+    """The routine a named original key spells (casefolded), or None for an
+    anonymous or vmt key: Unit.Class.Method and Unit.Name drop the unit,
+    Class.Method and a bare name are themselves."""
+    if not key or is_anonymous_key(key) or is_vmt_key(key):
+        return None
+    parts = key.split('.')
+    if len(parts) >= 3:
+        return '.'.join(parts[1:]).casefold()
+    if len(parts) == 2 and key_unit(key, syms, ranges):
+        return parts[1].casefold()
+    return key.casefold()
+
+
 def identity_of(symbol, key, syms, ranges, owned=(), signatures_at=()):
     """Identity of one measured routine.
 
@@ -377,6 +386,142 @@ def identity_of(symbol, key, syms, ranges, owned=(), signatures_at=()):
     return routine_identity(bare, None)
 
 
+class Placement(tuple):
+    """One placed candidate: (map name, original key, occurrence).
+
+    It unpacks as the (name, original, occurrence) tuple the checkers have
+    always used. occurrence is ('0001', offset) or None; reason says why it
+    is None. origin is 'signature' or 'alias'. address is the original VA.
+    """
+
+    def __new__(cls, name, original, occurrence, origin='signature', reason=None, address=None, unit=None):
+        self = tuple.__new__(cls, (name, original, occurrence))
+        self.origin = origin
+        self.reason = reason if occurrence is None else None
+        self.address = address
+        self.unit = unit
+        return self
+
+    def __getnewargs__(self):
+        return tuple(self) + (self.origin, self.reason, self.address, self.unit)
+
+
+def _unit_of(ranges, loc):
+    import match
+    return match.unit_at(ranges, loc[0], loc[1])
+
+
+def locate(syms, ranges, name, unit=None, owned=(), first=False, unit_of=None):
+    """(occurrence, reason): where this map places `name`, or why it does not.
+
+    The one placement rule. Only CODE (segment 0001) places a routine.
+    `unit` is the unit the key requires: the occurrence must lie in that
+    unit's map range, and a missing or repeated occurrence there is not
+    replaced by another unit's copy. Name<Owner is the closest Name before
+    Owner in Owner's unit, and Owner must have exactly one such occurrence.
+    Without a required unit a single occurrence places the name; several are
+    cut down to the units in `owned`. `first` keeps the documented rule for
+    an executable's Class.Method signature: its first CODE occurrence.
+    Without map ranges (a bare test fixture) no unit can be checked, and the
+    first CODE occurrence is the placement. `unit_of(loc)` replaces the
+    ranges' unit lookup (callcheck reads units from its MapLayout).
+    """
+    if not name:
+        return None, 'no_name'
+    if unit_of is None and ranges is not None:
+        unit_of = lambda loc: _unit_of(ranges, loc)
+    if '<' in name:
+        nested, owner = name.split('<', 1)
+        owners = [loc for loc in syms.get(owner, ()) if loc[0] == '0001']
+        if not owners:
+            return None, 'missing_owner'
+        # Every owner occurrence the required unit allows is eligible, with or
+        # without a nested routine before it; exactly one must remain.
+        eligible = {}
+        for loc in owners:
+            owner_unit = unit_of(loc) if unit_of is not None else None
+            if unit_of is not None:
+                if owner_unit is None:
+                    continue
+                if unit and owner_unit.casefold() != unit.casefold():
+                    continue
+            eligible[loc] = owner_unit
+        if len(eligible) > 1 and owned:
+            allowed = {u.casefold() for u in owned}
+            narrowed = {loc: u for loc, u in eligible.items() if u and u.casefold() in allowed}
+            if narrowed:
+                eligible = narrowed
+        if len(eligible) > 1:
+            return None, 'ambiguous_owner'
+        if not eligible:
+            return None, 'missing_before_owner'
+        (loc, owner_unit), = eligible.items()
+        candidates = [off for seg, off in syms.get(nested, ())
+                      if seg == '0001' and off < loc[1]
+                      and (unit_of is None or unit_of((seg, off)) == owner_unit)]
+        if not candidates:
+            return None, 'missing_before_owner'
+        return ('0001', max(candidates)), None
+    locations = [loc for loc in syms.get(name, ()) if loc[0] == '0001']
+    if not locations:
+        return None, 'not_in_map'
+    if unit_of is None:
+        return locations[0], None
+    if unit:
+        inside = [loc for loc in locations
+                  if (unit_of(loc) or '').casefold() == unit.casefold()]
+        if len(inside) == 1:
+            return inside[0], None
+        return None, 'ambiguous_in_unit' if inside else 'not_in_unit'
+    if len(locations) == 1 or first:
+        return locations[0], None
+    if owned:
+        allowed = {u.casefold() for u in owned}
+        narrowed = [loc for loc in locations if (unit_of(loc) or '').casefold() in allowed]
+        if len(narrowed) == 1:
+            return narrowed[0], None
+    return None, 'ambiguous'
+
+
+def key_unit(key, syms, ranges, value=None):
+    """The unit an original key requires of its routine, or None.
+
+    Unit.Class.Method and Unit.Name name their unit (alias_owner_unit's rule
+    for two parts, decided by the value the key is placed by). Class.Method,
+    Class.vmtNN, FUN_ and address keys do not.
+    """
+    if not key or _FUN.fullmatch(key) or _SIZED.fullmatch(key) or is_vmt_key(key):
+        return None
+    parts = key.split('.')
+    if len(parts) >= 3:
+        # The named unit is required even when this map has no such unit:
+        # then nothing places the key, and no other unit's copy stands in.
+        return parts[0]
+    return alias_owner_unit(key, syms, ranges, value)
+
+
+def place_alias(syms, ranges, key, value, owned=(), unit_of=None):
+    """(occurrence, reason) of an alias value for this key."""
+    return locate(syms, ranges, value, unit=key_unit(key, syms, ranges, value), owned=owned, unit_of=unit_of)
+
+
+def place_signature(syms, ranges, original, map_name=None, owned=(), unit_of=None):
+    """(occurrence, reason) of the routine a signature key names on this map.
+
+    Unit.Class.Method and Unit.Name are placed in their unit. An executable's
+    Class.Method keeps its first CODE occurrence. A two-part key without a
+    map name is Class.Method only when this map has that exact symbol.
+    """
+    if map_name is None:
+        parts = original.split('.')
+        map_name = '.'.join(parts[1:]) if len(parts) >= 3 else (
+            parts[1] if len(parts) == 2 and key_unit(original, syms, ranges) else original)
+    unit = key_unit(original, syms, ranges, map_name)
+    if unit is None and '.' in map_name.split('<', 1)[0] and original.count('.') == 1:
+        return locate(syms, ranges, map_name, first=True, unit_of=unit_of)
+    return locate(syms, ranges, map_name, unit=unit, owned=owned, unit_of=unit_of)
+
+
 def signatures_at(sigs, address):
     if not sigs or address is None:
         return ()
@@ -396,17 +541,11 @@ def same_symbol(aliases, key, bare, syms, ranges):
     return bool(left and right and left == right)
 
 
-def claim_location(syms, ranges, original, map_name):
+def claim_location(syms, ranges, original, map_name, owned=()):
     """Where this map places the signature, or None when it does not."""
-    import match
     if not syms or not map_name:
         return None
-    parts = original.split('.')
-    if len(parts) >= 2 and '.' not in map_name.split('<', 1)[0]:
-        return match.resolve(syms, map_name, unit=parts[0], ranges=ranges)
-    if len(parts) == 3:
-        return match.resolve(syms, map_name, unit=parts[0], ranges=ranges)
-    return match.resolve(syms, map_name, ranges=ranges)
+    return place_signature(syms, ranges, original, map_name, owned)[0]
 
 
 def sibling_signature_claims(syms, sigs, ranges, binary, group_name):
@@ -424,23 +563,38 @@ def sibling_signature_claims(syms, sigs, ranges, binary, group_name):
             continue
         if not _group_known(item['name']):
             continue
+        import match
+        owned = owned_units_of(item['name'])
         aliases = {}
-        values_at = {}
+        # The sibling's own aliases measure a signature only at the address and
+        # occurrence they place, not every routine that shares the spelling.
+        placed = set()
         for _path, items in _alias_map(item['name']):
             for key, value in items:
                 aliases[key] = value
-                if _SIZED.fullmatch(key):
-                    values_at.setdefault(int(key.split(':')[0], 16), set()).add(value)
-        values = set(aliases.values())
+                address = match.alias_address(sigs, key)
+                loc = place_alias(syms, ranges, key, value, owned)[0]
+                if address is not None and loc is not None:
+                    placed.add((address, loc, identity_of(value, key, syms, ranges, owned,
+                                                          signatures_at(sigs, address))))
+                    if is_anonymous_key(key):
+                        # An address key spells no routine: the map symbol does.
+                        placed.add((address, loc, ('symbol', value.split('<', 1)[0].casefold())))
         for original, (address, _size) in sigs.items():
             if not group_owns_signature(item['name'], original):
                 continue
             map_name = signature_map_name(item['name'], original)
-            if map_name in values or map_name in values_at.get(address, ()):
+            loc = claim_location(syms, ranges, original, map_name, owned)
+            # Suppressed only by an alias for the same routine, not merely
+            # the same address and occurrence: the same identity, or the same
+            # map symbol at that occurrence (identity_of spells one routine
+            # differently by key kind).
+            if loc is not None and ((address, loc, identity_of(map_name, original, syms, ranges, owned,
+                                                               signatures_at(sigs, address))) in placed
+                                    or (address, loc, ('symbol', map_name.split('<', 1)[0].casefold())) in placed):
                 continue
             if same_symbol(aliases, original, map_name, syms, ranges):
                 continue
-            loc = claim_location(syms, ranges, original, map_name)
             claims.append((item['name'], original, map_name, loc))
     return claims
 
@@ -454,9 +608,11 @@ def _group_known(name):
 
 
 class Claim:
-    __slots__ = ('address', 'identity', 'group', 'kind', 'source', 'own', 'compiled')
+    __slots__ = ('address', 'identity', 'group', 'kind', 'source', 'own', 'compiled', 'routine_key')
 
-    def __init__(self, address, identity, group, kind, source, own, compiled=None):
+    def __init__(self, address, identity, group, kind, source, own, compiled=None, routine_key=None):
+        # routine_key: the routine a named original key spells (named_routine).
+        self.routine_key = routine_key
         self.address = address
         self.identity = identity
         self.group = group
@@ -522,7 +678,13 @@ class ClaimRegistry:
                     alias_count += 1
                 deduped.append(row)
             identities = {row.identity for row in deduped}
-            if (len(identities) < 2 and alias_count < 2) or not any(row.own for row in deduped):
+            # One identity placed at two compiled bodies is also a conflict.
+            located = {row.compiled for row in deduped if row.compiled is not None}
+            # Two named original keys that spell different routines at one
+            # address are two routines, whatever map symbol both resolve to.
+            named = {row.routine_key for row in deduped if row.routine_key}
+            if ((len(identities) < 2 and alias_count < 2 and len(located) < 2 and len(named) < 2)
+                    or not any(row.own for row in deduped)):
                 continue
             sources = []
             for row in deduped:
@@ -582,9 +744,8 @@ def _alias_group(binary, path, fallback):
     return modules.group_of_alias_file(binary, path) or fallback
 
 
-def _map_offset(syms, ranges, routine, key):
-    import match
-    loc = match.locate_alias(syms, routine, key, ranges)
+def _map_offset(syms, ranges, routine, key, owned=()):
+    loc = place_alias(syms, ranges, key, routine, owned)[0]
     if loc and loc[0] == '0001':
         return loc[1]
     return None
@@ -598,7 +759,9 @@ def _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, own,
     owned = owned_units_of(group) if group else ()
     identity = identity_of(routine, key, syms, ranges, owned, signatures_at(sigs, address))
     source = dict(file=match.alias_label(path), key=key, routine=routine)
-    rows.append(Claim(address, identity, group, 'alias', source, own, compiled))
+    row = Claim(address, identity, group, 'alias', source, own, compiled)
+    row.routine_key = named_routine(key, syms, ranges)
+    rows.append(row)
 
 
 def _add_signature(rows, sigs, syms, ranges, group, original, name, own, binary, compiled=None):
@@ -612,20 +775,25 @@ def _add_signature(rows, sigs, syms, ranges, group, original, name, own, binary,
         signature=original, routine=name)
     if own and group:
         source = dict(signature=original, routine=name)
-    rows.append(Claim(address, identity, group, 'signature', source, own, compiled))
+    row = Claim(address, identity, group, 'signature', source, own, compiled)
+    row.routine_key = named_routine(original, syms, ranges)
+    rows.append(row)
 
 
 def build_registry(entries, sigs, syms, ranges, signature_pairs=(), siblings=(),
                    sibling_signatures=(), copies=(), binary='', group_name=None):
     rows = []
+    own_units = owned_units_of(group_name) if group_name else ()
     for path, key, routine in entries or ():
-        _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group_name, True)
+        _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group_name, True,
+                   _map_offset(syms, ranges, routine, key, own_units))
     for path, key, routine in siblings or ():
         group = _alias_group(binary, path, None)
         _add_alias(rows, sigs, syms, ranges, path, key, routine, binary, group, False,
-                   _map_offset(syms, ranges, routine, key))
-    for original, name, _loc in signature_pairs or ():
-        _add_signature(rows, sigs, syms, ranges, group_name, original, name, True, binary)
+                   _map_offset(syms, ranges, routine, key, owned_units_of(group) if group else ()))
+    for original, name, loc in signature_pairs or ():
+        _add_signature(rows, sigs, syms, ranges, group_name, original, name, True, binary,
+                       loc[1] if loc and loc[0] == '0001' else None)
     for group, original, name, loc in sibling_signatures or ():
         offset = loc[1] if loc and loc[0] == '0001' else None
         _add_signature(rows, sigs, syms, ranges, group, original, name, False, binary, offset)
@@ -643,24 +811,25 @@ def pair_identity(name, original, syms, ranges, sigs, group_name):
 
 
 def filter_measurements(pairs, registry, sigs, syms, ranges, group_name):
-    """One pair per address and identity, kept by the owning group."""
+    """One pair per address, identity and occurrence, kept by the owning group.
+
+    The pairs keep their placement. Two placements of one identity at
+    different occurrences both stay; the registry reports that conflict.
+    """
+    import match
     collapsed = []
     seen = set()
-    for name, orig, occurrence in pairs:
-        import match
+    for pair in pairs:
+        name, orig, occurrence = pair
         address = match._pair_address(orig, sigs)
         identity = pair_identity(name, orig, syms, ranges, sigs, group_name)
         if address is not None:
-            marker = (address, identity)
+            marker = (address, identity, occurrence)
             if marker in seen:
                 continue
             seen.add(marker)
-        collapsed.append((name, orig, occurrence, address, identity))
-    out = []
-    for name, orig, occurrence, address, identity in collapsed:
-        if registry.keeps(group_name, address, identity):
-            out.append((name, orig, occurrence))
-    return out
+        collapsed.append((pair, address, identity))
+    return [pair for pair, address, identity in collapsed if registry.keeps(group_name, address, identity)]
 
 
 def program_units(inp):

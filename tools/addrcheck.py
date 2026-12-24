@@ -32,6 +32,9 @@ import sys
 
 sys.dont_write_bytecode = True
 import match
+import match_fields
+import match_flow
+from match_flow import relocated_operand
 
 CS = match.capstone
 X = CS.x86_const
@@ -61,13 +64,14 @@ class Function:
 
     @property
     def decode_size(self):
-        return min(self.nsize, self.osize + 32)
+        return min(self.nsize or self.osize + 32, self.osize + 32)
 
 
 class Inputs:
     """The same option parsing and function pairs as match.main()."""
 
     def __init__(self, argv):
+        import modules
         argv = list(argv)
         self.aliases = {}
         self.alias_paths, self.alias_entries = [], []
@@ -87,8 +91,7 @@ class Inputs:
             elif opt == '--units':
                 units += value.split(',')
             else:
-                with open(value, encoding='utf-8') as f:
-                    data = json.load(f)
+                data = modules.load_aliases(value)
                 # Keep every entry: a later file must not silently replace
                 # an earlier file's binding (alias_conflicts reports it).
                 self.alias_paths.append(value)
@@ -102,7 +105,6 @@ class Inputs:
         self.syms, _ = match.map_symbols(mapf)
         self.map_path = mapf
         self.ranges = match.map_units(mapf)
-        import modules
         import ownership
         with open(sigf, encoding='utf-8') as f:
             self.sigs = {modules.signature_name(fn['name']): (int(fn['addr'], 16), fn['size'])
@@ -128,8 +130,9 @@ class Inputs:
         # A bare invocation (no units, classes or aliases) is the whole module.
         # A coverage group is scoped to the functions that group selected.
         self.scoped = bool(self.unit_fold or self.class_fold or self.aliases)
-        pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges)
         self.group_name = modules.group_for_alias_paths(binary, self.alias_paths)
+        pairs = match.select_pairs(self.syms, self.sigs, classes, units, self.aliases, self.ranges,
+                                   ownership.owned_units_of(self.group_name))
         self.sibling_entries = match.sibling_alias_entries(orig, self.alias_paths)
         self.sibling_signatures = match.sibling_signature_claims(
             self.syms, self.sigs, self.ranges, binary, self.group_name)
@@ -137,26 +140,23 @@ class Inputs:
             pairs, self.sigs, self.syms, self.ranges, self.sibling_entries, binary, self.group_name,
             self.sibling_signatures)
         self.functions = []
-        for name, on, occurrence in pairs:
-            if on is None:
-                continue
-            # Same rule as match.main: a bare unit routine is resolved in its
-            # unit. Class.Method and Class.vmtNN are not.
-            owner = None
-            if occurrence is None and '<' not in name and '.' not in name:
-                owner = ownership.alias_owner_unit(on, self.syms, self.ranges)
-            loc = occurrence or match.resolve(self.syms, name, unit=owner, ranges=self.ranges)
-            if loc is None:
+        for name, on, loc in pairs:
+            # The placement select_pairs made, as match.main uses it.
+            if on is None or loc is None:
                 continue
             ova, osize = self.sigs[on]
             seg, off = loc
             idx = bisect.bisect_right(offsets, off)
-            nxt = offsets[idx] if idx < len(offsets) else off + osize + 64
-            self.functions.append(Function(name, on, ova, osize, self.text + off,
-                                           nxt - off))
+            # The compiled bound is the next CODE start; the last runs to the section end.
+            nsize = offsets[idx] - off if idx < len(offsets) else None
+            self.functions.append(Function(name, on, ova, osize, self.text + off, nsize))
+        self.code_starts = {self.text + off for off in offsets}
+        self.extra_starts = tuple(match.alias_address(self.sigs, key) for _, key, _ in self.sibling_entries
+                                  if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key))
         self.signature_pairs = match.signature_pairs(pairs, self.alias_entries, self.syms, self.ranges)
         self.find_alias_conflicts()
-        self.old_exception = match.find_import_thunk(self.old, 'System.@HandleOnException')
+        from match_flow import import_thunk
+        self.old_exception = import_thunk(self.old, 'System.@HandleOnException')
         loc = match.resolve(self.syms, '@HandleOnException')
         self.new_exception = self.text + loc[1] if loc else None
 
@@ -246,8 +246,9 @@ class MapLayout:
 
 
 def directories(img):
+    match.parse_imports_once(img)
     img.pe.parse_data_directories(directories=[match.pefile.DIRECTORY_ENTRY[key] for key in (
-        'IMAGE_DIRECTORY_ENTRY_IMPORT', 'IMAGE_DIRECTORY_ENTRY_EXPORT',
+        'IMAGE_DIRECTORY_ENTRY_EXPORT',
         'IMAGE_DIRECTORY_ENTRY_BASERELOC', 'IMAGE_DIRECTORY_ENTRY_RESOURCE')])
 
 
@@ -288,16 +289,21 @@ class Names:
         self.layout = MapLayout(inp)
         self.relocs = []
         self.imports = []
+        # Import cell or thunk -> (DLL, decorated name or ordinal), per side.
+        self.suppliers = [{}, {}]
         self.derived_cells = [set(), set()]
         self.metadata = [set(), set()]
         self.destination_cache = [{}, {}]
         self.read_sites = set()
+        # Field VA -> (access, width) of every relocated address field in the
+        # reached code of the functions whose control flow matched, per side.
+        self.site_access = [{}, {}]
         self.constant_pairs = set()
         for side, img in enumerate((inp.old, inp.new)):
             directories(img)
-            self.relocs.append({img.base + e.rva
-                                for block in getattr(img.pe, 'DIRECTORY_ENTRY_BASERELOC', [])
-                                for e in block.entries if e.type == 3})
+            # Only a complete relocation directory says which cells are pointers.
+            index = match_fields.relocations(img)
+            self.relocs.append(set(index.starts) if index.complete else set())
             imps = {}
             for entry in getattr(img.pe, 'DIRECTORY_ENTRY_IMPORT', []):
                 dll = entry.dll.decode('latin1')
@@ -306,6 +312,8 @@ class Names:
                     if '.' not in name:
                         name = pathlib.Path(dll).stem + '.' + name
                     imps[imp.address] = name
+                    self.suppliers[side][imp.address] = (dll.casefold(), imp.name.decode('latin1') if imp.name
+                                                         else '#' + str(imp.ordinal))
                     self.add(side, imp.address, name)
             self.imports.append(imps)
             for export in getattr(getattr(img.pe, 'DIRECTORY_ENTRY_EXPORT', None), 'symbols', []):
@@ -362,8 +370,11 @@ class Names:
                 data = img.bytes_at(img.base + sec.VirtualAddress, sec.Misc_VirtualSize)
                 for m in re.finditer(b'\xff\x25(.{4})', data, re.DOTALL):
                     cell = struct.unpack('<I', m.group(1))[0]
-                    if cell in self.imports[side]:
-                        self.names[side][img.base + sec.VirtualAddress + m.start()] = {self.imports[side][cell]}
+                    thunk = img.base + sec.VirtualAddress + m.start()
+                    # The shared thunk test: a relocated IAT cell operand.
+                    if cell in self.imports[side] and match_fields.thunk_cell(img, thunk) == cell:
+                        self.names[side][thunk] = {self.imports[side][cell]}
+                        self.suppliers[side][thunk] = self.suppliers[side][cell]
             # Static Delphi hosts use private pointer cells to preserve the
             # original package-import indirection. Only loader-relocated
             # pointers with independently named referents acquire a name.
@@ -374,6 +385,8 @@ class Names:
                         names = self.names[side].get(u32(img, cell))
                         if names:
                             pending.append((cell, set(names)))
+                            if u32(img, cell) in self.suppliers[side]:
+                                self.suppliers[side][cell] = self.suppliers[side][u32(img, cell)]
                 self.names[side].update(pending)
                 self.derived_cells[side].update(cell for cell, _ in pending)
         self.pointer_sites = collections.defaultdict(set)
@@ -400,8 +413,9 @@ class Names:
                 vmt = u32(image, ref)
                 if vmt != ref + 64:
                     continue
-                ptr = u32(image, vmt - 32)
-                if ptr is None or not image.contains(ptr):
+                # The class-name and type-information words are relocated addresses.
+                kind, ptr = match_fields.word(image, vmt - 32)
+                if kind != 'address' or not image.contains(ptr):
                     continue
                 data = image.bytes_at(ptr, 256)
                 if not data:
@@ -419,8 +433,8 @@ class Names:
                     units[name].add(unit)
                 self.names[side][ref] = {unit + '..' + name}
                 self.names[side][vmt] = {unit + '..' + name}
-                typeinfo = u32(image, vmt - 52)
-                if typeinfo is not None and image.contains(typeinfo):
+                kind, typeinfo = match_fields.word(image, vmt - 52)
+                if kind == 'address' and image.contains(typeinfo):
                     self.add(side, typeinfo, unit + '.' + name)
 
     def resource_names(self, inp):
@@ -440,9 +454,10 @@ class Names:
                     continue
                 name = unhash(e.name.decode('latin1'))
                 address = image.base + e.address
-                module = u32(image, address)
-                ident = u32(image, address + 4)
-                if module is None or not image.contains(module) or '.' not in name:
+                # A resource record: a relocated module-handle address, a literal identifier.
+                (module_kind, module), (ident_kind, ident) = (match_fields.word(image, address),
+                                                              match_fields.word(image, address + 4))
+                if module_kind != 'address' or ident_kind != 'literal' or not image.contains(module) or '.' not in name:
                     continue
                 for payload in strings.get(ident, ()):
                     identities[name.split('.')[0].casefold(), payload].add(name)
@@ -450,10 +465,10 @@ class Names:
                 image.pe.close()
         strings = resource_strings(inp.new)
         for address in self.relocs[1]:
-            module = u32(inp.new, address)
-            ident = u32(inp.new, address + 4)
+            (module_kind, module), (ident_kind, ident) = (match_fields.word(inp.new, address),
+                                                          match_fields.word(inp.new, address + 4))
             unit = self.layout.owner_at(address)
-            if module is None or not inp.new.contains(module) or ident not in strings:
+            if module_kind != 'address' or ident_kind != 'literal' or not inp.new.contains(module) or ident not in strings:
                 continue
             # An unnamed resource record is not an alias of HInstance merely
             # because its first field points to the module-handle variable.
@@ -469,7 +484,14 @@ class Names:
     def get(self, side, address):
         return self.names[side].get(address, set())
 
+    def supplier(self, side, address):
+        return self.suppliers[side].get(address)
+
     def same(self, old, new):
+        """One name on both sides; two imports must also be the same import of the same DLL."""
+        suppliers = self.supplier(0, old), self.supplier(1, new)
+        if None not in suppliers and suppliers[0] != suppliers[1]:
+            return False
         return bool({n.casefold() for n in self.get(0, old)} &
                     {n.casefold() for n in self.get(1, new)})
 
@@ -478,7 +500,12 @@ class Names:
         return '%08X/%s' % (address, '|'.join(sorted(names)) if names else '?')
 
     def destination(self, side, image, address):
-        """Resolve exact jump thunks, retaining names at the destination."""
+        """Resolve exact jump thunks, retaining names at the destination.
+
+        Each step reads bytes the loader provably leaves alone (or an import
+        thunk by match_fields.thunk_cell); a relocated or unreadable jump
+        stops the walk where it is.
+        """
         initial = address
         if address in self.destination_cache[side]:
             return self.destination_cache[side][address]
@@ -490,19 +517,20 @@ class Names:
                 break
             # Delphi assembler helpers can undo their compiler-inserted
             # frame before tail-jumping: PUSH EBP; MOV EBP,ESP; POP EBP.
-            if data[:4] == b'\x55\x8b\xec\x5d' and data[4:5] in (b'\xe9', b'\xeb'):
+            if (data[:4] == b'\x55\x8b\xec\x5d' and data[4:5] in (b'\xe9', b'\xeb')
+                    and match_fields.unpatched(image, address, 4)):
                 address += 4
                 continue
             if data[:2] == b'\xff\x25':
                 cell = struct.unpack_from('<I', data, 2)[0]
-                if cell not in self.imports[side]:
+                if cell not in self.imports[side] or match_fields.thunk_cell(image, address) != cell:
                     break
                 # Keep imports in this image's address space. Dependencies
                 # may share its preferred base (several are 00400000), and
                 # an unbound IAT contains hint/name RVAs, not code pointers.
                 address = cell
                 break
-            elif data[0] in (0xe9, 0xeb):
+            elif data[0] in (0xe9, 0xeb) and match_fields.unpatched(image, address, 5 if data[0] == 0xe9 else 2):
                 length = 5 if data[0] == 0xe9 else 2
                 delta = struct.unpack_from('<i' if length == 5 else '<b', data, 1)[0]
                 address = (address + length + delta) & 0xffffffff
@@ -536,35 +564,141 @@ class Names:
     def check_constants(self, inp, evidence):
         """Recognize pool splitting/merging without guessing mutable globals.
 
-        The original bytes must be in a read-only section, contain no
-        relocations, and equal every byte read on the compiled side. Every
-        relocated reference to the compiled object must have been decoded
-        as a direct memory read: no writes or escaping pointers are allowed.
-        These pairs remain recorded, but do not create a pool inconsistency.
+        Both slices must pass match_fields.checked_read (the original in a
+        read-only section) and hold equal bytes. Every use of the pair is a
+        direct read of one width on both sides. On each side every relocated
+        reference that can reach the slice must be such a read wholly inside
+        it (on the read-only original, any read): a read starting before it or
+        running past it, a write, an LEA, an indexed access, an escaping
+        pointer into it or a reference outside the matched code blocks the
+        exemption. A fixed access reaches its own bytes, at whatever distance
+        it starts. Nothing bounds any other reference (indexed or based, a
+        register-selected bit string, LEA, an immediate address, a site
+        outside the matched code): a map symbol or signature start is a name,
+        not a limit on where an index can reach. One such reference anywhere
+        on a side blocks every exemption on that side. A blocked pair stays
+        ordinary evidence for the bijection findings.
         """
         for (old, new), uses in evidence.items():
-            if not uses or any(u.operand[1] != 'mem' or not u.width for u in uses):
+            if not uses or any(u.operand[1] != 'mem' or not u.width or u.access != 'read' for u in uses):
                 continue
             width = max(u.width for u in uses)
-            sec = next((s for s in inp.old.pe.sections
-                        if inp.old.base + s.VirtualAddress <= old
-                        and old + width <= inp.old.base + s.VirtualAddress + s.Misc_VirtualSize), None)
-            if sec is None or sec.Characteristics & 0x80000000:
+            original, _ = match_fields.checked_read(inp.old, old, width, writable=False)
+            compiled, _ = match_fields.checked_read(inp.new, new, width)
+            if original is None or compiled is None or original != compiled:
                 continue
-            def relocated(side, address):
-                entries = self.sorted_relocs[side]
-                i = bisect.bisect_left(entries, address)
-                return i < len(entries) and entries[i] < address + width
-
-            if relocated(0, old):
-                continue
-            sites = set().union(*(self.pointer_sites.get(new + i, set()) for i in range(width)))
-            if not sites or not sites <= self.read_sites:
-                continue
-            if relocated(1, new):
-                continue
-            if inp.old.bytes_at(old, width) == inp.new.bytes_at(new, width):
+            if (self.only_direct_reads(0, inp.old, old, width, contained=False)
+                    and self.only_direct_reads(1, inp.new, new, width)):
                 self.constant_pairs.add((old, new))
+
+    def only_direct_reads(self, side, image, address, width, contained=True):
+        """Whether every reference that can touch [address, address+width) is
+        a proven direct read, and there is at least one.
+
+        On the compiled side (contained) each read must lie wholly inside
+        the slice. The original is read-only: a wider read of the same
+        constant there is still only a read of bytes that cannot change.
+        A fixed access (a direct read or write) touches its own interval,
+        however far before the slice it starts. Any other reference can
+        reach any byte, so one anywhere on the side blocks the exemption.
+        """
+        if self.unbounded_reference(side, image):
+            return False
+        values, targets = self.sorted_targets(side, image)
+        longest = max((size for _, size in self.site_access[side].values()), default=0)
+        found = False
+        k = bisect.bisect_left(values, address - longest)
+        while k < len(values) and values[k] < address + width:
+            value = values[k]
+            k += 1
+            for site in targets[value]:
+                access, size = self.site_access[side][site]
+                if not (value < address + width and address < value + size):
+                    continue
+                if access != 'read' or contained and (value < address or value + size > address + width):
+                    return False
+                found = True
+        return found
+
+    def unbounded_reference(self, side, image):
+        """Whether any relocated reference on this side is not a direct
+        read or write of a proved width (indexed, based, variable reach, LEA,
+        an escaping immediate, or a site outside the matched code)."""
+        if not hasattr(self, '_unbounded'):
+            self._unbounded = [None, None]
+        if self._unbounded[side] is None:
+            _, targets = self.sorted_targets(side, image)
+            self._unbounded[side] = any(
+                self.site_access[side].get(site, (None, 0))[0] not in ('read', 'write')
+                or not self.site_access[side][site][1]
+                for sites in targets.values() for site in sites)
+        return self._unbounded[side]
+
+    def sorted_targets(self, side, image):
+        if not hasattr(self, '_sorted_targets'):
+            self._sorted_targets = [None, None]
+        if self._sorted_targets[side] is None:
+            targets = self.pointer_targets(side, image)
+            self._sorted_targets[side] = (sorted(targets), targets)
+        return self._sorted_targets[side]
+
+    def pointer_targets(self, side, image):
+        """Referent -> relocation sites, from a complete relocation index."""
+        if not hasattr(self, '_pointer_targets'):
+            self._pointer_targets = [None, None]
+        if self._pointer_targets[side] is None:
+            targets = collections.defaultdict(set)
+            for site in self.relocs[side]:
+                value = u32(image, site)
+                if value is not None:
+                    targets[value].add(site)
+            self._pointer_targets[side] = targets
+        return self._pointer_targets[side]
+
+def function_starts(inp):
+    """(original extra starts, compiled CODE starts) for control_flow.
+
+    Inputs records both; a fixture without them uses its map symbols.
+    """
+    code = getattr(inp, 'code_starts', None)
+    if code is None and getattr(inp, 'syms', None) is not None and getattr(inp, 'text', None) is not None:
+        code = {inp.text + off for locs in inp.syms.values() for seg, off in locs if seg == '0001'}
+    return getattr(inp, 'extra_starts', ()), code
+
+
+def operand_access(ins, position):
+    """'read', 'write', 'control', 'address' (LEA) or 'variable' for a memory operand.
+
+    By the shared classifier (match_fields.access): 'read', 'write' and
+    'control' only for a flat operand whose reach is proved; an indexed or
+    based operand, or one whose reach is not proved (a register-selected
+    bit string, a repeated string operation), is 'variable'.
+    """
+    operand = ins.operands[position]
+    found = match_fields.access(ins, position)
+    if found.mode == 'address':
+        return 'address'
+    if operand.mem.base or operand.mem.index or not found.fixed:
+        return 'variable'
+    return found.mode
+
+
+def address_accesses(ins, image):
+    """(field VA, access, width) of each relocated address field of ins.
+
+    A memory operand reports its access and the width it reaches (0 when
+    that is not proved); an immediate address escapes ('escape', 0).
+    """
+    out = []
+    for field in match_fields.fields(ins, image):
+        if field.kind != 'address':
+            continue
+        if field.role == 'mem':
+            found = match_fields.access(ins, field.position)
+            out.append((field.address, operand_access(ins, field.position), found.width or 0))
+        else:
+            out.append((field.address, 'escape', 0))
+    return out
 
 
 def decode(md, img, va, size, on_exception):
@@ -572,21 +706,19 @@ def decode(md, img, va, size, on_exception):
 
 
 def operands(ins, img):
-    """Address operands by operand position and role; never EBP/ESP frame slots."""
+    """Address operands by operand position and role.
+
+    A field is an address only with a base relocation exactly on it
+    (match_fields), and a direct transfer's destination is a target. A
+    literal is never address evidence, whatever its value or base register;
+    an unverified field is no evidence either.
+    """
     out = {}
-    branch = ins.mnemonic in ('call', 'jmp') or ins.mnemonic.startswith('j')
-    for i, operand in enumerate(ins.operands):
-        if operand.type == X.X86_OP_IMM:
-            value = operand.imm & 0xffffffff
-            if branch or img.contains(value):
-                out[i, 'target' if branch else 'imm'] = value
-        elif operand.type == X.X86_OP_MEM:
-            mem = operand.mem
-            if mem.base in (X.X86_REG_EBP, X.X86_REG_ESP):
-                continue
-            value = mem.disp & 0xffffffff
-            if img.contains(value) or (mem.base == 0 and mem.index == 0 and value != 0):
-                out[i, 'mem'] = value
+    for field in match_fields.fields(ins, img):
+        if field.kind == 'target':
+            out[field.position, 'target'] = field.value
+        elif field.kind == 'address':
+            out[field.position, 'imm' if field.role == 'imm' else 'mem'] = field.value
     return out
 
 
@@ -624,8 +756,11 @@ def aligned(a, b):
             if ins.mnemonic.startswith('j') or ins.mnemonic.startswith('ret'):
                 if i + 1 < len(stream):
                     leaders.add(i + 1)
-            for op in ins.operands:
-                if op.type == X.X86_OP_IMM and op.imm in by_pc:
+            for position, op in enumerate(ins.operands):
+                # A transfer destination or a relocated code pointer, not a
+                # literal that happens to equal an instruction address.
+                if (op.type == X.X86_OP_IMM and op.imm in by_pc
+                        and (match_fields.relative_transfer(ins) is not None or relocated_operand(norm, position))):
                     leaders.add(by_pc[op.imm])
         starts = sorted(leaders)
         blocks = {start: stream[start:end] for start, end in
@@ -677,9 +812,10 @@ def aligned(a, b):
                 if old[1] is not None and new[1] is not None:
                     # Local exception/finally handler addresses are also
                     # control-flow roots, although pushed rather than jumped.
-                    for oo, no in zip(old[1].operands, new[1].operands):
+                    for position, (oo, no) in enumerate(zip(old[1].operands, new[1].operands)):
                         if (oo.type == no.type == X.X86_OP_IMM
-                                and oo.imm in ap and no.imm in bp):
+                                and oo.imm in ap and no.imm in bp
+                                and relocated_operand(old[0], position) and relocated_operand(new[0], position)):
                             queue.append((ap[oo.imm], bp[no.imm]))
         old = next((ins for _, ins in reversed(left) if ins is not None), None)
         new = next((ins for _, ins in reversed(right) if ins is not None), None)
@@ -712,6 +848,9 @@ class Use:
     compiled_pc: int
     operand: tuple
     width: int = 0
+    # 'read' only for a direct (no base or index) pure read on both sides
+    # with the same width; LEA takes an address and is never a read.
+    access: str = ''
 
 
 def collect(inp, names):
@@ -722,11 +861,17 @@ def collect(inp, names):
     helpers = helper_addresses(inp)
     inp.flow_rejections = {}
     for f in inp.functions:
-        a, b, flow_classes, _, reached_a, reached_b = match.control_flow(md, inp.old, inp.new, f.ova, f.nva,
-                                                  f.osize, f.nsize, inp.sigs, helpers, include_reached=True)
-        # Only complete control-flow matches may contribute MATCH-position evidence.
+        info = {}
+        a, b, flow_classes, _, reached_a, reached_b = match.control_flow(
+            md, inp.old, inp.new, f.ova, f.nva, f.osize, f.nsize, inp.sigs, helpers, include_reached=True,
+            starts=function_starts(inp), out=info)
+        bounds = info['pair'].a, info['pair'].b
+        # Only complete control-flow matches may contribute MATCH-position evidence,
+        # and a routine whose original address is claimed twice gives none.
         if flow_classes:
             inp.flow_rejections[f.name] = flow_classes
+            continue
+        if f.ova in getattr(inp, 'conflicted', ()):
             continue
         for k, ((_, oi), (_, ni)) in enumerate(zip(a, b)):
             if k not in reached_a or k not in reached_b:
@@ -738,16 +883,26 @@ def collect(inp, names):
                     or helpers[1].get(ni.operands[0].imm) != "@HandleOnException"):
                 continue
             ot, nt = oi.address + oi.size, ni.address + ni.size
-            for j in range(u32(inp.old, ot)):
-                o, n = u32(inp.old, ot + 4 + 8*j), u32(inp.new, nt + 4 + 8*j)
-                evidence[o, n].add(Use(f.name, ot + 4 + 8*j, nt + 4 + 8*j, (j, "imm")))
-        for k, (_, ins) in enumerate(b):
-            if k not in reached_b or ins is None:
+            # The counts must be equal checked literals (match_flow.descriptor_count).
+            n = match_flow.descriptor_count(inp.old, ot, bounds[0].end)
+            if n is None or n != match_flow.descriptor_count(inp.new, nt, bounds[1].end):
                 continue
-            for operand in ins.operands:
-                if (operand.type == X.X86_OP_MEM and not operand.mem.base and not operand.mem.index
-                        and operand.access & CS.CS_AC_READ and not operand.access & CS.CS_AC_WRITE):
-                    names.read_sites.add(ins.address + ins.disp_offset)
+            for j in range(n):
+                # A class word is address evidence only when both are relocated;
+                # the null 'else' sentinel is a literal.
+                (ok, o), (nk, n) = match_fields.word(inp.old, ot + 4 + 8*j), match_fields.word(inp.new, nt + 4 + 8*j)
+                if ok == nk == 'address':
+                    evidence[o, n].add(Use(f.name, ot + 4 + 8*j, nt + 4 + 8*j, (j, "imm")))
+        sites = getattr(names, 'site_access', None)
+        for side, stream, reached, image in ((0, a, reached_a, inp.old), (1, b, reached_b, inp.new)):
+            for k, (_, ins) in enumerate(stream):
+                if k not in reached or ins is None:
+                    continue
+                for field_site, access, width in address_accesses(ins, image):
+                    if sites is not None:
+                        sites[side][field_site] = (access, width)
+                    if side == 1 and access == 'read':
+                        names.read_sites.add(field_site)
         live_a = {a[k][1].address for k in reached_a}
         live_b = {b[k][1].address for k in reached_b}
         for (_, old), (_, new) in aligned(a, b):
@@ -758,7 +913,8 @@ def collect(inp, names):
             oa, na = operands(old, inp.old), operands(new, inp.new)
             for key in oa.keys() & na.keys():
                 o, n = oa[key], na[key]
-                if f.ova <= o < f.ova + f.osize or f.nva <= n < f.nva + f.nsize:
+                # Fields into the function itself were compared by the flow layer.
+                if bounds[0].start <= o < bounds[0].end or bounds[1].start <= n < bounds[1].end:
                     continue
                 o, n = names.reference_pair(inp, o, n, key[1])
                 # Only identically named System helpers are exempt from
@@ -767,8 +923,11 @@ def collect(inp, names):
                                  or any(x.casefold().startswith('system.@') for x in names.get(0, o)))
                 if system_helper and names.same(o, n) and any(x.casefold().startswith('system.') for x in names.get(0, o)):
                     continue
-                width = old.operands[key[0]].size if key[1] == 'mem' else 0
-                use = Use(f.name, old.address, new.address, key, width)
+                width = (match_fields.access(old, key[0]).width or 0) if key[1] == 'mem' else 0
+                use = Use(f.name, old.address, new.address, key, width,
+                          operand_access(old, key[0]) if key[1] == 'mem'
+                          and operand_access(old, key[0]) == operand_access(new, key[0])
+                          and width == (match_fields.access(new, key[0]).width or 0) else '')
                 evidence[o, n].add(use)
                 if inp.show and f.name.endswith(inp.show):
                     print('%s %08X %s %s -> %08X %s %s  %s %s' % (
@@ -801,7 +960,11 @@ def findings(evidence, names):
         reverse[new][old] = len(uses)
         if names.get(0, old) and names.get(1, new) and not names.same(old, new):
             users = ','.join(sorted({u.function for u in uses}))
-            out.append(Finding(users, 'name-conflict', old, new, 'uses=%d' % len(uses)))
+            detail = 'uses=%d' % len(uses)
+            suppliers = names.supplier(0, old), names.supplier(1, new)
+            if None not in suppliers and suppliers[0] != suppliers[1]:
+                detail += ' imports=%s/%s' % tuple('!'.join(s) for s in suppliers)
+            out.append(Finding(users, 'name-conflict', old, new, detail))
     for direction, groups in (('original', forward), ('compiled', reverse)):
         for anchor, partners in sorted(groups.items()):
             if len(partners) < 2:

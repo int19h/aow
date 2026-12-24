@@ -1,5 +1,7 @@
 """Tabulate Delphi 3 package exports (Unit.Class.Method@hash) from the pescan output. Usage: symtab.py <pedir>"""
-import os, sys, re, collections
+import os, sys, collections
+
+from pescan import export_parts
 
 GAME = ['AoWEPACK.dpl','Ilpack.dpl','Enginep.dpl','HSEPack.dpl','AoWTCPCK.dpl','Localize.dpl','aowInt.dpl',
         'AoWInterface.dpl','ims.dpl','Gfxepack.dpl','Dcpack.dpl','SoundP.dpl','AOWTools.dpl','ILToolsP.dpl',
@@ -13,9 +15,9 @@ def main():
         i = lines.index('# exports')
         units = collections.OrderedDict()
         for e in lines[i+1:]:
-            m = re.match(r'^([A-Za-z0-9_]+)\.(.*)@([0-9A-F]{8})$', e)
-            if not m: continue
-            unit, sym, h = m.groups()
+            parts = export_parts(e)
+            if parts is None: continue
+            unit, sym, h = parts
             u = units.setdefault(unit, dict(classes=collections.defaultdict(set), funcs=set(), types=set()))
             if sym.startswith('.'):
                 u['types'].add(sym[1:])
@@ -37,4 +39,6 @@ def main():
                 if u['funcs']: fh.write('   funcs: %s\n' % ' '.join(sorted(u['funcs'])))
     print('TOTAL              units=%3d classes=%4d methods+funcs=%5d' % (grand_units, grand_classes, grand_methods))
 
-main()
+
+if __name__ == '__main__':
+    main()

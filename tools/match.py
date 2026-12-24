@@ -4,14 +4,13 @@ Usage: match.py [--show Method] [--alias aliases.json] [--quiet] <compiled.exe> 
                 <original module> <signatures.json> <OrigClass>[=NewClass] ...
 
 Example:
-  match.py src/delphi3/matchtest.exe src/delphi3/matchtest.map "D:\\Games\\GOG\\Age of Wonders\\Enginep.dpl" \
-           data/signatures/Enginep.dpl.json TPropertyTable TIntegerList
+  match.py --alias src/delphi3/match-aliases.json BUILD/Enginep.dpl BUILD/Enginep.map \
+           "D:\\Games\\GOG\\Age of Wonders\\Enginep.dpl" data/signatures/Enginep.dpl.json TPropertyTable TIntegerList
 
 For every method of each class found in the .map file, the original function with the same short name is
 looked up in the Ghidra signature export, both byte ranges are disassembled with capstone, and the
-instruction streams are compared with address-like operands masked (external calls/jumps, absolute memory
-references, immediates inside either image). The result per method: identical, or the first differing
-instruction.
+instruction streams are compared with relocated address fields masked and direct transfer targets
+replaced by TARGET. The result per method: identical, or the first differing instruction.
 
 An alias file maps original function names that are not class methods (unit procedures, nested functions
 that Ghidra named FUN_xxxxxxxx) to the symbol name the .map file gives them, for example
@@ -21,6 +20,9 @@ function that Ghidra did not create (for example the tiny sort comparison functi
 
 --show Method prints the two instruction streams side by side for that method.
 --quiet prints only the methods that differ and the totals.
+An operand field is masked only when a base relocation covers exactly its four bytes
+(tools/match_fields.py): a constant that merely lies inside an image is compared as a
+literal, and a field whose relocation coverage is unknown never compares equal.
 A case jump table after 'jmp dword ptr [reg*4 + table]' is compared as function-relative
 targets plus the exact sparse byte-index table, using the selector bound. Direct reads of
 read-only, relocation-free constant cells compare the loaded bytes. Local transfers and typed exception tables
@@ -29,15 +31,22 @@ External address identity remains a separate address-checking obligation.
 --units Unit1,Unit2 also compares every unit-level function of those units (original name "Unit.Name")
 whose bare name is a symbol of the map file, so only nested and unnamed functions need aliases.
 """
-import json, os, re, struct, sys
+import collections, json, mmap, os, re, struct, sys
 import pefile
 import capstone
 
+for _cap in ('MAX_IMPORT_SYMBOLS', 'MAX_RESOURCE_ENTRIES', 'MAX_RESOURCE_DEPTH',
+             'MAX_ALLOWED_ENTRIES', 'MAX_SECTIONS', 'MAX_SYMBOL_NAME_LENGTH',
+             'MAX_IMPORT_NAME_LENGTH', 'MAX_DLL_LENGTH'):
+    if hasattr(pefile, _cap):
+        setattr(pefile, _cap, sys.maxsize)
+
 
 class Image:
-    def __init__(self, path):
+    def __init__(self, path, data=None):
         self.path = str(path)
-        self.pe = pefile.PE(path, fast_load=True)
+        self.pe = pefile.PE(None if data is not None else path, data=data, fast_load=True,
+                            max_symbol_exports=sys.maxsize, max_repeated_symbol=sys.maxsize)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
         self.data = self.pe.get_memory_mapped_image()
         self.lo = self.base
@@ -50,11 +59,26 @@ class Image:
         return self.lo <= v < self.hi
 
 
+_ImportEntry = collections.namedtuple('_ImportEntry', 'dll imports')
+_ImportSymbol = collections.namedtuple('_ImportSymbol', 'address name ordinal')
+
+
 def parse_imports_once(img):
-    # pefile's cumulative import-symbol counter is not reset by reparsing.
+    # Parse every real PE image (whether path/mmap-backed or buffer-backed) through peraw without pefile fallback.
     if not getattr(img.pe, '_aow_imports_parsed', False):
-        if not hasattr(img.pe, 'DIRECTORY_ENTRY_IMPORT'):
-            img.pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
+        if isinstance(img.pe, pefile.PE):
+            import peraw
+            raw = getattr(img.pe, '__data__', None)
+            if not isinstance(raw, (bytes, bytearray, memoryview, mmap.mmap)):
+                raise peraw.PEError('PE image lacks raw backing bytes')
+            parsed = peraw.imports(peraw.Image(memoryview(raw)))
+            img.pe.DIRECTORY_ENTRY_IMPORT = [
+                _ImportEntry(d.dll.encode('latin1'),
+                             [_ImportSymbol(i.address,
+                                            i.name.encode('latin1') if i.name is not None else None,
+                                            i.ordinal)
+                              for i in d.imports])
+                for d in parsed]
         img.pe._aow_imports_parsed = True
 
 
@@ -112,41 +136,16 @@ def unit_at(ranges, seg, off):
 
 
 def resolve(syms, name, unit=None, ranges=None):
-    """A map symbol in a unit.
+    """A map symbol in a unit, by ownership.locate's rule, or None.
 
-    'Name' is the occurrence in `unit` when a unit is given, and the first
-    occurrence otherwise. 'Name<Owner' is the occurrence of Name with the
-    highest address below Owner, and both must belong to the same unit. A
-    repeated class or Register in another unit is not a stand-in.
+    'Name' is the one CODE occurrence in `unit` when a unit is given. 'Name<Owner'
+    is the occurrence of Name with the highest address below Owner, and both
+    must belong to the same unit. A repeated class or Register in another unit
+    is not a stand-in, and a missing or repeated occurrence is None rather
+    than another copy. Without map ranges the first CODE occurrence is used.
     """
-    if '<' in name:
-        nested, owner = name.split('<', 1)
-        if nested not in syms or owner not in syms:
-            return None
-        for oseg, ooff in syms[owner]:
-            owner_unit = unit_at(ranges, oseg, ooff) if ranges is not None else None
-            if unit and owner_unit and owner_unit.casefold() != unit.casefold():
-                continue
-            candidates = []
-            for seg, off in syms[nested]:
-                if seg != oseg or off >= ooff:
-                    continue
-                if ranges is not None and unit_at(ranges, seg, off) != owner_unit:
-                    continue
-                candidates.append(off)
-            if candidates:
-                return oseg, max(candidates)
-        return None
-    locations = syms.get(name)
-    if not locations:
-        return None
-    if unit and ranges is not None:
-        for seg, off in locations:
-            found = unit_at(ranges, seg, off)
-            if found and found.casefold() == unit.casefold():
-                return seg, off
-        return None
-    return locations[0]
+    import ownership
+    return ownership.locate(syms, ranges, name, unit=unit)[0]
 
 
 def apply_alias_sizes(sigs, aliases):
@@ -166,13 +165,10 @@ def alias_address(sigs, key):
     return None
 
 
-def locate_alias(syms, name, original, ranges):
+def locate_alias(syms, name, original, ranges, owned=(), unit_of=None):
     """The map occurrence an alias names, by the rule the pairs use."""
     import ownership
-    owner = None
-    if '<' not in name and '.' not in name:
-        owner = ownership.alias_owner_unit(original, syms, ranges)
-    return resolve(syms, name, unit=owner, ranges=ranges)
+    return ownership.place_alias(syms, ranges, original, name, owned, unit_of)[0]
 
 
 def alias_label(path):
@@ -202,8 +198,7 @@ def sibling_alias_entries(original, own_paths):
     for path in paths:
         if str(path.resolve()).casefold() in own:
             continue
-        with open(path, encoding='utf-8') as f:
-            entries.extend((str(path), key, value) for key, value in json.load(f).items())
+        entries.extend((str(path), key, value) for key, value in modules.load_aliases(path).items())
     return entries
 
 
@@ -228,10 +223,17 @@ def signature_pairs(pairs, entries, syms, ranges):
     """The select_pairs pairs that names made, not alias entries."""
     aliased = {(key, value) for _, key, value in entries}
     out = []
-    for name, original, occurrence in pairs:
-        if original is None or occurrence is None and (original, name) in aliased:
+    for pair in pairs:
+        name, original, occurrence = pair
+        origin = getattr(pair, 'origin', None)
+        if original is None or origin == 'alias':
             continue
-        out.append((original, name, occurrence or locate_alias(syms, name, original, ranges)))
+        if origin is None:
+            # A bare tuple (no placement): the old adapter.
+            if occurrence is None and (original, name) in aliased:
+                continue
+            occurrence = occurrence or locate_alias(syms, name, original, ranges)
+        out.append((original, name, occurrence))
     return out
 
 
@@ -241,31 +243,36 @@ def format_alias_conflict(conflict):
         for c in conflict['claims']))
 
 
-def select_pairs(syms, sigs, classes, units, aliases, ranges):
-    """(map name, original name or None, occurrence or None) in match order.
+def select_pairs(syms, sigs, classes, units, aliases, ranges, owned=()):
+    """Placed pairs (map name, original name or None, occurrence) in match order.
 
-    A package signature is Unit.Class.Method. The map occurrence compared with
-    it is the one that unit owns. Another unit's copy of the same class is not
-    a second measurement of that signature. An executable signature is
-    Class.Method and has no unit; only the first map occurrence is compared,
-    which is the occurrence resolve() used to return for every copy.
+    Each item is an ownership.Placement. A package signature is
+    Unit.Class.Method. The map occurrence compared with it is the one that
+    unit owns. Another unit's copy of the same class is not a second
+    measurement of that signature. An executable signature is Class.Method
+    and has no unit; only the first map occurrence is compared.
+
+    Signatures and aliases are placed independently. An alias replaces a
+    signature pair only when both are the same original address placed at
+    the same occurrence, which is one routine: then the signature,
+    with its real size, is the one measurement. An alias for B never hides A
+    because both spell the same map name. A pair whose placement failed is
+    kept with its reason, and gives no address.
     """
     import ownership
+    place = ownership.Placement
+
+    def identity(name, key, address):
+        return ownership.identity_of(name, key, syms, ranges, owned, ownership.signatures_at(sigs, address))
+
     pairs = []
-    aliased = set(aliases.values())
-    # An address:size alias hides a signature only when it names that same map
-    # symbol. A different routine at the address stays, and is a conflict.
-    values_at = {}
-    for key, value in aliases.items():
-        if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key):
-            values_at.setdefault(int(key.split(':')[0], 16), set()).add(value)
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
     for spec in classes:
         oc, _, nc = spec.partition('=')
         nc = nc or oc
         prefix = nc + '.'
         for off, name in code_syms:
-            if not name.startswith(prefix) or name in aliased:
+            if not name.startswith(prefix):
                 continue
             method = name[len(prefix):]
             qualified, bare = [], []
@@ -283,38 +290,60 @@ def select_pairs(syms, sigs, classes, units, aliases, ranges):
                 if first != ('0001', off):
                     continue
                 orig_name = bare[-1]
-            if orig_name is not None and name in values_at.get(sigs[orig_name][0], ()):
-                continue
-            pairs.append((name, orig_name, ('0001', off)))
+            address = sigs[orig_name][0] if orig_name is not None else None
+            pairs.append(place(name, orig_name, ('0001', off), 'signature', None, address,
+                               unit_at(ranges, '0001', off)))
     for unit in units:
         for key in sorted(sigs, key=lambda item: sigs[item][0]):
             parts = key.split('.')
             if (len(parts) == 2 and parts[0] == unit and parts[1] in syms
-                    and parts[1] not in aliased
-                    and not _alias_is_this_symbol(aliases, key, parts[1], syms, ranges)
                     and not ownership.is_initializer(parts[0], parts[1])):
-                pairs.append((parts[1], key, None))
-    # Two keys for one address and one routine are one pair. Prefer a key the
-    # signature export knows, so the measurement keeps that size.
-    seen_alias = {}
+                occurrence, reason = ownership.place_signature(syms, ranges, key, parts[1], owned)
+                pairs.append(place(parts[1], key, occurrence, 'signature', reason, sigs[key][0], unit))
+    # One original address placed at one occurrence is one routine on this
+    # map, whatever the alias spells it as: the signature measures it.
+    # The identity is part of the key: a different routine at the same
+    # address and occurrence is a conflict for the registry, never dropped.
+    # The same routine is the same identity, or, when one of the two keys is
+    # an address key (FUN_, address:size) that spells no routine, the same
+    # map symbol at the same occurrence: identity_of spells one routine
+    # differently by key kind. Two named keys that spell different routines
+    # stay apart here and are a conflict in the registry.
+    def routine(name, key, address):
+        return (identity(name, key, address), name.split('<', 1)[0].casefold(),
+                ownership.is_anonymous_key(key))
+
+    def same(left, right):
+        return left[0] == right[0] or (left[1] == right[1] and (left[2] or right[2]))
+
+    measured = collections.defaultdict(list)
+    for pair in pairs:
+        if pair[1] is not None and pair[2] is not None:
+            measured[pair.address, pair[2]].append(routine(pair[0], pair[1], pair.address))
+    # Two keys for one address, one routine and one occurrence are one pair.
+    # Prefer a key the signature export knows, so the measurement keeps that size.
+    seen_alias = collections.defaultdict(list)
     for orig_name, name in aliases.items():
         address = alias_address(sigs, orig_name)
-        loc = locate_alias(syms, name, orig_name, ranges)
-        identity = ownership.identity_of(
-            name, orig_name, syms, ranges, (), ownership.signatures_at(sigs, address))
+        occurrence, reason = ownership.place_alias(syms, ranges, orig_name, name, owned)
         kept_orig = orig_name if orig_name in sigs else None
-        pair = (name, kept_orig, None)
-        if address is None:
+        pair = place(name, kept_orig, occurrence, 'alias', reason, address)
+        if address is None or occurrence is None:
             pairs.append(pair)
             continue
-        marker = (address, identity)
-        previous = seen_alias.get(marker)
+        this = routine(name, orig_name, address)
+        if any(same(this, other) for other in measured[address, occurrence]):
+            continue
+        previous = next((k for other, k in seen_alias[address, occurrence] if same(this, other)), None)
         if previous is None:
-            seen_alias[marker] = len(pairs)
+            seen_alias[address, occurrence].append((this, len(pairs)))
             pairs.append(pair)
         elif pairs[previous][1] is None and kept_orig is not None:
             pairs[previous] = pair
-    return pairs
+    # A class symbol without a signature is "no original" only when no alias
+    # gives that same occurrence an original.
+    named = {pair[2] for pair in pairs if pair[1] is not None and pair[2] is not None}
+    return [pair for pair in pairs if pair[1] is not None or pair[2] is None or pair[2] not in named]
 
 
 def _alias_is_this_symbol(aliases, key, bare, syms, ranges):
@@ -375,19 +404,6 @@ def unique_measurements(pairs, sigs, syms, ranges, siblings, binary, group_name,
     return ownership.filter_measurements(pairs, registry, sigs, syms, ranges, group_name)
 
 
-def normalize(ins, img):
-    """Operand text with addresses masked, so that relocated code compares equal."""
-    op = ins.op_str
-
-    def mask(m):
-        v = int(m.group(0), 16)
-        return 'ADDR' if img.contains(v) else m.group(0)
-    op = re.sub(r'0x[0-9a-fA-F]+', mask, op)
-    if ins.mnemonic in ('call', 'jmp') or ins.mnemonic.startswith('j'):
-        op = 'TARGET' if re.fullmatch(r'(0x[0-9a-f]+|ADDR)', op) else op
-    return ins.mnemonic, op
-
-
 def disasm_skipping_tables(md, img, va, size, on_exception):
     """Use the shared decoder so case data cannot differ between check layers."""
     return [norm for norm, _ in decode_stream(md, img, va, size, on_exception)
@@ -395,23 +411,28 @@ def disasm_skipping_tables(md, img, va, size, on_exception):
 
 
 def decode_stream(md, img, va, size, on_exception):
+    """Decoded rows (normalized, instruction); fields are masked by relocation."""
+    import match_fields
     from match_flow import decode
-    return decode(md, img, va, size, on_exception, normalize)
+    return decode(md, img, va, size, on_exception,
+                  lambda ins, image: match_fields.normalize(ins, image, md=md))
 
 
-def control_flow(md, old, new, ova, nva, osize, nsize, sigs, helpers, include_reached=False):
-    from match_flow import original_extent, compare_cfg
-    extent = original_extent(sigs, ova, osize)
-    a = decode_stream(md, old, ova, extent, next((p for p, n in helpers[0].items() if n == '@HandleOnException'), None))
-    b = decode_stream(md, new, nva, nsize, next((p for p, n in helpers[1].items() if n == '@HandleOnException'), None))
-    reached = []
-    classes, details = compare_cfg(a, b, ova, nva, extent, nsize, old, new, helpers, reached)
-    if extent < osize:
-        reason = 'extent_truncated_by_next_signature'
-        classes = sorted(set(classes + [reason]))
-        details.append(dict(classification=reason, original_size=osize, extent=extent))
-    result = a, b, classes, details
-    return result + tuple(reached) if include_reached else result
+def control_flow(md, old, new, ova, nva, osize, nsize, sigs, helpers, include_reached=False,
+                 starts=(None, None), out=None):
+    """Both sides' reached rows and the comparison classes (match_flow.analyze_pair).
+
+    osize is the signature's size hint; nsize the distance to the next CODE
+    map start (None for the last). starts are the original's extra starts
+    (sibling address:size claims) and the compiled CODE starts. out, a dict,
+    receives the Pair.
+    """
+    from match_flow import analyze_pair
+    pair = analyze_pair(md, old, new, ova, nva, osize, nsize, sigs, helpers, starts)
+    if out is not None:
+        out['pair'] = pair
+    result = pair.a.rows, pair.b.rows, pair.classes, pair.details
+    return result + tuple(pair.reached) if include_reached else result
 
 
 def compare(a, b):
@@ -427,6 +448,7 @@ def main():
     aliases = {}
     quiet = False
     units = []
+    register_path = None
     alias_paths, alias_entries = [], []
     import modules
     argv = modules.expand_group(sys.argv[1:])
@@ -436,7 +458,7 @@ def main():
             show = argv.pop(0)
         elif opt == '--alias':
             path = argv.pop(0)
-            data = json.load(open(path, encoding='utf-8'))
+            data = modules.load_aliases(path)
             alias_paths.append(path)
             alias_entries.extend((path, key, value) for key, value in data.items())
             aliases.update(data)
@@ -444,6 +466,8 @@ def main():
             quiet = True
         elif opt == '--units':
             units += argv.pop(0).split(',')
+        elif opt == '--register':
+            register_path = argv.pop(0)
         else:
             sys.exit('unknown option ' + opt)
     exe, mapf, orig, sigf = argv[:4]
@@ -462,19 +486,21 @@ def main():
     # code segment 0001 starts at the first section's VA
     text_va = new.base + new.pe.sections[0].VirtualAddress
     # the on-exception handler entry: an import thunk in the original module, a symbol in the map here
-    old_on_exc = find_import_thunk(old, 'System.@HandleOnException')
+    from match_flow import import_thunk
+    old_on_exc = import_thunk(old, 'System.@HandleOnException')
     new_on_exc = None
     if '@HandleOnException' in syms:
         new_on_exc = text_va + syms['@HandleOnException'][0][1]
     code_syms = sorted((off, name) for name, locs in syms.items() for seg, off in locs if seg == '0001')
 
-    pairs = select_pairs(syms, sigs, classes, units, aliases, ranges)
-    siblings = sibling_alias_entries(orig, alias_paths)
+    import ownership
     binary = os.path.basename(orig)
+    group_name = modules.group_for_alias_paths(binary, alias_paths)
+    pairs = select_pairs(syms, sigs, classes, units, aliases, ranges, ownership.owned_units_of(group_name))
+    siblings = sibling_alias_entries(orig, alias_paths)
     # Both routines of a conflict are still compared; the conflict is reported.
     # The same routine claimed by two groups, by alias or by signature, is
     # measured in only one of them.
-    group_name = modules.group_for_alias_paths(binary, alias_paths)
     sibling_signatures = sibling_signature_claims(syms, sigs, ranges, binary, group_name)
     pairs = unique_measurements(pairs, sigs, syms, ranges, siblings, binary, group_name,
                                 sibling_signatures)
@@ -485,38 +511,87 @@ def main():
 
     from types import SimpleNamespace
     from match_flow import helper_addresses
-    import ownership
+    import layout_register
     helpers = helper_addresses(SimpleNamespace(old=old, syms=syms, text=text_va))
+    code_starts = {text_va + off for off, _ in code_syms}
+    extra_starts = tuple(alias_address(sigs, key) for _, key, _ in siblings
+                         if re.fullmatch(r'[0-9a-fA-F]{8}:\d+', key))
+    patched_by_symbol = {}
+    try:
+        reg_data = layout_register.load(register_path)
+    except layout_register.RegisterError as error:
+        sys.exit('register invalid: %s' % error)
+    for p_entry in layout_register.post_link_entries(reg_data, binary):
+        patched_by_symbol[p_entry['symbol']] = p_entry
+
+    def find_patch_entry(sym_name, orig_sym):
+        for candidate in (sym_name, orig_sym):
+            if not candidate:
+                continue
+            short = candidate.rsplit('.', 1)[-1]
+            if candidate in patched_by_symbol:
+                return patched_by_symbol[candidate]
+            if short in patched_by_symbol:
+                return patched_by_symbol[short]
+        return None
+
     total = ident = 0
     total_bytes = ident_bytes = 0
-    for name, orig_name, occurrence in pairs:
+    patched_total = patched_agreed = 0
+    patched_total_bytes = patched_agreed_bytes = 0
+    compared = [0, 0]
+    info = {}
+    for pair in pairs:
+        name, orig_name, loc = pair
         if orig_name is None:
             print('%-40s no original' % name)
             continue
-        # A unit routine's map name is the bare identifier (Register) and its
-        # signature is Unit.Name. Class.vmt0C and Class.Method do not name a
-        # unit; alias_owner_unit leaves those unconstrained.
-        owner = None
-        if occurrence is None and '<' not in name and '.' not in name:
-            owner = ownership.alias_owner_unit(orig_name, syms, ranges)
-        loc = occurrence or resolve(syms, name, unit=owner, ranges=ranges)
         if loc is None:
-            print('%-40s not in map (unreferenced, smart-linked out?)' % name)
+            # select_pairs placed every pair, or recorded why it could not.
+            print('%-40s not in map (%s)' % (name, getattr(pair, 'reason', None) or 'not placed'))
             continue
         ova, osize = sigs[orig_name]
         seg, off = loc
         nva = text_va + off
-        # the new function's size: up to the next symbol in the map
-        nxt = min((o for (o, n) in code_syms if o > off), default=off + osize + 64)
-        nsize = nxt - off
-        a = disasm_skipping_tables(md, old, ova, osize, old_on_exc)
-        b = disasm_skipping_tables(md, new, nva, min(nsize, osize + 32), new_on_exc)[:len(a)]
-        while b and b[-1][0] in ('int3', 'nop') and len(b) > len(a):
-            b.pop()
+        # The compiled bound: the next CODE map start, or the section end.
+        nxt = min((o for (o, n) in code_syms if o > off), default=None)
+        nsize = None if nxt is None else nxt - off
+        # Both sides are the reached rows of one closure from the entry,
+        # bounded by the next start; the declared size is only a hint.
+        a, b, flow_classes, flow_details = control_flow(md, old, new, ova, nva, osize, nsize, sigs, helpers,
+                                                        starts=(extra_starts, code_starts), out=info)
+        a, b = [norm for norm, _ in a], [norm for norm, _ in b]
         d = compare(a, b)
-        flow_classes = []
-        if d == -1:
-            _, _, flow_classes, flow_details = control_flow(md, old, new, ova, nva, osize, nsize, sigs, helpers)
+        patch_entry = find_patch_entry(name, orig_name)
+        if patch_entry is not None:
+            patched_total += 1
+            patched_total_bytes += osize
+            _, _, payload = layout_register.patch_span(patch_entry)
+            expected_window = (bytes.fromhex(patch_entry['before_hex']) + payload
+                               + bytes.fromhex(patch_entry['after_hex']))
+            win_start = patch_entry['symbol_offset'] - len(bytes.fromhex(patch_entry['before_hex']))
+            old_win = old.bytes_at(ova + win_start, len(expected_window)) if win_start >= 0 else b''
+            new_win = new.bytes_at(nva + win_start, len(expected_window)) if win_start >= 0 else b''
+            bytes_agree = (win_start >= 0 and old_win == expected_window and new_win == expected_window
+                           and d == -1 and not flow_classes)
+            if show and name.endswith(show):
+                print('==== %s: original (%s) | compiled [post-link patch %s]' % (
+                    name, orig_name, patch_entry['id']))
+                for i in range(max(len(a), len(b))):
+                    l = '%-8s %-34s' % a[i] if i < len(a) else ' ' * 43
+                    r = '%-8s %s' % b[i] if i < len(b) else ''
+                    print('  %3d  %s | %s' % (i, l, r))
+            if bytes_agree:
+                patched_agreed += 1
+                patched_agreed_bytes += osize
+                if not quiet:
+                    print('%-40s PATCHED  %d instructions, %d bytes (excluded from MATCH: %s)' % (
+                        name, len(a), osize, patch_entry['id']))
+            else:
+                print('%-40s patched differs (%s)' % (name, patch_entry['id']))
+            continue
+        compared[0] += info['pair'].a.code_bytes
+        compared[1] += info['pair'].a.data_bytes
         total += 1
         total_bytes += osize
         if show and name.endswith(show):
@@ -532,12 +607,18 @@ def main():
             ident_bytes += osize
             if not quiet:
                 print('%-40s MATCH  %d instructions, %d bytes' % (name, len(a), osize))
-        elif flow_classes:
-            print('%-40s differs (control flow: %s)' % (name, ', '.join(flow_classes)))
-        else:
+        elif d != -1:
             print('%-40s differs at instruction %d of %d/%d' % (name, d, len(a), len(b)))
             for i in range(max(0, d - 2), min(len(a), len(b), d + 3)):
                 print('    %3d  old: %-8s %-30s new: %-8s %s' % (i, a[i][0], a[i][1], b[i][0], b[i][1]))
+        else:
+            print('%-40s differs (control flow: %s)' % (name, ', '.join(flow_classes)))
+    # Byte totals are the signatures' nominal sizes; the compared spans are
+    # what the closures reached in the originals.
+    print('compared spans: %d instruction bytes and %d data bytes reached in the originals' % tuple(compared))
+    if patched_total:
+        print('post-link patched (excluded from MATCH): %d of %d agree, %d of %d bytes' % (
+            patched_agreed, patched_total, patched_agreed_bytes, patched_total_bytes))
     print('%d of %d functions match, %d of %d bytes' % (ident, total, ident_bytes, total_bytes))
 
 
