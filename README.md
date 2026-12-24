@@ -123,8 +123,8 @@ checks before it starts.
 **7. Build and compare.** The directory of a build must be new or empty, and outside this repository:
 
 ```bash
-python -B tools/buildgame.py build D:\aow-build-1
-python -B tools/storecheck.py status D:\aow-build-1
+python -B tools/buildgame.py build C:\Temp\aow-build-1
+python -B tools/storecheck.py status C:\Temp\aow-build-1
 ```
 
 The second command must end with `18 of 18 files identical, 0 bytes differ`.
