@@ -16,8 +16,7 @@ type
 
   { TTeleportEditForm (instance size 568, VMT 0041944C) }
   TTeleportEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     GroupBox1: TGroupBox; { +0210 }
     Label1: TLabel; { +0214 }
     Label2: TLabel; { +0218 }
@@ -28,10 +27,10 @@ type
     Panel3: TPanel; { +022C }
     BorderPanel: TDrawPanel; { +0230 }
     RazedCB: TCheckBox; { +0234 }
-    public
-    published procedure FormCreate; public
-    published procedure BorderPanelDraw(Sender: TObject; const R: TRect); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate;
+    procedure BorderPanelDraw(Sender: TObject; const R: TRect);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
   { TTeleportEditor (instance size 8, VMT 00419648) }

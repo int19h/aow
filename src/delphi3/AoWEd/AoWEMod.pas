@@ -14,10 +14,11 @@ type
 
   { TAoWEngineModule (instance size 68, VMT 0041FDB4) }
   TAoWEngineModule = class(TDataModule)
+  published
+    procedure AoWEngineModuleCreate(Sender: TObject);
   public
     procedure RegisterResourceEditors(AEngine: TEngine);
     procedure RegisterMapEditors(AEngine: TEngine);
-    published procedure AoWEngineModuleCreate(Sender: TObject); public
   end;
 
 

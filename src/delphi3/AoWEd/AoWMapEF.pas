@@ -17,14 +17,16 @@ type
 
   { TAoWMapEditForm (instance size 516, VMT 00417174; $1F0 FPositionInfo, $1FC FEditObject) }
   TAoWMapEditForm = class(TForm)
-  public
-    published
+  published
     ClientPnl: TPanel; { +01DC }
     ButtonPnl: TPanel; { +01E0 }
     OKBtn: TButton; { +01E4 }
     CancelBtn: TButton; { +01E8 }
     Translator: TIvTranslator; { +01EC }
-    public
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure FormShow;
+    procedure OKBtnClick(Sender: TObject);
+  public
     FPositionInfo: PPoint; { $1F0 }
     FOnEditDone: TEditDoneEvent; { $1F4 }
     FEditObject: TEObject; { $1FC }
@@ -37,9 +39,6 @@ type
     procedure vmt88; virtual;  { +088 }
     procedure vmt8C; virtual;  { +08C }
     constructor vmt90(Obj: TEObject; Done: TEditDoneEvent); virtual; { +090 }
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
-    published procedure FormShow; public
-    published procedure OKBtnClick(Sender: TObject); public
   end;
 
 
@@ -66,7 +65,7 @@ begin
   AoWEngine.ReadEObject(FEditStream, FEditObject, nil);
 end;
 
-type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
+
 constructor TAoWMapEditForm.vmt90(Obj: TEObject; Done: TEditDoneEvent);
 begin
   FEditStream := TMemoryStream.Create;
@@ -76,7 +75,7 @@ begin
   vmt80;
   vmt88;
   inherited Create(MainForm);
-  TDisplayView(MainForm.HSMEdit).PauseFrameUpdateLoop;
+  MainForm.HSMEdit.PauseFrameUpdateLoop;
   ShowModal;
 end;
 
@@ -90,7 +89,7 @@ begin
     Position^.X := Left;
     Position^.Y := Top;
   end;
-  TDisplayView(MainForm.HSMEdit).ResumeFrameUpdateLoop;
+  MainForm.HSMEdit.ResumeFrameUpdateLoop;
   if ModalResult = mrCancel then vmt84;
   FEditStream.Free;
   vmt8C;

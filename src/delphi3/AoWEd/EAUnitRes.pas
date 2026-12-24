@@ -15,19 +15,18 @@ type
 
   { TAbstractUnitResourceEditForm (instance size 536, VMT 0040FCC4; $214 FUnitResource) }
   TAbstractUnitResourceEditForm = class(TAoWResourceEditForm)
-  public
-    published
+  published
     MainPageControl: TPageControl; { +01FC }
     GFXSFXSheet: TTabSheet; { +0200 }
     GFXGroupBox: TGroupBox; { +0204 }
     Label1: TLabel; { +0208 }
     UnitGFXBox: TComboBox; { +020C }
     PreviewImagePanel: TDrawPanel; { +0210 }
-    public
+    procedure FormCreate;
+    procedure UnitGFXBoxChange(Sender: TObject);
+    procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect);
+  public
     FUnitResource: TAbstractUnitResource; { $214 }
-    published procedure FormCreate; public
-    published procedure UnitGFXBoxChange(Sender: TObject); public
-    published procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect); public
   end;
 
 

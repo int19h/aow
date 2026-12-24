@@ -151,11 +151,14 @@ begin
   inherited Deactivate;
 end;
 
+type TMineState = set of 0..7;
+
 function TMine.GetRazed: Boolean;
-asm TEST BYTE PTR [EAX+$3C],1; SETNE AL end;
+begin
+  Result := 0 in TMineState(FState);
+end;
 
 procedure TMine.SetRazed(Value: Boolean);
-type TMineState = set of 0..7;
 begin if Value then
   begin
     SetPlayer(-1);

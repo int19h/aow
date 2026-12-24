@@ -249,6 +249,7 @@ type
     procedure SetBackSurfaceWidth(Value: Integer);
     procedure SetBackSurfaceHeight(Value: Integer);
   protected
+    function GetMouseAboveSurface: Boolean;
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
     function GetPalette: HPALETTE; override;
     procedure CMWantSpecialKey(var Message: TCMWantSpecialKey); message CM_WANTSPECIALKEY;
@@ -261,6 +262,9 @@ type
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
+    function SupportDC(DC: TAbstractDC): HResult;
+    function ActivateDC(DC: TAbstractDC): HResult;
+    function DeactivateDC: HResult;
     function GetDC(Index: Integer): TAbstractDC; virtual;
     procedure Resize; virtual;
     procedure SetFrameRate(Value: Integer); virtual;
@@ -276,12 +280,8 @@ type
     procedure UpdateFrame; virtual;
     function SwapDC: HResult; virtual;
     function ExecuteBltSurfaceEvent: HResult; virtual;
-    function GetMouseAboveSurface: Boolean;
     procedure Hide;
     procedure Show;
-    function SupportDC(DC: TAbstractDC): HResult;
-    function ActivateDC(DC: TAbstractDC): HResult;
-    function DeactivateDC: HResult;
     property Cursor: TCursor read GetCursor write SetCursor;
     property ActiveDC: TAbstractDC read FActiveDC;
     property FSWinControl: TDDrawFSWinControl read FFSWinControl;

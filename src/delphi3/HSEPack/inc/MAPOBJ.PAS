@@ -1102,14 +1102,14 @@ end;
 procedure TMultiHexMO.SortMapFields;
 var
   MapLevel: TMapLevel;
-  Walk: THNWalkData; X: Integer;
-begin { Tried named X, record with, Integer casts and zero shifts; bounds temporary still differs. }
+  Walk: THNWalkData;
+begin
   MapLevel := TMapLevel(Owner.Owner);
   InitHNWalk(Walk, FXhx, FYhx, 0);
   while Walk.HN < GetTerrainCount do
-  begin X := Walk.X;
-    if (GetTerrain(Walk.HN) >= 0) or ((GetOverlay(Walk.HN) >= 0) and (X >= 0) and
-      (Walk.Y >= 0) and (X < MapLevel.FWidth) and (Walk.Y < MapLevel.FHeight)) then
+  begin
+    if (GetTerrain(Walk.HN) >= 0) or ((GetOverlay(Walk.HN) >= 0) and not ((Walk.X < 0) or
+      (Walk.Y < 0) or (Walk.X >= MapLevel.FWidth) or (Walk.Y >= MapLevel.FHeight))) then
       MapLevel.GetField(Walk.X, Walk.Y).Sort; { Original skips bounds for terrain. }
     WalkToNextHN(Walk);
   end;

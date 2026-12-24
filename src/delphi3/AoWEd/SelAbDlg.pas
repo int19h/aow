@@ -17,8 +17,7 @@ type
 
   { TAbilitySelectionDlg (instance size 536, VMT 00410004; $214 FAbilities) }
   TAbilitySelectionDlg = class(TAoWDialog)
-  public
-    published
+  published
     BottomPnl: TPanel; { +01E0 }
     OKBtn: TButton; { +01E4 }
     CancelBtn: TButton; { +01E8 }
@@ -32,7 +31,12 @@ type
     Panel2: TPanel; { +0208 }
     Panel3: TPanel; { +020C }
     Translator: TIvTranslator; { +0210 }
-    public
+    procedure AddBtnClick(Sender: TObject);
+    procedure DeleteBtnClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure AvailableAbBoxClick(Sender: TObject);
+    procedure SelectedAbBoxClick(Sender: TObject);
+  public
     FAbilityOwner: TAbilityOwner; { $214, owned working copy }
     { conflict: FAbilities: TAbilityOwner; }
     constructor CreateSelection(AbilityOwner: TAbilityOwner; AOwner: TComponent);
@@ -46,11 +50,6 @@ type
     function vmt8C(AbilityID: Integer): string; virtual; { +08C }
     function vmt90(AbilityID: Integer): Boolean; virtual; { +090 }
     function vmt94(AbilityID: Integer): Boolean; virtual; { +094 }
-    published procedure AddBtnClick(Sender: TObject); public
-    published procedure DeleteBtnClick(Sender: TObject); public
-    published procedure FormShow(Sender: TObject); public
-    published procedure AvailableAbBoxClick(Sender: TObject); public
-    published procedure SelectedAbBoxClick(Sender: TObject); public
   end;
 
 

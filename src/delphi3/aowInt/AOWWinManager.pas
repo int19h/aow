@@ -234,20 +234,18 @@ end;
   masked window), then it redraws the background (all of it the first time, else only the dirty
   rectangles) and asks every window to draw itself; the rectangles each window blitted are passed
   on to the windows above it, and the foreground texture is drawn again over them when the window
-  is below the overlay priority. FBackRect holds the window's last place as (Left, Top, Width,
+  is below the overlay priority. FBackLeft..FBackHeight hold the window's last place as (Left, Top, Width,
   Height). }
 procedure TAOWWinManager.DrawSurface(Surface: TSurface);
 var
-  P: Pointer;
   I, J: Integer;
   C: TAOWWindowControl;
   D: TaowRect;
   WasValid: Boolean;
   SD: TSurfaceDesc;
   R: TRect;
-begin { Initialize C for the lock-success path. }
+begin
   try
-    P := @WasValid;
     Setup;
     Update;
     if FValid then
@@ -269,93 +267,93 @@ begin { Initialize C for the lock-success path. }
           end
           else
           begin
-            if C.FVisible and FDrawn and (C.FBackRect.Right > 0) and (C.FBackRect.Bottom > 0) then
+            if C.FVisible and FDrawn and (C.FBackWidth > 0) and (C.FBackHeight > 0) then
             begin
               { the window moved: add the parts of its old place it no longer covers. For a
                 masked window the strips are off (original bugs): the third strip of the left
                 and right cases is everything below the top frame, and the right case starts
                 at FWinLeft + FFrameRight }
-              if C.FBackRect.Left < C.FWinLeft then
+              if C.FBackLeft < C.FWinLeft then
                 if C.FMasked then
                 begin
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FWinLeft + C.FFrameLeft,
-                    C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FWinLeft + C.FFrameLeft,
+                    C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FBackRect.Right,
-                    C.FBackRect.Top + C.FFrameBottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FBackWidth,
+                    C.FBackTop + C.FFrameBottom);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top + C.FFrameBottom,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop + C.FFrameBottom,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end
                 else
                 begin
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FWinLeft,
-                    C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FWinLeft,
+                    C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end;
-              if C.FBackRect.Top < C.FWinTop then
+              if C.FBackTop < C.FWinTop then
                 if C.FMasked then
                 begin
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FBackRect.Right,
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FBackWidth,
                     C.FWinTop + C.FFrameTop);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FFrameLeft,
-                    C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FFrameLeft,
+                    C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left + C.FFrameRight, C.FBackRect.Top,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft + C.FFrameRight, C.FBackTop,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end
                 else
                 begin
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FBackRect.Right,
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FBackWidth,
                     C.FWinTop);
                   AddDrawRect(R, C);
                 end;
-              if C.FBackRect.Left + C.FBackRect.Right > C.FWinLeft + C.FWinWidth then
+              if C.FBackLeft + C.FBackWidth > C.FWinLeft + C.FWinWidth then
                 if C.FMasked then
                 begin
-                  R := Rect(C.FWinLeft + C.FFrameRight, C.FBackRect.Top,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FWinLeft + C.FFrameRight, C.FBackTop,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FBackRect.Right,
-                    C.FBackRect.Top + C.FFrameBottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FBackWidth,
+                    C.FBackTop + C.FFrameBottom);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top + C.FFrameBottom,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop + C.FFrameBottom,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end
                 else
                 begin
-                  R := Rect(C.FWinLeft + C.FWinWidth, C.FBackRect.Top,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FWinLeft + C.FWinWidth, C.FBackTop,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end;
-              if C.FBackRect.Top + C.FBackRect.Bottom > C.FWinTop + C.FWinHeight then
+              if C.FBackTop + C.FBackHeight > C.FWinTop + C.FWinHeight then
                 if C.FMasked then
                 begin
-                  R := Rect(C.FBackRect.Left, C.FWinTop + C.FFrameTop,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FWinTop + C.FFrameTop,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left, C.FBackRect.Top, C.FBackRect.Left + C.FFrameLeft,
-                    C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FBackTop, C.FBackLeft + C.FFrameLeft,
+                    C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
-                  R := Rect(C.FBackRect.Left + C.FFrameRight, C.FBackRect.Top,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft + C.FFrameRight, C.FBackTop,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end
                 else
                 begin
-                  R := Rect(C.FBackRect.Left, C.FWinTop + C.FWinHeight,
-                    C.FBackRect.Left + C.FBackRect.Right, C.FBackRect.Top + C.FBackRect.Bottom);
+                  R := Rect(C.FBackLeft, C.FWinTop + C.FWinHeight,
+                    C.FBackLeft + C.FBackWidth, C.FBackTop + C.FBackHeight);
                   AddDrawRect(R, C);
                 end;
             end;
-            C.FBackRect.Top := C.FWinTop;
-            C.FBackRect.Left := C.FWinLeft;
-            C.FBackRect.Right := C.FWinWidth;
-            C.FBackRect.Bottom := C.FWinHeight;
+            C.FBackTop := C.FWinTop;
+            C.FBackLeft := C.FWinLeft;
+            C.FBackWidth := C.FWinWidth;
+            C.FBackHeight := C.FWinHeight;
           end;
         end;
       end;
@@ -371,7 +369,6 @@ begin { Initialize C for the lock-success path. }
     end
     else if Surface.Lock(SD) >= 0 then
     begin
-      C := nil;
       for J := 0 to FDrawCount - 1 do
       begin
         D := FDrawList[J];
@@ -391,7 +388,7 @@ begin { Initialize C for the lock-success path. }
           FForegroundTexture.DrawILT(FILIndexTFore, Rect(FWinLeft, FWinTop, FWinWidth, FWinHeight), SD);
         InvalidateRect(0, D.R, nil);
       end;
-      FDrawCount := Integer(C);
+      FDrawCount := 0;
       Surface.Unlock;
     end;
     for I := 0 to FChildren.Count - 1 do

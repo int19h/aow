@@ -93,10 +93,6 @@ type
 
 
 { needs: typed callable results for the draft methods; preserve the existing ABI. }
-function Stat(AUnit: TAbstractUnit; VMTOffset: Integer): Shortint; assembler;
-asm mov ecx,[eax]; add ecx,edx; jmp dword ptr [ecx] end;
-function UnitAlignment(AUnit: TAbstractUnit): TAlignment; assembler;
-asm mov ecx,[eax]; jmp dword ptr [ecx+$FC] end;
 
 function TUnitInfoDlg.ShowUnit(AUnit: TAbstractUnit): Integer;
 begin

@@ -15,11 +15,12 @@ type
 
   { TAoWDialog (instance size 480, VMT 0040D824; $1DC FPositionInfo) }
   TAoWDialog = class(TForm)
+  published
+    procedure FormShow(Sender: TObject);
   public
     FPositionInfo: PPoint; { $1DC }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
-    published procedure FormShow(Sender: TObject); public
   end;
 
 

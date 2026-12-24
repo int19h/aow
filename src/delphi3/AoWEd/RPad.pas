@@ -16,6 +16,7 @@ type
 
   { TPadEditForm (instance size 828, VMT 00407264) }
   TPadEditForm = class(TILTerrainResourceEditForm)
+  published
   public
   end;
 

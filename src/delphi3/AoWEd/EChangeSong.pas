@@ -18,19 +18,18 @@ type
 
   { TChangeSongEditForm (instance size 572, VMT 0041E698) }
   TChangeSongEditForm = class(TMoveOnEventForm)
-  public
-    published
+  published
     Song: TTabSheet; { +0224 }
     GroupBox1: TGroupBox; { +0228 }
     SongCB: TComboBox; { +022C }
     SongNameLabel: TLabel; { +0230 }
     PlaySong: TSpeedButton; { +0234 }
-    public
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure SongCBChange(Sender: TObject);
+    procedure PlaySongClick(Sender: TObject);
+  public
     FSongList: TSongList; { $238 }
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
-    published procedure SongCBChange(Sender: TObject); public
-    published procedure PlaySongClick(Sender: TObject); public
   end;
 
   { TChangeSongEditor (instance size 8, VMT 0041E868) }

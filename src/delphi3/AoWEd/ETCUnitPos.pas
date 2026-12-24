@@ -18,8 +18,7 @@ type
 
   { TTCUnitPositionEditForm (instance size 556, VMT 0041DA70) }
   TTCUnitPositionEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     GroupBox2: TGroupBox; { +0210 }
     Dir1: TRadioButton; { +0214 }
     Dir6: TRadioButton; { +0218 }
@@ -27,9 +26,9 @@ type
     Dir5: TRadioButton; { +0220 }
     Dir3: TRadioButton; { +0224 }
     Dir4: TRadioButton; { +0228 }
-    public
-    published procedure DirectionChanged; public
-    published procedure FormCreate; public
+    procedure DirectionChanged;
+    procedure FormCreate;
+  public
   end;
 
   { TUnitPositionEditor (instance size 8, VMT 0041DC1C) }

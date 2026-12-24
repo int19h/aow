@@ -73,8 +73,6 @@ type
     Hidden: Boolean;
   end;
 
-function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
-asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
 
 var SortHeroList: THeroList;
 

@@ -18,13 +18,12 @@ type
 
   { TSignEditForm (instance size 536, VMT 00418124) }
   TSignEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     Label1: TLabel; { +0210 }
     SignText: TMemo; { +0214 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
   { TSignEditor (instance size 8, VMT 00418280) }

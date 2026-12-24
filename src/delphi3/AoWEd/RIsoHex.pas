@@ -16,8 +16,9 @@ type
 
   { TIsometricHexagonEditForm (instance size 804, VMT 00407FB0) }
   TIsometricHexagonEditForm = class(TMapObjectResourceEditForm)
+  published
+    procedure FormCreate(Sender: TObject);
   public
-    published procedure FormCreate(Sender: TObject); public
   end;
 
   { TIsometricHexagonResourceEditor (instance size 8, VMT 004080EC) }

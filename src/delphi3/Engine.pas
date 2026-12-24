@@ -741,12 +741,12 @@ resourcestring
   TEControlStyleNode = class(TENode)
   private
     FControlStyle: TEControlStyles;
+    procedure ReadWrite(Stream: TEStorageStream); override;
   public
     constructor Create(AOwner: TECustomNode); override;
     class function ClassID: Integer; override;
     function GetControlStyle: TEControlStyles; override;
     procedure SetControlStyle(Value: TEControlStyles);
-    procedure ReadWrite(Stream: TEStorageStream); override;
   end;
 
   { Engine.TESortNode (instance size 24): +8 FSorted, +$C FCount, +$10 FCapacity, +$14 FItems.
@@ -1165,7 +1165,7 @@ resourcestring
   public
     function StorageMode: TStorageModes; virtual; abstract;
     function OpenPropertyStream(ID: Integer): TStream; virtual;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); virtual; abstract;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); virtual; abstract;
     procedure rwEObject(Obj: TEObject; ID: Integer); virtual; abstract;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); virtual; abstract;
     procedure rwChildren(Node: TECustomNode; ID: Integer); virtual; abstract;
@@ -1219,7 +1219,7 @@ resourcestring
     function OpenPropertyStream(ID: Integer): TStream; override;
     procedure rwBool(var B: Boolean; ID: Integer); override;
     function HandleException(E: Exception): Boolean;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
@@ -1254,7 +1254,7 @@ resourcestring
     function OpenPropertyStream(ID: Integer): TStream; override;
     procedure rwBool(var B: Boolean; ID: Integer); override;
     function HandleException(E: Exception): Boolean;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
@@ -1271,7 +1271,7 @@ resourcestring
     constructor Create(AStream: TStream; AEngine: TEngine);
     destructor Destroy; override;
     function StorageMode: TStorageModes; override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
     procedure rwString(var S: string; ID: Integer); override;
@@ -1297,7 +1297,7 @@ resourcestring
     constructor Create(AStream: TStream; AEngine: TEngine; ASize: Integer);
     destructor Destroy; override;
     function StorageMode: TStorageModes; override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
     procedure rwString(var S: string; ID: Integer); override;
@@ -1315,7 +1315,7 @@ resourcestring
     procedure rwString(var S: string; ID: Integer); override;
     procedure rwStrings(Strings: TStrings; ID: Integer); override;
     procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
@@ -1340,7 +1340,7 @@ resourcestring
     constructor Create(AStream: TStream; AEngine: TEngine);
     destructor Destroy; override;
     function StorageMode: TStorageModes; override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwData(var Buffer; Size: Integer; ID: Integer); override;
     procedure rwString(var S: string; ID: Integer); override;
@@ -1363,7 +1363,7 @@ resourcestring
   public
     constructor Create(AStream: TStream; AEngine: TEngine);
     destructor Destroy; override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
@@ -2890,24 +2890,22 @@ begin
   Result := not FErrorHandled;
 end;
 
-procedure TEWriteStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+procedure TEWriteStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 var
   Outer: TEBufferStream;
   Start, AClassID: Integer;
-  O: TEObject;
 begin
   if not FPropertyTable.PropertyExist(ID) then
   begin
     Start := FBuffer.Position;
-    O := Obj;
-    if O <> nil then AClassID := O.ClassID else AClassID := 0;
+    if TEObject(Obj) <> nil then AClassID := TEObject(Obj).ClassID else AClassID := 0;
     if AClassID <> 0 then
     begin
       Outer := FBuffer;
       FBuffer := TEBufferStream.Create;
       FPropertyTable.BackupSettings;
       try
-        Obj.MainReadWrite(Self);
+        TEObject(Obj).MainReadWrite(Self);
         Outer.Write(AClassID, SizeOf(Integer));
         FPropertyTable.SaveToStream(Outer);
         FBuffer.SaveToStream(Outer);
@@ -3278,11 +3276,11 @@ begin
   Result := not FErrorHandled;
 end;
 
-procedure TEReadStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+procedure TEReadStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 var
   Offset, SavedBase, AClassID: Integer;
-begin { Match trials (3): named temporaries, identity assignments, try-entry lifetimes; still differs. }
-  Obj := nil;
+begin
+  TEObject(Obj) := nil;
   Offset := FPropertyTable.FindOffset(ID);
   if Offset <> -1 then
   begin
@@ -3295,18 +3293,18 @@ begin { Match trials (3): named temporaries, identity assignments, try-entry lif
       FPropertyTable.LoadFromStream(FStream);
       FDataBase := FStream.Position;
       try
-        Obj := FEngine.CreateEObject(AClassID, nil);
-        Obj.FOwner := AOwner;
-        Obj.MainReadWrite(Self);
-        Obj.FOwner := nil;
-        Obj.SetOwner(AOwner);
+        TEObject(Obj) := FEngine.CreateEObject(AClassID, nil);
+        TEObject(Obj).FOwner := AOwner;
+        TEObject(Obj).MainReadWrite(Self);
+        TEObject(Obj).FOwner := nil;
+        TEObject(Obj).SetOwner(AOwner);
         FPropertyTable.RestoreSettings;
         FDataBase := SavedBase;
       except
         on E: Exception do
         begin
-          Obj.Free;
-          Obj := nil;
+          TEObject(Obj).Free;
+          TEObject(Obj) := nil;
           FPropertyTable.RestoreSettings;
           FDataBase := SavedBase;
           if not HandleException(E) then raise;
@@ -3438,12 +3436,9 @@ begin
   end;
 end;
 
-procedure TEWriteTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var O: TEObject;
+procedure TEWriteTextStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 begin
-  repeat O := Obj until True;
-  repeat Self := Self until True;
-  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+  if TEObject(Obj) <> nil then rwEObject(TEObject(Obj), ID);
 end;
 
 procedure TEWriteTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
@@ -3689,12 +3684,9 @@ begin
   end;
 end;
 
-procedure TEReadTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var O: TEObject;
+procedure TEReadTextStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 begin
-  repeat O := Obj until True;
-  repeat Self := Self until True;
-  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+  if TEObject(Obj) <> nil then rwEObject(TEObject(Obj), ID);
 end;
 
 procedure TEReadTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
@@ -3805,12 +3797,9 @@ begin
   TranslateStrings(Strings);
 end;
 
-procedure TTranslateStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var O: TEObject;
+procedure TTranslateStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 begin
-  repeat O := Obj until True;
-  repeat Self := Self until True;
-  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+  if TEObject(Obj) <> nil then rwEObject(TEObject(Obj), ID);
 end;
 
 procedure TTranslateStorageStream.rwEObject(Obj: TEObject; ID: Integer);
@@ -3881,12 +3870,12 @@ begin
   Result := [smRead, smCompare];
 end;
 
-procedure TCompareStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+procedure TCompareStorageStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 var
   Offset, SavedBase, AClassID: Integer;
 begin
   Offset := FPropertyTable.FindOffset(ID);
-  if (Offset <> -1) and (Obj <> nil) then
+  if (Offset <> -1) and (TEObject(Obj) <> nil) then
   begin
     if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
     FStream.Read(AClassID, SizeOf(Integer));
@@ -3896,10 +3885,10 @@ begin
       FPropertyTable.BackupSettings;
       FPropertyTable.LoadFromStream(FStream);
       FDataBase := FStream.Position;
-      try { The original handles read errors by destroying and clearing Obj. }
-        Obj.MainReadWrite(Self); FPropertyTable.RestoreSettings; FDataBase := SavedBase;
+      try { The original handles read errors by destroying and clearing TEObject(Obj). }
+        TEObject(Obj).MainReadWrite(Self); FPropertyTable.RestoreSettings; FDataBase := SavedBase;
       except
-        on E: Exception do begin Obj.Free; Obj := nil; FPropertyTable.RestoreSettings;
+        on E: Exception do begin TEObject(Obj).Free; TEObject(Obj) := nil; FPropertyTable.RestoreSettings;
         FDataBase := SavedBase; if not HandleException(E) then raise; end;
       end;
     end;
@@ -4087,20 +4076,18 @@ begin
   FPropertyTable.Free;
 end;
 
-procedure TDebugWriteStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+procedure TDebugWriteStream.rwCreateEObject(var Obj; AOwner: TECustomNode; ID: Integer);
 var
   AClassID: Integer;
-  O: TEObject; D: Pointer;
 begin
   if not FPropertyTable.PropertyExist(ID) then
   begin
-    O := Obj; D := @Obj; { The unused address copy moves Obj's address to ESI. }
-    if O <> nil then AClassID := O.ClassID else AClassID := 0;
+    if TEObject(Obj) <> nil then AClassID := TEObject(Obj).ClassID else AClassID := 0;
     if AClassID <> 0 then
     begin
       FPropertyTable.BackupSettings;
       try
-        Obj.MainReadWrite(Self);
+        TEObject(Obj).MainReadWrite(Self);
         FBuffer.Write(AClassID, SizeOf(Integer));
         FPropertyTable.SaveToStream(FBuffer);
         FBuffer.Free;
@@ -6818,6 +6805,19 @@ begin
 end;
 
 { Original source line layout for the HashTab assertions.
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -17,16 +17,15 @@ type
 
   { TMoveOnEventForm (instance size 548, VMT 0041E280) }
   TMoveOnEventForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     TriggerSheet: TTabSheet; { +0210 }
     PlayersGroupBox: TGroupBox; { +0214 }
     TriggerPlayersLB: TCheckListBox; { +0218 }
     RadiusEdit: TSpin; { +021C }
     Label1: TLabel; { +0220 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
 

@@ -18,13 +18,12 @@ type
 
   { TFireEditForm (instance size 536, VMT 0041D060) }
   TFireEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     DaysActiveEdit: TComboBox; { +0210 }
     Label1: TLabel; { +0214 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
   { TFireEditor (instance size 8, VMT 0041D1C0) }

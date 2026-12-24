@@ -55,6 +55,17 @@ type
     FILTsIndex: Integer;
     FDrawItem: Integer;
     FDrawItemRect: TRect;
+    procedure SetFStrings(Value: TStringList);
+    procedure SetVScroll(Value: TAOWVScrollBar);
+    procedure SetILEdit(Value: TInterfaceIL); virtual;
+    procedure SetILEIndex(Value: Integer); virtual;
+    procedure SetILFrame(Value: TInterfaceIL); virtual;
+    procedure SetILFIndex(Value: Integer); virtual;
+    procedure SetILTNorm(Value: TInterfaceIL); virtual;
+    procedure SetILTnIndex(Value: Integer); virtual;
+    procedure SetILTSel(Value: TInterfaceIL); virtual;
+    procedure SetILTsIndex(Value: Integer); virtual;
+    procedure SetIndex(Value: Integer); virtual;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure Validate; override;
@@ -65,17 +76,6 @@ type
     procedure CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure CheckMouseMove(Shift: TShiftState; X, Y: Integer); override;
-    procedure SetILEdit(Value: TInterfaceIL); virtual;
-    procedure SetILEIndex(Value: Integer); virtual;
-    procedure SetILFrame(Value: TInterfaceIL); virtual;
-    procedure SetILFIndex(Value: Integer); virtual;
-    procedure SetILTNorm(Value: TInterfaceIL); virtual;
-    procedure SetILTnIndex(Value: Integer); virtual;
-    procedure SetILTSel(Value: TInterfaceIL); virtual;
-    procedure SetILTsIndex(Value: Integer); virtual;
-    procedure SetIndex(Value: Integer); virtual;
-    procedure SetFStrings(Value: TStringList);
-    procedure SetVScroll(Value: TAOWVScrollBar);
   published
     property WinWidth;
     property AOWFont: TImageLibraryFont read FAOWFont write FAOWFont;

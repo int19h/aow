@@ -20,8 +20,7 @@ type
     $308 resource, $30C reserved, $310 preview indices, $314 frame,
     $318 reserved flag, $31C/$320 reserved. VMT 004037F0. }
   TMapObjectResourceEditForm = class(TForm)
-  public
-    published
+  published
     BottomPanel: TPanel; { +01DC }
     CloseBtn: TButton; { +01E0 }
     CancelBtn: TButton; { +01E4 }
@@ -91,7 +90,42 @@ type
     BKColorLabel: TLabel; { +02E4 }
     ChangeBKColor: TButton; { +02E8 }
     ColorDialog: TColorDialog; { +02EC }
-    public
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure CloseBtnClick(Sender: TObject);
+    procedure CancelBtnClick(Sender: TObject);
+    procedure MORComboBoxChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure ComplexBoxClick(Sender: TObject);
+    procedure TerrainComboBoxChange(Sender: TObject);
+    procedure OverlayComboBoxChange(Sender: TObject);
+    procedure LevelBoxChange(Sender: TObject);
+    procedure NameEditChange(Sender: TObject);
+    procedure LoadImageSetBtnClick(Sender: TObject);
+    procedure ImageIndexSelectorDrawCell(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
+    procedure PreviewFramesEditChange(Sender: TObject);
+    procedure MainPageControlChange(Sender: TObject);
+    procedure DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FrameTableEditChange(Sender: TObject);
+    procedure ILManagerComboBoxChange(Sender: TObject);
+    procedure ImageSequencerChange(Sender: TObject);
+    procedure ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence);
+    procedure LayerSpinUpdate(Sender: TObject);
+    procedure SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer);
+    procedure SequenceDisplayEditorUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
+    procedure SequenceModeBoxChange(Sender: TObject);
+    procedure SequenceSpeedBoxChange(Sender: TObject);
+    procedure SequenceDisplayEditorActivateDC(Sender: TObject);
+    procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
+    procedure OpenLayerBtnClick(Sender: TObject);
+    procedure CloseLayerBtnClick(Sender: TObject);
+    procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+    procedure PlayBtnClick(Sender: TObject);
+    procedure PlayLoopedClick(Sender: TObject);
+    procedure ChangeBKColorClick(Sender: TObject);
+    procedure ExEditClick(Sender: TObject);
+    procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure ResourceIDEditChange(Sender: TObject);
+  public
     FSavedTaskState: Integer; { $2F0 }
     FTaskWindows: Pointer; { $2F4 }
     FEngine: THSEngine; { $2F8 }
@@ -102,7 +136,6 @@ type
     FPreviewFrames: TByteList; { $310 }
     FFrame: Integer; { $314 }
     FUpdating: Boolean; { $318 }
-    F_MapObjectResourceEditForm_319: array[0..2] of Byte;
     FDragX: Integer; { $31C, 004067A0 }
     FDragY: Integer; { $320, 004067A9 }
     destructor Destroy; override;
@@ -117,41 +150,6 @@ type
     procedure DisableWindows;
     procedure EnableWindows;
     procedure DisableComplex;
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
-    published procedure CloseBtnClick(Sender: TObject); public
-    published procedure CancelBtnClick(Sender: TObject); public
-    published procedure MORComboBoxChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure ComplexBoxClick(Sender: TObject); public
-    published procedure TerrainComboBoxChange(Sender: TObject); public
-    published procedure OverlayComboBoxChange(Sender: TObject); public
-    published procedure LevelBoxChange(Sender: TObject); public
-    published procedure NameEditChange(Sender: TObject); public
-    published procedure LoadImageSetBtnClick(Sender: TObject); public
-    published procedure ImageIndexSelectorDrawCell(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState); public
-    published procedure PreviewFramesEditChange(Sender: TObject); public
-    published procedure MainPageControlChange(Sender: TObject); public
-    published procedure DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure FrameTableEditChange(Sender: TObject); public
-    published procedure ILManagerComboBoxChange(Sender: TObject); public
-    published procedure ImageSequencerChange(Sender: TObject); public
-    published procedure ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence); public
-    published procedure LayerSpinUpdate(Sender: TObject); public
-    published procedure SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer); public
-    published procedure SequenceDisplayEditorUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
-    published procedure SequenceModeBoxChange(Sender: TObject); public
-    published procedure SequenceSpeedBoxChange(Sender: TObject); public
-    published procedure SequenceDisplayEditorActivateDC(Sender: TObject); public
-    published procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
-    published procedure OpenLayerBtnClick(Sender: TObject); public
-    published procedure CloseLayerBtnClick(Sender: TObject); public
-    published procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure PlayBtnClick(Sender: TObject); public
-    published procedure PlayLoopedClick(Sender: TObject); public
-    published procedure ChangeBKColorClick(Sender: TObject); public
-    published procedure ExEditClick(Sender: TObject); public
-    published procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure ResourceIDEditChange(Sender: TObject); public
   end;
 
   { TMapObjectResourceEditor (instance size 8, VMT 00404200) }
@@ -400,11 +398,11 @@ begin
     end;
   end;
 end;
-{ K81: never instantiated; 50 unused byte fields before each override give the original ECX spill. } type TComplexObjectView = class(TMapObjectResourceEditForm) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure vmt8C(Index, X, Y: Integer; SD: TSurfaceDesc); override; abstract; end;
-type TSimpleObjectView = class(TMapObjectResourceEditForm) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure vmt88(Index, X, Y: Integer; SD: TSurfaceDesc); override; abstract; end; procedure TMapObjectResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
+
+procedure TMapObjectResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
 begin
-  if ComplexBox.Checked then TComplexObjectView(Self).vmt8C(Index, X, Y, SD)
-  else TSimpleObjectView(Self).vmt88(Index, X, Y, SD);
+  if ComplexBox.Checked then vmt8C(Index, X, Y, SD)
+  else vmt88(Index, X, Y, SD);
 end;
 type TComplexEnableView=class(TMapObjectResourceEditForm) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure vmt84; override; abstract; end; { K81: cast-only view, never instantiated; the override after 58 fields keeps Self in EBX in ComplexBoxClick }
 procedure TMapObjectResourceEditForm.ComplexBoxClick(Sender: TObject);
@@ -493,7 +491,7 @@ begin
           IL.Add(FResource.CellImage.Copy);
           IL.CopyToClipboard;
           IL.Destroy;
-          FResource.CellImage := nil;
+          FResource.SetCellImage(nil);
           Beep;
         end;
       Ord('C'):
@@ -511,7 +509,7 @@ begin
           IL.PasteFromClipboard;
           if IL.Count <> 0 then
           begin
-            FResource.CellImage := IL.GetImage(0);
+            FResource.SetCellImage(IL.GetImage(0));
             Beep;
           end;
           { Original assumes the multihex layout without checking the resource class. }
@@ -525,7 +523,7 @@ begin
         end;
       VK_DELETE:
         begin
-          FResource.CellImage := nil;
+          FResource.SetCellImage(nil);
           Beep;
         end;
     end;

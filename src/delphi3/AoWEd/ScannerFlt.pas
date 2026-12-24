@@ -16,8 +16,7 @@ type
   { TScannerFloater: instance size $210, VMT 00420E84; published controls
     $1DC..$208, $20C FMap is the editor map observed by the scanner. }
   TScannerFloater = class(TForm)
-  public
-    published
+  published
     Display: TDisplay; { +01DC }
     WindowsDC: TWindows16DC; { +01E0 }
     Manager: TAOWWinManager; { +01E4 }
@@ -30,23 +29,23 @@ type
     ScanObj: TInterfaceIL; { +0200 }
     ScanWin: TInterfaceIL; { +0204 }
     Translator: TIvTranslator; { +0208 }
-    public
+    procedure DisplayResize(Sender: TObject);
+    procedure DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure DisplayMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+    procedure DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure TheMapMapChanged(const Info: TMapChangedInfo);
+    procedure DisplayBltSurface(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure TheMapViewPortChange(Sender: TObject);
+    procedure ScannerChangeTileBox(Sender: TObject);
+    procedure TheMapScannerIconsChanged(Sender: TObject);
+  public
     FMap: TAoWHSMap; { $20C }
     procedure SetMap(Map: TAoWHSMap);
     procedure UpdateLevel;
     procedure ShowScanner;
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
-    published procedure DisplayResize(Sender: TObject); public
-    published procedure DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure DisplayMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
-    published procedure DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure TheMapMapChanged(const Info: TMapChangedInfo); public
-    published procedure DisplayBltSurface(Sender: TObject); public
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
-    published procedure TheMapViewPortChange(Sender: TObject); public
-    published procedure ScannerChangeTileBox(Sender: TObject); public
-    published procedure TheMapScannerIconsChanged(Sender: TObject); public
   end;
 
 
@@ -76,11 +75,11 @@ end;
 
 
 procedure TScannerFloater.SetMap(Map: TAoWHSMap);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
+begin
   FMap := Map;
   if FMap <> nil then
   begin
-    Map.SetExplorationEnabled(False);
+    FMap.SetExplorationEnabled(False);
     FMap.SetFogEnabled(False);
     FMap.SetSeatedPlayer(0);
     Scanner.SetMap(AoWHSMap);
@@ -98,19 +97,17 @@ begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-sh
 end;
 
 procedure TScannerFloater.UpdateLevel;
-var Control: TScanner;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
+
+begin
   if AoWHSMap <> nil then
   begin
     Scanner.SetLevel(AoWHSMap.MapContainer.MapLevels[AoWHSMap.ViewL]);
-    Control := Scanner;
-    with Control do
+    with Scanner do
     begin
       FPreviousWidth := 0;
       FIncremental := False;
       FDrawn := False;
       SetSize;
-      repeat Control := Control until True;
     end;
     Scanner.FUpdateStep := -1;
     Scanner.DrawMap(0, 0, 999, 999);
@@ -192,11 +189,12 @@ begin
 end;
 
 procedure TScannerFloater.ScannerChangeTileBox(Sender: TObject);
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if FMap <> nil then
+  with FMap do
   begin
     MainForm.HSMEdit.CenterView(Scanner.FTLeft + Scanner.FTWidth div 2 + 6,
-      Scanner.FTTop + Scanner.FTHeight div 2 + 6, FMap.ViewL);
+      Scanner.FTTop + Scanner.FTHeight div 2 + 6, ViewL);
     Display.ExecuteBltSurfaceEvent;
   end;
 end;

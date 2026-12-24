@@ -49,22 +49,12 @@ type
     FObjectSurface: TSurface; { $178 }
     FUpdateStep: Integer; { $17C }
     FIncremental: Boolean; { $180 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Classes.TComponent); override;
-    procedure Validate; override;
-    procedure SetSize; override;
-    procedure Update; override;
-    procedure Draw(SurfDesc: GFXE.TSurfaceDesc); override;
-    procedure CheckMouseDown(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
-    procedure CheckMouseUp(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
-    procedure CheckMouseMove(Shift: Classes.TShiftState; X, Y: Integer); override;
     procedure SetILFrame(Value: TInterfaceIL); virtual;
     procedure SetILFIndex(A1: Integer);
     procedure SetObjIL(Value: TImageLibrary);
     procedure SetArmies(Value: Boolean);
     procedure SetBuildings(Value: Boolean);
     procedure SetNaturals(Value: Boolean);
-    procedure SetLevel(Value: TMapLevel);
     procedure SetMapWidth(A1: Integer);
     procedure SetMapHeight(A1: Integer);
     function GetTerrain(A1: Integer; A2: Integer): Byte;
@@ -85,6 +75,16 @@ type
     procedure SetTTop(A1: Integer);
     procedure SetTWidth(A1: Integer);
     procedure SetTHeight(A1: Integer);
+    destructor Destroy; override;
+    constructor Create(AOwner: Classes.TComponent); override;
+    procedure Validate; override;
+    procedure SetSize; override;
+    procedure Update; override;
+    procedure Draw(SurfDesc: GFXE.TSurfaceDesc); override;
+    procedure CheckMouseDown(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
+    procedure CheckMouseUp(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
+    procedure CheckMouseMove(Shift: Classes.TShiftState; X, Y: Integer); override;
+    procedure SetLevel(Value: TMapLevel);
     procedure SetMap(Value: TAbstractAoWHSMap);
     procedure DrawMap(X, Y, Width, Height: Integer); { draft body }
     procedure DrawObjects;  { draft }

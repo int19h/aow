@@ -173,10 +173,10 @@ begin { RenderScene writes its rectangle result directly into R. }
     FPageSurface.Unlock;
     FBackSurface.Unlock;
     Surface.Unlock;
-    FBackRect.Top := R.Top;
-    if (FBackRect.Top >= FWinTop) and (FBackRect.Top <= FWinTop + FFrameTop) then
-      FBackRect.Top := FWinTop - 1;
-    FBackRect.Bottom := FWinTop - R.Top + FWinHeight;
+    FBackTop := R.Top;
+    if (FBackTop >= FWinTop) and (FBackTop <= FWinTop + FFrameTop) then
+      FBackTop := FWinTop - 1;
+    FBackHeight := FWinTop - R.Top + FWinHeight;
     FSurfaceValid := True;
     if Assigned(FOnDrawSurface) then FOnDrawSurface(Self, Surface, FWinLeft, FWinTop);
   end

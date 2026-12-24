@@ -202,10 +202,10 @@ begin
         FDrawn := False;
       if not FHidden then
       begin
-        FBackRect.Right := FWinWidth;
-        FBackRect.Bottom := FWinHeight;
-        FBackRect.Top := FWinTop;
-        FBackRect.Left := FWinLeft;
+        FBackWidth := FWinWidth;
+        FBackHeight := FWinHeight;
+        FBackTop := FWinTop;
+        FBackLeft := FWinLeft;
       end;
       if Assigned(FOnShow) then
         FOnShow(Self);
@@ -216,8 +216,8 @@ begin
       SetPriority(FPriority);
     end;
   end;
-  FBackRect.Right := 0;
-  FBackRect.Bottom := 0;
+  FBackWidth := 0;
+  FBackHeight := 0;
 end;
 
 procedure TAOWToolTip.Draw(SurfDesc: TSurfaceDesc);

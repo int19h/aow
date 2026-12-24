@@ -363,7 +363,7 @@ end;
 
 { SetVisible: a hidden window marks itself hidden (the window manager redraws the place it
   covered) and may free its back surface; a shown window is redrawn from scratch, remembers its
-  place in FBackRect, and is put back at its place in the window order. }
+  place in FBackLeft..FBackHeight, and is put back at its place in the window order. }
 procedure TAOWBaseWindow.SetVisible(Value: Boolean);
 begin
   if Value <> FVisible then
@@ -388,10 +388,10 @@ begin
         FDrawn := False;
       if not FHidden then
       begin
-        FBackRect.Right := FWinWidth;
-        FBackRect.Bottom := FWinHeight;
-        FBackRect.Top := FWinTop;
-        FBackRect.Left := FWinLeft;
+        FBackWidth := FWinWidth;
+        FBackHeight := FWinHeight;
+        FBackTop := FWinTop;
+        FBackLeft := FWinLeft;
       end;
       if not FValid or not FAligned or not FSized then
         Setup;

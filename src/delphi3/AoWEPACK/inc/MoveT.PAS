@@ -181,9 +181,9 @@ begin
   end;
 end;
 
-procedure TMoveControlSettings.SetupMovePointData(Width, Height, LevelCount: Integer); { Tried local order, row-size reuse and height identity cast; still differs. }
+procedure TMoveControlSettings.SetupMovePointData(Width, Height, LevelCount: Integer);
 var
-  I, RowSize, Offset: Integer;
+  I, RowSize, LevelRow, Offset, Row: Integer;
 begin
   if (Width <> FWidth) or (Height <> FHeight) or (LevelCount <> FLevelCount) then
   begin
@@ -195,17 +195,18 @@ begin
     Offset := 0;
     RowSize := Width * 4;
     ReallocMem(FRowOffsets, Height * 4);
-    for I := 0 to Height - 1 do
+    for Row := 0 to Height - 1 do
     begin
-      FRowOffsets^[I] := Offset;
+      FRowOffsets^[Row] := Offset;
       Inc(Offset, RowSize);
     end;
     ReallocMem(FLevelData, LevelCount * 4);
     FillChar(FLevelData^, LevelCount * 4, 0);
+    LevelRow := Width * 4;
     for I := 1 to 6 do
     begin
-      FEvenOffsets[I] := HNtoXYTable[0, I].X * 4 + HNtoXYTable[0, I].Y * (Width * 4);
-      FOddOffsets[I] := HNtoXYTable[1, I].X * 4 + HNtoXYTable[1, I].Y * (Width * 4);
+      FEvenOffsets[I] := HNtoXYTable[0, I].X * 4 + HNtoXYTable[0, I].Y * LevelRow;
+      FOddOffsets[I] := HNtoXYTable[1, I].X * 4 + HNtoXYTable[1, I].Y * LevelRow;
     end;
   end
   else ClearMovePoints;
@@ -476,7 +477,6 @@ begin
     end;
   end;
 end;
-
 
 
 

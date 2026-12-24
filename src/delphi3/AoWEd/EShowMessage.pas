@@ -16,13 +16,12 @@ type
 
   { TShowMessageEditForm (instance size 556, VMT 0041EADC) }
   TShowMessageEditForm = class(TMoveOnEventForm)
-  public
-    published
+  published
     TextSheet: TTabSheet; { +0224 }
     MessageMemo: TMemo; { +0228 }
-    public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
+    procedure OKBtnClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
   { TShowMessageEditor (instance size 8, VMT 0041EC50) }

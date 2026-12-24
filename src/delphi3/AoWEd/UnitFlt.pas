@@ -15,8 +15,7 @@ type
 
   { TUnitFloater (instance size 512, VMT 00408588; $1FC FShowHeroes, $1FD FShowUnits) }
   TUnitFloater = class(TForm)
-  public
-    published
+  published
     MainPageControl: TPageControl; { +01DC }
     UnitSelectionSheet: TTabSheet; { +01E0 }
     UnitTabControl: TUnitTabControl; { +01E4 }
@@ -25,18 +24,18 @@ type
     HeroControlGrid: THeroControlGrid; { +01F0 }
     MapControl: TAoWMapControl; { +01F4 }
     Translator: TIvTranslator; { +01F8 }
-    public
+    procedure HeroSelectionSheetEnter;
+    procedure FormShow;
+    procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+    procedure MapControlActivateHSM;
+    procedure MapControlDeactivateHSM;
+  public
     FShowHeroes: Boolean; { $1FC }
     FShowUnits: Boolean; F_UnitFloater_1FE: array[0..1] of Byte; { $1FD }
     constructor Create(AOwner: Classes.TComponent); override;
     procedure ResetSelection;
     procedure SetShowHeroes(Value: Boolean);
     procedure SetShowUnits(Value: Boolean);
-    published procedure HeroSelectionSheetEnter; public
-    published procedure FormShow; public
-    published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure MapControlActivateHSM; public
-    published procedure MapControlDeactivateHSM; public
   end;
 
 

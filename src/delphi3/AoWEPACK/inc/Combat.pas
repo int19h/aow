@@ -92,7 +92,7 @@ type
   { TAbility name-return ABI at VMT +$58; declarations in other packages remain unchanged. }
   TP1AbilityNameView = class(TEObject)
     procedure Execute; virtual; abstract;
-    procedure GetHidden; virtual; abstract;
+    function GetHidden: Boolean; virtual; abstract;
     procedure GetAbilityType; virtual; abstract;
     function GetName(Owner: Pointer): string; virtual; abstract;
   end;
@@ -986,7 +986,6 @@ type
 
 
 
-const P5DefaultMsgProc: Pointer = @RetrieveDefaultDiplomaticActionMessage;
 
 
 
@@ -1385,11 +1384,11 @@ begin
   inherited ReadWrite(Stream);
   if Stream.StorageMode * [smRead, smCompare] = [smRead] then
   begin
-    Stream.rwCreateEObject(TEObject(U), nil, $14);
+    Stream.rwCreateEObject(U, nil, $14);
     SetUnit(U);
     if U <> nil then U.Release;
   end
-  else Stream.rwCreateEObject(TEObject(FUnit), nil, $14);
+  else Stream.rwCreateEObject(FUnit, nil, $14);
   Stream.rwBool(FDisabled, $15);
 end;
 
@@ -1937,6 +1936,7 @@ end;
 
 procedure TCombatObject.TargetsChanged;
 begin FTargetPriorityInvalid := True; FTargetStrengthInvalid := True; end;
+
 
 
 
@@ -6105,7 +6105,7 @@ begin
   inherited ReadWrite(Stream);
   Stream.rwEObject(TEObject(FSides[csAttacker]), $0A);
   Stream.rwEObject(TEObject(FSides[csDefender]), $0B);
-  Stream.rwCreateEObject(TEObject(FLogbook), nil, $0C);
+  Stream.rwCreateEObject(FLogbook, nil, $0C);
   Stream.rwEObject(TEObject(FCombatData), $0D);
 end;
 

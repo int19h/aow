@@ -16,12 +16,11 @@ type
 
   { TFarmEditForm (instance size 568, VMT 0041D410) }
   TFarmEditForm = class(TPlayerConstructionEditForm)
-  public
-    published
+  published
     Label2: TLabel; { +0230 }
     IncomeLabel: TPanel; { +0234 }
-    public
-    published procedure FormCreate(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
   { TFarmEditor (instance size 8, VMT 0041D55C) }

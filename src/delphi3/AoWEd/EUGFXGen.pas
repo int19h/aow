@@ -15,8 +15,7 @@ type
 
   { TUnitGFXGeneraterDlg (instance size $23C, VMT 0040DA44; $238 FResource) }
   TUnitGFXGeneraterDlg = class(TAoWDialog)
-  public
-    published
+  published
     Panel2: TPanel; { +01E0 }
     Panel3: TPanel; { +01E4 }
     GenerateBtn: TButton; { +01E8 }
@@ -39,10 +38,10 @@ type
     YshiftEdit: TSpin; { +022C }
     Label8: TLabel; { +0230 }
     SequenceSpeedBox: TComboBox; { +0234 }
-    public
+    procedure GenerateBtnClick(Sender: TObject);
+  public
     FResource: TUnitGFXResource; { $238 }
     procedure SetResource(Resource: TEResource);
-    published procedure GenerateBtnClick(Sender: TObject); public
   end;
 
 

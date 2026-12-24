@@ -15,14 +15,13 @@ type
 
   { TItemFloater (instance size 484, VMT 00413C54) }
   TItemFloater = class(TForm)
-  public
-    published
+  published
     ItemControlGrid: TItemControlGrid; { +01DC }
     Translator: TIvTranslator; { +01E0 }
-    public
-    published procedure FormShow; public
-    published procedure FormHide; public
-    published procedure ItemControlGridDblClick; public
+    procedure FormShow;
+    procedure FormHide;
+    procedure ItemControlGridDblClick;
+  public
   end;
 
 

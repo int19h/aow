@@ -127,7 +127,7 @@ begin
   Stream.rwByte(Byte(FPlayer), 14);
   Stream.rwInteger(FGroupID, 15);
   Stream.rwInteger(FUnitProductionIndex, 16);
-  Stream.rwCreateEObject(TEObject(FUnit), nil, 17);
+  Stream.rwCreateEObject(FUnit, nil, 17);
   Stream.rwInteger(FGoldUpkeep, 18);
   Stream.rwInteger(FManaUpkeep, 19);
 end;
@@ -173,7 +173,7 @@ begin
   Stream.rwByte(Byte(FY), 22);
   Stream.rwByte(Byte(FL), 23);
   Stream.rwByte(Byte(FPlayer), 24);
-  Stream.rwCreateEObject(TEObject(FItem), nil, 25);
+  Stream.rwCreateEObject(FItem, nil, 25);
   Stream.rwInteger(FIndex, 26);
   Stream.rwInteger(FReserved, 27);
   Stream.rwBool(FQueue, 28);

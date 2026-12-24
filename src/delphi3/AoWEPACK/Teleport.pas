@@ -88,10 +88,8 @@ class function TTeleport.ClassID: Integer;
 begin Result := $20104; end;
 
 function TTeleport.GetRazed: Boolean;
-{ needs: TStructure.GetRazed returns Boolean in AL. }
-asm
-  TEST BYTE PTR [EAX+$33],1
-  SETNE AL
+begin
+  Result := tmRazed in FState;
 end;
 
 procedure TTeleport.SetRazed(Value: Boolean);

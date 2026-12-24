@@ -138,11 +138,12 @@ begin
   FAbilities.Free;
 end;
 
-procedure TGeneral.ResetLayout; { Tried addressable Self; no exact match. }
+procedure TGeneral.ResetLayout;
 begin
   with SWindow.ScannerWindow do
   begin
-    with Alignment do begin TopOffset := 0; RightOffset := 0; end;
+    Alignment.TopOffset := 0;
+    Alignment.RightOffset := 0;
     if General.Manager.WinHeight > 700 then
       WinHeight := (General.Manager.WinHeight - TBWindow.TaskWindow.WinHeight) div 3
     else
@@ -152,83 +153,87 @@ begin
   end;
   with PInfoW.PInfoWin do
   begin
-    with Alignment do begin BottomOffset := 0; RightOffset := 0; end;
+    Alignment.BottomOffset := 0;
+    Alignment.RightOffset := 0;
     WinWidth := SWindow.ScannerWindow.WinWidth;
     WinHeight := SWindow.ScannerWindow.WinHeight;
     if AoWHSMap <> nil then Visible := (AoWHSMap.FCombatMap = nil) and MWindow.MapWindow.Visible;
   end;
   with ControlWin.ControlWindow do
   begin
-    with Alignment do begin TopOffset := SWindow.ScannerWindow.WinHeight; RightOffset := 0; end;
+    Alignment.TopOffset := SWindow.ScannerWindow.WinHeight;
+    Alignment.RightOffset := 0;
     WinWidth := SWindow.ScannerWindow.WinWidth;
     WinHeight := SWindow.ScannerWindow.WinHeight;
     Visible := False;
   end;
   with IWindow.InfoWin do
   begin
-    with Alignment do begin TopOffset := SWindow.ScannerWindow.WinHeight; RightOffset := 0; end;
+    Alignment.TopOffset := SWindow.ScannerWindow.WinHeight;
+    Alignment.RightOffset := 0;
     WinWidth := SWindow.ScannerWindow.WinWidth;
     WinHeight := SWindow.ScannerWindow.WinHeight;
     Visible := False;
   end;
   with AoWTargetSelection.TargetSelectionDlg.Dlg do
   begin
-    with Alignment do begin TopOffset := SWindow.ScannerWindow.WinHeight; RightOffset := 0; end;
+    Alignment.TopOffset := SWindow.ScannerWindow.WinHeight;
+    Alignment.RightOffset := 0;
     WinWidth := SWindow.ScannerWindow.WinWidth;
     WinHeight := SWindow.ScannerWindow.WinHeight;
   end;
   with AoWRealm.RealmWin.Dlg do
   begin
-    with Alignment do
-    begin
-      BottomOffset := TBWindow.TaskWindow.WinHeight;
-      LeftOffset := 0; RightOffset := SWindow.ScannerWindow.WinWidth;
-      AlignWidth := awBoth; AlignHeight := ahBottom;
-    end;
+    Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+    Alignment.LeftOffset := 0;
+    Alignment.RightOffset := SWindow.ScannerWindow.WinWidth;
+    Alignment.AlignWidth := awBoth;
+    Alignment.AlignHeight := ahBottom;
     WinWidth := MinWidth; WinHeight := MinHeight; Visible := False;
   end;
   with MagicWin.Dlg do
   begin
-    with Alignment do
-    begin
-      BottomOffset := TBWindow.TaskWindow.WinHeight;
-      LeftOffset := 0; RightOffset := SWindow.ScannerWindow.WinWidth;
-      AlignWidth := awBoth; AlignHeight := ahBottom;
-    end;
+    Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+    Alignment.LeftOffset := 0;
+    Alignment.RightOffset := SWindow.ScannerWindow.WinWidth;
+    Alignment.AlignWidth := awBoth;
+    Alignment.AlignHeight := ahBottom;
     WinWidth := MinWidth; WinHeight := MinHeight; Visible := False;
   end;
   with UnitWindow.UnitWin do
   begin
-    with Alignment do begin AlignWidth := awCenter; AlignHeight := ahCenter; end;
+    Alignment.AlignWidth := awCenter;
+    Alignment.AlignHeight := ahCenter;
     WinWidth := MinWidth; WinHeight := MinHeight; Visible := False;
   end;
   with ChatWindow.ChatWin do
   begin
-    with Alignment do
-    begin
-      BottomOffset := TBWindow.TaskWindow.WinHeight;
-      LeftOffset := 0; RightOffset := SWindow.ScannerWindow.WinWidth;
-      AlignWidth := awBoth; AlignHeight := ahBottom;
-    end;
+    Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+    Alignment.LeftOffset := 0;
+    Alignment.RightOffset := SWindow.ScannerWindow.WinWidth;
+    Alignment.AlignWidth := awBoth;
+    Alignment.AlignHeight := ahBottom;
     WinWidth := MinWidth; WinHeight := MinHeight; Visible := False;
   end;
   with TCScanner.TCScannerWin do
   begin
-    with Alignment do begin TopOffset := 0; RightOffset := 0; end;
+    Alignment.TopOffset := 0;
+    Alignment.RightOffset := 0;
     WinHeight := ((General.Manager.WinHeight - TBWindow.TaskWindow.WinHeight) * 170) div 432;
     WinWidth := (WinHeight * 150) div 170;
     if AoWHSMap <> nil then Visible := (AoWHSMap.FCombatMap <> nil) and MWindow.MapWindow.Visible;
   end;
   with TCUnit.TCUnitWin do
   begin
-    with Alignment do begin BottomOffset := 0; RightOffset := 0; end;
+    Alignment.BottomOffset := 0;
+    Alignment.RightOffset := 0;
     WinHeight := General.Manager.WinHeight - TBWindow.TaskWindow.WinHeight - TCScanner.TCScannerWin.WinHeight;
     WinWidth := TCScanner.TCScannerWin.WinWidth; Visible := False;
   end;
-  with MWindow.MapWindow.Alignment do
-  begin
-    AlignHeight := ahBoth; AlignWidth := awBoth; TopOffset := 0; LeftOffset := 0;
-  end;
+  MWindow.MapWindow.Alignment.AlignHeight := ahBoth;
+  MWindow.MapWindow.Alignment.AlignWidth := awBoth;
+  MWindow.MapWindow.Alignment.TopOffset := 0;
+  MWindow.MapWindow.Alignment.LeftOffset := 0;
   MWindow.FWorldAlignHeight := ahBoth; MWindow.FWorldAlignWidth := awBoth;
   MWindow.FWorldRect := Rect(0, 0, SWindow.ScannerWindow.WinWidth, TBWindow.TaskWindow.WinHeight);
   MWindow.FMapAlignHeight := ahBoth; MWindow.FMapAlignWidth := awBoth;
@@ -411,40 +416,34 @@ begin
   AoWUnit.MainForm.Display.ActiveDC.BltSurface(AoWUnit.MainForm.Display.FSurfaceIndex);
 end;
 
-procedure TGeneral.ManagerKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); { Tried Self identity; no exact match. }
+procedure TGeneral.ManagerKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   Player: TPlayer;
-  S: string;
 begin
   if AoWEngine.FDebug then
   begin
-    if (AoWHSMap <> nil) and
-      ((AoWHSMap.FPlayMode <> pmSimultaneous) or (AoWHSMap.FPlayers.FLocalPlayers.Count = 1)) and
-      (Key in [Ord('1')..Ord('9')]) and (AoWCombatMap = nil) and
-      (AoWHSMap.FPlayers.GetCount > Key - Ord('0')) and AoWEngine.FRegistry.GetDebugMode then
-    begin
-      Player := AoWHSMap.FPlayers.GetPlayers(Key - Ord('0'));
-      if Player.FPlayerType = ptCPU5 then Player.FPlayerType := ptHuman
-      else Inc(Player.FPlayerType);
-      S := 'Player ' + IntToStr(Key - Ord('0')) + ' set to: ' + TranslateRStr(TPlayerTypeRStr[Player.FPlayerType]);
-      AoWHSMap.ShowMessage(S);
-      AoWHSMap.FPlayers.Update;
-      AoWHSMap.FRequestCombatType := AoWHSMap.FPlayers.FLocalHumanPlayers.Count > 1;
-    end;
+    if AoWHSMap <> nil then
+      if ((AoWHSMap.FPlayMode <> pmSimultaneous) or (AoWHSMap.FPlayers.FLocalPlayers.Count = 1)) and
+        (Key in [Ord('1')..Ord('9')]) and (AoWCombatMap = nil) and
+        (AoWHSMap.FPlayers.GetCount > Key - Ord('0')) and AoWEngine.FRegistry.GetDebugMode then
+      begin
+        Player := AoWHSMap.FPlayers.GetPlayers(Key - Ord('0'));
+        if Player.FPlayerType = ptCPU5 then Player.FPlayerType := ptHuman
+        else Inc(Player.FPlayerType);
+        AoWHSMap.ShowMessage('Player ' + IntToStr(Key - Ord('0')) + ' set to: ' + TranslateRStr(TPlayerTypeRStr[Player.FPlayerType]));
+        AoWHSMap.FPlayers.Update;
+        AoWHSMap.FRequestCombatType := AoWHSMap.FPlayers.FLocalHumanPlayers.Count > 1;
+      end;
     case Key of
       VK_F11:
         begin
-          S := ExtractFileDir(Application.ExeName);
-          S := S + '\Scenario\Custom';
-          SetCurrentDir(S);
+          SetCurrentDir(ExtractFileDir(Application.ExeName) + '\Scenario\Custom');
           LoadGame(Self, 'Crap.hsm');
           StartGame(Self);
         end;
       VK_F12:
         begin
-          S := ExtractFileDir(Application.ExeName);
-          S := S + '\Scenario\Custom';
-          SetCurrentDir(S);
+          SetCurrentDir(ExtractFileDir(Application.ExeName) + '\Scenario\Custom');
           LoadGame(Self, 'demomap.hsm');
           StartGame(Self);
         end;
@@ -611,7 +610,7 @@ begin
 end;
 
 
-procedure RestoreWindowLayout(Controller: TObject); { Tried addressable rectangle to force width reloads; no exact match. }
+procedure RestoreWindowLayout(Controller: TObject);
 var
   R: TRect;
 begin
@@ -651,23 +650,17 @@ begin
   with UnitWindow.UnitWin do
     if R.Right <> 0 then
     begin
-      with Alignment do
-      begin
-        AlignWidth := awLeft;
-        AlignHeight := ahTop;
-        TopOffset := R.Top;
-        LeftOffset := R.Left;
-      end;
+      Alignment.AlignWidth := awLeft;
+      Alignment.AlignHeight := ahTop;
+      Alignment.TopOffset := R.Top;
+      Alignment.LeftOffset := R.Left;
       WinWidth := R.Right;
       WinHeight := R.Bottom;
     end
     else
     begin
-      with Alignment do
-      begin
-        AlignWidth := awCenter;
-        AlignHeight := ahCenter;
-      end;
+      Alignment.AlignWidth := awCenter;
+      Alignment.AlignHeight := ahCenter;
       WinWidth := MinWidth;
       WinHeight := MinHeight;
     end;
@@ -677,26 +670,20 @@ begin
   with RealmWin.Dlg do
     if R.Right <> 0 then
     begin
-      with Alignment do
-      begin
-        AlignWidth := awLeft;
-        AlignHeight := ahTop;
-        TopOffset := R.Top;
-        LeftOffset := R.Left;
-      end;
+      Alignment.AlignWidth := awLeft;
+      Alignment.AlignHeight := ahTop;
+      Alignment.TopOffset := R.Top;
+      Alignment.LeftOffset := R.Left;
       WinWidth := R.Right;
       WinHeight := R.Bottom;
     end
     else
     begin
-      with Alignment do
-      begin
-        BottomOffset := TBWindow.TaskWindow.WinHeight;
-        LeftOffset := 0;
-        RightOffset := SWindow.ScannerWindow.WinWidth;
-        AlignWidth := awBoth;
-        AlignHeight := ahBottom;
-      end;
+      Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+      Alignment.LeftOffset := 0;
+      Alignment.RightOffset := SWindow.ScannerWindow.WinWidth;
+      Alignment.AlignWidth := awBoth;
+      Alignment.AlignHeight := ahBottom;
       WinWidth := MinWidth;
       WinHeight := MinHeight;
     end;
@@ -704,26 +691,20 @@ begin
   with MagicWin.Dlg do
     if R.Right <> 0 then
     begin
-      with Alignment do
-      begin
-        AlignWidth := awLeft;
-        AlignHeight := ahTop;
-        TopOffset := R.Top;
-        LeftOffset := R.Left;
-      end;
+      Alignment.AlignWidth := awLeft;
+      Alignment.AlignHeight := ahTop;
+      Alignment.TopOffset := R.Top;
+      Alignment.LeftOffset := R.Left;
       WinWidth := R.Right;
       WinHeight := R.Bottom;
     end
     else
     begin
-      with Alignment do
-      begin
-        BottomOffset := TBWindow.TaskWindow.WinHeight;
-        LeftOffset := 0;
-        RightOffset := SWindow.ScannerWindow.WinWidth;
-        AlignWidth := awBoth;
-        AlignHeight := ahBottom;
-      end;
+      Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+      Alignment.LeftOffset := 0;
+      Alignment.RightOffset := SWindow.ScannerWindow.WinWidth;
+      Alignment.AlignWidth := awBoth;
+      Alignment.AlignHeight := ahBottom;
       WinWidth := MinWidth;
       WinHeight := MinHeight;
     end;
@@ -763,24 +744,18 @@ begin
   with ChatWindow.ChatWin do
     if R.Right <> 0 then
     begin
-      with Alignment do
-      begin
-        AlignWidth := awLeft;
-        BottomOffset := R.Top;
-        LeftOffset := R.Left;
-      end;
+      Alignment.AlignWidth := awLeft;
+      Alignment.BottomOffset := R.Top;
+      Alignment.LeftOffset := R.Left;
       WinWidth := R.Right;
       WinHeight := R.Bottom;
     end
     else
     begin
-      with Alignment do
-      begin
-        AlignWidth := awBoth;
-        LeftOffset := 0;
-        RightOffset := SWindow.ScannerWindow.MinWidth;
-        BottomOffset := TBWindow.TaskWindow.WinHeight;
-      end;
+      Alignment.AlignWidth := awBoth;
+      Alignment.LeftOffset := 0;
+      Alignment.RightOffset := SWindow.ScannerWindow.MinWidth;
+      Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
       WinWidth := MinWidth;
       WinHeight := MinHeight;
     end;
@@ -833,27 +808,21 @@ begin
   with MWindow.MapWindow do
     if R.Right <> 0 then
     begin
-      with Alignment do
-      begin
-        AlignHeight := ahTop;
-        AlignWidth := awLeft;
-        TopOffset := R.Top;
-        LeftOffset := R.Left;
-      end;
+      Alignment.AlignHeight := ahTop;
+      Alignment.AlignWidth := awLeft;
+      Alignment.TopOffset := R.Top;
+      Alignment.LeftOffset := R.Left;
       WinWidth := R.Right;
       WinHeight := R.Bottom;
     end
     else
     begin
-      with Alignment do
-      begin
-        AlignHeight := ahBoth;
-        AlignWidth := awBoth;
-        TopOffset := 0;
-        LeftOffset := 0;
-        RightOffset := SWindow.ScannerWindow.MinWidth;
-        BottomOffset := TBWindow.TaskWindow.WinHeight;
-      end;
+      Alignment.AlignHeight := ahBoth;
+      Alignment.AlignWidth := awBoth;
+      Alignment.TopOffset := 0;
+      Alignment.LeftOffset := 0;
+      Alignment.RightOffset := SWindow.ScannerWindow.MinWidth;
+      Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
     end;
 end;
 
@@ -896,18 +865,16 @@ begin
   end;
 end;
 
-procedure TGeneral.UnregisterDialog(Window: TAOWWindow); { Tried direct initial map alignment receiver; no exact match. }
+procedure TGeneral.UnregisterDialog(Window: TAOWWindow);
 begin
-  with MWindow.MapWindow do
-  if (Alignment.AlignWidth = awBoth) and (Window.Alignment.AlignWidth = awBoth) and
-    ((Window = ChatWindow.ChatWin) or not ChatWindow.ChatWin.Visible or (ChatWindow.ChatWin.Alignment.AlignWidth <> awBoth)) and
-    ((Window = MagicWin.Dlg) or not MagicWin.Dlg.Visible or (MagicWin.Dlg.Alignment.AlignWidth <> awBoth)) and
-    ((Window = AoWRealm.RealmWin.Dlg) or not AoWRealm.RealmWin.Dlg.Visible or (AoWRealm.RealmWin.Dlg.Alignment.AlignWidth <> awBoth)) then
+  if (MWindow.MapWindow.Alignment.AlignWidth = awBoth) and (Window.Alignment.AlignWidth = awBoth) then
+    if (Window = ChatWindow.ChatWin) or not ChatWindow.ChatWin.Visible or (ChatWindow.ChatWin.Alignment.AlignWidth <> awBoth) then
+      if (Window = MagicWin.Dlg) or not MagicWin.Dlg.Visible or (MagicWin.Dlg.Alignment.AlignWidth <> awBoth) then
+        if (Window = AoWRealm.RealmWin.Dlg) or not AoWRealm.RealmWin.Dlg.Visible or (AoWRealm.RealmWin.Dlg.Alignment.AlignWidth <> awBoth) then
   begin
-    begin
-      MWindow.MapWindow.Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight; MWindow.MapWindow.FAligned := False;
-      Window.Alignment.RightOffset := MWindow.MapWindow.Alignment.RightOffset;
-    end;
+    MWindow.MapWindow.Alignment.BottomOffset := TBWindow.TaskWindow.WinHeight;
+    MWindow.MapWindow.FAligned := False;
+    Window.Alignment.RightOffset := MWindow.MapWindow.Alignment.RightOffset;
     Window.FAligned := False;
   end;
 end;

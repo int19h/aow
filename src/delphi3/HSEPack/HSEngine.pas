@@ -4123,15 +4123,15 @@ end;
 procedure TranslateHX(FromXhx, FromYhx, ToXhx, ToYhx, Xhx, Yhx: Integer; var NewXhx, NewYhx: Integer);
 var
   dX, dY: Integer;
-begin { Keep parameter and delta lifetimes stable through the parity tests. }
+begin
   dX := ToXhx - FromXhx;
-  repeat dX := dX until True; dY := ToYhx - FromYhx;
-  repeat ToYhx := ToYhx until True; if Odd(dX) then
-    if Odd(FromXhx) then
+  dY := ToYhx - FromYhx;
+  if dX and 1 <> 0 then
+    if FromXhx and 1 <> 0 then
     begin
-      if not Odd(Xhx) then Dec(dY);
+      if Xhx and 1 = 0 then Dec(dY);
     end
-    else if Odd(Xhx) then Inc(dY);
+    else if Xhx and 1 <> 0 then Inc(dY);
   NewXhx := Xhx + dX;
   NewYhx := Yhx + dY;
 end;

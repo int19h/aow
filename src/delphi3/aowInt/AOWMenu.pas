@@ -232,10 +232,10 @@ begin
         FDrawn := False;
         if not FHidden then
         begin
-          FBackRect.Right := FWinWidth;
-          FBackRect.Bottom := FWinHeight;
-          FBackRect.Top := FWinTop;
-          FBackRect.Left := FWinLeft;
+          FBackWidth := FWinWidth;
+          FBackHeight := FWinHeight;
+          FBackTop := FWinTop;
+          FBackLeft := FWinLeft;
         end;
         FHidden := False;
         FShowPending := False;

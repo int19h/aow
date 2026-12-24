@@ -16,8 +16,7 @@ type
   { THeroEditForm (instance size $390): $384 edited hero, $388 saved hero,
     $38C read-only mode; VMT 00413E70. }
   THeroEditForm = class(TForm)
-  public
-    published
+  published
     BottomPnl: TPanel; { +01DC }
     OKBtn: TButton; { +01E0 }
     CancelBtn: TButton; { +01E4 }
@@ -124,11 +123,38 @@ type
     Bevel4: TBevel; { +0378 }
     AssignSpheresLbl: TLabel; { +037C }
     Translator: TIvTranslator; { +0380 }
-    public
+    procedure FormCreate; { }
+    procedure HeroResourceComboBoxChange(Sender: TObject); { }
+    procedure EditFaceBtnClick;
+    procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect);
+    procedure OKBtnClick; { }
+    procedure HeroLevelEditChange; { }
+    procedure AttackEditChange; { }
+    procedure ResetBtnClick; { }
+    procedure DefenseEditChange; { }
+    procedure ResistanceEditChange; { }
+    procedure DamageEditChange; { }
+    procedure HitsEditChange; { }
+    procedure MovesEditChange; { }
+    procedure AddBtnClick; { }
+    procedure DeleteBtnClick; { }
+    procedure AvailableAbBoxClick; { }
+    procedure SelectedAbBoxClick; { }
+    procedure FormDestroy; { }
+    procedure AddItemBtnClick;
+    procedure DeleteItemBtnClick;
+    procedure MainPageControlChange; { }
+    procedure NicknameEditChange; { }
+    procedure NameEditChange; { }
+    procedure ItemGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); { }
+    procedure BodyGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); { }
+    procedure BodyGridDblClick;
+    procedure ItemGridDblClick;
+    procedure SphereEditChange(Sender: TObject); { }
+  public
     FHero: THero; { $384 }
     FSavedHero: THero; { $388 }
     FReadOnly: Boolean; { $38C }
-    F_HeroEditForm_38D: array[0..2] of Byte;
     procedure vmt80; virtual;  { +080 }
     procedure vmt84; virtual;  { +084 }
     function vmt88(AbilityID: Integer): string; virtual;  { +088 }
@@ -144,34 +170,6 @@ type
     procedure SetHero(Hero: THero);
     function EditLibraryHero(Hero: THero): Boolean;
     function EditHero(Hero: THero): Boolean;
-    published procedure FormCreate; public  { }
-    published procedure HeroResourceComboBoxChange(Sender: TObject); public  { }
-    published procedure EditFaceBtnClick; public
-    published procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect); public
-    published procedure OKBtnClick; public  { }
-    published procedure HeroLevelEditChange; public  { }
-    published procedure AttackEditChange; public  { }
-    published procedure ResetBtnClick; public  { }
-    published procedure DefenseEditChange; public  { }
-    published procedure ResistanceEditChange; public  { }
-    published procedure DamageEditChange; public  { }
-    published procedure HitsEditChange; public  { }
-    published procedure MovesEditChange; public  { }
-    published procedure AddBtnClick; public  { }
-    published procedure DeleteBtnClick; public  { }
-    published procedure AvailableAbBoxClick; public  { }
-    published procedure SelectedAbBoxClick; public  { }
-    published procedure FormDestroy; public  { }
-    published procedure AddItemBtnClick; public
-    published procedure DeleteItemBtnClick; public
-    published procedure MainPageControlChange; public  { }
-    published procedure NicknameEditChange; public  { }
-    published procedure NameEditChange; public  { }
-    published procedure ItemGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public  { }
-    published procedure BodyGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public  { }
-    published procedure BodyGridDblClick; public
-    published procedure ItemGridDblClick; public
-    published procedure SphereEditChange(Sender: TObject); public  { }
   end;
 
 
@@ -333,7 +331,7 @@ begin
   Result := not FReadOnly and AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FHero) and
     (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FHero) <= FHero.GetSkillPoints);
 end;
-type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
+
 procedure THeroEditForm.UpdateAddButton;
 var AbilityID: Integer; begin
   with AvailableAbBox do
@@ -466,15 +464,15 @@ begin
 end;
 
 procedure THeroEditForm.FormCreate;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+begin
   if MainForm.HSMEdit.Activated then MainForm.HSMEdit.PauseFrameUpdateLoop;
   MainPageControl.ActivePage := GeneralSheet;
-  with AttackLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
-  with DefenseLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
-  with ResistanceLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
-  with DamageLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(10) + ')';
-  with HitsLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
-  with MovesLabel do Caption := Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(2) + ')';
+  AttackLabel.Caption := AttackLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
+  DefenseLabel.Caption := DefenseLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
+  ResistanceLabel.Caption := ResistanceLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
+  DamageLabel.Caption := DamageLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(10) + ')';
+  HitsLabel.Caption := HitsLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(5) + ')';
+  MovesLabel.Caption := MovesLabel.Caption + ' (' + TranslateRStr(spRStr) + ':' + IntToStr(2) + ')';
 end;
 
 procedure THeroEditForm.FormDestroy;
@@ -484,7 +482,7 @@ begin
     FSavedHero.Free;
     FSavedHero := nil;
   end;
-  if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).ResumeFrameUpdateLoop;
+  if MainForm.HSMEdit.Activated then MainForm.HSMEdit.ResumeFrameUpdateLoop;
   ItemFloater.Hide;
 end;
 

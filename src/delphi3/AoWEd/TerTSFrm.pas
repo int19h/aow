@@ -15,15 +15,14 @@ type
 
   { TTerrainTypeSelectionForm (instance size 500, VMT 004076D8) }
   TTerrainTypeSelectionForm = class(TForm)
-  public
-    published
+  published
     OKBtn: TButton; { +01DC }
     CancelBtn: TButton; { +01E0 }
     Panel1: TPanel; { +01E4 }
     Label1: TLabel; { +01E8 }
     Label2: TLabel; { +01EC }
     TerrainComboBox: TTerrainComboBox; { +01F0 }
-    public
+  public
     function GetTerrainType: Shortint;
     constructor CreateSelection(AOwner: TComponent; AEngine: THSEngine; TerrainType: Shortint; Mode: TTerrainComboBoxMode); virtual; { +080 }
   end;

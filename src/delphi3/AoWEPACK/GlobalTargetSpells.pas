@@ -400,18 +400,6 @@ type
 
 
 
-{ needs: the reader of AoWE.CancelRStr at $5579E664; absent from draft. }
-
-{ needs: TSpellControl.GetSpell must return TSpell. Preserve its register ABI
-  with a tail call until the shared declaration is corrected. }
-{ needs: TAoWMapField.GetExplored(Player: Integer): Boolean ($5579E4C8). }
-{ needs: TUnitControl.FindUnit(ID: Integer): TAbstractUnit ($5579E4F7). }
-{ needs: AoWE.TranslateRStr(const S: string): string ($5579E62D). }
-{ needs: TSpell.CanActivate(Caster: TAbstractUnit; var Msg: string): Boolean. }
-function BaseCanActivate(Spell: TSpell; Caster: Integer; MessagePtr: Integer): Boolean; assembler;
-asm
-  JMP TSpell.CanActivate
-end;
 
 class function TGlobalTargetSpellTE.ClassID: Integer;
 begin
@@ -482,9 +470,8 @@ begin
 end;
 
 function TGlobalTargetSpell.ValidTargetMapF(A1: TMapField): Boolean;
-asm
-  { needs: Boolean result, retained in AL for the existing procedure ABI. }
-  MOV AL, 1
+begin
+  Result := True;
 end;
 
 function TGlobalTargetSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
@@ -557,28 +544,8 @@ begin
 end;
 
 function TGlobalTargetSpell.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
-asm
-  { needs: Boolean result; stack arguments require the normal EBP frame. }
-  XOR EAX, EAX
-end;
-
-{ needs: Boolean results on the shared TSpell virtuals. Helpers keep managed
-  string finalization before returning AL; the public methods tail-call them. }
-function GlobalTargetCanActivate(Spell: TGlobalTargetSpell; Caster: Integer;
-  MessagePtr: Integer): Boolean;
-var
-  X, Y, Layer: Shortint;
 begin
-  Result := BaseCanActivate(Spell, Caster, MessagePtr);
-  if Result and Spell.FAboveGroundOnly then
-  begin
-    TAbstractUnit(Caster).GetLocation(X, Y, Layer);
-    if Layer <> 0 then
-    begin
-      Result := False;
-      PSpellString(MessagePtr)^ := AoWE.TranslateRStr(CannotCastSpellInUndergoundRStr);
-    end;
-  end;
+  Result := False;
 end;
 
 function TGlobalTargetSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
@@ -595,39 +562,6 @@ begin
       A2 := AoWE.TranslateRStr(CannotCastSpellInUndergoundRStr);
     end;
   end;
-end;
-
-function VirtualCanActivate(Spell: TSpell; Caster, MessagePtr: Integer): Boolean; assembler;
-asm
-  MOV EAX, Spell
-  MOV EDX, Caster
-  MOV ECX, MessagePtr
-  PUSH EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX+$68]
-  POP EBX
-end;
-
-procedure BaseActivate(Spell: TSpell; Caster, A2: Integer); assembler;
-asm
-  JMP TSpell.Activate
-end;
-
-function GlobalTargetActivate(Spell: TGlobalTargetSpell; Caster, A2: Integer): Boolean;
-var
-  MessageText: string;
-begin
-  BaseActivate(Spell, Caster, A2);
-  if VirtualCanActivate(Spell, Caster, Integer(@MessageText)) then
-  begin
-    Spell.FCasterID := TAbstractUnit(Caster).FUnitID;
-    Spell.FCasterPlayer := Shortint(TAbstractUnit(Caster).FPlayer);
-    Spell.SetupTargetSelection(TAbstractUnit(Caster), TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection));
-    TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection).Activate;
-    Result := True;
-  end
-  else
-    Result := False;
 end;
 
 function TGlobalTargetSpell.Activate(A1: TAbstractUnit): Boolean;
@@ -1147,60 +1081,20 @@ begin
 end;
 
 function TWatcherEnchantment.GetLocation: TXYL;
-asm
-  { needs: TGlobalEnchantment.GetLocation returns a packed TXYL in EAX.
-    Preserve its original register ABI while the shared procedure draft remains. }
-  PUSH EBX
-  PUSH ECX
-  MOV EBX, EAX
-  MOV EAX, [EBX+$24]
-  MOV EDX, [EAX]
-  CALL DWORD PTR [EDX+$74]
-  MOV BYTE PTR [ESP], AL
-  MOV EAX, [EBX+$24]
-  MOV EDX, [EAX]
-  CALL DWORD PTR [EDX+$78]
-  MOV BYTE PTR [ESP+1], AL
-  MOV EAX, [EBX+$24]
-  MOV EDX, [EAX]
-  CALL DWORD PTR [EDX+$7C]
-  MOV BYTE PTR [ESP+2], AL
-  MOV EAX, [ESP]
-  POP EDX
-  POP EBX
+begin
+  Result.X := FWatcher.GetXhx;
+  Result.Y := FWatcher.GetYhx;
+  Result.L := FWatcher.GetLhx;
 end;
 
 function TWatcherEnchantment.Deactivate(Player: Byte): Boolean;
-asm
-  { needs: TGlobalEnchantment.Deactivate returns a value; P7 overrides retain
-    the procedure draft, so preserve the original ABI and conditional Free. }
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EAX
-  TEST BYTE PTR [ESI+$10], 1
-  JZ @@Inactive
-  MOV EAX, ESI
-  CALL TGlobalEnchantment.Deactivate
-  MOV EBX, EAX
-  MOV EAX, [ESI+$24]
-  TEST BYTE PTR [EAX+$0C], 1
-  JZ @@Done
-  CALL TObject.Free
-  JMP @@Done
-@@Inactive:
-  XOR EBX, EBX
-@@Done:
-  MOV EAX, EBX
-  POP ESI
-  POP EBX
-end;
-
-function SpellEnchantmentVisible(Enchantment: TGlobalEnchantment; Player: Byte): Boolean; assembler;
-asm
-  PUSH EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX+$84]
-  POP EBX
+begin
+  if getActivated in FEnchantmentStatus then
+  begin
+    Result := inherited Deactivate(Player);
+    if wsActivated in FWatcher.FWatcherState then FWatcher.Free;
+  end
+  else Result := False;
 end;
 
 type
@@ -1565,40 +1459,14 @@ class function TTornadoTE.ClassID: Integer;
 begin Result := $21324; end;
 
 function TTornadoTE.Validate(A1: TAbstractUnit): Boolean;
-asm
-  { needs: Boolean result on the shared TSpellTE.Validate virtual. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EDI, EDX
-  MOV EBX, EAX
-  MOV EDX, EDI
-  MOV EAX, EBX
-  CALL TSpellTE.Validate
-  TEST AL, AL
-  JZ @@Invalid
-  MOV ESI, [EBX+$2C]
-  TEST ESI, ESI
-  JZ @@Valid
-  MOV EAX, ESI
-  CALL TArmyID.Valid
-  TEST AL, AL
-  JNZ @@Valid
-@@Invalid:
-  XOR EAX, EAX
-  JMP @@Done
-@@Valid:
-  MOV AL, 1
-@@Done:
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := inherited Validate(A1) and ((FArmyID = nil) or FArmyID.Valid);
 end;
 
 procedure TTornadoTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, $28);
+  Stream.rwCreateEObject(FArmyID, nil, $28);
 end;
 
 procedure TTornadoTE.ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
@@ -1644,8 +1512,6 @@ begin
   end;
 end;
 
-function SpellUnitLevel(UnitObj: TAbstractUnit): Byte; assembler;
-asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$A0]; POP EBX end;
 
 
 
@@ -1894,40 +1760,14 @@ class function TVortexTE.ClassID: Integer;
 begin Result := $21325; end;
 
 function TVortexTE.Validate(A1: TAbstractUnit): Boolean;
-asm
-  { needs: Boolean result on the shared TSpellTE.Validate virtual. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EDI, EDX
-  MOV EBX, EAX
-  MOV EDX, EDI
-  MOV EAX, EBX
-  CALL TSpellTE.Validate
-  TEST AL, AL
-  JZ @@Invalid
-  MOV ESI, [EBX+$2C]
-  TEST ESI, ESI
-  JZ @@Valid
-  MOV EAX, ESI
-  CALL TArmyID.Valid
-  TEST AL, AL
-  JNZ @@Valid
-@@Invalid:
-  XOR EAX, EAX
-  JMP @@Done
-@@Valid:
-  MOV AL, 1
-@@Done:
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := inherited Validate(A1) and ((FArmyID = nil) or FArmyID.Valid);
 end;
 
 procedure TVortexTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, $28);
+  Stream.rwCreateEObject(FArmyID, nil, $28);
 end;
 
 procedure TVortexTE.ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
@@ -1970,8 +1810,6 @@ begin
   end;
 end;
 
-function SpellMoveTypes(UnitObj: TAbstractUnit): Byte; assembler;
-asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$E8]; POP EBX end;
 
 
 function TVortexTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
@@ -2116,8 +1954,6 @@ type
     Registry: TAoWRegistry;
   end;
 
-function SpellHitPointsMax(UnitObj: TAbstractUnit): Shortint; assembler;
-asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$D0]; POP EBX end;
 
 class function THealingShowersTE.ClassID: Integer;
 begin Result := $21327; end;

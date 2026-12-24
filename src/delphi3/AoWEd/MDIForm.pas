@@ -855,7 +855,7 @@ begin
     HSSEdit.Activate(False);
   end;
 end;
-type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
+
 procedure TMainForm.OpenBtnClick(Sender: TObject);
 var
   Dlg: TOpenDialog;
@@ -1119,7 +1119,7 @@ end;
 
 procedure TMainForm.LinkToMORList(Sender: TObject);
 begin
-  TEResourceGrid(Sender).ResourceList := AoWEngine.FGameSet.MapObjectResourceList;
+  TEResourceGrid(Sender).ResourceList := AoWEngine.HSSet.MapObjectResourceList;
 end;
 
 procedure TMainForm.HSMEditShowMessage(S: string);
@@ -1141,12 +1141,12 @@ end;
 procedure TMainForm.About1Click(Sender: TObject);
 var Dlg: TAboutDlg; H: THSMEdit;
 begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
   Dlg := TAboutDlg.Create(Application);
   Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.RaceGridLinkToResourceList(Sender: TObject);
@@ -1160,7 +1160,7 @@ var
 begin
   if HSMEdit.Activated and (AoWHSMap <> nil) then
   begin
-    TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+    HSMEdit.PauseFrameUpdateLoop;
     Dlg := TMapSettingsDlg.Create(Self);
     try
       Dlg.CancelBtn.Enabled := AllowCancel;
@@ -1169,7 +1169,7 @@ begin
       Dlg.Destroy;
     end;
     UpdateDefaultPlayers;
-    TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+    HSMEdit.ResumeFrameUpdateLoop;
   end;
 end;
 
@@ -1272,11 +1272,11 @@ end;
 procedure TMainForm.OpenHeroLibraryClick(Sender: TObject);
 var Dlg: THeroLibraryEditForm; H: THSMEdit;
 begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
   Dlg := THeroLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.SortItemsNameClick(Sender: TObject);
@@ -1307,39 +1307,39 @@ end;
 
 procedure TMainForm.DeleteHeroBtnClick(Sender: TObject);
 begin
-  if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   if MessageDlg(DeleteSelectedHeroesStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.DeleteHero;
-  if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 
 procedure TMainForm.RemoveFromMapClick(Sender: TObject);
 begin
-  if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   if MessageDlg(RemoveSelectedHeroesFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     HeroControlGrid.RemoveFromMap;
-  if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 
 procedure TMainForm.DeleteItemBtnClick(Sender: TObject);
 begin
-  if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   if MessageDlg(DeleteSelectedItemsStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
   begin
     HSMEdit.DeselectPlaceHS;
     ItemControlGrid.DeleteItem;
   end;
-  if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.RemoveItemClick(Sender: TObject);
 begin
-  if HSMEdit.Activated then TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   if MessageDlg(RemoveSelectedItemsFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
     ItemControlGrid.RemoveItemFromMap;
-  if HSMEdit.Activated then TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 
@@ -1354,11 +1354,11 @@ end;
 procedure TMainForm.OpenItemLibraryClick(Sender: TObject);
 var Dlg: TItemLibraryEditForm; H: THSMEdit;
 begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
   Dlg := TItemLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
+  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.NewItemBtnClick(Sender: TObject);
@@ -1758,7 +1758,7 @@ begin
       for D := Low(TDamageType) to High(TDamageType) do
         if D in Info.DamageTypes then
         begin
-          if DamageText <> '' then DamageText := DamageText + ', ';
+          if DamageText <> '' then DamageText := DamageText + ',';
           DamageText := DamageText + TranslateRStr(TDamageTypeRStr[D]);
         end;
       SpellInfoMemo.Lines.Add('Damage Types: ' + DamageText);
@@ -2198,12 +2198,12 @@ var Dlg: TGameSettingsDlg; H: THSMEdit;
 begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
   if AoWHSMap <> nil then
   begin
-    H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
     Dlg := TGameSettingsDlg.Create(Self);
     Dlg := Dlg; Dlg := Dlg;
     Dlg.ShowModal;
     Dlg.Free;
-    H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
   end;
 end;
 
@@ -2255,12 +2255,12 @@ var
 begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
   if AoWHSMap <> nil then
   begin
-    H := HSMEdit; if H.Activated then TDisplayView(H).PauseFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
     Dlg := TTextControlEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
     Dlg.EditTextControl(AoWHSMap.FTextControl);
     Dlg.Free;
     AoWHSMap.SetModified;
-    H := HSMEdit; if H.Activated then TDisplayView(H).ResumeFrameUpdateLoop;
+    H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
   end;
 end;
 

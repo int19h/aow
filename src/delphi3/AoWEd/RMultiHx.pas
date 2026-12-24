@@ -18,30 +18,28 @@ type
 
   { TMultiHexResourceEditForm (instance size 828, VMT 00405DD8) }
   TMultiHexResourceEditForm = class(TMapObjectResourceEditForm)
-  public
-    published
+  published
     BtnPanel: TPanel; { +0324 }
     SelectBtn: TSpeedButton; { +0328 }
     DragBtn: TSpeedButton; { +032C }
     MainPBtn: TSpeedButton; { +0330 }
-    public
+    procedure DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure DisplayMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+    procedure DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure SelectBtnClick(Sender: TObject);
+    procedure DragBtnClick(Sender: TObject);
+    procedure MainPBtnClick(Sender: TObject);
+    procedure TerrainComboBoxChange(Sender: TObject);
+    procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
+    procedure ComplexBoxClick(Sender: TObject);
+  public
     FSelectedHexagon: Integer; { $334 }
     FTool: Byte; { $338 }
-    F_MultiHexResourceEditForm_339: array[0..2] of Byte;
     procedure SetTool(Value: Byte);
     procedure ShowHexagonText(Hexagon, dX, dY: Integer; Text: string; Color: TColor; const SD: TSurfaceDesc);
     procedure vmt88(Index, X, Y: Integer; SD: TSurfaceDesc); override;
     procedure vmt98(const SD: TSurfaceDesc); virtual; { +098 }
     function vmt9C(Hexagon: Integer): Boolean; virtual; { +09C }
-    published procedure DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure DisplayMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
-    published procedure DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure SelectBtnClick(Sender: TObject); public
-    published procedure DragBtnClick(Sender: TObject); public
-    published procedure MainPBtnClick(Sender: TObject); public
-    published procedure TerrainComboBoxChange(Sender: TObject); public
-    published procedure DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
-    published procedure ComplexBoxClick(Sender: TObject); public
   end;
 
   { TMultiHexResourceEditor (instance size 8, VMT 00406020) }

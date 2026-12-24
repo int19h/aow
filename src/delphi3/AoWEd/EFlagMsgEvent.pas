@@ -16,16 +16,15 @@ type
 
   { TFlagMessageEventEditForm (instance size 564, VMT 0041F9C0) }
   TFlagMessageEventEditForm = class(TFlagEventEditForm)
-  public
-    published
+  published
     MessageSheet: TTabSheet; { +0220 }
     MessageMemo: TMemo; { +0224 }
     MessageLbl: TLabel; { +0228 }
     TitleLbl: TLabel; { +022C }
     TitleEdit: TEdit; { +0230 }
-    public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
+    procedure OKBtnClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
   { TFlagMessageEventEditor (instance size 8, VMT 0041FB7C) }

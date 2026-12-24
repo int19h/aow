@@ -594,34 +594,34 @@ begin
   Result := TranslateRStr(InherentRStr);
 end;
 function TAbstractUnit.RemoveAbility(A1: Integer): Boolean;
-asm
-  { needs: draft P1 TAbilityOwner.RemoveAbility(ID: Integer): Boolean.
-    Preserve the returned EAX across Release, as at 5577F703..5577F70C. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV ESI,EDX
-  MOV EDI,EAX
-  MOV EAX,EDI
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+28H]
-  MOV EDX,ESI
-  MOV EAX,EDI
-  CALL TAbilityOwner.RemoveAbility
-  MOV EBX,EAX
-  MOV EAX,EDI
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+2CH]
-  MOV EAX,EBX
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  AddRef;
+  Result := inherited RemoveAbility(A1);
+  Release;
 end;
 procedure TAbstractUnit.UpdateDefensiveStrength;
 begin
   FDefensiveStrength := (GetDefense + 10 + GetResistance) * (GetHitPoints + 10);
   if FDefensiveStrength < 0 then FDefensiveStrength := 1;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 procedure TAbstractUnit.UpdateOffensiveStrength;

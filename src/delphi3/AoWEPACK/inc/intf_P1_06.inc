@@ -37,7 +37,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure Execute; virtual;  { +04C draft }
-    procedure GetHidden; virtual;  { +050 draft }
+    function GetHidden: Boolean; virtual;  { +050 draft }
     function GetAbilityType: TAbilityType; virtual;
     function GetName(A1: TAbilityOwner): string; virtual;
     function GetAttack(A1: TAbilityOwner): Shortint; virtual;

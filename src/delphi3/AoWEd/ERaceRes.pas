@@ -16,8 +16,7 @@ type
 
   { TRaceResourceEditForm: size $278, inherited $1F8 resource. VMT 00411264. }
   TRaceResourceEditForm = class(TAoWResourceEditForm)
-  public
-    published
+  published
     PageControl1: TPageControl; { +01FC }
     GeneralSheet: TTabSheet; { +0200 }
     UnitSheet: TTabSheet; { +0204 }
@@ -49,16 +48,16 @@ type
     DescriptionSheet: TTabSheet; { +026C }
     Panel8: TPanel; { +0270 }
     DescriptionMemo: TMemo; { +0274 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
-    published procedure AddBtnClick(Sender: TObject); public
-    published procedure DeleteBtnClick(Sender: TObject); public
-    published procedure FormShow(Sender: TObject); public
-    published procedure AddProdBtnClick(Sender: TObject); public
-    published procedure DeleteProdBtnClick(Sender: TObject); public
-    published procedure RaceColorBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure AddBtnClick(Sender: TObject);
+    procedure DeleteBtnClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+    procedure AddProdBtnClick(Sender: TObject);
+    procedure DeleteProdBtnClick(Sender: TObject);
+    procedure RaceColorBtnClick(Sender: TObject);
+  public
   end;
 
   { TRaceResourceEditor (instance size 8, VMT 0041167C) }

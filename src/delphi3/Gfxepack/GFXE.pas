@@ -1409,96 +1409,24 @@ asm
 end;
 
 procedure BltRect(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
-asm
-        push    ebx
-        push    esi
-        push    edi
-        mov     esi, Width
-        mov     edx, Dst
-        mov     eax, Src
-        cmp     esi, 64
-        jle     @@small
-        mov     ecx, eax
-        mov     ebx, ecx
-        and     ebx, 7
-        mov     edi, edx
-        and     edi, 7
-        cmp     ebx, edi
-        jne     @@l1
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+0]
-        jmp     @@call
-@@l1:
-        mov     ebx, ecx
-        and     ebx, 3
-        mov     edi, edx
-        and     edi, 3
-        cmp     ebx, edi
-        jne     @@l2
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+1]
-        jmp     @@call
-@@l2:
-        and     ecx, 1
-        mov     ebx, edx
-        and     ebx, 1
-        cmp     ecx, ebx
-        jne     @@l3
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+2]
-        jmp     @@call
-@@l3:
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+3]
-        jmp     @@call
-@@small:
-        mov     ecx, eax
-        mov     ebx, ecx
-        and     ebx, 7
-        mov     edi, edx
-        and     edi, 7
-        cmp     ebx, edi
-        jne     @@s1
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+4]
-        jmp     @@call
-@@s1:
-        mov     ebx, ecx
-        and     ebx, 3
-        mov     edi, edx
-        and     edi, 3
-        cmp     ebx, edi
-        jne     @@s2
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+5]
-        jmp     @@call
-@@s2:
-        and     ecx, 1
-        mov     ebx, edx
-        and     ebx, 1
-        cmp     ecx, ebx
-        jne     @@s3
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+6]
-        jmp     @@call
-@@s3:
-        xor     ecx, ecx
-        mov     cl, byte ptr [OptimalBltProc+3]   // sic: the small misaligned entry (+7) is never used
-@@call:
-        push    eax
-        push    edx
-        mov     eax, SrcPitch
-        push    eax
-        mov     eax, DstPitch
-        push    eax
-        push    esi
-        mov     eax, Height
-        push    eax
-        mov     eax, dword ptr [BltProcs+ecx*4]
-        call    eax
-        pop     edi
-        pop     esi
-        pop     ebx
+var
+  I: Integer;
+begin
+  if Width > 64 then
+  begin
+    if Integer(Src) and 7 = Integer(Dst) and 7 then I := OptimalBltProc[0]
+    else if Integer(Src) and 3 = Integer(Dst) and 3 then I := OptimalBltProc[1]
+    else if Integer(Src) and 1 = Integer(Dst) and 1 then I := OptimalBltProc[2]
+    else I := OptimalBltProc[3];
+  end
+  else
+  begin
+    if Integer(Src) and 7 = Integer(Dst) and 7 then I := OptimalBltProc[4]
+    else if Integer(Src) and 3 = Integer(Dst) and 3 then I := OptimalBltProc[5]
+    else if Integer(Src) and 1 = Integer(Dst) and 1 then I := OptimalBltProc[6]
+    else I := OptimalBltProc[3]; { Original bug: entry 7 is never used. }
+  end;
+  BltProcs[I](Src, Dst, SrcPitch, DstPitch, Width, Height);
 end;
 
 { The four timing tests of GetOptimalGFXESettings: the source and destination of T are aligned
@@ -2193,7 +2121,7 @@ begin
     begin
       Key := Color2PixelInfo(ColorKey, Src.PixelFormatID, nil);
       S := Pointer(Integer(Src.Data) + Src.Pitch * SrcRect.Top + SrcRect.Left * 2);
-      D := Pointer(Integer(Dest.Data) + Dest.Pitch * Y); Inc(X, X); Inc(Integer(D), X);
+      D := Pointer(Integer(Dest.Data) + Dest.Pitch * Y + X shl 1);
       BltColorKey16(S, D, Src.Pitch, Dest.Pitch, W, H, Key);
     end;
     Result := GFXE_OK;
@@ -2969,6 +2897,78 @@ begin
 end;
 
 { The original unit was longer: the line numbers compiled into the Assert calls (7162 for the next Assert below) prove that 3417 more lines preceded this point. Their content is unknown; the blank lines below keep the Assert line numbers identical. }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -11283,7 +11283,7 @@ begin
 end;
 
 initialization
-  PerformanceCounterAvailable := QueryPerformanceFrequency(TLargeInteger(PerformanceFrequency));
+  PerformanceCounterAvailable := QueryPerformanceFrequency(PLargeInteger(@PerformanceFrequency)^);
   AlphaBlendTable := TLookupBlendTableCollection100.Create;
   IntensityBlendTable := TLookupBlendTableCollection100.Create;
   BrightenBlendTable := TLookupBlendTableCollection100.Create;

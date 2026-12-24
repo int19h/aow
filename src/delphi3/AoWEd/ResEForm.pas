@@ -15,20 +15,19 @@ type
 
   { TResourceEditForm (instance size 508, VMT 0040B99C) }
   TResourceEditForm = class(TForm)
-  public
-    published
+  published
     Panel1: TPanel; { +01DC }
     CancelBtn: TButton; { +01E0 }
     OKBtn: TButton; { +01E4 }
     Bevel2: TBevel; { +01E8 }
-    public
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+  public
     FEngine: TEngine; { $1EC }
     FOnEditDone: TEditDoneEvent; { $1F0 }
     FEditResource: TEResource; { $1F8; AoWEd 0040BB4E }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); virtual;  { +080; AoWEd 0040BB30 }
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
     { conflict: procedure FormClose(Sender: TObject; var Action: TCloseAction); (* AoWEd 004170EC *) }
   end;
 

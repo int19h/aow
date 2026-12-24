@@ -88,7 +88,7 @@ type
 procedure TImageLibraryEditor.Edit;
 var
   Form: TImageLibraryEditForm;
-begin { Tried Self identities and receiver scope; editor/library registers still differ. }
+begin
   Form := TImageLibraryEditForm.Create(Application);
   try
     Form.ImageLibrary := TCustomImageLibrary(Component);
@@ -107,7 +107,7 @@ begin { Tried Self identities and receiver scope; editor/library registers still
       else
       begin
         Designer.Modified;
-        TCustomImageLibrary(Component).Assign(Form.FImageLibrary);
+        Component.Assign(Form.FImageLibrary);
       end;
   finally
     Form.Free;

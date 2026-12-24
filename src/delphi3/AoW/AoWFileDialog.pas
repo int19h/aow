@@ -332,7 +332,8 @@ begin
   if Success then DelayedEvent := 2;
 end;
 
-procedure TFileDlgWindow.OpenbutClick(Sender: TObject); { Tried pointer-cell setup argument staging; explicit PChar-to-string extension operand; no exact match. }
+procedure TFileDlgWindow.OpenbutClick(Sender: TObject);
+const SaveExt = '.asg';
 var
   Path, Directory: string;
 begin
@@ -389,13 +390,13 @@ begin
           else
             if FSaveEvent <> nil then
             begin
-              FSaveEvent.FFileName := SFileName.Text + '.asg';
+              FSaveEvent.FFileName := SFileName.Text + SaveExt;
               FileDialog.Visible := False;
             end
             else
             begin
               FileDialog.Visible := False;
-              SFileName.Text := SFileName.Text + '.asg';
+              SFileName.Text := SFileName.Text + SaveExt;
               SaveGame(General, SFileName.Text);
             end;
           FLastFileName := SFileName.Text;
@@ -403,7 +404,7 @@ begin
         end;
       2: if (FileName.Text <> '') and FileExists(FileName.Text) then
         begin
-          repeat Sender:=Sender; until True; PickScenarioMap(ScenSetup, FileName.Text);
+          PickScenarioMap(ScenSetup, FileName.Text);
           FLastFileName := FileName.Text;
         end;
     end;

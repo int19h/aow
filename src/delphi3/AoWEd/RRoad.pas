@@ -16,6 +16,7 @@ type
 
   { TRoadResourceEditForm (instance size 804, VMT 00407D74) }
   TRoadResourceEditForm = class(TMapObjectResourceEditForm)
+  published
   public
   end;
 

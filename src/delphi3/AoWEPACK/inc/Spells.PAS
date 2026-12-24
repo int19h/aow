@@ -17,8 +17,8 @@ destructor TSpell.Destroy; begin
   inherited Destroy;
 end;
 function TSpell.GetEnabled: Boolean;
-asm
-  MOV AL, 1
+begin
+  Result := True;
 end;
 procedure TSpell.ReadWrite(Stream: Engine.TEStorageStream); begin
   inherited ReadWrite(Stream);
@@ -68,8 +68,8 @@ function TSpell.ActivateCombat(A1: TAbstractUnit): Boolean; var Caster: TCombatS
   else Result := False;
 end;
 function TSpell.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
-asm
-  XOR EAX, EAX
+begin
+  Result := nil;
 end;
 procedure TSpell.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
 
@@ -88,8 +88,8 @@ end;
 
 
 function TSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
-asm
-  XOR EAX, EAX
+begin
+  Result := 0;
 end;
 procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); begin
   with PP4DamageValue(@A3)^ do
@@ -135,34 +135,22 @@ procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); var Anim
   end;
 end;
 function TSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
-asm
-  XOR EAX, EAX
+begin
+  Result := False;
 end;
 procedure TSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); begin FillChar(A4, 20, 0); end;
 procedure TSpell.fcPrefetchCombatCommands(A1: TFastCombatCommandList); begin end;
 function TSpell.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
-asm
-  XOR EAX, EAX
+begin
+  Result := False;
 end;
 procedure TSpell.tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EAX
-  MOV EAX, A3
-  PUSH EAX
-  MOV EAX, ESI
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $84]
-  POP ESI
-  POP EBX
+begin
+  GetCombatDamageValueEx(A1, A2, A3);
 end;
 function TSpell.tcGetDamageValue(Source, Target: TCombatObject): Integer;
-asm
-  PUSH EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $80]
-  POP EBX
+begin
+  Result := GetCombatDamageValue(Source, Target);
 end;
 function TSpell.CreateCastSpellAction: TAICastSpellAction;
 begin
@@ -172,11 +160,9 @@ end;
 
 
 procedure TSpell.SetupCastSpellAction(A1: TAbstractUnit; A2: TAICastSpellAction);
-asm
-  MOV EAX, [EAX].TSpell.FSpellID
-  MOV [ECX + $0C], EAX
-  MOV EAX, [EDX + $18]
-  MOV [ECX + $08], EAX
+begin
+  A2.FSpellID := FSpellID;
+  A2.FSourceUnitID := A1.FUnitID;
 end;
 
 
@@ -223,8 +209,8 @@ function TSpell.AICastSpellExpenseMade(Source: TAbstractUnit; Budget, Mana, Upke
 end;
 procedure TSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); begin end;
 function TSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
-asm
-  XOR EAX, EAX
+begin
+  Result := False;
 end;
 class function TSpellTE.ClassID: Integer; begin Result := $21300; end;
 procedure TSpellTE.ReadWrite(Stream: Engine.TEStorageStream); begin
@@ -241,86 +227,19 @@ procedure TSpellTE.Initialize(SpellID: Integer; PlayerIndex: Byte; SourceID, Man
   FEventMana := Mana;
 end;
 function TSpellTE.GetSource: TAbstractUnit;
-asm
-  MOV EDX, [AoWHSMap]
-  MOV EDX, [EDX + $FC]
-  MOV EAX, [EAX].TSpellTE.FEventSourceID
-  XCHG EDX, EAX
-  CALL TUnitControl.FindUnit
+begin
+  Result := AoWHSMap.FUnitControl.FindUnit(FEventSourceID);
 end;
 function TSpellTE.Validate(A1: TAbstractUnit): Boolean;
-{ AL is Boolean. The original assumes the source supports THero's instant-cast API. }
-asm
-  PUSH EBP
-  MOV EBP, ESP
-  PUSH 0
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EDX
-  MOV EBX, EAX
-  XOR EAX, EAX
-  PUSH EBP
-  PUSH OFFSET @@Exception
-  PUSH DWORD PTR FS:[EAX]
-  MOV DWORD PTR FS:[EAX], ESP
-  MOV AL, [ESI + $24]
-  CMP AL, [EBX].TSpellTE.FEventPlayerIndex
-  JNE @@No
-  LEA EAX, [EBP - 4]
-  PUSH EAX
-  MOV ECX, [EBX].TSpellTE.FEventMana
-  MOV EDX, [EBX].TSpellTE.FEventSpellID
-  MOV EAX, ESI
-  CALL THero.CanCastSpellInstantly
-  TEST AL, AL
-  JNE @@Yes
-@@No:
-  XOR EAX, EAX
-  JMP @@Finally
-@@Yes:
-  MOV AL, 1
-@@Finally:
-  MOV EBX, EAX
-  XOR EAX, EAX
-  POP EDX
-  POP ECX
-  POP ECX
-  MOV DWORD PTR FS:[EAX], EDX
-  PUSH OFFSET @@Return
-@@Clear:
-  LEA EAX, [EBP - 4]
-  CALL System.@LStrClr
-  RET
-@@Exception:
-  JMP System.@HandleFinally
-  JMP @@Clear
-@@Return:
-  MOV EAX, EBX
-  POP ESI
-  POP EBX
-  POP ECX
-  POP EBP
+var
+  Reason: string;
+begin
+  Result := (Byte(A1.FPlayer) = FEventPlayerIndex) and
+    THero(A1).CanCastSpellInstantly(FEventSpellID, FEventMana, Reason);
 end;
 function TSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EDI, ECX
-  MOV ESI, EDX
-  MOV EBX, EAX
-  PUSH EDI
-  MOV EAX, [AoWHSSet]
-  MOV EAX, [EAX + $84]
-  MOV EDX, [EBX].TSpellTE.FEventSpellID
-  CALL TSpellControl.GetSpell
-  MOV ECX, ESI
-  MOV EDX, EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $50]
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := AoWHSSet.FSpellControl.GetSpell(FEventSpellID).ExecuteTE(Self, A1, A2);
 end;
 { These adapters retain byte coordinates while the P1 interface has Integer drafts. }
 
@@ -342,36 +261,11 @@ function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;
   else Result := erDoneHalt;
 end;
 procedure TSpellTE.PlayDefaultCastEffects(A1: Integer; A2: Integer);
-{ The draft A1/A2 are unused; the event's source provides player and location. }
-asm
-  PUSH EBX
-  PUSH ECX
-  MOV EBX, EAX
-  LEA EAX, [ESP + 2]
-  PUSH EAX
-  MOV EAX, EBX
-  CALL TSpellTE.GetSource
-  LEA ECX, [ESP + 5]
-  LEA EDX, [ESP + 4]
-  CALL TAbstractUnit.GetLocation
-  MOV AL, BYTE PTR [ESP + 1]
-  PUSH EAX
-  MOV AL, BYTE PTR [ESP + 6]
-  PUSH EAX
-  MOV EAX, [AoWHSSet]
-  MOV EAX, [EAX + $84]
-  MOV EDX, [EBX].TSpellTE.FEventSpellID
-  CALL TSpellControl.GetSpell
-  PUSH EAX
-  MOV EAX, EBX
-  CALL TSpellTE.GetSource
-  MOV DL, [EAX + $24]
-  MOV CL, BYTE PTR [ESP + $0C]
-  POP EAX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $4C]
-  POP EDX
-  POP EBX
+var
+  X, Y, L: Shortint;
+begin
+  GetSource.GetLocation(X, Y, L);
+  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).PlayDefaultCastEffects(GetSource.FPlayer, X, Y, L);
 end;
 constructor TSpellControl.Create(AOwner: Engine.TECustomNode); begin inherited Create(AOwner); FRegisteredSpells := TList.Create; end;
 destructor TSpellControl.Destroy; begin UnregisterAll; FRegisteredSpells.Free; inherited Destroy; end;
@@ -380,6 +274,112 @@ procedure TSpellControl.ReadWrite(Stream: Engine.TEStorageStream); var I: Intege
     if FRegisteredSpells[I] <> nil then Stream.rwEObject(TSpell(FRegisteredSpells[I]), I + 10);
 end;
 function TSpellControl.GetCount: Integer; begin Result := FRegisteredSpells.Count; end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TSpellControl.GetSpell(Index: Integer): TSpell; var P: Pointer; begin
   Assert(Index >= 0, 'Invalid SpellID');
   if Index < FRegisteredSpells.Count then
@@ -829,28 +829,19 @@ begin
   Result := ReleasedCount;
 end;
 function TSpellCaster.GetSource: TAbstractUnit;
-{ needs: P2 TUnitControl.FindUnit returns TAbstractUnit; 5577A140. }
-asm
-  MOV EDX, [AoWHSMap]
-  MOV EDX, [EDX + $FC]
-  MOV EAX, [EAX].TSpellCaster.FCasterSourceID
-  XCHG EDX, EAX
-  CALL TUnitControl.FindUnit
+begin
+  Result := AoWHSMap.FUnitControl.FindUnit(FCasterSourceID);
 end;
 function TSpellCaster.CanCast(var Reason: string): Boolean;
-{ Reason is unused; AL reports whether the source still exists. }
-asm
-  MOV EDX, [AoWHSMap]
-  MOV EDX, [EDX + $FC]
-  MOV EAX, [EAX].TSpellCaster.FCasterSourceID
-  XCHG EDX, EAX
-  CALL TUnitControl.FindUnit
-  TEST EAX, EAX
-  SETNE AL
+var
+  Source: TAbstractUnit;
+begin { Reason stays unused, as in the original. }
+  Source := AoWHSMap.FUnitControl.FindUnit(FCasterSourceID);
+  Result := Source <> nil;
 end;
 function TSpellCaster.Cast: Boolean;
-asm
-  MOV AL, 1
+begin
+  Result := True;
 end;
 constructor TCombatSpellCaster.Create(AOwner: Engine.TECustomNode);
 begin
@@ -1848,8 +1839,8 @@ begin
   Result := '';
 end;
 function TPowerSource.Power: Integer;
-asm
-  XOR EAX, EAX
+begin
+  Result := 0;
 end;
 procedure TPowerSource.GetLocation(var A1, A2, A3: Shortint);
 begin
@@ -1901,10 +1892,8 @@ begin
   Result := TranslateRStr(ExternalRStr);
 end;
 function TExternalPowerSource.Power: Integer;
-{ The external control's unmarked P1 fields retain their existing declaration. }
-asm
-  MOV EAX, [EAX].TExternalPowerSource.FExternalPowerControl
-  MOV EAX, [EAX + $1C]
+begin
+  Result := FExternalPowerControl.FExternalPower;
 end;
 { TPlayerMagicEventLog: instance size 44; $18 mode, $1C location,
   $20 spell ID, $24 value, $28 enchantment name. }
@@ -2784,3 +2773,13 @@ procedure TChangeGlobalMagicTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin inherited ReadWrite(Stream); Stream.rwData(FMode, SizeOf(FMode), 20); Stream.rwByte(FPlayerIndex, 21); Stream.rwInteger(FEnchantmentID, 22); Stream.rwInteger(FValue, 23); end;
 function TChangeGlobalMagicTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;
 var Success: Boolean; begin inherited Execute(TE); Success := False; case FMode of cgmDispelEnchantment: Success := AoWHSMap.FGlobalMagicControl.ExecuteDispelEnchantment(FPlayerIndex, FEnchantmentID); cgmRemoveEnchantment: Success := AoWHSMap.FGlobalMagicControl.ExecuteRemoveEnchantment(FPlayerIndex, FEnchantmentID); end; if Success then Result := erDone else Result := erDoneHalt; end; { Original road-construction predicate, $55770FF0. }
+
+
+
+
+
+
+
+
+
+

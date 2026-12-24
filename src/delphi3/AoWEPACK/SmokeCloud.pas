@@ -106,51 +106,20 @@ begin
 end;
 
 function TSmokeCloudEnchantment.GetLocation: TXYL;
-{ needs: the base GetLocation returns TXYL in EAX, not two Integer parameters.
-  Use its proven register ABI until the shared virtual declaration is recovered. }
-asm
-  PUSH EBX
-  PUSH ECX
-  MOV EBX,EAX
-  MOV EAX,[EBX+$24]
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+$74]
-  MOV [ESP],AL
-  MOV EAX,[EBX+$24]
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+$78]
-  MOV [ESP+1],AL
-  MOV EAX,[EBX+$24]
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+$7C]
-  MOV [ESP+2],AL
-  MOV EAX,[ESP]
-  POP EDX
-  POP EBX
+begin
+  Result.X := FCloud.GetXhx;
+  Result.Y := FCloud.GetYhx;
+  Result.L := FCloud.GetLhx;
 end;
 
 function TSmokeCloudEnchantment.Deactivate(Player: Byte): Boolean;
-{ needs: the base Deactivate returns Integer in EAX and takes no argument. }
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI,EAX
-  TEST BYTE PTR [ESI+$10],1
-  JZ @@inactive
-  MOV EAX,ESI
-  CALL TGlobalEnchantment.Deactivate
-  MOV EBX,EAX
-  MOV EAX,[ESI+$24]
-  TEST BYTE PTR [EAX+$C],$20
-  JZ @@done
-  CALL TObject.Free
-  JMP @@done
-@@inactive:
-  XOR EBX,EBX
-@@done:
-  MOV EAX,EBX
-  POP ESI
-  POP EBX
+begin
+  if getActivated in FEnchantmentStatus then
+  begin
+    Result := inherited Deactivate(Player);
+    if moActivated in FCloud.FStatus then FCloud.Free;
+  end
+  else Result := False;
 end;
 
 function TSmokeCloudEnchantment.VisibleForPlayer(Player: Shortint): Boolean;

@@ -18,10 +18,11 @@ type
 
   { TCityResourceEditForm (instance size 888, VMT 00409A9C) }
   TCityResourceEditForm = class(TPlayerStructureResourceEditForm)
+  published
+    procedure ComplexBoxClick(Sender: TObject);
   public
     procedure vmt90(Index, X, Y: Integer; SD: TSurfaceDesc); override;
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
-    published procedure ComplexBoxClick(Sender: TObject); public
   end;
 
   { TCityResourceEditor (instance size 8, VMT 00409BDC) }
@@ -54,12 +55,10 @@ begin
 end;
 
 procedure TCityResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
-var PageIndex: Integer;
+
 begin
-  PageIndex := Index;
-  repeat Index := Index until True;
-  if MainPageControl.ActivePage = SettingsSheet then vmt88(PageIndex, X, Y, SD)
-  else inherited vmt90(PageIndex, X, Y, SD);
+  if MainPageControl.ActivePage = SettingsSheet then vmt88(Index, X, Y, SD)
+  else inherited vmt90(Index, X, Y, SD);
 end;
 
 procedure TCityResourceEditForm.ComplexBoxClick(Sender: TObject);

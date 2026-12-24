@@ -17,8 +17,7 @@ type
 
   { THSSetDialog (instance size 512, VMT 004240A8) }
   THSSetDialog = class(TAoWDialog)
-  public
-    published
+  published
     Panel1: TPanel; { +01E0 }
     GroupBox1: TGroupBox; { +01E4 }
     Label1: TLabel; { +01E8 }
@@ -27,9 +26,9 @@ type
     PlugInListBox: TCheckListBox; { +01F4 }
     OKBtn: TButton; { +01F8 }
     CancelBtn: TButton; { +01FC }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
 

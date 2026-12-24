@@ -17,8 +17,7 @@ type
   { THeroResourceEditForm: size $2B0; $2A0 races, $2A4 hero resource,
     $2A8 skill caption, $2AC updating. VMT 00411EDC. }
   THeroResourceEditForm = class(TAbstractUnitResourceEditForm)
-  public
-    published
+  published
     Statistics: TTabSheet; { +0218 }
     GeneralSheet: TTabSheet; { +021C }
     Panel2: TPanel; { +0220 }
@@ -53,21 +52,20 @@ type
     GroupBox4: TGroupBox; { +0294 }
     FaceDrawPanel: TDrawPanel; { +0298 }
     SelectFaceBtn: TButton; { +029C }
-    public
+    procedure FormCreate;
+    procedure FormDestroy;
+    procedure AbilityBtnClick;
+    procedure OKBtnClick;
+    procedure LevelPointsChanged(Sender: TObject);
+    procedure SelectFaceBtnClick;
+    procedure FaceDrawPanelDraw(Sender: TObject; const R: TRect);
+  public
     FRaces: TRaceList; { $2A0 }
     FHeroResource: THeroResource; { $2A4 }
     FPointsCaption: string; { $2A8 }
     FUpdating: Boolean; { $2AC }
-    F_HeroResourceEditForm_2AD: array[0..2] of Byte;
     procedure LoadSettings;
     procedure SaveSettings;
-    published procedure FormCreate; public
-    published procedure FormDestroy; public
-    published procedure AbilityBtnClick; public
-    published procedure OKBtnClick; public
-    published procedure LevelPointsChanged(Sender: TObject); public
-    published procedure SelectFaceBtnClick; public
-    published procedure FaceDrawPanelDraw(Sender: TObject; const R: TRect); public
   end;
 
   { THeroResourceEditor (instance size 8, VMT 004122F8) }

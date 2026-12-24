@@ -17,17 +17,16 @@ type
 
   { TSplashForm (instance size 496, VMT 00420B18) }
   TSplashForm = class(TForm)
-  public
-    published
+  published
     Image1: TImage; { +01DC }
     VersionLbl: TLabel; { +01E0 }
     StatusLabel: TLabel; { +01E4 }
     Label1: TLabel; { +01E8 }
     Translator: TIvTranslator; { +01EC }
-    public
-    published procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure Image1Click(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure Image1Click(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
 

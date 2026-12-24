@@ -204,10 +204,10 @@ begin
       FDrawn := False;
       if not FHidden then
       begin
-        FBackRect.Right := FWinWidth;
-        FBackRect.Bottom := FWinHeight;
-        FBackRect.Top := FWinTop;
-        FBackRect.Left := FWinLeft;
+        FBackWidth := FWinWidth;
+        FBackHeight := FWinHeight;
+        FBackTop := FWinTop;
+        FBackLeft := FWinLeft;
         FHidden := True;
       end;
       if Assigned(FOnShow) then
@@ -350,25 +350,25 @@ begin repeat { the whole body sits in a one-pass repeat }
       TAoWComponent(FChildren[I]).Update;
     FWinLeft := FOrgLeft;
     FWinTop := FOrgTop;
-    if (FOldRect.Right > 0) and (FOldRect.Bottom > 0) and ((FOldRect.Left <> FWinLeft) or
-      (FOldRect.Top <> FWinTop) or (FOldRect.Right <> FWinWidth) or (FOldRect.Bottom <> FWinHeight)) then
+    if (FOldWidth > 0) and (FOldHeight > 0) and ((FOldLeft <> FWinLeft) or
+      (FOldTop <> FWinTop) or (FOldWidth <> FWinWidth) or (FOldHeight <> FWinHeight)) then
     begin
       if FAOWOwner.FAOWOwner.FAOWOwner = nil then
-        R := Rect(FOldRect.Left, FOldRect.Top, FOldRect.Left + FOldRect.Right - 1,
-          FOldRect.Top + FOldRect.Bottom - 1)
+        R := Rect(FOldLeft, FOldTop, FOldLeft + FOldWidth - 1,
+          FOldTop + FOldHeight - 1)
       else
-        R := Rect(FAOWOwner.FWinLeft + FOldRect.Left, FAOWOwner.FWinTop + FOldRect.Top,
-          FAOWOwner.FWinLeft + FOldRect.Left + FOldRect.Right - 1,
-          FAOWOwner.FWinTop + FOldRect.Top + FOldRect.Bottom - 1);
+        R := Rect(FAOWOwner.FWinLeft + FOldLeft, FAOWOwner.FWinTop + FOldTop,
+          FAOWOwner.FWinLeft + FOldLeft + FOldWidth - 1,
+          FAOWOwner.FWinTop + FOldTop + FOldHeight - 1);
       if FMasked then
         FAOWOwner.AddDrawRect(R, Self)
       else
         FAOWOwner.AddBltRect(R, Self);
     end;
-    FOldRect.Left := FWinLeft;
-    FOldRect.Top := FWinTop;
-    FOldRect.Right := FWinWidth;
-    FOldRect.Bottom := FWinHeight;
+    FOldLeft := FWinLeft;
+    FOldTop := FWinTop;
+    FOldWidth := FWinWidth;
+    FOldHeight := FWinHeight;
   end
   else if FHidden then
   begin

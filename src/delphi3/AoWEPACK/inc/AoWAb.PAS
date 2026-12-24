@@ -121,44 +121,21 @@ begin
   end;
 end;
 function TDurationAbility.Remove(A1: TAbilityOwner): Boolean;
-{ needs: P1 TAbility.Remove(AbilityOwner: TAbilityOwner): Boolean.
-  Original 557650D8 returns success in AL; A2 is unused. }
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  PUSH EBP
-  MOV ESI, EDX
-  MOV EBP, EAX
-  MOV BL, 1
-  MOV EDX, [EBP].TAbility.FAbilityID
-  MOV EAX, ESI
-  CALL TAbilityOwner.GetAbilityData
-  MOV EDI, EAX
-  TEST EDI, EDI
-  JE @@Missing
-  PUSH 0
-  MOV ECX, [EBP].TAbility.FAbilityID
-  MOV EDX, ESI
-  MOV EAX, EBP
-  CALL TAbility.SetAb
-  MOV EDX, EDI
-  MOV EAX, ESI
-  CALL TAbilityOwner.RemoveAbilityData
-  JMP @@Done
-@@Missing:
-  PUSH 0
-  MOV ECX, [EBP].TAbility.FAbilityID
-  MOV EDX, ESI
-  MOV EAX, EBP
-  CALL TAbility.SetAb
-  XOR EBX, EBX
-@@Done:
-  MOV EAX, EBX
-  POP EBP
-  POP EDI
-  POP ESI
-  POP EBX
+var
+  Data: TAbilityData;
+begin
+  Result := True;
+  Data := A1.GetAbilityData(FAbilityID);
+  if Data <> nil then
+  begin
+    SetAb(A1, FAbilityID, 0);
+    A1.RemoveAbilityData(Data);
+  end
+  else
+  begin
+    SetAb(A1, FAbilityID, 0);
+    Result := False;
+  end;
 end;
 procedure TMultiLevelAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
 begin inherited ReadWrite(Stream); Stream.rwByte(FLevel, 10); Stream.rwWord(FLevelAbilityID, 11); end;
@@ -171,58 +148,26 @@ begin inherited Create(AOwner); FLevelCosts := TIntegerList.Create; FMaxLevel :=
 destructor TMultiLevelAbility.Destroy;
 begin FLevelCosts.Free; inherited Destroy; end;
 function TMultiLevelAbility.GetLevel(A1: TAbilityOwner): Integer;
-{ needs: P1 inherited declaration returns Integer for TAbilityOwner in EDX. }
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EDX
-  MOV EBX, EAX
-  TEST ESI, ESI
-  JE @@NoOwner
-  MOV EDX, [EBX].TAbility.FAbilityID
-  MOV EAX, ESI
-  CALL TAbilityOwner.GetAbilityData
-  TEST EAX, EAX
-  JE @@Missing
-  MOVZX EAX, [EAX].TMultiLevelAbilityData.FLevel
-  DB $EB, $07 { branch past the missing-data exit and nil-owner zero result }
-@@Missing:
-  XOR EAX, EAX
-  POP ESI
-  POP EBX
-  RET
-@@NoOwner:
-  XOR EAX, EAX
-@@Done:
-  POP ESI
-  POP EBX
+var
+  Data: TMultiLevelAbilityData;
+begin
+  if A1 <> nil then
+  begin
+    Data := TMultiLevelAbilityData(A1.GetAbilityData(FAbilityID));
+    if Data <> nil then Result := Data.FLevel else Result := 0;
+  end
+  else Result := 0;
 end;
 function TMultiLevelAbility.GetInherentLevel(Owner: TAbilityOwner): Integer;
-{ needs: P1 inherited declaration returns Integer for TAbilityOwner in EDX. }
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EDX
-  MOV EBX, EAX
-  TEST ESI, ESI
-  JE @@NoOwner
-  MOV EDX, [EBX].TAbility.FAbilityID
-  MOV EAX, ESI
-  CALL TAbilityOwner.GetAbilityData
-  TEST EAX, EAX
-  JE @@Missing
-  MOVZX EAX, [EAX].TMultiLevelAbilityData.FLevel
-  DB $EB, $07 { branch past the missing-data exit and nil-owner zero result }
-@@Missing:
-  XOR EAX, EAX
-  POP ESI
-  POP EBX
-  RET
-@@NoOwner:
-  XOR EAX, EAX
-@@Done:
-  POP ESI
-  POP EBX
+var
+  Data: TMultiLevelAbilityData;
+begin
+  if Owner <> nil then
+  begin
+    Data := TMultiLevelAbilityData(Owner.GetAbilityData(FAbilityID));
+    if Data <> nil then Result := Data.FLevel else Result := 0;
+  end
+  else Result := 0;
 end;
 class function TMultiLevelAbility.AbilityDataClass: TEObjectClass;
 begin
@@ -231,69 +176,22 @@ end;
 function TMultiLevelAbility.GetLevelName(A1: Integer): string;
 begin Result := 'Unknown ' + IntToStr(A1); end;
 function TMultiLevelAbility.GetName(A1: TAbilityOwner): string;
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EDI, ECX
-  MOV ESI, EDX
-  MOV EBX, EAX
-  MOV EDX, ESI
-  MOV EAX, EBX
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX + $70]
-  MOV EDX, EAX
-  MOV ECX, EDI
-  MOV EAX, EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $10C]
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := GetLevelName(GetLevel(A1));
 end;
 function TMultiLevelAbility.ExpandName(A1: TAbilityOwner): string;
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EDI, ECX
-  MOV ESI, EDX
-  MOV EBX, EAX
-  MOV EDX, ESI
-  MOV EAX, EBX
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX + $70]
-  MOV EDX, EAX
-  INC EDX
-  MOV ECX, EDI
-  MOV EAX, EBX
-  MOV EBX, [EAX]
-  CALL DWORD PTR [EBX + $10C]
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := GetLevelName(GetLevel(A1) + 1);
 end;
 { Engine's private list accessor is reached through its public property. }
 function P4LevelCost(Costs: TIntegerList; Level: Integer): Integer;
 begin Result := Costs[Level]; end;
 function TMultiLevelAbility.ExpandCost(A1: TAbilityOwner): Integer;
-{ needs: P1 TAbility.ExpandCost(AbilityOwner: TAbilityOwner): Integer; EDX is forwarded at 557652E4. }
-asm
-  PUSH EBX
-  MOV EBX, EAX
-  MOV EAX, EBX
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX + $94]
-  CMP EAX, [EBX].TMultiLevelAbility.FMaxLevel
-  JGE @@Max
-  LEA EDX, [EAX + 1]
-  MOV EAX, [EBX].TMultiLevelAbility.FLevelCosts
-  CALL TIntegerList.Get
-  POP EBX
-  RET
-@@Max:
-  XOR EAX, EAX
-  POP EBX
+var
+  Level: Integer;
+begin
+  Level := GetInherentLevel(A1);
+  if Level < FMaxLevel then Result := FLevelCosts[Level + 1] else Result := 0;
 end;
 function TMultiLevelAbility.CanExpand(A1: TAbilityOwner): Boolean;
 begin
@@ -326,127 +224,54 @@ end;
 
 
 function TMultiLevelAbility.GetSkillPoints(A1: TAbilityOwner): Integer;
-{ Original bug: charges the current level's cost repeatedly, rather than each preceding level's cost. }
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  PUSH EBP
-  MOV ESI, EAX
-  MOV EAX, ESI
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX + $94]
-  MOV EDI, EAX
-  XOR EBP, EBP
-  MOV EBX, EDI
-  TEST EBX, EBX
-  JLE @@Done
-@@Next:
-  MOV EDX, EDI
-  MOV EAX, [ESI].TMultiLevelAbility.FLevelCosts
-  CALL TIntegerList.Get
-  ADD EBP, EAX
-  DEC EBX
-  JNE @@Next
-@@Done:
-  MOV EAX, EBP
-  POP EBP
-  POP EDI
-  POP ESI
-  POP EBX
+var
+  I, Level: Integer;
+begin { Original bug: adds the current level's cost for every level. }
+  Level := GetInherentLevel(A1);
+  Result := 0;
+  for I := 1 to Level do Inc(Result, FLevelCosts[Level]);
 end;
 function TMultiLevelAbility.Expand(A1: TAbilityOwner): Boolean;
-{ needs: P1 TAbility.Expand returns Boolean and takes one ability owner. }
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  PUSH EBP
-  MOV EDI, EDX
-  MOV ESI, EAX
-  XOR EBX, EBX
-  MOV EDX, [ESI].TAbility.FAbilityID
-  MOV EAX, EDI
-  CALL TAbilityOwner.GetAbilityData
-  MOV EBP, EAX
-  TEST EBP, EBP
-  JNE @@Existing
-  MOV EAX, [ESI]
-  CALL DWORD PTR [EAX + $108]
-  XOR ECX, ECX
-  MOV DL, 1
-  CALL DWORD PTR [EAX + $20]
-  MOV EBP, EAX
-  MOV AX, WORD PTR [ESI].TAbility.FAbilityID
-  MOV [EBP].TMultiLevelAbilityData.FLevelAbilityID, AX
-  MOV [EBP].TMultiLevelAbilityData.FLevel, 1
-  PUSH 1
-  MOV ECX, [ESI].TAbility.FAbilityID
-  MOV EDX, EDI
-  MOV EAX, ESI
-  CALL TAbility.SetAb
-  MOV EDX, EBP
-  MOV EAX, EDI
-  CALL TAbilityOwner.AddAbilityData
-  MOV BL, 1
-  JMP @@Done
-@@Existing:
-  XOR EAX, EAX
-  MOV AL, [EBP].TMultiLevelAbilityData.FLevel
-  CMP EAX, [ESI].TMultiLevelAbility.FMaxLevel
-  JE @@Done
-  MOV BL, 1
-  INC [EBP].TMultiLevelAbilityData.FLevel
-@@Done:
-  MOV EAX, EBX
-  POP EBP
-  POP EDI
-  POP ESI
-  POP EBX
+var
+  Data: TMultiLevelAbilityData;
+begin
+  Result := False;
+  Data := TMultiLevelAbilityData(A1.GetAbilityData(FAbilityID));
+  if Data = nil then
+  begin
+    Data := TMultiLevelAbilityData(AbilityDataClass.Create(nil));
+    Data.FLevelAbilityID := FAbilityID;
+    Data.FLevel := 1;
+    SetAb(A1, FAbilityID, 1);
+    A1.AddAbilityData(Data);
+    Result := True;
+  end
+  else if Data.FLevel <> FMaxLevel then
+  begin
+    Result := True;
+    Inc(Data.FLevel);
+  end;
 end;
 function TMultiLevelAbility.Remove(A1: TAbilityOwner): Boolean;
-{ needs: P1 TAbility.Remove returns Boolean and takes one ability owner. }
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  PUSH EBP
-  MOV EDI, EDX
-  MOV EBP, EAX
-  MOV BL, 1
-  MOV EDX, [EBP].TAbility.FAbilityID
-  MOV EAX, EDI
-  CALL TAbilityOwner.GetAbilityData
-  MOV ESI, EAX
-  TEST ESI, ESI
-  JE @@Missing
-  CMP [ESI].TMultiLevelAbilityData.FLevel, 1
-  JNE @@Decrement
-  PUSH 0
-  MOV ECX, [EBP].TAbility.FAbilityID
-  MOV EDX, EDI
-  MOV EAX, EBP
-  CALL TAbility.SetAb
-  MOV EDX, ESI
-  MOV EAX, EDI
-  CALL TAbilityOwner.RemoveAbilityData
-  JMP @@Done
-@@Decrement:
-  DEC [ESI].TMultiLevelAbilityData.FLevel
-  JMP @@Done
-@@Missing:
-  PUSH 0
-  MOV ECX, [EBP].TAbility.FAbilityID
-  MOV EDX, EDI
-  MOV EAX, EBP
-  CALL TAbility.SetAb
-  XOR EBX, EBX
-@@Done:
-  MOV EAX, EBX
-  POP EBP
-  POP EDI
-  POP ESI
-  POP EBX
+var
+  Data: TMultiLevelAbilityData;
+begin
+  Result := True;
+  Data := TMultiLevelAbilityData(A1.GetAbilityData(FAbilityID));
+  if Data <> nil then
+  begin
+    if Data.FLevel = 1 then
+    begin
+      SetAb(A1, FAbilityID, 0);
+      A1.RemoveAbilityData(Data);
+    end
+    else Dec(Data.FLevel);
+  end
+  else
+  begin
+    SetAb(A1, FAbilityID, 0);
+    Result := False;
+  end;
 end;
 constructor TUnitEnchantmentAbilityData.Create(AOwner: Engine.TECustomNode);
 begin inherited Create(AOwner); FEnchantmentPlayerIndex := -1; FEnchantmentDuration := -1; end;
@@ -474,7 +299,7 @@ procedure TUnitEnchantmentAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwWord(FEnchantmentAbilityID, 15);
-  Stream.rwCreateEObject(TEObject(FEnchantment), nil, 16);
+  Stream.rwCreateEObject(FEnchantment, nil, 16);
   Stream.rwShortintEx(FEnchantmentPlayerIndex, -1, 17);
   Stream.rwShortintEx(FEnchantmentDuration, -1, 18);
 end;
@@ -529,6 +354,181 @@ class function TUnitEnchantmentAbility.AbilityDataClass: TEObjectClass;
 begin Result := TUnitEnchantmentAbilityData; end;
 function TUnitEnchantmentAbility.CreateEnchantment: TUnitEnchantment;
 begin Result := TUnitEnchantment.Create(nil); end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TUnitEnchantmentAbility.Expand(A1: TAbilityOwner): Boolean;
 
 var

@@ -192,7 +192,7 @@ type
     published procedure P1CBPreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure R1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure R1CBChange(Sender: TObject); public
-    published procedure P1IDraw(Sender: TObject; Surface: TSurfaceDesc); public
+    published procedure P1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure R1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure MAcceptBtnClick; public  { draft }
     published procedure MRejectBtnClick; public  { draft }
@@ -835,13 +835,13 @@ begin
     end;
 end;
 
-procedure TRelWindow.P1IDraw(Sender: TObject; Surface: TSurfaceDesc); { Tried typed component Sender without cast; no exact match. }
+procedure TRelWindow.P1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
 var
-  Player: Integer;
+  Player: Shortint; Component: TAoWComponent;
   Relation: TDiplomaticRelation;
   Image: Integer;
 begin
-  with TAoWComponent(Sender) do
+  Component := Sender; with Component do
     if (FPlayers.Count > Tag) and (Tag <> FSelectedIndex) then
     begin
       Player := FPlayers[Tag];

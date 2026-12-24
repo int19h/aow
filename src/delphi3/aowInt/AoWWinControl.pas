@@ -26,7 +26,7 @@ type
     FWindowCursor, +$14C FOnChangeCursor, +$154 FMinWidth, +$158 FMinHeight, +$15C FMaxWidth, +$160
     FMaxHeight, +$164 FInResizeArea, +$165 FWindowType, +$168 FILFrame, +$16C FILTexture, +$170
     FUseManagerBorders, +$174 FFrameLeft, +$178 FFrameTop, +$17C FFrameRight, +$180 FFrameBottom,
-    +$184 FMaskColor, +$188 FUseVMem, +$18C FBackSurface, +$190 (unused), +$194 FBackRect, +$1A4
+    +$184 FMaskColor, +$188 FUseVMem, +$18C FBackSurface, +$190 (unused), +$194 FBackLeft..FBackHeight, +$1A4
     (unused), +$1A8 FOnDrawBack, +$1B0 FOnEnter, +$1B8 FOnExit, +$1C0 FMouseInside, +$1C4
     FILIndexFrame, +$1C8 FILIndexTexture, +$1CC FDockable.
     VMT (new): DetachMenuBar, Blt }
@@ -66,7 +66,7 @@ type
     FUseVMem: Boolean;
     FBackSurface: TSurface;
     F190: Integer;
-    FBackRect: TRect;
+    FBackLeft, FBackTop, FBackWidth, FBackHeight: Integer;
     F1A4: Integer;
     FOnDrawBack: TAoWOnDrawBackEvent;
     FOnEnter: TNotifyEvent;
@@ -86,7 +86,7 @@ type
     procedure RadioChange(Sender: TAoWComponent);
     function VerifyBackSurface(Surface: TSurface): Boolean;
   published
-    property Priority;
+    property Priority: Integer read FPriority write SetPriority;
     property WinLeft;
     property WinTop;
     property WinWidth;

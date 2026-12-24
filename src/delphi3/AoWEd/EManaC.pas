@@ -18,8 +18,7 @@ type
   { TManaCrystalsEditForm (size $230, VMT 0041BEF8): inherited $20C FMapObject;
     controls at $210..$22C; TManaCrystals.$1C amount and $20 generation mode. }
   TManaCrystalsEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     AutoGenerate: TRadioButton; { +0210 }
     AutoGeneratePanel: TPanel; { +0214 }
     Label2: TLabel; { +0218 }
@@ -28,13 +27,13 @@ type
     Label1: TLabel; { +0224 }
     ManaSpin: TSpin; { +0228 }
     UserDefined: TRadioButton; { +022C }
-    public
-    published procedure ManaSpinChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure AutoGenerateClick(Sender: TObject); public
-    published procedure UserDefinedClick(Sender: TObject); public
-    published procedure GenerateModeBoxChange(Sender: TObject); public
+    procedure ManaSpinChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure AutoGenerateClick(Sender: TObject);
+    procedure UserDefinedClick(Sender: TObject);
+    procedure GenerateModeBoxChange(Sender: TObject);
+  public
   end;
 
   { TManaCrystalsEditor (instance size 8, VMT 0041C148) }

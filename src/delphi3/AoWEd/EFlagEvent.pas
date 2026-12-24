@@ -15,15 +15,14 @@ type
 
   { TFlagEventEditForm (instance size 544, VMT 0041F258) }
   TFlagEventEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     PlayersGroupBox: TGroupBox; { +0210 }
     TriggerPlayersLB: TCheckListBox; { +0214 }
     Label1: TLabel; { +0218 }
     TriggerModeCB: TComboBox; { +021C }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
 

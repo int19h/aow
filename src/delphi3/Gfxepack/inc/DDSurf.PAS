@@ -358,7 +358,7 @@ var
   Pixel: Integer;
   SD: TSurfaceDesc;
   I: Integer;
-begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
+begin
   Pixel := Color2PixelInfo(Color, TDDrawSurface(Self).FPixelFormatID, nil);
   if FLockCount <> 0 then
   begin
@@ -399,7 +399,7 @@ begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-sh
       Unlock;
     end;
   end;
-  if (Result = DDERR_SURFACELOST) and Assigned(FOnSurfaceLost) then
+  if Result = DDERR_SURFACELOST then if Assigned(FOnSurfaceLost) then
   begin
     FOnSurfaceLost(Self);
     if FSurface.IsLost <> DDERR_SURFACELOST then Result := Cls(Color);

@@ -15,8 +15,7 @@ type
 
   { THeroLibraryEditForm: size $234; $230 selected library index. VMT 004245B4. }
   THeroLibraryEditForm = class(TForm)
-  public
-    published
+  published
     Panel1: TPanel; { +01DC }
     CloseBtn: TButton; { +01E0 }
     AddBtn: TButton; { +01E4 }
@@ -38,24 +37,24 @@ type
     LibraryLbl: TLabel; { +0224 }
     LibraryCB: TComboBox; { +0228 }
     Translator: TIvTranslator; { +022C }
-    public
+    procedure FormShow(Sender: TObject);
+    procedure AddBtnClick(Sender: TObject);
+    procedure CopyBtnClick(Sender: TObject);
+    procedure LibraryCBChange(Sender: TObject);
+    procedure SortOnNameBtnClick(Sender: TObject);
+    procedure SortOnLevelClick(Sender: TObject);
+    procedure NewHeroClick(Sender: TObject);
+    procedure NewLibraryClick(Sender: TObject);
+    procedure DeleteLibraryClick(Sender: TObject);
+    procedure CloseBtnClick(Sender: TObject);
+    procedure EditHeroBtnClick(Sender: TObject);
+    procedure DeleteHeroClick(Sender: TObject);
+  public
     FLibraryIndex: Integer; { $230 }
     procedure EditHero(Hero: THero; ReadOnly: Boolean);
     procedure EditSelectedHero;
     procedure UpdateLibraries;
     procedure SetLibraryIndex(Index: Integer);
-    published procedure FormShow(Sender: TObject); public
-    published procedure AddBtnClick(Sender: TObject); public
-    published procedure CopyBtnClick(Sender: TObject); public
-    published procedure LibraryCBChange(Sender: TObject); public
-    published procedure SortOnNameBtnClick(Sender: TObject); public
-    published procedure SortOnLevelClick(Sender: TObject); public
-    published procedure NewHeroClick(Sender: TObject); public
-    published procedure NewLibraryClick(Sender: TObject); public
-    published procedure DeleteLibraryClick(Sender: TObject); public
-    published procedure CloseBtnClick(Sender: TObject); public
-    published procedure EditHeroBtnClick(Sender: TObject); public
-    published procedure DeleteHeroClick(Sender: TObject); public
   end;
 
 
@@ -182,11 +181,12 @@ begin
 end;
 
 procedure THeroLibraryEditForm.NewHeroClick(Sender: TObject);
-var Dlg: THeroEditForm; Hero: THero;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+var Dlg: THeroEditForm; Hero: THero; Lib: THeroLibrary;
+begin
   if (FLibraryIndex <> 0) or (AoWHSMap = nil) then
   begin
-    Hero := AoWHSSet.FHeroLibraries.GetLibrary(FLibraryIndex).CreateHero;
+    Lib := AoWHSSet.FHeroLibraries.GetLibrary(FLibraryIndex);
+    Hero := Lib.CreateHero;
     Dlg := THeroEditForm.Create(Application);
     if Dlg.EditHero(Hero) then LibraryHeroGrid.UpdateHeroes else Hero.Free;
     Dlg.Free;

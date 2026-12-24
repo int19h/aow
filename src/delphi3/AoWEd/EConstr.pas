@@ -16,8 +16,7 @@ type
 
   { TPlayerConstructionEditForm (instance size 560, VMT 00418498) }
   TPlayerConstructionEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     Panel3: TPanel; { +0210 }
     BorderPanel: TDrawPanel; { +0214 }
     PlayerComboBox: TPlayerComboBox; { +0218 }
@@ -26,11 +25,11 @@ type
     VictorySheet: TTabSheet; { +0224 }
     Memo1: TMemo; { +0228 }
     VictoryListBox: TCheckListBox; { +022C }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure BorderPanelDraw(Sender: TObject; const R: TRect); public
-    published procedure RazedBoxClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure BorderPanelDraw(Sender: TObject; const R: TRect);
+    procedure RazedBoxClick(Sender: TObject);
+  public
   end;
 
   { TPlayerConstructionEditor (instance size 8, VMT 004186BC) }

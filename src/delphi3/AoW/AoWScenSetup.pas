@@ -321,14 +321,14 @@ end;
 
 procedure UpdateScenarioRow(Setup: TScenSetup; Settings: TPlayerSetupSettings;
   PlayerBox, BehaviorBox: TAOWComboBox; Icon: TAOWImage;
-  PlayerName, Info: TAOWLabel; Fog: TAOWPanel); { Tried split remote index, addressable byte loop index, inverted race-byte branch; no exact match. }
+  PlayerName, Info: TAOWLabel; Fog: TAOWPanel);
 var
   Behavior: TSetupPlayerBehavior;
-  B: Byte;
-  I: Integer;
-  Visible, Found: Boolean;
+  Visible: Boolean;
+  B: TPlayerBehavior;
+  Found: Boolean;
+  I: Integer; Index: Integer;
 begin
-  repeat Setup:=Setup; until True;
   if Settings <> nil then
   begin
     Visible := Setup.FSetupControl.GetHost and not (pssFixed in Settings.FStatus);
@@ -356,8 +356,8 @@ begin
       PlayerName.Visible := True;
       if (Settings.FBehavior.PlayerType = ptHuman) and (Settings.FBehavior.Flags <> 0) then
       begin
-        I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
-        if I <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.Players[I].FName
+        Index := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
+        if Index <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.Players[Index].FName
         else PlayerName.Text := TranslateRStr(HumanRStr);
       end
       else PlayerName.Text := TranslateRStr(TPlayerTypeRStr[Settings.FBehavior.PlayerType]);
@@ -369,11 +369,11 @@ begin
       else if Setup.FSetupControl.GetRemote and (pssForced in Settings.FStatus) and
         (Settings.FBehavior.PlayerType = ptHuman) then
       begin
-        I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
-        if I <> -1 then
-          if Setup.FSetupControl.FSettings.FRemotePlayers.Players[I].FPreferredRace = Byte(Settings.FRace) then { Original compares race bytes, including the FF sentinel. }
-            Info.Text := TranslateRStr(TakenRStr)
-          else Info.Text := TranslateRStr(ForcedRStr);
+        Index := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
+        if Index <> -1 then
+          if Setup.FSetupControl.FSettings.FRemotePlayers.Players[Index].FPreferredRace <> Byte(Settings.FRace) then { Original compares race bytes, including the FF sentinel. }
+            Info.Text := TranslateRStr(ForcedRStr)
+          else Info.Text := TranslateRStr(TakenRStr);
       end
       else if Settings.FBehavior.Flags <> 0 then Info.Text := TranslateRStr(TakenRStr)
       else if Settings.FBehavior.PlayerType in [ptCPU1..ptCPU3, ptCPU4..ptCPU5] then
@@ -384,8 +384,8 @@ begin
     begin
       BehaviorBox.Items.BeginUpdate;
       BehaviorBox.Items.Clear;
-      for B := 0 to 5 do
-        BehaviorBox.Items.AddObject(TranslateRStr(TPlayerBehaviorRStr[TPlayerBehavior(B)]), TObject(B));
+      for B := Low(TPlayerBehavior) to High(TPlayerBehavior) do
+        BehaviorBox.Items.AddObject(TranslateRStr(TPlayerBehaviorRStr[B]), TObject(Ord(B)));
       BehaviorBox.Items.EndUpdate;
       BehaviorBox.Selected := Settings.FBehaviorMode;
     end;

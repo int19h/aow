@@ -27,8 +27,7 @@ type
 
   { TUnitGFXResourceEditForm (instance size $2FC, VMT 0040E2F8; $2F8 FResource) }
   TUnitGFXResourceEditForm = class(TAoWResourceEditForm)
-  public
-    published
+  published
     Panel2: TPanel; { +01FC }
     Windows16DC1: TWindows16DC; { +0200 }
     Panel3: TPanel; { +0204 }
@@ -92,36 +91,36 @@ type
     Label3: TLabel; { +02EC }
     ChangeColor: TButton; { +02F0 }
     ColorDialog: TColorDialog; { +02F4 }
-    public
+    procedure FormCreate(Sender: TObject);
+    procedure LayerSpinUpdate(Sender: TObject);
+    procedure ILManagerComboBoxChange(Sender: TObject);
+    procedure SequenceModeBoxChange(Sender: TObject);
+    procedure SequenceSpeedBoxChange(Sender: TObject);
+    procedure FrameTableEditChange(Sender: TObject);
+    procedure ImageSequencerChange(Sender: TObject);
+    procedure OpenLayerBtnClick(Sender: TObject);
+    procedure CloseLayerBtnClick(Sender: TObject);
+    procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+    procedure SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer);
+    procedure ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence);
+    procedure UnitGFXNameEditChange(Sender: TObject);
+    procedure FaceIndexSpinUpdate(Sender: TObject);
+    procedure FaceILManagerComboBoxChange(Sender: TObject);
+    procedure GenerateBtnClick(Sender: TObject);
+    procedure SequenceDisplayEditorStartUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
+    procedure MoveSpeedBoxChange(Sender: TObject);
+    procedure SequenceDisplayEditorShowImageSequence(Sequence: TImageSequence; ImageIndex, X, Y: Integer; SD: TSurfaceDesc);
+    procedure EditStandstillSFXClick(Sender: TObject);
+    procedure EditMoveSFXClick(Sender: TObject);
+    procedure EditMeleeSFXClick(Sender: TObject);
+    procedure EditDieSFXClick(Sender: TObject);
+    procedure Button1Click(Sender: TObject);
+    procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure ChangeColorClick(Sender: TObject);
+  public
     FResource: TUnitGFXResource; { $2F8 }
     procedure EditSFX(SFX: TSFXLibrary);
     destructor Destroy; override;
-    published procedure FormCreate(Sender: TObject); public
-    published procedure LayerSpinUpdate(Sender: TObject); public
-    published procedure ILManagerComboBoxChange(Sender: TObject); public
-    published procedure SequenceModeBoxChange(Sender: TObject); public
-    published procedure SequenceSpeedBoxChange(Sender: TObject); public
-    published procedure FrameTableEditChange(Sender: TObject); public
-    published procedure ImageSequencerChange(Sender: TObject); public
-    published procedure OpenLayerBtnClick(Sender: TObject); public
-    published procedure CloseLayerBtnClick(Sender: TObject); public
-    published procedure ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer); public
-    published procedure ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence); public
-    published procedure UnitGFXNameEditChange(Sender: TObject); public
-    published procedure FaceIndexSpinUpdate(Sender: TObject); public
-    published procedure FaceILManagerComboBoxChange(Sender: TObject); public
-    published procedure GenerateBtnClick(Sender: TObject); public
-    published procedure SequenceDisplayEditorStartUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
-    published procedure MoveSpeedBoxChange(Sender: TObject); public
-    published procedure SequenceDisplayEditorShowImageSequence(Sequence: TImageSequence; ImageIndex, X, Y: Integer; SD: TSurfaceDesc); public
-    published procedure EditStandstillSFXClick(Sender: TObject); public
-    published procedure EditMoveSFXClick(Sender: TObject); public
-    published procedure EditMeleeSFXClick(Sender: TObject); public
-    published procedure EditDieSFXClick(Sender: TObject); public
-    published procedure Button1Click(Sender: TObject); public
-    published procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure ChangeColorClick(Sender: TObject); public
   end;
 
   { TUnitGFXResourceEditor (instance size 8, VMT 0040EBC0) }

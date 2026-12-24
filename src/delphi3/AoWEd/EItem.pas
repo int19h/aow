@@ -15,8 +15,7 @@ type
 
   { TItemEditForm: size $284; $27C working item, $280 read-only mode. VMT 00412D30. }
   TItemEditForm = class(TForm)
-  public
-    published
+  published
     ClientPnl: TPanel; { +01DC }
     MainPageControl: TPageControl; { +01E0 }
     GeneralSheet: TTabSheet; { +01E4 }
@@ -57,7 +56,22 @@ type
     Label11: TLabel; { +0270 }
     SpellComboBox: TComboBox; { +0274 }
     Translator: TIvTranslator; { +0278 }
-    public
+    procedure EditBtnClick;
+    procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect);
+    procedure FormCreate(Sender: TObject);
+    procedure ItemTypeBoxChange;
+    procedure DefenseChange(Sender: TObject);
+    procedure ResistanceChange(Sender: TObject);
+    procedure AttackChange(Sender: TObject);
+    procedure DamageChange(Sender: TObject);
+    procedure ItemNameEditChange;
+    procedure AvailabilityBoxChange;
+    procedure AbilityBtnClick;
+    procedure DescriptionEditChange;
+    procedure CostEditChange;
+    procedure SpellComboBoxChange(Sender: TObject);
+    procedure FormDestroy;
+  public
     FItem: TItem; { $27C }
     FReadOnly: Boolean; { $280 }
     FReserved281: array[0..2] of Byte;
@@ -65,21 +79,6 @@ type
     procedure EditLibraryItem(Item: TItem);
     { conflict: function EditLibraryItem(Item: TItem): Boolean; }
     function EditItem(Item: TItem): Boolean;
-    published procedure EditBtnClick; public
-    published procedure PreviewImagePanelDraw(Sender: TObject; const R: TRect); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure ItemTypeBoxChange; public
-    published procedure DefenseChange(Sender: TObject); public
-    published procedure ResistanceChange(Sender: TObject); public
-    published procedure AttackChange(Sender: TObject); public
-    published procedure DamageChange(Sender: TObject); public
-    published procedure ItemNameEditChange; public
-    published procedure AvailabilityBoxChange; public
-    published procedure AbilityBtnClick; public
-    published procedure DescriptionEditChange; public
-    published procedure CostEditChange; public
-    published procedure SpellComboBoxChange(Sender: TObject); public
-    published procedure FormDestroy; public
   end;
 
 
@@ -165,12 +164,12 @@ begin
   end;
 end;
 
-{ View of THSMEdit with abstract overrides, so the loop calls go through the VMT. } type TDisplayView = class(TCustomDisplay) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end;
+
 
 procedure TItemEditForm.FormCreate(Sender: TObject);
 var List: TStringList; I: Integer;
 begin
-  if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).PauseFrameUpdateLoop;
+  if MainForm.HSMEdit.Activated then MainForm.HSMEdit.PauseFrameUpdateLoop;
   List := TStringList.Create;
   for I := 0 to AoWHSSet.FSpellControl.GetCount - 1 do
     if AoWHSSet.FSpellControl.GetSpell(I) <> nil then
@@ -183,7 +182,7 @@ end;
 
 procedure TItemEditForm.FormDestroy;
 begin
-  if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).ResumeFrameUpdateLoop;
+  if MainForm.HSMEdit.Activated then MainForm.HSMEdit.ResumeFrameUpdateLoop;
   if FItem <> nil then begin FItem.Free; FItem := nil; end;
 end;
 

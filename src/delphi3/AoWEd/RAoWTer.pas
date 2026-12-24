@@ -18,14 +18,13 @@ type
 
   { TAoWTerrainResourceEditForm (instance size 852, VMT 0040822C) }
   TAoWTerrainResourceEditForm = class(TTerrainResourceEditForm)
-  public
-    published
+  published
     CombatTerrainTagPanel: TPanel; { +0348 }
     Label11: TLabel; { +034C }
     CombatTerrainTagBox: TComboBox; { +0350 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure CombatTerrainTagBoxChange(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure CombatTerrainTagBoxChange(Sender: TObject);
+  public
   end;
 
   { TAoWTerrainResourceEditor (instance size 8, VMT 004083EC) }

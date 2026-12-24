@@ -15,8 +15,7 @@ type
 
   { TNewMapDlg (instance size 552, VMT 004031C0) }
   TNewMapDlg = class(TForm)
-  public
-    published
+  published
     Panel1: TPanel; { +01DC }
     CancelBtn: TButton; { +01E0 }
     OKBtn: TButton; { +01E4 }
@@ -36,9 +35,9 @@ type
     TwoLevels: TRadioButton; { +021C }
     ThreeLevels: TRadioButton; { +0220 }
     Translator: TIvTranslator; { +0224 }
-    public
+    procedure OKBtnClick(Sender: TObject);
+  public
     procedure CreateMap;
-    published procedure OKBtnClick(Sender: TObject); public
   end;
 
 

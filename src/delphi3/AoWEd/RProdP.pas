@@ -16,20 +16,19 @@ type
 
   { TProdPlaceResEditForm (instance size 908, VMT 00409DB4) }
   TProdPlaceResEditForm = class(TPlayerStructureResourceEditForm)
-  public
-    published
+  published
     ProductionSheet: TTabSheet; { +0378 }
     GroupBox4: TGroupBox; { +037C }
     ProductionGrid: TUnitIndexGrid; { +0380 }
     AddBtn: TButton; { +0384 }
     DeleteBtn: TButton; { +0388 }
-    public
-    published procedure AddBtnClick(Sender: TObject); public
-    published procedure DeleteBtnClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
-    published procedure MainPageControlChange(Sender: TObject); public
-    published procedure CloseBtnClick(Sender: TObject); public
+    procedure AddBtnClick(Sender: TObject);
+    procedure DeleteBtnClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure MainPageControlChange(Sender: TObject);
+    procedure CloseBtnClick(Sender: TObject);
+  public
   end;
 
   { TProductionPlaceResourceEditor (instance size 8, VMT 00409FC8) }

@@ -151,7 +151,7 @@ begin
   Stream.rwInteger(FData2, $28);
   Stream.rwData(FMode, SizeOf(FMode), $29);
   Stream.rwData(FResult, SizeOf(FResult), $2A);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, $2B);
+  Stream.rwCreateEObject(FArmyID, nil, $2B);
   Stream.rwIntegerEx(FEventLogID, -1, $2C);
 end;
 
@@ -291,7 +291,7 @@ begin
   Stream.rwData(FObject, SizeOf(FObject), $2B);
   Stream.rwInteger(FData1, $2C);
   Stream.rwInteger(FData2, $2D);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, $2E);
+  Stream.rwCreateEObject(FArmyID, nil, $2E);
 end;
 
 function TNegotiateRequestEventLog.CreateNegotiateTE: TNegotiateTE; { Matches: Cast Self through Pointer before creating the event. }
@@ -363,24 +363,9 @@ begin
 end;
 
 function TNegotiateRequestEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
-asm
-  { needs: EventLog.TEventLog.Execute returns Boolean; A2 is a Boolean in CL.
-    Shared map's current-player byte is $A5 (5572C8FC..5572C90B). }
-  PUSH EBX
-  TEST CL, CL
-  JNE @@Skip
-  MOV EBX, AoWHSMap
-  MOV BL, [EBX+$A5]
-  CMP BL, [EAX+$10]
-  JNE @@Skip
-  PUSH DWORD PTR [Done+4]
-  PUSH DWORD PTR [Done]
-  CALL TEventLog.Execute
-  JMP @@Done
-@@Skip:
-  XOR EAX, EAX
-@@Done:
-  POP EBX
+begin
+  if (Trigger = etEvent) and (AoWHSMap.FSeatedPlayer = FPlayer) then Result := inherited Execute(Mode, Trigger, Done)
+  else Result := False;
 end;
 
 { needs: P2 TArmy.CreateID(Selection: Byte): TArmyID (5572C98A..5572C995). }
@@ -678,6 +663,21 @@ end;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 procedure TDiplomaticAction.MsgProc(var Msg: TEMsg; Sender: TEObject);
 var Ignore: Boolean; Log: TEventLog;
 begin
@@ -811,11 +811,6 @@ end;
 
 
 
-procedure P5DefaultDiplomaticMessage(Source, Target, Other: Byte; Action: TDiplomaticActionType; Reaction: TDiplomaticActionReaction; Text: TStrings);
-asm
-  POP EBP
-  JMP DWORD PTR [P5DefaultMsgProc]
-end;
 
 
 
@@ -1140,7 +1135,7 @@ end;
 procedure TDiplomaticActionTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FAction), nil, $14);
+  Stream.rwCreateEObject(FAction, nil, $14);
   Stream.rwInteger(FOperation, $15);
 end;
 
@@ -1202,7 +1197,7 @@ begin Result := $20113; end;
 procedure TDiplomaticActionEventLog.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FAction), nil, $14);
+  Stream.rwCreateEObject(FAction, nil, $14);
 end;
 
 procedure TDiplomaticActionEventLog.PlayLoggedSFX(A1: TEventLogbook);
@@ -1351,29 +1346,13 @@ begin
 end;
 
 function TDiplomaticActionEventLog.GetMiddleIcon: Integer;
-asm
-  MOV EDX, [EAX+$18]
-  MOV CL, [EDX+$13]
-  SUB CL, 1
-  JB @@War
-  SUB CL, 8
-  JE @@SuggestedWar
-  JMP @@Message
-@@War:
-  MOV EAX, $15
-  RET
-@@SuggestedWar:
-  CMP BYTE PTR [EDX+$14], 1
-  JNE @@Rejected
-  MOV EAX, $15
-  { DCC32 folds JMP-to-RET; keep the original branch over the 11-byte arms. }
-  DB $EB, $0B
-@@Rejected:
-  MOV EAX, $16
-  RET
-@@Message:
-  MOV EAX, $16
-@@Done:
+begin
+  case FAction.FActionType of
+    daDeclareWar: Result := $15;
+    daDeclareWarToY: if FAction.FReaction = darAccept then Result := $15 else Result := $16;
+  else
+    Result := $16;
+  end;
 end;
 
 function TDiplomaticActionEventLog.GetRightIcon: Integer;
@@ -1787,11 +1766,11 @@ begin
   if Stream.StorageMode * [smRead, smTextOnly, smTranslate] = [smRead] then
   begin
     Leader := nil;
-    Stream.rwCreateEObject(TEObject(Leader), nil, $1B);
+    Stream.rwCreateEObject(Leader, nil, $1B);
     SetLeader(Leader);
     if Leader <> nil then Leader.Release;
   end
-  else Stream.rwCreateEObject(TEObject(FLeader), nil, $1B);
+  else Stream.rwCreateEObject(FLeader, nil, $1B);
 end;
 
 procedure TAoWCampaignTransferSettings.SetLeader(Leader: TLeader);
@@ -2342,13 +2321,13 @@ end;
 
 procedure TAoWCampaign.SetupScenario;
 var
-  D: Pointer; K: Integer; Player: Shortint;
-  I, Level, R, J: Integer;
+  Player: Shortint;
+  I, Level, R, J, K: Integer;
   Spell: TSpell;
   Race: TRace;
   Relation: Byte;
 begin
-  D := @R; D := @Race; Player := AoWHSMap.FPlayers.Count - 1;
+  Player := AoWHSMap.FPlayers.Count - 1;
   while (Player > 1) and (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman) do
     Dec(Player);
   Level := 1 + FCompletedScenarios.Count div 4;
@@ -2357,10 +2336,10 @@ begin
       for J := 0 to AoWHSSet.FSpellControl.GetCount - 1 do
       begin
         Spell := AoWHSSet.FSpellControl.GetSpell(J);
-        if (Spell <> nil) and (Spell.FSpellLevel <= Level) and
-          (Spell.FSpellLevel <= AoWHSMap.FPlayers.GetPlayers(I).FLeader.GetSpherePicks(Spell.FMagicSphere)) then
-          if AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.FSpells.IndexOf(J) = -1 then
-            AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.FSpells.Add(J);
+        if Spell <> nil then
+          if (Spell.FSpellLevel <= Level) and
+            (Spell.FSpellLevel <= AoWHSMap.FPlayers.GetPlayers(I).FLeader.GetSpherePicks(Spell.FMagicSphere)) then
+            if AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.FSpells.IndexOf(J) = -1 then AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.FSpells.Add(J);
       end;
   for I := 1 to AoWHSMap.FPlayers.Count - 1 do
     if (AoWHSMap.FPlayers.GetPlayers(I).FPlayerType <> ptHuman) and
@@ -2387,22 +2366,22 @@ begin
     begin
       Race := AoWHSMap.FRaces.GetRace(R);
       if Race <> nil then
-        for I := 0 to 11 do
-          if (((FRaceHistory.IndexOf(I) <> -1) or
-            (I = AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace)) and
+        for K := 0 to 11 do
+          if (((FRaceHistory.IndexOf(K) <> -1) or
+            (K = AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace)) and
             (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace = R)) or
             (((FRaceHistory.IndexOf(Byte(R)) <> -1) or
             (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace = R)) and
-            (I = AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace)) then
+            (K = AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace)) then
           begin
-            Relation := Race.FDefaultRelations[I];
+            Relation := Race.FDefaultRelations[K];
             case Relation of
               0: Relation := 3;
               1: Relation := 3;
               2: Relation := 4;
               3: Relation := 4;
             end;
-            Race.FDefaultRelations[I] := Relation;
+            Race.FDefaultRelations[K] := Relation;
           end;
     end;
   AoWHSMap.FAlliedVictory := AoWHSMap.FCampaignSettings.FAlliedVictory;
@@ -2632,4 +2611,25 @@ begin Spill := @Overwrite; { Addressability survives elimination of this assignm
   except
   end;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

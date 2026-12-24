@@ -19,8 +19,7 @@ type
 
   { TItemHSEditForm (instance size 564, VMT 00417618) }
   TItemHSEditForm = class(TAoWMapEditForm)
-  public
-    published
+  published
     MainPageControl: TPageControl; { +0204 }
     GeneralSheet: TTabSheet; { +0208 }
     UserDefinedItemsPanel: TPanel; { +020C }
@@ -32,20 +31,20 @@ type
     GenerateItemBox: TComboBox; { +0224 }
     AutoGenerateItemsBtn: TRadioButton; { +0228 }
     AddBtn: TButton; { +022C }
-    public
+    procedure FormShow(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure AddItemBtnClick(Sender: TObject);
+    procedure AutoGenerateItemsBtnClick(Sender: TObject);
+    procedure DeleteItemBtnClick(Sender: TObject);
+    procedure GenerateItemBoxChange(Sender: TObject);
+    procedure UserDefinedItemsBtnClick(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure ItemGridDblClick; { draft }
+  public
     FItemHS: TItemHS; { $230 }
     procedure SetItemsMode(Mode: Integer);
     procedure vmt84; override;
-    published procedure FormShow(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
-    published procedure AddItemBtnClick(Sender: TObject); public
-    published procedure AutoGenerateItemsBtnClick(Sender: TObject); public
-    published procedure DeleteItemBtnClick(Sender: TObject); public
-    published procedure GenerateItemBoxChange(Sender: TObject); public
-    published procedure UserDefinedItemsBtnClick(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure ItemGridDblClick; public  { draft }
   end;
 
   { TItemHSEditor (instance size 8, VMT 00417920) }

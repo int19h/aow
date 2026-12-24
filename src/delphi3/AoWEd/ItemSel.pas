@@ -17,8 +17,7 @@ type
 
   { TItemSelectionDlg (instance size 524, VMT 004128BC) }
   TItemSelectionDlg = class(TAoWDialog)
-  public
-    published
+  published
     Panel1: TPanel; { +01E0 }
     CancelBtn: TButton; { +01E4 }
     OKBtn: TButton; { +01E8 }
@@ -27,17 +26,16 @@ type
     GeneralSheet: TTabSheet; { +01F4 }
     ItemGrid: TImageDrawGrid; { +01F8 }
     Label1: TLabel; { +01FC }
-    public
+    procedure ItemGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
+    procedure FormCreate(Sender: TObject);
+    procedure FormDeactivate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
     FItemType: TItemType; { $200 }
-    F_ItemSelectionDlg_201: array[0..2] of Byte;
     FItemIndexes: TIntegerList; { $204 }
     FSelectedIndex: Integer; { $208 }
     constructor CreateSelection(AOwner: Classes.TComponent; ItemType: TItemType);
     procedure SetSelectedIndex(Value: Integer);
-    published procedure ItemGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormDeactivate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
   end;
 
 

@@ -91,7 +91,9 @@ class function TSign.ClassID: Integer;
 begin Result := $20102; end;
 
 function TSign.GetOverlay(Index: Integer): Shortint;
-asm OR EAX,-1 end;
+begin
+  Result := -1;
+end;
 
 procedure TSign.ReadWrite(Stream: Engine.TEStorageStream);
 begin

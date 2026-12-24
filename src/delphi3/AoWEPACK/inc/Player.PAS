@@ -1039,7 +1039,7 @@ begin
     (smTextOnly in Stream.StorageMode) then
     if not (smWrite in Stream.StorageMode) then
     begin
-      Stream.rwCreateEObject(TEObject(FLeader), nil, $13);
+      Stream.rwCreateEObject(FLeader, nil, $13);
       if (FLeader <> nil) and not (smPreview in Stream.StorageMode) then
       begin
         FLeader.FPlayer := FPlayerIndex;

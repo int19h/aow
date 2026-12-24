@@ -16,14 +16,13 @@ type
 
   { TFireResourceEditForm (instance size 840, VMT 0040A1E4) }
   TFireResourceEditForm = class(TILTerrainResourceEditForm)
-  public
-    published
+  published
     Panel10: TPanel; { +033C }
     Label10: TLabel; { +0340 }
     FireTypeBox: TComboBox; { +0344 }
-    public
-    published procedure FireTypeBoxChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
+    procedure FireTypeBoxChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
   { TFireResourceEditor (instance size 8, VMT 0040A378) }

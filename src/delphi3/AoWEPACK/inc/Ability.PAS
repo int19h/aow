@@ -370,10 +370,10 @@ begin
   SetControlStyle([csSaveLoad, csFixedChild, csArrayMode]);
 end;
 
-procedure TRaceList.ReadWrite(Stream: Engine.TEStorageStream); { Original bypasses TEControlStyleNode.ReadWrite. }
-asm
-  PUSH EBX; PUSH ESI; MOV ESI, EDX; MOV EBX, EAX; MOV EDX, ESI; MOV EAX, EBX; CALL TEObject.ReadWrite
-  LEA EDX, [EBX].TRaceList.FRelationOffset; MOV ECX, 20; MOV EAX, ESI; MOV EBX, [EAX]; CALL DWORD PTR [EBX+$2C]; POP ESI; POP EBX
+procedure TRaceList.ReadWrite(Stream: Engine.TEStorageStream);
+begin
+  inherited ReadWrite(Stream);
+  Stream.rwInteger(FRelationOffset, 20);
 end;
 
 function TRaceList.GetRace(Index: Integer): TRace;
@@ -631,21 +631,9 @@ begin
 end;
 
 function TUnitSelector.Select: Boolean;
-asm
-  { needs: function Select: Boolean; P4 has unmarked procedure overrides. }
-  PUSH EBX
-  PUSH ESI
-  MOV BL, 1
-  CMP WORD PTR [EAX+$1E], 0
-  JE @@Done
-  MOV ESI, EAX
-  MOV EDX, EAX
-  MOV EAX, [ESI+$20]
-  CALL DWORD PTR [ESI+$1C]
-@@Done:
-  MOV EAX, EBX
-  POP ESI
-  POP EBX
+begin
+  Result := True;
+  if Assigned(FOnSelect) then FOnSelect(Self);
 end;
 
 procedure TUnitSelector.Cancel;
@@ -654,9 +642,8 @@ begin
 end;
 
 function TUnitSelector.CanSelectUnit(A1: TAbstractUnit): Boolean;
-asm
-  { needs: function CanSelectUnit(Unit: TUnit): Boolean; unmarked P4 overrides. }
-  MOV AL, 1
+begin
+  Result := True;
 end;
 
 
@@ -1111,6 +1098,19 @@ end;
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 procedure TCustomAbilityList.SetAbCount(Value: Integer);
 var
   OldSize, NewSize: Integer;
@@ -1228,8 +1228,8 @@ begin
     end;
 end;
 function TAbilityData.GetAbilityID: Integer;
-asm
-  OR EAX,-1
+begin
+  Result := -1;
 end;
 procedure TAbilityData.ReadWrite(Stream: Engine.TEStorageStream);
 begin
@@ -1266,12 +1266,12 @@ begin
   Result := [];
 end;
 function TAbility.GetCombatMode(A1: TAbilityOwner): TCombatMode;
-asm
-  XOR EAX,EAX
+begin
+  Result := Low(TCombatMode);
 end;
 function TAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 procedure TAbility.GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues);
 begin
@@ -1376,8 +1376,8 @@ begin
   Result := FAbilityName;
 end;
 function TAbility.ExpandCost(A1: TAbilityOwner): Integer;
-asm
-  MOV EAX,[EAX].FSkillPointCost
+begin
+  Result := FSkillPointCost;
 end;
 function TAbility.Expand(A1: TAbilityOwner): Boolean;
 begin
@@ -1385,104 +1385,62 @@ begin
   Result := True;
 end;
 function TAbility.Remove(A1: TAbilityOwner): Boolean;
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI,EDX
-  MOV EBX,EAX
-  MOV EDX,[EBX].FAbilityID
-  MOV EAX,ESI
-  MOV ECX,[EAX]
-  CALL DWORD PTR [ECX+$4C]
-  TEST AL,AL
-  JZ @@none
-  XOR ECX,ECX
-  MOV EDX,[EBX].FAbilityID
-  MOV EAX,ESI
-  MOV EBX,[EAX]
-  CALL DWORD PTR [EBX+$50]
-  MOV AL,1
-  POP ESI
-  POP EBX
-  RET
-@@none:
-  XOR EAX,EAX
-  POP ESI
-  POP EBX
+begin
+  if A1.GetAbSet(FAbilityID) then
+  begin
+    A1.SetAbSet(FAbilityID, 0);
+    Result := True;
+  end
+  else Result := False;
 end;
 function TAbility.GetInherent(A1: TAbilityOwner): Boolean;
-asm
-  MOV EAX,[EAX].FAbilityID
-  XCHG EDX,EAX
-  MOV ECX,[EAX]
-  CALL DWORD PTR [ECX+$4C]
+begin
+  Result := A1.GetAbSet(FAbilityID);
 end;
 function TAbility.GetInherentLevel(Owner: TAbilityOwner): Integer;
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 function TAbility.GetSkillPoints(A1: TAbilityOwner): Integer;
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI,EDX
-  MOV EBX,EAX
-  MOV EDX,[EBX].FAbilityID
-  MOV EAX,ESI
-  MOV ECX,[EAX]
-  CALL DWORD PTR [ECX+$4C]
-  TEST AL,AL
-  JZ @@none
-  MOV EAX,[EBX].FSkillPointCost
-  POP ESI
-  POP EBX
-  RET
-@@none:
-  XOR EAX,EAX
-  POP ESI
-  POP EBX
+begin
+  if A1.GetAbSet(FAbilityID) then Result := FSkillPointCost else Result := 0;
 end;
 class function TAbility.AbilityDataClass: TEObjectClass;
-asm
-  XOR EAX,EAX
+begin
+  Result := nil;
 end;
 function TAbility.GetName(A1: TAbilityOwner): string;
 begin
   Result := FAbilityName;
 end;
 function TAbility.GetAttack(A1: TAbilityOwner): Shortint;
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 function TAbility.GetDefense(A1: TAbilityOwner): Shortint;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 function TAbility.GetResistance(A1: TAbilityOwner): Shortint;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 function TAbility.GetDamage(A1: TAbilityOwner): Shortint;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 function TAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
 begin
   Result := [];
 end;
 
-procedure TAbility.GetHidden;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+function TAbility.GetHidden: Boolean;
+begin
+  Result := False;
 end;
 function TAbility.GetLevel(A1: TAbilityOwner): Integer;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := 0;
 end;
 procedure TAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 begin
@@ -1541,11 +1499,8 @@ begin
   end;
 end;
 function TAbility.GetEnabled(A1: TAbilityOwner): Boolean;
-asm
-  MOV EAX,[EAX].FAbilityID
-  XCHG EDX,EAX
-  MOV ECX,[EAX]
-  CALL DWORD PTR [ECX+$4C]
+begin
+  Result := A1.GetAbSet(FAbilityID);
 end;
 function TAbility.GetImmunityTypes(A1: TAbilityOwner): TDamageTypes;
 begin
@@ -1561,9 +1516,8 @@ procedure TAbility.ListSpells;
 begin
 end;
 function TAbility.GetAbilityType: TAbilityType;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := Low(TAbilityType);
 end;
 procedure TAbility.CombatObjectDestroyed(A1: TCombatObject);
 begin
@@ -1572,9 +1526,8 @@ procedure TAbility.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
 begin
 end;
 function TAbility.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
-{ needs: function result; existing unmarked derived procedure headers are retained. }
-asm
-  XOR EAX,EAX
+begin
+  Result := False;
 end;
 procedure TAbility.Execute;
 begin
@@ -1776,7 +1729,7 @@ begin
       Stream.rwStreamProc($31, IDs.LoadFromStream, IDs.SaveToStream);
       for I := 0 to IDs.Count - 1 do
       begin
-        Stream.rwCreateEObject(TEObject(Data), nil, IDs[I] + $32);
+        Stream.rwCreateEObject(Data, nil, IDs[I] + $32);
         if Previous <> nil then Previous.FNext := Data;
         Previous := Data;
         if FAbilityData = nil then FAbilityData := Data;
@@ -1799,7 +1752,7 @@ begin
       Data := FAbilityData;
       while Data <> nil do
       begin
-        Stream.rwCreateEObject(TEObject(Data), nil, Data.GetAbilityID + $32);
+        Stream.rwCreateEObject(Data, nil, Data.GetAbilityID + $32);
         Data := Data.FNext;
       end;
       IDs.Free;
@@ -1810,7 +1763,7 @@ begin
     Data := FAbilityData;
     while Data <> nil do
     begin
-      Stream.rwCreateEObject(TEObject(Data), nil, Data.GetAbilityID + $32);
+      Stream.rwCreateEObject(Data, nil, Data.GetAbilityID + $32);
       Data := Data.FNext;
     end;
   end;
@@ -2062,6 +2015,53 @@ function TAbilityControl.GetCount: Integer;
 begin
   Result := FAbilities.Count;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TAbilityControl.GetAbility(Index: Integer): TAbility;
 var
   Items: HSEngine.PIntegerArray;

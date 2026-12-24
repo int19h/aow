@@ -386,7 +386,7 @@ end;
 procedure TGlobalEnchantmentSpellTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FEnchantment), nil, $19);
+  Stream.rwCreateEObject(FEnchantment, nil, $19);
 end;
 
 function TGlobalEnchantmentSpellTE.Validate(A1: TAbstractUnit): Boolean;
@@ -1900,7 +1900,7 @@ begin
       if Smallint(MapF.OverlayType) = 4 then
         FCastImages.Show(0, Xhp, Yhp,
           Anim.FFrameCounter - ((Cardinal(MapF) shr 8) and 15), SurfaceDesc); { Original uses the field address. }
-      Inc(Integer(MapF), FieldStep);
+      MapF := TAoWMapField(Integer(MapF) + FieldStep);
       Inc(Yhp, 32);
     end;
   end;

@@ -4670,7 +4670,7 @@ begin
       Item := TItem(FItems[I]);
       if Item.Owner = nil then
       begin
-        Stream.rwCreateEObject(TEObject(Item), nil, ID);
+        Stream.rwCreateEObject(Item, nil, ID);
         Inc(ID);
       end;
     end;
@@ -4681,7 +4681,7 @@ begin
     begin
       ID := 10;
       repeat
-        Stream.rwCreateEObject(TEObject(Item), nil, ID);
+        Stream.rwCreateEObject(Item, nil, ID);
         if Item <> nil then
         begin
           ValidateItem(Item);
@@ -4697,7 +4697,7 @@ begin
       for I := 0 to FItems.Count - 1 do
         if TItem(FItems.List^[I]).Owner = nil then
         begin
-          Stream.rwCreateEObject(TEObject(FItems.List^[I]), nil, ID);
+          Stream.rwCreateEObject(FItems.List^[I], nil, ID);
           Inc(ID);
         end;
     end;

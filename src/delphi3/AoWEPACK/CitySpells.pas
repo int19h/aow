@@ -410,7 +410,7 @@ procedure TTownGateTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwInteger(FTeleportLocation.XYL, $1E);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, $1F);
+  Stream.rwCreateEObject(FArmyID, nil, $1F);
 end;
 
 function TTownGateTE.Validate(A1: TAbstractUnit): Boolean;

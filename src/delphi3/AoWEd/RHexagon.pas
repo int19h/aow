@@ -18,8 +18,9 @@ type
 
   { THexagonResourceEditForm (instance size 804, VMT 00407908) }
   THexagonResourceEditForm = class(TMapObjectResourceEditForm)
+  published
+    procedure FormCreate(Sender: TObject);
   public
-    published procedure FormCreate(Sender: TObject); public
   end;
 
   { THexagonResourceEditor (instance size 8, VMT 00407A40) }

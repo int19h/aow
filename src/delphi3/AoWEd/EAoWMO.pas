@@ -15,11 +15,10 @@ type
 
   { TAoWMapObjEditForm (instance size 528, VMT 00417EC4; $20C FMapObject) }
   TAoWMapObjEditForm = class(TAoWMapEditForm)
-  public
-    published
+  published
     MainPageControl: TPageControl; { +0204 }
     GeneralSheet: TTabSheet; { +0208 }
-    public
+  public
     FMapObject: TMapObject; { $20C; 0041C745 }
     { conflict: FMapObject: THexagonSprite; }
     procedure vmt84; override;

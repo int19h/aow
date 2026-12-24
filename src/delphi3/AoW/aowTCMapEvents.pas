@@ -104,7 +104,7 @@ begin
     AOWChatWin.ChatWindow.ChatWin.Visible := True;
 end;
 
-procedure TTCMapEvents.TCMapDeActivateMap; { Tried Self identity; no exact match. }
+procedure TTCMapEvents.TCMapDeActivateMap;
 begin
   StopSong;
   SongPlayer.Resume;
@@ -141,14 +141,12 @@ begin
   AOWMWindow.MWindow.MapWindow.WinWidth := AOWMWindow.MWindow.FWorldRect.Right;
   AOWMWindow.MWindow.MapWindow.WinHeight := AOWMWindow.MWindow.FWorldRect.Bottom;
   AOWMWindow.MWindow.MapWindow.Alignment.AlignWidth := AOWMWindow.MWindow.FWorldAlignWidth;
-  repeat
   AOWMWindow.MWindow.MapWindow.Alignment.AlignHeight := AOWMWindow.MWindow.FWorldAlignHeight;
   General.ShowWindows;
   General.Manager.FAligned := False;
   AoWTBWindow.TBWindow.TBWorld.Visible := True;
   AoWTBWindow.TBWindow.TBCombat.Visible := False;
   AoWTBWindow.TBWindow.TurnButton.FButtonChecked := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSingleProcessCycle;
-  until True;
   AoWTCScanner.TCScanner.TCScannerWin.Visible := False;
   AoWTCUnit.TCUnit.TCUnitWin.Visible := False;
   AoWTCScanner.TCScanner.Scanner.SetMap(nil);

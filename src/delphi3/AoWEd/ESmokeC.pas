@@ -16,14 +16,13 @@ type
 
   { TSmokeCloudEditForm (instance size 540, VMT 0041CC60) }
   TSmokeCloudEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     MoveableCheck: TCheckBox; { +0210 }
     DaysActiveEdit: TComboBox; { +0214 }
     Label1: TLabel; { +0218 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
   { TSmokeCloudEditor (instance size 8, VMT 0041CDE8) }

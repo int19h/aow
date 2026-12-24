@@ -41,7 +41,7 @@ type
     property MaxHeight: Integer read FMaxHeight write FMaxHeight;
     property UseManagerBorders: Boolean read FUseManagerBorders write FUseManagerBorders;
     property Modal: Boolean read FModal write FModal;
-    property WinHeight;
+    property WinHeight: Integer read FWinHeight write SetHeight;
     property Dockable: Boolean read FDockable write FDockable;
   end;
 
@@ -206,19 +206,17 @@ end;
 
 { ReAlign: a centered window is centered between the window manager's borders }
 procedure TAOWWindow.ReAlign;
-begin { Separate the two manager receiver expressions. }
+begin
   inherited ReAlign;
   if FUseManagerBorders then
   begin
     if FAlignment.AlignWidth = awCenter then
     begin
-      FWinLeft := (FAOWOwner.FWinWidth - FWinManager.FBorderLeft - TAOWWinManager(Integer(FWinManager) + 0).FBorderRight) div 2 +
-        FWinManager.FBorderLeft - FWinWidth div 2;
+      FWinLeft := FWinManager.FBorderLeft + (FAOWOwner.FWinWidth - FWinManager.FBorderLeft - FWinManager.FBorderRight) div 2 - FWinWidth div 2;
     end;
     if FAlignment.AlignHeight = ahCenter then
     begin
-      FWinTop := (FAOWOwner.FWinHeight - FWinManager.FBorderTop - TAOWWinManager(Integer(FWinManager) + 0).FBorderBottom) div 2 +
-        FWinManager.FBorderTop - FWinHeight div 2;
+      FWinTop := FWinManager.FBorderTop + (FAOWOwner.FWinHeight - FWinManager.FBorderTop - FWinManager.FBorderBottom) div 2 - FWinHeight div 2;
     end;
   end;
 end;

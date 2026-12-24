@@ -16,6 +16,7 @@ type
 
   { TPlayerStructureResourceEditForm (instance size 888, VMT 0040982C) }
   TPlayerStructureResourceEditForm = class(TConstructionResourceEditForm)
+  published
   public
   end;
 

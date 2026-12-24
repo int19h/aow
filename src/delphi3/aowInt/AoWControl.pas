@@ -77,37 +77,33 @@ begin
 end;
 
 { Update counts the tool tip delay and shows or hides the tool tip, and asks the owner to redraw
-  the control's old and new places when it moved, changed size or became hidden. FOldRect holds
+  the control's old and new places when it moved, changed size or became hidden. FOldLeft..FOldHeight hold
   the place of the last update as (Left, Top, Width, Height); the rectangles to redraw are in the
   coordinates of the window manager (the owner's position is added unless the owner is the
   manager's direct child... of a window placed in the manager) }
 procedure TAOWControl.Update;
+
+
+
 var
-  T, U: TAOWToolTip;
   R: TRect;
-  Y: Integer;
   W: TAOWBaseWindow;
 begin
   if FValid then
     if FVisible then
     begin
       inherited Update;
-      T := FToolTip;
-      if T <> nil then
+      if FToolTip <> nil then
         if FToolTipCount > 0 then
         begin
           if (FToolTipShown > 0) and (FMouseIn = True) and (FToolTip.FShowDuration > 0) then
           begin
-            U := FToolTip;
-            if FToolTipShown < U.FShowDuration then
+            if FToolTipShown < FToolTip.FShowDuration then
               Inc(FToolTipShown)
             else
             begin
-              if not U.FToolTipStatic and (U <> nil) then
-                begin
-                  U.SetVisible(False);
-                  repeat U := U until True;
-                end;
+              if not FToolTip.FToolTipStatic then
+                if FToolTip <> nil then FToolTip.SetVisible(False);
               FToolTipShown := 0;
             end;
           end;
@@ -126,38 +122,36 @@ begin
             while W.FAOWOwner is TAOWBaseWindow do
               W := TAOWBaseWindow(W.FAOWOwner);
             if FAOWWindow <> W then
-              FToolTip.FControlRect := Rect(FAOWWindow.FWinLeft + W.FWinLeft + FWinLeft,
-                FAOWWindow.FWinTop + W.FWinTop + FWinTop,
-                FAOWWindow.FWinLeft + W.FWinLeft + FToolTipLeft,
-                FAOWWindow.FWinTop + W.FWinTop + FWinTop + FWinHeight)
+              FToolTip.FControlRect := Rect(W.FWinLeft + FAOWWindow.FWinLeft + FWinLeft,
+                W.FWinTop + FAOWWindow.FWinTop + FWinTop,
+                W.FWinLeft + FAOWWindow.FWinLeft + FToolTipLeft,
+                W.FWinTop + FAOWWindow.FWinTop + FWinTop + FWinHeight)
             else
-              repeat
-                Y := FAOWWindow.FWinTop + FWinTop;
-                repeat Y := Y until True;
-                FToolTip.FControlRect := Rect(FAOWWindow.FWinLeft + FWinLeft,
-                  Y, FAOWWindow.FWinLeft + FToolTipLeft, (Y - 0) + FWinHeight)
-              until True;
+              FToolTip.FControlRect := Rect(FAOWWindow.FWinLeft + FWinLeft,
+                FAOWWindow.FWinTop + FWinTop,
+                FAOWWindow.FWinLeft + FToolTipLeft,
+                FAOWWindow.FWinTop + FWinTop + FWinHeight);
             FMouseIn := True;
             FToolTipShown := 1;
           end;
         end
         else if FMouseIn = True then
         begin
-          if not T.FToolTipStatic and (T <> nil) then
-            T.SetVisible(False);
+          if not FToolTip.FToolTipStatic then
+            if FToolTip <> nil then FToolTip.SetVisible(False);
           FMouseIn := False;
         end;
-      if (FOldRect.Right > 0) and (FOldRect.Bottom > 0) and ((FOldRect.Left <> FWinLeft) or
-        (FOldRect.Top <> FWinTop) or (FOldRect.Right <> FWinWidth) or
-        (FOldRect.Bottom <> FWinHeight)) then
+      if (FOldWidth > 0) and (FOldHeight > 0) and ((FOldLeft <> FWinLeft) or
+        (FOldTop <> FWinTop) or (FOldWidth <> FWinWidth) or
+        (FOldHeight <> FWinHeight)) then
       begin
         if FAOWOwner.FAOWOwner.FAOWOwner = nil then
-          R := Rect(FOldRect.Left, FOldRect.Top, FOldRect.Left + FOldRect.Right - 1,
-            FOldRect.Top + FOldRect.Bottom - 1)
+          R := Rect(FOldLeft, FOldTop, FOldLeft + FOldWidth - 1,
+            FOldTop + FOldHeight - 1)
         else
-          R := Rect(FAOWOwner.FWinLeft + FOldRect.Left, FAOWOwner.FWinTop + FOldRect.Top,
-            FAOWOwner.FWinLeft + FOldRect.Left + FOldRect.Right - 1,
-            FAOWOwner.FWinTop + FOldRect.Top + FOldRect.Bottom - 1);
+          R := Rect(FAOWOwner.FWinLeft + FOldLeft, FAOWOwner.FWinTop + FOldTop,
+            FAOWOwner.FWinLeft + FOldLeft + FOldWidth - 1,
+            FAOWOwner.FWinTop + FOldTop + FOldHeight - 1);
         FAOWOwner.AddDrawRect(R, Self);
         FDrawn := False;
       end
@@ -181,10 +175,10 @@ begin
             FAOWOwner.FWinTop + FWinTop + FWinHeight - 1);
         FAOWOwner.InvalidateRect(FAOWOwner.FChildren.IndexOf(Self), R, Self);
       end;
-      FOldRect.Left := FWinLeft;
-      FOldRect.Top := FWinTop;
-      FOldRect.Right := FWinWidth;
-      FOldRect.Bottom := FWinHeight;
+      FOldLeft := FWinLeft;
+      FOldTop := FWinTop;
+      FOldWidth := FWinWidth;
+      FOldHeight := FWinHeight;
     end
     else if FHidden then
     begin
@@ -212,11 +206,11 @@ begin
 end;
 
 procedure TAOWControl.CheckMouseMove(Shift: TShiftState; X, Y: Integer);
-begin { Tried Self/coordinate identities and receiver scope; Y/sum registers still differ. }
+begin
   if (X < FAOWWindow.FWinLeft + FWinLeft) or (X > FAOWWindow.FWinLeft + FWinLeft + FWinWidth - 1) or
     (Y < FAOWWindow.FWinTop + FWinTop) or (Y > FAOWWindow.FWinTop + FWinTop + FWinHeight - 1) then
     FToolTipCount := 0
-  else if (FToolTip <> nil) and (FToolTip.FToolTipDelay > FToolTipCount) then
+  else if FToolTip <> nil then if FToolTip.FToolTipDelay > FToolTipCount then
   begin
     FToolTipLeft := X - FAOWWindow.FWinLeft;
     FToolTipCount := 1;

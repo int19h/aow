@@ -16,8 +16,7 @@ type
 
   { TFaceResourceEditForm: size $22C; $228 edited face resource. VMT 00416C1C. }
   TFaceResourceEditForm = class(TAoWResourceEditForm)
-  public
-    published
+  published
     MainPageControl: TPageControl; { +01FC }
     SettingsSheet: TTabSheet; { +0200 }
     ImageSheet: TTabSheet; { +0204 }
@@ -29,14 +28,14 @@ type
     ILManagerComboBox: TILManagerComboBox; { +021C }
     ImageIndexSpin: TSpin; { +0220 }
     DesignerOnlyBox: TCheckBox; { +0224 }
-    public
+    procedure ILManagerComboBoxChange;
+    procedure ImageIndexSpinUpdate;
+    procedure OKBtnClick;
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure FormCreate;
+  public
     FFaceResource: TFaceResource; { $228 }
     constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
-    published procedure ILManagerComboBoxChange; public
-    published procedure ImageIndexSpinUpdate; public
-    published procedure OKBtnClick; public
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
-    published procedure FormCreate; public
   end;
 
   { TFaceResourceEditor (instance size 8, VMT 00416E98) }

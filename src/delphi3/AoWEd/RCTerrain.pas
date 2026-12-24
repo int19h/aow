@@ -18,8 +18,7 @@ type
 
   { TCombatTerrainResourceEditForm (instance size 876, VMT 0040AD98) }
   TCombatTerrainResourceEditForm = class(TTerrainResourceEditForm)
-  public
-    published
+  published
     CombatSettings: TTabSheet; { +0348 }
     CPanel: TPanel; { +034C }
     DefenseValue: TLabel; { +0350 }
@@ -29,9 +28,9 @@ type
     Label11: TLabel; { +0360 }
     HitPointsEdit: TSpin; { +0364 }
     MeleeTargetEdit: TCheckBox; { +0368 }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure CloseBtnClick(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure CloseBtnClick(Sender: TObject);
+  public
   end;
 
   { TCombatTerrainResourceEditor (instance size 8, VMT 0040AFC0) }

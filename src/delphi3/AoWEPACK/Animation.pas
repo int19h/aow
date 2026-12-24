@@ -403,7 +403,7 @@ end;
 procedure TAnimationTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
-  Stream.rwCreateEObject(TEObject(FAnimation), nil, 15);
+  Stream.rwCreateEObject(FAnimation, nil, 15);
 end;
 
 function TAnimationTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;

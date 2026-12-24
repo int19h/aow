@@ -424,13 +424,10 @@ begin
   Stream.rwBool(FAlwaysViewTC, 29);
 end;
 
-function TCustomizeLeaderControl.Done: Boolean; assembler;
-asm
-  { needs: TLeaderSetupControl.Done returns Boolean (557DF7EA); its draft is a procedure. }
-  mov edx, eax
-  mov eax, [eax+$28]
-  call TSetupControl.LeaderCustomized
-  mov al, 1
+function TCustomizeLeaderControl.Done: Boolean;
+begin
+  FSetupControl.LeaderCustomized(Self);
+  Result := True;
 end;
 
 constructor TSetupControl.Create(AOwner: Classes.TComponent);
@@ -941,6 +938,9 @@ begin
     SendHostMessage(3, FRemotePlayer, 0, 0);
   end;
 end;
+
+
+
 
 
 

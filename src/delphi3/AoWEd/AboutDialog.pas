@@ -15,8 +15,7 @@ type
 
   { TAboutDlg (instance size 508, VMT 0042E08C) }
   TAboutDlg = class(TForm)
-  public
-    published
+  published
     Panel1: TPanel; { +01DC }
     OKButton: TButton; { +01E0 }
     Label1: TLabel; { +01E4 }
@@ -25,8 +24,8 @@ type
     Label2: TLabel; { +01F0 }
     Bevel1: TBevel; { +01F4 }
     Translator: TIvTranslator; { +01F8 }
-    public
-    published procedure FormCreate(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+  public
   end;
 
 

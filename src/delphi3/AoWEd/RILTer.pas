@@ -18,6 +18,7 @@ type
 
   { TILTerrainResourceEditForm (instance size 828, VMT 00406D84) }
   TILTerrainResourceEditForm = class(TMultiHexResourceEditForm)
+  published
   public
     procedure vmt84; override;
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;

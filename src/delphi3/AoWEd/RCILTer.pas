@@ -18,8 +18,7 @@ type
 
   { TCombatILTerrainResourceEditForm (instance size 864, VMT 0040B534) }
   TCombatILTerrainResourceEditForm = class(TILTerrainResourceEditForm)
-  public
-    published
+  published
     CombatSettings: TTabSheet; { +033C }
     CPanel: TPanel; { +0340 }
     DefenseValue: TLabel; { +0344 }
@@ -29,10 +28,10 @@ type
     CityWallPanel: TPanel; { +0354 }
     Label10: TLabel; { +0358 }
     CityWallDirectionEdit: TSpin; { +035C }
-    public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure CloseBtnClick(Sender: TObject); public
-    published procedure CityWallDirectionEditUpdate(Sender: TObject); public
+    procedure FormCreate(Sender: TObject);
+    procedure CloseBtnClick(Sender: TObject);
+    procedure CityWallDirectionEditUpdate(Sender: TObject);
+  public
   end;
 
   { TCombatILTerrainResourceEditor (instance size 8, VMT 0040B780) }

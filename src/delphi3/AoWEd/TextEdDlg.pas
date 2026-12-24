@@ -15,12 +15,11 @@ type
 
   { TTextEditDlg (instance size 488, VMT 00421634) }
   TTextEditDlg = class(TForm)
-  public
-    published
+  published
     OKBtn: TButton; { +01DC }
     CancelBtn: TButton; { +01E0 }
     Memo: TMemo; { +01E4 }
-    public
+  public
   end;
 
 

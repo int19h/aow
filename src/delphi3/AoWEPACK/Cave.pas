@@ -415,7 +415,9 @@ begin
 end;
 
 function TEnterCaveEventLog.No: Boolean;
-asm MOV AL,1 end;
+begin
+  Result := True;
+end;
 
 procedure RegisterCave(AEngine: TEngine);
 begin AEngine.RegisterEClasses([TCave, TCaveResource]); end;

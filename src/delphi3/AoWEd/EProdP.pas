@@ -18,15 +18,14 @@ type
 
   { TProductionPlaceEditForm (instance size 568, VMT 0041D6EC) }
   TProductionPlaceEditForm = class(TPlayerConstructionEditForm)
-  public
-    published
+  published
     DefendersModeBox: TComboBox; { +0230 }
     Label2: TLabel; { +0234 }
-    public
+    procedure PlayerComboBoxChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
     function DefendersEnabled: Boolean;
-    published procedure PlayerComboBoxChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
   end;
 
   { TProductionPlaceEditor (instance size 8, VMT 0041D880) }

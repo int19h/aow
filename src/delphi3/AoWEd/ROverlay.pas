@@ -16,14 +16,13 @@ type
 
   { TOverlayObjectResourceEditForm (instance size 840, VMT 004094DC) }
   TOverlayObjectResourceEditForm = class(TILTerrainResourceEditForm)
-  public
-    published
+  published
     CombatTerrainTagPanel: TPanel; { +033C }
     CTTLabel: TLabel; { +0340 }
     CombatTerrainTagEdit: TSpin; { +0344 }
-    public
+    procedure CombatTerrainTagEditChange; { draft }
+  public
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
-    published procedure CombatTerrainTagEditChange; public  { draft }
   end;
 
   { TOverlayObjectResourceEditor (instance size 8, VMT 00409694) }

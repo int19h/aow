@@ -16,8 +16,7 @@ type
 
   { TUnitResourceEditForm (instance size $2DC, VMT 004107E0; $2D4 FRaces, $2D8 FRank) }
   TUnitResourceEditForm = class(TAbstractUnitResourceEditForm)
-  public
-    published
+  published
     StatisticsSheet: TTabSheet; { +0218 }
     Panel3: TPanel; { +021C }
     GroupBox2: TGroupBox; { +0220 }
@@ -65,17 +64,16 @@ type
     AbilityRankTabs: TTabControl; { +02C8 }
     AbilityListBox: TListBox; { +02CC }
     AbilityBtn: TButton; { +02D0 }
-    public
+    procedure FormDestroy(Sender: TObject);
+    procedure RaceBoxChange(Sender: TObject);
+    procedure AbilityBtnClick(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure AbilityRankTabsChange(Sender: TObject);
+  public
     FRaces: TRaceList; { $2D4 }
     FRank: TUnitRank; { $2D8 }
-    F_UnitResourceEditForm_2D9: array[0..2] of Byte;
     procedure SetRank(Rank: TUnitRank);
-    published procedure FormDestroy(Sender: TObject); public
-    published procedure RaceBoxChange(Sender: TObject); public
-    published procedure AbilityBtnClick(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure AbilityRankTabsChange(Sender: TObject); public
   end;
 
   { TUnitResourceEditor (instance size 8, VMT 00410CAC) }

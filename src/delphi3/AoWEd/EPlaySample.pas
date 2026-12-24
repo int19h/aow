@@ -16,17 +16,16 @@ type
 
   { TPlaySampleEditForm (instance size 568, VMT 0041EE50) }
   TPlaySampleEditForm = class(TMoveOnEventForm)
-  public
-    published
+  published
     SampleSheet: TTabSheet; { +0224 }
     SampleGroupBox: TGroupBox; { +0228 }
     SongNameLabel: TLabel; { +022C }
     PlaySong: TSpeedButton; { +0230 }
     SFXManagerBox: TSFXManagerComboBox; { +0234 }
-    public
-    published procedure PlaySongClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
+    procedure PlaySongClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+  public
   end;
 
   { TPlaySampleEditor (instance size 8, VMT 0041F020) }

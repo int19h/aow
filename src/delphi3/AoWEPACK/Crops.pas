@@ -279,7 +279,9 @@ class function TPlayerCropStructure.ClassID: Integer;
 begin Result := $2034E; end;
 
 function TPlayerCropStructure.GetIncome: Integer;
-asm MOVZX EAX,BYTE PTR [EAX+$3C] end;
+begin
+  Result := FIncome;
+end;
 
 procedure TPlayerCropStructure.CropTrampled(Player: Shortint);
 var Race: Integer;

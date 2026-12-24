@@ -18,8 +18,7 @@ type
 
   { TCityEditForm (instance size 608, VMT 00418B78) }
   TCityEditForm = class(TPlayerConstructionEditForm)
-  public
-    published
+  published
     Label2: TLabel; { +0230 }
     NameEdit: TEdit; { +0234 }
     Label6: TLabel; { +0238 }
@@ -32,15 +31,15 @@ type
     DefendersCB: TComboBox; { +0254 }
     Label9: TLabel; { +0258 }
     RaceCB: TComboBox; { +025C }
-    public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure PlayerComboBoxChange;
+    procedure DefendersCBChange(Sender: TObject);
+    procedure RazedBoxClick(Sender: TObject);
+    procedure RaceCBChange(Sender: TObject);
+  public
     procedure UpdateControls;
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure FormClose(Sender: TObject; var Action: TCloseAction); public
-    published procedure PlayerComboBoxChange; public
-    published procedure DefendersCBChange(Sender: TObject); public
-    published procedure RazedBoxClick(Sender: TObject); public
-    published procedure RaceCBChange(Sender: TObject); public
   end;
 
   { TCityEditor (instance size 8, VMT 00418DE0) }

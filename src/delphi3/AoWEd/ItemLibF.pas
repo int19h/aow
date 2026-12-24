@@ -15,8 +15,7 @@ type
 
   { TItemLibraryEditForm: size $234; $230 selected library index. VMT 00420050. }
   TItemLibraryEditForm = class(TForm)
-  public
-    published
+  published
     Panel1: TPanel; { +01DC }
     CloseBtn: TButton; { +01E0 }
     AddBtn: TButton; { +01E4 }
@@ -38,25 +37,25 @@ type
     ToolButton3: TToolButton; { +0224 }
     EditItemBtn: TToolButton; { +0228 }
     Translator: TIvTranslator; { +022C }
-    public
+    procedure AddBtnClick;
+    procedure FormShow;
+    procedure CopyBtnClick;
+    procedure LibraryCBChange;
+    procedure SortOnNamesBtnClick;
+    procedure SortOnTypeBtnClick;
+    procedure NewItemClick;
+    procedure DeleteItemClick;
+    procedure NewLibraryClick;
+    procedure DeleteLibraryClick;
+    procedure CloseBtnClick;
+    procedure LibraryItemGridDblClick;
+    procedure EditItemBtnClick;
+  public
     FLibraryIndex: Integer; { $230 }
     procedure EditItem(Item: TItem; ReadOnly: Boolean);
     procedure EditSelectedItem;
     procedure UpdateLibraries;
     procedure SetLibraryIndex(Index: Integer);
-    published procedure AddBtnClick; public
-    published procedure FormShow; public
-    published procedure CopyBtnClick; public
-    published procedure LibraryCBChange; public
-    published procedure SortOnNamesBtnClick; public
-    published procedure SortOnTypeBtnClick; public
-    published procedure NewItemClick; public
-    published procedure DeleteItemClick; public
-    published procedure NewLibraryClick; public
-    published procedure DeleteLibraryClick; public
-    published procedure CloseBtnClick; public
-    published procedure LibraryItemGridDblClick; public
-    published procedure EditItemBtnClick; public
   end;
 
 
@@ -245,11 +244,12 @@ end;
 
 
 procedure TItemLibraryEditForm.NewItemClick;
-var Dlg: TItemEditForm; Item: TItem;
-begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
+var Dlg: TItemEditForm; Item: TItem; Lib: TItemLibrary;
+begin
   if (FLibraryIndex <> 0) or (AoWHSMap = nil) then
   begin
-    Item := AoWHSSet.FItemLibraries.GetLibrary(FLibraryIndex).CreateItem;
+    Lib := AoWHSSet.FItemLibraries.GetLibrary(FLibraryIndex);
+    Item := Lib.CreateItem;
     Dlg := TItemEditForm.Create(Application);
     if Dlg.EditItem(Item) then LibraryItemGrid.UpdateItems else Item.Free;
     Dlg.Free;

@@ -17,8 +17,7 @@ type
 
   { TTextControlEditForm (instance size 532, VMT 00421798) }
   TTextControlEditForm = class(TForm)
-  public
-    published
+  published
     Panel10: TPanel; { +01DC }
     Label7: TLabel; { +01E0 }
     TextIDEdit: TSpin; { +01E4 }
@@ -31,19 +30,19 @@ type
     Label1: TLabel; { +0200 }
     Label2: TLabel; { +0204 }
     DescriptionEdit: TEdit; { +0208 }
-    public
+    procedure TextIDEditChange;
+    procedure NewTextClick;
+    procedure DeleteTextClick;
+    procedure FindTextClick;
+    procedure TextMemoChange;
+    procedure TextScrollBarChange;
+    procedure DescriptionEditChange;
+  public
     FTextControl: TTextControl; { $20C }
     FText: TTextControlItem; { $210 }
     procedure UpdateScrollBar;
     procedure SetText(Item: TTextControlItem);
     procedure EditTextControl(TextControl: TTextControl);
-    published procedure TextIDEditChange; public
-    published procedure NewTextClick; public
-    published procedure DeleteTextClick; public
-    published procedure FindTextClick; public
-    published procedure TextMemoChange; public
-    published procedure TextScrollBarChange; public
-    published procedure DescriptionEditChange; public
   end;
 
 

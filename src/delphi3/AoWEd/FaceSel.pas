@@ -15,8 +15,7 @@ type
 
   { TFaceSelectionDlg: size $20C; $204 filtered face indices, $208 selected face. VMT 00411AA4. }
   TFaceSelectionDlg = class(TAoWDialog)
-  public
-    published
+  published
     Panel1: TPanel; { +01E0 }
     CancelBtn: TButton; { +01E4 }
     OKBtn: TButton; { +01E8 }
@@ -26,14 +25,14 @@ type
     FacesGrid: TImageDrawGrid; { +01F8 }
     Label1: TLabel; { +01FC }
     Translator: TIvTranslator; { +0200 }
-    public
+    procedure FacesGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
+    procedure FormCreate;
+    procedure FormDeactivate;
+    procedure OKBtnClick;
+  public
     FFaceIndexes: TIntegerList; { $204 }
     FSelectedIndex: Integer; { $208 }
     procedure SetFaceIndex(Index: Integer);
-    published procedure FacesGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState); public
-    published procedure FormCreate; public
-    published procedure FormDeactivate; public
-    published procedure OKBtnClick; public
   end;
 
 

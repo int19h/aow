@@ -101,7 +101,7 @@
     FShowMessageEvents: TEventList; { $A8 }
     FMessageText: string; { $AC }
     FMessageFrame: Byte; { $B0 }
-    F_AbstractAoWHSMap_B1: array[0..2] of Byte;
+    { $B1: 3 alignment bytes }
     FFPS: Integer; { $B4 }
     FMapChangedLockCount: Integer; { $B8 }
     FMapChangedEvents: TEventList; { $BC }
@@ -110,20 +110,17 @@
     FFogEnabled: Boolean; { $C8 }
     FExplorationEnabled: Boolean; { $C9 }
     FShowGrid: Boolean; { $CA; 55778A78 }
-    F_AbstractAoWHSMap_CB: array[0..0] of Byte;
+    { $CB: 1 alignment byte }
     FBackHexagonSelector: TCustomFixedVisibleHS; { $CC }
     FFrontHexagonSelector: TCustomFixedVisibleHS; { $D0 }
     FSelectorX: Shortint; { $D4 }
     FSelectorY: Shortint; { $D5 }
     FHexagonSelectorVisible: Boolean; { $D6 }
-    F_AbstractAoWHSMap_D7: array[0..0] of Byte;
+    { $D7: 1 alignment byte }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     function CreateMouse: HSEngine.THSMapMouse; override;
     procedure TriggerTerrainChangedEvent(const R: Windows.TRect; L: Shortint); override;
-    procedure UpdateStaticScene; override;
-    procedure UpdateDynamicScene; override;
-    procedure NewFrame; override;
     procedure ShowBackHexagonSelector(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; { $EC }
     procedure ShowFrontHexagonSelector(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; { $F0 }
     procedure UpdateHexagonSelector; virtual; { $F4 }
@@ -135,6 +132,9 @@
     function GetHeroItemsOnGround(Hero: THero): TItemList; virtual; { $10C }
     procedure ShowMessage(const Text: string); virtual;
     procedure ShowWarning(const Text: string); virtual;
+    procedure UpdateStaticScene; override;
+    procedure UpdateDynamicScene; override;
+    procedure NewFrame; override;
     procedure PlayCenterAnimation(X, Y, L: Shortint);
     procedure LockMapChangedEvent;
     procedure UnlockMapChangedEvent;

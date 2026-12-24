@@ -588,7 +588,7 @@ procedure TWarpPartyTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwInteger(FWarpLocation.XYL, 30);
-  Stream.rwCreateEObject(TEObject(FArmyID), nil, 31);
+  Stream.rwCreateEObject(FArmyID, nil, 31);
 end;
 
 function TWarpPartyTE.Validate(A1: TAbstractUnit): Boolean;

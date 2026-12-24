@@ -16,6 +16,7 @@ type
 
   { TBridgeResourceEditForm (instance size 804, VMT 00407494) }
   TBridgeResourceEditForm = class(TMapObjectResourceEditForm)
+  published
   public
   end;
 

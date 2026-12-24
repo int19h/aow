@@ -17,15 +17,14 @@ type
 
   { TTerrainResourceEditForm (instance size 840, VMT 00406AAC) }
   TTerrainResourceEditForm = class(TMultiHexResourceEditForm)
-  public
-    published
+  published
     Panel10: TPanel; { +033C }
     Label10: TLabel; { +0340 }
     DecorationComboBox: TComboBox; { +0344 }
-    public
-    published procedure TerrainComboBoxChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure DecorationComboBoxChange(Sender: TObject); public
+    procedure TerrainComboBoxChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure DecorationComboBoxChange(Sender: TObject);
+  public
   end;
 
 

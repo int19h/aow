@@ -17,8 +17,7 @@ type
 
   { TGameSettingsDlg (instance size 568, VMT 0042D8CC) }
   TGameSettingsDlg = class(TForm)
-  public
-    published
+  published
     BottomPnl: TPanel; { +01DC }
     ClientPnl: TPanel; { +01E0 }
     OKBtn: TButton; { +01E4 }
@@ -42,11 +41,11 @@ type
     TurnLimitationLbl: TLabel; { +022C }
     TurnLimitationEdit: TSpin; { +0230 }
     DemoMapCB: TCheckBox; { +0234 }
-    public
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure GameTypeCBChange(Sender: TObject);
+  public
     procedure UpdateGameType;
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure GameTypeCBChange(Sender: TObject); public
   end;
 
 

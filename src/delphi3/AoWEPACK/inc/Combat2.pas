@@ -16,12 +16,8 @@ begin
 end;
 
 function TCombatTypeRequestEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
-asm
-  PUSH EBX
-  PUSH DWORD PTR [EBP+$0C]
-  PUSH DWORD PTR [EBP+8]
-  CALL EventLog.TEventLog.Execute
-  POP EBX
+begin
+  Result := inherited Execute(Mode, Trigger, Done);
 end;
 
 procedure TCombatTypeRequestEventLog.Select(A1: TCombatType);
@@ -339,6 +335,10 @@ end;
 
 
 
+
+
+
+
 procedure TCombatData.AddObject(A1: TCombatObject);
 begin
   Assert((FindID(A1.FID) = nil) and (FindPosition(A1.FPosition) = nil),
@@ -426,7 +426,7 @@ begin
 end;
 
 procedure TCombatEventLog.ReadWrite(Stream: Engine.TEStorageStream);
-begin inherited ReadWrite(Stream); Stream.rwCreateEObject(TEObject(FLogbook), nil, $14); end;
+begin inherited ReadWrite(Stream); Stream.rwCreateEObject(FLogbook, nil, $14); end;
 
 function TCombatEventLog.GetTextColor: TColor;
 var Data: TCombatData;
@@ -509,15 +509,8 @@ begin
 end;
 
 procedure TCombatEventLog.ViewLocation;
-{ needs: EventLog.TEventLog.CenterViewTo has three Byte arguments. }
-asm
-  MOV EDX, [EAX+$18]
-  MOV EDX, [EDX+$10]
-  MOV CL, [EDX+$10]
-  PUSH ECX
-  MOV CL, [EDX+$0C]
-  MOV DL, [EDX+8]
-  CALL EventLog.TEventLog.CenterViewTo
+begin
+  with FLogbook.FFinalData do CenterViewTo(FX, FY, FL);
 end;
 
 procedure DistributeCombatEvent(Logbook: TCombatLogbook; Execute: Boolean);
@@ -902,25 +895,9 @@ begin Self := TDamageEffectCA(Pointer(Self));
 end;
 
 function TDamageEffectCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean Play result despite the unmarked P4 overrides. }
-asm
-  PUSH EBX
-  MOV EBX, EDX
-  XOR EDX, EDX
-  MOV DL, [EBX+$0C]
-  ADD EDX, EDX
-  CMP EDX, [EBX+$14]
-  JNE @@Playing
-  MOV EDX, [EBX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-@@Playing:
-  XOR EAX, EAX
-  MOV AL, [EBX+$0C]
-  ADD EAX, EAX
-  CMP EAX, [EBX+$14]
-  SETG AL
-  POP EBX
+begin
+  if A1.FDelay * 2 = A1.FTime then Execute(A1.FCombat);
+  Result := A1.FDelay * 2 > A1.FTime;
 end;
 
 procedure TDamageEffectCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
@@ -971,12 +948,9 @@ procedure TUpdateHeaderCA.Execute(A1: TCombat);
 begin TCombatData(TCombat(A1).FCombatData).FHeader := F_UpdateHeaderCA_0C; end;
 
 function TUpdateHeaderCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean result; unmarked P4 Play overrides retain procedure drafts. }
-asm
-  MOV EDX, [EDX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-  XOR EAX, EAX
+begin
+  Execute(A1.FCombat);
+  Result := False;
 end;
 
 class function TNewCombatTurnCA.ClassID: Integer;
@@ -1018,21 +992,9 @@ begin
 end;
 
 function TNewCombatRoundCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean result; unmarked P4 Play overrides retain procedure drafts. }
-asm
-  PUSH EBX
-  MOV EBX, EDX
-  CMP DWORD PTR [EBX+$14], 0
-  JNE @@Playing
-  MOV EDX, [EBX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-@@Playing:
-  XOR EAX, EAX
-  MOV AL, [EBX+$0C]
-  CMP EAX, [EBX+$14]
-  SETG AL
-  POP EBX
+begin
+  if A1.FTime = 0 then Execute(A1.FCombat);
+  Result := A1.FDelay > A1.FTime;
 end;
 
 class function TCombatObjectTurnDoneCA.ClassID: Integer;
@@ -1052,21 +1014,9 @@ begin
 end;
 
 function TCombatObjectTurnDoneCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean result; unmarked P4 Play overrides retain procedure drafts. }
-asm
-  PUSH EBX
-  MOV EBX, EDX
-  CMP DWORD PTR [EBX+$14], 0
-  JNE @@Playing
-  MOV EDX, [EBX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-@@Playing:
-  XOR EAX, EAX
-  MOV AL, [EBX+$0C]
-  CMP EAX, [EBX+$14]
-  SETG AL
-  POP EBX
+begin
+  if A1.FTime = 0 then Execute(A1.FCombat);
+  Result := A1.FDelay > A1.FTime;
 end;
 
 class function TMoveWallCA.ClassID: Integer;
@@ -1088,12 +1038,9 @@ begin
 end;
 
 function TMoveWallCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean result; unmarked P4 Play overrides retain procedure drafts. }
-asm
-  MOV EDX, [EDX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-  XOR EAX, EAX
+begin
+  Execute(A1.FCombat);
+  Result := False;
 end;
 
 class function TFleeCA.ClassID: Integer;
@@ -1113,11 +1060,64 @@ begin
 end;
 
 function TFleeCA.Play(A1: TCombatViewer): Boolean;
-{ needs: Boolean result; unmarked P4 Play overrides retain procedure drafts. }
-asm
-  MOV EDX, [EDX+8]
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX+$50]
-  XOR EAX, EAX
+begin
+  Execute(A1.FCombat);
+  Result := False;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

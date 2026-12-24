@@ -18,8 +18,7 @@ type
 
   { TDungeonEditForm (instance size 616, VMT 0041B27C) }
   TDungeonEditForm = class(TExplorationSiteEditForm)
-  public
-    published
+  published
     PrisonersSheet: TTabSheet; { +0240 }
     AutoGeneratePrisBtn: TRadioButton; { +0244 }
     AutoGeneratePrisPanel: TPanel; { +0248 }
@@ -30,16 +29,16 @@ type
     DeletePrisBtn: TButton; { +025C }
     AddPrisBtn: TButton; { +0260 }
     UserDefinedPrisBtn: TRadioButton; { +0264 }
-    public
-    published procedure MainPageControlChange(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure PrisonersModeBoxChange(Sender: TObject); public
-    published procedure AutoGeneratePrisBtnClick(Sender: TObject); public
-    published procedure UserDefinedPrisBtnClick(Sender: TObject); public
-    published procedure AddPrisBtnClick(Sender: TObject); public
-    published procedure DeletePrisBtnClick(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure FormShow(Sender: TObject); public
+    procedure MainPageControlChange(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure PrisonersModeBoxChange(Sender: TObject);
+    procedure AutoGeneratePrisBtnClick(Sender: TObject);
+    procedure UserDefinedPrisBtnClick(Sender: TObject);
+    procedure AddPrisBtnClick(Sender: TObject);
+    procedure DeletePrisBtnClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  public
   end;
 
   { TDungeonEditor (instance size 8, VMT 0041B568) }

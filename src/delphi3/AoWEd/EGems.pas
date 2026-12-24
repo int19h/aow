@@ -18,8 +18,7 @@ type
 
   { TGemsEditForm (instance size 560, VMT 0041A658) }
   TGemsEditForm = class(TAoWMapObjEditForm)
-  public
-    published
+  published
     UserDefined: TRadioButton; { +0210 }
     AutoGenerate: TRadioButton; { +0214 }
     AutoGeneratePanel: TPanel; { +0218 }
@@ -28,13 +27,13 @@ type
     UserDefinedPanel: TPanel; { +0224 }
     Label1: TLabel; { +0228 }
     GemsSpin: TSpin; { +022C }
-    public
-    published procedure GemsSpinChange(Sender: TObject); public
-    published procedure FormCreate(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
-    published procedure AutoGenerateClick(Sender: TObject); public
-    published procedure UserDefinedClick(Sender: TObject); public
-    published procedure GenerateModeBoxChange(Sender: TObject); public
+    procedure GemsSpinChange(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+    procedure OKBtnClick(Sender: TObject);
+    procedure AutoGenerateClick(Sender: TObject);
+    procedure UserDefinedClick(Sender: TObject);
+    procedure GenerateModeBoxChange(Sender: TObject);
+  public
   end;
 
   { TGemsEditor (instance size 8, VMT 0041A898) }

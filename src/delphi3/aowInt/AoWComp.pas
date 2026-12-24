@@ -80,7 +80,7 @@ type
     FToolTipCount, +$AC FRadioIndex, +$B0 FChecked, +$B4 FOwnerItem, +$B8 FOnUpdate, +$C0
     FCaptureInput, +$C4 FOnDebugMessage, +$CC FAOWOwner, +$D0 FChildren (sorted by FPriority),
     +$D4 FAlignment, +$D8 FMasked, +$DC FBltList, +$E0 FDrawList (TaowRect), +$E4 FBltCount, +$E8
-    FDrawCount, +$EC FToolTipLeft, +$F0 FOldRect, +$100 FHidden, +$101 FDoubleBuffered, +$102
+    FDrawCount, +$EC FToolTipLeft, +$F0 FOldLeft..FOldHeight, +$100 FHidden, +$101 FDoubleBuffered, +$102
     FSurfaceValid.
     VMT (after TComponent's): Create, OnChangeText, Validate, SetSize, ReAlign, Setup, Update,
     ClearDrawList, ClearBltList, InvalidateRect, AddBltRect, AddDrawRect, SetOwner, SetWinLeft,
@@ -135,7 +135,7 @@ type
     FBltCount: Integer;
     FDrawCount: Integer;
     FToolTipLeft: Integer;
-    FOldRect: TRect;
+    FOldLeft, FOldTop, FOldWidth, FOldHeight: Integer;
     FHidden: Boolean;
     FDoubleBuffered: Boolean;
     FSurfaceValid: Boolean;
