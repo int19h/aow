@@ -54,11 +54,19 @@ from ctypes import wintypes
 from pathlib import Path
 
 import modules
+from owned import is_reparse as _is_reparse, overlaps as _overlaps, plain_tree as _plain_tree
 
 LOCK = Path(r'D:\Build\locks\original-paths.lock')
 # Directories this module owns. Staging deletes their junctions and empty
 # directories, and refuses to touch them if anything else is inside.
 ROOTS = [Path(r'D:\AoWDev'), Path(r'D:\GEngine')]
+# The one compiler workspace of this machine, next to the lock. checkall.py
+# copies its source snapshot here under the lock and compiles into its `out`,
+# so dcc32 sees the same cwd, -U, -O, -E and -N text whatever --out is.
+WORKSPACE = LOCK.parent / 'original-paths-workspace'
+# The only entries the workspace may hold. Anything else stops the build
+# before a file is written or removed.
+WORKSPACE_ENTRIES = ('src', 'out')
 WAIT = 0.5
 
 
@@ -319,7 +327,7 @@ def original(source_dir):
 
 
 @contextlib.contextmanager
-def staged(source_root, directory, report=print):
+def staged(source_root, directory, report=print, holder=None):
     """Compile in `directory` (under source_root) from its original path.
 
     Yields (cwd, translate, run). cwd is the path text to start dcc32 in.
@@ -331,13 +339,17 @@ def staged(source_root, directory, report=print):
     and returns (returncode, output bytes); every process of the block must
     be started with it, so that none outlives the lock (see the module
     comment). A directory without an ORIGINAL entry compiles as before: its
-    own cwd, the caller's texts and no lock.
+    own cwd and the caller's texts. Without `holder` it takes no lock.
+
+    `holder` is a lock the caller already holds (workspace()). The block
+    then runs every process with holder.run, also for a directory without
+    an ORIGINAL entry, and does not take the lock a second time.
     """
     source_root = Path(source_root).resolve()
     directory = Path(directory).resolve()
     entry = original(directory.relative_to(source_root))
     if entry is None:
-        yield str(directory), lambda path, text: text, run
+        yield str(directory), lambda path, text: text, holder.run if holder is not None else run
         return
     texts = {directory: entry['path']}
     for sub, text in entry.get('search', {}).items():
@@ -347,7 +359,8 @@ def staged(source_root, directory, report=print):
         path = Path(path).resolve()
         return texts.get(path, str(path))
 
-    with lock(report) as holder:
+    held = contextlib.nullcontext(holder) if holder is not None else lock(report)
+    with held as holder:
         for root in ROOTS:
             _clear(root)
         link = Path(entry['path'])
@@ -363,6 +376,71 @@ def staged(source_root, directory, report=print):
             finally:
                 for root in ROOTS:
                     _clear(root)
+
+
+def protected():
+    """The paths this module owns: the workspace, the lock and the junction roots."""
+    return [('the compiler workspace', WORKSPACE), ('the lock', LOCK)] + [('a junction root', root) for root in ROOTS]
+
+
+def refuse_overlap(*paths):
+    """Raise before anything is written when a path is, contains or lies
+    inside the workspace, the lock or a junction root. Another build may
+    hold them; a caller that writes there first (its output directory, a
+    snapshot, a summary or an error report) can erase that build."""
+    for path in paths:
+        for what, owned in protected():
+            if _overlaps(path, owned):
+                raise RuntimeError('%s overlaps %s %s' % (path, what, owned))
+
+
+def _remove_workspace():
+    """Delete the workspace, which only this module writes.
+
+    It must be a plain directory that holds only WORKSPACE_ENTRIES and no
+    reparse point, so the removal cannot follow a link into a tree that is
+    not ours. Anything else stops the build with the workspace untouched.
+    """
+    if not os.path.lexists(WORKSPACE):
+        return
+    if _is_reparse(WORKSPACE) or not WORKSPACE.is_dir():
+        raise RuntimeError('%s is not a workspace directory' % WORKSPACE)
+    unexpected = sorted(child.name for child in WORKSPACE.iterdir() if child.name not in WORKSPACE_ENTRIES)
+    if unexpected:
+        raise RuntimeError('%s holds unexpected entries: %s' % (WORKSPACE, ', '.join(unexpected)))
+    _plain_tree(WORKSPACE)
+    shutil.rmtree(WORKSPACE)
+
+
+@contextlib.contextmanager
+def workspace(source_root, avoid=(), report=print):
+    """Hold the lock with a fresh copy of source_root in the fixed workspace.
+
+    Yields (holder, stage, output): the held lock (pass it to staged()), the
+    copy of source_root, WORKSPACE/src/delphi3, and the empty directory
+    WORKSPACE/out for -E and -N. The paths are the same for every caller, so
+    nothing a compiler sees depends on where the caller keeps its tree. The
+    caller copies what it needs from output before the block ends. Leaving
+    the block, also by an error or Ctrl-C, kills the processes the holder
+    started and then deletes the workspace. Neither source_root nor a path in
+    `avoid` may overlap the workspace: they are checked before any write.
+    """
+    source_root = Path(source_root).resolve()
+    refuse_overlap(source_root, *avoid)
+    _plain_tree(source_root)
+    with lock(report) as holder:
+        try:
+            _remove_workspace()
+            stage = WORKSPACE / 'src' / 'delphi3'
+            shutil.copytree(source_root, stage)
+            output = WORKSPACE / 'out'
+            output.mkdir()
+            yield holder, stage, output
+        finally:
+            try:
+                holder.stop()
+            finally:
+                _remove_workspace()
 
 
 if __name__ == '__main__':

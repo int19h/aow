@@ -41,6 +41,7 @@ import zlib
 
 sys.dont_write_bytecode = True
 import buildgame
+import owned
 import regguard
 
 REPO = Path(__file__).resolve().parents[1]
@@ -362,6 +363,7 @@ def inventory(build):
 
 def prepare(build):
     original, rebuilt = build / 'original', build / 'rebuilt'
+    owned.claim(original, buildgame.GAME_COPY)
     shutil.copytree(buildgame.GAME, original, dirs_exist_ok=True)
     buildgame.install_game(build, rebuilt)
     for name, filename in SCENARIOS.items():

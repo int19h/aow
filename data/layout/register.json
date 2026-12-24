@@ -1,0 +1,140 @@
+{
+  "entries": [
+    {
+      "evidence": "TAoWRegistry.GetLanguage returns alEnglish with MOV AL,1 and a NOP after reading the setting. Natural Pascal gives 8A 04 24. A NOP scan of the shipped routines finds runs only here and in AoWCDInserted.",
+      "id": "lang-getlanguage",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "source": [
+        {
+          "line": 423,
+          "path": "src/delphi3/AoWEPACK/AoWReg.pas",
+          "routine": "TAoWRegistry.GetLanguage",
+          "text": "Result := alEnglish;"
+        },
+        {
+          "line": 424,
+          "path": "src/delphi3/AoWEPACK/AoWReg.pas",
+          "routine": "TAoWRegistry.GetLanguage",
+          "text": "asm NOP end;"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 16260,
+          "length": 3,
+          "shipped_hex": "b00190",
+          "va": 1433422724
+        }
+      ]
+    },
+    {
+      "evidence": "TAoWEngine.Create sets the dictionary language 1 for every explicit language and ORs EDX with 1 in the alAuto arm. Natural Pascal gives 83 CA FF and the values 02 to 05.",
+      "id": "lang-engine-create",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "source": [
+        {
+          "line": 5782,
+          "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
+          "routine": "TAoWEngine.Create",
+          "text": "alAuto: asm or edx,1;"
+        },
+        {
+          "line": 5787,
+          "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
+          "routine": "TAoWEngine.Create",
+          "text": "alSpanish: FDictionary.SetLanguage(1);"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 618679,
+          "length": 3,
+          "shipped_hex": "83ca01",
+          "va": 1434025143
+        },
+        {
+          "file_offset": 618708,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 1434025172
+        },
+        {
+          "file_offset": 618723,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 1434025187
+        },
+        {
+          "file_offset": 618738,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 1434025202
+        },
+        {
+          "file_offset": 618753,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 1434025217
+        }
+      ]
+    },
+    {
+      "evidence": "TMainForm.FormCreate sets the editor dictionary language 1 for every explicit language and adds 1 to EDX in the alAuto arm. Natural Pascal gives 83 CA FF and the values 02 to 05.",
+      "id": "lang-editor-formcreate",
+      "kind": "shipped_content",
+      "module": "AoWEd.exe",
+      "original_sha256": "53626c6124d781d739f14ca8b6d0b39c629ab0e81b6982f983d917e8220bb7a9",
+      "source": [
+        {
+          "line": 584,
+          "path": "src/delphi3/AoWEd/MDIForm.pas",
+          "routine": "TMainForm.FormCreate",
+          "text": "add edx,1;"
+        },
+        {
+          "line": 589,
+          "path": "src/delphi3/AoWEd/MDIForm.pas",
+          "routine": "TMainForm.FormCreate",
+          "text": "alSpanish: AoWEdDictionary.SetLanguage(1);"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 162053,
+          "length": 3,
+          "shipped_hex": "83c201",
+          "va": 4359429
+        },
+        {
+          "file_offset": 162088,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 4359464
+        },
+        {
+          "file_offset": 162106,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 4359482
+        },
+        {
+          "file_offset": 162124,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 4359500
+        },
+        {
+          "file_offset": 162142,
+          "length": 1,
+          "shipped_hex": "01",
+          "va": 4359518
+        }
+      ]
+    }
+  ],
+  "schema": 1
+}
