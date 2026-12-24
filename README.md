@@ -1,28 +1,52 @@
 # aow
 
-Recovered source, documentation, data and tools for Age of Wonders (1999, v1.36), with the goal of a source port.
-This repository holds no game files. The tools read an installed copy of the game, and the build
-script copies it before it replaces anything.
+Recovered Delphi source of Age of Wonders (1999, version 1.36), with the tools and the documentation
+of the recovery. The goal is a source port.
+
+This repository holds no game files. To build or check anything you need your own installed copy of
+the game. The tools only read that copy, and the build takes the pictures, icons and version records
+from it.
 
 ## State
 
-All modules that v1.36 loads are recovered as Delphi 3.02 source under `src/delphi3/` and compile
-with the original compiler. Over those modules, 12,922 of 13,303 functions (97.1 percent, as of
-2026-10-24) compile to the same instructions as the original, with the same control flow and the
-same referenced routines and globals. Of the 381 that differ, some are proven equivalent by a
-checker under named premises, and most of the others have a manual verdict with a written argument
-(`data/equiv-review/`). From this source, `tools/buildgame.py` builds all game packages, `AoW.exe` and `AoWEd.exe`;
-the rebuilt game plays identically to the original in seeded computer-only games (equal save files
-after every turn: seven scenarios for 20 turns, one for 50). `doc/modules.md` has the per-module
-numbers, and `doc/open-items.md` the work that is known to be open.
+`src/delphi3/` holds the source of the 16 packages of the game, of the game itself (`AoW.exe`) and of
+the map editor (`AoWEd.exe`). Built with the original compiler, Delphi 3.02, **all 18 files are equal
+to the shipped files at every byte**. `tools/storecheck.py status` checks this.
+
+Equal files do not make the source the developers' text. This is what is not recovered:
+
+- **Names.** The files hold the names of exported and published things. Names of parameters, local
+  variables, most private fields and most internal routines are ours.
+- **Comments.** The files hold none. All comments are ours.
+- **Some declarations.** For many classes the code and the layout are right, but the exact original
+  declaration is not known: the order or the section of a member, or the name of a type. Delphi puts
+  a hash of the declaration into every export name. So 589 classes carry a computed name that makes
+  the hash right; 39 of them do that for a whole group of classes that use each other. 11 records and
+  47 type names are treated in the same way. The computed names say nothing about the original.
+  `git grep HashFit_h` finds them all, and `data/hash-fits.json` lists the classes. See
+  [tools/exporthash](tools/exporthash/README.md#fits-names-that-are-computed-not-recovered).
+- **Statement forms.** Many routines can be written in more than one way that gives the same code. We
+  cannot tell which one the developers had.
+
+**91 bytes are set after the compile.** The released `AoWEPACK.dpl` was changed after it was linked, and
+the build repeats that. 56 bytes switch off the search for the CD drive: its loop is overwritten, and
+the source has a loop of the same length that calls the same functions. The other 35 blank three texts
+("Europe" and two whose words are lost). `data/layout/register.json` lists these places. It also lists
+three more, where the released files hold a changed language code that no Pascal statement gives; there
+the source has inline assembler.
+
+The third-party packages (Localize, ims and Vcladdon) are not recovered. `src/delphi3/imports/` has
+only their interfaces, and the rebuilt game uses the original files.
+
+`doc/modules.md` describes the modules, and `doc/open-items.md` the work that is known to be open.
 
 ## Repository layout
 
 - `doc/`: documentation of the effort as a whole. `doc/match.md` is the byte-matching workflow and
   what a match proves. `doc/delphi3-codegen.md` catalogs the source forms that change the code that
-  Delphi 3.02 generates. `doc/checker-plan.md` is the design of the equivalence checker.
+  Delphi 3.02 generates.
 - `data/`: data that the tools read and write: the class database, function signatures, symbols,
-  RTTI, forms, field tables and the per-function review verdicts.
+  RTTI, forms, field tables, and the lists that the build and the checks use.
 - `src/`, `tools/`, `tests/`: the recovered source, the tools and the tests.
 
 ## Documentation, data and early tools
@@ -31,10 +55,11 @@ numbers, and `doc/open-items.md` the work that is known to be open.
 - `data/symbols/`: exported units, classes, and methods per package (from `tools/pescan.py` and `tools/symtab.py`).
 - `data/rtti/`: class layouts recovered from Delphi RTTI (from `tools/delphi_rtti.py`).
 - `doc/samples/`: hand-reconstructed Pascal, as examples of the target output.
+- `doc/unit-order.md`: how dcc32 orders the units of a program, and how `AoW.exe` was linked.
 - `doc/persistence.md`: how objects are saved (`ReadWrite` on a storage stream) and the save container.
 - `data/persisted-fields.md`, `data/field-names.md`, `data/field-overrides.md`: field tables per class
   (generated, generated, hand-written). `doc/engine-classes.md` merges them with the RTTI sizes.
-- `data/classes.json`: the class database (1,785 classes across all modules) that the Ghidra typing script consumes.
+- `data/classes.json`: the class database (2,189 classes, those of the Delphi packages included) that the Ghidra typing script consumes.
 - `tools/ghidra/`: headless Ghidra scripts; `ghidra.ps1` wraps `analyzeHeadless` with the local paths.
 
 ## Workflow
@@ -65,64 +90,81 @@ packages under `WINDOWS\SYSTEM`. After the 3.02 patch, `vcl30.dpl`, `vcldb30.dpl
 byte-identical to the game's copies. Recovered units can therefore be compiled with the original compiler and
 compared with the original code byte for byte.
 
-The Python tools import `pefile`, `capstone` and `z3` (the `z3-solver` package). Install them, or put the
-directory that holds them on `PYTHONPATH`.
+The Python tools import `pefile` and `capstone`. Install them, or put the directory that holds them on
+`PYTHONPATH`.
 
 ## Byte-matching
 
-`src/delphi3/` holds one directory per package (the `Engine` unit sits in `src/delphi3/` itself);
-each has a test host `matchtest.dpr` that links its units statically. `tools/match.py` disassembles
-the host and the original module and compares them function by function, with addresses masked
-and branch targets and exception tables compared as offsets inside the function (shared code in
-`tools/match_flow.py`). Because addresses are masked, `tools/addrcheck.py` checks separately that a
-matched function references the same routines and globals. `sh tools/checkall.sh` rebuilds and
-compares the earlier packages from a clean copy. `doc/match.md` has the workflow, what the
-compiler does, and what a match does and does not prove. Example for the Engine unit:
+`src/delphi3/` holds one directory per package (the units of `Enginep.dpl` sit in `src/delphi3/` itself).
+`tools/match.py` disassembles a built module and the original and compares them function by function, with
+addresses masked and branch targets and exception tables compared as offsets inside the function (shared
+code in `tools/match_flow.py`). Because addresses are masked, `tools/addrcheck.py` checks separately that a
+matched function references the same routines and globals. `tools/checkall.py` runs these checks, and those
+of the case tables and calls, for every module of a build:
 
 ```bash
-cd src\delphi3 && C:\Tools\Delphi3\BIN\DCC32.EXE -GD -B "-UIlpack;Gfxepack" matchtest.dpr
+python tools/checkall.py --runtime <build dir> --out <new dir>
 ```
+
+They say which routine is not right while a change is in work. Whether the files are equal is decided by
+`tools/storecheck.py status`. `doc/match.md` has the workflow, what the compiler does, and what a match
+does and does not prove.
+
+The tests of the tools:
 
 ```bash
-python tools/match.py --quiet --alias src/delphi3/match-aliases.json src/delphi3/matchtest.exe src/delphi3/matchtest.map "D:\Games\GOG\Age of Wonders\Enginep.dpl" data/signatures/Enginep.dpl.json TEngine TEObject TENode
+python -B -m unittest discover -s tools/tests -t tools
 ```
 
-## Proving the differing functions
+## Building the game files
 
-`tools/equiv.py` takes the arguments of `tools/match.py` and tries to prove each differing function
-equivalent to the original with z3 (relational translation validation). A verdict is PROVEN,
-"PROVEN under H...", which names the premises it relies on, NOT PROVEN or UNSUPPORTED; anything the
-checker does not model fails closed. `doc/checker-plan.md` defines the premises H1 to H9, the
-observation contract and the steps of its repair plan. `tools/equiv_tests/` holds its regression fixtures:
+You need Windows, Delphi 3.02 (see [Original toolchain](#original-toolchain)), the installed game in
+version 1.36, and Python 3 (3.13 is what we use) with `pefile` and `capstone`. The paths of the game
+and of the compiler are constants at the top of `tools/buildgame.py`; `tools/original_paths.py` has the
+path of the lock file.
+For the time of a build it creates the directories `D:\AoWDev` and `D:\GEngine`, because the shipped
+files contain these paths.
 
 ```bash
-python -B tools/equiv.py --selftest --synthetic-only
-python -B -m unittest discover -s tools -t tools -p "test_*.py"
+python -B tools/buildgame.py build <new build dir>
 ```
 
-`data/equiv-review/<Module>.tsv` records a manual verdict for every differing function the checker
-does not prove, with the argument for it.
+This takes about a minute. The compiler's clock is set to the time that each shipped file records, and
+`AoW.exe` is linked in a second pass ([doc/unit-order.md](doc/unit-order.md)). dcc32 compiles two
+routines of AoWEPACK and one of SoundP in two ways from the same input, so the build repeats these
+packages until the routines are right.
 
-## Building and playing the rebuilt game
+## Checking the result
 
 ```bash
-python tools/buildgame.py build <build dir>
-python tools/buildgame.py install <build dir> <game copy dir>
+python -B tools/storecheck.py status <build dir>
 ```
 
-The first builds every recovered package and both executables (the package and program projects
-are the `.dpk` and `.dpr` files in `src/delphi3/`; `src/delphi3/imports/` holds interface units for
-the third-party packages that stay original at run time). The second copies the installed game and
-replaces the recovered modules in the copy. The forms are built from `data/forms/` at build time.
-The game reads its settings, including its root directory, from
+This compares the 18 files with those of the installed game, byte by byte. It fails when a file that
+`data/strict-status.json` calls identical is not, and it names the routines or data that differ. For a
+closer look:
+
+```bash
+python -B tools/storecheck.py check <build dir>                      # every differing place
+python -B tools/checkall.py --runtime <build dir> --out <new dir>    # routine by routine
+python -B tools/buildgame.py verify <build dir>                      # exports, imports, unit lists
+```
+
+## Playing the rebuilt game
+
+```bash
+python -B tools/buildgame.py install <build dir> <game copy dir>
+```
+
+This copies the installed game and replaces the recovered modules in the copy. The game reads its
+settings, including its root directory, from
 `HKEY_CURRENT_USER\Software\Triumph Studios\Age of Wonders`; point `General\Root Directory` at the
 copy before you run it there. `tools/playtest.py` runs seeded computer-only games in the original
 and the rebuilt copy on a hidden desktop and compares their saves turn by turn.
 
 ## Working method
 
-Each kind of task has a stated measure that says when it is done. Merges keep every existing match and do
-not raise the address-check findings.
+Byte equality is the measure: after any change, the build must pass `tools/storecheck.py status`.
 
 ## Recovered source
 

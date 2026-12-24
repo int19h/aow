@@ -1,75 +1,73 @@
 # Open items in the recovered source
 
-This file lists work on the recovered source that is known to be open. Checker work is in
-[checker-plan.md](checker-plan.md), and the functions that still differ from the original are in
-[../data/equiv-review/](../data/equiv-review/).
+The 18 rebuilt files are equal to the shipped ones at every byte. So every item here is about how the
+source reads or about the tools. After any change to the source, build and run
+`python -B tools/storecheck.py status <build dir>`: all files must stay identical.
 
-## Access classes
+## Declarations that are not known
 
-Four "cracker" classes read protected fields of Engine and HSEngine classes from other units. They
-exist because those fields were private when the other units were recovered. Engine now declares
-the fields protected. Replace each cast with direct access, then run `sh tools/checkall.sh` to make
-sure that the code stays the same:
+589 classes, 11 records and 47 type names carry a computed name, because their original declaration is
+not known. 39 of the classes carry it for a group of classes that use each other, 218 classes together.
+[../data/hash-fits.json](../data/hash-fits.json) lists the classes with what a search has tried, and
+[tools/exporthash/README.md](../tools/exporthash/README.md#fits-names-that-are-computed-not-recovered)
+explains how to replace one: write the declaration without the computed name and run the tool again. A
+right declaration needs no computed name any more.
 
-- `src/delphi3/SoundP/Sound.pas`: `TENodeAccess = class(TECustomNode)`, in the SFX list methods.
-- `src/delphi3/Network/NetworkE.pas`: `TENodeView = class(TECustomNode)`.
-- `src/delphi3/HSEPack/Terrain.pas`: `TENodeAccess = class(TENode)`.
-- `src/delphi3/HSEPack/inc/HSMAP.PAS`: `TMapFieldTandO = class(TECustomNode)`, used to reach
-  `TMapField.FTandO`. Make the field protected in HSEngine instead.
+`Adcpack.dpl` was linked against an older Gfxepack whose declarations are not known either
+([why](../tools/exporthash/README.md#adcpack-was-linked-against-an-older-gfxe)).
 
-## Raw layout views in AoWEPACK
+## Names
 
-AoWEPACK reads some fields through layout views instead of field names. Examples are
-`TRawObject(Pointer(AoWEngine)^).Fields[$48 div 4]`, `PMapState(Pointer(AoWHSMap))^.Day` and
-`TIsoFields(Pointer(Self)^).Sides`. These views were written when the fields had no name, the wrong
-type, or private visibility in another unit. Most of those fields have names now.
+Parameters, local variables and most private fields have names that we chose. A few fields that
+nothing explains still have a name made of their offset, such as `F15C` in `TAOWListBox`.
 
-A survey on 2026-10-24 resolved 147 of the 162 `Fields[$N div 4]` views:
+## Classes and records that only give access to fields
 
-- 130 land on a named public field.
-- 11 land on private fields of `THSMap` and `THSEngine` in HSEngine.
-- 6 are `TArmyHS.FArmy` reads through a variable typed `THexagonSprite`.
+Some units read fields through a helper class or a record that describes the layout, and not
+through the declared field. Examples are `TMapFieldTandO` in `src/delphi3/HSEPack/inc/HSMAP.PAS` and
+`TRawObject(Pointer(AoWEngine)^).Fields[$48 div 4]` in `src/delphi3/AoWEPACK/MapCtrl.pas`. They were written
+when the fields had no name or were private. `data/layout-views.json` lists 178 such places, 124 of them
+in `MapCtrl.pas`. Where the declared field gives the same code, it should replace the view.
 
-Of 62 uses of view records, 33 resolved: 27 on named public fields and 6 on private fields in
-another package. Test compiles with `tools/dcc_probe.py` gave the same code for a view and for
-plain field access. So the views can become plain field access without losing matches. The
-private fields need a visibility change or an accessor, and the `FArmy` reads need a
-`TArmyHS(...)` cast.
+Two other kinds change the generated code, and the shipped code needs them. Keep them unless the build
+stays identical without them:
 
-The pointer views to package variables are different. Examples are `WorldMap: PAoWHSMap =
-@AoWE.AoWHSMap` and `RandomSeed: ^Integer = @System.RandSeed`. They change the generated code
-(rules K02 and K45 in [delphi3-codegen.md](delphi3-codegen.md)), and the matches depend on them.
-Keep them.
+- a cast that reads a global variable again, such as `TIntGfxMod(Pointer(@IntGfxMod)^)` (rules K02 and
+  K45 in [delphi3-codegen.md](delphi3-codegen.md));
+- a class that no code creates, such as `TTabView` in `UnitTabC.pas`: the place of a method in it decides
+  which registers a call uses.
 
-## Unit initialization order
+## Unit order
 
-`tools/buildgame.py` reads the unit initialization table of each original module, and
-`PACKAGEINFO`. It compares both with the rebuilt modules and writes `initialization-order.json`.
-The order read from the original modules is in `data/initialization-order.json` (`tools/portdata/make_init_order.py`). In modules that import AoWEPACK, some units come before units that their recovered uses clauses name, for example AoWReg and Sound in AoW.exe. Either the table is not strict dependency order, or our uses clauses differ from the originals; check this.
+Solved: all 18 modules have the original's unit table, code order, import tables and `PACKAGEINFO` order.
+[unit-order.md](unit-order.md) explains how dcc32 orders units, and why `AoW.exe` is linked in another
+way than the other modules. The table is not in strict dependency order: units that use each other through their
+implementation parts can stand either way, and a unit that was already in the compiler's memory reads its
+`uses` clauses backwards.
+
+`tools/buildgame.py` compares the unit initialization table and `PACKAGEINFO` of each original module
+with the rebuilt one and writes `initialization-order.json` and `package-metadata.json`. The order read
+from the original modules is in `data/initialization-order.json` (`tools/portdata/make_init_order.py`).
+
+What the file does not show is which `uses` entries the original had where several clauses give the same order.
 
 ## classes.json is incomplete
 
 [../data/classes.json](../data/classes.json) lists only some fields of some classes. For example,
-it lists 84 fields of `TAoWHSMap`, where the source declares 120 with offsets. The source class
+it lists 84 fields of `TAoWHSMap`, where the source declares 121. The source class
 declarations are the authority for field names and offsets.
-
-## Forms that do not convert back exactly
-
-`tools/buildgame.py` converts the text forms in `data/forms/` with `convert.exe`. Three AoWEd forms come back 3 bytes shorter than the originals, because `convert.exe` drops the child position `[n]` of a non-inherited `object`. The build does not compare the rebuilt forms with the originals.
 
 ## Stubbed-out routines
 
-`data/placeholders.json` (from `tools/placeholders.py`) lists a routine when its source is empty, a
-constant (including a negative literal or an enum-shaped name), an `inherited` call (including a
-typecast or a qualified one), a run of only those statements, or marked as a placeholder, and the
-original at the paired address is a real body. Five routines, all unreached: no recovered module
-calls them, and v1.36 does not load AbilityP.
+Five routines have an empty body in our source and a real one in the original. Nothing calls them, and
+v1.36 does not load AbilityP:
 
 - AbilityP `RegisterUnitAbilities` (1987 bytes), `RegisterShootAbilities` (843),
   `RegisterStrikeAbilities` (479), `RegisterImmunityAbilities` (463), `RegisterMoveAbilities` (410).
 
-`ConstructRoad` matches the original and is not a stub. 1,365 other paired routines with that
-shape match the original, so they are not open. 295 original routines have no source counterpart.
-241 of those still have a `FUN_` name, and 51 are the packages' `@GetPackageInfoTable`,
-`@PackageLoad` and `@PackageUnload` exports. The coverage command and the counts from the same
-sweep are in `doc/match.md`.
+Nothing compiles `src/delphi3/AbilityP` at present: it has no package project, and no check reads it.
+
+## Tools
+
+- `match.py`, `addrcheck.py`, `casecheck.py` and `callcheck.py` compare routines and do not compare the
+  contents of tables that a routine reads. `storecheck.py` compares every byte.
