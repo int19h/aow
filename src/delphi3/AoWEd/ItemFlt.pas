@@ -5,9 +5,9 @@ unit ItemFlt;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, ItemCtrl, AoWE;
+  Classes, Controls, Forms,
+  AoWE, IvMulti, ItemCtrl;
 
 type
   TItemFloater = class;
@@ -28,8 +28,8 @@ type
 
 var ItemFloater: TItemFloater; { AoWEd 00415D8C }
 implementation
-
-uses EItem;
+uses
+  EItem;
 
 procedure TItemFloater.FormShow;
 begin

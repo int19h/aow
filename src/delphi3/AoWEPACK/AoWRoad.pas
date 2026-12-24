@@ -29,8 +29,8 @@ type
     Reserved: array[0..15] of Byte;
     Transitions: Byte;
   end;
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
+
 
 procedure TAoWRoad.UpdateTransitions;
 var
@@ -70,7 +70,7 @@ begin
   if FTransitions and $14 = $14 then
     FTransitions := FTransitions and $EB + $40;
   if OldTransitions <> FTransitions then
-    WorldMap^.InvalidateStaticScene(TMapField(Owner).Xhx, TMapField(Owner).Yhx, TMapField(Owner).Lhx);
+    AoWE.AoWHSMap.InvalidateStaticScene(TMapField(Owner).Xhx, TMapField(Owner).Yhx, TMapField(Owner).Lhx);
 end;
 
 procedure RegisterAoWRoad(AEngine: TEngine);

@@ -39,8 +39,8 @@ type
     Reserved: array[0..29] of Byte;
     Severity: Byte;
   end;
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
+
 
 procedure TAoWTerrain.ValidateDenseVegetationBurned(Info: Pointer);
 var
@@ -70,7 +70,7 @@ var
   OldOwner: TECustomNode;
 begin
   if Owner.FindOwnedChild($2077E) = nil then
-    if WorldMap^.Random(20) = 0 then
+    if AoWE.AoWHSMap.Random(20) = 0 then
     begin
       R := FindCompatibleResource(TTerrainMOR(FResource).TerrainType, 1, 0);
       if R <> nil then

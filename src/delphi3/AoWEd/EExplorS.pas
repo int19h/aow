@@ -7,9 +7,9 @@ unit EExplorS;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, ExploreS, UnitFlt, EAoWMO, UnitGrid;
+  Windows, Classes, Graphics, Controls, Menus, Forms, StdCtrls, ExtCtrls, GFXE,
+  ComCtrls, ImageLib, Engine, ExploreS, AoWE, UnitGrid, UnitFlt, EAoWMO, AoWMapEF;
 
 type
   TExplorationSiteEditForm = class;
@@ -56,7 +56,7 @@ type
 
 
 implementation
-
+uses UnitTabC, EConstr;
 class function TExplorationSiteEditor.EditorClassID: Integer;
 begin Result := $203C1; end;
 

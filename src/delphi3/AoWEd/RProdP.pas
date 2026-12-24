@@ -5,9 +5,9 @@ unit RProdP;
   TProdPlaceResEditForm $38C bytes; inherited $308 is the resource. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, PrdPlace, RPlayerStructure, UnitIGrd;
+  Classes, Controls, Forms, StdCtrls, ComCtrls, Engine, HSEngine,
+  PrdPlace, AoWE, UnitIGrd, RMapObj, RMultiHx, RConstr, RPlayerStructure;
 
 type
   TProdPlaceResEditForm = class;
@@ -41,8 +41,8 @@ type
 
 
 implementation
-
-uses UnitFlt;
+uses
+  UnitTabC, UnitFlt;
 
 class function TProductionPlaceResourceEditor.EditorClassID: Integer;
 begin

@@ -9,6 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
 type
+  TMineMode = set of (mmRazed);
   TMine = class;
   TMineResource = class;
 
@@ -59,7 +60,7 @@ type
     Reserved: array[0..19] of Byte;
     ImageIndex: Integer;
   end;
-const WorldMap: PMineMap = @AoWE.AoWHSMap;
+
 
 constructor TMine.Create(AOwner: Engine.TECustomNode);
 begin
@@ -106,7 +107,7 @@ begin
         else if ValidAttackRelation(Info.Player,
           Info.IndependentRelation, Shortint(Byte(FPlayer)), 0) then
         begin
-          CandidatePriority := 50 - WorldMap^.FPlayers.GetPlayers(Info.Player).FIncome div 2;
+          CandidatePriority := 50 - AoWE.AoWHSMap.FPlayers.GetPlayers(Info.Player).FIncome div 2;
           if CandidatePriority < 25 then CandidatePriority := 25;
           if CandidatePriority > 75 then CandidatePriority := 75;
         end;
@@ -124,11 +125,11 @@ begin
     if moActivated in FStatus then
     begin
       if FPlayer <> -1 then
-        TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
+        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
           UnregisterIncomeSource(FIncomeSource);
       inherited SetPlayer(Player);
       if FPlayer <> -1 then
-        TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
+        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
           RegisterIncomeSource(FIncomeSource);
     end
     else inherited SetPlayer(Player);
@@ -138,14 +139,14 @@ procedure TMine.Activate;
 begin
   inherited Activate;
   if FPlayer <> -1 then
-    TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
+    TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
       RegisterIncomeSource(FIncomeSource);
 end;
 
 procedure TMine.Deactivate;
 begin
   if FPlayer <> -1 then
-    TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
+    TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(Byte(FPlayer))).
       UnregisterIncomeSource(FIncomeSource);
   inherited Deactivate;
 end;

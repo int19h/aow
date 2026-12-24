@@ -47,8 +47,8 @@ type
     property Engine: TEngine read FEngine write SetEngine;
   end;
 
-var
-  DebugMessageDlg: TDebugMessageDlg;
+
+
 
 implementation
 

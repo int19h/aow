@@ -75,7 +75,7 @@ end;
 class function TArmyView.ClassID: Integer;
 begin Result := $20219; end;
 
-function TArmyView.GetConcealedForPlayer(Player: Shortint): Boolean;
+function TArmyView.GetConcealedforPlayer(Player: Shortint): Boolean;
 begin Result := (FConcealedForPlayers shr (Player - 1)) and 1 <> 0; end;
 
 procedure TArmyView.SetConcealedForPlayer(Player: Shortint; Value: Boolean);
@@ -86,7 +86,7 @@ begin
   else FConcealedForPlayers := FConcealedForPlayers and not Word(Mask);
 end;
 
-function TArmyView.GetUnitConcealedForPlayer(Index: Integer; Player: Shortint): Boolean;
+function TArmyView.GetUnitConcealedforPlayer(Index: Integer; Player: Shortint): Boolean;
 begin Result := (FUnitConcealment[Index] shr (Player - 1)) and 1 <> 0; end;
 
 procedure TArmyView.SetUnitConcealedForPlayer(Index: Integer; Player: Shortint; Value: Boolean);
@@ -5310,7 +5310,7 @@ begin
     FItems.Clear;
     for I := 1 to Ord(FGenerateMode) do
     begin
-      Item := AoWHSMap.FItemControl.GenerateItem([itHead, itTorso, itAttack, itDefense, itRing, itUse], 0, $FFFF);
+      Item := AoWHSMap.FItemControl.GenerateItem(itAll, 0, $FFFF);
       if Item <> nil then Item.SetOwner(FItems);
     end;
     FItems.FOnChanged := ItemsChanged;
@@ -5344,7 +5344,7 @@ begin
   FFrame := -1;
 end;
 function P2CreateStrikeEnhancement(ID: Integer; const Name: string; Selection: TAbilitySelectionTypes): TStrikeEnhancementAbility; var Ability: TStrikeEnhancementAbility; begin Ability := TStrikeEnhancementAbility.Create(nil); Ability.FSelectionTypes := Selection; Ability.FAbilityID := ID; Ability.FAbilityName := Name; Result := Ability; end;
-procedure TWorldFXHS.Deactivate;
+procedure TWorldFXHS.DeActivate;
 begin
   AoWHSMap.NewFrameEvents.Remove(NewFrame);
   inherited Deactivate;

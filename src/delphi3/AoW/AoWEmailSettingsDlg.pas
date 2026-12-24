@@ -6,7 +6,7 @@ unit AoWEmailSettingsDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Classes, Forms, IvMulti, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TEmailSettingsDlg = class;
@@ -42,9 +42,23 @@ type
   end;
 
 
+procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
+
+var
+  EmailSettingsDlg: TEmailSettingsDlg;
+
 implementation
 
-uses AoWE;
+uses Windows, AoWE, AoWReg;
+
+procedure ShowEmailSettings(Dialog: TEmailSettingsDlg);
+begin
+  Dialog.LocalEmailAddressEdit.Text := AoWEngine.FRegistry.GetLocalEmailAddress;
+  Dialog.SMTPServerEdit.Text := AoWEngine.FRegistry.GetSMTPServer;
+  Dialog.AttachmentDirectoryEdit.Text := AoWEngine.FRegistry.GetAttachmentDirectory;
+  Dialog.Dlg.Visible := True;
+end;
+
 
 procedure TEmailSettingsDlg.OKBtnClick(Sender: TObject);
 begin

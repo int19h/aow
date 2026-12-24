@@ -7,7 +7,7 @@ unit AoWCityJoinDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWWindow;
+  Classes, Forms, GFXE, IvMulti, AoWE, EventLog, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWWindow;
 
 type
   TCityJoinDlg = class;
@@ -48,9 +48,12 @@ type
   end;
 
 
+var
+  CityJoinDlg: TCityJoinDlg;
+
 implementation
 
-uses AoWWinMan;
+uses ImageLib, AoWWinMan;
 
 procedure TCityJoinDlg.FinishDialog;
 var

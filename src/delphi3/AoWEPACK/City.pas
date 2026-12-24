@@ -23,7 +23,6 @@ type
   TAICityFortifyBudget = class;
   TCityAIPA = class;
   TCityProductionEventLog = class;
-  TRegistrator = class;
 
   TCivilStatus = (csUnruly, csUnrest, csStable, csContent, csCheerful, csOppressed, csSlavery);  { ot=1 }
   TCityEnchantmentID = (ceiFountainOfLife, ceiGoldRush, ceiAntiMagicShell, ceiWarmonger);  { ot=1 }
@@ -62,7 +61,7 @@ type
     FCity: TCity; { $0C }
     FModeStartFrame: Integer; { $10 }
     FMode: TCityOverlayMode; { $14 }
-    FShellAnimation: (saSetup, saFade); { $15 }
+    FShellAnimation: Byte; { $15 }
     F_CityOverlayHS_16: array[0..1] of Byte;
     FShellEndFrame: Integer; { $18 }
     function GetShowPriority: Integer; override;
@@ -335,26 +334,29 @@ type
     function GetCity: TCity;
   end;
 
-  { TRegistrator (instance size 4, VMT 557AF144): no added fields. }
-  TRegistrator = class(TObject)
-  public
-    class procedure MapLoaded(Sender: TObject);
-  end;
-
 function ProductionIDToCityAction(ID: Integer): TCityAction;
 function CityActionToProductionID(Action: TCityAction): Integer;
 function RaceInCity(Race, Player: Shortint): Boolean;
 function UnitLevelToCityLevel(Level, Size: Integer): Integer;
 function PlayerCities(Player: Shortint): Integer;
-function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
+function CityIncome(Player: Shortint): Integer;
+const
+  CityUpgradeCost: array[1..4] of Byte = (250, 250, 250, 250);
+  CityUpgradeStoneWallCost: array[1..4] of Byte = (20, 40, 60, 80);
+  CityUpgradeWoodenWallCost: array[1..4] of Byte = (20, 40, 60, 80);
+  TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
 
 implementation uses Pad;
 
+type
+  TRegistrator = class(TObject)
+  public
+    class procedure MapLoaded(Sender: TObject);
+  end;
 
 const
-  UpgradePrices: array[1..4] of Byte = (250, 250, 250, 250);
-  WoodWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
-  StoneWallPrices: array[1..4] of Byte = (20, 40, 60, 80);
+  saSetup = 0;
+  saFade = 1;
 
 function TCityProductionControl.CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean;
 begin
@@ -1297,7 +1299,7 @@ begin
 end;
 
 function TCity.UpgradeCost: Integer;
-begin Result := UpgradePrices[GetSize]; end;
+begin Result := CityUpgradeCost[GetSize]; end;
 
 function TCity.UpgradeTime: Integer;
 begin
@@ -1337,8 +1339,8 @@ end;
 function TCity.FortifyCost: Integer;
 begin
   case FWallType of
-    0: Result := WoodWallPrices[GetSize];
-    1: Result := StoneWallPrices[GetSize];
+    0: Result := CityUpgradeWoodenWallCost[GetSize];
+    1: Result := CityUpgradeStoneWallCost[GetSize];
   else Result := -1;
   end;
 end;
@@ -1776,9 +1778,9 @@ begin
   begin
     List.Add(SysUtils.Format(TranslateRStr(AoWE.RaceRelationXRStr),
       [TranslateRStr(AoWE.TStatusRStr[AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer)])]));
-    if TerrainType in AoWE.RaceTerrain[FRace].Penalty then
+    if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Penalty then
       List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainPenaltyXRStr), [AoWE.AoWHSSet.TerrainTypes[TerrainType]]));
-    if TerrainType in AoWE.RaceTerrain[FRace].Bonus then
+    if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Bonus then
       List.Add(SysUtils.Format(TranslateRStr(AoWE.TerrainBonusXRStr), [AoWE.AoWHSSet.TerrainTypes[TerrainType]]));
     Predictor := TCombatPredictor.Create;
     Armies := TArmyHSList.Create(nil);
@@ -1833,8 +1835,8 @@ begin
     Value := Value + FWallType * 5 + FUpgradeLevel * 5;
     if FRace >= 0 then
     begin
-      if TerrainType in AoWE.RaceTerrain[FRace].Penalty then Inc(Value, -10);
-      if TerrainType in AoWE.RaceTerrain[FRace].Bonus then Inc(Value, 10);
+      if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Penalty then Inc(Value, -10);
+      if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Bonus then Inc(Value, 10);
       Predictor := TCombatPredictor.Create;
       ArmyValue := 0;
       Armies := TArmyHSList.Create(nil);
@@ -2184,9 +2186,9 @@ repeat Combat:=Combat; until True; end;
 
 function TCity.GetObtainValue: Integer;
 begin
-  Result := UpgradePrices[GetSize] * FUpgradeLevel;
-  if FWallType = 1 then Inc(Result, WoodWallPrices[GetSize]);
-  if FWallType = 2 then Result := Result + WoodWallPrices[GetSize] + StoneWallPrices[GetSize];
+  Result := CityUpgradeCost[GetSize] * FUpgradeLevel;
+  if FWallType = 1 then Inc(Result, CityUpgradeWoodenWallCost[GetSize]);
+  if FWallType = 2 then Result := Result + CityUpgradeWoodenWallCost[GetSize] + CityUpgradeStoneWallCost[GetSize];
 end;
 
 function TCity.JoinAmount(Player: Shortint): Integer;

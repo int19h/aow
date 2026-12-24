@@ -5,9 +5,9 @@ unit NewMapDialog;
   TNewMapDlg: published controls $1DC..$224; no additional fields. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti;
+  Forms, Dialogs, Controls, Classes, StdCtrls, ExtCtrls, LicenseF, IvMulti, DisplayC, ImgLComp, HSSEdit, HSMEdit,
+  EResGrid, UnitGrid, AoWTC, UnitIGrd, UnitTabC, HeroGrid, ItemGrid, LeadrGrd, SpinEdit, ItemCtrl, HeroCtrl, HSEngine, ComCtrls;
 
 type
   TNewMapDlg = class;
@@ -43,8 +43,8 @@ type
 
 
 implementation
-
-uses AoWE;
+uses
+  AoWE;
 
 procedure TNewMapDlg.CreateMap;
 var Settings: TAoWNewHSMapSettings;

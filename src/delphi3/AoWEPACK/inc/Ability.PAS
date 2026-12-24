@@ -2135,7 +2135,7 @@ begin
     for I := 0 to Count - 1 do
       if List^[I] <> nil then
         if (TAbility(List^[I]).FSelectionTypes * Types <> []) or
-          ((Types = [Low(TAbilitySelectionType)..High(TAbilitySelectionType)]) and
+          ((Types = astAll) and
           (TAbility(List^[I]).FSelectionTypes = [])) then
           Text.AddObject(TAbility(List^[I]).GetName(nil), TObject(I));
 end;

@@ -7,7 +7,7 @@ unit AoWCampaignJoin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWMemo, AoWPanel, aowUserDrawBox, AoWE;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWButton, AoWMemo, AoWPanel, aowUserDrawBox, AoWE;
 
 type
   TCampaignJoinDlg = class;
@@ -50,9 +50,51 @@ type
   end;
 
 
+procedure StartCampaignJoin(Dialog: TCampaignJoinDlg; Faction: Integer);
+
+var
+  CampaignJoinDlg: TCampaignJoinDlg;
+
 implementation
 
-uses E3Globals, E2Globals, E1GameFlow, AoWExeForms;
+uses Windows, Engine, ImageLib, FontMod, aowIntGfxMod, AoWWorldMap, AOWTitleWindow, AoWBaseWin, WMCampaign, AoWLeaderSetup;
+
+procedure StartCampaignJoin(Dialog: TCampaignJoinDlg; Faction: Integer);
+var
+  Lines: TStringList;
+  Campaign: TWMCampaign;
+  Index, I: Integer;
+  Preview: TAoWHSMap;
+begin
+  Dialog.ResetCampaignJoin;
+  Dialog.FFaction := Faction;
+  Dialog.FStage := 0;
+  Lines := TStringList.Create;
+  case Dialog.FFaction of
+    0: begin
+         LoadWorldCampaign(AoWWorldMap.WorldMap, 'Keepers.cam');
+         Dialog.CharGenPnl.ILIndexTexture := 10;
+         AoWHSSet.FTextControl.RetrieveText(10, Lines);
+       end;
+    1: begin
+         LoadWorldCampaign(AoWWorldMap.WorldMap, 'Storm.cam');
+         Dialog.CharGenPnl.ILIndexTexture := 11;
+         AoWHSSet.FTextControl.RetrieveText(11, Lines);
+       end;
+  end;
+  ParseFontText(Lines.Text, Dialog.FScrollText, FontModule.AoW15WhiteGrey, 300);
+  Campaign := AoWWorldMap.WorldMap.GetCampaign;
+  Index := Campaign.FScenarios.IndexOfID(GetCampaignScenario(Campaign, 0).FPaths[0]);
+  Preview := TAoWHSMap(AoWEngine.CreatePreviewHSM(AoWEngine.StartupDirectory +
+    'Scenario\Campaign\' + GetCampaignScenario(AoWWorldMap.WorldMap.GetCampaign, Index).FFileName));
+  I := 0;
+  { Original uses the preview map child count as the player-search bound. }
+  while (I < Preview.Count) and (Ord(Preview.FPlayers.GetPlayers(I).FPlayerType) <> 0) do Inc(I);
+  Dialog.FLeader.Assign(Preview.FPlayers.GetPlayers(I).FLeaderSetup, AoWEngine);
+  Preview.Free;
+  Lines.Free;
+end;
+
 
 procedure TCampaignJoinDlg.CampaignJoinDlgCreate;
 begin
@@ -90,7 +132,7 @@ begin CustomizeLeader; end;
 
 procedure TCampaignJoinDlg.DefaultBtnClick;
 begin
-  E3Globals.WorldMap.GetCampaign.FTransferSettings.SetLeader(FLeader);
+  AoWWorldMap.WorldMap.GetCampaign.FTransferSettings.SetLeader(FLeader);
   FinishSelection;
 end;
 
@@ -150,7 +192,7 @@ begin
   if FStatus = lssDone then
   begin
     Leader := TLeader(FOriginalLeader.Copy(AoWEngine));
-    E3Globals.WorldMap.GetCampaign.FTransferSettings.SetLeader(Leader);
+    AoWWorldMap.WorldMap.GetCampaign.FTransferSettings.SetLeader(Leader);
     Leader.Release;
     FinishSelection;
   end
@@ -190,7 +232,7 @@ procedure TCampaignJoinDlg.ResetCampaignJoin;
 begin
   CharGenPnl.Visible := True;
   LeaderTypePnl.Visible := False;
-  E3Globals.TitleWindow.TitleWin.Visible := True;
+  AOWTitleWindow.TitleWindow.TitleWin.Visible := True;
   ScrollTextDB.Visible := True;
   FScrollDelay := 0;
   FScrollPosition := 0;
@@ -200,7 +242,7 @@ end;
 procedure TCampaignJoinDlg.FinishSelection;
 begin
   CharGenPnl.Visible := False;
-  ShowCampaignMap(E3Globals.WorldMap);
+  ShowCampaignMap(AoWWorldMap.WorldMap);
 end;
 
 end.

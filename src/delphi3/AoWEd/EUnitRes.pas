@@ -5,9 +5,9 @@ unit EUnitRes;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AlgnmBox, EAUnitRes, RaceBox, SpinEdit;
+  Classes, Controls, Forms, StdCtrls, ExtCtrls, ComCtrls, Engine,
+  AoWE, SpinEdit, ResEForm, AoWREFrm, EAUnitRes, RaceBox, AlgnmBox;
 
 type
   TUnitResourceEditForm = class;
@@ -86,8 +86,8 @@ type
 
 
 implementation
-
-uses SelAbDlg;
+uses
+  SelAbDlg;
 
 class procedure TUnitResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin

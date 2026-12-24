@@ -7,7 +7,7 @@ unit AoWPOP3Dlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, IvMulti, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TPOP3Dlg = class;
@@ -56,9 +56,12 @@ type
   end;
 
 
+var
+  POP3Dlg: TPOP3Dlg;
+
 implementation
 
-uses AoWE, AoWWinMan, E1GameFlow;
+uses Windows, SysUtils, AoWE, AoWWinMan, AoWReg, AoWVideoDlg, agConst, agtypes, msCls, msaddred, msmsgcls, msutils, msmime, agwsock, agrasAPI, agRasCmp, agsocket, msconst, mspop3cl, msnwscls, msuucode, mspars, msmsg, msmb, mspop3, mssmtp;
 
 
 procedure TPOP3Dlg.ResetSearch;

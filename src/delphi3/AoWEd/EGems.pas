@@ -7,9 +7,9 @@ unit EGems;
 {$R-,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Gems, AoWE, EAoWMO, SpinEdit;
+  Classes, Graphics, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, Engine, Gems, AoWE, SpinEdit, EAoWMO, AoWMapEF;
 
 type
   TGemsEditForm = class;
@@ -46,7 +46,7 @@ type
 
 
 implementation
-
+uses EConstr;
 class procedure TGemsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TGemsEditForm.vmt90(Obj, Done);

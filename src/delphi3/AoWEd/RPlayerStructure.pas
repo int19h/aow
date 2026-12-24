@@ -5,9 +5,9 @@ unit RPlayerStructure;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RConstr;
+  Classes, Controls, Forms, Engine,
+  HSEngine, RMapObj, RConstr, RMultiHx;
 
 type
   TPlayerStructureResourceEditForm = class;
@@ -28,7 +28,7 @@ type
 
 
 implementation
-
+uses UnitFlt;
 class function TPlayerStructureResourceEditor.EditorClassID: Integer;
 begin Result := $2034D; end;
 

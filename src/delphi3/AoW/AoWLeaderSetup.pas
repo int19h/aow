@@ -6,7 +6,7 @@ unit AoWLeaderSetup;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWButton, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWE, AoWButton, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll;
 
 type
   TLeaderSetupWin = class;
@@ -263,7 +263,7 @@ var
 
 implementation
 
-uses AoWUnit, AoWExeForms, aowSetupEvents, AoWWinMan, E2Globals;
+uses Windows, SysUtils, Engine, AoWWinMan, AoWInfoBanner, aowIntGfxMod, AoWBaseWin, aowSetupEvents, AOWTitleWindow, AoWMessageDlg;
 
 
 procedure TLeaderSetupWin.LeaderSetupWinCreate;

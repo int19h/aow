@@ -26,8 +26,8 @@ type
     procedure FormCreate(Sender: TObject);
   end;
 
-var
-  GFXEDiagnoseDlg: TGFXEDiagnoseDlg;
+
+
 
 implementation
 

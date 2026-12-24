@@ -35,14 +35,14 @@ implementation
 const
   NoneRStr: string = 'None'; { needs: missing AoWE.NoneRStr }
 
-const
-  AlignAll: ^TAlignments = @AoWE.alsAll;
-  AlignPureGood: ^TAlignments = @AoWE.alsPureGood;
-  AlignGood: ^TAlignments = @AoWE.alsGood;
-  AlignPureNeutral: ^TAlignments = @AoWE.alsPureNeutral;
-  AlignNeutral: ^TAlignments = @AoWE.alsNeutral;
-  AlignEvil: ^TAlignments = @AoWE.alsEvil;
-  AlignPureEvil: ^TAlignments = @AoWE.alsPureEvil;
+
+
+
+
+
+
+
+
 
 constructor TAlignmentBox.Create(AOwner: Classes.TComponent);
 begin
@@ -55,13 +55,13 @@ begin
   Items.Clear;
   if FSetMode then
   begin
-    Items.AddObject(AoWE.TranslateRStr(AoWE.NoneRStr), TObject(AoWE.AlsToInt(AlignAll^)));
-    Items.AddObject(AoWE.TranslateRStr(PureGoodRStr), TObject(AoWE.AlsToInt(AlignPureGood^)));
-    Items.AddObject(AoWE.TranslateRStr(GoodRStr), TObject(AoWE.AlsToInt(AlignGood^)));
-    Items.AddObject(AoWE.TranslateRStr(PureNeutralRStr), TObject(AoWE.AlsToInt(AlignPureNeutral^)));
-    Items.AddObject(AoWE.TranslateRStr(NeutralRStr), TObject(AoWE.AlsToInt(AlignNeutral^)));
-    Items.AddObject(AoWE.TranslateRStr(EvilRStr), TObject(AoWE.AlsToInt(AlignEvil^)));
-    Items.AddObject(AoWE.TranslateRStr(PureEvilRStr), TObject(AoWE.AlsToInt(AlignPureEvil^)));
+    Items.AddObject(AoWE.TranslateRStr(AoWE.NoneRStr), TObject(AoWE.AlsToInt(AoWE.alsAll)));
+    Items.AddObject(AoWE.TranslateRStr(PureGoodRStr), TObject(AoWE.AlsToInt(AoWE.alsPureGood)));
+    Items.AddObject(AoWE.TranslateRStr(GoodRStr), TObject(AoWE.AlsToInt(AoWE.alsGood)));
+    Items.AddObject(AoWE.TranslateRStr(PureNeutralRStr), TObject(AoWE.AlsToInt(AoWE.alsPureNeutral)));
+    Items.AddObject(AoWE.TranslateRStr(NeutralRStr), TObject(AoWE.AlsToInt(AoWE.alsNeutral)));
+    Items.AddObject(AoWE.TranslateRStr(EvilRStr), TObject(AoWE.AlsToInt(AoWE.alsEvil)));
+    Items.AddObject(AoWE.TranslateRStr(PureEvilRStr), TObject(AoWE.AlsToInt(AoWE.alsPureEvil)));
   end
   else
   begin

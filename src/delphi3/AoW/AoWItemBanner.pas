@@ -7,7 +7,7 @@ unit AoWItemBanner;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll, aowUserDrawBox;
+  Forms, GFXE, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll, aowUserDrawBox;
 
 type
   TItemBanner = class;
@@ -41,7 +41,7 @@ var
   ItemBanner: TItemBanner;
   ItemID: Integer;
 
-implementation
+implementation uses SysUtils, Classes, Engine, AoWE, AoWWinMan;
 
 procedure TItemBanner.IBannerPopupShow(Sender: TObject);
 var

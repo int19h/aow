@@ -1456,7 +1456,7 @@ begin
     AOwner := GetSuperlativeEnabledAbOwner(I);
     if AOwner <> nil then Inc(Result, AOwner.GetAbDefense(I));
   end;
-  Result := FHeroItems.GetDefense + (FUnitDefense + Result + FHeroResource.FDefense) + P2MoraleDefense[GetMorale];
+  Result := FHeroItems.GetDefense + (FUnitDefense + Result + FHeroResource.FDefense) + MoraleDefenseModifier[GetMorale];
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
@@ -1494,7 +1494,7 @@ begin
     AOwner := GetSuperlativeEnabledAbOwner(I);
     if AOwner <> nil then Inc(Result, AOwner.GetAbResistance(I));
   end;
-  Result := FHeroItems.GetResistance + (FUnitResistance + Result + FHeroResource.FResistance) + P2MoraleResistance[GetMorale];
+  Result := FHeroItems.GetResistance + (FUnitResistance + Result + FHeroResource.FResistance) + MoraleResistanceModifier[GetMorale];
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;

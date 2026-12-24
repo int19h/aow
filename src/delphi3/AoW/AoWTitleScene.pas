@@ -7,7 +7,7 @@ unit AoWTitleScene;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWLabel, AoWMemo, AowUserWindow;
+  Windows, Classes, Controls, Forms, GFXE, ImageLib, AoWLabel, AoWMemo, AowUserWindow;
 
 type
   TTitleScene = class;
@@ -59,9 +59,12 @@ type
   end;
 
 
+var
+  TitleScene: TTitleScene;
+
 implementation
 
-uses AoWMessageDlg, AoWSelFactionWin, AoWUnit, E1Globals, E1GameFlow, AoWWinMan, AoWExeForms, E3Globals, AoWFileDialog, AoWVideoDlg;
+uses SysUtils, Sound, AoWE, AoWWinMan, AoWFileDialog, AoWVideoDlg, FontMod, AOWMultiWin, AOWWinManager, AOWTitleWindow, AoWUnit, AoWProgressDialog, AoWMessageDlg, AoWSelFactionWin;
 
 
 const

@@ -7,7 +7,7 @@ unit AoWProdScreen;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, PrdPlace, AoWE, AoWTC, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
+  Classes, Controls, Forms, Engine, GFXE, IvMulti, PrdPlace, AoWE, AoWTC, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
 
 type
   TProductionScreen = class;
@@ -175,7 +175,7 @@ function SphereImage(Sphere: TMagicSphere): Integer;
 
 implementation
 
-uses AoWExeForms, AoWWinMan, OverviewUnit, Shipyard;
+uses Windows, SysUtils, ImageLib, HSEngine, Shipyard, aowIntGfxMod, AOWWinManager, AoWInfoBanner, AoWWinMan, OverviewUnit;
 
 procedure TProductionScreen.ShowPlace(Place: TProductionPlace);
 var

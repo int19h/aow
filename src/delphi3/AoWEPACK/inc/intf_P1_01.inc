@@ -386,10 +386,10 @@ type
   TConstructStructureTE = class;
   TExportTextStream = class;
   TTranslateTextStream = class;
-  TRebuildConstructionControl = class;
-  TBuildRoadsControl = class;
-  TUnitResourceAbilityOwner = class;
-  THeroResourceAbilityOwner = class;
+
+  { Construction and resource ability owner helpers are implementation-local. }
+
+
 
   TAoWTerrainType = (ttWater, ttGrass, ttDesert, ttSnow, ttSteppe, ttWasteland, ttIce, ttEarth, ttRock, ttLaval, ttUndergroundWater, ttReserved, ttDirt, ttUndergroundIce, ttCost, ttBorder);  { ot=1 }
   TAoWTerrainTypes = set of TAoWTerrainType; { ot=3 }
@@ -431,9 +431,9 @@ type
   TPlayerConnectionType = (pcLocal, pcNetwork, pcEmail);  { ot=1 }
   TMoveAction = (maNormal, maAttack, maNegotiate, maCombine);  { ot=1 }
   TBloodType = (btNone, btRed, btBlue, btGreen);  { ot=1 }
-  TCityTerrainSet = set of 0..15;
-  TRaceTerrainInfo = record Bonus, Penalty: TCityTerrainSet; end;
-  TRaceTerrainTable = array[0..11] of TRaceTerrainInfo;
+  TRaceTerrain = record Bonus, Penalty: TAoWTerrainTypes; end;
+  THeroExperienceRec = record DailyExperience, Experience: Integer; end;
+
   TDefensePriority = (dpNone, dpLow, dpAverage, dpHigh);  { ot=1 }
   TAbilitySelectionType = (astUnit, astHeadItem, astTorsoItem, astAttackItem, astDefenseItem, astRingItem, astUseItem, astCustomizeLeader, astHeroUpgrade, astEditor);  { ot=1 }
   TAbilitySelectionTypes = set of TAbilitySelectionType; { ot=3 }

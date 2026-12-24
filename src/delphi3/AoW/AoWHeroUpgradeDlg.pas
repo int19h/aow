@@ -7,7 +7,7 @@ unit AoWHeroUpgradeDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWWinMan, AoWInfoBanner, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   THeroUpgradeDlg = class;
@@ -165,8 +165,11 @@ type
   end;
 
 
-implementation
-uses AoWExeForms;
+var
+  HeroUpgradeDlg: THeroUpgradeDlg;
+
+implementation uses Windows, SysUtils, Engine, NetworkE, AoWWinMan, AoWInfoBanner;
+
 procedure THeroUpgradeDlg.RefreshAbilities;
 var
   Name, Cost: string;

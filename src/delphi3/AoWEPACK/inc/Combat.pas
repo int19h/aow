@@ -199,20 +199,20 @@ type
 
 
 
-const
-  DefaultRaceRelations: array[0..11, 0..11] of TStatus = (
-    (sFriendly, sPolite, sPolite, sPolite, sNeutral, sNeutral, sNeutral, sPolite, sNeutral, sNeutral, sNeutral, sWary),
-    (sPolite, sFriendly, sPolite, sNeutral, sNeutral, sNeutral, sNeutral, sWary, sNeutral, sNeutral, sNeutral, sWary),
-    (sPolite, sPolite, sFriendly, sPolite, sNeutral, sNeutral, sNeutral, sWary, sNeutral, sNeutral, sNeutral, sWary),
-    (sPolite, sNeutral, sPolite, sFriendly, sNeutral, sNeutral, sNeutral, sWary, sNeutral, sNeutral, sNeutral, sWary),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sFriendly, sFriendly, sPolite, sFriendly, sHostile, sHostile, sHostile, sHostile),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sFriendly, sFriendly, sFriendly, sPolite, sHostile, sHostile, sHostile, sHostile),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sPolite, sFriendly, sFriendly, sFriendly, sHostile, sHostile, sHostile, sHostile),
-    (sPolite, sWary, sWary, sWary, sFriendly, sPolite, sFriendly, sFriendly, sHostile, sHostile, sHostile, sHostile),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sHostile, sHostile, sHostile, sHostile, sFriendly, sFriendly, sPolite, sPolite),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sHostile, sHostile, sHostile, sHostile, sFriendly, sFriendly, sFriendly, sPolite),
-    (sNeutral, sNeutral, sNeutral, sNeutral, sHostile, sHostile, sHostile, sHostile, sPolite, sFriendly, sFriendly, sPolite),
-    (sWary, sWary, sWary, sWary, sHostile, sHostile, sHostile, sHostile, sPolite, sPolite, sPolite, sFriendly));
+type
+  TUnitResourceAbilityOwner = class(TAbilityOwner)
+  public
+    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
+  end;
+  THeroResourceAbilityOwner = class(TAbilityOwner)
+  public
+    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
+  end;
+
+
+
+
+
 
 type
   TP1DistanceCombatView = class(TObject)
@@ -289,46 +289,46 @@ const
 
 
 { P2 recovery in original code order. }
-type
-  TP2HeroLevel = record
-    DailyExperience, Experience: Integer;
-  end;
-const
-  HeroExperienceTable: array[0..5] of TP2HeroLevel = (
-    (DailyExperience: 1; Experience: 15), (DailyExperience: 1; Experience: 15),
-    (DailyExperience: 1; Experience: 20), (DailyExperience: 1; Experience: 20),
-    (DailyExperience: 1; Experience: 25), (DailyExperience: 1; Experience: 25));
+
+
+
+
+
+
+
+
+
 { Use the P1 shared AoWHSSet at $558FA044. }
 
 
 
-const
-  { needs: P1 shared dAlignmentToStatusValue, original 558E8480. }
-  P2AlignmentToStatusValue: array[TAlignment, TAlignment] of Shortint =
-    ((100,90,30,40,10,0,50), (90,90,40,50,10,10,50),
-     (30,40,70,50,40,30,50), (40,50,50,50,50,40,50),
-     (10,10,40,50,90,90,50), (0,10,30,40,90,100,50),
-     (50,50,50,50,50,50,50));
+
+
+
+
+
+
+
 
 type
-  TP2RaceTerrain = record
-    Preferred, Disliked: TAoWTerrainTypes;
+  TRebuildConstructionControl = class(TConstructionControl)
+  public
+    function GetStructure(AUnit: TAbstractUnit): TStructure;
+    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
+    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function Construct(AUnit: TAbstractUnit): Boolean; override;
+    class function ID: Integer; override;
   end;
-const
-  { needs: P1 shared RaceTerrain at 558E8394, 12 pairs of two-byte terrain sets. }
-  P2RaceTerrain: array[0..11] of TP2RaceTerrain = (
-    (Preferred: []; Disliked: []),
-    (Preferred: [ttDesert]; Disliked: [ttSnow, ttIce, ttUndergroundIce]),
-    (Preferred: [ttWater]; Disliked: [ttDesert, ttWasteland]),
-    (Preferred: [ttSnow, ttIce, ttUndergroundIce]; Disliked: [ttDesert]),
-    (Preferred: [ttGrass]; Disliked: [ttWasteland]),
-    (Preferred: [ttGrass]; Disliked: [ttWasteland]),
-    (Preferred: [ttDirt]; Disliked: []),
-    (Preferred: []; Disliked: []),
-    (Preferred: [ttDirt]; Disliked: []),
-    (Preferred: []; Disliked: []),
-    (Preferred: [ttDirt]; Disliked: []),
-    (Preferred: [ttWasteland]; Disliked: [ttGrass]));
+  TBuildRoadsControl = class(TConstructionControl)
+  public
+    destructor Destroy; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
+    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function Construct(AUnit: TAbstractUnit): Boolean; override;
+    class function ID: Integer; override;
+  end;
+
 
 type
   { Local views of unmarked foreign fields; no foreign layout is changed. }
@@ -496,9 +496,9 @@ type
     Reserved: array[4..59] of Byte;
     Duration: Byte;
   end;
-const
-  StormDamageType: array[TStormType] of TDamageType = { 558E8330; original seven-byte table. }
-    (dtNone,dtFire,dtDeath,dtHoly,dtCold,dtLightning,dtPoison);
+
+
+
 
 type
   TP2CombatTurnFields = class(TObject)
@@ -542,14 +542,14 @@ type TP2ShortintPointer = ^Shortint;
   end;
 
 { Rank and morale tables read at 557829DD..55782B75. }
-const
-  P2RankDefense: array[TUnitRank] of Shortint = (0,1,1);
-  P2RankAttack: array[TUnitRank] of Shortint = (0,1,1);
-  P2RankDamage: array[TUnitRank] of Shortint = (0,0,1);
-  P2RankResistance: array[TUnitRank] of Shortint = (0,0,1);
-  P2RankHits: array[TUnitRank] of Shortint = (0,1,2);
-  P2MoraleResistance: array[TMorale] of Shortint = (-2,-1,0,0,0);
-  P2MoraleDefense: array[TMorale] of Shortint = (-2,-1,0,0,0);
+
+
+
+
+
+
+
+
 
 type
   TP2FaceEnchantmentFields = class(TObject)
@@ -778,8 +778,8 @@ const
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-var
-  CombatDID, TMPDID, MAGICDID: Integer;
+
+
 { P3 combat implementation. }
 
 
@@ -868,9 +868,9 @@ type
   end;
 
 const
-  { CommandAbilityIDs is declared in the interface (557F8492). }
-  P4LeadershipAttack: array[0..4] of Shortint = (0, 1, 1, 2, 2);
-  P4LeadershipDefense: array[0..4] of Shortint = (2, 0, 1, 1, 2);
+
+
+
   { Class-reference constants used by the recovered multilevel implementation. }
   P4CommandDataClass: TEObjectClass = TCommandAbilityData;
   P4CommandedDataClass: TEObjectClass = TCommandedAbilityData;
@@ -885,7 +885,7 @@ const
   P4EmptyCombatModes: TCombatModes = [];
   P4CastSpellActionClass: TEObjectClass = TAICastSpellAction;
   P4CombatCasterClass: TEObjectClass = TCombatSpellCaster;
-  P4ImageAnimationClass: TEObjectClass = TImageSequenceAnimation;
+
   P4UnitSelectionClass: TEObjectClass = TUnitUserList;
 
 
@@ -1005,8 +1005,6 @@ const P5DefaultMsgProc: Pointer = @RetrieveDefaultDiplomaticActionMessage;
 
 
 
-const
-  P5RaceColors: array[0..12] of TColor = ($00E03430, $0066A4FF, $00AFCB2C, $00FEDA87, $0060EF41, $0015FDFD, $00A5C1E4, $00F7FFFD, $00B370BC, $005050E9, $004266BB, $00797898, $00A8A8A8);
 
 
 
@@ -1023,18 +1021,20 @@ const
 
 
 
-const
-  Player2GroupBehaviorTable: array[pbNormal..pbScorcher, 0..9] of TGroupBehavior =
-    ((gbNormal,gbNormal,gbNormal,gbNormal,gbNormal,gbNormal,gbNormal,gbNormal,gbNormal,gbNormal),
-     (gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive,gbAggressive),
-     (gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive,gbDefensive),
-     (gbExpand,gbExpand,gbExpand,gbExpand,gbExpand,gbExpand,gbExpand,gbExpand,gbExpand,gbExpand),
-     (gbScorch,gbScorch,gbScorch,gbScorch,gbScorch,gbScorch,gbScorch,gbScorch,gbScorch,gbScorch));
-  IndependentGroupBehaviorTable: array[TIndependentAIMode, 0..9] of TGroupBehavior =
-    ((gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive),
-     (gbPatrol,gbScout,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive),
-     (gbPatrol,gbPatrol,gbScout,gbScout,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive,gbPassive),
-     (gbPatrol,gbPatrol,gbScout,gbScout,gbSuicidal,gbSuicidal,gbRaid,gbPassive,gbPassive,gbPassive));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 var
   DefenseSortGroupID: Integer; { $558FA0B4 }
@@ -1577,7 +1577,6 @@ end;
 
 function TCombatUnit.CommandingTargetPriority: Integer;
 var I: Integer; Data: TCommandAbilityData;
-const CommandAbilityIDs: array[0..2] of Integer = (29, 28, 148);
 begin
   Result := 0;
   for I := 0 to 2 do
@@ -1590,7 +1589,7 @@ end;
 
 function TCombatUnit.CommandingTargetStrength: Integer;
 var I: Integer; Data: TCommandAbilityData;
-const CommandAbilityIDs: array[0..2] of Integer = (29, 28, 148);
+
 begin
   Result := 0;
   for I := 0 to 2 do
@@ -1600,6 +1599,7 @@ begin
       if Data <> nil then Inc(Result, Data.CommandingTargetStrength(TCombat(FCombat)));
     end;
 end;
+
 
 procedure TCombatUnit.Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc);
 var U: TAbstractUnit; Info: TP2UnitShowInfo;
@@ -1745,8 +1745,8 @@ begin Result := FHitPoints; end;
 
 function TCombatWall.GetImmunityTypes: TDamageTypes;
 begin
-  Result := [dtWall];
-  Result := [Low(TDamageType)..High(TDamageType)] - Result;
+  Result := dtAll - [dtWall];
+
 end;
 
 function TCombatWall.GetLocked: Boolean;

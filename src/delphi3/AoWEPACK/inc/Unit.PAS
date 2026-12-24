@@ -240,13 +240,13 @@ begin
         GetPlayerRelationValue(Player)
     else
     begin
-      Result := P2AlignmentToStatusValue[GetAlignment, TRaceResourceList(
+      Result := dAlignmentToStatusValue[GetAlignment, TRaceResourceList(
         AoWHSSet.FRaceResources).GetRaceResource(
         Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment];
     end;
   end
   else
-    Result := P2AlignmentToStatusValue[GetAlignment, IRtoAlignment(IndependentRelation)];
+    Result := dAlignmentToStatusValue[GetAlignment, IRtoAlignment(IndependentRelation)];
 end;
 
 
@@ -277,8 +277,8 @@ begin
       if Xhx <> -1 then
       begin
         RawTerrain := AoWHSMap.MapContainer.GetField(Xhx, Yhx, Lhx).TerrainType; RaceIndex := Race; TerrainType := TAoWTerrainType(RawTerrain);
-        if Ord(TerrainType) in RaceTerrain[RaceIndex].Penalty then Dec(Morale, 10); { Read the original shared table, not the private copy. }
-        if Ord(TerrainType) in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
+        if TerrainType in RaceTerrain[RaceIndex].Penalty then Dec(Morale, 10); { Read the original shared table, not the private copy. }
+        if TerrainType in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
       end;
     end;
     if GetAbilityEnabled(53) then Dec(Morale, 40);
@@ -662,14 +662,14 @@ begin
   if Result <> 0 then Result := (Result + 10) * FDefensiveStrength;
 end;
 function TAbstractUnit.GetStrengthMax(DamageTypes: TDamageTypes): Integer;
-const
-  AllDamageTypes: TDamageTypes = [Low(TDamageType)..High(TDamageType)];
 var
   DamageType, BestType: TDamageType;
+
+
 begin
   if not (usActivated in FUnitStatus) then
   begin UpdateDefensiveStrength; UpdateOffensiveStrength; end;
-  if DamageTypes <> AllDamageTypes then
+  if DamageTypes <> dtAll then
   begin
     Result := 0;
     for DamageType := Low(TDamageType) to High(TDamageType) do
@@ -2023,26 +2023,26 @@ begin
     end;
 end;
 function TUnit.GetInherentAttack: Shortint;
-begin Result := P2RankAttack[GetRank] + FUnitResource.FAttack; end;
+begin Result := AttackRankProgression[GetRank] + FUnitResource.FAttack; end;
 function TUnit.GetAttack: Shortint;
 begin
-  Result := P2RankAttack[GetRank] + (FUnitResource.FAttack + FAbAttack);
+  Result := AttackRankProgression[GetRank] + (FUnitResource.FAttack + FAbAttack);
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
 function TUnit.GetInherentDefense: Shortint;
-begin Result := P2RankDefense[GetRank] + FUnitResource.FDefense; end;
+begin Result := DefenseRankProgression[GetRank] + FUnitResource.FDefense; end;
 function TUnit.GetDefense: Shortint;
 begin
-  Result := P2RankDefense[GetRank] + (FUnitResource.FDefense + FAbDefense) + P2MoraleDefense[GetMorale];
+  Result := DefenseRankProgression[GetRank] + (FUnitResource.FDefense + FAbDefense) + MoraleDefenseModifier[GetMorale];
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
 function TUnit.GetInherentDamage: Shortint;
-begin Result := P2RankDamage[GetRank] + FUnitResource.FDamage; end;
+begin Result := DamageRankProgression[GetRank] + FUnitResource.FDamage; end;
 function TUnit.GetDamage: Shortint;
 begin
-  Result := P2RankDamage[GetRank] + (FUnitResource.FDamage + FAbDamage);
+  Result := DamageRankProgression[GetRank] + (FUnitResource.FDamage + FAbDamage);
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
@@ -2050,7 +2050,7 @@ function TUnit.GetInherentResistance: Shortint;
 begin Result := FUnitResource.FResistance; end;
 function TUnit.GetResistance: Shortint;
 begin
-  Result := P2MoraleResistance[GetMorale] + (FUnitResource.FResistance + FAbResistance) + P2RankResistance[GetRank];
+  Result := MoraleResistanceModifier[GetMorale] + (FUnitResource.FResistance + FAbResistance) + ResistanceRankProgression[GetRank];
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
@@ -2073,7 +2073,7 @@ begin
   FAbDamage := GetAbDamageAll;
 end;
 function TUnit.GetHits: Shortint;
-begin Result := P2RankHits[GetRank] + FUnitResource.FHits; end;
+begin Result := HitsRankProgression[GetRank] + FUnitResource.FHits; end;
 function TUnit.GetMoves: Shortint;
 begin Result := FUnitResource.FMoves; end;
 function TUnit.GetUnitLevel: Shortint;
@@ -2501,11 +2501,11 @@ begin
   FHitPoints := FHits;
 end;
 function TWallUnit.GetImmunityTypes: TDamageTypes;
-const
-  AllDamageTypes: TDamageTypes = [Low(TDamageType)..High(TDamageType)];
-  WallDamageTypes: TDamageTypes = [dtWall];
+
+
+
 begin
-  Result := AllDamageTypes - WallDamageTypes;
+  Result := dtAll - [dtWall];
 end;
 function TWallUnit.GetDefense: Shortint;
 begin

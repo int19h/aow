@@ -7,7 +7,7 @@ unit AoWTBWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWMenuBar, AoWButton, AoWCheckBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, TurnButton;
+  Forms, Dialogs, AoWIntStr, AoWCheckBox, AoWTC, AoWFrame, AoWPanel, MapCtrl, TurnButton, AoWEdit, AoWLabel, AoWImage, AoWMemo, AoWHTMLMemo, GFXE, IvMulti, AOWMenuBar, AoWButton, AoWWindow;
 
 type
   TTBWindow = class;
@@ -115,9 +115,12 @@ type
   end;
 
 
+var
+  TBWindow: TTBWindow;
+
 implementation
 
-uses AoWPInfoWin, AoWExeForms, AoWTCUnit, AoWRealm, aowMapEvents, AoWE, AoWTC, AoWWinMan, E3Globals, E1Globals, E1GameFlow;
+uses SysUtils, Classes, Engine, ImageLib, AoWE, AOWWinManager, aowIntGfxMod, aowHelpWin, AOWGauge, AoWHScroll, AoWListBox, AoWRealm, AoWWinMan, AoWInfoWin, AoWPInfoWin, AoWRelations, AoWTCUnit, AoWMagic, AOWChatWin, AoWTCScanner, AoWSWindow, aowMapEvents, AOWControlWin, AoWUnitWindow, AoWPWindows, FontMod;
 
 procedure TTBWindow.TurnButtonAnimDone;
 begin
@@ -182,7 +185,7 @@ end;
 procedure TTBWindow.ChatBtnClick;
 begin
   General.PlayButtonSound(0);
-  AoWExeForms.ChatWindow.ChatWin.Visible := not AoWExeForms.ChatWindow.ChatWin.Visible;
+  AOWChatWin.ChatWindow.ChatWin.Visible := not AOWChatWin.ChatWindow.ChatWin.Visible;
 end;
 
 procedure TTBWindow.TurnButtonChange;
@@ -299,7 +302,7 @@ end;
 procedure TTBWindow.TCScannerBtnClick;
 begin
   General.PlayButtonSound(0);
-  AoWExeForms.TCScanner.TCScannerWin.Visible := not AoWExeForms.TCScanner.TCScannerWin.Visible;
+  AoWTCScanner.TCScanner.TCScannerWin.Visible := not AoWTCScanner.TCScanner.TCScannerWin.Visible;
 end;
 
 procedure TTBWindow.TCNextBtnClick;
@@ -363,7 +366,7 @@ end;
 procedure TTBWindow.OV2BtnClick;
 begin
   General.PlayButtonSound(0);
-  if AoWExeForms.MagicWin.Dlg.Visible then HideMagic(MagicWin)
+  if AoWMagic.MagicWin.Dlg.Visible then HideMagic(MagicWin)
   else aowMapEvents.ShowMagicWindow(MagicWin);
 end;
 

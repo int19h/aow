@@ -1723,8 +1723,8 @@ begin
       Inc(I);
       Dec(Left);
       if I = Player.FArmies.Count then I := 0;
-    until (Left = 0) or (Player.FArmies.GetArmy(I).Hero($FF, [htHero, htLeader, htHeroLeader, htMerchant]) <> nil);
-    if Player.FArmies.GetArmy(I).Hero($FF, [htHero, htLeader, htHeroLeader, htMerchant]) <> nil then
+    until (Left = 0) or (Player.FArmies.GetArmy(I).Hero($FF, htAll) <> nil);
+    if Player.FArmies.GetArmy(I).Hero($FF, htAll) <> nil then
     begin
       Army := FPlayers.GetPlayers(FSeatedPlayer).FArmies.GetArmy(I);
       CenterViewTo(Army.FX, Army.FY, Army.FL);

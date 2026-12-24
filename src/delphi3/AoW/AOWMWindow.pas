@@ -7,7 +7,7 @@ unit AOWMWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWWindow, AoWComp;
+  Windows, Classes, Controls, Forms, GFXE, HSEngine, AoWWindow, AoWComp;
 
 type
   TMWindow = class;
@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses AoWSWindow, AoWE, AoWTC, AoWExeForms, AoWWinMan, AoWUnit, AoWFileDialog;
+uses AoWE, AoWTC, AoWWinMan, aowIntGfxMod, AoWBaseWin, AoWWinGeneric, Scanner, AoWTabPanel, AoWReg, AoWFileDialog, AoWUnit, AoWTCScanner, AoWSWindow;
 
 procedure TMWindow.MWindowCreate;
 begin
@@ -91,8 +91,8 @@ begin
 end;
 
 procedure TMWindow.MapViewerSceneChanged;
-type PSWindowRef = ^TSWindow;
-const SWindowRef: PSWindowRef = @SWindow; { Separate cell for the level test (K84). }
+
+
 begin
   if AoWHSMap.FSeatedPlayer <> -1 then
   begin
@@ -106,7 +106,7 @@ begin
     TCScanner.Scanner.SetTTop(MWindow.MapViewer.SceneY div 32 - 6);
   end;
   if AoWHSMap.FCombatMap = nil then
-    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindowRef^.Scanner.FLevel then
+    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindow.Scanner.FLevel then
     begin
       SWindow.Scanner.FUpdateStep := -1;
       SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL));

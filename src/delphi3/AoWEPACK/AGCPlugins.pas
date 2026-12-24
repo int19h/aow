@@ -83,7 +83,7 @@ type
   PAoWHSMap = ^TAoWHSMap;
   PDamageTypes = ^TDamageTypes;
 const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
   AllDamageTypes: TDamageTypes = [dtFire..dtNone];
   DamageTypes: PDamageTypes = @AllDamageTypes;
 
@@ -110,7 +110,7 @@ begin Structure.Raze(FControl.FGroup.FPlayer); end;
 
 function TAIGroupRazeControl.ValidateRazeCity(City: TCity; const Info: TBattleFieldInfo): Boolean;
 begin
-  case WorldMap^.FRaces.GetRace(City.FRace).GetPlayerRelation(FControl.FGroup.FPlayer) of
+  case AoWE.AoWHSMap.FRaces.GetRace(City.FRace).GetPlayerRelation(FControl.FGroup.FPlayer) of
     sHostile, sWary:
       begin
         Result := rcmAlways in FMode;
@@ -137,12 +137,12 @@ var
 begin
   if FState = 0 then
       begin
-        Structure := TStructure(WorldMap^.MapContainer.GetFieldXYL(Integer(FControl.FLocation)).FindNoneTransparentHS(TStructure));
+        Structure := TStructure(AoWE.AoWHSMap.MapContainer.GetFieldXYL(Integer(FControl.FLocation)).FindNoneTransparentHS(TStructure));
         if (Structure <> nil) and Structure.GetRazeable then
         begin
           SetupBattleFieldInfo(Info, FControl.FGroup.FPlayer, Shortint(FControl.FGroup.FIndependentRelation),
             [bfrIgnoreIndependents], FDamageTypes);
-          WorldMap^.RetrieveBattleFieldInfo(FControl.FLocation.X, FControl.FLocation.Y,
+          AoWE.AoWHSMap.RetrieveBattleFieldInfo(FControl.FLocation.X, FControl.FLocation.Y,
             FControl.FLocation.L, 15, Info);
           if Structure is TCity then Result := ValidateRazeCity(TCity(Structure), Info)
           else Result := ValidateRazeStructure(Structure, Info);
@@ -201,7 +201,7 @@ begin
     while I < Path.Count do
     begin
       Info.Strength := 0;
-      WorldMap^.RetrieveBattleFieldInfo(Path[I].X, Path[I].Y, Path[I].L,
+      AoWE.AoWHSMap.RetrieveBattleFieldInfo(Path[I].X, Path[I].Y, Path[I].L,
         FBattleFieldRadius, Info);
       if Result < Info.Strength then Result := Info.Strength;
       Inc(I, FPathStep);
@@ -233,7 +233,7 @@ begin
   FSelector.FMovePointTable := Control.FMovePointTable;
   FSelector.FTargetInfo.Player := Control.FGroup.FPlayer;
   FSelector.FTargetInfo.IndependentRelation := Control.FGroup.FIndependentRelation;
-  case WorldMap^.FPlayers.GetPlayers(Control.FGroup.FPlayer).FPlayerType of
+  case AoWE.AoWHSMap.FPlayers.GetPlayers(Control.FGroup.FPlayer).FPlayerType of
     ptCPU2: FMode := FMode + [dtmCalculateMovepathBFS];
     ptCPU3: FMode := FMode + [dtmCalculateMovepathBFS];
     ptCPU4: FMode := FMode + [dtmCalculateMovepathBFS];
@@ -353,7 +353,7 @@ begin
           FSelection := Control.FSelection;
           FMovePointTable := Control.FMovePointTable;
           FMode := FMode + [mmLogProcessedMapFields];
-          WorldMap^.FMoveControl.ProcessMove(FMoveSettings);
+          AoWE.AoWHSMap.FMoveControl.ProcessMove(FMoveSettings);
         end;
         with Control.FGroup do
           if (FTargetMode = 1) and (Self.FControl.FGroup.FTargetXYL.X > 0 { Original reloads the current control. }) and
@@ -392,7 +392,7 @@ begin
           I := 0;
           while (Fields.Count <> 0) and (Field = nil) do
           begin
-            I := WorldMap^.Random(Round(Fields.Count * 0.1) + 1);
+            I := AoWE.AoWHSMap.Random(Round(Fields.Count * 0.1) + 1);
             Field := TAoWMapField(Fields[I].A);
             if Field.GetPlayer <> -1 then
             begin

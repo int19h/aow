@@ -6,9 +6,9 @@ unit EManaC;
 {$R-,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO, ManaCrystals, SpinEdit;
+  Classes, Graphics, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, Engine, ManaCrystals, AoWE, SpinEdit, EAoWMO, AoWMapEF;
 
 type
   TManaCrystalsEditForm = class;
@@ -46,7 +46,7 @@ type
 
 
 implementation
-
+uses EConstr;
 class procedure TManaCrystalsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TManaCrystalsEditForm.vmt90(Obj, Done);

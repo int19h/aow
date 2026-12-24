@@ -5,7 +5,7 @@ unit AoWIntroScene;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AowUserWindow, Video, E2DirectSound;
+  Classes, Controls, Forms, GFXE, AowUserWindow, Video, DSound;
 
 type
   TIntroScene = class;
@@ -35,14 +35,17 @@ type
   end;
 
 
+var
+  IntroScene: TIntroScene;
+
 implementation
 
-uses ActiveX, DSound, AoWE, AoWUnit, AoWExeForms, E2Globals, E2GameFlow, AoWVideoDlg, AoWComp;
+uses Sound, Windows, ActiveX, AoWE, AoWUnit, AoWVideoDlg, AoWSoundDlg, AoWTitleScene, AoWReg, AOWWinManager;
 
 procedure TIntroScene.InitializeSound;
 var
-  Desc: TDSBufferDesc;
-  Size1, Size2: Integer;
+  Desc: DSBUFFERDESC;
+  Size1, Size2: DWORD;
   Data1, Data2: Pointer;
   HR: HResult;
 begin
@@ -55,15 +58,15 @@ begin
   begin
     { Original sizes the byte buffer using samples per second. }
     FBufferSize := VideoPlayer.SoundFormat^.nSamplesPerSec * 60;
-    Desc.Size := SizeOf(Desc);
-    Desc.Flags := $8000;
-    Desc.BufferBytes := FBufferSize;
-    Desc.Reserved := 0;
-    Desc.Format := VideoPlayer.SoundFormat;
+    Desc.dwSize := SizeOf(Desc);
+    Desc.dwFlags := $8000;
+    Desc.dwBufferBytes := FBufferSize;
+    Desc.dwReserved := 0;
+    Desc.lpwfxFormat := DSound.PWaveFormatEx(VideoPlayer.SoundFormat);
     HR := FDirectSound.CreateSoundBuffer(Desc, FSoundBuffer, nil);
     if Succeeded(HR) then
     begin
-      HR := FSoundBuffer.Lock(0, Desc.BufferBytes, Data1, Size1, Data2, Size2, 0);
+      HR := FSoundBuffer.Lock(0, Desc.dwBufferBytes, Data1, Size1, Data2, Size2, 0);
       if Succeeded(HR) then
       begin
         FSoundBuffer.Unlock(Data1, Size1, Data2, Size2);
@@ -92,7 +95,7 @@ end;
 
 procedure TIntroScene.VideoPlayerStreamSound(Mode: TStreamSoundMode; Data: Pointer; DataSize: Integer);
 var
-  Size1, Size2: Integer;
+  Size1, Size2: DWORD;
   Data1, Data2: Pointer;
   HR: HResult;
   Count: Integer;

@@ -6,7 +6,7 @@ unit AoWPowerDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AoWButton, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Classes, Forms, GFXE, IvMulti, AoWButton, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TPowerDlg = class;
@@ -54,9 +54,12 @@ type
   end;
 
 
+var
+  PowerDlg: TPowerDlg;
+
 implementation
 
-uses AoWWinMan, AoWExeForms;
+uses Windows, SysUtils, ImageLib, AoWE, AoWWinMan, aowIntGfxMod, AoWVScroll;
 
 procedure TPowerDlg.CancelBtnClick;
 begin

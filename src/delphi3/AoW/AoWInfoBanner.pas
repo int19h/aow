@@ -7,7 +7,7 @@ unit AoWInfoBanner;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWMenu, AoWLabel, AoWMemo, AoWVScroll;
+  Classes, Controls, Forms, AOWMenu, AoWLabel, AoWMemo, AoWVScroll;
 
 type
   TInfoBanner = class;
@@ -30,7 +30,7 @@ type
 var
   InfoBanner: TInfoBanner;
 
-implementation
+implementation uses AOWControlWin;
 
 procedure TInfoBanner.ShowInfo(const Header: string; Description: TStrings);
 begin

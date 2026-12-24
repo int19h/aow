@@ -64,19 +64,19 @@ procedure RegisterItemExplorationSite(Engine: TEngine);
 
 implementation
 
-{$IFDEF RUNTIME_PACKAGES}
-var
-  RandomSeed: ^Integer;
-{$ENDIF}
+
+
+
+
 
 type
   PAoWMap = ^TAoWHSMap;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-{$IFNDEF RUNTIME_PACKAGES}
-  RandomSeed: ^Integer = @System.RandSeed;
-{$ENDIF}
-  AllItemTypes: ^TItemTypes = @AoWE.itAll;
+
+
+
+
+
+
 
 destructor TExplorationSiteItemList.Destroy;
 begin
@@ -130,12 +130,12 @@ var I: Byte; Item: TItem;
 begin
   if FItemCount <> 0 then
   begin
-    RandomSeed^ := WorldMap^.Random($FFFFFF);
-    if FItemCount = 4 then FItemCount := WorldMap^.Random(3) + 1;
+    System.RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
+    if FItemCount = 4 then FItemCount := AoWE.AoWHSMap.Random(3) + 1;
     FItems.Clear;
     for I := 1 to FItemCount do
     begin
-      Item := WorldMap^.FItemControl.GenerateItem(AllItemTypes^, 0, $FFFF);
+      Item := AoWE.AoWHSMap.FItemControl.GenerateItem(AoWE.itAll, 0, $FFFF);
       if Item <> nil then Item.Owner := FItems;
     end;
   end;
@@ -167,7 +167,7 @@ begin
     begin
       Item := FItems.GetItem(I);
       Log.FItemIDs.Add(Item.FItemID);
-      Item.PlaceOnMap(WorldMap^, GetXhx, GetYhx, GetLhx);
+      Item.PlaceOnMap(AoWE.AoWHSMap, GetXhx, GetYhx, GetLhx);
     end;
     Log.FMessages.CommaText := { Original parses the formatted text as CSV. } SysUtils.Format(TranslateRStr(AoWE.ItemsExploredRStr), [FResource.ResourceEditName]);
     Log.Execute(False, etEvent, nil);
@@ -179,7 +179,7 @@ end;
 procedure TItemExplorationSite.NewDay;
 begin
   inherited NewDay;
-  if WorldMap^.FDay = 1 then Generate;
+  if AoWE.AoWHSMap.FDay = 1 then Generate;
 end;
 
 constructor TItemExplorationSiteEventLog.Create(AOwner: Engine.TECustomNode);
@@ -216,9 +216,9 @@ begin
 end;
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  RandomSeed := @System.RandSeed;
-{$ENDIF}
+
+
+
 finalization
 
 end.

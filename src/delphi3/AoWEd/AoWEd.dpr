@@ -5,115 +5,116 @@ program AoWEd;
 
 { Unit order from the original PACKAGEINFO; form order from the original startup code. }
 uses
-  Windows,
-  SysUtils,
-  Classes,
   Forms,
-  Dialogs,
-  { Initialization dependencies imported by the original executable. }
-  IvCommon,
-  IvStamp,
-  IvDemoD,
-  IvParser,
-  IvMLDFil,
-  IvMlRead,
-  IvReader,
-  Galaxy,
-  GalSndS,
-  EList,
-  LicenseF,
-  IvTests,
-  IvTestDi,
-  RandomNode,
-  AoWE,
-  AoWReg,
-  AoWTCReg,
-  HSEdMod,
-  Spin,
-  TerTSFrm,
-  EFlagMsgEvent,
-  AoWMapEF,
-  MDIForm,
-  AoWDlg,
-  PasswordDialog,
-  TextEdDlg,
-  PlInfFlt,
-  AoWEdStr,
-  EItemHS,
-  EItem,
-  SelAbDlg,
-  ItemSel,
-  AoWREFrm,
-  ResEForm,
-  ItemFlt,
-  UnitFlt,
-  AoWEMod,
-  ETutorialMessageEvent,
-  EAoWMO,
-  EFlagEvent,
-  EPlaySample,
-  EMoveOnEvent,
-  EShowMessage,
-  EChangeSong,
-  EPoisonC,
-  ETCUnitPos,
-  EProdP,
-  EConstr,
-  EFarm,
-  EFire,
-  ESmokeC,
-  EWizardsTower,
-  EManaC,
-  EItmExpS,
-  EExplorS,
-  EDungeon,
-  EGems,
-  EArmy,
-  EHero,
-  FaceSel,
-  RMapObj,
-  ETeleprt,
-  Ecity,
-  ESign,
-  EFaceRes,
-  EItemGFX,
-  EHeroRes,
-  EAUnitRes,
-  ERaceRes,
-  EUnitRes,
-  EUnitGFX,
-  EUGFXGen,
-  RPlayerStructure,
-  RMultiHx,
-  RConstr,
-  RCILTer,
-  RILTer,
-  RCTerrain,
-  RTerrain,
-  RDungeon,
-  RExploreS,
-  RFire,
-  RProdP,
-  RCity,
-  ROverlay,
-  RAoWTer,
-  RIsoHex,
-  RRoad,
-  RHexagon,
-  RBridge,
-  RPad,
-  FontMod,
-  HeroLibF,
-  ValidateMapDlg,
-  HSSetDlg,
   AboutDialog,
-  MapSDlg,
-  TextCtrlEd,
-  ScannerFlt,
-  SplashFrm,
-  ItemLibF,
+  Windows,
+  Dialogs,
+  HSEdMod,
+  AoWRegistrationDlg,
+  RandomNode,
+  NewMapDialog,
   GameSDlg,
-  NewMapDialog;
+  ItemLibF,
+  SplashFrm,
+  ScannerFlt,
+  TextCtrlEd,
+  MapSDlg,
+  HSSetDlg,
+  ValidateMapDlg,
+  HeroLibF,
+  FontMod,
+  RPad,
+  RBridge,
+  RHexagon,
+  RRoad,
+  RIsoHex,
+  RAoWTer,
+  ROverlay,
+  RCity,
+  RProdP,
+  RFire,
+  RExploreS,
+  RDungeon,
+  RTerrain,
+  RCTerrain,
+  RILTer,
+  RCILTer,
+  RConstr,
+  RMultiHx,
+  RPlayerStructure,
+  EUGFXGen,
+  EUnitGFX,
+  EUnitRes,
+  ERaceRes,
+  EAUnitRes,
+  EHeroRes,
+  EItemGFX,
+  EFaceRes,
+  ESign,
+  Ecity,
+  ETeleprt,
+  RMapObj,
+  FaceSel,
+  EHero,
+  EArmy,
+  EGems,
+  EDungeon,
+  EExplorS,
+  EItmExpS,
+  EManaC,
+  EWizardsTower,
+  ESmokeC,
+  EFire,
+  EFarm,
+  EConstr,
+  EProdP,
+  ETCUnitPos,
+  EPoisonC,
+  EChangeSong,
+  EShowMessage,
+  EMoveOnEvent,
+  EPlaySample,
+  EFlagEvent,
+  EAoWMO,
+  ETutorialMessageEvent,
+  AoWEMod,
+  UnitFlt,
+  ItemFlt,
+  ResEForm,
+  AoWREFrm,
+  ItemSel,
+  SelAbDlg,
+  EItem,
+  EItemHS,
+  AoWEdStr,
+  PlInfFlt,
+  TextEdDlg,
+  PasswordDialog,
+  AoWDlg,
+  MDIForm,
+  AoWMapEF,
+  EFlagMsgEvent,
+  TerTSFrm,
+  Spin;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 var
   InstanceMapping: THandle;
@@ -122,34 +123,38 @@ var
   InstanceTMapValidationDlg: ValidateMapDlg.TMapValidationDlg;
   Splash: SplashFrm.TSplashForm;
 
+function CanStartEditor: Boolean;
 begin
-  InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READWRITE, 0, 32, 'AOWED');
+  Result := True;
+end;
+
+begin
+  InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READONLY, 0, 32, 'AOWED');
   try
     if (InstanceMapping <> 0) and (GetLastError = ERROR_ALREADY_EXISTS) then
-    begin
-      ShowMessage(AoWEdStr.AlreadyRunningRStr);
-      Exit;
+      ShowMessage(AoWEdStr.AlreadyRunningRStr)
+    else if CanStartEditor then begin
+      Splash := SplashFrm.TSplashForm.Create(Application);
+      Splash.Show;
+      Splash.Update;
+      Application.Initialize;
+      Application.Title := 'Age of Wonders Editor';
+      Application.CreateForm(HSEdMod.THSEditModule, HSEdMod.HSEditModule);
+      Application.CreateForm(FontMod.TFontModule, FontMod.FontModule);
+      Application.CreateForm(AoWEMod.TAoWEngineModule, InstanceTAoWEngineModule);
+      Application.CreateForm(MDIForm.TMainForm, MDIForm.MainForm);
+      Application.CreateForm(UnitFlt.TUnitFloater, UnitFlt.UnitFloater);
+      Application.CreateForm(ItemFlt.TItemFloater, ItemFlt.ItemFloater);
+      Application.CreateForm(PlInfFlt.TPlayerInfoFloater, PlInfFlt.PlayerInfoFloater);
+      Application.CreateForm(ScannerFlt.TScannerFloater, ScannerFlt.ScannerFloater);
+      Application.CreateForm(AboutDialog.TAboutDlg, InstanceTAboutDlg);
+      Application.CreateForm(ValidateMapDlg.TMapValidationDlg, InstanceTMapValidationDlg);
+      MDIForm.MainForm.Show;
+      MDIForm.MainForm.Update;
+      Splash.Hide;
+      Splash.Free;
+      Application.Run;
     end;
-    Splash := SplashFrm.TSplashForm.Create(Application);
-    Splash.Show;
-    Splash.Update;
-    Application.Initialize;
-    Application.Title := 'Age of Wonders Editor';
-    Application.CreateForm(HSEdMod.THSEditModule, HSEdMod.HSEditModule);
-    Application.CreateForm(FontMod.TFontModule, FontMod.FontModule);
-    Application.CreateForm(AoWEMod.TAoWEngineModule, InstanceTAoWEngineModule);
-    Application.CreateForm(MDIForm.TMainForm, MDIForm.MainForm);
-    Application.CreateForm(UnitFlt.TUnitFloater, UnitFlt.UnitFloater);
-    Application.CreateForm(ItemFlt.TItemFloater, ItemFlt.ItemFloater);
-    Application.CreateForm(PlInfFlt.TPlayerInfoFloater, PlInfFlt.PlayerInfoFloater);
-    Application.CreateForm(ScannerFlt.TScannerFloater, ScannerFlt.ScannerFloater);
-    Application.CreateForm(AboutDialog.TAboutDlg, InstanceTAboutDlg);
-    Application.CreateForm(ValidateMapDlg.TMapValidationDlg, InstanceTMapValidationDlg);
-    MDIForm.MainForm.Show;
-    MDIForm.MainForm.Update;
-    Splash.Hide;
-    Splash.Free;
-    Application.Run;
   finally
     if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
   end;

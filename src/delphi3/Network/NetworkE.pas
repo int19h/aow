@@ -41,30 +41,6 @@ type
   TTokenExecuter = class;
   TTokenManager = class;
 
-  { TPlayerCommunicationSettings.ConnectionMode: where the player sits }
-  TConnectionMode = (cmLocal, cmRemote, cmGlobal);
-
-  { TTokenEvent.Execute: erRetry leaves the event in the queue, erDone removes it and goes on with
-    the next one, erDoneHalt removes it and stops executing for this call of Process }
-  TExecuteResult = (erRetry, erDone, erDoneHalt);
-
-  { TTokenExecuter.State }
-  TTokenExecuterState = (tsPrefetching, tsExecuting, tsTCActivated);
-  TTokenExecuterStates = set of TTokenExecuterState;
-
-  TSendDataEvent = function(Data: Pointer; Size: Integer; SystemID: Integer): Boolean of object;
-  TGetSyncValueEvent = procedure(var Value: Integer) of object;
-  TTokenEventEvent = procedure(TE: TTokenEvent) of object;
-  TNetworkMessageEvent = procedure(Sender: TObject; const Msg: string) of object;
-
-  { The original reaches TENode's child list (Engine.TENode.FChildren, +8) from this unit; the
-    recovered Engine.pas keeps the field private, so this layout view of TENode reads it (a
-    typecast of a field or parameter compiles to no code) }
-  TENodeView = class(TECustomNode)
-  public
-    FChildren: TEObjectList;
-  end;
-
   { NetworkE.TDataPackage (instance size 20): +8 FSender, +$C FReceiver (player indices, stored
     with ids 1 and 2), +$10 FRefCount. The base of the packages that TPlayerCommunicator sends. }
   TDataPackage = class(TEObject)
@@ -83,16 +59,20 @@ type
     property Receiver: Integer read FReceiver write FReceiver;
   end;
 
+  { TPlayerCommunicationSettings.ConnectionMode: where the player sits }
+  TPlayerConnectionMode = (pcmLocal, pcmRemote, pcmGlobal, pcmFree);
+  TConnectionMode = TPlayerConnectionMode;
+
   { NetworkE.TPlayerCommunicationSettings (instance size 16): +8 FConnectionMode (stored with id 5),
     +$C FSystemID (id 6). One per player. }
   TPlayerCommunicationSettings = class(TEObject)
   private
-    FConnectionMode: TConnectionMode;
+    FConnectionMode: TPlayerConnectionMode;
     FSystemID: Integer;
   public
     procedure ReadWrite(Stream: TEStorageStream); override;
     constructor Create(AOwner: TECustomNode); override;
-    property ConnectionMode: TConnectionMode read FConnectionMode write FConnectionMode;
+    property ConnectionMode: TPlayerConnectionMode read FConnectionMode write FConnectionMode;
     property SystemID: Integer read FSystemID write FSystemID;
   end;
 
@@ -177,6 +157,8 @@ type
     property PackageData[Index: Integer]: TMemoryStream read GetPackageData;
   end;
 
+  TSendDataEvent = function(Data: Pointer; Size: Integer; Recipient: Integer): Boolean of object;
+
   { NetworkE.TRemotePCC (instance size 32): +$10 FLocalSystemID, +$14 FPackageDataList, +$18
     FOnSendData. The control of a network game: the transport sends through OnSendData and hands
     what arrives to DataReceived. }
@@ -194,7 +176,7 @@ type
     constructor Create;
     destructor Destroy; override;
     procedure Clear;
-    procedure SetConnectionMode(Index: Integer; Mode: TConnectionMode);
+    procedure SetConnectionMode(Index: Integer; Mode: TPlayerConnectionMode);
     procedure SetSystemID(Index: Integer; ASystemID: Integer);
     procedure Setup(ACount: Integer; ALocalSystemID: Integer);
     procedure DataReceived(Data: Pointer; Size: Integer; SystemID: Integer);
@@ -216,8 +198,13 @@ type
     destructor Destroy; override;
     procedure Clear;
     procedure Setup(ACount: Integer);
-    procedure SetConnectionMode(Index: Integer; Mode: TConnectionMode);
+    procedure SetConnectionMode(Index: Integer; Mode: TPlayerConnectionMode);
   end;
+
+  { TTokenEvent.Execute: tsExecuting leaves the event in the queue, tsDone removes it and goes
+    on with the next one, tsFailed removes it and stops executing for this call of Process }
+  TTokenEventStatus = (tsExecuting, tsDone, tsFailed);
+  TExecuteResult = TTokenEventStatus;
 
   { NetworkE.TTokenEvent (instance size 16): +8 FRefCount, +$C FTokenCounter (stored with id 10;
     -1 until the executer numbers the event). The base of the game's token events. }
@@ -231,7 +218,7 @@ type
     class function ClassID: Integer; override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-    function Execute(TE: TTokenExecuter): TExecuteResult; virtual;
+    function Execute(TE: TTokenExecuter): TTokenEventStatus; virtual;
     property TokenCounter: Integer read FTokenCounter write FTokenCounter;
   end;
 
@@ -288,6 +275,8 @@ type
     property PC: TPlayerCommunicator read FPC write SetPC;
   end;
 
+  TTokenPrefetchStatus = (tpsWait, tpsDone);
+
   { NetworkE.TTokenControl (instance size 20): +4 FEvents, +8 FTokenManager, +$C FPlayer, +$10
     FActive. The token events of one player. }
   TTokenControl = class(TObject)
@@ -298,7 +287,7 @@ type
     FActive: Boolean;
   public
     procedure Add(TE: TTokenEvent); virtual;
-    function PrefetchTokenEvents(Executer: TTokenExecuter): Boolean; virtual;
+    function PrefetchTokenEvents(Executer: TTokenExecuter): TTokenPrefetchStatus; virtual;
     procedure TokenEventsPrefetched(Executer: TTokenExecuter; Events: TTokenEventList); virtual;
     constructor Create(AManager: TTokenManager; APlayer: Integer); virtual;
     procedure AddEvent(TE: TTokenEvent); virtual;
@@ -318,10 +307,16 @@ type
     property Count: Integer read GetCount;
   end;
 
+  { TTokenExecuter.State }
+  TTokenExecuterStatus = set of (esPrefetching, esPrefetched, esResetActiveTC);
+  TTokenExecuterStates = TTokenExecuterStatus;
+  TTokenExecuterMode = (emAutoSwitchTC, emManualSwitchTC);
+  TGetSyncValueEvent = procedure(var SyncValue: Integer) of object;
+
   { NetworkE.TTokenExecuter (instance size 92): +4 FActiveTC, +8 FPrefetchTC, +$C FActiveTCIndex,
     +$10 FEvents, +$14 FTCList, +$18 FTokenCounter, +$1C FRound, +$20 FExecuteCount, +$24 FState,
     +$28 FOnEventsExecuted, +$2C FOnActivateTC, +$30 FOnSyncError, +$38 FOnGetSyncValue, +$40
-    FOnExecuteTokenEvent, +$48 FExecuting, +$4C FLockCount, +$50 FSystemEvents, +$54 FHoldTC,
+    OnExecuteTokenEvent, +$48 FExecuting, +$4C FLockCount, +$50 FSystemEvents, +$54 FHoldTC,
     +$58 FTokenManager. }
   TTokenExecuter = class(TObject)
   private
@@ -333,19 +328,21 @@ type
     FTokenCounter: Integer;
     FRound: Integer;
     FExecuteCount: Integer;
-    FState: TTokenExecuterStates;
+    FState: TTokenExecuterStatus;
     FOnEventsExecuted: TEventList;
     FOnActivateTC: TEventList;
     FOnSyncError: TNotifyEvent;
     FOnGetSyncValue: TGetSyncValueEvent;
-    FOnExecuteTokenEvent: TTokenEventEvent;
+  public
+    OnExecuteTokenEvent: procedure(TE: TTokenEvent) of object;
+  private
     FExecuting: Boolean;
     FLockCount: Integer;
     FSystemEvents: TTokenEventList;
     FHoldTC: Boolean;
     FTokenManager: TTokenManager;
   public
-    function ExecuteTokenEvent(TE: TTokenEvent): TExecuteResult; virtual;
+    function ExecuteTokenEvent(TE: TTokenEvent): TTokenEventStatus; virtual;
     constructor Create(AManager: TTokenManager);
     destructor Destroy; override;
     function GetSyncValue: Integer;
@@ -372,7 +369,7 @@ type
     property ActiveTCIndex: Integer read FActiveTCIndex;
     property TokenCounter: Integer read FTokenCounter;
     property Round: Integer read FRound; property ExecuteCount: Integer read FExecuteCount;
-    property State: TTokenExecuterStates read FState;
+    property State: TTokenExecuterStatus read FState;
     property Locked: Boolean read GetLocked;
     property HoldTC: Boolean read FHoldTC write FHoldTC;
     property Executing: Boolean read FExecuting;
@@ -380,18 +377,20 @@ type
     property OnActivateTC: TEventList read FOnActivateTC;
     property OnSyncError: TNotifyEvent read FOnSyncError write FOnSyncError;
     property OnGetSyncValue: TGetSyncValueEvent read FOnGetSyncValue write FOnGetSyncValue;
-    property OnExecuteTokenEvent: TTokenEventEvent read FOnExecuteTokenEvent write FOnExecuteTokenEvent;
   end;
 
   { NetworkE.TTokenManager (instance size 28): +4 FTokenExecuter, +8 FTokenPackageDistributer, +$C
-    FOwner, +$10 FTokenControls (one per player, nil for a free slot), +$14 FOnMessage. }
+    FOwner, +$10 FTokenControls (one per player, nil for a free slot), +$14 OnMessage. }
+  TMessageEvent = procedure(Manager: TTokenManager; const Message: string) of object;
+
   TTokenManager = class(TObject)
   private
     FTokenExecuter: TTokenExecuter;
     FTokenPackageDistributer: TTokenPackageDistributer;
     FOwner: TObject;
     FTokenControls: TList;
-    FOnMessage: TNetworkMessageEvent;
+  public
+    OnMessage: procedure(Sender: TObject; const Msg: string) of object;
   public
     function CreateTokenExecuter: TTokenExecuter; virtual;
     function CreateTokenPackageDistributer: TTokenPackageDistributer; virtual;
@@ -412,7 +411,6 @@ type
     property Owner: TObject read FOwner;
     property Count: Integer read GetCount;
     property TokenControls[APlayer: Integer]: TTokenControl read GetTokenControl;
-    property OnMessage: TNetworkMessageEvent read FOnMessage write FOnMessage;
   end;
 
   { NetworkE.TPassTokenTE (instance size 16): ends the turn of the token control that prefetched
@@ -430,9 +428,17 @@ type
   public
     procedure ReadWrite(Stream: TEStorageStream); override;
     class function ClassID: Integer; override;
-    function Execute(TE: TTokenExecuter): TExecuteResult; override;
+    function Execute(TE: TTokenExecuter): TTokenEventStatus; override;
     property SyncValue: Integer read FSyncValue write FSyncValue;
   end;
+
+const
+  cmLocal = pcmLocal;
+  cmRemote = pcmRemote;
+  cmGlobal = pcmGlobal;
+  erRetry = tsExecuting;
+  erDone = tsDone;
+  erDoneHalt = tsFailed;
 
 procedure RegisterNetworkEngine(AEngine: TEngine);
 
@@ -446,7 +452,7 @@ implementation
 constructor TPlayerCommunicationSettings.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
-  FConnectionMode := cmLocal;
+  FConnectionMode := pcmLocal;
 end;
 
 procedure TPlayerCommunicationSettings.ReadWrite(Stream: TEStorageStream);
@@ -460,7 +466,7 @@ end;
 
 function TPlayerCommunicationSettingsList.GetPlayers(Index: Integer): TPlayerCommunicationSettings;
 begin
-  Result := TPlayerCommunicationSettings(TENodeView(Self).FChildren.List[Index]);
+  Result := TPlayerCommunicationSettings(FChildren.List[Index]);
 end;
 
 { TPlayerCommunicationControl }
@@ -749,7 +755,7 @@ begin
     FPCSList.Players[I].FSystemID := GetLocalSystemID;
 end;
 
-procedure TLocalPCC.SetConnectionMode(Index: Integer; Mode: TConnectionMode);
+procedure TLocalPCC.SetConnectionMode(Index: Integer; Mode: TPlayerConnectionMode);
 begin
   FPCSList.Players[Index].FConnectionMode := Mode;
 end;
@@ -800,7 +806,7 @@ begin
   end;
 end;
 
-procedure TRemotePCC.SetConnectionMode(Index: Integer; Mode: TConnectionMode);
+procedure TRemotePCC.SetConnectionMode(Index: Integer; Mode: TPlayerConnectionMode);
 begin
   FPCSList.Players[Index].FConnectionMode := Mode;
 end;
@@ -972,9 +978,9 @@ begin
   Stream.rwInteger(FTokenCounter, 10);
 end;
 
-function TTokenEvent.Execute(TE: TTokenExecuter): TExecuteResult;
+function TTokenEvent.Execute(TE: TTokenExecuter): TTokenEventStatus;
 begin
-  Result := erDone;
+  Result := tsDone;
 end;
 
 { TTokenEventList }
@@ -1015,7 +1021,7 @@ begin
   while Result <> 0 do
   begin
     Dec(Result);
-    if TTokenEvent(TENodeView(FList).FChildren.List[Result]).FTokenCounter = ATokenCounter then
+    if TTokenEvent(FList.FChildren.List[Result]).FTokenCounter = ATokenCounter then
       Exit;
   end;
   Result := -1;
@@ -1027,7 +1033,7 @@ var
 begin
   Result := 0;
   C := FList.Count;
-  while (Result <> C) and (TTokenEvent(TENodeView(FList).FChildren.List[Result]).ClassID <> AClassID) do
+  while (Result <> C) and (TTokenEvent(FList.FChildren.List[Result]).ClassID <> AClassID) do
     Inc(Result);
   if Result = C then
     Result := -1;
@@ -1035,7 +1041,7 @@ end;
 
 function TTokenEventList.GetEvent(Index: Integer): TTokenEvent;
 begin
-  Result := TTokenEvent(TENodeView(FList).FChildren.List[Index]);
+  Result := TTokenEvent(FList.FChildren.List[Index]);
 end;
 
 function TTokenEventList.GetCount: Integer;
@@ -1055,7 +1061,7 @@ end;
 
 procedure TTokenEventList.SortOnTokenCounter;
 begin
-  TENodeView(FList).FChildren.Sort(CompareTokenCounter);
+  FList.FChildren.Sort(CompareTokenCounter);
 end;
 
 procedure TTokenEventList.AddEvents(Events: TTokenEventList);
@@ -1080,7 +1086,7 @@ end;
 procedure TTokenEventList.Insert(Index: Integer; TE: TTokenEvent);
 begin
   TE.AddRef;
-  TENodeView(FList).FChildren.Insert(Index, TE);
+  FList.FChildren.Insert(Index, TE);
 end;
 
 { TTokenPackage }
@@ -1246,19 +1252,19 @@ end;
 function TTokenControl.Local: Boolean;
 begin
   with FTokenManager.FTokenPackageDistributer.FPC.FPCC do
-    Result := GetPlayers(FPlayer).FConnectionMode = cmLocal;
+    Result := GetPlayers(FPlayer).FConnectionMode = pcmLocal;
 end;
 
 function TTokenControl.Global: Boolean;
 begin
   with FTokenManager.FTokenPackageDistributer.FPC.FPCC do
-    Result := GetPlayers(FPlayer).FConnectionMode = cmGlobal;
+    Result := GetPlayers(FPlayer).FConnectionMode = pcmGlobal;
 end;
 
 function TTokenControl.Remote: Boolean;
 begin
   with FTokenManager.FTokenPackageDistributer.FPC.FPCC do
-    Result := GetPlayers(FPlayer).FConnectionMode = cmRemote;
+    Result := GetPlayers(FPlayer).FConnectionMode = pcmRemote;
 end;
 
 { The number of events of a remote player that can be executed now: they must follow the
@@ -1290,7 +1296,7 @@ end;
 
 { A local player's events end with a TPassTokenTE (after a TSyncTE when the executer checks the
   sync); a remote player's events are prefetched only when they are complete }
-function TTokenControl.PrefetchTokenEvents(Executer: TTokenExecuter): Boolean;
+function TTokenControl.PrefetchTokenEvents(Executer: TTokenExecuter): TTokenPrefetchStatus;
 var
   I, N: Integer;
   TE: TTokenEvent;
@@ -1315,10 +1321,10 @@ begin
       for I := 0 to FEvents.Count - 1 do
         Executer.PrefetchTokenEvent(FEvents[I]);
       FEvents.Clear;
-      Result := True;
+      Result := tpsDone;
     end
     else
-      Result := True;
+      Result := tpsDone;
   end
   else if Remote then
   begin
@@ -1329,13 +1335,13 @@ begin
         Executer.PrefetchTokenEvent(FEvents[I]);
       for I := N - 1 downto 0 do
         FEvents.Delete(I);
-      Result := True;
+      Result := tpsDone;
     end
     else
-      Result := False;
+      Result := tpsWait;
   end
   else
-    Result := True;
+    Result := tpsDone;
 end;
 
 { A local player's prefetched events go to every other player }
@@ -1415,7 +1421,7 @@ end;
 { Numbers an event that has no token counter yet (or an old one) and queues it }
 procedure TTokenExecuter.PrefetchTokenEvent(TE: TTokenEvent);
 begin
-  if tsPrefetching in FState then
+  if esPrefetching in FState then
   begin
     if (TE.FTokenCounter >= FTokenCounter) or (TE.FTokenCounter = -1) then
     begin
@@ -1426,16 +1432,16 @@ begin
   end;
 end;
 
-function TTokenExecuter.ExecuteTokenEvent(TE: TTokenEvent): TExecuteResult;
+function TTokenExecuter.ExecuteTokenEvent(TE: TTokenEvent): TTokenEventStatus;
 begin
   FExecuting := True;
-  if Assigned(FOnExecuteTokenEvent) then
-    FOnExecuteTokenEvent(TE);
+  if Assigned(OnExecuteTokenEvent) then
+    OnExecuteTokenEvent(TE);
   try
     Result := TE.Execute(Self);
   except
     ShowMessage('Exception occured during ' + TE.ClassName);
-    Result := erDone;
+    Result := tsDone;
   end;
   Inc(FExecuteCount);
   FExecuting := False;
@@ -1443,7 +1449,7 @@ end;
 
 function TTokenExecuter.GetExecutingTokenEvent: TTokenEvent;
 begin
-  if (tsExecuting in FState) and (FEvents.Count <> 0) then
+  if (esPrefetched in FState) and (FEvents.Count <> 0) then
     Result := FEvents[0]
   else
     Result := nil;
@@ -1451,7 +1457,7 @@ end;
 
 function TTokenExecuter.InsertExecuteEvent(TE: TTokenEvent): Boolean;
 begin
-  if tsExecuting in FState then
+  if esPrefetched in FState then
   begin
     FEvents.Add(TE);
     Result := True;
@@ -1477,8 +1483,8 @@ begin
   FActiveTC.FActive := True;
   FActiveTCIndex := Index;
   FOnActivateTC.TriggerNotifyEvents(Self);
-  if tsExecuting in FState then
-    FState := FState + [tsTCActivated];
+  if esPrefetched in FState then
+    FState := FState + [esResetActiveTC];
 end;
 
 { The next active token control after the current one; a wrap starts the next round }
@@ -1518,9 +1524,9 @@ end;
 { The system events run between the token controls' events; True while some remain }
 function TTokenExecuter.ProcessSystemTokenEvents: Boolean;
 var
-  R: TExecuteResult;
+  R: TTokenEventStatus;
 begin
-  if not (tsExecuting in FState) and (FSystemEvents.Count > 0) and (FLockCount = 0) then
+  if not (esPrefetched in FState) and (FSystemEvents.Count > 0) and (FLockCount = 0) then
   begin
     if FSystemEvents[0].FTokenCounter = -1 then
     begin
@@ -1528,7 +1534,7 @@ begin
       FSystemEvents[0].FTokenCounter := FTokenCounter;
     end;
     R := ExecuteTokenEvent(FSystemEvents[0]);
-    if (R = erDone) or (R = erDoneHalt) then
+    if (R = tsDone) or (R = tsFailed) then
     begin
       FSystemEvents.Delete(0);
       Inc(FTokenCounter);
@@ -1550,35 +1556,35 @@ end;
 procedure TTokenExecuter.Process;
 var
   I: Integer;
-  Prefetched: Boolean;
-  R: TExecuteResult;
+  Prefetched: TTokenPrefetchStatus;
+  R: TTokenEventStatus;
 begin
   if (FActiveTC <> nil) and not ProcessSystemTokenEvents then
   begin
     I := 0;
-    Prefetched := True;
-    R := erDone;
-    while (FLockCount = 0) and (Prefetched = True) and (R = erDone) and (I < FTCList.Count) do
+    Prefetched := tpsDone;
+    R := tsDone;
+    while (FLockCount = 0) and (Prefetched = tpsDone) and (R = tsDone) and (I < FTCList.Count) do
     begin
-      if not (tsExecuting in FState) then
+      if not (esPrefetched in FState) then
       begin
-        FState := FState + [tsPrefetching];
+        FState := FState + [esPrefetching];
         FEvents.Clear;
         Prefetched := FActiveTC.PrefetchTokenEvents(Self);
-        FState := FState - [tsPrefetching];
-        if Prefetched = True then
+        FState := FState - [esPrefetching];
+        if Prefetched = tpsDone then
         begin
-          FState := FState + [tsExecuting];
+          FState := FState + [esPrefetched];
           FPrefetchTC := FActiveTC;
           FActiveTC.TokenEventsPrefetched(Self, FEvents);
         end;
       end;
-      if tsExecuting in FState then
+      if esPrefetched in FState then
       begin
-        while (R = erDone) and (FEvents.Count <> 0) do
+        while (R = tsDone) and (FEvents.Count <> 0) do
         begin
           R := ExecuteTokenEvent(FEvents[0]);
-          if (R = erDone) or (R = erDoneHalt) then
+          if (R = tsDone) or (R = tsFailed) then
           begin
             FEvents.Delete(0);
             Inc(FTokenCounter);
@@ -1587,11 +1593,11 @@ begin
         end;
         if FEvents.Count = 0 then
         begin
-          FState := FState - [tsExecuting];
+          FState := FState - [esPrefetched];
           FOnEventsExecuted.TriggerNotifyEvents(Self);
-          if not FHoldTC and not (tsTCActivated in FState) then
+          if not FHoldTC and not (esResetActiveTC in FState) then
             ActivateNextTC;
-          FState := FState - [tsTCActivated];
+          FState := FState - [esResetActiveTC];
           FPrefetchTC := nil;
           Inc(I);
         end;
@@ -1698,7 +1704,7 @@ begin
     if (FTokenExecuter.FSystemEvents.Count <> 0) or
       (TTokenControl(FTokenControls[APlayer]).GetCount <> 0) or
       ((FTokenExecuter.FPrefetchTC = FTokenControls[APlayer]) and
-      (tsExecuting in FTokenExecuter.FState)) then
+      (esPrefetched in FTokenExecuter.FState)) then
       Result := False
     else
       Result := True;
@@ -1717,8 +1723,8 @@ end;
 
 procedure TTokenManager.TriggerMessage(const Msg: string);
 begin
-  if Assigned(FOnMessage) then
-    FOnMessage(Self, Msg);
+  if Assigned(OnMessage) then
+    OnMessage(Self, Msg);
 end;
 
 { TPassTokenTE }
@@ -1741,7 +1747,7 @@ begin
   Stream.rwInteger(FSyncValue, $14);
 end;
 
-function TSyncTE.Execute(TE: TTokenExecuter): TExecuteResult;
+function TSyncTE.Execute(TE: TTokenExecuter): TTokenEventStatus;
 begin
   Result := inherited Execute(TE);
   if (TE.GetSyncValue <> FSyncValue) and Assigned(TE.FOnSyncError) then

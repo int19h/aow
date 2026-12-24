@@ -5,9 +5,9 @@ unit RPad;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RILTer;
+  Classes, Controls, Forms, Engine,
+  HSEngine, RMapObj, RMultiHx, RTerrain, RILTer;
 
 type
   TPadEditForm = class;

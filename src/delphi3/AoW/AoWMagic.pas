@@ -6,7 +6,7 @@ unit AoWMagic;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
 
 type
   TMagicWin = class;
@@ -126,9 +126,97 @@ type
   end;
 
 
+procedure RefreshMagicWindow(Window: TMagicWin);
+procedure MagicPlayerChanged(Window: TMagicWin; Player: Shortint);
+procedure RefreshGlobalMagic(Window: TMagicWin);
+procedure GlobalMagicChanged(Window: TMagicWin);
+procedure HideMagic(Window: TMagicWin);
+
+var
+  MagicWin: TMagicWin;
+
 implementation
 
-uses E1GameFlow, AoWWinMan, AoWExeForms, AoWPowerDlg, aowHelpWin, E2GameFlow, E2Globals;
+uses SysUtils, Engine, ImageLib, AoWE, AoWComp, AoWWinMan, aowHelpWin, AoWGamePlayDlg, AoWArmyEventDlg, AoWMessageDlg, AoWEmailGameSettingsDlg, AoWScenSetup, DSound, Video, AoWSoundDlg, AoWIntroScene, AoWTCUnit, AoWConstructDlg, AoWPowerDlg, AoWSpellBook;
+
+procedure RefreshMagicWindow(Window: TMagicWin);
+var Control: TPlayerMagicControl; I, Turns: Integer; Spell: TSpell;
+begin
+  if AoWHSMap.FSeatedPlayer <> -1 then
+  begin
+    Control := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl;
+    Window.EnchantmentList.Items.Clear; Window.BindingList.Items.Clear; Window.UpkeepList.Items.Clear;
+    for I := 0 to Control.FEnchantments.Count - 1 do
+    begin
+      Window.EnchantmentList.Items.AddObject(Control.FEnchantments.GetEnchantments(I).GetName, Control.FEnchantments.GetEnchantments(I));
+      Window.BindingList.Items.Add(Control.FEnchantments.GetEnchantments(I).GetBinding);
+      Window.UpkeepList.Items.Add(IntToStr(Control.FEnchantments.GetEnchantments(I).FUpkeep));
+    end;
+    Window.PowerSourceList.Items.Clear; Window.PowerValueList.Items.Clear;
+    for I := 0 to Control.FPowerSources.Count - 1 do
+      if Control.FPowerSources.GetItems(I).Power > 0 then
+      begin
+        Window.PowerSourceList.Items.AddObject(Control.FPowerSources.GetItems(I).Name, Control.FPowerSources.GetItems(I));
+        Window.PowerValueList.Items.Add(IntToStr(Control.FPowerSources.GetItems(I).Power));
+      end;
+    Window.Power.Text := IntToStr(Control.GetPower);
+    Window.NetMana.Text := IntToStr(Control.GetManaIncome) + '-' + IntToStr(Control.GetManaUpkeep) + '=' +
+      IntToStr(Control.GetManaIncome - Control.GetManaUpkeep);
+    Window.ResearchPoints.Text := IntToStr(Control.GetNetPowerToResearch);
+    if Control.FResearchSpellID <> 0 then
+    begin
+      Spell := AoWHSSet.FSpellControl.GetSpell(Control.FResearchSpellID);
+      Window.SpellName.Text := Spell.FSpellName;
+      Window.SpellClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' + TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+      Window.SpellCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(Spell.FBaseManaCost) + ' ' + TranslateRStr(ManaRStr);
+      Turns := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.GetResearchTurnsLeft;
+      if Turns < 999 then Window.ResearchTurnsLeft.Text := FmtTurnsLeftStr(Turns)
+      else Window.ResearchTurnsLeft.Text := AoWE.Format(TranslateRStr(XTurnsRStr), ['?']);
+      Window.SpellPnl.Visible := True;
+    end
+    else Window.SpellPnl.Visible := False;
+    Window.SortEnchantments;
+    Window.SelectEnchantment(Window.EnchantmentList.Selected);
+  end;
+  Window.Dlg.FDrawn := False;
+end;
+
+
+procedure RefreshGlobalMagic(Window: TMagicWin);
+var Control: TGlobalMagicControl; I: Integer;
+begin
+  Control := AoWHSMap.FGlobalMagicControl;
+  Window.GlobalEnchantmentList.Items.Clear; Window.GlobalNameList.Items.Clear; Window.GlobalUpkeepList.Items.Clear;
+  for I := 0 to Control.FEnchantments.Count - 1 do
+    if Control.FEnchantments.GetEnchantments(I).VisibleForPlayer(AoWHSMap.FSeatedPlayer) then
+    begin
+      Window.GlobalEnchantmentList.Items.AddObject(Control.FEnchantments.GetEnchantments(I).GetName, Control.FEnchantments.GetEnchantments(I));
+      Window.GlobalNameList.Items.Add(AoWHSMap.FPlayers.GetPlayers(Control.FEnchantments.GetEnchantments(I).FPlayerIndex).FLeader.FHeroName);
+      Window.GlobalUpkeepList.Items.Add(IntToStr(Control.FEnchantments.GetEnchantments(I).GetUpkeep));
+    end;
+  Window.SortGlobalEnchantments;
+  Window.SelectGlobalEnchantment(Window.GlobalEnchantmentList.Selected);
+  Window.Dlg.FDrawn := False;
+end;
+
+
+procedure GlobalMagicChanged(Window: TMagicWin);
+begin
+  if Window.Dlg.Visible then RefreshGlobalMagic(Window);
+end;
+
+
+procedure MagicPlayerChanged(Window: TMagicWin; Player: Shortint);
+begin
+  if Window.Dlg.Visible and (Player = AoWHSMap.FSeatedPlayer) then RefreshMagicWindow(Window);
+end;
+
+
+procedure HideMagic(Window: TMagicWin);
+begin
+  if Window.Dlg.Visible then Window.Dlg.Visible := False;
+end;
+
 
 procedure TMagicWin.SelectEnchantment(Index: Integer);
 begin

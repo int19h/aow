@@ -1,12 +1,3 @@
-procedure TTacticalCombatUnitHS.Deactivate;
-var I: Integer;
-begin
-  if AoWCombatMap <> nil then AoWCombatMap.NewFrameEvents.Remove(NewFrame);
-  for I := 0 to FAbilities.Count - 1 do TObject(FAbilities[I]).Free;
-  FAbilities.Free;
-  inherited Deactivate;
-end;
-
 class function TTacticalCombatUnitHS.ClassID: Integer;
 begin Result := $220104; end;
 
@@ -118,6 +109,15 @@ begin
   FActionFrame := -1;
   FSelectedAbility := -1;
   FSelectedSpell := -1;
+end;
+
+procedure TTacticalCombatUnitHS.DeActivate;
+var I: Integer;
+begin
+  if AoWCombatMap <> nil then AoWCombatMap.NewFrameEvents.Remove(NewFrame);
+  for I := 0 to FAbilities.Count - 1 do TObject(FAbilities[I]).Free;
+  FAbilities.Free;
+  inherited Deactivate;
 end;
 
 procedure TTacticalCombatUnitHS.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);

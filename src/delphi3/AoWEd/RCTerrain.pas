@@ -7,9 +7,9 @@ unit RCTerrain;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RTerrain, SpinEdit, CombatTerrain, AoWE;
+  Classes, Controls, Forms, StdCtrls, ExtCtrls, ComCtrls, Engine,
+  HSEngine, AoWE, CombatTerrain, SpinEdit, RMapObj, RMultiHx, RTerrain;
 
 type
   TCombatTerrainResourceEditForm = class;
@@ -41,7 +41,7 @@ type
 
 
 implementation
-
+uses RPlayerStructure;
 class procedure TCombatTerrainResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TCombatTerrainResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
 

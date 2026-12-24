@@ -345,10 +345,10 @@ type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
   PAoWEngine = ^TAoWEngine;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap; HeightMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  WorldEngine: PAoWEngine = @AoWE.AoWEngine;
+
+
+
+
 
 procedure NotifySpellSphere(Player: Shortint; Sphere: TMagicSphere);
 var
@@ -357,7 +357,7 @@ begin
   InitMsg(Msg, $20020102, nil);
   Msg.Param[0] := Player;
   Msg.Param[1] := Ord(Sphere);
-  WorldMap^.SendMsg(Msg, nil);
+  AoWE.AoWHSMap.SendMsg(Msg, nil);
 end;
 
 destructor TGlobalEnchantmentSpellTE.Destroy;
@@ -422,7 +422,7 @@ var
 begin
   Result := inherited CanActivate(A1, A2);
   if Result then
-    if not (getSpellWard in WorldMap^.FGlobalMagicControl.FActiveEnchantments) then
+    if not (getSpellWard in AoWE.AoWHSMap.FGlobalMagicControl.FActiveEnchantments) then
     begin
       Enchantment := CreateEnchantment;
       if Enchantment <> nil then
@@ -444,13 +444,13 @@ var
   Event: TGlobalEnchantmentSpellTE;
   Reason: string;
 begin
-  if CanActivate(A1, Reason) and not WorldMap^.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if CanActivate(A1, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
   begin
     Event := TGlobalEnchantmentSpellTE.Create(nil);
     Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
     Event.FEnchantment := CreateEnchantment;
     SetupEnchantment(A1, Event.FEnchantment);
-    WorldMap^.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -539,16 +539,16 @@ end;
 function TEnchantedRoadsEnchantment.Activate(Player: Shortint): Boolean;
 begin
   inherited Activate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petEnchantedRoads]);
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petEnchantedRoads]);
   Result := True;
 end;
 
 function TEnchantedRoadsEnchantment.Deactivate(Player: Byte): Boolean;
 begin
   inherited Deactivate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petEnchantedRoads]);
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petEnchantedRoads]);
   Result := True;
 end;
 
@@ -602,16 +602,16 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Anim := TAnimation.Create(nil);
   Anim.FAnimationLevel := 27;
   Anim.FOnShow := ShowAnimation;
-  Anim.FAnimationMap := WorldMap^;
+  Anim.FAnimationMap := AoWE.AoWHSMap;
   TAnimView(Anim).Activate;
   Twinkle := TTwinkleAnimation.Create(nil);
-  Twinkle.Setup(WorldSet^.FSpellControl.GetSpell(44).FCastImages.ImageSequences[0],
+  Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(44).FCastImages.ImageSequences[0],
     [tmRotate], 50, 64, 50, 30);
-  WorldMap^.PlaceHX(Twinkle, X, Y, L);
+  AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -644,7 +644,7 @@ function TAirMasteryEnchantment.CanActivate(Player: Shortint; var Reason: string
 begin
   Result := inherited CanActivate(Player, Reason);
   if Result then
-    if petAirMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+    if petAirMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
       Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
@@ -654,18 +654,18 @@ end;
 function TAirMasteryEnchantment.Activate(Player: Shortint): Boolean;
 begin
   inherited Activate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petAirMastery]);
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msEarth); { Original uses Earth. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petAirMastery]);
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msEarth); { Original uses Earth. }
   Result := True;
 end;
 
 function TAirMasteryEnchantment.Deactivate(Player: Byte): Boolean;
 begin
   inherited Deactivate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petAirMastery]);
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msEarth); { Original uses Earth. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petAirMastery]);
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msEarth); { Original uses Earth. }
   Result := True;
 end;
 
@@ -689,7 +689,7 @@ begin
   if AoWHSMap.ViewL = 0 then
   begin
     RandSeed := AoWHSMap.Frame - Anim.FFrameCounter;
-    case Ord(WorldEngine^.FAnimationDetail) of
+    case Ord(AoWE.AoWEngine.FAnimationDetail) of
       0: Count := 5;
       2: Count := 20;
     else Count := 10;
@@ -716,14 +716,14 @@ begin
   inherited ExecuteTE(A1, A2, A3);
   NotifySpellSphere(A2.FPlayer, msAir);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Anim := TAnimation.Create(nil);
   Anim.FAnimationLevel := 28;
   Anim.FOnShow := ShowAnimation;
-  Anim.FAnimationMap := WorldMap^;
-  Anim.FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
+  Anim.FAnimationMap := AoWE.AoWHSMap;
+  Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
   TAnimView(Anim).Activate;
-  WorldSet^.FSpellControl.GetSpell(60).FCastSounds.Play(0);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(60).FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
 end;
@@ -755,7 +755,7 @@ function TWaterMasteryEnchantment.CanActivate(Player: Shortint; var Reason: stri
 begin
   Result := inherited CanActivate(Player, Reason);
   if Result then
-    if petWaterMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+    if petWaterMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
       Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
@@ -765,20 +765,20 @@ end;
 function TWaterMasteryEnchantment.Activate(Player: Shortint): Boolean;
 begin
   inherited Activate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petWaterMastery]);
-  WorldMap^.UpdateVisibility;
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msFire); { Original uses Fire for Water Mastery. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petWaterMastery]);
+  AoWE.AoWHSMap.UpdateVisibility;
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msFire); { Original uses Fire for Water Mastery. }
   Result := True;
 end;
 
 function TWaterMasteryEnchantment.Deactivate(Player: Byte): Boolean;
 begin
   inherited Deactivate(Player);
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petWaterMastery]);
-  WorldMap^.UpdateVisibility;
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msFire); { Original uses Fire for Water Mastery. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petWaterMastery]);
+  AoWE.AoWHSMap.UpdateVisibility;
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msFire); { Original uses Fire for Water Mastery. }
   Result := True;
 end;
 
@@ -807,9 +807,9 @@ begin
   inherited ExecuteTE(A1, A2, 0); { Original ignores the event step. }
   A2.GetLocation(X, Y, L);
   NotifySpellSphere(A2.FPlayer, msWater);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   FCastSounds.Play(0);
-  WorldMap^.AddEffect(fxWaterMastery);
+  AoWE.AoWHSMap.AddEffect(fxWaterMastery);
   CastingDone(A2, FBaseManaCost);
   Result := False;
 end;
@@ -841,7 +841,7 @@ end;
 procedure THatredEnchantment.NewDay;
 begin
   Inc(FDaysActive);
-  if FDaysActive <= 10 then Dec(WorldMap^.FRaces.FRelationOffset, 4);
+  if FDaysActive <= 10 then Dec(AoWE.AoWHSMap.FRaces.FRelationOffset, 4);
 end;
 
 procedure THatredEnchantment.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
@@ -860,8 +860,8 @@ end;
 function THatredEnchantment.Deactivate(Player: Byte): Boolean;
 begin
   inherited Deactivate(Player);
-  if FDaysActive > 10 then Inc(WorldMap^.FRaces.FRelationOffset, 40)
-  else Inc(WorldMap^.FRaces.FRelationOffset, FDaysActive * 4);
+  if FDaysActive > 10 then Inc(AoWE.AoWHSMap.FRaces.FRelationOffset, 40)
+  else Inc(AoWE.AoWHSMap.FRaces.FRelationOffset, FDaysActive * 4);
   Result := True;
 end;
 
@@ -887,8 +887,8 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  WorldMap^.AddEffect(fxHatred);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.AddEffect(fxHatred);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -921,7 +921,7 @@ end;
 procedure THarmonyEnchantment.NewDay;
 begin
   Inc(FDaysActive);
-  if FDaysActive <= 10 then Inc(WorldMap^.FRaces.FRelationOffset, 4);
+  if FDaysActive <= 10 then Inc(AoWE.AoWHSMap.FRaces.FRelationOffset, 4);
 end;
 
 procedure THarmonyEnchantment.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
@@ -940,8 +940,8 @@ end;
 function THarmonyEnchantment.Deactivate(Player: Byte): Boolean;
 begin
   inherited Deactivate(Player);
-  if FDaysActive > 10 then Dec(WorldMap^.FRaces.FRelationOffset, 40)
-  else Dec(WorldMap^.FRaces.FRelationOffset, FDaysActive * 4);
+  if FDaysActive > 10 then Dec(AoWE.AoWHSMap.FRaces.FRelationOffset, 40)
+  else Dec(AoWE.AoWHSMap.FRaces.FRelationOffset, FDaysActive * 4);
   Result := True;
 end;
 
@@ -967,8 +967,8 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  WorldMap^.AddEffect(fxTranquility);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.AddEffect(fxTranquility);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -997,8 +997,8 @@ var
   I: Integer;
 begin
   inherited Activate(Player);
-  for I := WorldMap^.FPlayers.Count - 1 downto 0 do
-    WorldMap^.FPlayers.GetPlayers(I).FMagicControl.Update;
+  for I := AoWE.AoWHSMap.FPlayers.Count - 1 downto 0 do
+    AoWE.AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.Update;
   Result := True;
 end;
 
@@ -1007,8 +1007,8 @@ var
   I: Integer;
 begin
   inherited Deactivate(Player);
-  for I := WorldMap^.FPlayers.Count - 1 downto 0 do
-    WorldMap^.FPlayers.GetPlayers(I).FMagicControl.Update;
+  for I := AoWE.AoWHSMap.FPlayers.Count - 1 downto 0 do
+    AoWE.AoWHSMap.FPlayers.GetPlayers(I).FMagicControl.Update;
   Result := True;
 end;
 
@@ -1037,11 +1037,11 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Anim := TTwinkleAnimation.Create(nil);
-  Anim.Setup(WorldSet^.FSpellControl.GetSpell(48).FCastImages.ImageSequences[0],
+  Anim.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(48).FCastImages.ImageSequences[0],
     [tmImplode], 100, 64, 50, 30);
-  WorldMap^.PlaceHX(Anim, X, Y, L);
+  AoWE.AoWHSMap.PlaceHX(Anim, X, Y, L);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1073,8 +1073,8 @@ end;
 
 procedure TFloodControl.Setup;
 begin
-  FWidth := WorldMap^.MapContainer.Width;
-  FHeight := WorldMap^.MapContainer.Height;
+  FWidth := AoWE.AoWHSMap.MapContainer.Width;
+  FHeight := AoWE.AoWHSMap.MapContainer.Height;
   ReallocMem(FOriginalTerrain, FWidth * FHeight * 2);
   FillChar(FOriginalTerrain^, FWidth * FHeight * 2, 0);
 end;
@@ -1089,8 +1089,8 @@ var
   RoadHS: THexagonSprite;
   TerrainType: Shortint;
 begin
-  WorldMap^.LockMapChangedEvent;
-  MapLevel := WorldMap^.MapContainer.GetMapLevel(0);
+  AoWE.AoWHSMap.LockMapChangedEvent;
+  MapLevel := AoWE.AoWHSMap.MapContainer.GetMapLevel(0);
   { Original includes the last row when walking neighbouring hexagons. }
   for Y := 1 to MapLevel.Height - 1 do
     for X := 1 to MapLevel.Width - 2 do
@@ -1137,8 +1137,8 @@ begin
       Inc(Index, 2);
     end;
   end;
-  WorldMap^.UnlockMapChangedEvent;
-  WorldMap^.InvalidateMap;
+  AoWE.AoWHSMap.UnlockMapChangedEvent;
+  AoWE.AoWHSMap.InvalidateMap;
 end;
 
 procedure TFloodControl.Restore;
@@ -1151,8 +1151,8 @@ var
   Overlay: Shortint;
   Resource: TMapObjectResource;
 begin
-  WorldMap^.LockMapChangedEvent;
-  MapLevel := WorldMap^.MapContainer.GetMapLevel(0);
+  AoWE.AoWHSMap.LockMapChangedEvent;
+  MapLevel := AoWE.AoWHSMap.MapContainer.GetMapLevel(0);
   for Y := 1 to MapLevel.Height - 1 do
   begin
     Index := (FWidth * Y + 1) * 2;
@@ -1170,7 +1170,7 @@ begin
       Inc(Index, 2);
     end;
   end;
-  Resources := WorldSet^.MapObjectResourceList.FChildren;
+  Resources := AoWE.AoWHSSet.MapObjectResourceList.FChildren;
   Candidates := TList.Create;
   for Y := 1 to MapLevel.Height - 1 do
   begin
@@ -1182,7 +1182,7 @@ begin
       begin
         MapF := MapLevel.GetField(X, Y);
         if Overlay in [4, 5] then
-          WorldSet^.RoadControl.Place(WorldMap^.MapContainer, X, Y, 0, MapF.TerrainType)
+          AoWE.AoWHSSet.RoadControl.Place(AoWE.AoWHSMap.MapContainer, X, Y, 0, MapF.TerrainType)
         else
         begin
           Candidates.Clear;
@@ -1194,15 +1194,15 @@ begin
               (Overlay = Resource.TerrainList.Overlay[0]) then Candidates.Add(Resource);
           end;
           if Candidates.Count <> 0 then
-            TMapObjectResource(Candidates[WorldMap^.Random(Candidates.Count)]).PlaceResourceUser(WorldMap^, X, Y, 0);
+            TMapObjectResource(Candidates[AoWE.AoWHSMap.Random(Candidates.Count)]).PlaceResourceUser(AoWE.AoWHSMap, X, Y, 0);
         end;
       end;
       Inc(Index, 2);
     end;
   end;
   Candidates.Free;
-  WorldMap^.UnlockMapChangedEvent;
-  WorldMap^.InvalidateMap;
+  AoWE.AoWHSMap.UnlockMapChangedEvent;
+  AoWE.AoWHSMap.InvalidateMap;
 end;
 
 constructor TFloodEnchantment.Create(AOwner: Engine.TECustomNode);
@@ -1243,9 +1243,9 @@ end;
 
 function TFloodEnchantment.DaysBeforeActive: Integer;
 begin
-  if (WorldMap^.FPlayMode = pmSimultaneous) and (FTurnsActive < 2) then
+  if (AoWE.AoWHSMap.FPlayMode = pmSimultaneous) and (FTurnsActive < 2) then
     Result := 2 - FTurnsActive
-  else if (WorldMap^.FPlayMode = pmTurn) and (FTurnsActive = 0) then Result := 1
+  else if (AoWE.AoWHSMap.FPlayMode = pmTurn) and (FTurnsActive = 0) then Result := 1
   else Result := 0;
 end;
 
@@ -1268,17 +1268,17 @@ begin
   if not FRemoved then
   begin
     Inc(FTurnsActive);
-    if WorldMap^.FPlayMode = pmSimultaneous then
+    if AoWE.AoWHSMap.FPlayMode = pmSimultaneous then
     begin
       if (FTurnsActive > 1) and (FTurnsActive < 4) then FFloodControl.Flood
       else if FTurnsActive = 4 then
-        if WorldMap^.Random(2) = 1 then FFloodControl.Flood;
+        if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end
-    else if WorldMap^.FPlayMode = pmTurn then
+    else if AoWE.AoWHSMap.FPlayMode = pmTurn then
     begin
       if FTurnsActive < 3 then FFloodControl.Flood
       else if FTurnsActive = 3 then
-        if WorldMap^.Random(2) = 1 then FFloodControl.Flood;
+        if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end;
   end;
 end;
@@ -1325,10 +1325,10 @@ begin
   begin
     FDispelPlayer := Player;
     FRemoved := True;
-    if WorldMap^.FPlayMode = pmSimultaneous then FRestoreDays := 2
+    if AoWE.AoWHSMap.FPlayMode = pmSimultaneous then FRestoreDays := 2
     else FRestoreDays := 1;
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.Update;
-    WorldMap^.FGlobalMagicControl.Update;
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.Update;
+    AoWE.AoWHSMap.FGlobalMagicControl.Update;
     Result := True;
   end
   else Result := False;
@@ -1358,11 +1358,11 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
-  Twinkle.Setup(WorldSet^.FSpellControl.GetSpell(50).FCastImages.ImageSequences[0],
+  Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(50).FCastImages.ImageSequences[0],
     [tmRotate], 50, 64, 50, 30);
-  WorldMap^.PlaceHX(Twinkle, X, Y, L);
+  AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1386,7 +1386,7 @@ function TLifeMasteryEnchantment.CanActivate(Player: Shortint; var Reason: strin
 begin
   Result := inherited CanActivate(Player, Reason);
   if Result then
-    if petLifeMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+    if petLifeMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
       Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
@@ -1399,8 +1399,8 @@ var
   I, J: Integer;
 begin
   inherited Activate(Player);
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msDeath); { Original doubles Death. }
-  APlayer := WorldMap^.FPlayers.GetPlayers(FPlayerIndex);
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msDeath); { Original doubles Death. }
+  APlayer := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex);
   with APlayer.FMagicControl do
     SetActiveEnchantments(FActiveEnchantments + [petLifeMastery]);
   for I := APlayer.FArmies.Count - 1 downto 0 do
@@ -1414,11 +1414,11 @@ var
   Msg: TEMsg;
 begin
   inherited Deactivate(Player);
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msDeath); { Original doubles Death. }
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petLifeMastery]);
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msDeath); { Original doubles Death. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petLifeMastery]);
   InitMsg(Msg, $20020100, Self);
-  TMsgView(WorldMap^).SendMsg(Msg, Self);
+  TMsgView(AoWE.AoWHSMap).SendMsg(Msg, Self);
   Result := True;
 end;
 
@@ -1446,11 +1446,11 @@ begin
   inherited ExecuteTE(A1, A2, A3);
   NotifySpellSphere(A2.FPlayer, msLife);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
-  Twinkle.Setup(WorldSet^.FSpellControl.GetSpell(61).FCastImages.ImageSequences[0],
+  Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(61).FCastImages.ImageSequences[0],
     [tmImplode], 100, 64, 50, 30);
-  WorldMap^.PlaceHX(Twinkle, X, Y, L);
+  AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1474,7 +1474,7 @@ function TDeathMasteryEnchantment.CanActivate(Player: Shortint; var Reason: stri
 begin
   Result := inherited CanActivate(Player, Reason);
   if Result then
-    if petDeathMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+    if petDeathMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
       Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
       Result := False;
@@ -1484,9 +1484,9 @@ end;
 function TDeathMasteryEnchantment.Activate(Player: Shortint): Boolean;
 begin
   inherited Activate(Player);
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msLife); { Original doubles Life. }
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petDeathMastery]);
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msLife); { Original doubles Life. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments + [petDeathMastery]);
   Result := True;
 end;
 
@@ -1495,11 +1495,11 @@ var
   Msg: TEMsg;
 begin
   inherited Deactivate(Player);
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msLife); { Original doubles Life. }
-  WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
-    WorldMap^.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petDeathMastery]);
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msLife); { Original doubles Life. }
+  AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
+    AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petDeathMastery]);
   InitMsg(Msg, $20020101, Self);
-  TMsgView(WorldMap^).SendMsg(Msg, Self);
+  TMsgView(AoWE.AoWHSMap).SendMsg(Msg, Self);
   Result := True;
 end;
 
@@ -1513,9 +1513,9 @@ var
 begin
   Flags := nil;
   Mask := 1 shl (Player - 1);
-  for L := 0 to WorldMap^.MapContainer.LevelCount - 1 do
+  for L := 0 to AoWE.AoWHSMap.MapContainer.LevelCount - 1 do
   begin
-    MapLevel := WorldMap^.MapContainer.GetMapLevel(L);
+    MapLevel := AoWE.AoWHSMap.MapContainer.GetMapLevel(L);
     Index := 0;
     ReallocMem(Flags, MapLevel.Width * MapLevel.Height);
     FillChar(Flags^, MapLevel.Width * MapLevel.Height, 0);
@@ -1545,7 +1545,7 @@ begin
         Inc(Index);
       end;
   end;
-  WorldMap^.UpdateVisibility;
+  AoWE.AoWHSMap.UpdateVisibility;
   ReallocMem(Flags, 0);
 end;
 
@@ -1554,7 +1554,7 @@ begin
   inherited MsgProc(Msg, Sender);
   if Msg.MsgID = $20020002 then
     if LongBool(Msg.Value) then
-      if petDeathMastery in WorldMap^.FPlayers.GetPlayers(Msg.Value).FMagicControl.FEnemyEnchantments then
+      if petDeathMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Msg.Value).FMagicControl.FEnemyEnchantments then
         NewTurn(Msg.Value);
 end;
 
@@ -1578,8 +1578,8 @@ procedure TDeathMastery.ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Intege
 var
   I, Count, X, Y, Speed, D, Image: Integer;
 begin
-  RandSeed := WorldMap^.Frame - Anim.FFrameCounter;
-  case WorldEngine^.FAnimationDetail of
+  RandSeed := AoWE.AoWHSMap.Frame - Anim.FFrameCounter;
+  case AoWE.AoWEngine.FAnimationDetail of
     0: Count := 5;
     2: Count := 20;
   else Count := 10;
@@ -1606,13 +1606,13 @@ begin
   inherited ExecuteTE(A1, A2, A3);
   NotifySpellSphere(A2.FPlayer, msDeath);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
   with TAnimView(TAnimation.Create(nil)) do
   begin
     FAnimationLevel := 28;
     FOnShow := ShowAnimation;
-    FAnimationMap := WorldMap^;
-    FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
+    FAnimationMap := AoWE.AoWHSMap;
+    FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
     Activate;
   end;
   FCastSounds.Play(0);
@@ -1636,7 +1636,7 @@ begin Result := 1250; end;
 
 function TFireMasteryEnchantment.CanActivate(Player: Shortint; var Reason: string): Boolean;
 begin
-  if petFireMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+  if petFireMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
   begin
     Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [GetName]);
     Result := False;
@@ -1650,8 +1650,8 @@ var
   I, J: Integer;
 begin
   inherited Activate(Player);
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msWater); { Original doubles Water. }
-  APlayer := WorldMap^.FPlayers.GetPlayers(FPlayerIndex);
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msWater); { Original doubles Water. }
+  APlayer := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex);
   with APlayer.FMagicControl do
     SetActiveEnchantments(FActiveEnchantments + [petFireMastery]);
   for I := APlayer.FArmies.Count - 1 downto 0 do
@@ -1667,13 +1667,13 @@ var
   I, J: Integer;
 begin
   inherited Deactivate(Player);
-  APlayer := WorldMap^.FPlayers.GetPlayers(FPlayerIndex);
+  APlayer := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex);
   with APlayer.FMagicControl do
     SetActiveEnchantments(FActiveEnchantments - [petFireMastery]);
   for I := APlayer.FArmies.Count - 1 downto 0 do
     for J := APlayer.FArmies.GetArmy(I).Count - 1 downto 0 do
       APlayer.FArmies.GetArmy(I).GetUnit(J).ResetFireMasteryProtection;
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msWater); { Original doubles Water. }
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msWater); { Original doubles Water. }
   Result := True;
 end;
 
@@ -1683,18 +1683,18 @@ var
   MapLevel: TMapLevel;
   Fire: TFire;
 begin
-  RandSeed := WorldMap^.Random($FFFFFF);
-  for L := 0 to WorldMap^.MapContainer.LevelCount - 1 do
+  RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
+  for L := 0 to AoWE.AoWHSMap.MapContainer.LevelCount - 1 do
   begin
-    MapLevel := WorldMap^.MapContainer.GetMapLevel(L);
+    MapLevel := AoWE.AoWHSMap.MapContainer.GetMapLevel(L);
     for Y := 1 to MapLevel.Height - 1 do
       for X := 1 to MapLevel.Width - 2 do
       begin
         Chance := IgnitionChance(TAoWMapField(MapLevel.GetField(X, Y)));
         if Chance > 0 then
-          if WorldMap^.Random(10000) < Chance * Factor then
+          if AoWE.AoWHSMap.Random(10000) < Chance * Factor then
           begin
-            Fire := WorldSet^.FFireControl.PlaceFire(X, Y, L, ftLarge);
+            Fire := AoWE.AoWHSSet.FFireControl.PlaceFire(X, Y, L, ftLarge);
             if Fire <> nil then
             begin
               if Explosions then Fire.SetupExplosion(Random(30));
@@ -1710,8 +1710,8 @@ begin
   inherited MsgProc(Msg, Sender);
   if Msg.MsgID = $20020003 then
     if LongBool(Msg.Value) then
-      if petFireMastery in WorldMap^.FPlayers.GetPlayers(Msg.Value).FMagicControl.FActiveEnchantments then
-        UpdateFire(2, not WorldMap^.FRequestCombatType);
+      if petFireMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Msg.Value).FMagicControl.FActiveEnchantments then
+        UpdateFire(2, not AoWE.AoWHSMap.FRequestCombatType);
 end;
 
 constructor TFireMastery.Create(AOwner: Engine.TECustomNode);
@@ -1737,7 +1737,7 @@ var
   MaxX: Integer;
   MapF: TAoWMapField;
 begin
-  case WorldEngine^.FAnimationDetail of
+  case AoWE.AoWEngine.FAnimationDetail of
     0: Chance := 2;
     2: Chance := 5;
   else Chance := 3;
@@ -1762,7 +1762,7 @@ begin
         begin
           Delay := Random(40);
           FCastImages.Show(0, Xhp, Yhp, Anim.FFrameCounter - Delay, SurfaceDesc);
-          if (Anim.FFrameCounter = Delay) and (WorldEngine^.FAnimationDetail <> 0) then
+          if (Anim.FFrameCounter = Delay) and (AoWE.AoWEngine.FAnimationDetail <> 0) then
             Sound.PlaySample(ExplosionSFX[X mod 2]);
         end;
       end;
@@ -1781,13 +1781,13 @@ begin
   begin
     A2.GetLocation(X, Y, L);
     NotifySpellSphere(A2.FPlayer, msFire);
-    WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+    AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
     with TAnimView(TAnimation.Create(nil)) do
     begin
       FAnimationLevel := 27;
       FOnShow := ShowAnimation;
-      FAnimationMap := WorldMap^;
-      FTag := (WorldMap^.ViewWidth and $FFFF) or (HeightMap^.ViewHeight shl 16);
+      FAnimationMap := AoWE.AoWHSMap;
+      FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
       Activate;
     end;
     FCastSounds.Play(0);
@@ -1819,7 +1819,7 @@ function TEarthMasteryEnchantment.CanActivate(Player: Shortint; var Reason: stri
 begin
   Result := inherited CanActivate(Player, Reason);
   if Result then
-    if petEarthMastery in WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
+    if petEarthMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FActiveEnchantments then
     begin
       Reason := SysUtils.Format(TranslateRStr(AoWE.XIsAlreadyActiveRStr), [FName]);
       Result := False;
@@ -1832,8 +1832,8 @@ var
   I, J: Integer;
 begin
   inherited Activate(Player);
-  WorldMap^.FGlobalMagicControl.IncDoubleSphereManaCount(msAir); { Original doubles Air. }
-  APlayer := WorldMap^.FPlayers.GetPlayers(FPlayerIndex);
+  AoWE.AoWHSMap.FGlobalMagicControl.IncDoubleSphereManaCount(msAir); { Original doubles Air. }
+  APlayer := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex);
   with APlayer.FMagicControl do
     SetActiveEnchantments(FActiveEnchantments + [petEarthMastery]);
   for I := APlayer.FArmies.Count - 1 downto 0 do
@@ -1848,13 +1848,13 @@ var
   I, J: Integer;
 begin
   inherited Deactivate(Player);
-  APlayer := WorldMap^.FPlayers.GetPlayers(FPlayerIndex);
+  APlayer := AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex);
   with APlayer.FMagicControl do
     SetActiveEnchantments(FActiveEnchantments - [petEarthMastery]);
   for I := APlayer.FArmies.Count - 1 downto 0 do
     for J := APlayer.FArmies.GetArmy(I).Count - 1 downto 0 do
       APlayer.FArmies.GetArmy(I).GetUnit(J).ResetEarthMasteryStoneSkin;
-  WorldMap^.FGlobalMagicControl.DecDoubleSphereManaCount(msAir); { Original doubles Air. }
+  AoWE.AoWHSMap.FGlobalMagicControl.DecDoubleSphereManaCount(msAir); { Original doubles Air. }
   Result := True;
 end;
 
@@ -1906,8 +1906,8 @@ begin
   inherited ExecuteTE(A1, A2, A3);
   NotifySpellSphere(A2.FPlayer, msEarth);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  WorldMap^.AddEffect(fxEarthMastery);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.AddEffect(fxEarthMastery);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1947,8 +1947,8 @@ var
 begin
   inherited ExecuteTE(A1, A2, A3);
   A2.GetLocation(X, Y, L);
-  WorldMap^.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  WorldMap^.AddEffect(fxSpellWard);
+  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  AoWE.AoWHSMap.AddEffect(fxSpellWard);
   FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;

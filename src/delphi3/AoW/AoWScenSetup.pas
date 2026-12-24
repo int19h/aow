@@ -7,7 +7,7 @@ unit AoWScenSetup;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWSetup, AoWComp, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll;
+  Windows, Forms, GFXE, IvMulti, AoWSetup, AoWComp, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll;
 
 type
   TScenSetup = class;
@@ -250,9 +250,236 @@ type
   end;
 
 
+procedure PickScenarioMap(Dialog: TScenSetup; Name: string);
+procedure UpdateScenarioSetup(Setup: TScenSetup);
+
+var
+  ScenSetup: TScenSetup;
+
 implementation
 
-uses AoWUnit, E3Globals, AoWWinMan, aowSetupEvents, aowDPlayComp, AoWEmailGameSettingsDlg, AoWExeForms, AoWFileDialog, E2GameFlow;
+uses SysUtils, Classes, ImageLib, Sound, AoWE, AoWUnit, AoWWinMan, aowSetupEvents, aowDPlayComp, AoWFileDialog, FontMod, aowIntGfxMod, AOWMultiWin, AOWTitleWindow, AoWEmailGameSettingsDlg;
+
+procedure UpdateScenarioRow(Setup: TScenSetup; Settings: TPlayerSetupSettings;
+  PlayerBox, BehaviorBox: TAOWComboBox; Icon: TAOWImage;
+  PlayerName, Info: TAOWLabel; Fog: TAOWPanel); { Tried split remote index, addressable byte loop index, inverted race-byte branch; no exact match. }
+var
+  Behavior: TSetupPlayerBehavior;
+  B: Byte;
+  I: Integer;
+  Visible, Found: Boolean;
+begin
+  if Settings <> nil then
+  begin
+    Visible := Setup.FSetupControl.GetHost and not (pssFixed in Settings.FStatus);
+    if Visible <> PlayerBox.Visible then PlayerBox.Visible := Visible;
+    if PlayerBox.Visible then
+    begin
+      PlayerBox.Items.BeginUpdate;
+      PlayerBox.Items.Clear;
+      Setup.FSetupControl.ListAvailablePlayers(PlayerBox.Items);
+      PlayerBox.Items.EndUpdate;
+      Found := False;
+      I := PlayerBox.Items.Count;
+      while not Found and (I <> 0) do
+      begin
+        Dec(I);
+        if Setup.FSetupControl.PlayerNameToPlayerID(PlayerBox.Items[I], Behavior) then
+          Found := (Settings.FBehavior.PlayerType = Behavior.PlayerType) and
+            (Settings.FBehavior.Flags = Behavior.Flags);
+      end;
+      if Found then PlayerBox.Selected := I else PlayerBox.Selected := -1;
+      PlayerName.Visible := False;
+    end
+    else
+    begin
+      PlayerName.Visible := True;
+      if (Settings.FBehavior.PlayerType = ptHuman) and (Settings.FBehavior.Flags <> 0) then
+      begin
+        I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
+        if I <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FName
+        else PlayerName.Text := TranslateRStr(HumanRStr);
+      end
+      else PlayerName.Text := TranslateRStr(TPlayerTypeRStr[Settings.FBehavior.PlayerType]);
+    end;
+    Info.Text := '';
+    Info.Visible := Setup.FSetupControl.GetRemote or (pssFixed in Settings.FStatus);
+    if Info.Visible then
+      if pssFixed in Settings.FStatus then Info.Text := TranslateRStr(FixedRStr)
+      else if Setup.FSetupControl.GetRemote and (pssForced in Settings.FStatus) and
+        (Settings.FBehavior.PlayerType = ptHuman) then
+      begin
+        I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
+        if I <> -1 then
+          if Setup.FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FPreferredRace = Byte(Settings.FRace) then { Original compares race bytes, including the FF sentinel. }
+            Info.Text := TranslateRStr(TakenRStr)
+          else Info.Text := TranslateRStr(ForcedRStr);
+      end
+      else if Settings.FBehavior.Flags <> 0 then Info.Text := TranslateRStr(TakenRStr)
+      else if Settings.FBehavior.PlayerType in [ptCPU1..ptCPU3, ptCPU4..ptCPU5] then
+        Info.Text := TranslateRStr(TPlayerBehaviorRStr[TPlayerBehavior(Settings.FBehaviorMode)]);
+    BehaviorBox.Visible := Setup.FSetupControl.GetHost and
+      (Settings.FBehavior.PlayerType in [ptCPU1..ptCPU3, ptCPU4..ptCPU5]);
+    if BehaviorBox.Visible then
+    begin
+      BehaviorBox.Items.BeginUpdate;
+      BehaviorBox.Items.Clear;
+      for B := 0 to 5 do
+        BehaviorBox.Items.AddObject(TranslateRStr(TPlayerBehaviorRStr[TPlayerBehavior(B)]), TObject(B));
+      BehaviorBox.Items.EndUpdate;
+      BehaviorBox.Selected := Settings.FBehaviorMode;
+    end;
+    Icon.Visible := Settings.FBehavior.PlayerType in [ptHuman..ptCPU3, ptCPU4..ptCPU5];
+    if Icon.Visible then
+      case Byte(Settings.FBehavior.PlayerType) of
+        1: Icon.CurrentImage := 1;
+        2: Icon.CurrentImage := 2;
+        3: Icon.CurrentImage := 3;
+        6: Icon.CurrentImage := 4;
+        7: Icon.CurrentImage := 5;
+      else Icon.CurrentImage := 0;
+      end;
+    Fog.Visible := pssFixed in Settings.FStatus;
+  end
+  else
+  begin
+    Icon.Visible := False;
+    PlayerBox.Visible := False;
+    BehaviorBox.Visible := False;
+    PlayerName.Visible := False;
+    Info.Visible := True;
+    Info.Text := TranslateRStr(UnavailableRStr);
+    Fog.Visible := True;
+  end;
+end;
+
+
+procedure UpdateScenarioSetup(Setup: TScenSetup);
+var
+  I, HostIndex: Integer;
+  HostName, Connection: string;
+  Player: TRemotePlayer;
+  Control: TSetupControl;
+begin
+  with Setup do
+    if FSetupControl <> nil then
+    begin
+      Control := FSetupControl;
+      PlayerList.Items.Clear;
+      PingList.Items.Clear;
+      PreferredRaceList.Items.Clear;
+      for I := 0 to Control.FSettings.FRemotePlayers.Count - 1 do
+      begin
+        Player := Control.FSettings.FRemotePlayers.GetPlayers(I);
+        PlayerList.Items.AddObject(Player.FName, TObject(Player.FRemoteID));
+        if Player.FPreferredRace <> $FF then
+          PreferredRaceList.Items.Add(TranslateRStr(RaceNamesPluralRStr[Shortint(Player.FPreferredRace)]))
+        else PreferredRaceList.Items.Add(TranslateRStr(NoneRStr));
+        PingList.Items.AddObject('', TObject(Player.FRemoteID));
+      end;
+      PlayerListSB.Max := PlayerList.Items.Count - 1;
+      SelectPlayer(PlayerList.Selected);
+      CustomizeLeaders.Checked := FSetupControl.FSettings.FCustomizeLeaders;
+      PlayModeCB.Selected := PlayModeCB.Items.IndexOfObject(TObject(FSetupControl.FSettings.FPlayMode));
+      Exploration.Checked := FSetupControl.FSettings.FExplorationEnabled;
+      TurnTimeSl.Position := FSetupControl.FSettings.FTurnTime;
+      if FSetupControl.FSettings.FDayLimit <> 0 then
+        TurnsSl.Position := FSetupControl.FSettings.FDayLimit div 10
+      else TurnsSl.Position := 0;
+      UpdateTurnLimit;
+      UpdateTurnTime;
+      StartBtn.Visible := FSetupControl.GetHost and FSetupControl.GetPlayerSetupValid;
+      PickScenarioBtn.Visible := FSetupControl.GetHost;
+      SettingsFogPnl.Visible := not FSetupControl.GetHost;
+      RestartSettingsFogPnl.Visible := not SettingsFogPnl.Visible and (FSetupControl.FSettings.FMapDay <> 0);
+      LeadersOnMapCB.Checked := FSetupControl.FSettings.FLeadersOnMap;
+      AlliedVictoryCB.Checked := FSetupControl.FSettings.FAlliedVictory;
+      TacticalCombatCB.Selected := TacticalCombatCB.Items.IndexOfObject(TObject(FSetupControl.FSettings.FTacticalCombatAvailability));
+      AlwaysViewTCCB.Visible := TacticalCombatCB.Visible and (FSetupControl.FSettings.FTacticalCombatAvailability <> 0);
+      AlwaysViewTCCB.Checked := FSetupControl.FSettings.FAlwaysViewTC;
+      AlwaysViewTCLbl.Visible := AlwaysViewTCCB.Visible;
+      PreferredRaceLbl.Visible := FSetupControl.GetRemote;
+      PreferredRaceCB.Visible := FSetupControl.GetRemote;
+      if PreferredRaceCB.Visible then
+      begin
+        PreferredRaceCB.Items.Clear;
+        PreferredRaceCB.Items.AddObject(TranslateRStr(NoneRStr), TObject(-1));
+        for I := 0 to FSetupControl.FSettings.Count - 1 do
+          if not (pssFixed in FSetupControl.FSettings.GetSettings(I).FStatus) then
+            PreferredRaceCB.Items.AddObject(
+              TranslateRStr(RaceNamesPluralRStr[Shortint(FSetupControl.FSettings.GetSettings(I).FRace)]),
+              TObject(Shortint(FSetupControl.FSettings.GetSettings(I).FRace)));
+        with PreferredRaceCB do
+        begin
+          NumberVisible := 5; FSized := False;
+          Selected := Items.IndexOfObject(TObject(Shortint(FSetupControl.FRemotePlayer.FPreferredRace)));
+        end;
+      end;
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(0)),
+        R1PlayerCB, R1BehaviorCB, R1PlayerIcon, R1PlayerLbl, R1InfoLbl, R1FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(1)),
+        R2PlayerCB, R2BehaviorCB, R2PlayerIcon, R2PlayerLbl, R2InfoLbl, R2FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(2)),
+        R3PlayerCB, R3BehaviorCB, R3PlayerIcon, R3PlayerLbl, R3InfoLbl, R3FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(3)),
+        R4PlayerCB, R4BehaviorCB, R4PlayerIcon, R4PlayerLbl, R4InfoLbl, R4FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(4)),
+        R5PlayerCB, R5BehaviorCB, R5PlayerIcon, R5PlayerLbl, R5InfoLbl, R5FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(5)),
+        R6PlayerCB, R6BehaviorCB, R6PlayerIcon, R6PlayerLbl, R6InfoLbl, R6FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(6)),
+        R7PlayerCB, R7BehaviorCB, R7PlayerIcon, R7PlayerLbl, R7InfoLbl, R7FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(7)),
+        R8PlayerCB, R8BehaviorCB, R8PlayerIcon, R8PlayerLbl, R8InfoLbl, R8FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(8)),
+        R9PlayerCB, R9BehaviorCB, R9PlayerIcon, R9PlayerLbl, R9InfoLbl, R9FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(9)),
+        R10PlayerCB, R10BehaviorCB, R10PlayerIcon, R10PlayerLbl, R10InfoLbl, R10FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(10)),
+        R11PlayerCB, R11BehaviorCB, R11PlayerIcon, R11PlayerLbl, R11InfoLbl, R11FogPnl);
+      UpdateScenarioRow(Setup, Control.FSettings.GetSettings(Control.FSettings.IndexOfRace(11)),
+        R12PlayerCB, R12BehaviorCB, R12PlayerIcon, R12PlayerLbl, R12InfoLbl, R12FogPnl);
+      if FSetupControl.GetRemote then
+      begin
+        case SetupEvents.DPlay.ConnectionType of
+          conTCP: Connection := TranslateRStr(TCPIPRStr);
+          conIPX: Connection := TranslateRStr(IPXRStr);
+          conModem: Connection := TranslateRStr(ModemRStr);
+          conSerial: Connection := TranslateRStr(SerialRStr);
+        else Connection := '';
+        end;
+        with FSetupControl.FSettings do HostIndex := FRemotePlayers.IndexOfRemoteID(FHostRemoteID);
+        if HostIndex <> -1 then HostName := FSetupControl.FSettings.FRemotePlayers.GetPlayers(HostIndex).FName
+        else HostName := '?';
+        HostNameLbl.Visible := True;
+        FileNameLbl.Visible := True;
+        PlayerNameLbl.Visible := True;
+        HostNameLbl.Text := AoWE.Format(TranslateRStr(XHostYRStr), [Connection, HostName]);
+        PlayerNameLbl.Text := AoWE.Format(TranslateRStr(PlayerNameXRStr), [FSetupControl.FRemotePlayer.FName]);
+        FileNameLbl.Text := AoWE.Format(TranslateRStr(FileNameXRStr), [FSetupControl.FSettings.FMapName]);
+        if FSetupControl.FRemotePlayer.FMapValidation = mviInvalid then FileNameLbl.TextColor := $FF
+        else FileNameLbl.TextColor := $9D9D9D;
+      end
+      else
+      begin
+        HostNameLbl.Visible := False;
+        FileNameLbl.Visible := False;
+        PlayerNameLbl.Visible := False;
+      end;
+      ScenarioLbl.Text := AoWE.Format(TranslateRStr(ScenarioXRStr), [FSetupControl.FSettings.FFileName]);
+      TitleWindow.TitleWin.FDrawn := False;
+    end;
+end;
+
+
+
+procedure PickScenarioMap(Dialog: TScenSetup; Name: string);
+begin
+  Name := ExtractRelativePath(AoWEngine.StartupDirectory, GetCurrentDir + '\' + Name);
+  FileDlgWindow.FileDialog.Visible := False;
+  Dialog.FSetupControl.hPickMap(Name);
+end;
+
 
 procedure TScenSetup.ExitGameClick(Sender: TObject);
 { conflict: procedure TScenSetup.ExitGameClick; }
@@ -422,7 +649,7 @@ end;
 procedure TScenSetup.PlayModeCBChange;
 begin
   FSetupControl.hSetPlayMode(Byte(PlayModeCB.Items.Objects[PlayModeCB.Selected]));
-  E3Globals.TitleWindow.TitleWin.FDrawn := False;
+  AOWTitleWindow.TitleWindow.TitleWin.FDrawn := False;
 end;
 
 procedure TScenSetup.RacePlayerCBChange(Sender: TObject);
@@ -431,14 +658,14 @@ var
 begin
   Combo := TAOWComboBox(Sender); if FSetupControl.PlayerNameToPlayerID(Combo.Items[Combo.Selected], Behavior) then
     FSetupControl.hSetPlayerID(FSetupControl.FSettings.IndexOfRace(Byte(Combo.Tag)), Behavior, True);
-  E3Globals.TitleWindow.TitleWin.FDrawn := False;
+  AOWTitleWindow.TitleWindow.TitleWin.FDrawn := False;
 end;
 
 procedure TScenSetup.RaceBehaviorCBChange(Sender: TAOWComboBox);
 var Control: TAOWComboBox; begin Control := Sender;
   FSetupControl.hSetPlayerBehavior(FSetupControl.FSettings.IndexOfRace(Byte(Control.Tag)),
     Control.Selected);
-  E3Globals.TitleWindow.TitleWin.FDrawn := False;
+  AOWTitleWindow.TitleWindow.TitleWin.FDrawn := False;
 end;
 
 procedure TScenSetup.LeadersOnMapCBChange(Sender: TObject);

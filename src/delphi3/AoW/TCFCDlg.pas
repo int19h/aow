@@ -6,7 +6,7 @@ unit TCFCDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
+  Classes, Forms, GFXE, IvMulti, AoWE, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox, EventLog;
 
 type
   TTCFCDialog = class;
@@ -50,9 +50,39 @@ type
   end;
 
 
+procedure ShowCombatType(Dialog: TTCFCDialog; Event: TCombatTypeRequestEventLog; Done: TExecuteDoneEvent);
+
+var
+  TCFCDialog: TTCFCDialog; { $45B1F0 }
+
 implementation
 
-uses AoWWinMan;
+uses Windows, HSEngine, AoWComp, AoWWinMan, AOWDialogWin, AOWWinManager;
+
+procedure ShowCombatType(Dialog: TTCFCDialog; Event: TCombatTypeRequestEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+    if AOWDialogWin.DialogWin.FSkipCombatChoice then
+    begin
+      if TCchk.Checked then Event.Select(TCombatType(2)) else Event.Select(TCombatType(1));
+      Done(Event);
+    end
+    else
+    begin
+      FRequest := Event; FRequest.AddRef;
+      FOnDone := TNotifyEvent(Done);
+      General.Manager.OverlayPriority := 49;
+      if TCchk.Checked then Event.Select(TCombatType(2)) else Event.Select(TCombatType(1));
+      if AoWHSMap.FPlayers.GetPlayers(FRequest.FPlayer).FPlayerType = ptHuman then
+      begin CancelBtn.Visible := True; FightBtn.Alignment.AlignWidth := awLeft; end
+      else
+      begin CancelBtn.Visible := False; FightBtn.Alignment.AlignWidth := awCenter; end;
+      Dlg.ReAlign;
+      Dlg.Visible := True;
+      AoWHSMap.FTutorialControl.ShowMessage(61, True, True);
+    end;
+end;
+
 
 procedure TTCFCDialog.CancelBtnClick;
 begin

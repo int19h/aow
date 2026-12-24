@@ -88,11 +88,11 @@
     $AC message text, $B0 message frame, $B4 FPS, $B8 map-event lock, $BC map events,
     $C0 scanner events, $C4 scanner lock, $C8/$C9 fog/exploration, $CC/$D0 selectors,
     $D6 selector visibility. }
-  TMapChangedInfo = record
+  TMapAreaInfo = record
     Bounds: TRect;
     Level: Integer;
     MapLevel: TMapLevel;
-  end;
+  end; TMapChangedInfo = TMapAreaInfo;
   TShowMessageInfo = record
     Text: string;
     Color: TColor;

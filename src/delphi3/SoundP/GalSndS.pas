@@ -21,6 +21,8 @@ type
   private
     FOrder: Integer;
     FSpeed: Integer;
+  public
+    property FileName: string read FFileName write FFileName;
   end;
 
   TGalaxySampleDataType = (gstDefault, gstExclusive);

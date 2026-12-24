@@ -7,9 +7,9 @@ unit EItemHS;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWMapEF, ItemGrid;
+  Classes, Graphics, Controls, Menus, Forms, StdCtrls, ExtCtrls,
+  ComCtrls, ImageLib, Engine, HSEngine, AoWE, ItemGrid, AoWMapEF;
 
 type
   TItemHSEditForm = class;
@@ -66,8 +66,8 @@ type
 var ItemPlaceControl: TItemPlaceControl; { AoWEd 0042B68C }
 
 implementation
-
-uses EItem, ItemFlt;
+uses
+  ItemCtrl, ItemFlt, AoWREFrm, EItem;
 
 procedure TItemHSEditForm.SetItemsMode(Mode: Integer);
 begin

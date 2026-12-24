@@ -7,7 +7,7 @@ unit aowTCMapEvents;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWTC, CMapCtrl;
+  Forms, HSEngine, AoWE, AoWTC, CMapCtrl;
 
 type
   TTCMapEvents = class;
@@ -37,7 +37,7 @@ type
 
 implementation
 
-uses AoWExeForms, AOWMWindow, AoWTCUnit, AoWWinMan, AoWComp, E3Globals, aowMapEvents, E1Globals, E1GameFlow;
+uses SysUtils, Classes, Sound, AOWMWindow, AoWTCUnit, AoWWinMan, AoWComp, aowMapEvents, AOWChatWin, AoWSpellBook, AoWTBWindow, AoWTCScanner, AoWSWindow, AoWUnitWindow, Scanner, AOWWinManager, AoWLabel, AoWImage, AoWEdit, AoWListBox;
 
 
 procedure TTCMapEvents.TCMapActivateMap;
@@ -51,7 +51,7 @@ begin
       2: PlaySongEx('Songs\Combat\Races.IT', 2, 0, True);
     end;
   AOWMWindow.MWindow.MapViewer.HSMap := AoWCombatMap;
-  AoWExeForms.TCScanner.Scanner.SetMap(AoWCombatMap);
+  AoWTCScanner.TCScanner.Scanner.SetMap(AoWCombatMap);
   with TCScanner do
   begin
     Scanner.FPreviousWidth := 0;
@@ -82,24 +82,24 @@ begin
   AOWMWindow.MWindow.MapWindow.Alignment.AlignWidth := AOWMWindow.MWindow.FMapAlignWidth;
   AOWMWindow.MWindow.MapWindow.Alignment.AlignHeight := AOWMWindow.MWindow.FMapAlignHeight;
   AOWMWindow.MWindow.MapWindow.FAligned := False;
-  AoWExeForms.TBWindow.TBWorld.Visible := False;
-  AoWExeForms.TBWindow.TBCombat.Visible := True;
-  AoWExeForms.TBWindow.TCUpdatePlayerIndicator;
-  AoWExeForms.TBWindow.AutoBtn.Checked := False;
-  AoWExeForms.TBWindow.TCChatBtn.Visible := AoWExeForms.TBWindow.ChatBtn.Visible;
-  AoWExeForms.TBWindow.TCUnitBtn.Visible := False;
-  AoWExeForms.TBWindow.TaskWindow.FDrawn := False;
-  AoWExeForms.TCScanner.TCScannerWin.Visible := AoWCombatMap.FPlaySounds;
-  AoWExeForms.TBWindow.TCScannerBtn.Visible := AoWCombatMap.FPlaySounds;
+  AoWTBWindow.TBWindow.TBWorld.Visible := False;
+  AoWTBWindow.TBWindow.TBCombat.Visible := True;
+  AoWTBWindow.TBWindow.TCUpdatePlayerIndicator;
+  AoWTBWindow.TBWindow.AutoBtn.Checked := False;
+  AoWTBWindow.TBWindow.TCChatBtn.Visible := AoWTBWindow.TBWindow.ChatBtn.Visible;
+  AoWTBWindow.TBWindow.TCUnitBtn.Visible := False;
+  AoWTBWindow.TBWindow.TaskWindow.FDrawn := False;
+  AoWTCScanner.TCScanner.TCScannerWin.Visible := AoWCombatMap.FPlaySounds;
+  AoWTBWindow.TBWindow.TCScannerBtn.Visible := AoWCombatMap.FPlaySounds;
   AoWTCUnit.TCUnit.TCUnitWin.Visible := False;
   if not AoWCombatMap.FPlaySounds then
   begin
-    FChatHeight := AoWExeForms.ChatWindow.ChatWin.WinHeight;
-    AoWExeForms.ChatWindow.ChatWin.Alignment.AlignHeight := ahBoth;
+    FChatHeight := AOWChatWin.ChatWindow.ChatWin.WinHeight;
+    AOWChatWin.ChatWindow.ChatWin.Alignment.AlignHeight := ahBoth;
   end
   else FChatHeight := 0;
   if General.FChatVisible or not AoWCombatMap.FPlaySounds then
-    AoWExeForms.ChatWindow.ChatWin.Visible := True;
+    AOWChatWin.ChatWindow.ChatWin.Visible := True;
 end;
 
 procedure TTCMapEvents.TCMapDeActivateMap; { Tried Self identity; no exact match. }
@@ -115,13 +115,13 @@ begin
     Scanner.FSized := False;
     Scanner.FUpdateStep := -1;
   end;
-  if FChatHeight > 0 then AoWExeForms.ChatWindow.ChatWin.WinHeight := FChatHeight;
+  if FChatHeight > 0 then AOWChatWin.ChatWindow.ChatWin.WinHeight := FChatHeight;
   with ChatWindow do
   begin
     ChatWin.Alignment.AlignHeight := ahBottom;
     ChatWin.Visible := False;
   end;
-  AoWExeForms.ChatWindow.FScrollPending := True;
+  AOWChatWin.ChatWindow.FScrollPending := True;
   AOWMWindow.MWindow.FMapAlignWidth := AOWMWindow.MWindow.MapWindow.Alignment.AlignWidth;
   AOWMWindow.MWindow.FMapAlignHeight := AOWMWindow.MWindow.MapWindow.Alignment.AlignHeight;
   AOWMWindow.MWindow.FMapRect.Left := AOWMWindow.MWindow.MapWindow.Alignment.LeftOffset;
@@ -142,12 +142,12 @@ begin
   AOWMWindow.MWindow.MapWindow.Alignment.AlignHeight := AOWMWindow.MWindow.FWorldAlignHeight;
   General.ShowWindows;
   General.Manager.FAligned := False;
-  AoWExeForms.TBWindow.TBWorld.Visible := True;
-  AoWExeForms.TBWindow.TBCombat.Visible := False;
-  AoWExeForms.TBWindow.TurnButton.FButtonChecked := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSingleProcessCycle;
-  AoWExeForms.TCScanner.TCScannerWin.Visible := False;
+  AoWTBWindow.TBWindow.TBWorld.Visible := True;
+  AoWTBWindow.TBWindow.TBCombat.Visible := False;
+  AoWTBWindow.TBWindow.TurnButton.FButtonChecked := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSingleProcessCycle;
+  AoWTCScanner.TCScanner.TCScannerWin.Visible := False;
   AoWTCUnit.TCUnit.TCUnitWin.Visible := False;
-  AoWExeForms.TCScanner.Scanner.SetMap(nil);
+  AoWTCScanner.TCScanner.Scanner.SetMap(nil);
   General.Manager.OverlayPriority := 0;
   MapEvents.TheMapGemsChanged(AoWHSMap.FSeatedPlayer);
   MapEvents.TheMapIncomeChanged(AoWHSMap.FSeatedPlayer);
@@ -161,14 +161,14 @@ begin
     General.FCombatUnit := nil;
     General.FSelectedUnit := nil;
     UnitWindow.UnitWin.Visible := False;
-    AoWExeForms.TBWindow.TCUnitBtn.Visible := False;
+    AoWTBWindow.TBWindow.TCUnitBtn.Visible := False;
     AoWTCUnit.TCUnit.TCUnitWin.Visible := False;
   end;
 end;
 
 procedure TTCMapEvents.TCMapMapChanged(const R: TMapChangedInfo);
 begin
-  AoWExeForms.TCScanner.Scanner.DrawMap(R.Bounds.Left - 8, R.Bounds.Top - 6, R.Bounds.Right - R.Bounds.Left, R.Bounds.Bottom - R.Bounds.Top);
+  AoWTCScanner.TCScanner.Scanner.DrawMap(R.Bounds.Left - 8, R.Bounds.Top - 6, R.Bounds.Right - R.Bounds.Left, R.Bounds.Bottom - R.Bounds.Top);
 end;
 
 procedure TTCMapEvents.TCMapMouseOverTarget(HS: THexagonSprite);
@@ -199,9 +199,9 @@ end;
 procedure TTCMapEvents.TCMapSeatedPlayerChanged(Player: Shortint);
 begin
   AOWMWindow.MWindow.MapWindow.Visible := AoWCombatMap.FPlaySounds;
-  AoWExeForms.TCScanner.TCScannerWin.Visible := AoWCombatMap.FPlaySounds;
-  if AoWCombatMap.FSeatedCombatPlayer = -1 then AoWExeForms.TBWindow.AutoBtn.Checked := False
-  else AoWExeForms.TBWindow.AutoBtn.Checked := AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedCombatPlayer).FAuto;
+  AoWTCScanner.TCScanner.TCScannerWin.Visible := AoWCombatMap.FPlaySounds;
+  if AoWCombatMap.FSeatedCombatPlayer = -1 then AoWTBWindow.TBWindow.AutoBtn.Checked := False
+  else AoWTBWindow.TBWindow.AutoBtn.Checked := AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedCombatPlayer).FAuto;
   MapEvents.TheMapGemsChanged(Player);
   MapEvents.TheMapIncomeChanged(Player);
   MapEvents.TheMapPlayerMagicChanged(Player);
@@ -218,8 +218,8 @@ end;
 
 procedure TTCMapEvents.TCMapShowMessage(const Info: TShowMessageInfo);
 begin
-  AoWExeForms.TBWindow.TCMsg.TextColor := Info.Color;
-  AoWExeForms.TBWindow.TCMsg.Text := Info.Text;
+  AoWTBWindow.TBWindow.TCMsg.TextColor := Info.Color;
+  AoWTBWindow.TBWindow.TCMsg.Text := Info.Text;
 end;
 
 procedure TTCMapEvents.TCMapUnitChanged(HS: TTacticalCombatUnitHS);
@@ -246,7 +246,7 @@ begin
     TCTurnButton.FLastPlayer := -1;
   end;
   General.Manager.OverlayPriority := 49;
-  AoWExeForms.TBWindow.TCPInd.FDrawn := False;
+  AoWTBWindow.TBWindow.TCPInd.FDrawn := False;
 end;
 
 end.

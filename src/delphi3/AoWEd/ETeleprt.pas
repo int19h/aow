@@ -5,9 +5,9 @@ unit ETeleprt;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO, SpinEdit, Teleport;
+  Windows, Classes, Graphics, Controls, Menus, Forms, StdCtrls, ExtCtrls,
+  GFXE, Engine, HSEngine, Teleport, AoWE, SpinEdit, EAoWMO, AoWMapEF;
 
 type
   TTeleportEditForm = class;
@@ -44,7 +44,7 @@ type
 
 
 implementation
-
+uses EConstr;
 class function TTeleportEditor.EditorClassID: Integer;
 begin
   Result := $20104;

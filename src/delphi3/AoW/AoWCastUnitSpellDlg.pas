@@ -7,7 +7,7 @@ unit AoWCastUnitSpellDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Forms, GFXE, IvMulti, AoWE, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TCastUnitSpellDlg = class;
@@ -72,9 +72,12 @@ type
   end;
 
 
+var
+  CastUnitSpellDlg: TCastUnitSpellDlg;
+
 implementation
 
-uses AoWWinMan, aowIntGfxMod;
+uses Windows, SysUtils, Classes, ImageLib, AoWWinMan, aowIntGfxMod;
 
 procedure TCastUnitSpellDlg.ClearCaster;
 begin

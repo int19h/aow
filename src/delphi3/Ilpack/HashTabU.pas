@@ -33,14 +33,6 @@ type
     property Count: Integer read FCount;
   end;
 
-  { HashTabU.TIntegerHashList (instance size 16): items keyed by an integer }
-  TIntegerHashList = class(THashList)
-  public
-    procedure Add(Item: Pointer; Key: Integer);
-    procedure Delete(Key: Integer);
-    function Find(Key: Integer): Pointer;
-  end;
-
   { HashTabU.TIntegerHashTable (instance size 4): the abstract table interface }
   TIntegerHashTable = class(TObject)
   public
@@ -48,6 +40,14 @@ type
     procedure Delete(Key: Integer); virtual; abstract;
     function Find(Key: Integer): Pointer; virtual; abstract;
     procedure Clear; virtual; abstract;
+  end;
+
+  { HashTabU.TIntegerHashList (instance size 16): items keyed by an integer }
+  TIntegerHashList = class(THashList)
+  public
+    procedure Add(Item: Pointer; Key: Integer);
+    procedure Delete(Key: Integer);
+    function Find(Key: Integer): Pointer;
   end;
 
   { HashTabU.TIntegerHashTable256 (instance size 1028): 256 lists selected by the low key byte }
@@ -63,21 +63,6 @@ type
     function Find(Key: Integer): Pointer; override;
   end;
 
-  { HashTabU.TStringHashList (instance size 16): THashList items whose key dword is a string }
-  PStringHashItem = ^TStringHashItem;
-  TStringHashItem = record
-    Key: string;
-    Item: Pointer;
-  end;
-
-  TStringHashList = class(THashList)
-  public
-    procedure Clear; override;
-    function Find(const Key: string): Pointer;
-    procedure Add(Item: Pointer; const Key: string);
-    procedure Delete(const Key: string);
-  end;
-
   { HashTabU.TStringHashTable (instance size 4): the abstract table interface }
   TStringHashTable = class(TObject)
   public
@@ -85,6 +70,15 @@ type
     procedure Delete(const Key: string); virtual; abstract;
     function Find(const Key: string): Pointer; virtual; abstract;
     procedure Clear; virtual; abstract;
+  end;
+
+  { HashTabU.TStringHashList (instance size 16): THashList items whose key dword is a string }
+  TStringHashList = class(THashList)
+  public
+    procedure Clear; override;
+    function Find(const Key: string): Pointer;
+    procedure Add(Item: Pointer; const Key: string);
+    procedure Delete(const Key: string);
   end;
 
   { HashTabU.TStringHashTable256 (instance size 1028): 256 lists selected by a hash of the first
@@ -102,6 +96,13 @@ type
   end;
 
 implementation
+
+type
+  PStringHashItem = ^TStringHashItem;
+  TStringHashItem = record
+    Key: string;
+    Item: Pointer;
+  end;
 
 { THashList }
 

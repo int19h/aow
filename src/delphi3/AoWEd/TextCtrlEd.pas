@@ -7,9 +7,9 @@ unit TextCtrlEd;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, SpinEdit, AoWE;
+  SysUtils, Classes, Controls, Forms,
+  StdCtrls, ExtCtrls, Dialogs, AoWE, SpinEdit;
 
 type
   TTextControlEditForm = class;
@@ -48,7 +48,7 @@ type
 
 
 implementation
-
+uses TextEdDlg;
 procedure TTextControlEditForm.UpdateScrollBar;
 begin
   FTextControl.Sort;

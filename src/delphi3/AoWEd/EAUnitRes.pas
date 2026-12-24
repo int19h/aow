@@ -5,9 +5,9 @@ unit EAUnitRes;
   $214 FUnitResource is the selected abstract unit resource. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWREFrm;
+  Windows, Classes, Controls, Forms, StdCtrls,
+  GFXE, ComCtrls, ImageLib, AoWE, ResEForm, AoWREFrm;
 
 type
   TAbstractUnitResourceEditForm = class;
@@ -32,7 +32,7 @@ type
 
 
 implementation
-
+uses AoWDlg, RaceBox, AlgnmBox;
 procedure TAbstractUnitResourceEditForm.FormCreate;
 begin
   FUnitResource := TAbstractUnitResource(FEditResource);

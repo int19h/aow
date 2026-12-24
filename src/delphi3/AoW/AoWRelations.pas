@@ -7,7 +7,7 @@ unit AoWRelations;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, Engine, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TRelWindow = class;
@@ -214,9 +214,12 @@ type
   end;
 procedure ShowDiplomaticEvent(Dialog: TRelWindow; Event: TDiplomaticActionEventLog; Done: TExecuteDoneEvent);
 
+var
+  RelWindow: TRelWindow;
+
 implementation
 
-uses AoWWinMan, aowIntGfxMod, E3Globals;
+uses Windows, SysUtils, ImageLib, AoWWinMan, aowIntGfxMod, FontMod, AOWWinManager, AoWPInfoWin;
 
 procedure TRelWindow.FillPlayers;
 var
@@ -602,9 +605,6 @@ begin
 end;
 
 { The original unit was longer: the line number compiled into the Assert in ShowDiplomaticEvent (663) proves that 53 more lines preceded it. Their content is unknown; the blank lines below keep the Assert line number identical. }
-
-
-
 
 
 

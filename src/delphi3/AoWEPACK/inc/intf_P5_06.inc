@@ -430,7 +430,7 @@
     procedure CalculateTransportPathCallBack(Sender: TObject);
   end;
 
-  TAIMoveExecuterDoneEvent = procedure(Sender: TObject) of object;
+
   TAIMoveExecuterControlClass = class of TAIMoveExecuterControl;
 
   { TAIMoveExecuter (instance size $3C, VMT 55718E18).
@@ -453,7 +453,7 @@
     FPlayer: Shortint; { $2D }
     F_AIMoveExecuter_2E: array[0..1] of Byte;
     FProcessCycles: Integer; { $30 }
-    FOnDone: TAIMoveExecuterDoneEvent; { $34 }
+    FOnDone: TNotifyEvent; { $34 }
     { conflict: FOnDone: TNotifyEvent; }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;

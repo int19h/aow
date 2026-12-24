@@ -7,9 +7,9 @@ unit MDIForm;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, Buttons, EResGrid, HSLib, HSMEdit, HSSEdit, HeroCtrl, ItemCtrl, LeadrGrd, SpinEdit, UnitIGrd, UnitTabC, checklst;
+  Forms, Dialogs, LicenseF, Windows, Messages, SysUtils, Classes, Graphics, Controls, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Engine, GFXE, ImageLib, Sound, HSEngine,
+  IvDictio, IvBinDic, AoWE, Buttons, NewMapDialog, GameSDlg, IvMulti, checklst, DisplayC, HSSEdit, HSMEdit, HSLib, EResGrid, UnitIGrd, UnitTabC, LeadrGrd, SpinEdit, ItemCtrl, HeroCtrl;
 
 type
   TMainForm = class;
@@ -479,8 +479,8 @@ type
 function GetEditorVersion: string;
 var MainForm: TMainForm; { AoWEd 00415A7A }
 implementation
-
-uses FontMod, AoWReg, ScannerFlt, UnitFlt, AoWTC, UnitGrid, TextEdDlg, PasswordDialog, MapSDlg, NewMapDialog, SFXEdDlg, ILSeqEd, AboutDialog, GameSDlg, HeroLibF, ItemLibF, EItem, EHero, TextCtrlEd, PlInfFlt, EArmy, EItemHS, HSSetDlg, ValidateMapDlg, AoWEdStr;
+uses
+  AoWReg, UnitGrid, AoWTC, ItemLibF, SplashFrm, ScannerFlt, TextCtrlEd, MapSDlg, ILSeqEd, SFXEdDlg, AboutDialog, HSSetDlg, ValidateMapDlg, HeroLibF, FontMod, EHero, EArmy, AoWEMod, UnitFlt, EItem, EItemHS, AoWEdStr, PlInfFlt, TextEdDlg, PasswordDialog, AoWDlg;
 
 function GetEditorVersion: string;
 begin

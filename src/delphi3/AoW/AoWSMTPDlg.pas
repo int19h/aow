@@ -7,13 +7,31 @@ unit AoWSMTPDlg;
 interface
 
 uses
-  {$IFDEF RUNTIME_PACKAGES} msmsg, mssmtp, {$ENDIF} Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog, E3IMSTypes;
+  msmsg, mssmtp, msmsgcls, Classes, Forms, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog;
 
 type
 {$IFDEF RUNTIME_PACKAGES}
+  TmsMessageHeader = msmsgcls.TmsMessageHeader;
+  TmsAddressList = msmsgcls.TmsAddressList;
+  TmsAttList = msmsgcls.TmsAttList;
   TmsMessage = msmsg.TmsMessage;
   TmsSMTP = mssmtp.TmsSMTP;
 {$ELSE}
+  TmsMessageHeader = class(TObject)
+  public
+    FReserved04: array[0..255] of Byte;
+    FFrom: ShortString; { $104 }
+  end;
+  TmsAddressList = class(TObject)
+  public
+    procedure Clear;
+    procedure AddAddress(const Address, Name: string);
+  end;
+  TmsAttList = class(TObject)
+  public
+    procedure Clear;
+    procedure AddFile(const FileName: string);
+  end;
   { Declaration-only field type from ims.dpl (instance size 588). }
   TmsMessage = class(TComponent)
   public
@@ -94,11 +112,50 @@ type
 var
   SMTPDlg: TSMTPDlg;
 
+procedure ShowSMTPEvent(Dialog: TSMTPDlg; Event: TSMTPEventLog; Done: TExecuteDoneEvent);
+
 implementation
 
-uses E3Globals;
+uses AoWEmailSettingsDlg, AoWReg, agsocket;
+
+procedure ShowSMTPEvent(Dialog: TSMTPDlg; Event: TSMTPEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    ResetProgress;
+    FDone := Done; FEvent := Event; with FEvent do AddRef;
+    RecipientLbl.Text := AoWE.Format(TranslateRStr(RecipientXRStr), [Event.FToAddress]);
+    try
+      IMSSMTP.FMessage := IMSMessage;
+      IMSSMTP.FHost := AoWEngine.FRegistry.GetSMTPServer;
+      IMSSMTP.WinsockLoaded := True;
+      with IMSMessage do
+      begin
+        FEncode := False; FIncludeHeader := False;
+        FHeader.FFrom := Event.FFromAddress;
+        FRecipients.Clear;
+        Dialog.IMSMessage.FRecipients.AddAddress(Event.FToAddress, '');
+      end;
+      IMSMessage.FSubject := Event.FSubject;
+      IMSMessage.SetBody(Event.FMessage);
+      IMSMessage.FAttachments.Clear;
+      IMSMessage.FAttachments.AddFile(Event.FFileName);
+      StartSending;
+      Dlg.Visible := True;
+    except
+      FEvent.FSuccess := False;
+      FFinished := True;
+      Dlg.Visible := True;
+    end;
+  end;
+end;
+
 
 {$IFNDEF RUNTIME_PACKAGES}
+procedure TmsAddressList.Clear; external 'ims.dpl' name 'msmsgcls.TmsAddressList.Clear@23EDC2EF';
+procedure TmsAddressList.AddAddress(const Address, Name: string); external 'ims.dpl' name 'msmsgcls.TmsAddressList.AddAddress@23EDC2EF';
+procedure TmsAttList.Clear; external 'ims.dpl' name 'msmsgcls.TmsAttList.Clear@23EDC2EF';
+procedure TmsAttList.AddFile(const FileName: string); external 'ims.dpl' name 'msmsgcls.TmsAttList.AddFile@23EDC2EF';
 procedure TmsSMTP.Send; external 'ims.dpl' name 'mssmtp.TmsSMTP.Send@23EDC2EF'; procedure TmsSMTP.SetWinsockLoaded(Value: Boolean); external 'ims.dpl' name 'agsocket.TagSocket.SetWinsockLoaded@23EDC2EF'; procedure TmsMessage.SetBody(Value: TStrings); external 'ims.dpl' name 'msmsg.TmsCustomMessage.SetBody@23EDC2EF';
 {$ENDIF}
 

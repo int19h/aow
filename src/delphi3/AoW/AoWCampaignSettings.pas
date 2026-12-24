@@ -7,7 +7,7 @@ unit AoWCampaignSettings;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWButton, AoWComboBox, AoWFrame, AoWImage, AoWLabel, AoWVScroll, AoWWindow;
+  Forms, IvMulti, AoWButton, AoWComboBox, AoWFrame, AoWImage, AoWLabel, AoWVScroll, AoWWindow;
 
 type
   TCampaignSettingsDlg = class;
@@ -40,7 +40,10 @@ type
   end;
 
 
-implementation
+var
+  CampaignSettingsDlg: TCampaignSettingsDlg;
+
+implementation uses Classes, AoWE;
 
 procedure TCampaignSettingsDlg.DlgShow(Sender: TObject);
 var

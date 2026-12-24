@@ -8,6 +8,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
 type
+  TCanAcceptUnitEvent = function(UnitObj: TUnit): Boolean of object;
   TUnitGrid = class;
 
 
@@ -19,12 +20,13 @@ type
     FUnits: TUnitList; { $1E0 }
     FEditEnabled: Boolean; { $1E4 }
     FShowUnitLevel: Boolean; { $1E5 }
-    F_UnitGrid_1E6: array[0..9] of Byte;
+    F_UnitGrid_1E6: array[0..1] of Byte;
+    FCanAcceptUnit: TCanAcceptUnitEvent; { $1E8 }
     FMemoryStream: TMemoryStream; { $1F0 }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; AState: Grids.TGridDrawState); override;
-    procedure SetShowUnitLevel(Value: Boolean); published property SelectionEnabled; public { AoWEd 0041B03F }
+    procedure SetShowUnitLevel(Value: Boolean); { AoWEd 0041B03F }
     procedure SetUnits(Value: TUnitList);
     function GetUnit(ACol, ARow: Integer): TAbstractUnit;
     function GetSelectedUnit: TAbstractUnit;
@@ -32,7 +34,7 @@ type
     procedure DeleteUnit;
     procedure EditUnitDone(EditResult: TEditResult; Obj: TEObject);
     procedure DblClick; override;
-  published property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property EditEnabled: Boolean read FEditEnabled write FEditEnabled; property OnDblClick; property OnSelectCell; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property CanAcceptUnit: TCanAcceptUnitEvent read FCanAcceptUnit write FCanAcceptUnit; property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property EditEnabled: Boolean read FEditEnabled write FEditEnabled; property OnDblClick; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
 
 procedure Register;
 
@@ -43,9 +45,9 @@ uses UnitIDlg;
 type
   PAoWSet = ^TAoWHSSet;
   PAoWEngine = ^TAoWEngine;
-const
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  WorldEngine: PAoWEngine = @AoWE.AoWEngine;
+
+
+
 
 constructor TUnitGrid.Create(AOwner: Classes.TComponent);
 begin
@@ -105,11 +107,11 @@ begin
   if (FUnits <> nil) and (Index < FUnits.Count) and (FUnits.GetUnit(Index) <> nil) then
   begin
     GFXIndex := FUnits.GetUnit(Index).GetUnitGFXResourceIndex;
-    WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
-    Sequence := WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
+    AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
+    Sequence := AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
     if Sequence <> nil then
       BltImageSequence(Sequence, Canvas.Handle, 8, 16, ARect, 0, $610000);
-    WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
+    AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
     if FShowUnitLevel then
     begin
       Level := IntToStr(FUnits.GetUnit(Index).GetUnitLevel);
@@ -142,7 +144,7 @@ begin
       if FSelectionControl.FSelectedUnitIndex <> -1 then
       begin
         AUnit := TUnit.Create(nil);
-        AUnit.SetUnitResource(WorldSet^.FUnitResources.GetUnitResource(FSelectionControl.FSelectedUnitIndex));
+        AUnit.SetUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FSelectionControl.FSelectedUnitIndex));
         if FUnits.CanAddUnit(AUnit) then
         begin
           FUnits.AddUnit(AUnit);
@@ -186,7 +188,7 @@ begin
   if EditResult = erCancel then
   begin
     FMemoryStream.Position := 0;
-    WorldEngine^.ReadEObject(FMemoryStream, Obj, nil);
+    AoWE.AoWEngine.ReadEObject(FMemoryStream, Obj, nil);
     FMemoryStream.Clear;
   end
   else FMemoryStream.Clear;

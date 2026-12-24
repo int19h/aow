@@ -10,9 +10,6 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE, EventLog;
 
 type
-  { AoWE names this map-event payload TMapChangedInfo in the recovered source. }
-  TMapAreaInfo = AoWE.TMapChangedInfo;
-
   TAoWCombatMapControl = class;
 
   TOnMessageEvent = procedure(var EMsg: TEMsg) of object;
@@ -77,22 +74,22 @@ type
   published
     property OnSelected: TSelectHSEvent read FOnSelected write FOnSelected;
     property OnDeselected: TSelectHSEvent read FOnDeselected write FOnDeselected;
+    property OnMouseOverTarget: TSelectHSEvent read FOnMouseOverTarget write FOnMouseOverTarget;
+    property OnUnitChanged: TSelectHSEvent read FOnUnitChanged write FOnUnitChanged;
     property OnActivateHSM: TNotifyEvent read FOnActivateHSM write FOnActivateHSM;
     property OnDeactivateHSM: TNotifyEvent read FOnDeactivateHSM write FOnDeactivateHSM;
+    property OnGemsChanged: TPlayerChangedEvent read FOnGemsChanged write FOnGemsChanged;
     property OnIncomeChanged: TPlayerChangedEvent read FOnIncomeChanged write FOnIncomeChanged;
     property OnUpkeepChanged: TPlayerChangedEvent read FOnUpkeepChanged write FOnUpkeepChanged;
-    property OnGemsChanged: TPlayerChangedEvent read FOnGemsChanged write FOnGemsChanged;
     property OnShowMessage: TShowMessageEvent read FOnShowMessage write FOnShowMessage;
     property OnTurnChanged: TTurnChangedEvent read FOnTurnChanged write FOnTurnChanged;
     property OnPlayerChanged: TPlayerChangedEvent read FOnPlayerChanged write FOnPlayerChanged;
     property OnSeatedPlayerChanged: TPlayerChangedEvent read FOnSeatedPlayerChanged write FOnSeatedPlayerChanged;
-    property OnExecuteEventLog: TOnExecuteEventLogEvent read FOnExecuteEventLog write FOnExecuteEventLog;
     property OnMapChanged: TMapChangedEvent read FOnMapChanged write FOnMapChanged;
     property OnLogbookChanged: TPlayerChangedEvent read FOnLogbookChanged write FOnLogbookChanged;
+    property OnExecuteEventLog: TOnExecuteEventLogEvent read FOnExecuteEventLog write FOnExecuteEventLog;
     property OnActivateMap: TNotifyEvent read FOnActivateMap write FOnActivateMap;
     property OnDeActivateMap: TNotifyEvent read FOnDeActivateMap write FOnDeActivateMap;
-    property OnMouseOverTarget: TSelectHSEvent read FOnMouseOverTarget write FOnMouseOverTarget;
-    property OnUnitChanged: TSelectHSEvent read FOnUnitChanged write FOnUnitChanged;
     property OnCastSpell: TCastCombatSpellEvent read FOnCastSpell write FOnCastSpell;
     property OnActivateAbility: TActivateCombatAbilityEvent read FOnActivateAbility write FOnActivateAbility;
   end;

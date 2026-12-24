@@ -46,9 +46,9 @@ implementation
 type
   PAoWHSMap = ^TAoWHSMap;
   PAoWHSSet = ^TAoWHSSet;
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
+
+
+
 
 class function TBloodShrineAnimation.AnimationControlMode: TAnimationControlMode;
 begin Result := [amLinkToNewFrame, amOwnedByMap]; end;
@@ -84,19 +84,19 @@ begin
   for I := 0 to ArmyHS.FArmy.Count - 1 do
   begin
     AUnit := ArmyHS.FArmy.GetUnit(I);
-    WorldSet^.FAbilityControl.GetAbility($A8).Expand(AUnit);
+    AoWE.AoWHSSet.FAbilityControl.GetAbility($A8).Expand(AUnit);
   end;
   if (ArmyHS.FArmy.FPlayer = TAoWHSMap(Pointer(@AoWHSMap)^).FSeatedPlayer) or
-    WorldMap^.Watching(GetXhx, GetYhx, GetLhx, 0) then
+    AoWE.AoWHSMap.Watching(GetXhx, GetYhx, GetLhx, 0) then
     Sound.PlaySample('SFX\ATTACK\ENCHP02.WAV');
-  if WorldMap^.Visible(GetXhx, GetYhx, GetLhx, 0) then
+  if AoWE.AoWHSMap.Visible(GetXhx, GetYhx, GetLhx, 0) then
   begin
     Anim := TBloodShrineAnimation.Create(nil);
     R := Rect(-16, -8, 32, 40);
     Anim.SetDimensions(R);
     Anim.FAnimationLevel := 27;
     Anim.FOnShow := ShowBlessingAnimation;
-    WorldMap^.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
+    AoWE.AoWHSMap.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
   end;
 end;
 

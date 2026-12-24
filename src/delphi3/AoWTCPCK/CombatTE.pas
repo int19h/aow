@@ -146,6 +146,38 @@ implementation
 uses Math, CombatFire, CombatSpells;
 
 
+procedure MakeDEHSList(X, Y: Integer; DamageTypes: TDamageTypes; Resisted: Boolean);
+  procedure MakeEffect(EffectType: TfxType);
+  var
+    Effect: TfxHS;
+    I, Count: Integer;
+    Z, Speed, VZ, Gravity: Single;
+  begin
+    Count := Random(5) + 8;
+    for I := 1 to Count - 1 do
+    begin
+      Effect := AoWCombatMap.AddEffect(EffectType);
+      Speed := (Random(10) + 10) * 0.1;
+      Gravity := 0.5;
+      if Resisted or (EffectType = fxDamMagic) then
+        VZ := (Random(50) + 50) * 0.1
+      else
+        VZ := (Random(25) + 25) * 0.1;
+      Z := 0;
+      MakeArcPath(X, Y, I * 360 div Count, Z, Speed, VZ, Gravity, Effect.FPath);
+    end;
+  end;
+begin
+  X := X + 16;
+  if dtLightning in DamageTypes then MakeEffect(fxDamLightning);
+  if dtFire in DamageTypes then MakeEffect(fxDamFire);
+  if dtPoison in DamageTypes then MakeEffect(fxDamPoison);
+  if dtMagic in DamageTypes then MakeEffect(fxDamMagic);
+  if dtHoly in DamageTypes then MakeEffect(fxDamHoly);
+  if dtDeath in DamageTypes then MakeEffect(fxDamDeath);
+  if dtCold in DamageTypes then MakeEffect(fxDamCold);
+end;
+
 class function TTerminateCombatTE.ClassID: Integer;
 begin Result := $222006; end;
 
@@ -171,6 +203,9 @@ begin
       AoWCombatMap.FCombat.FCombatData.GetObjects(I).Surrender;
   Result := erDone;
 end;
+
+function CreateTCEndCombatTE: TCEndCombatTE;
+begin Result := TCEndCombatTE.Create(nil); end;
 
 class function TCEndTurnTE.ClassID: Integer;
 begin Result := $222004; end;
@@ -201,6 +236,20 @@ begin
   end;
   AoWCombatMap.NewTurn(AoWCombatMap.FCombat.FCombatData.FTurnOrder[TurnIndex]);
   Result := erDone;
+end;
+
+function CreateTCEndTurnTE(Player: Shortint): TCEndTurnTE;
+begin
+  if (Player <> -1) and AoWHSMap.FTokenManager.PlayerReady(Player) then
+    Result := TCEndTurnTE.Create(nil)
+  else Result := nil;
+end;
+
+function CreateTCCancelEndTurnTE(Player: Shortint): TCEndTurnTE;
+begin
+  if not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy then
+    Result := TCEndTurnTE.Create(nil)
+  else Result := nil;
 end;
 
 class function TCombatMoveTE.ClassID: Integer;
@@ -574,6 +623,25 @@ begin
   except MessageBox(0, 'Error during Token', 'Error - TCMelMoveToken', 0); end;
 end;
 
+procedure MakeHitBlood(UnitObject: TTacticalCombatUnit; Damage: Integer);
+var
+  Effect: TfxHS;
+  Point: TXYZ;
+begin
+  Effect := AoWCombatMap.AddEffect(fxBlood);
+  Point := TXYZ.Create;
+  Effect.FPath.Add(Point);
+  case Damage of
+    1..3: Point.Z := 1;
+    4..7: Point.Z := 2;
+    8..100: Point.Z := 3;
+  end;
+  case UnitObject.FUnit.GetBloodType of btNone: Point.Z := Point.Z + 5; end;
+  HXtoHP(UnitObject.FUnitHS.Xhx, UnitObject.FUnitHS.Yhx, Point.X, Point.Y);
+  Point.X := Random(10) + Point.X + 11;
+  Point.Y := Random(10) + Point.Y + 9 - Ord(UnitObject.FUnit.GetUnitSize) * 10;
+end;
+
 procedure TCMeleeMoveTE.NextStrike;
 var
   Locked: Boolean;
@@ -619,6 +687,12 @@ begin
   end;
   FStrikeIndex := FStrikeIndex + 1;
   FStep := tokInitStrike;
+end;
+
+function CreateTCMeleeMoveTE(UnitObject: TTacticalCombatUnit; Path: TMovepath): TCMeleeMoveTE;
+begin
+  Result := TCMeleeMoveTE.Create(nil);
+  if Result <> nil then Result.Setup(UnitObject, Path);
 end;
 
 class function TCAbTouchMoveTE.ClassID: Integer;
@@ -912,6 +986,16 @@ begin
         end;
       end;
   except MessageBox(0, 'Error during Token', Pointer('Error - TCTouchToken ' + IntToStr(FAbilityID)), 0); end;
+end;
+
+function CreateTCAbTouchMoveTE(UnitObject: TTacticalCombatUnit; Path: TMovepath; AbilityID: Integer): TCAbTouchMoveTE;
+begin
+  Result := TCAbTouchMoveTE.Create(nil);
+  if Result <> nil then
+  begin
+    Result.Setup(UnitObject, Path);
+    Result.FAbilityID := AbilityID;
+  end;
 end;
 
 class function TCAbRangedTE.ClassID: Integer;
@@ -1619,7 +1703,7 @@ begin
       begin
         HXtoHP(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx, X1, Y1);
         MakeSwarmPath(Random(10) + 10, Random(5) + 20, Random(90), Random(360),
-          Random(20) + X1 + 6, Random(20) + Y1 - 10, TSwarmDirection(Random(2)), Effect.FPath);
+          Random(20) + X1 + 6, Random(20) + Y1 - 10, TCircleDir(Random(2)), Effect.FPath);
         K := Effect.FPath.Count - 1;
         for I := 0 to 2 do
           for J := 0 to K do
@@ -1635,7 +1719,7 @@ begin
         Path := TXYZList.Create;
         MakeSwarmPath(Random(10) + 10, Random(5) + 20, Random(90), Random(360),
           Effect.FPath[Effect.FPath.Count - 1].X, Effect.FPath[Effect.FPath.Count - 1].Y,
-          TSwarmDirection(Random(2)), Path);
+          TCircleDir(Random(2)), Path);
         MakeLinePath(Effect.FPath[Effect.FPath.Count - 1].X,
           Effect.FPath[Effect.FPath.Count - 1].Y, Path[0].X, Path[0].Y, 5, Effect.FPath);
         for I := 0 to Path.Count - 1 do Effect.FPath.Add(Path[I]); { Original shares the points, then frees Path. }
@@ -1664,7 +1748,7 @@ begin
         Point.X := X2; Point.Y := Y2;
         Effect.FPath.Add(Point);
         MakeSwarmPath(Random(10) + 10, Random(10) + 25, Random(90), Random(360),
-          Random(20), Random(20) - 10, TSwarmDirection(Random(2)), Effect.FPath);
+          Random(20), Random(20) - 10, TCircleDir(Random(2)), Effect.FPath);
         K := Effect.FPath.Count - 1;
         for I := 0 to 4 do
           for J := 1 to K do
@@ -1772,90 +1856,6 @@ begin
   for I := 0 to Obstacles.Count - 1 do TObject(Obstacles[I]).Free;
   Obstacles.Free;
   Inc(FStrikeIndex);
-end;
-
-procedure MakeDEHSList(X, Y: Integer; DamageTypes: TDamageTypes; Resisted: Boolean);
-  procedure MakeEffect(EffectType: TfxType);
-  var
-    Effect: TfxHS;
-    I, Count: Integer;
-    Z, Speed, VZ, Gravity: Single;
-  begin
-    Count := Random(5) + 8;
-    for I := 1 to Count - 1 do
-    begin
-      Effect := AoWCombatMap.AddEffect(EffectType);
-      Speed := (Random(10) + 10) * 0.1;
-      Gravity := 0.5;
-      if Resisted or (EffectType = fxDamMagic) then
-        VZ := (Random(50) + 50) * 0.1
-      else
-        VZ := (Random(25) + 25) * 0.1;
-      Z := 0;
-      MakeArcPath(X, Y, I * 360 div Count, Z, Speed, VZ, Gravity, Effect.FPath);
-    end;
-  end;
-begin
-  X := X + 16;
-  if dtLightning in DamageTypes then MakeEffect(fxDamLightning);
-  if dtFire in DamageTypes then MakeEffect(fxDamFire);
-  if dtPoison in DamageTypes then MakeEffect(fxDamPoison);
-  if dtMagic in DamageTypes then MakeEffect(fxDamMagic);
-  if dtHoly in DamageTypes then MakeEffect(fxDamHoly);
-  if dtDeath in DamageTypes then MakeEffect(fxDamDeath);
-  if dtCold in DamageTypes then MakeEffect(fxDamCold);
-end;
-
-function CreateTCEndCombatTE: TCEndCombatTE;
-begin Result := TCEndCombatTE.Create(nil); end;
-
-function CreateTCEndTurnTE(Player: Shortint): TCEndTurnTE;
-begin
-  if (Player <> -1) and AoWHSMap.FTokenManager.PlayerReady(Player) then
-    Result := TCEndTurnTE.Create(nil)
-  else Result := nil;
-end;
-
-function CreateTCCancelEndTurnTE(Player: Shortint): TCEndTurnTE;
-begin
-  if not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy then
-    Result := TCEndTurnTE.Create(nil)
-  else Result := nil;
-end;
-
-procedure MakeHitBlood(UnitObject: TTacticalCombatUnit; Damage: Integer);
-var
-  Effect: TfxHS;
-  Point: TXYZ;
-begin
-  Effect := AoWCombatMap.AddEffect(fxBlood);
-  Point := TXYZ.Create;
-  Effect.FPath.Add(Point);
-  case Damage of
-    1..3: Point.Z := 1;
-    4..7: Point.Z := 2;
-    8..100: Point.Z := 3;
-  end;
-  case UnitObject.FUnit.GetBloodType of btNone: Point.Z := Point.Z + 5; end;
-  HXtoHP(UnitObject.FUnitHS.Xhx, UnitObject.FUnitHS.Yhx, Point.X, Point.Y);
-  Point.X := Random(10) + Point.X + 11;
-  Point.Y := Random(10) + Point.Y + 9 - Ord(UnitObject.FUnit.GetUnitSize) * 10;
-end;
-
-function CreateTCMeleeMoveTE(UnitObject: TTacticalCombatUnit; Path: TMovepath): TCMeleeMoveTE;
-begin
-  Result := TCMeleeMoveTE.Create(nil);
-  if Result <> nil then Result.Setup(UnitObject, Path);
-end;
-
-function CreateTCAbTouchMoveTE(UnitObject: TTacticalCombatUnit; Path: TMovepath; AbilityID: Integer): TCAbTouchMoveTE;
-begin
-  Result := TCAbTouchMoveTE.Create(nil);
-  if Result <> nil then
-  begin
-    Result.Setup(UnitObject, Path);
-    Result.FAbilityID := AbilityID;
-  end;
 end;
 
 function CreateTCAbRangedTE(UnitObject: TTacticalCombatUnit; X, Y: Word; AbilityID, SpellID: Integer): TCAbRangedTE;

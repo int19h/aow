@@ -7,9 +7,9 @@ unit PlInfFlt;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, MapCtrl, PlayerBox;
+  SysUtils, Classes, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, Grids, ComCtrls, AoWE, IvMulti, MapCtrl, PlayerBox;
 
 type
   TPlayerInfoFloater = class;
@@ -74,8 +74,8 @@ type
 var PlayerInfoFloater: TPlayerInfoFloater; { AoWEd 0042BB4E }
 
 implementation
-
-uses MDIForm, City, Mine, Farm;
+uses
+  City, Mine, Farm, HSMEdit, PasswordDialog, MDIForm;
 
 function CompareStructures(A, B: Pointer): Integer;
 begin

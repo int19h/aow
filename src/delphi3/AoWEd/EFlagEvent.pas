@@ -5,9 +5,9 @@ unit EFlagEvent;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, EAoWMO, checklst, AoWE, FlagEvents;
+  SysUtils, Classes, Controls, Forms, StdCtrls,
+  FlagEvents, AoWE, checklst, EAoWMO, AoWMapEF;
 
 type
   TFlagEventEditForm = class;

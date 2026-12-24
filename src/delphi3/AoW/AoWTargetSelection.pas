@@ -6,7 +6,7 @@ unit AoWTargetSelection;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Forms, IvMulti, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
 
 type
   TTargetSelectionDlg = class;
@@ -40,7 +40,7 @@ type
 
 implementation
 
-uses AoWWinMan, AoWE;
+uses Classes, AoWWinMan, AoWE, AoWTutorialWin, AoWPasswordDlg, AoWSendEmailGameDlg, AoWItemsFoundDlg, AoWArenaDlg, AoWWizardsTowerDlg, AoWRealm, AoWHeroInfoDlg, AoWArmyInfoDlg, AoWHeroUpgradeDlg, AoWDeformFaceDlg, AoWUnitSelDlg;
 
 procedure TTargetSelectionDlg.CloseClick;
 begin

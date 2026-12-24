@@ -154,11 +154,11 @@ begin { RenderScene writes its rectangle result directly into R. }
     begin
       R := Rect(0, 0, FWinWidth, FWinHeight);
       case FPageTurnMode of
-        ptLeft:
+        ptmLeft:
           if not FMasked then FBackSurface.BltClipped(Surface, @R, FWinLeft, FWinTop)
           else FBackSurface.BltColorKeyClipped(Surface, @R, FWinLeft, FWinTop,
             Color2PixelInfo(FMaskColor, FBackSurface.PixelFormatID, nil));
-        ptRight:
+        ptmRight:
           if not FMasked then FPageSurface.BltClipped(Surface, @R, FWinLeft, FWinTop)
           else FPageSurface.BltColorKeyClipped(Surface, @R, FWinLeft, FWinTop,
             Color2PixelInfo(FMaskColor, FPageSurface.PixelFormatID, nil));

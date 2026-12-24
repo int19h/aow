@@ -70,8 +70,8 @@ type
     published procedure ImageIndexSelectorSelectCell2(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure OpenLayerBtnClick(Sender: TObject); public
     published procedure FormCreate(Sender: TObject); public
-    published procedure FormDestroy(Sender: TObject); public
     published procedure SpeedButton2Click(Sender: TObject); public
+    published procedure FormDestroy(Sender: TObject); public
     function ShowModal: Integer;
     published procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
     published procedure ChangeColorClick(Sender: TObject); public

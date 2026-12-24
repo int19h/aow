@@ -69,8 +69,8 @@ type
     ReservedA6: array[$A6..$139] of Byte;
     StorageType: Byte;
   end;
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
+
 
 constructor TSign.Create(AOwner: Engine.TECustomNode);
 begin
@@ -96,7 +96,7 @@ procedure TSign.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwStrings(FText, 7);
-  if (WorldMap^ <> nil) and (TSignMapFields(Pointer(WorldMap^)^).StorageType <> 1) then
+  if (AoWE.AoWHSMap <> nil) and (TSignMapFields(Pointer(AoWE.AoWHSMap)^).StorageType <> 1) then
     Stream.rwStreamProc(8, FTextSeen.LoadFromStream, FTextSeen.SaveToStream);
 end;
 
@@ -109,7 +109,7 @@ begin FText.Assign(Text); Update; end;
 procedure TSign.Select;
 begin
   inherited Select;
-  if not (msEditting in WorldMap^.Status) then FTextSeen[TSignMapFields(Pointer(WorldMap^)^).SeatedPlayer] := True;
+  if not (msEditting in AoWE.AoWHSMap.Status) then FTextSeen[TSignMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer] := True;
 end;
 
 function TSign.CanChangeText: Boolean;
@@ -118,21 +118,21 @@ var
 begin
   ArmyHS := TAoWMapField(Owner).GetArmyHS;
   Result := (ArmyHS <> nil) and (Byte(TArmy(ArmyHS.FArmy).FPlayer) =
-    Byte(TSignMapFields(Pointer(WorldMap^)^).SeatedPlayer));
+    Byte(TSignMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer));
 end;
 
 function TSign.ChangeText(Player: Integer; Text: TStrings): Boolean;
 var
   Event: TUpdateSignTE;
 begin
-  if not TPlayerList(WorldMap^.FPlayers).GetPlayers(Player).GetBusy and CanChangeText then
+  if not TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Player).GetBusy and CanChangeText then
   begin
     Event := TUpdateSignTE.Create(nil);
     Event.FXhx := GetXhx;
     Event.FYhx := GetYhx;
     Event.FLhx := GetLhx;
     Event.FText.Assign(Text);
-    TTokenManager(WorldMap^.FTokenManager).GetTokenControl(Player).AddEvent(Event);
+    TTokenManager(AoWE.AoWHSMap.FTokenManager).GetTokenControl(Player).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -165,16 +165,16 @@ begin
   begin
     Index := TSign(Structure).ImageIndex;
     Offset := TMapField(TSign(Structure).Owner).Xhx + TMapField(TSign(Structure).Owner).Yhx * 16;
-    Animate := (TSignMapFields(Pointer(WorldMap^)^).SeatedPlayer < 0) or
-      not TSign(Structure).GetTextSeen(TSignMapFields(Pointer(WorldMap^)^).SeatedPlayer);
+    Animate := (TSignMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer < 0) or
+      not TSign(Structure).GetTextSeen(TSignMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer);
     if Index < FImageSequenceList.Count then Sequence := TImageSequence(FImageSequenceList.List^[Index])
     else Sequence := nil;
     while Sequence <> nil do
     begin
-      if Animate then Image := Sequence.GetFrameIndex(WorldMap^.Frame, Offset)
+      if Animate then Image := Sequence.GetFrameIndex(AoWE.AoWHSMap.Frame, Offset)
       else Image := Sequence.GetUnloopedFrameIndex(0);
       if Image <> -1 then
-        if TSign(Structure).GetSelected and (WorldMap^.Frame and 6 = 6) then
+        if TSign(Structure).GetSelected and (AoWE.AoWHSMap.Frame and 6 = 6) then
           Sequence.ImageLibrary[Image].ShowTransparent(X + Sequence.dXshift, Y + Sequence.dYshift, SurfaceDesc)
         else
           Sequence.ImageLibrary[Image].Show(X + Sequence.dXshift, Y + Sequence.dYshift, SurfaceDesc);
@@ -205,12 +205,12 @@ function TUpdateSignTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteRe
 var
   Sign: TSign;
 begin
-  Sign := TSign(WorldMap^.MapContainer.GetField(FXhx, FYhx, FLhx).FindOwnedChild($20102));
+  Sign := TSign(AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx, FLhx).FindOwnedChild($20102));
   if Sign <> nil then
   begin
     Sign.SetText(FText);
     Sign.FTextSeen.Clear;
-    Sign.FTextSeen[TSignMapFields(Pointer(WorldMap^)^).CurrentPlayer] := True;
+    Sign.FTextSeen[TSignMapFields(Pointer(AoWE.AoWHSMap)^).CurrentPlayer] := True;
     Result := erDone;
   end
   else Result := erDoneHalt;

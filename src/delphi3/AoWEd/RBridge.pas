@@ -5,9 +5,9 @@ unit RBridge;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RMapObj;
+  Classes, Controls, Forms,
+  Engine, HSEngine, RMapObj;
 
 type
   TBridgeResourceEditForm = class;
@@ -28,7 +28,7 @@ type
 
 
 implementation
-
+uses RILTer;
 class function TBridgeResourceEditor.EditorClassID: Integer;
 begin Result := $20175; end;
 

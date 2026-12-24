@@ -11,8 +11,6 @@ uses
   Engine, GFXE, DisplayC, HSEngine, HSLib, ProgDlg;
 
 type
-  THSMEditViewMode = (hvmDefault, hvmPreview);
-  THSMPlaceControlMode = (pmChangeTerrain, pmClearTerrain, pmRoad, pmEraser, pmForceTerrain);
   TShowMessageEvent = procedure(S: String) of object;
 
   THSMEdit = class;
@@ -27,6 +25,7 @@ type
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
   end;
 
+  THSMPlaceControlMode = (pmChangeTerrain, pmClearTerrain, pmRoad, pmEraser, pmForceTerrain);
   { HSMEdit.THSMPlaceControl (instance size 24): places terrain, roads and the eraser. +8 FMode,
     +9 FTerrainType, +$C FHSEngine, +$10 FRoadControl (nil: the sprite set's), +$14 FHSMEdit. }
   THSMPlaceControl = class(TEObject)
@@ -40,6 +39,7 @@ type
     procedure PlaceTerrain(Xhx, Yhx, Lhx, Radius, TerrainType: Shortint);
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
   end;
+  THSMEditViewMode = (hvmDefault, hvmPreview);
 
   { HSMEdit.THSMEdit (instance size 624): the fields from +$1AC in order; +$1B0 FBrushes (the brush
     sprites, by size), +$1EC never used, +$1F0 FPlaceHS (the sprite under the mouse, at +$1F4 FPlaceDX,

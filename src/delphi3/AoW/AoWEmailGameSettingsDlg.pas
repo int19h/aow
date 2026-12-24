@@ -7,7 +7,7 @@ unit AoWEmailGameSettingsDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWSetup, AoWComp, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, GFXE, IvMulti, AoWSetup, AoWComp, AoWButton, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TEmailGameSettingsDlg = class;
@@ -78,9 +78,12 @@ type
   end;
 
 
+var
+  EmailGameSettingsDlg: TEmailGameSettingsDlg;
+
 implementation
 
-uses E3Globals, AoWExeForms, AoWUnit;
+uses Windows, ImageLib, AoWE, AoWUnit, AoWMessageDlg, AoWReg, AoWEmailSettingsDlg;
 
 procedure TEmailGameSettingsDlg.EmailGameSettingsDlgCreate;
 begin
@@ -125,11 +128,11 @@ begin
   end
   else
   begin
-    ResetMessageDialog(AoWExeForms.MessageDlg);
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(PleaseFillInAllSettingsRStr));
-    AoWExeForms.MessageDlg.OKPnl.Visible := True;
-    AoWExeForms.MessageDlg.Dlg.Visible := True;
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(PleaseFillInAllSettingsRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
   end;
 end;
 
@@ -225,7 +228,7 @@ begin
   ResetSettings;
   FSetupControl := TSetupControl(Control); C := FSetupControl;
   for I := 0 to C.FSettings.Count - 1 do
-    if C.FSettings.GetSettings(I).FBehavior.PlayerType = 0 then
+    if C.FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
       FEmailAddresses.AddObject(AoWEngine.FRegistry.GetLocalEmailAddress, TObject(Shortint(C.FSettings.GetSettings(I).FRace)));
   if FEmailAddresses.Count > 1 then
   begin
@@ -234,11 +237,11 @@ begin
   end
   else
   begin
-    ResetMessageDialog(AoWExeForms.MessageDlg);
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouNeed2HumanPlayersToPlayAnEmailGameRStr));
-    AoWExeForms.MessageDlg.OKPnl.Visible := True;
-    AoWExeForms.MessageDlg.Dlg.Visible := True;
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouNeed2HumanPlayersToPlayAnEmailGameRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
   end;
 end;
 

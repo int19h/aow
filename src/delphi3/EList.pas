@@ -27,7 +27,7 @@ type
   { EList.TObjectList (instance size 16): a TList that owns its TListObjects. A slot may be nil;
     the stream format is the count followed by a nil flag per slot and the item's own data. }
   TObjectList = class(TList)
-  private
+  protected
     function GetListObject(Index: Integer): TListObject;
     procedure SetListObject(Index: Integer; Value: TListObject);
   public
@@ -35,7 +35,7 @@ type
     procedure DestroyItems;
     procedure LoadFromStream(Stream: TStream; AClass: TListObjectClass);
     procedure SaveToStream(Stream: TStream);
-    property ListObjects[Index: Integer]: TListObject read GetListObject write SetListObject; default;
+    property ListObjects[Index: Integer]: TListObject read GetListObject write SetListObject;
   end;
 
 implementation uses Engine;

@@ -7,7 +7,7 @@ unit AoWFileDialog;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Classes, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TFileDlgWindow = class;
@@ -111,9 +111,17 @@ type
 var
   FileDlgWindow: TFileDlgWindow;
 
+procedure OpenSelectedGame(Dialog: TFileDlgWindow);
+
 implementation
 
-uses AoWWorldMap, AoWWinMan, E1GameFlow, AoWExeForms, E1Globals;
+uses SysUtils, Engine, ImageLib, AoWWinMan, aowIntGfxMod, AOWMultiWin, AoWTBWindow, AoWTitleScene, AoWUnit, AoWScenSetup, AoWWorldMap;
+
+procedure OpenSelectedGame(Dialog: TFileDlgWindow);
+begin
+  Dialog.LoadSelectedGame(Dialog.FLastFileName);
+end;
+
 
 var
   Drives, Directories, Files: TStringList;

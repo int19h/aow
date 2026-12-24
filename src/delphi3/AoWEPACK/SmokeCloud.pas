@@ -82,9 +82,9 @@ type
     SeatedPlayer: Byte;
   end;
   TCloudEnchantmentOptions = set of (ce0, ce1, ce2, ce3, ce4, ce5, ce6, ce7);
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
+
+
+
 
 
 
@@ -102,7 +102,7 @@ begin Result := $21244; end;
 function TSmokeCloudEnchantment.GetName: string;
 begin
   { needs: the base GetName parameter is a hidden string result pointer. }
-  Result := TCloudSpellFields(Pointer(TSpellControl(WorldSet^.FSpellControl).GetSpell($4A))^).Name;
+  Result := TCloudSpellFields(Pointer(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell($4A))^).Name;
 end;
 
 function TSmokeCloudEnchantment.GetLocation: TXYL;
@@ -163,7 +163,7 @@ begin
     InitHNWalk(Walk, FCloud.Xhx, FCloud.Yhx, 0);
     while not Result and (Radius <= 3) do
     begin
-      Result := WorldMap^.VisibleForPlayer(X, Y, FCloud.Lhx, Player);
+      Result := AoWE.AoWHSMap.VisibleForPlayer(X, Y, FCloud.Lhx, Player);
       WalkToNextHN(Walk);
     end;
   end;
@@ -220,7 +220,7 @@ var
   MapField: TAoWMapField;
   ArmyHS: TArmyHS;
 begin
-  Level := WorldMap^.MapContainer.MapLevels[Lhx];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[Lhx];
   InitHNWalk(Walk, Xhx, Yhx, 0);
   while FResource.TerrainList.Count > Walk.HN do
   begin
@@ -244,7 +244,7 @@ end;
 
 procedure TSmokeCloud.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
-  if (Msg.MsgID <> $10) or (msEditting in WorldMap^.Status) then inherited MapFieldMsgProc(Msg);
+  if (Msg.MsgID <> $10) or (msEditting in AoWE.AoWHSMap.Status) then inherited MapFieldMsgProc(Msg);
   if FResource.TerrainList.Terrain[Msg.HN] >= -1 then
     if (Msg.MsgID = $1128) and (moActivated in FStatus) then Msg.Param[0] := 1
     else if Msg.MsgID = $110D then UpdateVisibleForSeatedPlayer;
@@ -254,12 +254,12 @@ procedure TSmokeCloud.UpdateVisibleForSeatedPlayer;
 var
   Visible: Boolean;
 begin
-  Visible := WorldMap^.Visible( GetXhx, GetYhx, GetLhx, 3) or
-    (FEnchantment.FPlayerIndex = WorldMap^.FSeatedPlayer);
+  Visible := AoWE.AoWHSMap.Visible( GetXhx, GetYhx, GetLhx, 3) or
+    (FEnchantment.FPlayerIndex = AoWE.AoWHSMap.FSeatedPlayer);
   if FVisibleForSeatedPlayer xor Visible then
   begin
     FVisibleForSeatedPlayer := Visible;
-    WorldMap^.FGlobalMagicControl.TriggerChangedEvent;
+    AoWE.AoWHSMap.FGlobalMagicControl.TriggerChangedEvent;
   end;
 end;
 
@@ -281,7 +281,7 @@ end;
 procedure TSmokeCloud.Activate;
 begin
   inherited Activate;
-  if FDirection = 0 then FDirection := WorldMap^.Random(6) + 1;
+  if FDirection = 0 then FDirection := AoWE.AoWHSMap.Random(6) + 1;
   with FEnchantment do
     if (FPlayerIndex > 0) and not (getActivated in FEnchantmentStatus) then
       Activate(FPlayerIndex);
@@ -299,7 +299,7 @@ end;
 
 procedure TSmokeCloud.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 begin
-  if FVisibleForSeatedPlayer or (msEditting in WorldMap^.Status) then
+  if FVisibleForSeatedPlayer or (msEditting in AoWE.AoWHSMap.Status) then
     inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
@@ -336,7 +336,7 @@ begin
       if FDirection <> 6 then Directions.Add(FDirection + 1) else Directions.Add(1);
       while (Directions.Count <> 0) and not Valid do
       begin
-        Direction := Directions[WorldMap^.Random( Directions.Count)];
+        Direction := Directions[AoWE.AoWHSMap.Random( Directions.Count)];
         Valid := ValidMoveDir(Direction);
         if not Valid then Directions.Remove(Direction);
       end;
@@ -346,7 +346,7 @@ begin
         Tries := 20;
         while not Valid and (Tries <> 0) do
         begin
-          Direction := WorldMap^.Random( 6) + 1;
+          Direction := AoWE.AoWHSMap.Random( 6) + 1;
           Valid := ValidMoveDir(Direction);
           Dec(Tries);
         end;
@@ -361,7 +361,7 @@ begin
         UpdateConcealment(FXhx, FYhx, Lhx);
         FXhx := Xhx;
         FYhx := Yhx;
-        Owner := WorldMap^.MapContainer.GetField(Xhx, Yhx, Lhx);
+        Owner := AoWE.AoWHSMap.MapContainer.GetField(Xhx, Yhx, Lhx);
         Connect;
         UpdateConcealment(FXhx, FYhx, Lhx);
       end;

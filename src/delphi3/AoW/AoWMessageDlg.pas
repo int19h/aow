@@ -7,7 +7,7 @@ unit AoWMessageDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Forms, IvMulti, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TMessageDlg = class;
@@ -61,9 +61,25 @@ procedure ShowDemoMessage;
 
 var MessageDlg: TMessageDlg;
 
+{ Shared unnamed routines called by the leader setup window. }
+procedure ResetMessageDialog(Dialog: TMessageDlg);
+
 implementation
 
-uses AoWE, AoWExeForms;
+uses Classes, AoWE;
+
+procedure ResetMessageDialog(Dialog: TMessageDlg);
+begin
+  Dialog.YesNoPnl.Visible := False;
+  Dialog.YesNoCancelPnl.Visible := False;
+  Dialog.OKPnl.Visible := False;
+  Dialog.OKCancelPnl.Visible := False;
+  Dialog.MessageMemo.Items.Clear;
+  Dialog.MemoPnl.Visible := True;
+  Dialog.HeaderMemoPnl.Visible := False;
+  Dialog.TitleLbl.Text := TranslateRStr(MessageRStr);
+end;
+
 
 procedure TMessageDlg.FinishDialog;
 var

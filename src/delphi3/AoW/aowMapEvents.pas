@@ -7,8 +7,8 @@ interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, MapCtrl, AoWE, EventLog, City, WizardsTower, Arena, FlagEvents, Dungeon, ItemExpS,
-  AoWArmyEventDlg, AoWCityRebelDlg, AoWMsgReceiveDlg, AoWTutorialWin, AoWArmyInfoDlg, AoWWizardsTowerDlg, AoWArenaDlg, FastCombatWin, AoWPartyJoin, AoWHeroJoinDlg, AoWHeroInfoDlg, AoWHeroUpgradeDlg, AoWMessageDlg, AoWFileDialog, AoWPasswordDlg, AoWMagic, AoWRelations, AoWCastUnitSpellDlg, AoWTargetSelection, AoWCityJoinDlg, AoWItemsFoundDlg;
+  Forms, HSEngine, MapCtrl, AoWE, EventLog, City, WizardsTower, FlagEvents, Dungeon, ItemExpS, AoWCityRebelDlg, AoWMsgReceiveDlg, AoWTutorialWin, AoWArmyInfoDlg,
+  AoWWizardsTowerDlg, AoWPartyJoin, AoWHeroJoinDlg, AoWHeroUpgradeDlg, Dialogs, AoWMessageDlg, AoWFileDialog, AoWPasswordDlg, AoWMagic, AoWRelations, AoWCastUnitSpellDlg, AoWTargetSelection, AoWCityJoinDlg, AoWItemsFoundDlg;
 
 type
   TMapEvents = class;
@@ -88,7 +88,7 @@ var
 
 implementation
 
-uses AoWUnit, AoWRealm, AoWInfoWin, E3Globals, AoWWinMan, AoWUnitBanner, aowSetupEvents, AoWExeForms, E1Globals, PrdPlace, AoWCityScreen, AoWProdScreen, E2CampaignSupport, GlobalSpells, UnitSpells, E3EventDialogs, AoWNewTurnDialog, AoWSendEmailGameDlg, AoWSMTPDlg, TCFCDlg, AoWPInfoWin, aowHelpWin, AoWUnitWindow;
+uses Windows, SysUtils, Classes, Engine, Arena, AoWUnit, AoWWinMan, AoWUnitBanner, PrdPlace, GlobalSpells, UnitSpells, aowHelpWin, AoWUnitWindow, AOWControlWin, AoWTBWindow, AoWLabel, aowDPlayComp, Scanner, AOWWinManager, TurnButton, AoWEdit, Sign, AoWImage, AoWVScroll, AoWButton, AoWArnoLine, AoWWindow, AoWSMTPDlg, AoWSendEmailGameDlg, AoWArenaDlg, AoWRealm, AoWHeroInfoDlg, AoWDeformFaceDlg, AoWUnitSelDlg, AoWProdScreen, AoWCityScreen, AoWInfoWin, TCFCDlg, AoWNewTurnDialog, AoWPInfoWin, AoWArmyEventDlg, FastCombatWin, AoWDisjunctionDlg, AoWConstructDlg, AOWPyreScrn, WMCampaign, aowSetupEvents, AoWWorldMap, AoWSWindow, AOWMWindow, AoWSpellBook;
 
 procedure TMapEvents.TheMapActivateAbility(Request: TActivateAbilityInfo);
 begin

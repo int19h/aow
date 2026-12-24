@@ -4,9 +4,9 @@ unit Spin;
   field layout and method order; glyph resources are resolved by name. }
 
 interface
-
-uses Windows, Classes, StdCtrls, ExtCtrls, Controls, Messages, SysUtils,
-  Forms, Graphics, Menus, Buttons;
+uses
+  Windows, Messages, SysUtils, Classes, Graphics,
+  Controls, Menus, StdCtrls, ExtCtrls, Buttons;
 
 const
   InitRepeatPause = 400;  { pause before repeat timer (ms) }

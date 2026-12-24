@@ -7,9 +7,9 @@ unit RMultiHx;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Buttons, RMapObj, HSEdMod;
+  Windows, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
+  Buttons, GFXE, ImageLib, Engine, HSEngine, DisplayC, HSEdMod, RMapObj;
 
 type
   TMultiHexResourceEditForm = class;

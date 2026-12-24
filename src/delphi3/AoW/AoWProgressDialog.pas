@@ -7,7 +7,7 @@ unit AoWProgressDialog;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWGauge, AoWFrame, AoWImage, AoWLabel, AoWWindow;
+  Forms, IvMulti, AOWGauge, AoWFrame, AoWImage, AoWLabel, AoWWindow;
 
 type
   TProgressDialog = class;
@@ -31,7 +31,10 @@ type
   end;
 
 
-implementation
+var
+  ProgressDialog: TProgressDialog;
+
+implementation uses Classes;
 
 
 end.

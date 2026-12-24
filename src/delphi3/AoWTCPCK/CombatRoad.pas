@@ -7,9 +7,9 @@ unit CombatRoad;
 {$O-,Q+,R+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
+  GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
 type
   TCombatRoad = class;
@@ -46,7 +46,7 @@ type
 procedure RegisterCombatRoad(AEngine: TEngine);
 
 implementation
-uses CombatTerrain;
+
 
 class function TCombatRoad.ClassID: Integer;
 begin Result := $220502; end;

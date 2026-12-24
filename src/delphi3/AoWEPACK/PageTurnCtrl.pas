@@ -11,7 +11,7 @@ uses
 
 type
   TPageTurnControl = class;
-  TPageTurnMode = (ptLeft, ptRight, ptOpen, ptClose);
+  TPageTurnMode = (ptmLeft, ptmRight, ptmOpen, ptmClose);
 
 
   { TPageTurnControl (instance size 2228, VMT 55809D40) }
@@ -178,19 +178,19 @@ procedure TPageTurnControl.Start(Mode: TPageTurnMode);
 begin
   FMode := Mode;
   case FMode of
-    ptLeft:
+    ptmLeft:
       begin FRadius := FHalfWidth; FShadow := FRadius * 0.5; FPosition := FWidth; end;
-    ptRight:
+    ptmRight:
       begin FRadius := 1; FShadow := FRadius * 0.5; FPosition := 0; end;
-    ptOpen: FPosition := 0;
-    ptClose: FPosition := 180;
+    ptmOpen: FPosition := 0;
+    ptmClose: FPosition := 180;
   end;
 end;
 
 function TPageTurnControl.UpdateScene: Boolean;
 begin
   case FMode of
-    ptLeft:
+    ptmLeft:
       begin
         FShade := 3.5;
         if FPosition > 0 then
@@ -206,7 +206,7 @@ begin
         end;
         Result := FRadius >= 1;
       end;
-    ptRight:
+    ptmRight:
       begin
         FShade := 2.0;
         if FRadius < FHalfWidth then
@@ -222,13 +222,13 @@ begin
         end;
         Result := FPosition < FWidth;
       end;
-    ptOpen:
+    ptmOpen:
       begin
         Inc(FPosition, FSpeed);
         if FPosition > 180 then FPosition := 180;
         Result := FPosition < 180;
       end;
-    ptClose:
+    ptmClose:
       begin
         Dec(FPosition, FSpeed);
         if FPosition < 0 then FPosition := 0;
@@ -387,7 +387,7 @@ end;
 function TPageTurnControl.RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc): TRect;
 begin
   case FMode of
-    ptLeft:
+    ptmLeft:
       begin
         FSource1 := Source1; FSourceX1 := X1; FSourceY1 := Y1;
         FSource2 := Source2; FSourceX2 := X2; FSourceY2 := Y2;
@@ -396,7 +396,7 @@ begin
         Result.Top := Y - (Round(FScale * FRadius) + 1);
         Result.Bottom := Y + FHeight;
       end;
-    ptRight:
+    ptmRight:
       begin
         FSource1 := Source2; FSourceX1 := X2; FSourceY1 := Y2;
         FSource2 := Source1; FSourceX2 := X1; FSourceY2 := Y1;
@@ -405,7 +405,7 @@ begin
         Result.Top := Y - (Round(FScale * FRadius) + 1);
         Result.Bottom := Y + FHeight;
       end;
-    ptOpen:
+    ptmOpen:
       begin
         FSource1 := Source1; FSourceX1 := X1; FSourceY1 := Y1;
         FSource2 := Source2; FSourceX2 := X2; FSourceY2 := Y2;
@@ -414,7 +414,7 @@ begin
         Result.Top := Y - Round(Sin(FPosition * Pi / 180) * FScale * FWidth + 1);
         Result.Bottom := Y + FHeight;
       end;
-    ptClose:
+    ptmClose:
       begin
         FSource1 := Source2; FSourceX1 := X2; FSourceY1 := Y2;
         FSource2 := Source1; FSourceX2 := X1; FSourceY2 := Y1;

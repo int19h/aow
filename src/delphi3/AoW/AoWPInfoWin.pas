@@ -7,7 +7,7 @@ unit AoWPInfoWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, EventLog, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TPInfoW = class;
@@ -62,7 +62,7 @@ var
 
 implementation
 
-uses E3Globals, AoWWinMan, aowHelpWin;
+uses SysUtils, ImageLib, AoWE, EventLog, AoWWinMan, aowHelpWin, aowIntGfxMod, AoWUnitWindow;
 
 procedure TPInfoW.MinClick;
 begin

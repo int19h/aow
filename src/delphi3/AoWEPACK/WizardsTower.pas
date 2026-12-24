@@ -64,8 +64,8 @@ type
 const
   AllMagicSpheres: TMagicSpheres = [msCosmos..msSecret];
   MagicSpheres: PMagicSpheres = @AllMagicSpheres;
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
+
+
 
 constructor TEnterWizardsTowerEventLog.Create(AOwner: Engine.TECustomNode);
 begin inherited Create(AOwner); end;
@@ -94,13 +94,13 @@ begin
 end;
 
 function TWizardsTower.CanDblClick: Boolean;
-begin Result := CanEnter(WorldMap^.FSeatedPlayer); end;
+begin Result := CanEnter(AoWE.AoWHSMap.FSeatedPlayer); end;
 
 function TWizardsTower.ValidAITarget(Player: Shortint): Boolean;
 begin
   if (Player > 0) and not GetRazed and (FSpellID <> 0) and
-    (WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FSpells.IndexOf(FSpellID) = -1) then
-    Result := WorldSet^.FSpellControl.GetSpell(FSpellID).FCastDuration > 0
+    (AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FSpells.IndexOf(FSpellID) = -1) then
+    Result := AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastDuration > 0
   else Result := False;
 end;
 
@@ -134,7 +134,7 @@ var
   Location: Integer;
 begin
   inherited ArmyPlaced(A1);
-  if (WorldMap^.FPlayers.GetPlayers(A1.FArmy.FPlayer).FPlayerType in
+  if (AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FArmy.FPlayer).FPlayerType in
     [ptCPU1, ptCPU2, ptCPU3, ptCPU4, ptCPU5]) and
     ValidAITarget(A1.FArmy.FPlayer) then
   begin
@@ -153,22 +153,22 @@ begin
     if Found and CanBuy(Army.FPlayer, Reason) then
     begin
       Group.ReturnTargetExpense;
-      WorldMap^.FPlayers.GetPlayers(Army.FPlayer).SetGems(
-        WorldMap^.FPlayers.GetPlayers(Army.FPlayer).FGems - Cost);
-      WorldMap^.FPlayers.GetPlayers(Army.FPlayer).FMagicControl.FSpells.Add(FSpellID);
+      AoWE.AoWHSMap.FPlayers.GetPlayers(Army.FPlayer).SetGems(
+        AoWE.AoWHSMap.FPlayers.GetPlayers(Army.FPlayer).FGems - Cost);
+      AoWE.AoWHSMap.FPlayers.GetPlayers(Army.FPlayer).FMagicControl.FSpells.Add(FSpellID);
     end;
   end;
 end;
 
 procedure TWizardsTower.GenerateSettings;
 begin
-  FSpellID := WorldSet^.FSpellControl.GetRandomSpell(FSpellLevel, FSpellLevel, FMagicSpheres);
+  FSpellID := AoWE.AoWHSSet.FSpellControl.GetRandomSpell(FSpellLevel, FSpellLevel, FMagicSpheres);
 end;
 
 procedure TWizardsTower.NewDay;
 begin
   inherited NewDay;
-  if (WorldMap^.FDay = 1) and (FGenerateSpell or (FSpellID = 0)) then GenerateSettings;
+  if (AoWE.AoWHSMap.FDay = 1) and (FGenerateSpell or (FSpellID = 0)) then GenerateSettings;
 end;
 
 function TWizardsTower.CanEnter(Player: Shortint): Boolean;
@@ -182,7 +182,7 @@ end;
 function TWizardsTower.Enter: Boolean;
 var Log: TEnterWizardsTowerEventLog;
 begin
-  if CanEnter(WorldMap^.FSeatedPlayer) then
+  if CanEnter(AoWE.AoWHSMap.FSeatedPlayer) then
   begin
     Log := TEnterWizardsTowerEventLog.Create(nil);
     Log.FTower := Self;
@@ -207,14 +207,14 @@ begin
     if AoWHSMap.FSeatedPlayer = A1.FParam then
     begin
       AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(TheyTaughtYouTheSpellXRStr),
-        [WorldSet^.FSpellControl.GetSpell(FSpellID).FSpellName]));
+        [AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]));
     end;
   end;
 end;
 
 function TWizardsTower.BuyCost: Integer;
 begin
-  if FSpellID <> 0 then Result := WorldSet^.FSpellControl.GetSpell(FSpellID).FResearchCost
+  if FSpellID <> 0 then Result := AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FResearchCost
   else Result := -1;
 end;
 
@@ -222,9 +222,9 @@ function TWizardsTower.CanBuy(Player: Shortint; var Reason: string): Boolean;
 begin
   if FSpellID <> 0 then
   begin
-    if WorldMap^.FPlayers.GetPlayers(Player).FMagicControl.FSpells.IndexOf(FSpellID) = -1 then
+    if AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FSpells.IndexOf(FSpellID) = -1 then
     begin
-      if WorldMap^.FPlayers.GetPlayers(Player).FGems >= BuyCost then Result := True
+      if AoWE.AoWHSMap.FPlayers.GetPlayers(Player).FGems >= BuyCost then Result := True
       else
       begin
         Result := False;
@@ -244,13 +244,13 @@ function TWizardsTower.Buy(Player: Shortint; var Reason: string): Boolean;
 var TE: TStructureTE;
 begin
   Reason := '';
-  if CanBuy(Player, Reason) and not WorldMap^.FPlayers.GetPlayers(Player).GetBusy then
+  if CanBuy(Player, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(Player).GetBusy then
   begin
     TE := CreateTE;
     SetupTE(TE);
     TE.FAction := 1;
     TE.FParam := Player;
-    WorldMap^.FTokenManager.GetTokenControl(Player).AddEvent(TE);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(Player).AddEvent(TE);
     TE.Release;
     Result := True;
   end

@@ -5,7 +5,7 @@ unit AOWTitleWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWInterfaceImgLib, AoWPanel, AoWWindow;
+  Classes, Controls, Forms, GFXE, AOWInterfaceImgLib, AoWPanel, AoWWindow;
 
 type
   TTitleWindow = class;
@@ -35,9 +35,12 @@ type
   end;
 
 
+var
+  TitleWindow: TTitleWindow;
+
 implementation
 
-uses AoWE, AoWUnit, AoWExeForms, E2Globals, E2GameFlow, AoWVideoDlg, AoWComp, AoWSelFactionWin;
+uses ImageLib, Sound, aowIntGfxMod, AoWBaseWin, AoWResultsWin, AoWUnit, AoWCampaignJoin, AoWSelFactionWin, AoWTitleScene, AoWVideoDlg;
 
 procedure TTitleWindow.TitleWinDrawSurface(Sender: TObject; Surface: TSurface; X, Y: Integer);
 var

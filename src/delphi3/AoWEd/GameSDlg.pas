@@ -7,9 +7,9 @@ unit GameSDlg;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, SpinEdit, AoWE;
+  SysUtils, Classes, Graphics, Controls, Forms,
+  StdCtrls, ExtCtrls, ComCtrls, HSEngine, AoWE, SpinEdit;
 
 type
   TGameSettingsDlg = class;
@@ -51,8 +51,8 @@ type
 
 
 implementation
-
-uses MDIForm;
+uses
+  HSMEdit, MDIForm;
 
 procedure TGameSettingsDlg.UpdateGameType;
 begin

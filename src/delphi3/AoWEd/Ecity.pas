@@ -7,9 +7,9 @@ unit Ecity;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, City, EConstr, UnitFlt, SpinEdit;
+  SysUtils, Classes, Graphics, Controls, Menus, Forms, StdCtrls, ExtCtrls,
+  ComCtrls, Engine, City, AoWE, SpinEdit, UnitFlt, EAoWMO, EConstr, AoWMapEF;
 
 type
   TCityEditForm = class;
@@ -52,7 +52,7 @@ type
 
 
 implementation
-
+uses PlayerBox;
 procedure TCityEditForm.UpdateControls;
 var
   C: TCity;

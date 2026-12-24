@@ -5,9 +5,9 @@ unit ROverlay;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RILTer, SpinEdit;
+  Classes, Controls, Forms, StdCtrls, ExtCtrls,
+  Engine, HSEngine, SpinEdit, RMapObj, RMultiHx, RILTer;
 
 type
   TOverlayObjectResourceEditForm = class;
@@ -35,8 +35,8 @@ type
 
 
 implementation
-
-uses OverlayObject;
+uses
+  OverlayObject, RConstr;
 
 class function TOverlayObjectResourceEditor.EditorClassID: Integer;
 begin Result := $2009D; end;

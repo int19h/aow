@@ -5,9 +5,9 @@ unit RMapObj;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Buttons, ILTools, SpinEdit, TerCBox, HSEdMod, ILSeqEd;
+  Forms, Windows, Controls, Messages, SysUtils, Classes, Graphics, Dialogs, StdCtrls, ExtCtrls, HSEngine, ImageLib,
+  GFXE, Grids, Buttons, ComCtrls, Engine, DisplayC, HSEdMod, SpinEdit, TerCBox, EStrGrid, ILTools, ILSeqEd;
 
 type
   TMapObjectResourceClass = class of TMapObjectResource;

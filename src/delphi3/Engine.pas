@@ -15,6 +15,10 @@ const
   MaxListSize = Maxint div 16;
 
 type
+
+  { TEObject.GetControlStyle }
+  TEControlStyle = set of (csSaveLoad, csFixedChild, csVerifyFixedChildren, csArrayMode);
+  TEControlStyles = TEControlStyle;
   PIntegerArray = ^TIntegerArray;
   TIntegerArray = array[0..MaxListSize - 1] of Integer;
   TIntegerSortCompare = function(Item1, Item2: Integer): Integer;
@@ -400,61 +404,115 @@ type
     property List: PQuadItemArray read FList;
   end;
 
-procedure FillInteger(var Buf; Count, Value: Integer);
-procedure FillWord(var Buf; Count: Integer; Value: Word);
-procedure FillLargeInteger(var Buf; Count: Integer; Value: TLargeInteger);
-procedure FillQuadInteger(var Buf; Count: Integer; const Value: TQuadItem);
-
-type
-  PByte = ^Byte;
-  PInteger = ^Integer;
-
-  { TEObject.GetControlStyle }
-  TEControlStyle = set of (csSaveLoad, csFixedChild, csVerifyFixedChildren, csArrayMode);
-  TEControlStyles = TEControlStyle;
-
-  PPropertyItem = ^TPropertyItem;
-  TPropertyItem = record
-    ID: Integer;
-    Offset: Integer;
+  { Engine.TCallBackEventList (instance size 8): +4 FList of 12-byte records on the heap }
+  PCallBackEvent = ^TCallBackEvent;
+  TCallBackEvent = record
+    Event: TNotifyEvent;
+    Data: Integer;
   end;
-  PPropertyItemArray = ^TPropertyItemArray;
-  TPropertyItemArray = array[0..MaxInt div SizeOf(TPropertyItem) - 1] of TPropertyItem;
 
-  PPropertySettings = ^TPropertySettings;
-  TPropertySettings = record
-    First: Integer;
-    NextIndex: Integer;
-    MaxID: Integer;
-  end;
-  PPropertySettingsArray = ^TPropertySettingsArray;
-  TPropertySettingsArray = array[0..MaxInt div SizeOf(TPropertySettings) - 1] of TPropertySettings;
-
-  TPropertyTable = class(TObject)
+  TCallBackEventList = class(TObject)
   private
-    FItems: PPropertyItemArray;
-    FCapacity: Integer;
+    FList: TList;
+    function GetCount: Integer;
+    function GetItem(Index: Integer): PCallBackEvent;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Clear;
+    procedure Add(const Event: TCallBackEvent);
+    procedure Delete(Index: Integer);
+    property Count: Integer read GetCount;
+    property Items[Index: Integer]: PCallBackEvent read GetItem; default;
+  end;
+
+  { Engine.THashList (instance size 16): +4 FCount, +8 FCapacity, +$C FItems. The hash classes
+    come from an include file of the original, D:\GEngine\Engine\inc\HashTab.PAS, whose name the
+    Assert calls carry. }
+  THashItem = record
+    Key: Integer;
+    Item: Pointer;
+  end;
+  PHashItemArray = ^THashItemArray;
+  THashItemArray = array[0..MaxInt div SizeOf(THashItem) - 1] of THashItem;
+
+  THashList = class(TObject)
+  private
     FCount: Integer;
-    FNextIndex: Integer;
-    FMaxID: Integer;
-    FStack: PPropertySettingsArray;
-    FStackCount: Integer;
-    FStackCapacity: Integer;
-    FFirst: Integer;
+    FCapacity: Integer;
+    FItems: PHashItemArray;
+  protected
     procedure SetCapacity(NewCapacity: Integer);
+    procedure Delete(Index: Integer);
+    procedure Add(Item: THashItem);
   public
     destructor Destroy; override;
-    procedure Add(ID, Offset: Integer);
-    procedure Clear;
-    function FindOffset(ID: Integer): Integer;
-    function PropertyExist(ID: Integer): Boolean;
-    procedure BackupSettings;
-    procedure RestoreSettings;
-    procedure LoadFromStream(Stream: TStream);
-    procedure SaveToStream(Stream: TStream);
-    property Items: PPropertyItemArray read FItems;
+    procedure Clear; virtual;
     property Count: Integer read FCount;
-    property First: Integer read FFirst;
+  end;
+
+  { Engine.TIntegerHashTable (instance size 4): the abstract table interface }
+  TIntegerHashTable = class(TObject)
+  public
+    procedure Add(Item: Pointer; Key: Integer); virtual; abstract;
+    procedure Delete(Key: Integer); virtual; abstract;
+    function Find(Key: Integer): Pointer; virtual; abstract;
+    procedure Clear; virtual; abstract;
+  end;
+
+  { Engine.TIntegerHashList (instance size 16): items keyed by an integer }
+  TIntegerHashList = class(THashList)
+  public
+    procedure Add(Item: Pointer; Key: Integer);
+    procedure Delete(Key: Integer);
+    function Find(Key: Integer): Pointer;
+  end;
+
+  { Engine.TIntegerHashTable256 (instance size 1028): 256 lists selected by the low key byte }
+  TIntegerHashTable256 = class(TIntegerHashTable)
+  private
+    FLists: array[0..255] of TIntegerHashList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Clear; override;
+    procedure Add(Item: Pointer; Key: Integer); override;
+    procedure Delete(Key: Integer); override;
+    function Find(Key: Integer): Pointer; override;
+    procedure DeleteSafe(Item: Pointer; Key: Integer);
+    function GetFreeID: Integer; virtual;
+  end;
+
+  { Engine.TStringHashTable (instance size 4): the abstract table interface }
+  TStringHashTable = class(TObject)
+  public
+    procedure Add(Item: Pointer; const Key: string); virtual; abstract;
+    procedure Delete(const Key: string); virtual; abstract;
+    function Find(const Key: string): Pointer; virtual; abstract;
+    procedure Clear; virtual; abstract;
+  end;
+
+  { Engine.TStringHashList (instance size 16): THashList items whose key dword is a string }
+  TStringHashList = class(THashList)
+  public
+    procedure Clear; override;
+    function Find(const Key: string): Pointer;
+    procedure Add(Item: Pointer; const Key: string);
+    procedure Delete(const Key: string);
+  end;
+
+  { Engine.TStringHashTable256 (instance size 1028): 256 lists selected by a hash of the first
+    and the second-to-last character and the length }
+  TStringHashTable256 = class(TStringHashTable)
+  private
+    FLists: array[0..255] of TStringHashList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Clear; override;
+    procedure Add(Item: Pointer; const Key: string); override;
+    procedure Delete(const Key: string); override;
+    function Find(const Key: string): Pointer; override;
   end;
 
   TEObject = class;
@@ -463,6 +521,7 @@ type
   TEStorageStream = class;
   TEObjectEditorList = class;
   TEResource = class;
+  TEComponent = class;
 
   TEObjectClass = class of TEObject;
 
@@ -480,30 +539,6 @@ type
           Result: Integer);
       1: (Obj: TEObject);
       2: (Value: Integer);
-  end;
-
-
-  TStorageStreamError = procedure(StorageStream: TEStorageStream; const Message: string; var Handled: Boolean) of object;
-  TProgressEvent = procedure(Sender: TEObject; const Message: string; Progression: Integer) of object;
-
-  EDoublePrioriyID = class(Exception);
-
-  { Engine.TEBufferStream (instance size 20): the write stream's data buffer }
-  TEBufferStream = class(TFastMemoryStream)
-  end;
-
-  { Engine.TCompressStream (instance size 20): a TMemoryStream whose SaveToStream writes the
-    "CFS" header, the compression level and the zlib-compressed bytes }
-  TCompressLevel = (cpNone, cpFastest, cpDefault, cpMax);
-
-  TCompressStream = class(TMemoryStream)
-  public
-    procedure LoadFromStream(Stream: TStream);
-    function SaveToStreamEx(Stream: TStream; Level: TCompressLevel): Integer;
-    procedure SaveToStream(Stream: TStream);
-    function SaveToFileEx(const FileName: string; Level: TCompressLevel): Integer;
-    procedure SaveToFile(const FileName: string);
-    procedure LoadFromFile(const FileName: string);
   end;
 
   { Engine.TEObject (instance size 8): +4 FOwner. }
@@ -539,46 +574,59 @@ type
     property LastMsg: Integer read GetLastMsg write SetLastMsg;
   end;
 
-  { Engine.TPlugIn (instance size 16): +4 FRefCount, +8 FEngines, +$C FCounts. A plug-in registers
-    itself in PlugIns on creation and counts the engines it is initialized for. }
-  TPlugIn = class(TObject)
-  private
-    FRefCount: Integer;
-    FEngines: TList;
-    FCounts: TIntegerList;
+  { Engine.TEObjectClassList (instance size 16): a TList of class references }
+  TEObjectClassList = class(TList)
+  protected
+    function GetEClass(Index: Integer): TEObjectClass;
   public
-    constructor Create;
-    destructor Destroy; override;
-    procedure AddRef;
-    procedure Release;
-    function Name: string; virtual;
-    function Initialize(AEngine: TEngine): Boolean; virtual;
-    function Finalize(AEngine: TEngine): Boolean; virtual;
-    property RefCount: Integer read FRefCount;
+    function FindClass(AClassID: Integer): TEObjectClass;
+    function FindClassIndex(AClassID: Integer): Integer;
+    function GetClass(AClassID: Integer): TEObjectClass;
+    procedure RegisterClass(AClass: TEObjectClass);
+    procedure UnregisterClass(AClass: TEObjectClass);
+    property EClasses[Index: Integer]: TEObjectClass read GetEClass;
   end;
 
-  EPlugInMissing = class(Exception);
-
-  { Engine.TPlugInControl (instance size 16): +8 FEngine, +$C FUsedPlugIns; the names of the
-    plug-ins an engine uses, initialized and finalized as the list changes }
-  TPlugInControl = class(TEObject)
-  private
-    FEngine: TEngine;
-    FUsedPlugIns: TStringList;
-    procedure SetUsedPlugIns(Value: TStrings);
-    function GetUsedPlugIns: TStrings;
-    procedure OnChange(Sender: TObject);
-    procedure OnChanging(Sender: TObject);
-    procedure InitializePlugIns;
-    procedure FinalizePlugIns;
+  { Engine.TEObjectList (instance size 16): the child list of a TENode }
+  TEObjectList = class(TList)
+  protected
+    function GetEObject(Index: Integer): TEObject;
+    procedure SetEObject(Index: Integer; Value: TEObject);
   public
-    constructor Create(AOwner: TECustomNode); override;
-    destructor Destroy; override;
-    function GetEngine: TEngine; override;
-    function GetControlStyle: TEControlStyles; override;
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    property Engine: TEngine read FEngine write FEngine;
-    property UsedPlugIns: TStrings read GetUsedPlugIns write SetUsedPlugIns;
+    function FindObject(AClassID: Integer): TEObject;
+    function FindObjectIndex(AClassID: Integer): Integer;
+    procedure ClearList;
+    function AllHaveCID(AClassID: Integer): Boolean;
+    property EObjects[Index: Integer]: TEObject read GetEObject write SetEObject;
+  end;
+  TProgressEvent = procedure(Sender: TEObject; const Message: string; Progression: Integer) of object;
+
+  { TEObjectEditor.Edit reports the end of an edit (Cancel) to the caller, for example a resource grid }
+  TEditResult = (erOK, erCancel);
+
+  TEditDoneEvent = procedure(EditResult: TEditResult; EObject: TEObject) of object;
+  TEditMode = set of (emEdit, emCut, emCopy, emPaste, emDelete);
+
+  { Engine.TEObjectEditor (instance size 8): editors are classes looked up by the class id of the
+    object (TEObject.Editor); everything is called on the class. The base editor edits nothing:
+    Edit reports a cancel at once. }
+  TEObjectEditor = class(TEObject)
+  public
+    class function EditorClassID: Integer; virtual;
+    class procedure Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent); virtual;
+    class procedure UpdateMultiPopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
+      Menu: TPopupMenu; Objects: TEObjectList); virtual;
+    class procedure UpdatePopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
+      Menu: TPopupMenu); virtual;
+  end;
+
+  TEObjectEditorClass = class of TEObjectEditor;
+
+  { Engine.TEObjectEditorList (instance size 16) }
+  TEObjectEditorList = class(TEObjectClassList)
+  public
+    procedure RegisterClass(AClass: TEObjectEditorClass);
+    function FindEditor(AClassID: Integer): TEObjectEditorClass;
   end;
 
   { Engine.TECustomNode (instance size 8): children through an abstract list interface. Message ids
@@ -610,19 +658,6 @@ type
     property Children[Index: Integer]: TEObject read GetChild write SetChild;
   end;
 
-  { Engine.TEObjectList (instance size 16): the child list of a TENode }
-  TEObjectList = class(TList)
-  protected
-    function GetEObject(Index: Integer): TEObject;
-    procedure SetEObject(Index: Integer; Value: TEObject);
-  public
-    function FindObject(AClassID: Integer): TEObject;
-    function FindObjectIndex(AClassID: Integer): Integer;
-    procedure ClearList;
-    function AllHaveCID(AClassID: Integer): Boolean;
-    property EObjects[Index: Integer]: TEObject read GetEObject write SetEObject;
-  end;
-
   { Engine.TENode (instance size 12): +8 FChildren }
   TENode = class(TECustomNode)
   public
@@ -644,30 +679,15 @@ type
     procedure DestroyEObjects(AClassID: Integer);
   end;
 
-  { Engine.TETimerNode (instance size 56): +8 FTick, +$C FCount, +$10 FTimerLists[1..10]. Children
-    sit in one of ten lists and get TimerEvent every tick, every second tick, ... every tenth. }
-  TETimerNode = class(TECustomNode)
-  private
-    FTick: Integer;
-    FCount: Integer;
-    FTimerLists: array[1..10] of TList;
-    function FindTimerList(Child: TEObject): Integer;
+  { Engine.TEReferenceNode (instance size 12): a TENode that holds references to objects owned
+    elsewhere (AddRef on AddChild, Release on removal) }
+  TEReferenceNode = class(TENode)
   public
-    constructor Create(AOwner: TECustomNode); override;
-    destructor Destroy; override;
-    class function ClassID: Integer; override;
-    function GetControlStyle: TEControlStyles; override;
-    function GetCount: Integer; override;
-    function GetTimerList(Timer: Shortint): TList;
+    procedure Clear; override;
+    procedure ReadWriteChildren(Stream: TEStorageStream); override;
+    procedure DestroyAllChildren; override;
     function RemoveChild(Child: TEObject): Integer; override;
     function AddChild(Child: TEObject): Integer; override;
-    function GetChild(Index: Integer): TEObject; override;
-    procedure SetChild(Index: Integer; Child: TEObject); override;
-    function AddTimerChild(Child: TEObject; Timer: Shortint): Integer;
-    function RemoveTimerChild(Child: TEObject; Timer: Shortint): Integer;
-    procedure TriggerTimerListEvent(Timer: Integer);
-    procedure TriggerTimerEvent;
-    property Tick: Integer read FTick;
   end;
 
   { Engine.TEChangeNotifyNode (16 bytes): +8 FChildren, +$C FUpdateCount; Changed on child changes. }
@@ -711,128 +731,6 @@ type
     property Events: TEventList read FEvents;
   end;
 
-  { TEObjectEditor.Edit reports the end of an edit (Cancel) to the caller, for example a resource grid }
-  TEditResult = (erOK, erCancel);
-  TEditMode = set of (emEdit, emCut, emCopy, emPaste, emDelete);
-
-  TEditDoneEvent = procedure(EditResult: TEditResult; EObject: TEObject) of object;
-
-  { Engine.TEObjectEditor (instance size 8): editors are classes looked up by the class id of the
-    object (TEObject.Editor); everything is called on the class. The base editor edits nothing:
-    Edit reports a cancel at once. }
-  TEObjectEditor = class(TEObject)
-  public
-    class function EditorClassID: Integer; virtual;
-    class procedure Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent); virtual;
-    class procedure UpdateMultiPopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
-      Menu: TPopupMenu; Objects: TEObjectList); virtual;
-    class procedure UpdatePopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
-      Menu: TPopupMenu); virtual;
-  end;
-
-  TEObjectEditorClass = class of TEObjectEditor;
-
-  { Engine.THashList (instance size 16): +4 FCount, +8 FCapacity, +$C FItems. The hash classes
-    come from an include file of the original, D:\GEngine\Engine\inc\HashTab.PAS, whose name the
-    Assert calls carry. }
-  THashItem = record
-    Key: Integer;
-    Item: Pointer;
-  end;
-  PHashItemArray = ^THashItemArray;
-  THashItemArray = array[0..MaxInt div SizeOf(THashItem) - 1] of THashItem;
-
-  THashList = class(TObject)
-  private
-    FCount: Integer;
-    FCapacity: Integer;
-    FItems: PHashItemArray;
-  protected
-    procedure SetCapacity(NewCapacity: Integer);
-    procedure Delete(Index: Integer);
-    procedure Add(Item: THashItem);
-  public
-    destructor Destroy; override;
-    procedure Clear; virtual;
-    property Count: Integer read FCount;
-  end;
-
-  { Engine.TIntegerHashList (instance size 16): items keyed by an integer }
-  TIntegerHashList = class(THashList)
-  public
-    procedure Add(Item: Pointer; Key: Integer);
-    procedure Delete(Key: Integer);
-    function Find(Key: Integer): Pointer;
-  end;
-
-  { Engine.TIntegerHashTable (instance size 4): the abstract table interface }
-  TIntegerHashTable = class(TObject)
-  public
-    procedure Add(Item: Pointer; Key: Integer); virtual; abstract;
-    procedure Delete(Key: Integer); virtual; abstract;
-    function Find(Key: Integer): Pointer; virtual; abstract;
-    procedure Clear; virtual; abstract;
-  end;
-
-  { Engine.TIntegerHashTable256 (instance size 1028): 256 lists selected by the low key byte }
-  TIntegerHashTable256 = class(TIntegerHashTable)
-  private
-    FLists: array[0..255] of TIntegerHashList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear; override;
-    procedure Add(Item: Pointer; Key: Integer); override;
-    procedure Delete(Key: Integer); override;
-    function Find(Key: Integer): Pointer; override;
-    procedure DeleteSafe(Item: Pointer; Key: Integer);
-    function GetFreeID: Integer; virtual;
-  end;
-
-  { Engine.TStringHashList (instance size 16): THashList items whose key dword is a string }
-  TStringHashList = class(THashList)
-  public
-    procedure Clear; override;
-    function Find(const Key: string): Pointer;
-    procedure Add(Item: Pointer; const Key: string);
-    procedure Delete(const Key: string);
-  end;
-
-  { Engine.TStringHashTable (instance size 4): the abstract table interface }
-  TStringHashTable = class(TObject)
-  public
-    procedure Add(Item: Pointer; const Key: string); virtual; abstract;
-    procedure Delete(const Key: string); virtual; abstract;
-    function Find(const Key: string): Pointer; virtual; abstract;
-    procedure Clear; virtual; abstract;
-  end;
-
-  { Engine.TStringHashTable256 (instance size 1028): 256 lists selected by a hash of the first
-    and the second-to-last character and the length }
-  TStringHashTable256 = class(TStringHashTable)
-  private
-    FLists: array[0..255] of TStringHashList;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear; override;
-    procedure Add(Item: Pointer; const Key: string); override;
-    procedure Delete(const Key: string); override;
-    function Find(const Key: string): Pointer; override;
-  end;
-
-  { Engine.TEControlStyleObject (instance size 12): +8 FControlStyle }
-  TEControlStyleObject = class(TEObject)
-  private
-    FControlStyle: TEControlStyles;
-  public
-    constructor Create(AOwner: TECustomNode); override;
-    class function ClassID: Integer; override;
-    function GetControlStyle: TEControlStyles; override;
-    procedure SetControlStyle(Value: TEControlStyles);
-    procedure ReadWrite(Stream: TEStorageStream); override;
-  end;
-
   { Engine.TEControlStyleNode (instance size 16): +$C FControlStyle }
   TEControlStyleNode = class(TENode)
   private
@@ -843,59 +741,6 @@ type
     function GetControlStyle: TEControlStyles; override;
     procedure SetControlStyle(Value: TEControlStyles);
     procedure ReadWrite(Stream: TEStorageStream); override;
-  end;
-
-  { Engine.TECustomOwner (instance size 20): +$C FEngine, +$10 FControlStyle. A node that knows
-    its engine: message $20000008 (TEngine.ActivateEObject) carries the engine in the message. }
-  TECustomOwner = class(TENode)
-  private
-    FEngine: TEngine;
-    FControlStyle: TEControlStyles;
-  public
-    constructor Create(AOwner: TECustomNode); override;
-    class function ClassID: Integer; override;
-    function GetEngine: TEngine; override;
-    procedure SetEngine(AEngine: TEngine);
-    function GetControlStyle: TEControlStyles; override;
-    procedure SetControlStyle(Value: TEControlStyles);
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
-  end;
-
-  { Engine.TEObjectClassList (instance size 16): a TList of class references }
-  TEObjectClassList = class(TList)
-  protected
-    function GetEClass(Index: Integer): TEObjectClass;
-  public
-    function FindClass(AClassID: Integer): TEObjectClass;
-    function FindClassIndex(AClassID: Integer): Integer;
-    function GetClass(AClassID: Integer): TEObjectClass;
-    procedure RegisterClass(AClass: TEObjectClass);
-    procedure UnregisterClass(AClass: TEObjectClass);
-    property EClasses[Index: Integer]: TEObjectClass read GetEClass;
-  end;
-
-  { Engine.TEObjectEditorList (instance size 16) }
-  TEObjectEditorList = class(TEObjectClassList)
-  public
-    procedure RegisterClass(AClass: TEObjectEditorClass);
-    function FindEditor(AClassID: Integer): TEObjectEditorClass;
-  end;
-
-  { Engine.TEResourceEditSettings (instance size 16): +$C FEditors, editor names with ids }
-  TEResourceEditSettings = class(TEControlStyleObject)
-  private
-    FEditors: TStringList;
-    function GetUniqueEditID: Integer;
-  public
-    constructor Create(AOwner: TECustomNode); override;
-    destructor Destroy; override;
-    class function ClassID: Integer; override;
-    function GetUniqueEditorName(Name: string): string;
-    function GetEditID(Name: string): Integer;
-    function RemoveEditor(Name: string): Integer;
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    property Editors: TStringList read FEditors;
   end;
 
   { Engine.TESortNode (instance size 24): +8 FSorted, +$C FCount, +$10 FCapacity, +$14 FItems.
@@ -966,15 +811,42 @@ type
     procedure SetControlStyle(Value: TEControlStyles);
   end;
 
-  { Engine.TEReferenceNode (instance size 12): a TENode that holds references to objects owned
-    elsewhere (AddRef on AddChild, Release on removal) }
-  TEReferenceNode = class(TENode)
+  { Engine.TEControlStyleObject (instance size 12): +8 FControlStyle }
+  TEControlStyleObject = class(TEObject)
+  private
+    FControlStyle: TEControlStyles;
   public
-    procedure Clear; override;
-    procedure ReadWriteChildren(Stream: TEStorageStream); override;
-    procedure DestroyAllChildren; override;
+    constructor Create(AOwner: TECustomNode); override;
+    class function ClassID: Integer; override;
+    function GetControlStyle: TEControlStyles; override;
+    procedure SetControlStyle(Value: TEControlStyles);
+    procedure ReadWrite(Stream: TEStorageStream); override;
+  end;
+
+  { Engine.TETimerNode (instance size 56): +8 FTick, +$C FCount, +$10 FTimerLists[1..10]. Children
+    sit in one of ten lists and get TimerEvent every tick, every second tick, ... every tenth. }
+  TETimerNode = class(TECustomNode)
+  private
+    FTick: Integer;
+    FCount: Integer;
+    FTimerLists: array[1..10] of TList;
+    function FindTimerList(Child: TEObject): Integer;
+  public
+    constructor Create(AOwner: TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
+    function GetControlStyle: TEControlStyles; override;
+    function GetCount: Integer; override;
+    function GetTimerList(Timer: Shortint): TList;
     function RemoveChild(Child: TEObject): Integer; override;
     function AddChild(Child: TEObject): Integer; override;
+    function GetChild(Index: Integer): TEObject; override;
+    procedure SetChild(Index: Integer; Child: TEObject); override;
+    function AddTimerChild(Child: TEObject; Timer: Shortint): Integer;
+    function RemoveTimerChild(Child: TEObject; Timer: Shortint): Integer;
+    procedure TriggerTimerListEvent(Timer: Integer);
+    procedure TriggerTimerEvent;
+    property Tick: Integer read FTick;
   end;
 
   { Engine.TEUser (instance size 12): +8 FNode, the node the user is connected to }
@@ -988,61 +860,21 @@ type
     property Node: TECustomNode read FNode;
   end;
 
-  { Engine.TEResource (instance size 24): +8 FResourceList, +$C FResourceID, +$10 FEditID (the
-    edit id of the resource grid that placed it), +$14 FEditIndex (its cell in that grid); all three
-    integers are persisted (ids 1..3) }
-  TEResource = class(TEObject)
+  { Engine.TECustomOwner (instance size 20): +$C FEngine, +$10 FControlStyle. A node that knows
+    its engine: message $20000008 (TEngine.ActivateEObject) carries the engine in the message. }
+  TECustomOwner = class(TENode)
   private
-    FResourceList: TECustomNode;
-    FResourceID: Integer;
-    FEditID: Integer;
-    FEditIndex: Integer;
-  public
-    procedure SetOwner(AOwner: TECustomNode); override;
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    class function ClassID: Integer; override;
-    procedure SetArrayOwner(AOwner: TECustomNode; Index: Integer); override;
-    function GetCellImage: TLibraryImage; virtual;
-    procedure SetCellImage(Value: TLibraryImage); virtual;
-    class function ResourceEditName: string; virtual;
-    function ResourceUserClassID: Integer; virtual;
-    function CreateResourceUser: TEObject; virtual;
-    procedure Draw(Canvas: TCanvas; Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor,
-      Color: TColor); virtual;
-    property ResourceList: TECustomNode read FResourceList write FResourceList;
-    property EditID: Integer read FEditID write FEditID;
-    property EditIndex: Integer read FEditIndex write FEditIndex;
-    property ResourceID: Integer read FResourceID write FResourceID;
-    property CellImage: TLibraryImage read GetCellImage write SetCellImage;
-  end;
-
-  { Engine.TEResourceList (instance size 20): resources with unique ids }
-  TEResourceList = class(TECustomOwner)
-  protected
-    function GetResource(Index: Integer): TEResource;
-  public
-    class function ClassID: Integer; override;
-    procedure ResourceChanged; virtual;
-    function FindResource(ID: Integer): TEResource;
-    procedure ValidateResourceID(Index: Integer);
-    property Resources[Index: Integer]: TEResource read GetResource;
-  end;
-
-  { Engine.TEComponent (instance size 56): +$24 FOnRegisterClasses (called from Loaded),
-    +$2C FOnUnRegisterClasses (called from Destroy), +$34 FEngine, the engine the component owns
-    and frees. Descendants such as HSEngine's THexagonSpriteEngine publish the two events. }
-  TEComponent = class(TComponent)
-  private
-    FOnRegisterClasses: TNotifyEvent;
-    FOnUnRegisterClasses: TNotifyEvent;
     FEngine: TEngine;
-  protected
-    procedure Loaded; override;
-    property OnRegisterClasses: TNotifyEvent read FOnRegisterClasses write FOnRegisterClasses;
-    property OnUnRegisterClasses: TNotifyEvent read FOnUnRegisterClasses write FOnUnRegisterClasses;
+    FControlStyle: TEControlStyles;
   public
-    destructor Destroy; override;
-    property Engine: TEngine read FEngine write FEngine;
+    constructor Create(AOwner: TECustomNode); override;
+    class function ClassID: Integer; override;
+    function GetEngine: TEngine; override;
+    procedure SetEngine(AEngine: TEngine);
+    function GetControlStyle: TEControlStyles; override;
+    procedure SetControlStyle(Value: TEControlStyles);
+    procedure ReadWrite(Stream: TEStorageStream); override;
+    procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
   end;
 
   { Engine.TECopyComponent (instance size 44): +$24 FName, +$28 FEObjects. Carries objects through
@@ -1067,37 +899,15 @@ type
     property EObjectList: TEObjectList read FEObjects;
   end;
 
-  { Engine.TCallBackEventList (instance size 8): +4 FList of 12-byte records on the heap }
-  PCallBackEvent = ^TCallBackEvent;
-  TCallBackEvent = record
-    Event: TNotifyEvent;
-    Data: Integer;
-  end;
-
-  TCallBackEventList = class(TObject)
-  private
-    FList: TList;
-    function GetCount: Integer;
-    function GetItem(Index: Integer): PCallBackEvent;
-  public
-    constructor Create;
-    destructor Destroy; override;
-    procedure Clear;
-    procedure Add(const Event: TCallBackEvent);
-    procedure Delete(Index: Integer);
-    property Count: Integer read GetCount;
-    property Items[Index: Integer]: PCallBackEvent read GetItem; default;
-  end;
+  TEngineUser = set of (euProgrammer, euDesigner, euUser);
+  TEngineMode = set of (emVerifyEObjects);
+  TEngineOptions = TEngineMode;
 
   { TEngine.OutputDebugStr / OutputDebugMessage hand this to the debug events }
   TEngineDebugInfo = record
     ID: Integer;
     Text: string;
   end;
-
-  TEngineUser = set of (euProgrammer, euDesigner, euUser);
-  TEngineMode = set of (emVerifyEObjects);
-  TEngineOptions = TEngineMode;
 
   TEReadTextStorageStream = class;
   TEWriteTextStorageStream = class;
@@ -1166,8 +976,176 @@ type
     property Options: TEngineOptions read FOptions write FOptions;
   end;
 
+  { Engine.TEComponent (instance size 56): +$24 FOnRegisterClasses (called from Loaded),
+    +$2C FOnUnRegisterClasses (called from Destroy), +$34 FEngine, the engine the component owns
+    and frees. Descendants such as HSEngine's THexagonSpriteEngine publish the two events. }
+  TEComponent = class(TComponent)
+  private
+    FOnRegisterClasses: TNotifyEvent;
+    FOnUnRegisterClasses: TNotifyEvent;
+    FEngine: TEngine;
+  protected
+    procedure Loaded; override;
+    property OnRegisterClasses: TNotifyEvent read FOnRegisterClasses write FOnRegisterClasses;
+    property OnUnRegisterClasses: TNotifyEvent read FOnUnRegisterClasses write FOnUnRegisterClasses;
+  public
+    destructor Destroy; override;
+    property Engine: TEngine read FEngine write FEngine;
+  end;
+
+  { Engine.TEResource (instance size 24): +8 FResourceList, +$C FResourceID, +$10 FEditID (the
+    edit id of the resource grid that placed it), +$14 FEditIndex (its cell in that grid); all three
+    integers are persisted (ids 1..3) }
+  TEResource = class(TEObject)
+  private
+    FResourceList: TECustomNode;
+    FResourceID: Integer;
+    FEditID: Integer;
+    FEditIndex: Integer;
+  public
+    procedure SetOwner(AOwner: TECustomNode); override;
+    procedure ReadWrite(Stream: TEStorageStream); override;
+    class function ClassID: Integer; override;
+    procedure SetArrayOwner(AOwner: TECustomNode; Index: Integer); override;
+    function GetCellImage: TLibraryImage; virtual;
+    procedure SetCellImage(Value: TLibraryImage); virtual;
+    class function ResourceEditName: string; virtual;
+    function ResourceUserClassID: Integer; virtual;
+    function CreateResourceUser: TEObject; virtual;
+    procedure Draw(Canvas: TCanvas; Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor,
+      Color: TColor); virtual;
+    property ResourceList: TECustomNode read FResourceList write FResourceList;
+    property EditID: Integer read FEditID write FEditID;
+    property EditIndex: Integer read FEditIndex write FEditIndex;
+    property ResourceID: Integer read FResourceID write FResourceID;
+    property CellImage: TLibraryImage read GetCellImage write SetCellImage;
+  end;
+
+  { Engine.TEResourceList (instance size 20): resources with unique ids }
+  TEResourceList = class(TECustomOwner)
+  protected
+    function GetResource(Index: Integer): TEResource;
+  public
+    class function ClassID: Integer; override;
+    procedure ResourceChanged; virtual;
+    function FindResource(ID: Integer): TEResource;
+    procedure ValidateResourceID(Index: Integer);
+    property Resources[Index: Integer]: TEResource read GetResource;
+  end;
+
+  { Engine.TEResourceEditSettings (instance size 16): +$C FEditors, editor names with ids }
+  TEResourceEditSettings = class(TEControlStyleObject)
+  private
+    FEditors: TStringList;
+    function GetUniqueEditID: Integer;
+  public
+    constructor Create(AOwner: TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
+    function GetUniqueEditorName(Name: string): string;
+    function GetEditID(Name: string): Integer;
+    function RemoveEditor(Name: string): Integer;
+    procedure ReadWrite(Stream: TEStorageStream); override;
+    property Editors: TStringList read FEditors;
+  end;
+
+  { Engine.TPlugIn (instance size 16): +4 FRefCount, +8 FEngines, +$C FCounts. A plug-in registers
+    itself in PlugIns on creation and counts the engines it is initialized for. }
+  TPlugIn = class(TObject)
+  private
+    FRefCount: Integer;
+    FEngines: TList;
+    FCounts: TIntegerList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure AddRef;
+    procedure Release;
+    function Name: string; virtual;
+    function Initialize(AEngine: TEngine): Boolean; virtual;
+    function Finalize(AEngine: TEngine): Boolean; virtual;
+    property RefCount: Integer read FRefCount;
+  end;
+
+  { Engine.TPlugInControl (instance size 16): +8 FEngine, +$C FUsedPlugIns; the names of the
+    plug-ins an engine uses, initialized and finalized as the list changes }
+  TPlugInControl = class(TEObject)
+  private
+    FEngine: TEngine;
+    FUsedPlugIns: TStringList;
+    procedure SetUsedPlugIns(Value: TStrings);
+    function GetUsedPlugIns: TStrings;
+    procedure OnChange(Sender: TObject);
+    procedure OnChanging(Sender: TObject);
+    procedure InitializePlugIns;
+    procedure FinalizePlugIns;
+  public
+    constructor Create(AOwner: TECustomNode); override;
+    destructor Destroy; override;
+    function GetEngine: TEngine; override;
+    function GetControlStyle: TEControlStyles; override;
+    procedure ReadWrite(Stream: TEStorageStream); override;
+    property Engine: TEngine read FEngine write FEngine;
+    property UsedPlugIns: TStrings read GetUsedPlugIns write SetUsedPlugIns;
+  end;
+
+  EPlugInMissing = class(Exception);
+
+  EDoublePrioriyID = class(Exception);
+
+  PPropertyItem = ^TPropertyItem;
+  TPropertyItem = record
+    ID: Integer;
+    Offset: Integer;
+  end;
+  PPropertyItemArray = ^TPropertyItemArray;
+  TPropertyItemArray = array[0..MaxInt div SizeOf(TPropertyItem) - 1] of TPropertyItem;
+
+  PPropertySettings = ^TPropertySettings;
+  TPropertySettings = record
+    First: Integer;
+    NextIndex: Integer;
+    MaxID: Integer;
+  end;
+  PPropertySettingsArray = ^TPropertySettingsArray;
+  TPropertySettingsArray = array[0..MaxInt div SizeOf(TPropertySettings) - 1] of TPropertySettings;
+
+  TPropertyTable = class(TObject)
+  private
+    FItems: PPropertyItemArray;
+    FCapacity: Integer;
+    FCount: Integer;
+    FNextIndex: Integer;
+    FMaxID: Integer;
+    FStack: PPropertySettingsArray;
+    FStackCount: Integer;
+    FStackCapacity: Integer;
+    FFirst: Integer;
+    procedure SetCapacity(NewCapacity: Integer);
+  public
+    destructor Destroy; override;
+    procedure Add(ID, Offset: Integer);
+    procedure Clear;
+    function FindOffset(ID: Integer): Integer;
+    function PropertyExist(ID: Integer): Boolean;
+    procedure BackupSettings;
+    procedure RestoreSettings;
+    procedure LoadFromStream(Stream: TStream);
+    procedure SaveToStream(Stream: TStream);
+    property Items: PPropertyItemArray read FItems;
+    property Count: Integer read FCount;
+    property First: Integer read FFirst;
+  end;
+
   TStorageMode = set of (smRead, smWrite, smTextOnly, smPreview, smTranslate, smSetupCompare, smCompare);
   TStorageModes = TStorageMode;
+
+
+  TStorageStreamError = procedure(StorageStream: TEStorageStream; const Message: string; var Handled: Boolean) of object;
+
+  { Engine.TEBufferStream (instance size 20): the write stream's data buffer }
+  TEBufferStream = class(TFastMemoryStream)
+  end;
 
 
   { Engine.TEStorageStream (instance size 36): the base of every storage stream. The rw* methods do
@@ -1278,16 +1256,24 @@ type
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
   end;
 
-  { Engine.TDebugWriteStream (instance size 44): a write storage stream that writes every
-    object's data straight into the stream (FBuffer is the stream itself) }
-  TDebugWriteStream = class(TEWriteStorageStream)
+  { Engine.TEWriteTextStorageStream (instance size 44): +$24 FPath, +$28 FBuffer. Each object's
+    properties are collected in FBuffer and written behind the "[:path:]" line. }
+  TEWriteTextStorageStream = class(TEStorageStream)
+  private
+    FPath: string;
+  protected FBuffer: TEBufferStream; private { $28; 557977DF }
+    procedure WriteTextBuffer(Stream: TStream);
   public
     constructor Create(AStream: TStream; AEngine: TEngine);
     destructor Destroy; override;
+    function StorageMode: TStorageModes; override;
     procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
-    procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
+    procedure rwString(var S: string; ID: Integer); override;
+    procedure rwStrings(Strings: TStrings; ID: Integer); override;
+    procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
+    procedure rwChildren(Node: TECustomNode; ID: Integer); override;
   end;
 
   { Engine.TEReadTextStorageStream (instance size 56): +$24 FPath, +$28 FSize, +$2C FSections,
@@ -1315,27 +1301,6 @@ type
     procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
   end;
-
-  { Engine.TEWriteTextStorageStream (instance size 44): +$24 FPath, +$28 FBuffer. Each object's
-    properties are collected in FBuffer and written behind the "[:path:]" line. }
-  TEWriteTextStorageStream = class(TEStorageStream)
-  private
-    FPath: string;
-  protected FBuffer: TEBufferStream; private { $28; 557977DF }
-    procedure WriteTextBuffer(Stream: TStream);
-  public
-    constructor Create(AStream: TStream; AEngine: TEngine);
-    destructor Destroy; override;
-    function StorageMode: TStorageModes; override;
-    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
-    procedure rwEObject(Obj: TEObject; ID: Integer); override;
-    procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
-    procedure rwString(var S: string; ID: Integer); override;
-    procedure rwStrings(Strings: TStrings; ID: Integer); override;
-    procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
-    procedure rwChildren(Node: TECustomNode; ID: Integer); override;
-  end;
-
   { Engine.TTranslateStorageStream (instance size 36): visits every string of an object tree
     through TranslateString and TranslateStrings; nothing is read or written. }
   TTranslateStorageStream = class(TEStorageStream)
@@ -1388,9 +1353,44 @@ type
     procedure rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer); override;
   end;
 
+  { Engine.TDebugWriteStream (instance size 44): a write storage stream that writes every
+    object's data straight into the stream (FBuffer is the stream itself) }
+  TDebugWriteStream = class(TEWriteStorageStream)
+  public
+    constructor Create(AStream: TStream; AEngine: TEngine);
+    destructor Destroy; override;
+    procedure rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer); override;
+    procedure rwChildren(Node: TECustomNode; ID: Integer); override;
+    procedure rwEObject(Obj: TEObject; ID: Integer); override;
+    procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
+  end;
+
+  { Engine.TCompressStream (instance size 20): a TMemoryStream whose SaveToStream writes the
+    "CFS" header, the compression level and the zlib-compressed bytes }
+  TCompressLevel = (cpNone, cpFastest, cpDefault, cpMax);
+
+  TCompressStream = class(TMemoryStream)
+  public
+    procedure LoadFromStream(Stream: TStream);
+    procedure SaveToStream(Stream: TStream);
+    function SaveToStreamEx(Stream: TStream; Level: TCompressLevel): Integer;
+    procedure LoadFromFile(const FileName: string);
+    procedure SaveToFile(const FileName: string);
+    function SaveToFileEx(const FileName: string; Level: TCompressLevel): Integer;
+  end;
+
   { SortStrings: Compare gets two strings with their objects; the linked lists follow the moves }
   TStringsSortCompare = function(const S1, S2: string; O1, O2: TObject): Integer;
 
+
+procedure FillInteger(var Buf; Count, Value: Integer);
+procedure FillWord(var Buf; Count: Integer; Value: Word);
+procedure FillLargeInteger(var Buf; Count: Integer; Value: TLargeInteger);
+procedure FillQuadInteger(var Buf; Count: Integer; const Value: TQuadItem);
+
+type
+  PByte = ^Byte;
+  PInteger = ^Integer;
 const
   { Compatibility names used by the recovered dependent packages. }
   csStored = csSaveLoad;

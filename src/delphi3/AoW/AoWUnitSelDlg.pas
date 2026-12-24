@@ -7,7 +7,7 @@ unit AoWUnitSelDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, Arena, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Forms, GFXE, IvMulti, Classes, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TUnitSelectionDlg = class;
@@ -59,9 +59,12 @@ type
   end;
 
 
+var
+  UnitSelectionDlg: TUnitSelectionDlg;
+
 implementation
 
-uses AoWWinMan, E3Globals;
+uses Windows, ImageLib, AoWWinMan, aowIntGfxMod;
 
 procedure TUnitSelectionDlg.DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
 var

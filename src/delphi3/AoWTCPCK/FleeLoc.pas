@@ -7,9 +7,9 @@ unit FleeLoc;
 {$O-,Q+,R+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
+  GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
 type
   TFleeLocation = class;
@@ -60,13 +60,7 @@ type
 procedure RegisterFleeLocation(AEngine: TEngine);
 
 implementation
-uses CombatObstacle, AoWTC;
-
-procedure TFleeLocation.DeActivate;
-begin
-  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
-  inherited Deactivate;
-end;
+uses AoWTC;
 
 constructor TFleeLocation.Create(AOwner: Engine.TECustomNode);
 begin
@@ -115,6 +109,12 @@ begin
   FHighlighted := msEditting in AoWCombatMap.Status;
   if FHighlighted then FAlpha := 50 else FAlpha := 0;
   AoWCombatMap.FFleeLocations.Add(Self);
+end;
+
+procedure TFleeLocation.DeActivate;
+begin
+  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
+  inherited Deactivate;
 end;
 
 procedure TFleeLocation.CanMoveOn(const Info: HSEngine.THSMoveOnInfo; var MoveResult: HSEngine.THSMoveOnResult);

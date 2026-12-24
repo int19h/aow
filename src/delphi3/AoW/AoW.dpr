@@ -5,12 +5,10 @@ program AoW;
 
 { Unit order from the original PACKAGEINFO; form order from the original startup code. }
 uses
-  Windows,
+  Forms,
+  AoWTBWindow,
   SysUtils,
   Classes,
-  Forms,
-  Dialogs,
-  { Initialization dependencies imported by the original executable. }
   IvCommon,
   IvStamp,
   IvDemoD,
@@ -41,99 +39,92 @@ uses
   msuucode,
   mspars,
   mspop3,
+  AoWTCReg,
+  Windows,
+  Dialogs,
   AoWE,
   AoWReg,
-  AoWTCReg,
-  
-  AoWCampaignSettings,
-  AoWWinMan,
-  AoWUnit,
-  AoWTBWindow,
-  FontMod,
-  AoWPWindows,
-  AOWDialogWin,
-  AoWUnitWindow,
-  AOWControlWin,
-  AoWUnitBanner,
-  aowIntGfxMod,
-  aowHelpWin,
-  AoWItemBanner,
-  AoWInfoBanner,
-  aowMapEvents,
-  AoWSpellBook,
-  AOWMultiWin,
-  AOWTitleWindow,
-  AoWVideoDlg,
-  AOWMWindow,
-  AoWSWindow,
-  AoWTCScanner,
-  AoWFileDialog,
-  AoWWorldMap,
-  AoWCampaignTransferDlg,
-  AoWTitleScene,
-  AoWSelFactionWin,
-  AoWCampaignJoin,
-  AoWLeaderSetup,
-  AoWMessageDlg,
-  aowSetupEvents,
-  AoWScenSetup,
-  AoWEmailGameSettingsDlg,
-  AoWEmailSettingsDlg,
-  AOWChatWin,
-  AoWProgressDialog,
-  AoWSyncDlg,
-  AoWSoundDlg,
-  AOWPyreScrn,
-  AoWResultsWin,
-  AoWPOP3Dlg,
-  AoWMagic,
-  AoWPowerDlg,
-  AoWConstructDlg,
-  AoWCastUnitSpellDlg,
-  AoWDisjunctionDlg,
-  AoWTCUnit,
-  FastCombatWin,
-  AoWArmyEventDlg,
-  AoWCityRebelDlg,
-  AoWRelations,
-  AoWPInfoWin,
-  AoWCityJoinDlg,
-  AoWPartyJoin,
-  AoWHeroJoinDlg,
-  AoWMsgReceiveDlg,
-  AoWNewTurnDialog,
-  TCFCDlg,
-  AoWInfoWin,
-  AoWCityScreen,
-  AoWProdScreen,
-  AoWTargetSelection,
-  AoWUnitSelDlg,
-  AoWDeformFaceDlg,
-  AoWHeroUpgradeDlg,
-  AoWArmyInfoDlg,
-  AoWHeroInfoDlg,
-  AoWRealm,
-  AoWWizardsTowerDlg,
-  AoWArenaDlg,
-  AoWItemsFoundDlg,
-  AoWSendEmailGameDlg,
-  AoWSMTPDlg,
-  AoWPasswordDlg,
-  AoWTutorialWin,
-  AoWGamePlayDlg,
-  AoWIntroScene,
   aowTCMapEvents,
-  AoWExeForms,
-  E1GameFlow,
-  E1Globals,
-  E2CampaignSupport,
-  E2DirectSound,
-  E2GameFlow,
-  E2Globals,
-  E2WindowLayout,
-  E3EventDialogs,
-  E3Globals,
-  E3IMSTypes;
+  AoWRegistrationDlg,
+  AoWIntroScene,
+  AoWGamePlayDlg,
+  AoWTutorialWin,
+  AoWPasswordDlg,
+  AoWSMTPDlg,
+  AoWSendEmailGameDlg,
+  AoWItemsFoundDlg,
+  AoWArenaDlg,
+  AoWWizardsTowerDlg,
+  AoWRealm,
+  AoWHeroInfoDlg,
+  AoWArmyInfoDlg,
+  AoWHeroUpgradeDlg,
+  AoWDeformFaceDlg,
+  AoWUnitSelDlg,
+  AoWTargetSelection,
+  AoWProdScreen,
+  AoWCityScreen,
+  AoWInfoWin,
+  TCFCDlg,
+  AoWNewTurnDialog,
+  AoWMsgReceiveDlg,
+  AoWHeroJoinDlg,
+  AoWPartyJoin,
+  AoWCityJoinDlg,
+  AoWPInfoWin,
+  AoWRelations,
+  AoWCityRebelDlg,
+  AoWArmyEventDlg,
+  FastCombatWin,
+  AoWTCUnit,
+  AoWDisjunctionDlg,
+  AoWCastUnitSpellDlg,
+  AoWConstructDlg,
+  AoWPowerDlg,
+  AoWMagic,
+  AoWPOP3Dlg,
+  AoWResultsWin,
+  AOWPyreScrn,
+  AoWSoundDlg,
+  WMCampaign,
+  AoWSyncDlg,
+  AoWProgressDialog,
+  AOWChatWin,
+  AoWEmailSettingsDlg,
+  AoWEmailGameSettingsDlg,
+  AoWScenSetup,
+  aowSetupEvents,
+  AoWMessageDlg,
+  AoWLeaderSetup,
+  AoWCampaignJoin,
+  AoWSelFactionWin,
+  AoWTitleScene,
+  AoWCampaignTransferDlg,
+  AoWWorldMap,
+  AoWFileDialog,
+  AoWTCScanner,
+  AoWSWindow,
+  AOWMWindow,
+  AoWVideoDlg,
+  AOWTitleWindow,
+  AOWMultiWin,
+  AoWSpellBook,
+  aowMapEvents,
+  AoWInfoBanner,
+  AoWItemBanner,
+  aowHelpWin,
+  aowIntGfxMod,
+  AoWUnitBanner,
+  AOWControlWin,
+  AoWUnitWindow,
+  AOWDialogWin,
+  AoWPWindows,
+  FontMod,
+  AoWUnit,
+  AoWWinMan,
+  AoWCampaignSettings;
+
+
 
 var
   InstanceMapping: THandle;
@@ -148,82 +139,82 @@ begin
     Application.Title := TranslateRStr(AgeOfWondersRStr);
     Application.Initialize;
     Application.CreateForm(aowIntGfxMod.TIntGfxMod, aowIntGfxMod.IntGfxMod);
-    Application.CreateForm(FontMod.TFontModule, AoWExeForms.FontModule);
+    Application.CreateForm(FontMod.TFontModule, FontMod.FontModule);
     Application.CreateForm(AoWWinMan.TGeneral, AoWWinMan.General);
     Application.CreateForm(AoWTargetSelection.TTargetSelectionDlg, AoWWorldMap.TargetSelectionDlg);
     Application.CreateForm(aowSetupEvents.TSetupEvents, aowSetupEvents.SetupEvents);
     Application.CreateForm(aowMapEvents.TMapEvents, aowMapEvents.MapEvents);
     Application.CreateForm(aowTCMapEvents.TTCMapEvents, InstanceTTCMapEvents);
-    Application.CreateForm(AOWTitleWindow.TTitleWindow, E2Globals.TitleWindow);
-    Application.CreateForm(AoWPWindows.TPopupWindows, E1Globals.PopupWindows);
-    Application.CreateForm(AoWTBWindow.TTBWindow, AoWExeForms.TBWindow);
+    Application.CreateForm(AOWTitleWindow.TTitleWindow, AOWTitleWindow.TitleWindow);
+    Application.CreateForm(AoWPWindows.TPopupWindows, AoWPWindows.PopupWindows);
+    Application.CreateForm(AoWTBWindow.TTBWindow, AoWTBWindow.TBWindow);
     Application.CreateForm(AoWSWindow.TSWindow, AoWSWindow.SWindow);
     Application.CreateForm(AOWMWindow.TMWindow, AOWMWindow.MWindow);
     Application.CreateForm(AoWInfoWin.TIWindow, AoWInfoWin.IWindow);
-    Application.CreateForm(AOWDialogWin.TDWin, E2Globals.DialogWin);
+    Application.CreateForm(AOWDialogWin.TDWin, AOWDialogWin.DialogWin);
     Application.CreateForm(AOWControlWin.TControlWin, AOWControlWin.ControlWin);
     Application.CreateForm(AoWUnitBanner.TUnitBanner, AoWUnitBanner.UnitBanner);
     Application.CreateForm(AoWUnitWindow.TUnitWindow, AoWUnitWindow.UnitWindow);
-    Application.CreateForm(AOWChatWin.TChatWindow, AoWExeForms.ChatWindow);
-    Application.CreateForm(AOWMultiWin.TMultiWindow, AoWExeForms.MultiWindow);
+    Application.CreateForm(AOWChatWin.TChatWindow, AOWChatWin.ChatWindow);
+    Application.CreateForm(AOWMultiWin.TMultiWindow, AOWMultiWin.MultiWindow);
     Application.CreateForm(AoWFileDialog.TFileDlgWindow, AoWFileDialog.FileDlgWindow);
     Application.CreateForm(AoWPInfoWin.TPInfoW, AoWPInfoWin.PInfoW);
-    Application.CreateForm(AoWProgressDialog.TProgressDialog, E2Globals.ProgressDialog);
-    Application.CreateForm(AoWSoundDlg.TSoundDlg, AoWExeForms.SoundDlg);
+    Application.CreateForm(AoWProgressDialog.TProgressDialog, AoWProgressDialog.ProgressDialog);
+    Application.CreateForm(AoWSoundDlg.TSoundDlg, AoWSoundDlg.SoundDlg);
     Application.CreateForm(AoWVideoDlg.TVideoDialog, AoWVideoDlg.VideoDialog);
-    Application.CreateForm(FastCombatWin.TFastCombatWindow, E3EventDialogs.FastCombatWindow);
+    Application.CreateForm(FastCombatWin.TFastCombatWindow, FastCombatWin.FastCombatWindow);
     Application.CreateForm(AOWPyreScrn.TPyreScreen, AOWPyreScrn.PyreScreen);
-    Application.CreateForm(AoWNewTurnDialog.TNewTurnDlg, E3EventDialogs.NewTurnDlg);
-    Application.CreateForm(AoWArmyEventDlg.TArmyEventDlg, E3EventDialogs.ArmyEventDlg);
-    Application.CreateForm(AoWCityJoinDlg.TCityJoinDlg, E3EventDialogs.CityJoinDlg);
+    Application.CreateForm(AoWNewTurnDialog.TNewTurnDlg, AoWNewTurnDialog.NewTurnDlg);
+    Application.CreateForm(AoWArmyEventDlg.TArmyEventDlg, AoWArmyEventDlg.ArmyEventDlg);
+    Application.CreateForm(AoWCityJoinDlg.TCityJoinDlg, AoWCityJoinDlg.CityJoinDlg);
     Application.CreateForm(AoWItemBanner.TItemBanner, AoWItemBanner.ItemBanner);
-    Application.CreateForm(AoWCityRebelDlg.TCityRebelDlg, E3EventDialogs.CityRebelDlg);
+    Application.CreateForm(AoWCityRebelDlg.TCityRebelDlg, AoWCityRebelDlg.CityRebelDlg);
     Application.CreateForm(AoWSelFactionWin.TSelFactionWin, AoWSelFactionWin.SelFactionWin);
-    Application.CreateForm(AoWMsgReceiveDlg.TMsgReceiveDlg, E3EventDialogs.MsgReceiveDlg);
-    Application.CreateForm(AoWHeroInfoDlg.THeroInfoDlg, E3EventDialogs.HeroInfoDlg);
-    Application.CreateForm(AoWPartyJoin.TPartyJoinDlg, E3EventDialogs.PartyJoinDlg);
-    Application.CreateForm(AoWArmyInfoDlg.TArmyInfoDlg, E3Globals.ArmyInfoDlg);
+    Application.CreateForm(AoWMsgReceiveDlg.TMsgReceiveDlg, AoWMsgReceiveDlg.MsgReceiveDlg);
+    Application.CreateForm(AoWHeroInfoDlg.THeroInfoDlg, AoWHeroInfoDlg.HeroInfoDlg);
+    Application.CreateForm(AoWPartyJoin.TPartyJoinDlg, AoWPartyJoin.PartyJoinDlg);
+    Application.CreateForm(AoWArmyInfoDlg.TArmyInfoDlg, AoWArmyInfoDlg.ArmyInfoDlg);
     Application.CreateForm(AoWWorldMap.TWorldMap, AoWWorldMap.WorldMap);
     Application.CreateForm(AoWTCUnit.TTCUnit, AoWTCUnit.TCUnit);
-    Application.CreateForm(AoWTCScanner.TTCScanner, AoWExeForms.TCScanner);
-    Application.CreateForm(AoWScenSetup.TScenSetup, AoWExeForms.ScenSetup);
-    Application.CreateForm(TCFCDlg.TTCFCDialog, E3EventDialogs.TCFCDialog);
-    Application.CreateForm(AoWRelations.TRelWindow, E1Globals.RelWindow);
-    Application.CreateForm(AoWUnitSelDlg.TUnitSelectionDlg, E3Globals.UnitSelectionDlg);
-    Application.CreateForm(AoWArenaDlg.TArenaDlg, E3EventDialogs.ArenaDlg);
-    Application.CreateForm(AoWConstructDlg.TConstructDlg, AoWExeForms.ConstructDlg);
-    Application.CreateForm(AoWMagic.TMagicWin, AoWExeForms.MagicWin);
-    Application.CreateForm(AoWWizardsTowerDlg.TWizardsTowerDlg, E3EventDialogs.WizardsTowerDlg);
-    Application.CreateForm(AoWPowerDlg.TPowerDlg, E2Globals.PowerDlg);
-    Application.CreateForm(AoWSpellBook.TSpellBook, AoWExeForms.SpellBook);
+    Application.CreateForm(AoWTCScanner.TTCScanner, AoWTCScanner.TCScanner);
+    Application.CreateForm(AoWScenSetup.TScenSetup, AoWScenSetup.ScenSetup);
+    Application.CreateForm(TCFCDlg.TTCFCDialog, TCFCDlg.TCFCDialog);
+    Application.CreateForm(AoWRelations.TRelWindow, AoWRelations.RelWindow);
+    Application.CreateForm(AoWUnitSelDlg.TUnitSelectionDlg, AoWUnitSelDlg.UnitSelectionDlg);
+    Application.CreateForm(AoWArenaDlg.TArenaDlg, AoWArenaDlg.ArenaDlg);
+    Application.CreateForm(AoWConstructDlg.TConstructDlg, AoWConstructDlg.ConstructDlg);
+    Application.CreateForm(AoWMagic.TMagicWin, AoWMagic.MagicWin);
+    Application.CreateForm(AoWWizardsTowerDlg.TWizardsTowerDlg, AoWWizardsTowerDlg.WizardsTowerDlg);
+    Application.CreateForm(AoWPowerDlg.TPowerDlg, AoWPowerDlg.PowerDlg);
+    Application.CreateForm(AoWSpellBook.TSpellBook, AoWSpellBook.SpellBook);
     Application.CreateForm(AoWLeaderSetup.TLeaderSetupWin, AoWLeaderSetup.LeaderSetupWin);
-    Application.CreateForm(AoWDeformFaceDlg.TDeformFaceDlg, E3Globals.DeformFaceDlg);
-    Application.CreateForm(AoWHeroUpgradeDlg.THeroUpgradeDlg, E3EventDialogs.HeroUpgradeDlg);
-    Application.CreateForm(AoWEmailGameSettingsDlg.TEmailGameSettingsDlg, E3Globals.EmailGameSettingsDlg);
-    Application.CreateForm(AoWCastUnitSpellDlg.TCastUnitSpellDlg, E3Globals.CastUnitSpellDlg);
-    Application.CreateForm(AoWDisjunctionDlg.TDisjunctionDlg, AoWExeForms.DisjunctionDlg);
-    Application.CreateForm(AoWHeroJoinDlg.THeroJoinDlg, E3EventDialogs.HeroJoinDlg);
+    Application.CreateForm(AoWDeformFaceDlg.TDeformFaceDlg, AoWDeformFaceDlg.DeformFaceDlg);
+    Application.CreateForm(AoWHeroUpgradeDlg.THeroUpgradeDlg, AoWHeroUpgradeDlg.HeroUpgradeDlg);
+    Application.CreateForm(AoWEmailGameSettingsDlg.TEmailGameSettingsDlg, AoWEmailGameSettingsDlg.EmailGameSettingsDlg);
+    Application.CreateForm(AoWCastUnitSpellDlg.TCastUnitSpellDlg, AoWCastUnitSpellDlg.CastUnitSpellDlg);
+    Application.CreateForm(AoWDisjunctionDlg.TDisjunctionDlg, AoWDisjunctionDlg.DisjunctionDlg);
+    Application.CreateForm(AoWHeroJoinDlg.THeroJoinDlg, AoWHeroJoinDlg.HeroJoinDlg);
     Application.CreateForm(AoWResultsWin.TResultsWin, AoWResultsWin.ResultsWin);
-    Application.CreateForm(AoWSyncDlg.TSynchronizeDlg, E2Globals.SynchronizeDlg);
+    Application.CreateForm(AoWSyncDlg.TSynchronizeDlg, AoWSyncDlg.SynchronizeDlg);
     Application.CreateForm(AoWCityScreen.TCityScreen, AoWCityScreen.CityScreen);
     Application.CreateForm(AoWProdScreen.TProductionScreen, AoWProdScreen.ProductionScreen);
     Application.CreateForm(AoWRealm.TRealmWin, AoWRealm.RealmWin);
-    Application.CreateForm(AoWCampaignTransferDlg.TCampaignTransferDlg, E2Globals.CampaignTransferDlg);
-    Application.CreateForm(AoWTitleScene.TTitleScene, E2Globals.TitleScene);
-    Application.CreateForm(AoWIntroScene.TIntroScene, E1Globals.IntroScene);
-    Application.CreateForm(AoWSendEmailGameDlg.TSendEmailGameDlg, E3EventDialogs.SendEmailGameDlg);
-    Application.CreateForm(AoWEmailSettingsDlg.TEmailSettingsDlg, E3Globals.EmailSettingsDlg);
-    Application.CreateForm(AoWPOP3Dlg.TPOP3Dlg, E3Globals.POP3Dlg);
+    Application.CreateForm(AoWCampaignTransferDlg.TCampaignTransferDlg, AoWCampaignTransferDlg.CampaignTransferDlg);
+    Application.CreateForm(AoWTitleScene.TTitleScene, AoWTitleScene.TitleScene);
+    Application.CreateForm(AoWIntroScene.TIntroScene, AoWIntroScene.IntroScene);
+    Application.CreateForm(AoWSendEmailGameDlg.TSendEmailGameDlg, AoWSendEmailGameDlg.SendEmailGameDlg);
+    Application.CreateForm(AoWEmailSettingsDlg.TEmailSettingsDlg, AoWEmailSettingsDlg.EmailSettingsDlg);
+    Application.CreateForm(AoWPOP3Dlg.TPOP3Dlg, AoWPOP3Dlg.POP3Dlg);
     Application.CreateForm(AoWSMTPDlg.TSMTPDlg, AoWSMTPDlg.SMTPDlg);
     Application.CreateForm(aowHelpWin.THelpWindow, aowHelpWin.HelpWindow);
-    Application.CreateForm(AoWCampaignJoin.TCampaignJoinDlg, E2Globals.CampaignJoinDlg);
-    Application.CreateForm(AoWItemsFoundDlg.TItemsFoundDlg, E3EventDialogs.ItemsFoundDlg);
-    Application.CreateForm(AoWGamePlayDlg.TGamePlayDlg, E2Globals.GamePlayDialog);
-    Application.CreateForm(AoWPasswordDlg.TPasswordDlg, E3EventDialogs.PasswordDlg);
+    Application.CreateForm(AoWCampaignJoin.TCampaignJoinDlg, AoWCampaignJoin.CampaignJoinDlg);
+    Application.CreateForm(AoWItemsFoundDlg.TItemsFoundDlg, AoWItemsFoundDlg.ItemsFoundDlg);
+    Application.CreateForm(AoWGamePlayDlg.TGamePlayDlg, AoWGamePlayDlg.GamePlayDialog);
+    Application.CreateForm(AoWPasswordDlg.TPasswordDlg, AoWPasswordDlg.PasswordDlg);
     Application.CreateForm(AoWInfoBanner.TInfoBanner, AoWInfoBanner.InfoBanner);
     Application.CreateForm(AoWMessageDlg.TMessageDlg, AoWMessageDlg.MessageDlg);
-    Application.CreateForm(AoWTutorialWin.TTutorialWindow, E2Globals.TutorialWindow);
-    Application.CreateForm(AoWCampaignSettings.TCampaignSettingsDlg, E2Globals.CampaignSettingsDlg);
+    Application.CreateForm(AoWTutorialWin.TTutorialWindow, AoWTutorialWin.TutorialWindow);
+    Application.CreateForm(AoWCampaignSettings.TCampaignSettingsDlg, AoWCampaignSettings.CampaignSettingsDlg);
     Application.CreateForm(AoWUnit.TMainForm, AoWUnit.MainForm);
     Application.Run;
   end;

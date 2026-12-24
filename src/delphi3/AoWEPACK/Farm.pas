@@ -46,8 +46,8 @@ implementation
 
 type
   PAoWMap = ^TAoWHSMap;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
+
+
 
 class function TFarm.ClassID: Integer;
 begin
@@ -98,7 +98,7 @@ begin
   if not GetEditMode and (moActivated in FStatus) then
   begin
     if GetRazed or (SmallInt(FTerrainType) = 5) then Count := 0
-    else if msEditting in WorldMap^.Status then Count := TFarmResource(FResource).FCropLocations.Count
+    else if msEditting in AoWE.AoWHSMap.Status then Count := TFarmResource(FResource).FCropLocations.Count
     else Count := -1;
     if Count <> -1 then SetCropCount(Count);
     UpdateCropSettings;
@@ -117,7 +117,7 @@ begin
         if FPlayer = 0 then Priority := 50
         else if ValidAttackRelation(Info.Player, Info.IndependentRelation, FPlayer, 0) then
         begin
-          Priority := 50 - WorldMap^.FPlayers.GetPlayers(Info.Player).FIncome div 2;
+          Priority := 50 - AoWE.AoWHSMap.FPlayers.GetPlayers(Info.Player).FIncome div 2;
           if Priority < 25 then Priority := 25;
           if Priority > 75 then Priority := 75;
         end;
@@ -159,9 +159,9 @@ end;
 function FarmIncome(Player: Shortint): Integer;
 var P: TPlayer; I: Integer; Structure: TPlayerStructure;
 begin
-  if TAoWHSMap(Pointer(WorldMap)^) <> nil then
+  if AoWE.AoWHSMap <> nil then
   begin
-    P := WorldMap^.FPlayers.GetPlayers(Player);
+    P := AoWE.AoWHSMap.FPlayers.GetPlayers(Player);
     Result := 0;
     for I := 0 to P.FStructures.Count - 1 do
     begin

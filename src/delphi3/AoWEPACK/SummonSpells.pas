@@ -138,9 +138,9 @@ implementation
 type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
+
+
+
 
 constructor TSummonSpellTE.Create(AOwner: Engine.TECustomNode);
 begin
@@ -182,7 +182,7 @@ begin
   for I := 0 to FUnitIndices.Count - 1 do
   begin
     U := TUnit.Create(nil);
-    U.SetUnitResource(WorldSet^.FUnitResources.GetUnitResource(FUnitIndices[I]));
+    U.SetUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndices[I]));
     Army := U.Place(X, Y, L, A1.FPlayer, [pmScanArea]);
     if Army <> nil then
       if dHXtoRad(X, Y, Army.GetXhx, Army.GetYhx) <= 2 then
@@ -190,9 +190,9 @@ begin
         if U.ExpandAbility(155) then
         begin
           Enchantment := TUnitEnchantmentAbilityData(U.GetAbilityData(155)).FEnchantment;
-          Enchantment.SetUpkeep(WorldSet^.FSpellControl.GetSpell(FEventSpellID).FManaUpkeep);
+          Enchantment.SetUpkeep(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FManaUpkeep);
           Enchantment.SetSource(A1.FPlayer);
-          Enchantment.FDispelResistance := TSummonSpell(WorldSet^.FSpellControl.GetSpell(FEventSpellID)).GetDispelResistance(U);
+          Enchantment.FDispelResistance := TSummonSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).GetDispelResistance(U);
           Group := A1.FGroup;
           if Group <> nil then Group.AddUnit(U);
         end;
@@ -207,17 +207,17 @@ begin
     AoWHSMap.ValidateObservation(A1.FPlayer, X, Y, L, 0);
     if AoWHSMap.Visible(X, Y, L, 0) then
     begin
-      if WorldSet^.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0] <> nil then
+      if AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0] <> nil then
       begin
         Anim := TImageSequenceAnimation.Create(nil);
-        Anim.SetImageSequence(WorldSet^.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0]);
+        Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0]);
         AoWHSMap.PlaceHX(Anim, X, Y, L);
       end;
       if (A1.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, L, 0) then
-        WorldSet^.FSpellControl.GetSpell(FEventSpellID).FCastSounds.Play(0);
+        AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastSounds.Play(0);
     end;
-    WorldSet^.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1,
-      WorldSet^.FSpellControl.GetSpell(FEventSpellID).FBaseManaCost);
+    AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1,
+      AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FBaseManaCost);
   end
   else if A1.FPlayer = AoWHSMap.FSeatedPlayer then
     AoWHSMap.ShowMessage(TranslateRStr(AoWE.NoSummonLocationFoundRStr));
@@ -241,7 +241,7 @@ end;
 function TSummonSpell.GetDispelResistance(AUnit: TAbstractUnit): Integer;
 begin
   { Original looks up the summoned ability in the spell control. }
-  Result := TSummonedAbility(WorldSet^.FSpellControl.GetSpell(155)).GetDefaultDispelResistance(AUnit);
+  Result := TSummonedAbility(AoWE.AoWHSSet.FSpellControl.GetSpell(155)).GetDefaultDispelResistance(AUnit);
 end;
 
 procedure TSummonSpell.SetupSummonSpellTE(Event: TSummonSpellTE);
@@ -259,7 +259,7 @@ begin
     Event := TSummonSpellTE.Create(nil);
     Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
     SetupSummonSpellTE(Event);
-    WorldMap^.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -268,7 +268,7 @@ end;
 
 function TSummonSpell.GetAIUpkeepPriority: Integer;
 begin
-  Result := TSummonedAbility(WorldSet^.FAbilityControl.GetAbility(155)).UnitIndexToAIUpkeepPriority(FUnitIndices[0]);
+  Result := TSummonedAbility(AoWE.AoWHSSet.FAbilityControl.GetAbility(155)).UnitIndexToAIUpkeepPriority(FUnitIndices[0]);
 end;
 
 procedure TSummonSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);

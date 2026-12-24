@@ -1037,12 +1037,12 @@ type
     function GetVisible: Boolean; override;
     function Place(Map: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean; override;
   end;
+  TMapObjectStatus = set of (moVisible, moResourceLinked, moEditMode, moPlacedOnMap, moSelected, moActivated);
+
   { HSEngine.EMapObjectResourceMissing (instance size 12): TMapObject.ReadWrite raises it when the
     resource id read from the stream is not in the resource list }
   EMapObjectResourceMissing = class(Exception)
   end;
-
-  TMapObjectStatus = set of (moVisible, moResourceLinked, moEditMode, moPlacedOnMap, moSelected, moActivated);
 
   { HSEngine.TMapObject (instance size 16): a hexagon sprite drawn from a resource. +8 FResource
     (the resource; until the object is linked it holds the resource id, persisted as id 1), +$C

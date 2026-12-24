@@ -71,20 +71,20 @@ procedure RegisterDungeon(Engine: TEngine);
 
 implementation
 
-{$IFDEF RUNTIME_PACKAGES}
-var
-  RandomSeed: ^Integer;
-{$ENDIF}
+
+
+
+
 
 type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-{$IFNDEF RUNTIME_PACKAGES}
-  RandomSeed: ^Integer = @System.RandSeed;
-{$ENDIF}
+
+
+
+
+
+
 
 function TPrisonersArmy.CanAddUnit(AUnit: TAbstractUnit): Boolean;
 begin
@@ -159,7 +159,7 @@ var
   List: TUnitIndexList;
   Collections: TUnitIndexListCollection;
 begin
-  RandomSeed^ := WorldMap^.FDefendersSeed;
+  System.RandSeed := AoWE.AoWHSMap.FDefendersSeed;
   if FPrisonersMode = pmRandom then
     FPrisonersMode := TPrisonersMode(System.Random(3) + 1);
   Collection := TDungeonResource(FResource).FPrisonerCollections.GetRndCollection;
@@ -203,19 +203,19 @@ begin
     begin
       ArmyLog.FText := TranslateRStr(OnePrisonerLiberatedRStr);
       ArmyLog.FMessages.Text := SysUtils.Format(TranslateRStr(AfterLiberationOneUnitJoinedTheForcesOfXRStr),
-        [WorldMap^.FPlayers.GetPlayers(Player).GetName]);
+        [AoWE.AoWHSMap.FPlayers.GetPlayers(Player).GetName]);
     end
     else
     begin
       ArmyLog.FText := SysUtils.Format(TranslateRStr(XPrisonersLiberatedRStr), [IntToStr(FPrisoners.Count)]);
       ArmyLog.FMessages.Text := SysUtils.Format(TranslateRStr(AfterLiberationXunitsJoinedTheForcesOfYRStr),
-        [FPrisoners.Count, WorldMap^.FPlayers.GetPlayers(Player).GetName]);
+        [FPrisoners.Count, AoWE.AoWHSMap.FPlayers.GetPlayers(Player).GetName]);
     end
   else
   begin
     ArmyLog.FText := SysUtils.Format(TranslateRStr(XLiberatedRStr), [Hero.FHeroName]);
     ArmyLog.FMessages.Text := SysUtils.Format(TranslateRStr(AfterLiberationXJoinedTheForcesOfYRStr),
-      [Hero.FHeroName, WorldMap^.FPlayers.GetPlayers(Player).GetName]);
+      [Hero.FHeroName, AoWE.AoWHSMap.FPlayers.GetPlayers(Player).GetName]);
   end;
   DistributeLocationEventLog(ArmyLog, -1, GetXhx, GetYhx, GetLhx, False);
   ArmyLog.Release;
@@ -231,7 +231,7 @@ end;
 procedure TDungeon.NewDay;
 begin
   inherited NewDay;
-  if WorldMap^.FDay = 1 then GeneratePrisoners;
+  if AoWE.AoWHSMap.FDay = 1 then GeneratePrisoners;
 end;
 
 procedure TDungeon.Activate;
@@ -294,14 +294,14 @@ var
   Dungeon: TDungeon;
   TE: TStructureTE;
 begin
-  Dungeon := TDungeon(WorldMap^.MapContainer.GetField(FX, FY, FL).FindOwnedChild($2032A));
-  if (Dungeon <> nil) and not WorldMap^.FPlayers.GetPlayers(FPlayer).GetBusy then
+  Dungeon := TDungeon(AoWE.AoWHSMap.MapContainer.GetField(FX, FY, FL).FindOwnedChild($2032A));
+  if (Dungeon <> nil) and not AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).GetBusy then
   begin
     TE := Dungeon.CreateTE;
     Dungeon.SetupTE(TE);
     TE.FParam := FPlayer;
     TE.FAction := 1;
-    WorldMap^.FTokenManager.GetTokenControl(FPlayer).AddEvent(TE);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(FPlayer).AddEvent(TE);
     TE.Release;
     Result := True;
   end
@@ -313,14 +313,14 @@ var
   Dungeon: TDungeon;
   I, Index: Integer;
 begin
-  Dungeon := TDungeon(WorldMap^.MapContainer.GetField(FX, FY, FL).FindOwnedChild($2032A));
+  Dungeon := TDungeon(AoWE.AoWHSMap.MapContainer.GetField(FX, FY, FL).FindOwnedChild($2032A));
   if Dungeon <> nil then
     for I := 0 to Dungeon.FPrisoners.Count - 1 do
       if Dungeon.FPrisoners.GetUnit(I).GetUnitType in [utHumanoid, utCreature] then
       begin
         Index := Dungeon.FPrisoners.GetUnit(I).GetUnitGFXResourceIndex;
-        if WorldSet^.FUnitGFXResources.GetUnitGFXResource(Index) <> nil then
-          WorldSet^.FUnitGFXResources.GetUnitGFXResource(Index).FSFXLibraries[3].PlayEx(
+        if AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Index) <> nil then
+          AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Index).FSFXLibraries[3].PlayEx(
             0, 100, False, System.Random(15), spCenter, nil);
       end;
   Result := True;
@@ -332,9 +332,9 @@ begin
 end;
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  RandomSeed := @System.RandSeed;
-{$ENDIF}
+
+
+
 finalization
 
 end.

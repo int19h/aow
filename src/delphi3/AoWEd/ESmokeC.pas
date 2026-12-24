@@ -5,9 +5,9 @@ unit ESmokeC;
   Inherited $20C map object supplies lifetime $18 and drifting flag $1C. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, SmokeCloud, EAoWMO;
+  SysUtils, Classes, Controls, Menus, Forms,
+  StdCtrls, Engine, SmokeCloud, AoWE, EAoWMO, AoWMapEF;
 
 type
   TSmokeCloudEditForm = class;
@@ -35,7 +35,7 @@ type
 
 
 implementation
-
+uses EConstr;
 class procedure TSmokeCloudEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TSmokeCloudEditForm.vmt90(Obj, Done); end;
 

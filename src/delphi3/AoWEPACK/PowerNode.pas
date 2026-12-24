@@ -12,12 +12,12 @@ type
   TPowerNodeResource = class;
 
 
-  TPowerNodeState = set of (pnsRazed);
+  TPowerNodeMode = set of (pnmRazed);
 
   { TPowerNode: size $44; $3C FState, $40 FPowerSource. }
   TPowerNode = class(TPlayerStructure)
   public
-    FState: TPowerNodeState;
+    FState: TPowerNodeMode;
     FReserved3D: array[0..2] of Byte;
     FPowerSource: TPlayerStructurePowerSource;
     destructor Destroy; override;
@@ -71,16 +71,16 @@ begin
 end;
 
 function TPowerNode.GetRazed: Boolean;
-begin Result := pnsRazed in FState; end;
+begin Result := pnmRazed in FState; end;
 
 procedure TPowerNode.SetRazed(Value: Boolean);
 begin
   if Value then
   begin
     SetPlayer(-1);
-    FState := FState + [pnsRazed];
+    FState := FState + [pnmRazed];
   end
-  else FState := FState - [pnsRazed];
+  else FState := FState - [pnmRazed];
   FImageIndex := GetTerrainTypeImage(FTerrainType);
 end;
 

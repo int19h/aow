@@ -5,9 +5,9 @@ unit EShowMessage;
   TShowMessageEditForm edits the inherited $20C map object. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, MoveOnEvents, AoWE, EMoveOnEvent;
+  Classes, Controls, Menus, Forms, StdCtrls, ComCtrls,
+  Engine, MoveOnEvents, AoWE, EAoWMO, EMoveOnEvent, AoWMapEF;
 
 type
   TShowMessageEditForm = class;

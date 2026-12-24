@@ -5,9 +5,9 @@ unit RIsoHex;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RMapObj;
+  Classes, Controls, Forms,
+  Engine, HSEngine, RMapObj;
 
 type
   TIsometricHexagonEditForm = class;
@@ -29,7 +29,7 @@ type
 
 
 implementation
-
+uses TerTSFrm;
 class function TIsometricHexagonResourceEditor.EditorClassID: Integer;
 begin Result := $2016E; end;
 

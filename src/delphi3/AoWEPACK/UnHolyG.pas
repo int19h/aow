@@ -14,11 +14,13 @@ type
   TUnholyGroundSpell = class;
 
 
+  TUnHolyGroundMode = set of (ugmHide);
+
   { TUnHolyGround (instance size 32, VMT 557C8B10): $1C FMode, $1D FPlayer,
     $1E FDuration, $1F FOriginalOverlay. }
   TUnHolyGround = class(TILTerrainMO)
   public
-    FMode: set of (hgSummoning); { $1C }
+    FMode: TUnHolyGroundMode; { $1C }
     FPlayer: Shortint; { $1D }
     FDuration: Shortint; { $1E }
     FOriginalOverlay: Shortint; { $1F }
@@ -71,22 +73,22 @@ procedure UnRegisterUnholyGround(AEngine: TAoWEngine);
 
 implementation
 
-{$IFDEF RUNTIME_PACKAGES}
-var
-  RandomSeed: ^Integer;
-{$ENDIF}
+
+
+
+
 
 type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  WorldEngine: ^TAoWEngine = @AoWE.AoWEngine;
-{$IFNDEF RUNTIME_PACKAGES}
-  RandomSeed: ^Integer = @System.RandSeed;
-{$ENDIF}
-  GoodAlignments: ^TAlignments = @AoWE.alsPureGood;
+
+
+
+
+
+
+
+
 
 class function TUnHolyGround.ClassID: Integer;
 begin Result := $20391; end;
@@ -98,7 +100,7 @@ var
   AUnit: TAbstractUnit;
 begin
   Damaged := 0;
-  RandomSeed^ := WorldMap^.Random($FFFFFF);
+  System.RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
   Log := TArmyEventLog.Create(nil);
   Log.FArmyText := TranslateRStr(UnholyGroundDamageRStr);
   Log.FArmyMessages.Add(TranslateRStr(UnholyGroundDamageRStr));
@@ -109,7 +111,7 @@ begin
     begin
       AUnit := GetUnit(I);
       if (AUnit.GetAlignment <> alNone) and
-        (AUnit.GetAlignment in GoodAlignments^) and not AUnit.GetAbilityEnabled(1) then
+        (AUnit.GetAlignment in AoWE.alsPureGood) and not AUnit.GetAbilityEnabled(1) then
       begin
         Damage := AUnit.ExecuteDamageRole(4, 3, [dtDeath]);
         if Damage > AUnit.GetHitPoints then Damage := AUnit.GetHitPoints;
@@ -139,7 +141,7 @@ end;
 
 procedure TUnHolyGround.ArmyPlaced(Army: TArmyHS);
 begin
-  if not (msEditting in WorldMap^.Status) then TriggerArmyDamage(Army);
+  if not (msEditting in AoWE.AoWHSMap.Status) then TriggerArmyDamage(Army);
 end;
 
 procedure TUnHolyGround.RestoreTerrain;
@@ -149,7 +151,7 @@ begin repeat { one-pass repeat gives the original register homes }
   Overlay := FOriginalOverlay;
   Destroy;
   if Overlay > 0 then
-    WorldMap^.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
+    AoWE.AoWHSMap.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
 until True; end;
 
 procedure TUnHolyGround.NewTurn(Player: Shortint);
@@ -174,7 +176,7 @@ begin
     Dec(I);
     AUnit := Units.GetUnit(I);
     Result := not (dtDeath in AUnit.GetImmunityTypes) and
-      (AUnit.GetAlignment <> alNone) and (AUnit.GetAlignment in GoodAlignments^) and
+      (AUnit.GetAlignment <> alNone) and (AUnit.GetAlignment in AoWE.alsPureGood) and
       not AUnit.GetAbilityEnabled(1);
   end;
 end;
@@ -246,26 +248,26 @@ end;
 
 procedure TUnHolyGround.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 begin
-  if not (hgSummoning in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
+  if not (ugmHide in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
 procedure TUnHolyGround.ShowSummonAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var Field: TMapField;
 begin
-  Field := WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
-  if (Self = Field.FindOwnedChild($20391)) and (Ord(WorldEngine^.FAnimationDetail) <> 0) and
+  Field := AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
+  if (Self = Field.FindOwnedChild($20391)) and (Ord(AoWE.AoWEngine.FAnimationDetail) <> 0) and
     (Anim.FFrameCounter = 0) then
-    if (WorldMap^.FSeatedPlayer = Anim.FTag) or
+    if (AoWE.AoWHSMap.FSeatedPlayer = Anim.FTag) or
       AoWE.AoWHSMap.WatchingTerrain(GetXhx, GetYhx, GetLhx, 0) then
-      WorldSet^.FSpellControl.GetSpell(14).FCastSounds.Play(0);
+      AoWE.AoWHSSet.FSpellControl.GetSpell(14).FCastSounds.Play(0);
 end;
 
 procedure TUnHolyGround.NewFrameSummonAnimation(Anim: TAnimation; FrameCounter: Integer);
 var Field: TMapField;
 begin
-  Anim := TAnimation(WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
+  Anim := TAnimation(AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
   if (Self = TMapField(Anim).FindOwnedChild($20391)) and (FrameCounter = 9) then
-    FMode := FMode - [hgSummoning];
+    FMode := FMode - [ugmHide];
 end;
 
 class function TUnHolyGroundResource.ResourceEditName: string;
@@ -299,33 +301,33 @@ var
 begin
   with THNWalkData(Pointer(@Walk)^) do
   begin
-    Level := WorldMap^.MapContainer.MapLevels[FLocation.L];
+    Level := AoWE.AoWHSMap.MapContainer.MapLevels[FLocation.L];
     InitHNWalk(Walk, FLocation.X, FLocation.Y, 0);
-    Resource := TUnHolyGroundResource(WorldSet^.MapObjectResourceList.FindChild($20392));
+    Resource := TUnHolyGroundResource(AoWE.AoWHSSet.MapObjectResourceList.FindChild($20392));
     while Radius <= 1 do
     begin
       if (X >= 0) and (Y >= 0) and (X < Level.Width) and (Y < Level.Height) then
       begin
         MapF := TAoWMapField(Level.GetField(X, Y));
-        if TGlobalTargetSpell(WorldSet^.FSpellControl.GetSpell(14)).ValidTargetMapF(MapF) and
+        if TGlobalTargetSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(14)).ValidTargetMapF(MapF) and
           (MapF.GetArmyHS = nil) then
         begin
           MapF.RestoreTerrain;
           Ground := TUnHolyGround(Resource.CreateResourceUser);
-          Ground.FDuration := 3 + (WorldMap^.Random(11) - 5) div 5;
+          Ground.FDuration := 3 + (AoWE.AoWHSMap.Random(11) - 5) div 5;
           Ground.FPlayer := Source.FPlayer;
           Ground.FOriginalOverlay := MapF.OverlayType;
-          WorldMap^.ClearTerrain(X, Y, FLocation.L, 0, -1);
-          if WorldMap^.PlaceHX(Ground, X, Y, FLocation.L) then
+          AoWE.AoWHSMap.ClearTerrain(X, Y, FLocation.L, 0, -1);
+          if AoWE.AoWHSMap.PlaceHX(Ground, X, Y, FLocation.L) then
           begin
-            Ground.FMode := [hgSummoning];
+            Ground.FMode := [ugmHide];
             Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(WorldSet^.FSpellControl.GetSpell(14).FCastImages.ImageSequences[0]);
+            Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(14).FCastImages.ImageSequences[0]);
             Anim.FOnShow := Ground.ShowSummonAnimation;
             Anim.FOnNewFrame := Ground.NewFrameSummonAnimation;
-            Anim.FFrameCounter := -WorldMap^.Random(15);
+            Anim.FFrameCounter := -AoWE.AoWHSMap.Random(15);
             Anim.FTag := Source.FPlayer;
-            WorldMap^.PlaceHX(Anim, X, Y, FLocation.L);
+            AoWE.AoWHSMap.PlaceHX(Anim, X, Y, FLocation.L);
           end
           else Ground.Free;
         end;
@@ -339,8 +341,8 @@ function TUnholyGroundSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
 begin
   inherited Process(A1, A2);
   CreateUnholyGround(A1);
-  WorldMap^.ValidateTerrainObservation(A1.FPlayer, FLocation.X, FLocation.Y, FLocation.L, 1);
-  WorldSet^.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer, FLocation.X, FLocation.Y, FLocation.L, 1);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
   Result := False;
 end;
 
@@ -394,7 +396,7 @@ begin
   Event := TUnholyGroundSpellTE.Create(nil);
   Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  WorldMap^.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+  AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
@@ -412,9 +414,9 @@ begin
 end;
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  RandomSeed := @System.RandSeed;
-{$ENDIF}
+
+
+
 finalization
 
 end.

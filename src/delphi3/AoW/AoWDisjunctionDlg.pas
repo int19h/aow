@@ -7,7 +7,7 @@ unit AoWDisjunctionDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox, AoWComp, AoWE, GlobalSpells;
+  Classes, Forms, GFXE, IvMulti, AoWButton, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox, AoWComp, GlobalSpells;
 
 type
   TDisjunctionDlg = class;
@@ -69,9 +69,12 @@ type
   end;
 
 
+var
+  DisjunctionDlg: TDisjunctionDlg;
+
 implementation
 
-uses E3Globals, AoWWinMan;
+uses Windows, SysUtils, Engine, HSEngine, AoWE, AoWWinMan, AOWWinManager;
 
 procedure TDisjunctionDlg.CancelBtnClick;
 begin

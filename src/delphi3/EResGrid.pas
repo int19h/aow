@@ -123,11 +123,6 @@ procedure Register;
 
 implementation
 
-procedure Register;
-begin
-  RegisterComponents('Engine', [TEResourceGrid]);
-end;
-
 { TEResourceGridControl }
 
 destructor TEResourceGridControl.Destroy;
@@ -750,6 +745,11 @@ begin
   if Assigned(FOnLinkToResourceList) then FOnLinkToResourceList(Self);
   if (FResourceList = nil) and (FResourceListCID <> 0) then
     FResourceList := TEResourceList(FEngine.FindChildInTree(FResourceListCID));
+end;
+
+procedure Register;
+begin
+  RegisterComponents('Engine', [TEResourceGrid]);
 end;
 
 initialization

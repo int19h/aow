@@ -10,6 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
 type
+  THeroSortMode = (hsmName, hsmLevel);
   THeroGrid = class;
 
 
@@ -23,7 +24,7 @@ type
     FShowStatus: Boolean; { $1E6 }
     FUnplacedOnly: Boolean; { +$1E7 }
     FStream: TMemoryStream; { +$1E8 }
-    FSort: Byte; { +$1EC }
+    FSort: THeroSortMode; { +$1EC }
     FReserved1ED: array[0..2] of Byte;
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
@@ -33,7 +34,7 @@ type
     function GetHero(Index: Integer): THero;
     function GetSelectedHero: THero;
     procedure SetSelectedHero(Value: THero);
-    procedure SortHeroes(Mode: Byte);
+    procedure SortHeroes(Mode: THeroSortMode);
     procedure UpdateHeroes;
     procedure SortOnName;
     procedure SortOnLevel;
@@ -98,7 +99,7 @@ begin
   ScrollBars := ssVertical;
   FIndices := TIntegerList.Create;
   FStream := TMemoryStream.Create;
-  FSort := 1;
+  FSort := hsmLevel;
 end;
 
 destructor THeroGrid.Destroy;
@@ -147,11 +148,11 @@ begin
   end;
 end;
 
-procedure THeroGrid.SortHeroes(Mode: Byte);
+procedure THeroGrid.SortHeroes(Mode: THeroSortMode);
 begin
   FSort := Mode;
   SortHeroList := FHeroes;
-  case FSort of
+  case Byte(FSort) of
     0: FIndices.Sort(HeroGridCompareName);
     1: FIndices.Sort(HeroGridCompareLevel);
   end;
@@ -179,12 +180,12 @@ end;
 
 procedure THeroGrid.SortOnName;
 begin
-  SortHeroes(0);
+  SortHeroes(hsmName);
 end;
 
 procedure THeroGrid.SortOnLevel;
 begin
-  SortHeroes(1);
+  SortHeroes(hsmLevel);
 end;
 
 procedure THeroGrid.HeroesUpdated(Sender: TObject);

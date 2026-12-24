@@ -103,8 +103,8 @@ type
     ImageIndex: Integer;
     TerrainType: Shortint;
   end;
-const
-  WorldMap: PCropMap = @AoWE.AoWHSMap;
+
+
 
 constructor TCrop.Create(AOwner: Engine.TECustomNode);
 begin
@@ -141,7 +141,7 @@ begin
   if (Army <> nil) and (Army.FArmy.FPlayer = PlayerIndex) and
     (FCropOwner.FPlayer > 0) and
     (PlayerIndex <> FCropOwner.FPlayer) then
-    if TPlayerList(WorldMap^.FPlayers).GetDiplomaticRelation(FCropOwner.FPlayer, PlayerIndex) = drWar then
+    if TPlayerList(AoWE.AoWHSMap.FPlayers).GetDiplomaticRelation(FCropOwner.FPlayer, PlayerIndex) = drWar then
     begin
       FCropOwner.CropTrampled(PlayerIndex);
       Destroy;
@@ -188,7 +188,7 @@ end;
 
 procedure TCrop.Deactivate;
 begin
-  if (FCropOwner <> nil) and not (msDestroying in WorldMap^.Status) then
+  if (FCropOwner <> nil) and not (msDestroying in AoWE.AoWHSMap.Status) then
     with FCropOwner do
     begin
       Self.FCropOwner := nil;
@@ -254,7 +254,7 @@ begin
   Result.SetResource(Self);
   Result.ResourceLinked := True;
   Result.FCropOwner := CropOwner;
-  if not WorldMap^.PlaceHX(Result, X, Y, L) then
+  if not AoWE.AoWHSMap.PlaceHX(Result, X, Y, L) then
   begin
     Result.Free;
     Result := nil;
@@ -287,9 +287,9 @@ begin
   if (Player <> FPlayer) and (FPlayer > 0) and
     (Player > 0) then
   begin
-    Race := TPlayerList(WorldMap^.FPlayers).GetPlayers(FPlayer).FPlayerRace;
-    TRaceList(WorldMap^.FRaces).GetRace(Race).SetPlayerRelationValue(
-      Player, TRaceList(WorldMap^.FRaces).GetRace(Race).GetPlayerRelationValue(Player) - (-5));
+    Race := TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(FPlayer).FPlayerRace;
+    TRaceList(AoWE.AoWHSMap.FRaces).GetRace(Race).SetPlayerRelationValue(
+      Player, TRaceList(AoWE.AoWHSMap.FRaces).GetRace(Race).GetPlayerRelationValue(Player) - (-5));
   end;
 end;
 
@@ -301,7 +301,7 @@ begin
     FIncome := A1;
     Player := FPlayer;
     if Player <> -1 then
-      TPlayerList(WorldMap^.FPlayers).GetPlayers(Player).UpdateIncome;
+      TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Player).UpdateIncome;
   end;
 end;
 
@@ -338,12 +338,12 @@ begin
   if Player <> FPlayer then
   begin
     if FPlayer <> -1 then
-      TPlayerList(WorldMap^.FPlayers).GetPlayers(FPlayer).
+      TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(FPlayer).
         UnregisterIncomeSource(FIncomeSource);
     inherited SetPlayer(Player);
     UpdateCrops;
     if FPlayer <> -1 then
-      TPlayerList(WorldMap^.FPlayers).GetPlayers(FPlayer).
+      TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(FPlayer).
         RegisterIncomeSource(FIncomeSource);
   end;
 end;
@@ -354,7 +354,7 @@ begin
   inherited Activate;
   Player := FPlayer;
   if Player <> -1 then
-    TPlayerList(WorldMap^.FPlayers).GetPlayers(Player).
+    TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Player).
       RegisterIncomeSource(FIncomeSource);
   if not GetEditMode then
   begin
@@ -368,7 +368,7 @@ var Player: Shortint;
 begin
   Player := FPlayer;
   if Player <> -1 then
-    TPlayerList(WorldMap^.FPlayers).GetPlayers(Player).
+    TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Player).
       UnregisterIncomeSource(FIncomeSource);
   inherited Deactivate;
 end;
@@ -396,7 +396,7 @@ procedure TPlayerCropStructure.UpdateCrops;
 begin
   if not GetEditMode and (moActivated in FStatus) then
   begin
-    if msEditting in WorldMap^.Status then
+    if msEditting in AoWE.AoWHSMap.Status then
       if CropsEnabled then
         SetCropCount(TPlayerCropStructureResource(FResource).FCropLocations.Count);
     UpdateCropSettings;
@@ -407,7 +407,7 @@ end;
 function TPlayerCropStructure.GetRace: Shortint;
 begin
   if FPlayer > 0 then
-    Result := TPlayerList(WorldMap^.FPlayers).GetPlayers(FPlayer).FPlayerRace
+    Result := TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(FPlayer).FPlayerRace
   else Result := -1;
 end;
 
@@ -440,7 +440,7 @@ begin
   begin
     Army := TArmyHS(Field.FindOwnedChild($20217));
     Result := ((Army = nil) or
-      (TPlayerList(WorldMap^.FPlayers).GetDiplomaticRelation(
+      (TPlayerList(AoWE.AoWHSMap.FPlayers).GetDiplomaticRelation(
         TArmy(Army.FArmy).FPlayer, FPlayer) <> drWar));
     if Result then
     begin
@@ -493,7 +493,7 @@ begin
       if Resource <> nil then
         while (Crops.Count <> A1) and (Locations.Count <> 0) do
         begin
-          I := WorldMap^.Random(Locations.Count);
+          I := AoWE.AoWHSMap.Random(Locations.Count);
           CenterHNtoHX(FXhx, FYhx, Locations.List^[I], X, Y);
           Crop := Resource.PlaceCrop(X, Y, MapLevel.Lhx, Self);
           if Crop <> nil then
@@ -507,7 +507,7 @@ begin
     else if Crops.Count > A1 then
       while (Crops.Count <> A1) and (Crops.Count <> 0) do
       begin
-        I := WorldMap^.Random(Crops.Count);
+        I := AoWE.AoWHSMap.Random(Crops.Count);
         TCrop(Crops.Items[I]).Destroy;
         Crops.Delete(I);
       end;
@@ -521,7 +521,7 @@ end;
 
 procedure TPlayerCropStructure.NeighbourTerrainChanged(HN: Integer; const Info: HSEngine.THSTerrainInfo);
 begin
-  if ([msEditting, msActivated] <= WorldMap^.Status) and
+  if ([msEditting, msActivated] <= AoWE.AoWHSMap.Status) and
     not FChangingCrops then UpdateCrops;
 end;
 

@@ -5,9 +5,9 @@ unit UnitFlt;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, HeroCtrl, MapCtrl, UnitIGrd, UnitTabC;
+  Classes, Controls, Forms, ComCtrls, ImageLib,
+  AoWE, IvMulti, UnitIGrd, UnitTabC, HeroCtrl, MapCtrl;
 
 type
   TUnitFloater = class;
@@ -44,7 +44,7 @@ var
   UnitFloater: TUnitFloater;
 
 implementation
-
+uses TerTSFrm;
 constructor TUnitFloater.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);

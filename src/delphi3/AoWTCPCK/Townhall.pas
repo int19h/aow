@@ -5,9 +5,9 @@ unit Townhall;
 {$O-,R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatStructure;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE,
+  ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatStructure, CombatILTer;
 
 type
   TTownhall = class;
@@ -31,7 +31,7 @@ type
 procedure RegisterTownhall(AEngine: TEngine);
 
 implementation
-uses IsoCombatHex;
+
 
 class function TTownhall.ClassID: Integer;
 begin Result := $220510; end;

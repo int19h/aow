@@ -5,9 +5,9 @@ unit EFaceRes;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWREFrm, SpinEdit, AoWE;
+  Classes, Controls, Forms, StdCtrls, ComCtrls,
+  ImageLib, Engine, AoWE, SpinEdit, ResEForm, AoWREFrm;
 
 type
   TFaceResourceEditForm = class;
@@ -48,7 +48,7 @@ type
 
 
 implementation
-
+uses EHero;
 class function TFaceResourceEditor.EditorClassID: Integer;
 begin Result := $20270; end;
 

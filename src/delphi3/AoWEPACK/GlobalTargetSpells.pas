@@ -3,7 +3,7 @@ unit GlobalTargetSpells;
 { Draft declarations of GlobalTargetSpells, from AoWEPACK.dpl.
   Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
   All class bodies and registration routines are recovered below. Local declaration
-  workarounds are marked needs; world pointer cells use the shared P1 globals. }
+  workarounds are marked needs; world state uses the shared AoWE globals. }
 
 interface
 
@@ -154,12 +154,14 @@ type
     function Deactivate(Player: Byte): Boolean; override;
   end;
 
+  TWatcherStatus = set of (wsActivated);
+
   { TWatcherHS (instance size 32, VMT 5579D7A0): $0C state, $0D unfog
     radius, $10 enchantment, $14 animation frame, $18 unexplored HNs,
     $1C visibility flag; $0E/$1D padding. }
   TWatcherHS = class(TSingleHS)
   public
-    FWatcherState: Byte;
+    FWatcherState: TWatcherStatus;
     FUnfogRadius: Byte;
     FReserved0E: array[0..1] of Byte;
     FEnchantment: TWatcherEnchantment;
@@ -369,19 +371,19 @@ type
   PSpellHSMap = ^TAoWHSMap;
   PSpellEngine = ^TAoWEngine;
   PSpellIntensityTable = ^TLookupBlendTableCollection100;
-const
-  { Import cells bind to the shared globals; distinct references preserve the original reloads. }
-  SpellStructureClass: TClass = TStructure;
-  SpellHSSet: PSpellHSSet = @AoWHSSet;
-  SpellHSMap: PSpellHSMap = @AoWHSMap; SpellObservedMap: PSpellHSMap = @AoWHSMap; SpellPlayerMap: PSpellHSMap = @AoWHSMap;
-  SpellEngine: PSpellEngine = @AoWEngine;
-{$IFDEF RUNTIME_PACKAGES}
-var
-  { Imported data addresses cannot be used in Delphi 3 static initializers. }
-  SpellIntensityTable: PSpellIntensityTable;
-{$ELSE}
-  SpellIntensityTable: PSpellIntensityTable = @GFXE.IntensityBlendTable;
-{$ENDIF}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 { needs: the reader of AoWE.CancelRStr at $5579E664; absent from draft. }
 
@@ -421,17 +423,17 @@ begin
   { needs: TSpellControl.GetSpell(ID: Integer): TSpell; original calls at
     $5579E2CE, $5579E301, $5579E344 consume EAX as the returned spell.
     TSpell.$28 is TSFXLibrary; TSpell.$2C is TImageSequenceList. }
-  if TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastImages).
+  if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).
     ImageSequences[0] <> nil then
   begin
     Animation := TImageSequenceAnimation.Create(nil);
     { needs: TImageSequenceAnimation.SetImageSequence(Value: TImageSequence). }
     Animation.SetImageSequence(TImageSequenceList(
-      TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastImages).
+      TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).
       ImageSequences[0]);
-    SpellHSMap^.PlaceHX(Animation, X, Y, Layer);
+    AoWE.AoWHSMap.PlaceHX(Animation, X, Y, Layer);
   end;
-  TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
+  TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
 end;
 
 constructor TGlobalTargetSpell.Create(AOwner: Engine.TECustomNode);
@@ -446,7 +448,7 @@ var
   MapF: TAoWMapField;
   X, Y, Intensity, Radius: Integer;
 begin
-  Level := SpellHSMap^.MapContainer.MapLevels[Shortint(Target.FTargetL)];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[Shortint(Target.FTargetL)];
   CenterHNtoHX(Shortint(Target.FTargetX), Shortint(Target.FTargetY), HN, X, Y);
   { Original accepts Width/Height themselves (strict > bounds test). }
   if (X >= 0) and (Y >= 0) and (X <= Level.Width) and (Y <= Level.Height) then
@@ -455,9 +457,9 @@ begin
     if TGlobalTargetSpellCalls(Self).ValidSelectionMapF(Integer(MapF)) then
     begin
       Radius := HNtoRad(HN);
-      Intensity := Abs((SpellHSMap^.Frame + Radius) mod 9 - 4) * 20 + 20;
+      Intensity := Abs((AoWE.AoWHSMap.Frame + Radius) mod 9 - 4) * 20 + 20;
       TCustomImageLibrary(Target.FImageLibrary)[0].ShowBlended(Xs - 8, Ys, SurfaceDesc,
-        SpellIntensityTable^.LookupTables[Intensity]);
+        GFXE.IntensityBlendTable.LookupTables[Intensity]);
     end
     else
       TCustomImageLibrary(Target.FImageLibrary)[1].Show(Xs - 8, Ys, SurfaceDesc);
@@ -472,7 +474,7 @@ end;
 
 function TGlobalTargetSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
 begin
-  if (SpellHSMap^.FExplorationEnabled) and
+  if (AoWE.AoWHSMap.FExplorationEnabled) and
     not TAoWMapField(A1).GetExplored(FCasterPlayer) then
   begin
     { needs: Boolean function declaration; preserve result for callers. }
@@ -493,7 +495,7 @@ var
   Caster: TAbstractUnit;
 begin
   Target := TTargetSelectionView(Sender);
-  Caster := TUnitControl(SpellHSMap^.FUnitControl).FindUnit(FCasterID);
+  Caster := TUnitControl(AoWE.AoWHSMap.FUnitControl).FindUnit(FCasterID);
   if Caster <> nil then
     case Target.Change of
       tscDeactivated:
@@ -533,9 +535,9 @@ begin
     FText.Text := SysUtils.Format(AoWE.TranslateRStr(SelectTargetLocationForXOnMapRStr), [FSpellName]);
     FTitle := FSpellName;
     FCancelText := AoWE.TranslateRStr(CancelRStr);
-    FSourceImage := SpellHSSet^.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[20].GetPreviewImage;
-    FValidTargetImage := SpellHSSet^.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[21].GetPreviewImage;
-    FInvalidTargetImage := SpellHSSet^.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[22].GetPreviewImage;
+    FSourceImage := AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[20].GetPreviewImage;
+    FValidTargetImage := AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[21].GetPreviewImage;
+    FInvalidTargetImage := AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[22].GetPreviewImage;
   end;
 end;
 
@@ -605,8 +607,8 @@ begin
   begin
     Spell.FCasterID := TAbstractUnit(Caster).FUnitID;
     Spell.FCasterPlayer := Shortint(TAbstractUnit(Caster).FPlayer);
-    Spell.SetupTargetSelection(TAbstractUnit(Caster), TTargetSelectionControl(SpellHSMap^.FTargetSelection));
-    TTargetSelectionControl(SpellHSMap^.FTargetSelection).Activate;
+    Spell.SetupTargetSelection(TAbstractUnit(Caster), TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection));
+    TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection).Activate;
     Result := True;
   end
   else
@@ -622,8 +624,8 @@ begin
   begin
     FCasterID := A1.FUnitID;
     FCasterPlayer := Shortint(A1.FPlayer);
-    SetupTargetSelection(A1, TTargetSelectionControl(SpellHSMap^.FTargetSelection));
-    TTargetSelectionControl(SpellHSMap^.FTargetSelection).Activate;
+    SetupTargetSelection(A1, TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection));
+    TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection).Activate;
     Result := True;
   end
   else Result := False;
@@ -650,7 +652,7 @@ begin
       Ice := TFrozenWaterHS(MapF.FindOwnedHS(TFrozenWaterHS));
       if Ice <> nil then
       begin
-        Ice.FDaysRemaining := (SpellHSMap^.Random(11) - 5) div 5 + 3;
+        Ice.FDaysRemaining := (AoWE.AoWHSMap.Random(11) - 5) div 5 + 3;
         Ice.FCasterPlayer := FEventPlayerIndex;
       end;
     end;
@@ -667,9 +669,9 @@ begin
     if Ice = nil then
     begin
       Ice := TFrozenWaterHS.Create(nil);
-      SpellHSMap^.PlaceHX(Ice, MapF.Xhx, MapF.Yhx, MapF.Lhx);
+      AoWE.AoWHSMap.PlaceHX(Ice, MapF.Xhx, MapF.Yhx, MapF.Lhx);
     end;
-    Ice.FDaysRemaining := (SpellHSMap^.Random(11) - 5) div 5 + 3;
+    Ice.FDaysRemaining := (AoWE.AoWHSMap.Random(11) - 5) div 5 + 3;
     Ice.FCasterPlayer := FEventPlayerIndex;
   end;
 end;
@@ -679,26 +681,26 @@ var
   Twinkle: TTwinkleAnimation;
 begin
   inherited Process(A1, A2);
-  SpellHSMap^.ValidateTerrainObservation(A1.FPlayer,
+  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
       Byte(TSpellLocation(FLocation).X), Byte(TSpellLocation(FLocation).Y),
       Byte(TSpellLocation(FLocation).Layer), 2);
-  if SpellHSMap^.TerrainVisible( Byte(TSpellLocation(FLocation).X),
+  if AoWE.AoWHSMap.TerrainVisible( Byte(TSpellLocation(FLocation).X),
     Byte(TSpellLocation(FLocation).Y), Byte(TSpellLocation(FLocation).Layer), 2) then
   begin
     Twinkle := TTwinkleAnimation.Create(nil);
-    Twinkle.Setup(TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(10).FCastImages).ImageSequences[0],[tmExpand],100,64,50,30);
-    SpellHSMap^.PlaceHX(Twinkle, TSpellLocation(FLocation).X,
+    Twinkle.Setup(TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(10).FCastImages).ImageSequences[0],[tmExpand],100,64,50,30);
+    AoWE.AoWHSMap.PlaceHX(Twinkle, TSpellLocation(FLocation).X,
       TSpellLocation(FLocation).Y, TSpellLocation(FLocation).Layer);
   end;
   { needs: TAbstractAoWHSMap.$A4 contains the seated player at byte $A5. }
-  if (TMapSeatedPlayerView(Pointer(SpellHSMap^)^).SeatedPlayer = A1.FPlayer) or
-    SpellHSMap^.WatchingTerrain( Byte(TSpellLocation(FLocation).X),
+  if (TMapSeatedPlayerView(Pointer(AoWE.AoWHSMap)^).SeatedPlayer = A1.FPlayer) or
+    AoWE.AoWHSMap.WatchingTerrain( Byte(TSpellLocation(FLocation).X),
       Byte(TSpellLocation(FLocation).Y), Byte(TSpellLocation(FLocation).Layer), 2) then
-    TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(10).FCastSounds).Play(0);
-  SpellHSMap^.ChangeTerrainEx(nil, TSpellLocation(FLocation).X,
+    TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(10).FCastSounds).Play(0);
+  AoWE.AoWHSMap.ChangeTerrainEx(nil, TSpellLocation(FLocation).X,
     TSpellLocation(FLocation).Y, TSpellLocation(FLocation).Layer, 1,
     ChangeTerrain, TerrainChanged);
-  TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
     CastingDone(TAbstractUnit(A1), FEventMana);
   { needs: TSpellTE.Process returns a result in EAX (zero for this event). }
   Result := False;
@@ -716,95 +718,95 @@ begin
 end;
 
 function TFreezeWater.ValidTargetMapF(A1: TMapField): Boolean;
-asm
-  { Original Boolean-return ABI; foreign P7 overrides remain procedures. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV EBX, EDX
-  MOV ESI, EAX
-  MOV EDX, EBX
-  MOV EAX, ESI
-  CALL TGlobalTargetSpell.ValidTargetMapF
-  TEST AL, AL
-  JZ @@False
-  MOVSX EDI, BYTE PTR [EBX+$14]
-  TEST DI, DI
-  JZ @@TerrainOK
-  CMP DI, 10
-  JNZ @@False
-@@TerrainOK:
-  MOV EDX, [SpellStructureClass]
-  MOV EAX, EBX
-  CALL TMapField.FindNoneTransparentHS
-  TEST EAX, EAX
-  JZ @@True
-@@False:
-  XOR EAX, EAX
-  JMP @@CheckArmy
-@@True:
-  MOV AL, 1
-@@CheckArmy:
-  TEST AL, AL
-  JZ @@Done
-  MOV EAX, EBX
-  CALL TAoWMapField.GetArmyHS
-  TEST EAX, EAX
-  SETZ AL
-@@Done:
-  POP EDI
-  POP ESI
-  POP EBX
+begin
+  Result := inherited ValidTargetMapF(A1) and
+    (A1.TerrainType in [0, 10]) and
+    (A1.FindNoneTransparentHS(TStructure) = nil);
+  if Result then
+    Result := TAoWMapField(A1).GetArmyHS = nil;
 end;
 
 function TFreezeWater.ValidTargetSelectionMapF(A1: TMapField): Boolean;
-asm
-  { Original Boolean-return ABI; foreign P7 overrides remain procedures. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  MOV ESI, EDX
-  MOV EBX, EAX
-  MOV EDX, ESI
-  MOV EAX, EBX
-  CALL TGlobalTargetSpell.ValidTargetSelectionMapF
-  TEST AL, AL
-  JZ @@False
-  MOVSX EDI, BYTE PTR [ESI+$14]
-  TEST DI, DI
-  JZ @@TerrainOK
-  CMP DI, 10
-  JNZ @@False
-@@TerrainOK:
-  MOV EDX, [SpellStructureClass]
-  MOV EAX, ESI
-  CALL TMapField.FindNoneTransparentHS
-  TEST EAX, EAX
-  JZ @@True
-@@False:
-  XOR EAX, EAX
-  JMP @@CheckArmy
-@@True:
-  MOV AL, 1
-@@CheckArmy:
-  MOV EBX, EAX
-  TEST BL, BL
-  JZ @@Done
-  MOV EAX, ESI
-  CALL TAoWMapField.GetArmyHS
-  MOV ESI, EAX
-  TEST ESI, ESI
-  JZ @@Done
-  MOV EAX, ESI
-  CALL TArmyHS.VisibleForSeatedPlayer
-  MOV EBX, EAX
-  XOR BL, 1
-@@Done:
-  MOV EAX, EBX
-  POP EDI
-  POP ESI
-  POP EBX
+var
+  Army: TArmyHS;
+begin
+  Result := inherited ValidTargetSelectionMapF(A1) and
+    (A1.TerrainType in [0, 10]) and
+    (A1.FindNoneTransparentHS(TStructure) = nil);
+  if Result then
+  begin
+    Army := TAoWMapField(A1).GetArmyHS;
+    if Army <> nil then
+      Result := not Army.VisibleForSeatedPlayer;
+  end;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 procedure TFreezeWater.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
 var
@@ -826,7 +828,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -844,18 +846,18 @@ var
   MapF: TAoWMapField;
   Fire: TFire;
 begin
-  RandSeed := SpellHSMap^.Random($FFFFFF);
-  Level := SpellHSMap^.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
+  RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
   InitHNWalk(Walk, TSpellLocation(FLocation).X, TSpellLocation(FLocation).Y, 0);
   while Walk.Radius <= 1 do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
     begin
       MapF := TAoWMapField(Level.Field[Walk.X, Walk.Y]);
-      if TGlobalTargetSpellCalls(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(11)).
+      if TGlobalTargetSpellCalls(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(11)).
         ValidMapF(Integer(MapF)) and (MapF.GetArmyHS() = nil) then
       begin
-        Fire := TFireControl(SpellHSSet^.FFireControl).PlaceFire(Walk.X,Walk.Y,TSpellLocation(FLocation).Layer,ftLarge);
+        Fire := TFireControl(AoWE.AoWHSSet.FFireControl).PlaceFire(Walk.X,Walk.Y,TSpellLocation(FLocation).Layer,ftLarge);
         if Fire <> nil then
         begin
           Fire.SetupExplosion(Random(35));
@@ -872,8 +874,8 @@ function TFireBarrierTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
 begin
   inherited Process(A1, A2);
   CreateFireBarrier;
-  TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-    CastingDone(TAbstractUnit(A1), TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+    CastingDone(TAbstractUnit(A1), TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
 
@@ -929,7 +931,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -944,19 +946,19 @@ var
   Level: TMapLevel;
   MapF: TAoWMapField;
 begin
-  Level := SpellHSMap^.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
   InitHNWalk(Walk, TSpellLocation(FLocation).X, TSpellLocation(FLocation).Y, 0);
   while Walk.Radius <= 1 do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
     begin
       MapF := TAoWMapField(Level.Field[Walk.X, Walk.Y]);
-      if TGlobalTargetSpellCalls(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(18)).
+      if TGlobalTargetSpellCalls(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(18)).
         ValidMapF(Integer(MapF)) and (MapF.GetArmyHS() = nil) then
       begin
-        SpellHSMap^.ClearTerrain(Walk.X, Walk.Y, TSpellLocation(FLocation).Layer, 0, -1);
+        AoWE.AoWHSMap.ClearTerrain(Walk.X, Walk.Y, TSpellLocation(FLocation).Layer, 0, -1);
         if Smallint(MapF.TerrainType) = Ord(ttEarth) then
-          SpellHSMap^.ChangeTerrain(nil, Walk.X, Walk.Y, TSpellLocation(FLocation).Layer, 0, Ord(ttDirt));
+          AoWE.AoWHSMap.ChangeTerrain(nil, Walk.X, Walk.Y, TSpellLocation(FLocation).Layer, 0, Ord(ttDirt));
       end;
     end;
     WalkToNextHN(Walk);
@@ -968,8 +970,8 @@ begin
   inherited Process(A1, A2);
   PlayDefaultEffects(TSpellLocation(FLocation).X, TSpellLocation(FLocation).Y, TSpellLocation(FLocation).Layer);
   LevelTerrain;
-  TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-    CastingDone(TAbstractUnit(A1), TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+    CastingDone(TAbstractUnit(A1), TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
 
@@ -1025,7 +1027,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -1044,27 +1046,27 @@ var
   Twinkle: TTwinkleAnimation;
 begin
   inherited Process(A1, A2);
-  SpellHSMap^.ValidateTerrainObservation(A1.FPlayer,
+  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
       Byte(TSpellLocation(FLocation).X), Byte(TSpellLocation(FLocation).Y),
       Byte(TSpellLocation(FLocation).Layer), 2);
-  if SpellHSMap^.TerrainVisible( Byte(TSpellLocation(FLocation).X),
+  if AoWE.AoWHSMap.TerrainVisible( Byte(TSpellLocation(FLocation).X),
     Byte(TSpellLocation(FLocation).Y), Byte(TSpellLocation(FLocation).Layer), 2) then
   begin
     Twinkle := TTwinkleAnimation.Create(nil);
-    Twinkle.Setup(TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(41).FCastImages).ImageSequences[0],[tmRotate],100,64,50,30);
-    SpellHSMap^.PlaceHX(Twinkle, TSpellLocation(FLocation).X,
+    Twinkle.Setup(TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(41).FCastImages).ImageSequences[0],[tmRotate],100,64,50,30);
+    AoWE.AoWHSMap.PlaceHX(Twinkle, TSpellLocation(FLocation).X,
       TSpellLocation(FLocation).Y, TSpellLocation(FLocation).Layer);
   end;
   { needs: TAbstractAoWHSMap.$A4 contains the seated player at byte $A5. }
-  if (TMapSeatedPlayerView(Pointer(SpellHSMap^)^).SeatedPlayer = A1.FPlayer) or
-    SpellHSMap^.WatchingTerrain( Byte(TSpellLocation(FLocation).X),
+  if (TMapSeatedPlayerView(Pointer(AoWE.AoWHSMap)^).SeatedPlayer = A1.FPlayer) or
+    AoWE.AoWHSMap.WatchingTerrain( Byte(TSpellLocation(FLocation).X),
       Byte(TSpellLocation(FLocation).Y), Byte(TSpellLocation(FLocation).Layer), 2) then
-    TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(41).FCastSounds).Play(0);
-  SpellHSMap^.ChangeTerrainEx(nil, TSpellLocation(FLocation).X,
+    TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(41).FCastSounds).Play(0);
+  AoWE.AoWHSMap.ChangeTerrainEx(nil, TSpellLocation(FLocation).X,
     TSpellLocation(FLocation).Y, TSpellLocation(FLocation).Layer, 2,
     RejuvenateTerrain, nil);
-  TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-    CastingDone(TAbstractUnit(A1), TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+    CastingDone(TAbstractUnit(A1), TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   { needs: TSpellTE.Process returns a result in EAX (zero for this event). }
   Result := False;
 end;
@@ -1110,7 +1112,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -1126,7 +1128,7 @@ end;
 
 function TWatcherEnchantment.GetName: string;
 begin
-  Result := TSpellNameView(Pointer(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57))^).Name;
+  Result := TSpellNameView(Pointer(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57))^).Name;
 end;
 
 function TWatcherEnchantment.GetLocation: TXYL;
@@ -1187,7 +1189,6 @@ asm
 end;
 
 type
-  TWatcherState = set of (wsActive);
   TMapFieldFlagView = record
     Reserved: array[0..$17] of Byte;
     Flags: Integer;
@@ -1222,17 +1223,17 @@ var
   Level: TMapLevel;
 begin
   FAnimationFrame := 0;
-  SpellHSMap^.DynamicFixedVisibleHS.AddChild(Self);
-  TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57).FCastSounds).Play(0);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.AddChild(Self);
+  TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FCastSounds).Play(0);
   FUnexplored.Clear;
-  if SpellHSMap^.FExplorationEnabled then
+  if AoWE.AoWHSMap.FExplorationEnabled then
   begin
     InitHNWalk(Walk, X,Y,0);
-    Level := SpellHSMap^.MapContainer.MapLevels[Layer];
+    Level := AoWE.AoWHSMap.MapContainer.MapLevels[Layer];
     while Walk.Radius <= VisibilityRange do
     begin
       if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
-        if not TAoWMapField(Level.Field[Walk.X,Walk.Y]).GetExplored(SpellHSMap^.FSeatedPlayer) then FUnexplored.Add(Walk.HN);
+        if not TAoWMapField(Level.Field[Walk.X,Walk.Y]).GetExplored(AoWE.AoWHSMap.FSeatedPlayer) then FUnexplored.Add(Walk.HN);
       WalkToNextHN(Walk);
     end;
   end;
@@ -1240,7 +1241,7 @@ end;
 
 procedure TWatcherHS.StopAnimation;
 begin
-  SpellHSMap^.DynamicFixedVisibleHS.RemoveChild(Self);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.RemoveChild(Self);
   FAnimationFrame := -1;
   FUnexplored.Clear;
 end;
@@ -1249,20 +1250,20 @@ procedure TWatcherHS.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc:
 var
   X,Y, DX,DY, Radius,Angle, PX,PY,Intensity,I,Delay: Integer;
 begin
-  if (SpellHSMap^.ViewL = Lhx) and SpellHSMap^.Visible( Xhx,Yhx,Lhx,0) then
+  if (AoWE.AoWHSMap.ViewL = Lhx) and AoWE.AoWHSMap.Visible( Xhx,Yhx,Lhx,0) then
   begin
     HXtoHP(Xhx,Yhx,X,Y);
     X := X-XhpSurf+16;
     Y := Y-YhpSurf+16;
-    if TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57).FCastImages <> nil then
-      TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57).FCastImages).
-        ShowLooped(1,X,Y,SpellHSMap^.Frame,SurfaceDesc);
+    if TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FCastImages <> nil then
+      TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FCastImages).
+        ShowLooped(1,X,Y,AoWE.AoWHSMap.Frame,SurfaceDesc);
     if FAnimationFrame <> -1 then
     begin
       Inc(FAnimationFrame);
       { Original reads the shared AoWEngine animation detail at byte $6D.
         The map engine is not the global read by this routine. }
-      if (SpellEngine^.FAnimationDetail = 2) and (SpellHSMap^.ViewL = Lhx) then
+      if (AoWE.AoWEngine.FAnimationDetail = 2) and (AoWE.AoWHSMap.ViewL = Lhx) then
       begin
         Intensity := 100-FAnimationFrame;
         HXtoHP(Xhx,Yhx,X,Y);
@@ -1272,12 +1273,12 @@ begin
         begin
           HNtoHP(FUnexplored[I],PX,PY);
           Inc(PX,X); Inc(PY,Y);
-          TCustomImageLibrary(SpellHSSet^.FGeneralImages)[5].ShowBlended(PX,PY,
+          TCustomImageLibrary(AoWE.AoWHSSet.FGeneralImages)[5].ShowBlended(PX,PY,
             SurfaceDesc, AlphaBlendTable.LookupTables[Intensity]);
         end;
       end;
       { Original resets the shared random generator for deterministic particles. }
-      RandSeed := SpellHSMap^.FInitialRandomSeed;
+      RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
       for I := 0 to 300 do
       begin
         Radius := Random(VisibilityRange shl 5);
@@ -1286,7 +1287,7 @@ begin
         if FAnimationFrame-Delay >= 0 then
         begin
           DegreesRadToCo(Angle,Radius,DX,DY);
-          TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57).FCastImages).
+          TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FCastImages).
             Show(0,X+DX,Y+DY,FAnimationFrame-Delay,SurfaceDesc);
         end;
       end;
@@ -1301,12 +1302,12 @@ var
 begin
   if Activated then
   begin
-    for I := 1 to TPlayerList(SpellHSMap^.FPlayers).Count-1 do
+    for I := 1 to TPlayerList(AoWE.AoWHSMap.FPlayers).Count-1 do
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
       if (OwnerPlayer = I) or (TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer).FDiplomaticRelations).GetDiplomaticRelation(I) = drAlliance) then
-        SpellHSMap^.ExploreArea(Xhx,Yhx,Lhx,I,VisibilityRange);
+        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(OwnerPlayer).FDiplomaticRelations).GetDiplomaticRelation(I) = drAlliance) then
+        AoWE.AoWHSMap.ExploreArea(Xhx,Yhx,Lhx,I,VisibilityRange);
     end;
   end;
 end;
@@ -1343,12 +1344,12 @@ var
   MapF: TMapField;
 begin
   inherited Activate;
-  TWatcherState(FWatcherState) := TWatcherState(FWatcherState) + [wsActive];
+  FWatcherState := FWatcherState + [wsActivated];
   FEnchantment.Activate(FEnchantment.FPlayerIndex);
   with TMapField(Owner) do
-  SpellHSMap^.NotifyPlayerChanged(Xhx,Yhx,Lhx);
+  AoWE.AoWHSMap.NotifyPlayerChanged(Xhx,Yhx,Lhx);
   MapF := TMapField(Owner);
-  SpellHSMap^.UpdatePlayerSeen(Shortint(FEnchantment.FPlayerIndex),
+  AoWE.AoWHSMap.UpdatePlayerSeen(Shortint(FEnchantment.FPlayerIndex),
     MapF.Xhx,MapF.Yhx,MapF.Lhx,VisibilityRange,VisibilityRange);
   UpdateExploration;
   UpdateUnfog;
@@ -1357,10 +1358,10 @@ end;
 procedure TWatcherHS.Deactivate;
 begin
   inherited Deactivate;
-  TWatcherState(FWatcherState) := TWatcherState(FWatcherState) - [wsActive];
+  FWatcherState := FWatcherState - [wsActivated];
   if getActivated in FEnchantment.FEnchantmentStatus then
     FEnchantment.Deactivate(FEnchantment.FPlayerIndex);
-  SpellHSMap^.NotifyPlayerChanged(TMapField(Owner).Xhx,TMapField(Owner).Yhx,TMapField(Owner).Lhx);
+  AoWE.AoWHSMap.NotifyPlayerChanged(TMapField(Owner).Xhx,TMapField(Owner).Yhx,TMapField(Owner).Lhx);
   UpdateUnfog;
 end;
 
@@ -1368,7 +1369,7 @@ function TWatcherHS.VisibilityRange: Integer;
 begin
   Result := 8;
   if (Lhx <> 0) or ((FEnchantment.FPlayerIndex > 0) and
-    (petWaterMastery in SpellHSMap^.FPlayers.GetPlayers(FEnchantment.FPlayerIndex).
+    (petWaterMastery in AoWE.AoWHSMap.FPlayers.GetPlayers(FEnchantment.FPlayerIndex).
       FMagicControl.FEnemyEnchantments)) then
   begin
     Inc(Result);
@@ -1402,11 +1403,11 @@ procedure TWatcherHS.UpdateVisibleForSeatedPlayer;
 var
   Visible: Boolean;
 begin
-  Visible := FEnchantment.VisibleForPlayer(SpellHSMap^.FSeatedPlayer);
+  Visible := FEnchantment.VisibleForPlayer(AoWE.AoWHSMap.FSeatedPlayer);
   if FVisibleForSeatedPlayer xor Visible then
   begin
     FVisibleForSeatedPlayer := Visible;
-    SpellHSMap^.FGlobalMagicControl.TriggerChangedEvent;
+    AoWE.AoWHSMap.FGlobalMagicControl.TriggerChangedEvent;
   end;
 end;
 
@@ -1438,7 +1439,7 @@ begin Self := TWatcherHS(Pointer(Self));
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
       if (OwnerPlayer = Param[1]) or (TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
+        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
         if Param[0] <= VisibilityRange then Result := 1;
     end;
   if MsgID = $110A then
@@ -1446,7 +1447,7 @@ begin Self := TWatcherHS(Pointer(Self));
     begin
       OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
       if (OwnerPlayer = Param[1]) or (TPlayerDiplomaticRelations(
-        TPlayerList(SpellHSMap^.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
+        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(OwnerPlayer shl 0).FDiplomaticRelations).GetDiplomaticRelation(Param[1]) = drAlliance) then
         if Param[0] <= VisibilityRange then Result := 1;
     end;
   if MsgID = $110D then
@@ -1454,7 +1455,7 @@ begin Self := TWatcherHS(Pointer(Self));
     if VisibilityRange >= Param[0] then
     begin
       { Param[0] is already available. }
-      SpellHSMap^.UpdatePlayerSeen(Shortint(FEnchantment.FPlayerIndex),
+      AoWE.AoWHSMap.UpdatePlayerSeen(Shortint(FEnchantment.FPlayerIndex),
         TMapField(Owner).Xhx,TMapField(Owner).Yhx,TMapField(Owner).Lhx,Param[0],Param[0]);
     end;
     UpdateVisibleForSeatedPlayer;
@@ -1474,12 +1475,12 @@ begin
   Watcher := TWatcherHS.Create(nil);
   Watcher.FEnchantment.FPlayerIndex := A1.FPlayer;
   Watcher.FEnchantment.FEnchantmentManaUpkeep :=
-    TSpellControl(SpellHSSet^.FSpellControl).GetSpell(57).FManaUpkeep;
-  SpellHSMap^.PlaceHX(Watcher,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer);
-  if Byte(SpellHSMap^.FSeatedPlayer) = FEventPlayerIndex then
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FManaUpkeep;
+  AoWE.AoWHSMap.PlaceHX(Watcher,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer);
+  if Byte(AoWE.AoWHSMap.FSeatedPlayer) = FEventPlayerIndex then
     Watcher.StartAnimation(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer);
-  TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-    CastingDone(A1,TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+    CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
 
@@ -1496,13 +1497,13 @@ function TWatcher.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4
 var
   Event: TWatcherTE;
 begin
-  if not SpellHSMap^.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
   begin
     Event := TWatcherTE.Create(nil);
     Event.Initialize(FSpellID,A1.FPlayer,
       A1.FUnitID,FBaseManaCost);
     Event.SetLocation(A2,A3,A4);
-    TTokenManager(SpellHSMap^.FTokenManager).
+    TTokenManager(AoWE.AoWHSMap.FTokenManager).
       GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
@@ -1592,13 +1593,13 @@ var
   Angle: Single;
   I, Direction, Radius, Count, Last: Integer;
 begin
-  if SpellHSMap^.ViewL = TSpellLocation(FLocation).Layer then
+  if AoWE.AoWHSMap.ViewL = TSpellLocation(FLocation).Layer then
   begin
     HXtoHP(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,Xhp,Yhp);
     Dec(Xhp,XhpSurf);
     Dec(Yhp,YhpSurf);
     FAngle := FAngle + 20 + FAnimation.FFrameCounter div 5;
-    RandSeed := SpellHSMap^.FInitialRandomSeed;
+    RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to 200 do
     begin
       Direction := Random(360);
@@ -1610,16 +1611,16 @@ begin
         XShift := Round(Sin(FAnimation.FFrameCounter * 0.1 + I * 0.02) *
           (200-I) * 0.25) + 16;
         Angle := (Direction + FAngle) * Pi / 180;
-        if Ord(SpellEngine^.FAnimationDetail) = 0 then
+        if Ord(AoWE.AoWEngine.FAnimationDetail) = 0 then
           Last := 1
-        else if SpellEngine^.FAnimationDetail = 1 then
+        else if AoWE.AoWEngine.FAnimationDetail = 1 then
           Last := (200-I) shr 5
         else Last := (200-I) shr 4;
         for Count := Last downto 0 do
         begin
           X := Round(Cos(Angle)*Radius) + XShift;
           Y := Round(Sin(Angle)*Radius*0.5) + Height;
-          TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(68).
+          TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(68).
             FCastImages).Show(0,Xhp+X,Yhp-Y,0,SurfaceDesc);
           Angle := 0.035 + Angle;
         end;
@@ -1659,18 +1660,18 @@ begin
   if A2 = 0 then
   begin
     FAngle := 0;
-    TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-      CastingDone(A1,TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
-    SpellHSMap^.ValidateObservation(A1.FPlayer,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2);
-    if (A1.FPlayer = SpellObservedMap^.FSeatedPlayer) or
-      SpellHSMap^.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
-      TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+      CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+    AoWE.AoWHSMap.ValidateObservation(A1.FPlayer,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2);
+    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+      AoWE.AoWHSMap.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
+      TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
     Anim := TImageSequenceAnimation(TAnimation.Create(nil)); FAnimation := Anim;
-    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := SpellHSMap^;
-    Anim.FTag := (SpellHSMap^.ViewWidth and $FFFF) or (SpellObservedMap^.ViewHeight shl 16); Anim.Activate;
+    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := AoWE.AoWHSMap;
+    Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16); Anim.Activate;
   end;
   if A2 = 80 then begin
-  MapF := TAoWMapField(SpellHSMap^.MapContainer.GetField(
+  MapF := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(
     TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,
     TSpellLocation(FLocation).Layer));
   if (FArmyID <> nil) and not MapF.GetMagicShieldActive() then
@@ -1689,7 +1690,7 @@ begin
         else Chance := 30;
         end;
         if not Exposed then Chance := Chance div 2;
-        if Chance < SpellHSMap^.Random(100) then
+        if Chance < AoWE.AoWHSMap.Random(100) then
           Selection := Selection and not (1 shl I);
       end;
     if TArmy(Army.FArmy).Transporter($FF) <> nil then
@@ -1706,36 +1707,36 @@ begin
       Log.FArmyView.Setup(TArmy(Army.FArmy),Selection);
       DistributeLocationEventLog(Log,FEventPlayerIndex,Army.Xhx,Army.Yhx,Army.Lhx, True);
       Log.Release;
-      Location.XYL := TTornado(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(68)).
+      Location.XYL := TTornado(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(68)).
         CalculateWarpLocation(Army,Selection);
       if Location.XYL <> $FFFFFF then
       begin
-        if (A1.FPlayer = SpellObservedMap^.FSeatedPlayer) or
-          SpellHSMap^.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
-          TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(1);
-        if (SpellObservedMap^.FSeatedPlayer = A1.FPlayer) or
-          SpellHSMap^.VisibleForPlayer(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,SpellPlayerMap^.FSeatedPlayer) then
-          if TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1] <> nil then
+        if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+          AoWE.AoWHSMap.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
+          TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(1);
+        if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+          AoWE.AoWHSMap.VisibleForPlayer(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,AoWE.AoWHSMap.FSeatedPlayer) then
+          if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1] <> nil then
           begin
             Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
+            Anim.SetImageSequence(TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
               FCastImages).ImageSequences[1]);
-            SpellHSMap^.PlaceHX(Anim,TSpellLocation(FLocation).X,
+            AoWE.AoWHSMap.PlaceHX(Anim,TSpellLocation(FLocation).X,
               TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer);
           end;
-        if (SpellObservedMap^.FSeatedPlayer = A1.FPlayer) or
-          SpellHSMap^.VisibleForPlayer(Location.X,Location.Y,Location.L,SpellPlayerMap^.FSeatedPlayer) then
-          if TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1] <> nil then
+        if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+          AoWE.AoWHSMap.VisibleForPlayer(Location.X,Location.Y,Location.L,AoWE.AoWHSMap.FSeatedPlayer) then
+          if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1] <> nil then
           begin
             Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
+            Anim.SetImageSequence(TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
               FCastImages).ImageSequences[1]);
-            SpellHSMap^.PlaceHX(Anim,Location.X,
+            AoWE.AoWHSMap.PlaceHX(Anim,Location.X,
               Location.Y,Location.L);
           end;
         MovedUnits := TUnitUserList.Create(nil);
         Owner := TArmy(Army.FArmy).FPlayer;
-        MapF := TAoWMapField(SpellHSMap^.MapContainer.GetFieldXYL(Location.XYL));
+        MapF := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetFieldXYL(Location.XYL));
         if TArmy(Army.FArmy).ValidateSelection($FF) <> Selection then begin
           for I := TArmy(Army.FArmy).Count - 1 downto 0 do
             if (Selection and (1 shl I)) <> 0 then
@@ -1752,7 +1753,7 @@ begin
         end;
         if Owner = 0 then
         begin
-          Group := TAIGroupManager(SpellHSMap^.FAIGroupManager).CreateGroup(0,
+          Group := TAIGroupManager(AoWE.AoWHSMap.FAIGroupManager).CreateGroup(0,
             UnitsToIndependentRelation(MovedUnits,5),gbHunt);
           Group.AddUnits(MovedUnits);
           THuntAG(Group).FTargetUnitIDs.Add(A1.FUnitID);
@@ -1779,7 +1780,7 @@ var
   MapF: TAoWMapField;
   Msg: TMapFieldMsg;
 begin
-  MapF := TAoWMapField(SpellHSMap^.MapContainer.GetField(X,Y,Layer));
+  MapF := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(X,Y,Layer));
   Result := (MapF.GetArmyHS() = nil) and (MapF.GetPlayer() = -1);
   if Result then
   begin
@@ -1804,7 +1805,7 @@ begin
   Locations := TList.Create;
   TArmy(Army.FArmy).CreateMovePointTable(Selection,Table);
   InitHNWalk(Walk,Army.Xhx,Army.Yhx,10);
-  MapLevel := SpellHSMap^.MapContainer.MapLevels[Army.Lhx];
+  MapLevel := AoWE.AoWHSMap.MapContainer.MapLevels[Army.Lhx];
   while Walk.Radius < 15 do
   begin
     X := Walk.X;
@@ -1838,15 +1839,15 @@ var
   Event: TTornadoTE;
   Army: TArmyHS;
 begin
-  if not SpellHSMap^.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
   begin
     Event := TTornadoTE.Create(nil);
     Event.Initialize(FSpellID,A1.FPlayer,
       A1.FUnitID,FBaseManaCost);
     Event.SetLocation(A2,A3,A4);
-    Army := TAoWMapField(SpellHSMap^.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
+    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
     if Army <> nil then Event.FArmyID := TArmy(Army.FArmy).CreateID($FF);
-    TTokenManager(SpellHSMap^.FTokenManager).
+    TTokenManager(AoWE.AoWHSMap.FTokenManager).
       GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
@@ -1920,13 +1921,13 @@ var
   Angle: Single;
   I, Direction, Radius, Count, J: Integer;
 begin
-  if SpellHSMap^.ViewL = TSpellLocation(FLocation).Layer then
+  if AoWE.AoWHSMap.ViewL = TSpellLocation(FLocation).Layer then
   begin
     HXtoHP(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,Xhp,Yhp);
     Dec(Xhp,XhpSurf);
     Dec(Yhp,YhpSurf);
     FAngle := FAngle + 20 + FAnimation.FFrameCounter div 5;
-    RandSeed := SpellHSMap^.FInitialRandomSeed;
+    RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to 200 do
     begin
       Direction := Random(360);
@@ -1937,14 +1938,14 @@ begin
         Height := -16;
         XShift := 16;
         Angle := -(Direction + FAngle) * Pi / 180;
-        if TMapSeatedPlayerView(Pointer(SpellEngine^)^).Reserved[$6D] = 0 then Count := 1
-        else if TMapSeatedPlayerView(Pointer(SpellEngine^)^).Reserved[$6D] = 1 then Count := (200-I) shr 5
+        if TMapSeatedPlayerView(Pointer(AoWE.AoWEngine)^).Reserved[$6D] = 0 then Count := 1
+        else if TMapSeatedPlayerView(Pointer(AoWE.AoWEngine)^).Reserved[$6D] = 1 then Count := (200-I) shr 5
         else Count := (200-I) shr 4;
         for J := Count downto 0 do
         begin
           X := Round(Cos(Angle)*Radius) + XShift;
           Y := Round(Sin(Angle)*Radius / 1.75) + Height;
-          TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(70).
+          TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(70).
             FCastImages).Show(0,Xhp+X,Yhp-Y,0,SurfaceDesc);
           Angle := 0.035 + Angle;
         end;
@@ -1970,15 +1971,15 @@ begin
   if A2 = 0 then
   begin
     FAngle := 0;
-    TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
-      CastingDone(A1,TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
-    SpellHSMap^.ValidateObservation(A1.FPlayer,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2);
-    if (A1.FPlayer = SpellObservedMap^.FSeatedPlayer) or
-      SpellHSMap^.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
-      TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
+      CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+    AoWE.AoWHSMap.ValidateObservation(A1.FPlayer,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2);
+    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+      AoWE.AoWHSMap.Watching(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
+      TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
     Anim := TAnimation.Create(nil); FAnimation := Anim;
-    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := SpellHSMap^;
-    Anim.FTag := (SpellHSMap^.ViewWidth and $FFFF) or (SpellObservedMap^.ViewHeight shl 16); Anim.Activate;
+    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := AoWE.AoWHSMap;
+    Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16); Anim.Activate;
   end;
   if A2 = 80 then begin
   if (FArmyID <> nil) and FArmyID.RetrieveArmy(Army,Selection) then
@@ -2040,7 +2041,7 @@ var MapF: TMapField;
 begin
   if A1.FTargetX <> -1 then
   begin
-    MapF := SpellHSMap^.MapContainer.MapLevels[A1.FTargetL].GetField(A1.FTargetX, A1.FTargetY);
+    MapF := AoWE.AoWHSMap.MapContainer.MapLevels[A1.FTargetL].GetField(A1.FTargetX, A1.FTargetY);
     Result := MapF.TerrainType in [0, 10];
   end
   else Result := False;
@@ -2052,7 +2053,7 @@ var MapLevel: TMapLevel;
 begin
   if X <> -1 then
   begin
-    MapLevel := SpellHSMap^.MapContainer.MapLevels[Layer];
+    MapLevel := AoWE.AoWHSMap.MapContainer.MapLevels[Layer];
     Valid := MapLevel.GetField(X,Y).TerrainType in [0,10];
   end
   else Valid := False;
@@ -2063,15 +2064,15 @@ var
   Event: TVortexTE;
   Army: TArmyHS;
 begin
-  if not SpellHSMap^.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
   begin
     Event := TVortexTE.Create(nil);
     Event.Initialize(FSpellID,A1.FPlayer,
       A1.FUnitID,FBaseManaCost);
     Event.SetLocation(A2,A3,A4);
-    Army := TAoWMapField(SpellHSMap^.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
+    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
     if Army <> nil then Event.FArmyID := TArmy(Army.FArmy).CreateID($FF);
-    TTokenManager(SpellHSMap^.FTokenManager).
+    TTokenManager(AoWE.AoWHSMap.FTokenManager).
       GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
@@ -2105,17 +2106,17 @@ var
   X,Y,XShift,YShift,Speed,Xhp,Yhp,Count: Integer;
   I,J,Frame: Integer;
 begin
-  if SpellHSMap^.ViewL = TSpellLocation(FLocation).Layer then
+  if AoWE.AoWHSMap.ViewL = TSpellLocation(FLocation).Layer then
   begin
     HXtoHP(TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,Xhp,Yhp);
     Dec(Xhp,XhpSurf);
     Dec(Yhp,YhpSurf);
-    case TAoWRegistry(SpellEngine^.FRegistry).GetDetailLevel of
+    case TAoWRegistry(AoWE.AoWEngine.FRegistry).GetDetailLevel of
       dtlLow: Count := 50;
       dtlHigh: Count := 160;
     else Count := 100;
     end;
-    RandSeed := SpellHSMap^.FInitialRandomSeed;
+    RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to Count do
     begin
       X := Random(100)-50;
@@ -2132,7 +2133,7 @@ begin
           begin
             XShift := X-Round(J*2*0.1);
             YShift := Y+Round(J*10*0.1);
-            TImageSequenceList(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(73).FCastImages).Show(0,Xhp+XShift+120,Yhp+YShift-500+30,0,SurfaceDesc);
+            TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(73).FCastImages).Show(0,Xhp+XShift+120,Yhp+YShift-500+30,0,SurfaceDesc);
           end;
       end;
     end;
@@ -2162,24 +2163,24 @@ begin
   inherited Process(A1,A2);
   if A2 = 0 then
   begin
-    SpellHSMap^.ValidateTerrainObservation(A1.FPlayer,
+    AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
       TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2);
-    if (A1.FPlayer = SpellObservedMap^.FSeatedPlayer) or
-      SpellHSMap^.WatchingTerrain(TSpellLocation(FLocation).X,
+    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+      AoWE.AoWHSMap.WatchingTerrain(TSpellLocation(FLocation).X,
         TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,2) then
-      TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(73).FCastSounds).Play(0);
+      TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(73).FCastSounds).Play(0);
     Anim := TImageSequenceAnimation(TAnimation.Create(nil)); repeat Anim:=Anim; until True; FAnimation := Anim;
-    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := SpellHSMap^;
-    Anim.FTag := (SpellHSMap^.ViewWidth and $FFFF) or (SpellObservedMap^.ViewHeight shl 16); Anim.Activate;
-    TSpellControl(SpellHSSet^.FSpellControl).GetSpell(FEventSpellID).
+    Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := AoWE.AoWHSMap;
+    Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16); Anim.Activate;
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
       CastingDone(A1,FEventMana);
   end;
   if A2 = 50 then
   begin
     PlaySound := False;
-    SpellHSMap^.ChangeTerrainEx(nil,TSpellLocation(FLocation).X,
+    AoWE.AoWHSMap.ChangeTerrainEx(nil,TSpellLocation(FLocation).X,
       TSpellLocation(FLocation).Y,TSpellLocation(FLocation).Layer,1,ChangeTerrain,nil);
-    Level := SpellHSMap^.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
+    Level := AoWE.AoWHSMap.MapContainer.MapLevels[TSpellLocation(FLocation).Layer];
     InitHNWalk(Walk,TSpellLocation(FLocation).X,TSpellLocation(FLocation).Y,0);
     while Walk.Radius <= 1 do
     begin
@@ -2208,15 +2209,15 @@ begin
             TArmy(Army.FArmy).Update;
             if Healed then
             begin
-              if SpellHSMap^.VisibleForPlayer(Army.Xhx,Army.Yhx,Army.Lhx,SpellHSMap^.FSeatedPlayer) then
+              if AoWE.AoWHSMap.VisibleForPlayer(Army.Xhx,Army.Yhx,Army.Lhx,AoWE.AoWHSMap.FSeatedPlayer) then
                 PlaySound := PlaySound or
                 (Byte(TArmy(Army.FArmy).FPlayer) =
-                  Byte(SpellObservedMap^.FSeatedPlayer)) or
-                SpellHSMap^.Watching(Army.Xhx,Army.Yhx,Army.Lhx,1);
+                  Byte(AoWE.AoWHSMap.FSeatedPlayer)) or
+                AoWE.AoWHSMap.Watching(Army.Xhx,Army.Yhx,Army.Lhx,1);
               Anim := TImageSequenceAnimation.Create(nil);
-              Anim.SetImageSequence(TImageSequenceList(TAbilityControl(SpellHSSet^.FAbilityControl).GetAbility(47).FImageSequences).ImageSequences[0]);
+              Anim.SetImageSequence(TImageSequenceList(TAbilityControl(AoWE.AoWHSSet.FAbilityControl).GetAbility(47).FImageSequences).ImageSequences[0]);
               Anim.FAnimationLevel := 27;
-              SpellHSMap^.PlaceHX(Anim,Army.Xhx,Army.Yhx,Army.Lhx);
+              AoWE.AoWHSMap.PlaceHX(Anim,Army.Xhx,Army.Yhx,Army.Lhx);
             end;
           end;
           Cloud := THexagonSprite(Level.GetField(Walk.X,Walk.Y).FindOwnedChild($2077E));
@@ -2225,7 +2226,7 @@ begin
       WalkToNextHN(Walk);
     end;
     if PlaySound then
-      TSFXLibrary(TAbilityControl(SpellHSSet^.FAbilityControl).GetAbility(47).
+      TSFXLibrary(TAbilityControl(AoWE.AoWHSSet.FAbilityControl).GetAbility(47).
         FSFXLibrary).Play(0);
   end;
   if A2 = 80 then begin FAnimation.Free; Result := False; end
@@ -2271,7 +2272,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -2319,7 +2320,7 @@ begin
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
     TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  TTokenManager(SpellHSMap^.FTokenManager).
+  TTokenManager(AoWE.AoWHSMap.FTokenManager).
     GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
@@ -2333,12 +2334,12 @@ var
   Resource: TEResource;
   Cloud: TSmokeCloud;
 begin
-  SpellHSMap^.ValidateObservation(TGlobalTargetSpellTE(A1).GetSource().FPlayer,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2);
+  AoWE.AoWHSMap.ValidateObservation(TGlobalTargetSpellTE(A1).GetSource().FPlayer,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2);
   if (TGlobalTargetSpellTE(A1).GetSource().FPlayer =
-    SpellObservedMap^.FSeatedPlayer) or
-    SpellHSMap^.Watching(TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2) then
-    TSFXLibrary(TSpellControl(SpellHSSet^.FSpellControl).GetSpell(TGlobalTargetSpellTE(A1).FEventSpellID).FCastSounds).Play(0);
-  Resource := TEResource(TMapObjectResourceList(TObject(SpellHSSet^.MapObjectResourceList)).FindChild($21243));
+    AoWE.AoWHSMap.FSeatedPlayer) or
+    AoWE.AoWHSMap.Watching(TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2) then
+    TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(TGlobalTargetSpellTE(A1).FEventSpellID).FCastSounds).Play(0);
+  Resource := TEResource(TMapObjectResourceList(TObject(AoWE.AoWHSSet.MapObjectResourceList)).FindChild($21243));
   if Resource <> nil then
   begin
     Cloud := TSmokeCloud(Resource.CreateResourceUser);
@@ -2348,10 +2349,10 @@ begin
       A2.FPlayer;
     TGlobalEnchantment(Cloud.FEnchantment).FEnchantmentManaUpkeep := Self.FManaUpkeep;
     Cloud.FDrifting := False;
-    if not SpellHSMap^.PlaceHX(Cloud,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,
+    if not AoWE.AoWHSMap.PlaceHX(Cloud,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,
       TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer) then
       Cloud.Free;
-    TSpellControl(SpellHSSet^.FSpellControl).GetSpell(Self.FSpellID).
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(Self.FSpellID).
       CastingDone(A2,Self.FBaseManaCost);
   end;
   Result := False;
@@ -2401,9 +2402,9 @@ end;
 
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  SpellIntensityTable := @GFXE.IntensityBlendTable;
-{$ENDIF}
+
+
+
 finalization
 
 end.

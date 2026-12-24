@@ -8,7 +8,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
 type
-  TTowerState = set of (tsRazed);
+  TTowerMode = set of (tmRazed);
   TTower = class;
   TTowerResource = class;
   TTowerConstructionControl = class;
@@ -17,7 +17,7 @@ type
   { TTower (instance size 64, VMT 557C31A8): $3C FState, bit 0 razed. }
   TTower = class(TPlayerStructure)
   public
-    FState: TTowerState;
+    FState: TTowerMode;
     F_Tower_3D: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
@@ -73,23 +73,23 @@ begin Result := 1; end;
 procedure TTower.UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData);
 begin
   inherited UpdateAITarget(Info, Data);
-  if not (tsRazed in FState) then
+  if not (tmRazed in FState) then
     case Info.Mode of
       tmFortify: if Info.Player = FPlayer then Data.Priority := 50;
     end;
 end;
 
 function TTower.GetRazed: Boolean;
-begin Result := tsRazed in FState; end;
+begin Result := tmRazed in FState; end;
 
 procedure TTower.SetRazed(Value: Boolean);
 begin
   if Value then
   begin
     SetPlayer(-1);
-    FState := FState + [tsRazed];
+    FState := FState + [tmRazed];
   end
-  else FState := FState - [tsRazed];
+  else FState := FState - [tmRazed];
   FImageIndex := GetTerrainTypeImage(FTerrainType);
 end;
 

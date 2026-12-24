@@ -7,7 +7,7 @@ unit AoWMsgReceiveDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWImage, AoWMemo, AoWVScroll, AoWWindow, EventLog;
+  Forms, IvMulti, AoWButton, AoWImage, AoWMemo, AoWVScroll, AoWWindow, EventLog;
 
 type
   TMsgReceiveDlg = class;
@@ -33,9 +33,12 @@ type
   end;
 
 
+var
+  MsgReceiveDlg: TMsgReceiveDlg;
+
 implementation
 
-uses AoWWinMan;
+uses Classes, AoWWinMan;
 
 procedure TMsgReceiveDlg.CloseClick;
 begin

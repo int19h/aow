@@ -7,9 +7,9 @@ unit RDungeon;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RExploreS, UnitIGrd;
+  Windows, Classes, Controls, Forms, StdCtrls, ComCtrls,
+  Engine, HSEngine, UnitIGrd, RMapObj, RMultiHx, RConstr, RExploreS;
 
 type
   TDungeonResourceEditForm = class;
@@ -41,8 +41,8 @@ type
 
 
 implementation
-
-uses AoWE, ExploreS, Dungeon, UnitFlt;
+uses
+  Dungeon, AoWE, UnitTabC, UnitFlt, RPlayerStructure;
 
 class function TDungeonResourceEditor.EditorClassID: Integer;
 begin Result := $2032B; end;

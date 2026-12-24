@@ -53,16 +53,16 @@ implementation
 type
   PAoWHSMap = ^TAoWHSMap;
   PBlendTables = ^TLookupBlendTableCollection100;
-{$IFDEF RUNTIME_PACKAGES}
-var
-  BlendTables: PBlendTables;
-{$ENDIF}
 
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-{$IFNDEF RUNTIME_PACKAGES}
-  BlendTables: PBlendTables = @GFXE.IntensityBlendTable;
-{$ENDIF}
+
+
+
+
+
+
+
+
+
 
 constructor TMagicSanctuaryOverlayHS.Create(AOwner: Engine.TECustomNode);
 begin
@@ -87,9 +87,9 @@ begin
   if Sequence <> nil then
   begin
     Blend := 50;
-    if (FFadeEndFrame <> -1) and (FFadeEndFrame > WorldMap^.Frame) then
+    if (FFadeEndFrame <> -1) and (FFadeEndFrame > AoWE.AoWHSMap.Frame) then
     begin
-      FramesLeft := FFadeEndFrame - WorldMap^.Frame;
+      FramesLeft := FFadeEndFrame - AoWE.AoWHSMap.Frame;
       if FramesLeft <= 20 then
         Inc(Blend, (10 - Abs(FramesLeft - 10)) * 3)
       else FFadeEndFrame := -1;
@@ -98,13 +98,13 @@ begin
     FrameIndex := Sequence.GetFrameIndex(0, 0);
     Sequence.ImageLibrary.Images[FrameIndex].ShowBlended(
       XhpSurf + Sequence.dXshift, YhpSurf + Sequence.dYshift,
-      SurfaceDesc, BlendTables^.LookupTables[Blend]);
+      SurfaceDesc, GFXE.IntensityBlendTable.LookupTables[Blend]);
   end;
 end;
 
 procedure TMagicSanctuaryOverlayHS.FadeUp;
 begin
-  FFadeEndFrame := WorldMap^.Frame + 20;
+  FFadeEndFrame := AoWE.AoWHSMap.Frame + 20;
 end;
 
 constructor TMagicSanctuary.Create(AOwner: Engine.TECustomNode);
@@ -116,7 +116,7 @@ end;
 
 destructor TMagicSanctuary.Destroy;
 begin
-  WorldMap^.DynamicVisibleHS.RemoveChild(FOverlayHS);
+  AoWE.AoWHSMap.DynamicVisibleHS.RemoveChild(FOverlayHS);
   FOverlayHS.Free;
   inherited Destroy;
 end;
@@ -170,9 +170,9 @@ end;
 
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  BlendTables := @GFXE.IntensityBlendTable;
-{$ENDIF}
+
+
+
 finalization
 
 end.

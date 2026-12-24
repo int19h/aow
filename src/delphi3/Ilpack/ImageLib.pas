@@ -1238,7 +1238,7 @@ type
     array directly (GFXE.TLookupBlendTableCollection100 +8), which the GFXE source declares
     private. }
 var
-  LibraryImageClasses: TList;
+  LibraryImageClasses: TList = nil;
 
 { TFastLoadFileStream }
 

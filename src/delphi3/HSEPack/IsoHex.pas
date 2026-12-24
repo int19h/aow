@@ -79,8 +79,8 @@ type
   { IsoHex.TUpperIsometricHexagonResource (instance size 56) }
   TUpperIsometricHexagonResource = class(TIsometricHexagonResource)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
@@ -95,8 +95,8 @@ type
   { IsoHex.TLowerIsometricHexagonResource (instance size 56) }
   TLowerIsometricHexagonResource = class(TIsometricHexagonResource)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

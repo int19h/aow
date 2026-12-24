@@ -7,7 +7,7 @@ unit AoWSendEmailGameDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWButton, AoWCheckBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, AoWSMTPDlg;
+  Classes, Forms, IvMulti, AoWE, EventLog, AoWButton, AoWCheckBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, AoWSMTPDlg;
 
 type
   TSendEmailGameDlg = class;
@@ -57,7 +57,10 @@ type
 
 
 
-implementation
+var
+  SendEmailGameDlg: TSendEmailGameDlg;
+
+implementation uses AoWReg;
 
 
 procedure TSendEmailGameDlg.FinishDialog;

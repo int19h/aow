@@ -7,7 +7,7 @@ unit AoWTCUnit;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWGauge, AoWButton, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox, AoWE, AoWTC;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AOWGauge, AoWButton, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
 
 type
   TTCUnit = class;
@@ -101,7 +101,7 @@ type
 var TCUnit: TTCUnit; procedure RefreshCombatUnit(Window: TTCUnit);
 implementation
 
-uses AoWExeForms, AoWComp, E3Globals, AoWWinMan, AoWInfoBanner, aowIntStr;
+uses SysUtils, AoWE, AoWTC, AoWWinMan, AoWInfoBanner, AoWIntStr, AoWTBWindow, AoWUnitWindow, AoWTargetSelection, AoWInfoWin, TCFCDlg, AoWNewTurnDialog, AoWMsgReceiveDlg, AoWHeroJoinDlg, AoWPartyJoin, AoWCityJoinDlg, AoWRelations, AoWCityRebelDlg, AoWArmyEventDlg, FastCombatWin;
 
 procedure TTCUnit.TCUnitWinResize;
 begin
@@ -165,8 +165,8 @@ begin
 end;
 
 
-type PCGeneral=^TGeneral; const CGeneral:PCGeneral=@AoWWinMan.General; procedure TTCUnit.UAbilLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); { GetMoves result kept in a local; dead subtraction of the typed constant pointer emits one extra General cell load. }
-var V:Integer; D:Integer; begin
+procedure TTCUnit.UAbilLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+begin
   if General.FCombatUnit <> nil then
   begin
     if (General.FCombatUnit.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) and
@@ -177,7 +177,7 @@ var V:Integer; D:Integer; begin
         GetCombatMode(General.FCombatUnit.FUnit.FUnit) in [cmShortRange..cmLongRange]) and
         (TTCAbility(General.FCombatUnit.FAbilities[UAbilLB.F188]).Ability <> $34) then Exit;
       with General.FCombatUnit.FUnit do
-        begin V:=FUnit.GetMoves; D:=Integer(CGeneral)-Integer(CGeneral); if V<=FMovePoints then Exit; end;
+        if FUnit.GetMoves <= FMovePoints then Exit;
     end;
     UAbilLB.F188 := -1;
   end;
@@ -194,7 +194,7 @@ end;
 procedure TTCUnit.CenterClick; begin General.PlayButtonSound(0); AoWCombatMap.CenterViewTo(General.FCombatUnit.GetXhx, General.FCombatUnit.GetYhx, General.FCombatUnit.GetLhx); AoWCombatMap.PlayCenterAnimation(General.FCombatUnit.GetXhx, General.FCombatUnit.GetYhx, General.FCombatUnit.GetLhx); end;
 procedure TTCUnit.CloseClick; begin General.PlayButtonSound(0); TCUnitWin.Visible := False; end;
 
-procedure RefreshCombatUnit(Window: TTCUnit); var AbilityInfo: TAbilityCombatInfo; SpellInfo: TSpellCombatInfo; U: TAbstractUnit; Hero: THero; begin if General.FCombatUnit <> nil then begin U := General.FCombatUnit.FUnit.FUnit; if U is THero then Hero := THero(U) else Hero := nil; if not Window.TCUnitWin.Visible then begin Window.UnitMana.Visible := False; AoWExeForms.TBWindow.TCUnitBtn.Visible := True; end; if Hero <> nil then begin if Hero.GetCastingPointsMax > 0 then begin Window.UnitMana.Visible := True; Window.UnitMana.Max := Hero.GetCastingPointsMax; Window.UnitMana.Position := Hero.GetCastingPoints; end; with Window.UnitFr do begin Alignment.TopOffset := 7; WinHeight := 54; end; end else with Window.UnitFr do begin Alignment.TopOffset := 0; WinHeight := 61; end; Window.UnitFr.FAligned := False; if U <> nil then begin if General.FCombatUnit.FSelectedAbility = -1 then begin Window.TCUnitPnl.Visible := True;
+procedure RefreshCombatUnit(Window: TTCUnit); var AbilityInfo: TAbilityCombatInfo; SpellInfo: TSpellCombatInfo; U: TAbstractUnit; Hero: THero; begin if General.FCombatUnit <> nil then begin U := General.FCombatUnit.FUnit.FUnit; if U is THero then Hero := THero(U) else Hero := nil; if not Window.TCUnitWin.Visible then begin Window.UnitMana.Visible := False; AoWTBWindow.TBWindow.TCUnitBtn.Visible := True; end; if Hero <> nil then begin if Hero.GetCastingPointsMax > 0 then begin Window.UnitMana.Visible := True; Window.UnitMana.Max := Hero.GetCastingPointsMax; Window.UnitMana.Position := Hero.GetCastingPoints; end; with Window.UnitFr do begin Alignment.TopOffset := 7; WinHeight := 54; end; end else with Window.UnitFr do begin Alignment.TopOffset := 0; WinHeight := 61; end; Window.UnitFr.FAligned := False; if U <> nil then begin if General.FCombatUnit.FSelectedAbility = -1 then begin Window.TCUnitPnl.Visible := True;
 Window.TCAbilPnl.Visible := False; Window.TargetSelPnl.Visible := False; Window.UHits.Text := IntToStr(U.GetHitPoints) + '/' + IntToStr(U.GetHits); Window.UMoves.Text := IntToStr(General.FCombatUnit.FUnit.FMovePoints) + '/' + IntToStr(U.GetMoves); Window.UAttack.Text := IntToStr(U.GetAttack); Window.UDamage.Text := IntToStr(U.GetDamage); Window.UDefense.Text := IntToStr(U.GetDefense); Window.UResistance.Text := IntToStr(U.GetResistance); Window.UMovesIcon.SetCurrent(General.MTtoInt(U.GetMoveTypes)); General.FCombatUnit.ListAbilities(Window.UAbilLB.Items, nil, nil); Window.UAbilLB.Selected := -1; Window.UAbilLB.F188 := -1; Window.UAbilLB.ListOffset := 0; end else if (General.FCombatUnit.FSelectedAbility = $34) and (General.FCombatUnit.FSelectedSpell > -1) then begin Window.TCUnitPnl.Visible := False; Window.TCAbilPnl.Visible := True; Window.TargetSelPnl.Visible := False;
 AoWHSSet.FSpellControl.GetSpell(General.FCombatUnit.FSelectedSpell).GetCombatInfo( General.FCombatUnit.FUnit.FUnit, SpellInfo); Window.AbilNameLbl.Text := AoWHSSet.FSpellControl.GetSpell(General.FCombatUnit.FSelectedSpell).FSpellName; if SpellInfo.Attack > 0 then Window.AbilAttLbl.Text := IntToStr(SpellInfo.Attack) else Window.AbilAttLbl.Text := '-'; if SpellInfo.Damage > 0 then Window.AbilDamLbl.Text := IntToStr(SpellInfo.Damage) else Window.AbilDamLbl.Text := '-'; Window.AbilStat.Items.Clear; if dtFire in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(FireRStr) + ' ' + TranslateRStr(DamageRStr)); if dtCold in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(ColdRStr) + ' ' + TranslateRStr(DamageRStr)); if dtLightning in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(LightningRStr) + ' ' + TranslateRStr(DamageRStr)); if dtMagic in SpellInfo.DamageTypes then
 Window.AbilStat.Items.Add(TranslateRStr(MagicRStr) + ' ' + TranslateRStr(DamageRStr)); if dtPoison in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(PoisonRStr) + ' ' + TranslateRStr(DamageRStr)); if dtDeath in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(DeathRStr) + ' ' + TranslateRStr(DamageRStr)); if dtHoly in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(HolyRStr) + ' ' + TranslateRStr(DamageRStr)); if dtPhysical in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(PhysicalRStr) + ' ' + TranslateRStr(DamageRStr)); if dtWall in SpellInfo.DamageTypes then Window.AbilStat.Items.Add(TranslateRStr(WallRStr) + ' ' + TranslateRStr(DamageRStr)); end else begin Window.TCUnitPnl.Visible := False; Window.TCAbilPnl.Visible := True; Window.TargetSelPnl.Visible := False;

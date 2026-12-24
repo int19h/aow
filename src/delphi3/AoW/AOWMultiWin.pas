@@ -7,7 +7,7 @@ unit AOWMultiWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWEdit, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWE, aowDPlayComp;
+  Forms, IvMulti, AoWButton, AoWEdit, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, aowDPlayComp;
 
 type
   TMultiWindow = class;
@@ -93,9 +93,12 @@ type
   end;
 
 
+var
+  MultiWindow: TMultiWindow;
+
 implementation
 
-uses E2GameFlow, AoWMessageDlg, AoWSelFactionWin, E3Globals, AoWWinMan, aowSetupEvents, AoWFileDialog, AoWExeForms, AoWScenSetup, ShellAPI, AoWPOP3Dlg;
+uses Windows, SysUtils, Classes, Sound, AoWE, AoWWinMan, AoWSetup, AoWReg, AoWPOP3Dlg, ShellAPI, AoWEmailSettingsDlg, AoWScenSetup, aowSetupEvents, AoWMessageDlg, AoWTitleScene, AoWFileDialog, AoWVideoDlg, AOWTitleWindow;
 
 var
   SessionRefreshDelay: Integer; { $45B170 }

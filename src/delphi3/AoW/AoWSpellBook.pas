@@ -7,7 +7,7 @@ unit AoWSpellBook;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWTC, EventLog, AoWComp, PageTurnCtrl, AoWBookWindow, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWPanel;
+  Classes, Forms, Engine, GFXE, IvMulti, AoWE, EventLog, AoWBookWindow, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWPanel;
 
 type
   TSpellBook = class;
@@ -190,9 +190,12 @@ type
   end;
 
 
+var
+  SpellBook: TSpellBook;
+
 implementation
 
-uses AoWUnit, E3Globals, AoWWinMan;
+uses Windows, SysUtils, ImageLib, Sound, AoWTC, PageTurnCtrl, AoWUnit, AoWWinMan, AOWWinManager, AoWMagic, AOWMultiWin;
 
 procedure TSpellBook.SpellBookCreate;
 var Defaults: TDoubleItem;
@@ -221,14 +224,14 @@ end;
 
 procedure TSpellBook.NextBtnClick;
 begin
-  Inc(FPage); UpdateSpellPages; Dlg.StartAnim(ptLeft);
+  Inc(FPage); UpdateSpellPages; Dlg.StartAnim(ptmLeft);
   Dlg.FPageTurn.FSpeed := 25;
   PlaySample('Sfx\Int\Pagef1.wav');
 end;
 
 procedure TSpellBook.PrevBtnClick;
 begin
-  Dec(FPage); UpdateSpellPages; Dlg.StartAnim(ptRight);
+  Dec(FPage); UpdateSpellPages; Dlg.StartAnim(ptmRight);
   Dlg.FPageTurn.FSpeed := 25;
   PlaySample('Sfx\Int\Pagef1.wav');
 end;
@@ -255,7 +258,7 @@ procedure TSpellBook.GlobalBtnClick(Sender: TObject);
 begin
   if (FSpellType <> stGlobal) or (FPage <> 0) or (FPageKind <> 1) then
   begin
-    if FPageKind = 0 then Dlg.StartAnim(ptLeft) else Dlg.StartAnim(ptRight);
+    if FPageKind = 0 then Dlg.StartAnim(ptmLeft) else Dlg.StartAnim(ptmRight);
     PlaySample('Sfx\Int\Pagef1.wav');
     FSpellType := stGlobal; FPage := 0; UpdateSpellPages; SetPageKind(1);
   end;
@@ -265,8 +268,8 @@ procedure TSpellBook.UnitBtnClick;
 begin
   if (FSpellType <> stUnit) or (FPage <> 0) or (FPageKind <> 1) then
   begin
-    if (FPageKind = 0) or (FSpellType = stGlobal) then Dlg.StartAnim(ptLeft)
-    else Dlg.StartAnim(ptRight);
+    if (FPageKind = 0) or (FSpellType = stGlobal) then Dlg.StartAnim(ptmLeft)
+    else Dlg.StartAnim(ptmRight);
     PlaySample('Sfx\Int\Pagef1.wav');
     FSpellType := stUnit; FPage := 0; UpdateSpellPages; SetPageKind(1);
   end;
@@ -276,7 +279,7 @@ procedure TSpellBook.CombatBtnClick;
 begin
   if (FSpellType <> stCombat) or (FPage <> 0) or (FPageKind <> 1) then
   begin
-    Dlg.StartAnim(ptLeft);
+    Dlg.StartAnim(ptmLeft);
     PlaySample('Sfx\Int\Pagef1.wav');
     FSpellType := stCombat; FPage := 0; UpdateSpellPages; SetPageKind(1);
   end;
@@ -286,7 +289,7 @@ procedure TSpellBook.InfoBtnClick(Sender: TObject);
 begin
   if FPageKind <> 0 then
   begin
-    Dlg.StartAnim(ptRight);
+    Dlg.StartAnim(ptmRight);
     PlaySample('Sfx\Int\Pagef1.wav');
     SetPageKind(0);
   end;

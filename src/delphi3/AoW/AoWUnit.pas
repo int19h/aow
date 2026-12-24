@@ -6,7 +6,7 @@ unit AoWUnit;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, DebMDlg, AoWReg, AoWTCReg;
+  Windows, Messages, Classes, Controls, Forms, GFXE, ImageLib, DisplayC, AoWE, DebMDlg;
 
 type
   TMainForm = class;
@@ -58,12 +58,21 @@ type
 var
   MainForm: TMainForm;
   DeferredSetupAction: Byte; { $45B2B5 }
+  ExitState: Byte absolute DeferredSetupAction; { $45B2B5; 0041FC14 }
   DisplayActivated: Boolean; { $45B2B4 }
+
+procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 
 implementation
 
-uses AoWExeForms, AoWWinMan, AoWComp, E2WindowLayout, E2Globals, E2GameFlow,
-  aowSetupEvents, AoWIntroScene, AOWTitleWindow, aowHelpWin, AoWVideoDlg, AOWMWindow, ActiveX, aowIntStr;
+uses
+  SysUtils, Dialogs, Engine, Sound, HSEngine, AoWReg, AoWTCReg, AoWWinMan, AoWIntStr, Scanner, AoWSetup, aowDPlayComp, AoWLabel, AoWVScroll, AoWEdit, AOWWinManager, AoWTutorialWin, AoWMagic, AoWIntroScene, AoWArenaDlg, AoWSoundDlg, AoWScenSetup, aowSetupEvents, AoWTitleScene, AoWFileDialog, AoWTCScanner, FastCombatWin, OverviewUnit, AoWCityScreen, AoWHeroInfoDlg, AOWPyreScrn, ProgDlg, AoWSWindow, AOWMWindow, AoWVideoDlg, AOWTitleWindow, AOWMultiWin, aowIntGfxMod, AOWDialogWin, FontMod, AoWTBWindow;
+
+procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
+begin
+  Form.FCursor := Abs(Cursor);
+end;
+
 
 procedure TMainForm.ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
 begin

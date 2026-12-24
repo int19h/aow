@@ -7,7 +7,7 @@ unit AoWArenaDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, Arena, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
+  Classes, Forms, GFXE, IvMulti, AoWComp, Arena, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
 
 type
   TArenaDlg = class;
@@ -63,12 +63,12 @@ type
 procedure ShowArena(Dialog: TArenaDlg; Event: TEnterArenaEventLog; Done: TExecuteDoneEvent);
 procedure ResetArena(Dialog: TArenaDlg);
 
+var
+  ArenaDlg: TArenaDlg;
+
 implementation
 
-uses AoWWinMan, E3Globals;
-
-
-
+uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AoWWinMan, FontMod, aowIntGfxMod, AOWWinManager;
 
 
 

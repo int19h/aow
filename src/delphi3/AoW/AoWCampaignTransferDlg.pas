@@ -7,7 +7,7 @@ unit AoWCampaignTransferDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWComp, AoWE, AoWBookWindow, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel;
+  Forms, GFXE, IvMulti, AoWComp, AoWBookWindow, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel;
 
 type
   TCampaignTransferDlg = class;
@@ -166,9 +166,12 @@ type
   end;
 
 
+var
+  CampaignTransferDlg: TCampaignTransferDlg;
+
 implementation
 
-uses E3Globals;
+uses Windows, SysUtils, Classes, Engine, ImageLib, Sound, AoWE, FontMod, aowIntGfxMod, AoWWorldMap, AoWVScroll;
 
 procedure TCampaignTransferDlg.BookStartClick(Sender: TObject);
 begin

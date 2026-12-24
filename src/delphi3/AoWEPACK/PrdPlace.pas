@@ -9,6 +9,8 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
 type
+  TProductionPlaceDefendersMode = (pdNone, pdWeak, pdAverage, pdStrong, pdRandom);
+  TProductionPlaceMode = (pmIdle, pmRazed);
   TProductionPlaceControl = class;
   TProductionPlace = class;
   TProductionPlaceResource = class;

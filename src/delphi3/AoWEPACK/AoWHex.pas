@@ -101,8 +101,8 @@ type
   end;
 
 const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
+
+
   SideHN: array[0..2] of Byte = (6, 1, 2);
   SideClear: array[0..2] of Byte = ($F6, $ED, $DB);
 
@@ -122,16 +122,16 @@ var
 begin
   if (Msg.HN = 0) and (GetTerrain(0) <> Msg.TerrainType) then
   begin
-    R := WorldSet^.HexagonControl.GetRndResource(Msg.TerrainType, FResource.ClassID);
+    R := AoWE.AoWHSSet.HexagonControl.GetRndResource(Msg.TerrainType, FResource.ClassID);
     if R <> nil then
     begin
       SetResource(R);
       UpdateTransitions;
-      WorldMap^.InvalidateStaticScene(TMapField(Owner).Xhx,
+      AoWE.AoWHSMap.InvalidateStaticScene(TMapField(Owner).Xhx,
         TMapField(Owner).Yhx, TMapField(Owner).Lhx);
     end
     else
-      FResource.Engine.HSSet.HexagonControl.Place(WorldMap^.MapContainer,
+      FResource.Engine.HSSet.HexagonControl.Place(AoWE.AoWHSMap.MapContainer,
         GetXhx, GetYhx, GetLhx, Msg.TerrainType);
   end;
 end;
@@ -140,10 +140,10 @@ procedure TAoWHexagon.TerrainChanged(const Msg: HSEngine.THSTerrainInfo);
 begin
   if Msg.TerrainType in [0, 6, 14] then
     if Smallint(Msg.TerrainType) <> 14 then
-      FResource.Engine.HSSet.HexagonControl.Place(WorldMap^.MapContainer,
+      FResource.Engine.HSSet.HexagonControl.Place(AoWE.AoWHSMap.MapContainer,
         GetXhx, GetYhx, GetLhx, Msg.TerrainType)
     else
-      FResource.Engine.HSSet.HexagonControl.Place(WorldMap^.MapContainer,
+      FResource.Engine.HSSet.HexagonControl.Place(AoWE.AoWHSMap.MapContainer,
         GetXhx, GetYhx, GetLhx, 0);
 end;
 
@@ -260,7 +260,7 @@ end;
 
 procedure TAoWBorderHexagon.UpdateMapField(const Info: HSEngine.THSMapFieldInfo);
 begin
-  if (Info.HN = 0) and (WorldMap^ <> nil) and (WorldMap^.FDay = 0) then
+  if (Info.HN = 0) and (AoWE.AoWHSMap <> nil) and (AoWE.AoWHSMap.FDay = 0) then
     TAoWFieldFlags(Pointer(Info.MapField)^).Flags :=
       TAoWFieldFlags(Pointer(Info.MapField)^).Flags and $FFFFF000;
 end;

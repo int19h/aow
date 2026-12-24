@@ -7,7 +7,7 @@ unit AoWCityRebelDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, City, WizardsTower, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow;
+  Classes, Forms, IvMulti, City, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow;
 
 type
   TCityRebelDlg = class;
@@ -42,9 +42,12 @@ type
   end;
 
 
+var
+  CityRebelDlg: TCityRebelDlg;
+
 implementation
 
-uses AoWWinMan, E3Globals;
+uses Windows, Engine, HSEngine, AoWE, AoWWinMan;
 
 procedure TCityRebelDlg.ClearEvent;
 var

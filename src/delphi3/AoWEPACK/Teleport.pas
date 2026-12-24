@@ -9,7 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Animation, AoWE;
 
 type
-  TTeleportState = set of (tsRazed, ts1, ts2, ts3, ts4, ts5, ts6, ts7);
+  TTeleportMode = set of (tmRazed);
   TTeleport = class;
   TTeleportResource = class;
 
@@ -21,7 +21,7 @@ type
     FDestinationX: Shortint;
     FDestinationY: Shortint;
     FDestinationL: Shortint;
-    FState: TTeleportState;
+    FState: TTeleportMode;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
@@ -72,9 +72,9 @@ type
     ImageIndex: Integer;
   end;
   TTeleportMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWHSSet = @AoWE.AoWHSSet;
+
+
+
 
 constructor TTeleport.Create(AOwner: Engine.TECustomNode);
 begin
@@ -96,7 +96,7 @@ end;
 
 procedure TTeleport.SetRazed(Value: Boolean);
 begin
-  if Value then FState := FState + [tsRazed] else FState := FState - [tsRazed];
+  if Value then FState := FState + [tmRazed] else FState := FState - [tmRazed];
   { needs: ILTer.TILTerrainMO.FImageIndex is private. }
   TTeleportImageFields(Pointer(Self)^).ImageIndex := GetTerrainTypeImage(TerrainType);
 end;
@@ -119,9 +119,9 @@ end;
 
 procedure TTeleport.MoveExclusive(const Info: HSEngine.THSSenderInfo);
 begin
-  if (Info.HN = 0) and not (tsRazed in FState) then
+  if (Info.HN = 0) and not (tmRazed in FState) then
     TMoveControl(Info.Sender).ExecuteExternalMove(TAoWMapField(Info.MapField),
-      TAoWMapField(WorldMap^.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL)), 0);
+      TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL)), 0);
 end;
 
 procedure TTeleport.ShowTeleportAnimations;
@@ -129,11 +129,11 @@ var
   Anim: TImageSequenceAnimation;
 begin
   Anim := TImageSequenceAnimation.Create(nil);
-  Anim.SetImageSequence(TImageSequenceList(WorldSet^.FImageSequences).ImageSequences[13]);
-  WorldMap^.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
+  Anim.SetImageSequence(TImageSequenceList(AoWE.AoWHSSet.FImageSequences).ImageSequences[13]);
+  AoWE.AoWHSMap.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
   Anim := TImageSequenceAnimation.Create(nil);
-  Anim.SetImageSequence(TImageSequenceList(WorldSet^.FImageSequences).ImageSequences[12]);
-  WorldMap^.PlaceHX(Anim, FDestinationX, FDestinationY, FDestinationL);
+  Anim.SetImageSequence(TImageSequenceList(AoWE.AoWHSSet.FImageSequences).ImageSequences[12]);
+  AoWE.AoWHSMap.PlaceHX(Anim, FDestinationX, FDestinationY, FDestinationL);
 end;
 
 procedure TTeleport.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
@@ -170,11 +170,11 @@ var
   OtherArmy: TArmyHS;
 begin
   Result := False;
-  if (FDestinationL >= 0) and (FDestinationL < WorldMap^.MapContainer.LevelCount) and
-    (FDestinationX >= 0) and (FDestinationX < WorldMap^.MapContainer.Width) and
-    (FDestinationY >= 0) and (FDestinationY < WorldMap^.MapContainer.Height) then
+  if (FDestinationL >= 0) and (FDestinationL < AoWE.AoWHSMap.MapContainer.LevelCount) and
+    (FDestinationX >= 0) and (FDestinationX < AoWE.AoWHSMap.MapContainer.Width) and
+    (FDestinationY >= 0) and (FDestinationY < AoWE.AoWHSMap.MapContainer.Height) then
   begin
-    Field := TAoWMapField(WorldMap^.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL));
+    Field := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL));
     if TArmy(ArmyHS.FArmy).ValidTerrain(Field.TerrainType, Field.OverlayType) then
     begin
       OtherArmy := Field.GetArmyHS;
@@ -194,7 +194,7 @@ begin
   ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
   { Original only checks destination X here; X=0 is rejected. }
   Result := (ArmyHS <> nil) and (Player = ArmyHS.FArmy.FPlayer) and
-    not (tsRazed in FState) and (FDestinationX > 0);
+    not (tmRazed in FState) and (FDestinationX > 0);
 end;
 
 function TTeleport.Teleport(Player: Shortint): Boolean; { Unmatched: tried make player parameter addressable. }

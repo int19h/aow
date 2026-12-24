@@ -5,9 +5,9 @@ unit FaceSel;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWDlg, AoWE;
+  Windows, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
+  Grids, ComCtrls, ImageLib, Engine, AoWE, IvMulti, AoWDlg;
 
 type
   TFaceSelectionDlg = class;
@@ -38,7 +38,7 @@ type
 
 
 implementation
-
+uses AoWReg, SelAbDlg;
 procedure TFaceSelectionDlg.SetFaceIndex(Index: Integer);
 var InputIndex, Found: Integer; begin InputIndex := Index;
   FSelectedIndex := InputIndex;

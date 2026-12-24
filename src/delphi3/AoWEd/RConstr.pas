@@ -5,9 +5,9 @@ unit RConstr;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Buttons, RMultiHx, SpinEdit, UnitIGrd, AoWE;
+  Windows, Classes, Controls, Forms, StdCtrls, ExtCtrls, Buttons, GFXE,
+  ComCtrls, Engine, Sound, HSEngine, AoWE, UnitIGrd, SpinEdit, RMapObj, RMultiHx;
 
 type
   TConstructionResourceEditForm = class;
@@ -57,8 +57,8 @@ type
 
 
 implementation
-
-uses UnitFlt;
+uses
+  UnitTabC, UnitFlt;
 
 class function TConstructionResourceEditor.EditorClassID: Integer;
 begin

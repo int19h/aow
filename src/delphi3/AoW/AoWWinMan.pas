@@ -7,7 +7,7 @@ unit AoWWinMan;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AoWWindow, AoWTC, City, PrdPlace, ExploreS, Sign, AOWToolTip, AOWWinManager;
+  Classes, Forms, Engine, AoWE, AoWWindow, AoWTC, City, PrdPlace, Sign, AOWToolTip, AOWWinManager;
 
 type
   TGeneral = class;
@@ -72,9 +72,14 @@ procedure LoadCampaign(Controller: TGeneral; Name: string);
 
 procedure StartGame(Controller: TGeneral);
 
+procedure SaveGame(Controller: TGeneral; Name: string);
+procedure SaveCampaign(Controller: TGeneral; Name: string);
+function HasModalWindow(Controller: TGeneral): Boolean;
+procedure RestoreWindowLayout(Controller: TObject);
+
 implementation
 
-uses AoWVideoDlg, E2Globals, AOWMWindow, AoWUnit, AoWRealm, aowSetupEvents, aowDPlayComp, E1Globals, E2CampaignSupport, E3Globals, AoWListBox, AoWUnitBanner, AoWInfoBanner, AOWDialogWin, AoWProgressDialog, AoWExeForms, E1GameFlow, E2GameFlow, aowIntStr;
+uses Windows, SysUtils, AoWReg, Sound, HSEngine, AoWComp, AoWListBox, AoWIntStr, AoWLabel, AOWGauge, AOWMenu, AoWWinGeneric, AoWTabPanel, TurnButton, CMapCtrl, aowDPlayComp, Scanner, AoWComboBox, AoWBookWindow, AoWRealm, WMCampaign, FileCtrl, AowUserWindow, StartMenu, AoWInfoBanner, AOWControlWin, AoWUnitWindow, FontMod, AoWEmailSettingsDlg, AoWArnoLine, AoWInfoWin, AoWPInfoWin, AoWTCUnit, AoWMagic, AoWSoundDlg, AoWProgressDialog, AOWChatWin, aowSetupEvents, AoWTitleScene, AoWWorldMap, AoWTCScanner, AoWSWindow, AOWMWindow, AoWVideoDlg, AOWTitleWindow, aowMapEvents, AoWUnitBanner, AOWDialogWin, AoWPWindows, AoWTBWindow, AoWUnit;
 
 procedure TGeneral.PlayButtonSound(Kind: Byte);
 begin
@@ -341,9 +346,9 @@ end;
 procedure TGeneral.MapProgress(Sender: TEObject; const Message: string; Progression: Integer);
 { conflict: procedure TGeneral.MapProgress(Sender: TObject; const Text: string; Position: Integer); }
 begin
-  E2Globals.ProgressDialog.StatusLbl.Text := Message;
-  E2Globals.ProgressDialog.Bar.Position := Progression;
-  E2Globals.ProgressDialog.ProgDlg.FSurfaceValid := False;
+  AoWProgressDialog.ProgressDialog.StatusLbl.Text := Message;
+  AoWProgressDialog.ProgressDialog.Bar.Position := Progression;
+  AoWProgressDialog.ProgressDialog.ProgDlg.FSurfaceValid := False;
   General.Manager.DrawSurface(AoWUnit.MainForm.Display.ActiveDC.GetSurface(1));
   AoWUnit.MainForm.Display.ActiveDC.BltSurface(AoWUnit.MainForm.Display.FSurfaceIndex);
 end;
@@ -498,19 +503,19 @@ end;
 procedure LoadGame(Controller: TGeneral; Name: string);
 begin
   if AoWHSMap <> nil then AoWEngine.CloseHSM(nil);
-  E2Globals.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
-  E2Globals.ProgressDialog.StatusLbl.Text := '';
-  E2Globals.ProgressDialog.Bar.Position := 0;
-  E2Globals.ProgressDialog.Bar.Max := 100;
-  E2Globals.ProgressDialog.ProgDlg.Visible := True;
-  if not E2Globals.TitleScene.Window.Visible then General.Manager.OverlayPriority := 5000;
+  AoWProgressDialog.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
+  AoWProgressDialog.ProgressDialog.StatusLbl.Text := '';
+  AoWProgressDialog.ProgressDialog.Bar.Position := 0;
+  AoWProgressDialog.ProgressDialog.Bar.Max := 100;
+  AoWProgressDialog.ProgressDialog.ProgDlg.Visible := True;
+  if not AoWTitleScene.TitleScene.Window.Visible then General.Manager.OverlayPriority := 5000;
   SongPlayer.Stop(False);
   SongPlayer.Songs.Clear;
   FadeMusicVolume(0, 1);
   AoWEngine.LoadHSM(Name, False, Controller.MapProgress);
   if AoWEngine.FDemo and (AoWHSMap <> nil) and not AoWHSMap.FShowAllPlayers then Controller.ReturnToTitle;
   General.Manager.OverlayPriority := 0;
-  E2Globals.ProgressDialog.ProgDlg.Visible := False;
+  AoWProgressDialog.ProgressDialog.ProgDlg.Visible := False;
 end;
 
 procedure LoadCampaign(Controller: TGeneral; Name: string);
@@ -520,23 +525,23 @@ begin
   if AoWEngine.FCampaign <> nil then
     if AoWEngine.FCampaign.FScenarioStarted then
     begin
-      E2Globals.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
-      E2Globals.ProgressDialog.StatusLbl.Text := '';
-      E2Globals.ProgressDialog.Bar.Position := 0;
-      E2Globals.ProgressDialog.Bar.Max := 100;
-      E2Globals.ProgressDialog.ProgDlg.Visible := True;
-      if not E2Globals.TitleScene.Window.Visible then General.Manager.OverlayPriority := 5000;
+      AoWProgressDialog.ProgressDialog.Title.Text := TranslateRStr(LoadingRStr) + ' ' + ExtractFileName(Name) + '...';
+      AoWProgressDialog.ProgressDialog.StatusLbl.Text := '';
+      AoWProgressDialog.ProgressDialog.Bar.Position := 0;
+      AoWProgressDialog.ProgressDialog.Bar.Max := 100;
+      AoWProgressDialog.ProgressDialog.ProgDlg.Visible := True;
+      if not AoWTitleScene.TitleScene.Window.Visible then General.Manager.OverlayPriority := 5000;
       SongPlayer.Stop(False);
       SongPlayer.Songs.Clear;
       FadeMusicVolume(0, 1);
       AoWEngine.LoadCampaignMap(Controller.MapProgress);
       General.Manager.OverlayPriority := 0;
-      E2Globals.ProgressDialog.ProgDlg.Visible := False;
+      AoWProgressDialog.ProgressDialog.ProgDlg.Visible := False;
     end
     else
     begin
-      E2Globals.TitleScene.HideScene;
-      ShowCampaignMap(E1Globals.WorldMap);
+      AoWTitleScene.TitleScene.HideScene;
+      ShowCampaignMap(AoWWorldMap.WorldMap);
     end;
 end;
 
@@ -559,70 +564,346 @@ begin
     else SongPlayer.Songs.Add('Songs\Heartwoo.it');
   end;
   SongPlayer.Play(0);
-  SetMusicVolume(AoWExeForms.SoundDlg.MusicVolume.Position);
-  E1Globals.PopupWindows.OverViewsMenu.Items.Clear;
-  E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(BackgroundRStr));
-  if AoWEngine.FCampaign <> nil then E1Globals.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(CampaignRStr));
-  E2Globals.TitleScene.Window.Visible := False;
-  E3Globals.TitleWindow.TitleWin.Visible := False;
-  AoWExeForms.TBWindow.TaskWindow.Visible := True;
-  E3Globals.MWindow.MapWindow.Visible := True;
-  AoWExeForms.SWindow.ScannerWindow.Visible := True;
-  E3Globals.MWindow.MapViewer.HSMap := AoWHSMap;
-  AoWExeForms.SWindow.Scanner.SetMap(AoWHSMap);
-  AoWExeForms.SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(0));
-  AoWExeForms.TBWindow.TurnButton.FButtonChecked := False;
-  AoWExeForms.TBWindow.ChatBtn.Visible := SetupEvents.DPlay.Connected;
+  SetMusicVolume(AoWSoundDlg.SoundDlg.MusicVolume.Position);
+  AoWPWindows.PopupWindows.OverViewsMenu.Items.Clear;
+  AoWPWindows.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(BackgroundRStr));
+  if AoWEngine.FCampaign <> nil then AoWPWindows.PopupWindows.OverViewsMenu.Items.Add(TranslateRStr(CampaignRStr));
+  AoWTitleScene.TitleScene.Window.Visible := False;
+  AOWTitleWindow.TitleWindow.TitleWin.Visible := False;
+  AoWTBWindow.TBWindow.TaskWindow.Visible := True;
+  AOWMWindow.MWindow.MapWindow.Visible := True;
+  AoWSWindow.SWindow.ScannerWindow.Visible := True;
+  AOWMWindow.MWindow.MapViewer.HSMap := AoWHSMap;
+  AoWSWindow.SWindow.Scanner.SetMap(AoWHSMap);
+  AoWSWindow.SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(0));
+  AoWTBWindow.TBWindow.TurnButton.FButtonChecked := False;
+  AoWTBWindow.TBWindow.ChatBtn.Visible := SetupEvents.DPlay.Connected;
   General.Manager.FAligned := False;
-  with AoWExeForms.SWindow.Scanner do
+  with AoWSWindow.SWindow.Scanner do
   begin
     FPreviousWidth := 0;
     FIncremental := False;
     FSized := False;
   end;
-  AoWExeForms.SWindow.ScannerTab.Items.Clear;
-  AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(SurfaceRStr));
-  if AoWHSMap.MapContainer.LevelCount > 1 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(CavernsRStr));
-  if AoWHSMap.MapContainer.LevelCount > 2 then AoWExeForms.SWindow.ScannerTab.Items.Add(TranslateRStr(DepthsRStr));
-  AoWExeForms.SWindow.ScannerTab.Selected := 0;
-  with AoWExeForms.SWindow.ScannerTab do FSized := False;
-  AoWExeForms.SWindow.Scanner.SetTWidth(0);
-  AoWExeForms.SWindow.Scanner.SetTHeight(0);
-  AoWExeForms.SWindow.Scanner.SetTLeft(-1);
-  AoWExeForms.SWindow.Scanner.SetTTop(-1);
-  AoWExeForms.SWindow.Scanner.FUpdateStep := -1;
-  AoWExeForms.SWindow.Scanner.SetMap(AoWHSMap);
-  AoWExeForms.SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(0));
-  E3Globals.MWindow.MapViewer.HSMap := AoWHSMap;
-  TMWindow(Pointer(@E3Globals.MWindow)^).MapViewer.SceneWidth := TMWindow(Pointer(@E3Globals.MWindow)^).MapWindow.WinWidth - 24;
-  TMWindow(Pointer(@E3Globals.MWindow)^).MapViewer.SceneHeight := TMWindow(Pointer(@E3Globals.MWindow)^).MapWindow.WinHeight - 24;
+  AoWSWindow.SWindow.ScannerTab.Items.Clear;
+  AoWSWindow.SWindow.ScannerTab.Items.Add(TranslateRStr(SurfaceRStr));
+  if AoWHSMap.MapContainer.LevelCount > 1 then AoWSWindow.SWindow.ScannerTab.Items.Add(TranslateRStr(CavernsRStr));
+  if AoWHSMap.MapContainer.LevelCount > 2 then AoWSWindow.SWindow.ScannerTab.Items.Add(TranslateRStr(DepthsRStr));
+  AoWSWindow.SWindow.ScannerTab.Selected := 0;
+  with AoWSWindow.SWindow.ScannerTab do FSized := False;
+  AoWSWindow.SWindow.Scanner.SetTWidth(0);
+  AoWSWindow.SWindow.Scanner.SetTHeight(0);
+  AoWSWindow.SWindow.Scanner.SetTLeft(-1);
+  AoWSWindow.SWindow.Scanner.SetTTop(-1);
+  AoWSWindow.SWindow.Scanner.FUpdateStep := -1;
+  AoWSWindow.SWindow.Scanner.SetMap(AoWHSMap);
+  AoWSWindow.SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(0));
+  AOWMWindow.MWindow.MapViewer.HSMap := AoWHSMap;
+  TMWindow(Pointer(@AOWMWindow.MWindow)^).MapViewer.SceneWidth := TMWindow(Pointer(@AOWMWindow.MWindow)^).MapWindow.WinWidth - 24;
+  TMWindow(Pointer(@AOWMWindow.MWindow)^).MapViewer.SceneHeight := TMWindow(Pointer(@AOWMWindow.MWindow)^).MapWindow.WinHeight - 24;
   AoWHSMap.Activate;
-  AoWExeForms.RealmWin.Dlg.Visible := False;
-  E1Globals.MapEvents.TheMapArmyDeselected(nil);
-  E1Globals.MapEvents.TheMapStructureDeselected(nil);
-  AoWExeForms.TBWindow.UpdatePlayerIndicator;
-  AoWExeForms.PInfoW.UpdatePlayer;
+  AoWRealm.RealmWin.Dlg.Visible := False;
+  aowMapEvents.MapEvents.TheMapArmyDeselected(nil);
+  aowMapEvents.MapEvents.TheMapStructureDeselected(nil);
+  AoWTBWindow.TBWindow.UpdatePlayerIndicator;
+  AoWPInfoWin.PInfoW.UpdatePlayer;
   if msActivated in AoWHSMap.Status then
-    with AoWExeForms.TBWindow.TurnButton do
+    with AoWTBWindow.TBWindow.TurnButton do
       if AoWHSMap.FSeatedPlayer <> -1 then
       begin
         FLastPlayer := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace;
         if FLastPlayer = -1 then FLastPlayer := 12;
         FCurPlayer := FLastPlayer;
         FAnimationFrame := FCurPlayer * 7;
-        AoWExeForms.TBWindow.CurP.Visible := AoWHSMap.FPlayMode = pmTurn;
+        AoWTBWindow.TBWindow.CurP.Visible := AoWHSMap.FPlayMode = pmTurn;
       end
       else
       begin
         FCurPlayer := 12;
         FLastPlayer := FCurPlayer;
         FAnimationFrame := FCurPlayer * 7;
-        AoWExeForms.TBWindow.CurP.Visible := False;
+        AoWTBWindow.TBWindow.CurP.Visible := False;
       end;
-  AoWExeForms.TBWindow.FWorldClockDelay := 0;
-  AoWExeForms.TBWindow.ChatBtn.ILIndexUp := 14;
-  AoWExeForms.TBWindow.FChatFlash := 0;
-  TVideoDialog(Pointer(@AoWExeForms.VideoDialog)^).SetSceneSize(TVideoDialog(Pointer(@AoWExeForms.VideoDialog)^).FDisplayWidth, TVideoDialog(Pointer(@AoWExeForms.VideoDialog)^).FDisplayHeight);
+  AoWTBWindow.TBWindow.FWorldClockDelay := 0;
+  AoWTBWindow.TBWindow.ChatBtn.ILIndexUp := 14;
+  AoWTBWindow.TBWindow.FChatFlash := 0;
+  TVideoDialog(Pointer(@AoWVideoDlg.VideoDialog)^).SetSceneSize(TVideoDialog(Pointer(@AoWVideoDlg.VideoDialog)^).FDisplayWidth, TVideoDialog(Pointer(@AoWVideoDlg.VideoDialog)^).FDisplayHeight);
+end;
+
+
+procedure SaveCampaign(Controller: TGeneral; Name: string);
+begin
+  AoWHSMap.SaveGame(Name); { Original campaign-save command uses the map save routine. }
+end;
+
+
+procedure SaveGame(Controller: TGeneral; Name: string);
+begin
+  AoWHSMap.SaveGame(Name);
+end;
+
+
+function HasModalWindow(Controller: TGeneral): Boolean;
+var
+  I: Integer;
+  Window: TAOWWindow;
+begin
+  Result := False;
+  I := Controller.Manager.FChildren.Count - 1;
+  while I >= 0 do
+  begin
+    Window := TAOWWindow(Controller.Manager.FChildren[I]);
+    if (Window <> MWindow.MapWindow) and Window.Modal and Window.Visible then
+    begin Result := True; I := -1; end
+    else Dec(I);
+  end;
+end;
+
+
+procedure RestoreWindowLayout(Controller: TObject); { Tried addressable rectangle to force width reloads; no exact match. }
+var
+  R: TRect;
+begin
+  R := AoWEngine.FRegistry.GetRectangle(6);
+  with SWindow.ScannerWindow do
+    if R.Right <> 0 then
+    begin
+      Alignment.TopOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.TopOffset := 0;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(0);
+  with PInfoW.PInfoWin do
+    if R.Right <> 0 then
+    begin
+      Alignment.BottomOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.BottomOffset := 0;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(2);
+  with UnitWindow.UnitWin do
+    if R.Right <> 0 then
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awLeft;
+        AlignHeight := ahTop;
+        TopOffset := R.Top;
+        LeftOffset := R.Left;
+      end;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awCenter;
+        AlignHeight := ahCenter;
+      end;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(3);
+  R := AoWEngine.FRegistry.GetRectangle(4);
+  R := AoWEngine.FRegistry.GetRectangle(5);
+  with RealmWin.Dlg do
+    if R.Right <> 0 then
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awLeft;
+        AlignHeight := ahTop;
+        TopOffset := R.Top;
+        LeftOffset := R.Left;
+      end;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      with Alignment do BottomOffset := TBWindow.TaskWindow.WinHeight;
+      with Alignment do
+      begin
+        LeftOffset := 0;
+        RightOffset := SWindow.ScannerWindow.WinWidth;
+        AlignWidth := awBoth;
+        AlignHeight := ahBottom;
+      end;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(13);
+  with MagicWin.Dlg do
+    if R.Right <> 0 then
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awLeft;
+        AlignHeight := ahTop;
+        TopOffset := R.Top;
+        LeftOffset := R.Left;
+      end;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      with Alignment do BottomOffset := TBWindow.TaskWindow.WinHeight;
+      with Alignment do
+      begin
+        LeftOffset := 0;
+        RightOffset := SWindow.ScannerWindow.WinWidth;
+        AlignWidth := awBoth;
+        AlignHeight := ahBottom;
+      end;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(1);
+  with ControlWin.ControlWindow do
+    if R.Right <> 0 then
+    begin
+      Alignment.TopOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.TopOffset := SWindow.ScannerWindow.WinHeight;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(7);
+  with IWindow.InfoWin do
+    if R.Right <> 0 then
+    begin
+      Alignment.TopOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.TopOffset := SWindow.ScannerWindow.WinHeight;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(8);
+  with ChatWindow.ChatWin do
+    if R.Right <> 0 then
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awLeft;
+        BottomOffset := R.Top;
+        LeftOffset := R.Left;
+      end;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      with Alignment do
+      begin
+        AlignWidth := awBoth;
+        LeftOffset := 0;
+        RightOffset := SWindow.ScannerWindow.MinWidth;
+        BottomOffset := TBWindow.TaskWindow.WinHeight;
+      end;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(12);
+  with TCScanner.TCScannerWin do
+    if R.Right <> 0 then
+    begin
+      Alignment.TopOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.TopOffset := 0;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(10);
+  with TCUnit.TCUnitWin do
+    if R.Right <> 0 then
+    begin
+      Alignment.BottomOffset := R.Top;
+      Alignment.RightOffset := R.Left;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      Alignment.BottomOffset := 0;
+      Alignment.RightOffset := 0;
+      WinWidth := MinWidth;
+      WinHeight := MinHeight;
+    end;
+  R := AoWEngine.FRegistry.GetRectangle(11);
+  if R.Right <> 0 then
+    begin
+    MWindow.FMapRect := R;
+    MWindow.FMapAlignHeight := ahTop;
+    MWindow.FMapAlignWidth := awLeft;
+  end
+    else
+    begin
+    MWindow.FMapAlignHeight := ahBoth;
+    MWindow.FMapAlignWidth := awBoth;
+    MWindow.FMapRect := Rect(0, 0, TCScanner.TCScannerWin.MinWidth, TBWindow.TaskWindow.WinHeight);
+  end;
+  R := AoWEngine.FRegistry.GetRectangle(9);
+  with MWindow.MapWindow do
+    if R.Right <> 0 then
+    begin
+      with Alignment do
+      begin
+        AlignHeight := ahTop;
+        AlignWidth := awLeft;
+        TopOffset := R.Top;
+        LeftOffset := R.Left;
+      end;
+      WinWidth := R.Right;
+      WinHeight := R.Bottom;
+    end
+    else
+    begin
+      with Alignment do
+      begin
+        AlignHeight := ahBoth;
+        AlignWidth := awBoth;
+        TopOffset := 0;
+        LeftOffset := 0;
+        RightOffset := SWindow.ScannerWindow.MinWidth;
+        BottomOffset := TBWindow.TaskWindow.WinHeight;
+      end;
+    end;
 end;
 
 end.

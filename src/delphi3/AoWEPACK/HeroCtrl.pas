@@ -10,6 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
 type
+  THeroSortMode = (hsmName, hsmLevel);
   THeroControlGrid = class;
 
 
@@ -23,7 +24,7 @@ type
     FUnplacedOnly: Boolean; { +$1E3 }
     FStream: TMemoryStream; { +$1E4 }
     FMap: TAoWHSMap; { +$1E8 }
-    FSort: Byte; { +$1EC }
+    FSort: THeroSortMode; { +$1EC }
     FReserved1ED: array[0..2] of Byte;
     FOnUnselect: TNotifyEvent; { +$1F0 }
     destructor Destroy; override;
@@ -41,8 +42,8 @@ type
     procedure SortOnName;
     procedure SortOnLevel;
     procedure DeleteHero;
-    procedure RemoveFromMap; published property SelectionEnabled; public
-  published property EditHeroEnabled: Boolean read FReservedDisplay write FReservedDisplay; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnlyFreeHeroes: Boolean read FUnplacedOnly write FUnplacedOnly; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnDblClick; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowHeroLevel: Boolean read FShowLevel write FShowLevel; property Font; end;
+    procedure RemoveFromMap;
+  published property EditHeroEnabled: Boolean read FReservedDisplay write FReservedDisplay; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnlyFreeHeroes: Boolean read FUnplacedOnly write FUnplacedOnly; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnDblClick; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowHeroLevel: Boolean read FShowLevel write FShowLevel; property Font; end;
 
 procedure Register;
 
@@ -106,7 +107,7 @@ begin
   ScrollBars := ssVertical;
   FIndices := TIntegerList.Create;
   FStream := TMemoryStream.Create;
-  FSort := 0;
+  FSort := hsmName;
 end;
 
 destructor THeroControlGrid.Destroy;
@@ -211,7 +212,7 @@ begin
         if not (Hero is TLeader) then
           if not FUnplacedOnly or (Hero.Owner = nil) then FIndices.Add(I);
     end;
-    end; case FSort of
+    end; case Byte(FSort) of
     0: FIndices.Sort(HeroControlCompareName);
     1: FIndices.Sort(HeroControlCompareLevel);
   end;
@@ -222,18 +223,18 @@ end;
 
 procedure THeroControlGrid.SortOnName;
 begin
-  if FSort <> 0 then
+  if FSort <> hsmName then
   begin
-    FSort := 0;
+    FSort := hsmName;
     UpdateHeroes;
   end;
 end;
 
 procedure THeroControlGrid.SortOnLevel;
 begin
-  if FSort <> 1 then
+  if FSort <> hsmLevel then
   begin
-    FSort := 1;
+    FSort := hsmLevel;
     UpdateHeroes;
   end;
 end;

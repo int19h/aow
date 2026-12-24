@@ -5,9 +5,9 @@ unit EFarm;
   TFarmEditForm $238 bytes; inherited $20C is the farm. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Farm, AoWE, EConstr;
+  SysUtils, Classes, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, Engine, Farm, AoWE, EAoWMO, EConstr, AoWMapEF;
 
 type
   TFarmEditForm = class;

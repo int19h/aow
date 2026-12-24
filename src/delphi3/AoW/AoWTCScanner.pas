@@ -7,7 +7,7 @@ unit AoWTCScanner;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow, Scanner;
+  Forms, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow, Scanner;
 
 type
   TTCScanner = class;
@@ -31,9 +31,12 @@ type
   end;
 
 
+var
+  TCScanner: TTCScanner;
+
 implementation
 
-uses AoWE, AoWWinMan, E3Globals;
+uses Classes, HSEngine, AoWE, AoWWinMan, AOWMWindow;
 
 procedure TTCScanner.ScannerChangeTileBox;
 begin

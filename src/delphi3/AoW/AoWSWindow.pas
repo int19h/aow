@@ -6,7 +6,7 @@ unit AoWSWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWTabPanel, AoWWindow, Scanner;
+  Classes, Controls, Forms, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWTabPanel, AoWWindow, Scanner;
 
 type
   TSWindow = class;
@@ -46,7 +46,7 @@ var
 
 implementation
 
-uses AoWE, AoWWinMan, AoWExeForms, AOWMWindow, aowHelpWin;
+uses HSEngine, AoWE, AoWWinMan, aowHelpWin, AOWMWindow;
 
 procedure TSWindow.ScannerTabChange;
 begin

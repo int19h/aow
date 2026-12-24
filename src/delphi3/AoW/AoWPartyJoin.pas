@@ -7,7 +7,7 @@ unit AoWPartyJoin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
 
 type
   TPartyJoinDlg = class;
@@ -66,9 +66,12 @@ type
   end;
 
 
+var
+  PartyJoinDlg: TPartyJoinDlg;
+
 implementation
 
-uses AoWWinMan, aowIntGfxMod, E3Globals;
+uses Engine, ImageLib, AoWWinMan, aowIntGfxMod, AOWControlWin, AoWUnitWindow;
 
 function TPartyJoinDlg.ValidateJoin: Boolean;
 begin

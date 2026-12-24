@@ -7,11 +7,11 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 type
   TSetupPackage = class;
-  TSetupPlayerBehavior = record
-    PlayerType: Byte;
-    Reserved: array[0..2] of Byte;
+  TPlayerSetupID = record
+    PlayerType: TPlayerType;
     Flags: Integer;
   end;
+  TSetupPlayerBehavior = TPlayerSetupID;
   TRemotePlayer = class;
   TRemotePlayerList = class;
   TPlayerSetupSettings = class;
@@ -209,6 +209,15 @@ type
     property OnEjectPlayer: TEjectPlayerEvent read FOnEjectPlayer write FOnEjectPlayer; property OnIncompatibleVersion: TIncompatibleVersionEvent read FOnIncompatibleVersion write FOnIncompatibleVersion; property OnSendingMaps: TSetupControlEvent read FOnSendingMaps write FOnSendingMaps; end;
 procedure RegisterSetupClasses(AEngine: TEngine);
 procedure Register;
+const
+  pidFree: TPlayerSetupID = (PlayerType: ptFree; Flags: 0);
+  pidHuman: TPlayerSetupID = (PlayerType: ptHuman; Flags: 0);
+  pidCPU1: TPlayerSetupID = (PlayerType: ptCPU1; Flags: 0);
+  pidCPU2: TPlayerSetupID = (PlayerType: ptCPU2; Flags: 0);
+  pidCPU3: TPlayerSetupID = (PlayerType: ptCPU3; Flags: 0);
+  pidCPU4: TPlayerSetupID = (PlayerType: ptCPU4; Flags: 0);
+  pidCPU5: TPlayerSetupID = (PlayerType: ptCPU5; Flags: 0);
+  pidIdependent: TPlayerSetupID = (PlayerType: ptIndependent; Flags: 0);
 implementation
 type
   TLeaderSetupView = class(TObject)
@@ -223,15 +232,6 @@ type
     Reserved: array[4..$5F] of Byte;
     Name: string;
   end;
-const
-  CPUBehavior: TSetupPlayerBehavior = (PlayerType: 1; Reserved: (0,0,0); Flags: 0);
-  FreeBehavior: TSetupPlayerBehavior = (PlayerType: 5; Reserved: (0,0,0); Flags: 0);
-  DefaultBehavior: TSetupPlayerBehavior = (PlayerType: 0; Reserved: (0,0,0); Flags: 0);
-  DefaultOriginalBehavior: TSetupPlayerBehavior = (PlayerType: 5; Reserved: (0,0,0); Flags: 0);
-
-
-
-
 
 
 
@@ -297,8 +297,8 @@ constructor TPlayerSetupSettings.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FStatus := [];
-  FBehavior := DefaultBehavior;
-  FOriginalBehavior := DefaultOriginalBehavior;
+  FBehavior := pidHuman;
+  FOriginalBehavior := pidFree;
   FLeader := TLeader.Create(nil);
 end;
 
@@ -694,7 +694,7 @@ begin
   while (I <> 0) and (RemoteID = 0) do
   begin
     Dec(I);
-    if (FSettings.GetSettings(I).FBehavior.PlayerType = 0) and GetRemote and
+    if (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman) and GetRemote and
       (FSettings.GetSettings(I).FBehavior.Flags <> FRemotePlayer.FRemoteID) then
     begin
       J := FSettings.FRemotePlayers.IndexOfRemoteID(FSettings.GetSettings(I).FBehavior.Flags);
@@ -759,7 +759,7 @@ begin
   end else
   begin
     for I := 0 to FSettings.Count - 1 do
-      if FSettings.GetSettings(I).FBehavior.PlayerType = 0 then
+      if FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
         FSettings.GetSettings(I).FStatus := FSettings.GetSettings(I).FStatus + [pssLoaded];
     if not hValidateSetupMap then UpdateSettings;
   end;
@@ -783,7 +783,7 @@ begin
   I := 0;
   while not Found and (I <> FSettings.Count) do
   begin
-    Found := (FSettings.GetSettings(I).FBehavior.PlayerType = 0) and
+    Found := (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman) and
       (not GetRemote or (FSettings.GetSettings(I).FBehavior.Flags = FRemotePlayer.FRemoteID)) and
       not (pssLeaderCustomized in FSettings.GetSettings(I).FStatus);
     if not Found then Inc(I);
@@ -845,12 +845,12 @@ procedure TSetupControl.RemoveIndependentPlayers;
 var I, J: Integer; Player: TPlayer; begin for I := AoWHSMap.FPlayers.GetCount - 1 downto 1 do begin Player := AoWHSMap.FPlayers.GetPlayers(I); if Player.FPlayerType = ptIndependent then begin for J := Player.FStructures.GetCount - 1 downto 0 do Player.FStructures.GetStructure(J).SetPlayer(0); for J := Player.FArmies.GetCount - 1 downto 0 do Player.FArmies.GetArmy(J).SetPlayer(0); Player.FLeader.SetOwner(nil); Player.FStatus := psTerminated; end; end; end;
 
 procedure TSetupControl.SetupMap;
-var I, Index: Integer; Player: TPlayer; RemotePCC: TRemotePCC; LocalPCC: TLocalPCC; begin FPhase := spSetupMap; for I := 0 to FSettings.GetCount - 1 do begin Player := AoWHSMap.FPlayers.GetPlayers(Shortint(FSettings.GetSettings(I).FPlayerID)); Player.FPlayerType := TPlayerType(FSettings.GetSettings(I).FBehavior.PlayerType); Player.FBehavior := TPlayerBehavior(FSettings.GetSettings(I).FBehaviorMode); if FSettings.FConnectionType = 2 then begin if
+var I, Index: Integer; Player: TPlayer; RemotePCC: TRemotePCC; LocalPCC: TLocalPCC; begin FPhase := spSetupMap; for I := 0 to FSettings.GetCount - 1 do begin Player := AoWHSMap.FPlayers.GetPlayers(Shortint(FSettings.GetSettings(I).FPlayerID)); Player.FPlayerType := FSettings.GetSettings(I).FBehavior.PlayerType; Player.FBehavior := TPlayerBehavior(FSettings.GetSettings(I).FBehaviorMode); if FSettings.FConnectionType = 2 then begin if
 CompareText(FSettings.GetSettings(I).FEmailAddress, AoWEngine.FRegistry.GetLocalEmailAddress) <> 0 then begin Player.FPBEMSettings.FEmailGame.FEmailAddress := FSettings.GetSettings(I).FEmailAddress; Player.FPBEMSettings.FEmailGame.FName := FSettings.FEmailGameName; end else Player.FPBEMSettings.SetGame(AoWEngine.FEmailGames.CreateEmailGame( FSettings.FEmailGameName, FSettings.GetSettings(I).FEmailAddress)); end; if FSettings.FMapDay = 0 then begin Player.FLeader.UpdateFromLibraryBegin;
-Player.FLeader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine); Player.FLeader.UpdateFromLibraryEnd; end; if GetRemote then if (FSettings.GetSettings(I).FBehavior.PlayerType = 0) and ((FSettings.FMapDay <> 0) or not FSettings.FCustomizeLeaders) then begin Index := FSettings.FRemotePlayers.IndexOfRemoteID(FSettings.GetSettings(I).FBehavior.Flags); if Index <> -1 then Player.FLeader.FHeroName := FSettings.FRemotePlayers.GetPlayers(Index).FName; end; end; AoWHSMap.FConnectionType :=
-TPlayerConnectionType(FSettings.FConnectionType); if GetRemote then begin RemotePCC := TRemotePCC.Create; RemotePCC.Setup(AoWHSMap.FPlayers.GetCount, FRemotePlayer.FRemoteID); RemotePCC.SetConnectionMode(0, cmGlobal); RemotePCC.SetSystemID(0, FRemotePlayer.FRemoteID); for I := 0 to FSettings.GetCount - 1 do if FSettings.GetSettings(I).FBehavior.PlayerType <> 0 then begin RemotePCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmGlobal);
+Player.FLeader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine); Player.FLeader.UpdateFromLibraryEnd; end; if GetRemote then if (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman) and ((FSettings.FMapDay <> 0) or not FSettings.FCustomizeLeaders) then begin Index := FSettings.FRemotePlayers.IndexOfRemoteID(FSettings.GetSettings(I).FBehavior.Flags); if Index <> -1 then Player.FLeader.FHeroName := FSettings.FRemotePlayers.GetPlayers(Index).FName; end; end; AoWHSMap.FConnectionType :=
+TPlayerConnectionType(FSettings.FConnectionType); if GetRemote then begin RemotePCC := TRemotePCC.Create; RemotePCC.Setup(AoWHSMap.FPlayers.GetCount, FRemotePlayer.FRemoteID); RemotePCC.SetConnectionMode(0, cmGlobal); RemotePCC.SetSystemID(0, FRemotePlayer.FRemoteID); for I := 0 to FSettings.GetCount - 1 do if FSettings.GetSettings(I).FBehavior.PlayerType <> ptHuman then begin RemotePCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmGlobal);
 RemotePCC.SetSystemID(Shortint(FSettings.GetSettings(I).FPlayerID), FRemotePlayer.FRemoteID); end else begin if FSettings.GetSettings(I).FBehavior.Flags = FRemotePlayer.FRemoteID then RemotePCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmLocal) else RemotePCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmRemote); RemotePCC.SetSystemID(Shortint(FSettings.GetSettings(I).FPlayerID), FSettings.GetSettings(I).FBehavior.Flags); end;
-AoWHSMap.FPlayerCommunicator.ActivatePCC(RemotePCC); RemotePCC.OnSendData := FOnSendData; ListPCCInfo(RemotePCC); RemotePCC.Release; end else begin LocalPCC := TLocalPCC.Create; LocalPCC.Setup(AoWHSMap.FPlayers.GetCount); LocalPCC.SetConnectionMode(0, cmGlobal); for I := 0 to FSettings.GetCount - 1 do if FSettings.GetSettings(I).FBehavior.PlayerType = 0 then LocalPCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmLocal) else
+AoWHSMap.FPlayerCommunicator.ActivatePCC(RemotePCC); RemotePCC.OnSendData := FOnSendData; ListPCCInfo(RemotePCC); RemotePCC.Release; end else begin LocalPCC := TLocalPCC.Create; LocalPCC.Setup(AoWHSMap.FPlayers.GetCount); LocalPCC.SetConnectionMode(0, cmGlobal); for I := 0 to FSettings.GetCount - 1 do if FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then LocalPCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmLocal) else
 LocalPCC.SetConnectionMode(Shortint(FSettings.GetSettings(I).FPlayerID), cmGlobal); AoWHSMap.FPlayerCommunicator.ActivatePCC(LocalPCC); ListPCCInfo(LocalPCC); LocalPCC.Release; end; if FSettings.FMapDay = 0 then begin AoWHSMap.FInitialRandomSeed := FSettings.FRandomSeed; AoWHSMap.FFixedLeaders := FSettings.FLeadersOnMap; AoWHSMap.FAlliedVictory := FSettings.FAlliedVictory; AoWHSMap.SetExplorationEnabled(FSettings.FExplorationEnabled); AoWHSMap.SetFogEnabled(True); end; AoWHSMap.FDayLimit :=
 FSettings.FDayLimit; AoWHSMap.FTurnTime := FSettings.FTurnTime; AoWHSMap.FVictoryMode := FSettings.FTacticalCombatAvailability; AoWHSMap.FLeadersFixed := FSettings.FCustomizeLeaders; AoWHSMap.FStartingGame := FSettings.FAlwaysViewTC; RemoveIndependentPlayers; AoWHSMap.SetupPlayerControl(TPlayMode(FSettings.FPlayMode), TPlayerConnectionType(FSettings.FConnectionType)); if Assigned(FOnSetupMap) then try FOnSetupMap(Self); except end; Reset; if Assigned(FOnStart) then try FOnStart(Self); except
 end; end;
@@ -865,7 +865,7 @@ begin
     while Result and (I <> 0) do
     begin
       Dec(I);
-      if FSettings.GetSettings(I).FBehavior.PlayerType = 0 then
+      if FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
         Result := (pssLoaded in FSettings.GetSettings(I).FStatus) and
           (not FSettings.FCustomizeLeaders or (pssLeaderCustomized in FSettings.GetSettings(I).FStatus));
     end;
@@ -1003,7 +1003,7 @@ begin
     if CompareText(FSettings.FRemotePlayers.GetPlayers(I).FName, Name) = 0 then
     begin
       Result := True;
-      Behavior.PlayerType := 0;
+      Behavior.PlayerType := ptHuman;
       Behavior.Flags := FSettings.FRemotePlayers.GetPlayers(I).FRemoteID;
     end;
   end;
@@ -1014,13 +1014,13 @@ begin
       if CompareText(Name, TranslateRStr(TPlayerTypeRStr[TPlayerType(PlayerType)])) = 0 then
       begin
         Result := True;
-        Behavior.PlayerType := PlayerType;
+        Behavior.PlayerType := TPlayerType(PlayerType);
         Behavior.Flags := 0;
       end else Inc(PlayerType);
   end;
   if not Result then
   begin
-    Behavior.PlayerType := 5;
+    Behavior.PlayerType := ptFree;
     Behavior.Flags := 0;
   end;
 end;
@@ -1034,10 +1034,10 @@ begin
   while Result and (I <> 0) do
   begin
     Dec(I);
-    Result := FSettings.GetSettings(I).FBehavior.PlayerType <> 5;
-    if FSettings.GetSettings(I).FBehavior.PlayerType in [0..3, 6, 7] then Inc(PlayerCount);
-    Human := Human or (FSettings.GetSettings(I).FBehavior.PlayerType = 0);
-    if Result and (FSettings.GetSettings(I).FBehavior.PlayerType = 0) and GetRemote then
+    Result := FSettings.GetSettings(I).FBehavior.PlayerType <> ptFree;
+    if FSettings.GetSettings(I).FBehavior.PlayerType in [ptHuman..ptCPU3, ptCPU4, ptCPU5] then Inc(PlayerCount);
+    Human := Human or (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman);
+    if Result and (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman) and GetRemote then
     begin
       J := FSettings.FRemotePlayers.IndexOfRemoteID(FSettings.GetSettings(I).FBehavior.Flags);
       Result := (J <> -1) and (FSettings.FRemotePlayers.GetPlayers(J).FMapValidation in [mviInvalidMap, mviValid]);
@@ -1054,7 +1054,7 @@ begin
   begin
     Dec(I);
     Result := True;
-    if Result and (FSettings.GetSettings(I).FBehavior.PlayerType = 0) and GetRemote then
+    if Result and (FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman) and GetRemote then
     begin
       J := FSettings.FRemotePlayers.IndexOfRemoteID(FSettings.GetSettings(I).FBehavior.Flags);
       if J <> -1 then Result := FSettings.FRemotePlayers.GetPlayers(J).FMapValidation = mviValid;
@@ -1162,17 +1162,17 @@ begin
     PlayerIndex := Index; if (FSettings.GetSettings(PlayerIndex).FBehavior.PlayerType = Behavior.PlayerType) and
       (FSettings.GetSettings(PlayerIndex).FBehavior.Flags = Behavior.Flags) then Exit;
     if (Behavior.Flags <> 0) and (FSettings.FRemotePlayers.IndexOfRemoteID(Behavior.Flags) = -1) then Exit;
-    if not GetRemote and (FSettings.FPlayMode = 2) and (Behavior.PlayerType = 0) then
+    if not GetRemote and (FSettings.FPlayMode = 2) and (Behavior.PlayerType = ptHuman) then
       for I := 0 to FSettings.Count - 1 do
-        if FSettings.GetSettings(I).FBehavior.PlayerType = 0 then ResetPlayerSettings(I);
-    if GetRemote and (Behavior.PlayerType = 0) and (Behavior.Flags <> 0) then
+        if FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then ResetPlayerSettings(I);
+    if GetRemote and (Behavior.PlayerType = ptHuman) and (Behavior.Flags <> 0) then
     begin
       I := FSettings.IndexOfRemoteID(Behavior.Flags);
       if I <> -1 then ResetPlayerSettings(I);
     end;
     ResetPlayerSettings(PlayerIndex);
     FSettings.GetSettings(PlayerIndex).FBehavior := Behavior;
-    if Forced and (Behavior.PlayerType <> 5) then
+    if Forced and (Behavior.PlayerType <> ptFree) then
       FSettings.GetSettings(PlayerIndex).FStatus := FSettings.GetSettings(PlayerIndex).FStatus + [pssForced]
     else FSettings.GetSettings(PlayerIndex).FStatus := FSettings.GetSettings(PlayerIndex).FStatus - [pssForced];
     UpdatePreferredRaces;
@@ -1189,7 +1189,7 @@ begin
     begin
       First := True;
       for I := 0 to FSettings.Count - 1 do
-        if FSettings.GetSettings(I).FBehavior.PlayerType = 0 then
+        if FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
         begin
           if not First then ResetPlayerSettings(I);
           First := False;
@@ -1211,7 +1211,7 @@ var FirstHuman: Boolean; Settings: TPlayerSetupSettings; Preview: TAoWHSMap; I: 
 := Preview.FDay; FSettings.FFileName := Preview.FMapName; FSettings.FMapCRC := GetFileCRC32(AoWEngine.StartupDirectory + FileName); FSettings.FSetCRC := AoWHSSet.FHSSCRC; FSettings.FRandomSeed := RandSeed; FSettings.FVictoryCondition := Ord(Preview.FVictoryCondition); if Preview.FDay <> 0 then begin FSettings.FLeadersOnMap := Preview.FFixedLeaders; FSettings.FAlliedVictory := Preview.FAlliedVictory; FSettings.FTurnTime := Preview.FTurnTime; FSettings.FDayLimit := Preview.FDayLimit;
 FSettings.FAlwaysViewTC := Preview.FStartingGame; FSettings.FTacticalCombatAvailability := Preview.FVictoryMode; end; FirstHuman := True; FRemotePlayer.FPreferredRace := $FF; FRemotePlayer.FMapValidation := mviValid; for I := 0 to FSettings.FRemotePlayers.GetCount - 1 do begin FSettings.FRemotePlayers.GetPlayers(I).FPreferredRace := $FF; if FSettings.FRemotePlayers.GetPlayers(I).FRemoteID = FRemotePlayer.FRemoteID then FSettings.FRemotePlayers.GetPlayers(I).FMapValidation := mviValid else
 FSettings.FRemotePlayers.GetPlayers(I).FMapValidation := mviUnknown; end; for I := 1 to Preview.FPlayers.GetCount - 1 do begin with Preview.FPlayers.GetPlayers(I) do begin if FStatus <> psTerminated then begin Settings := TPlayerSetupSettings.Create(Self.FSettings); Settings.FPlayerID := I; Settings.FRace := FPlayerRace; Settings.FLeader.Assign(FLeaderSetup, AoWEngine); Settings.FBehaviorMode := Ord(FBehavior); if FParticipating then Settings.FStatus :=
-Settings.FStatus + [pssFixed]; if GetRemote and not FParticipating then begin Settings.FBehavior.PlayerType := 5; Settings.FOriginalBehavior.PlayerType := 5; end else begin Settings.FBehavior.PlayerType := Ord(FPlayerType); Settings.FOriginalBehavior.PlayerType := Ord(FPlayerType); if FPlayerType = ptHuman then begin if not FirstHuman then Settings.FBehavior.PlayerType := 1; FirstHuman := False; end; end; end; end; end; UpdateSettings; Preview.Free; Result := True; end
+Settings.FStatus + [pssFixed]; if GetRemote and not FParticipating then begin Settings.FBehavior.PlayerType := ptFree; Settings.FOriginalBehavior.PlayerType := ptFree; end else begin Settings.FBehavior.PlayerType := FPlayerType; Settings.FOriginalBehavior.PlayerType := FPlayerType; if FPlayerType = ptHuman then begin if not FirstHuman then Settings.FBehavior.PlayerType := ptCPU1; FirstHuman := False; end; end; end; end; end; UpdateSettings; Preview.Free; Result := True; end
 else Result := False; { Original leaks a rejected preview map. } end;
 procedure TSetupControl.hEjectPlayer(RemoteID: Integer);
 var I, J: Integer;
@@ -1277,10 +1277,10 @@ procedure TSetupControl.ResetPlayerSettings(Index: Integer);
 begin
   Assert(GetHost);
   if not GetRemote then
-    if FSettings.GetSettings(Index).FOriginalBehavior.PlayerType <> 0 then
+    if FSettings.GetSettings(Index).FOriginalBehavior.PlayerType <> ptHuman then
       FSettings.GetSettings(Index).FBehavior := FSettings.GetSettings(Index).FOriginalBehavior
-    else FSettings.GetSettings(Index).FBehavior := CPUBehavior
-  else FSettings.GetSettings(Index).FBehavior := FreeBehavior;
+    else FSettings.GetSettings(Index).FBehavior := pidCPU1
+  else FSettings.GetSettings(Index).FBehavior := pidFree;
   FSettings.GetSettings(Index).FStatus := FSettings.GetSettings(Index).FStatus - [pssForced];
 end;
 
@@ -1312,7 +1312,7 @@ begin
               ResetPlayerSettings(Old);
               Again := True;
             end;
-            FSettings.GetSettings(Target).FBehavior.PlayerType := 0;
+            FSettings.GetSettings(Target).FBehavior.PlayerType := ptHuman;
             FSettings.GetSettings(Target).FBehavior.Flags := FSettings.FRemotePlayers.GetPlayers(I).FRemoteID;
             Result := True;
           end;

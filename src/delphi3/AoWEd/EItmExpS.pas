@@ -7,9 +7,9 @@ unit EItmExpS;
 {$R-,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, ItemExpS, EExplorS, ItemGrid;
+  Classes, Controls, Menus, Forms, StdCtrls, ExtCtrls, ComCtrls,
+  ImageLib, Engine, ItemExpS, ItemGrid, EAoWMO, EExplorS, AoWMapEF;
 
 type
   TItemExplorationSiteEditForm = class;
@@ -52,8 +52,8 @@ type
 
 
 implementation
-
-uses ItemFlt, UnitFlt;
+uses
+  ItemCtrl, UnitFlt, EConstr, ItemFlt;
 
 class function TItemExplorationSiteEditor.EditorClassID: Integer;
 begin

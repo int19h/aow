@@ -7,7 +7,7 @@ unit AoWArmyInfoDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, City, WizardsTower, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, AoWComp, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
 
 type
   TArmyInfoDlg = class;
@@ -56,9 +56,12 @@ type
   end;
 
 
+var
+  ArmyInfoDlg: TArmyInfoDlg;
+
 implementation
 
-uses AoWWinMan, E3Globals;
+uses ImageLib, AoWWinMan, AOWControlWin, aowIntGfxMod, AoWUnitWindow;
 
 procedure TArmyInfoDlg.DrawUnit(Index: Integer; const R: TRect; var SD: TSurfaceDesc);
 var

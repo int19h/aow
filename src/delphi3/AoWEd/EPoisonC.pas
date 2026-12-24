@@ -7,9 +7,9 @@ unit EPoisonC;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO, PoisonC;
+  SysUtils, Classes, Controls, Menus, Forms,
+  StdCtrls, Engine, PoisonC, AoWE, EAoWMO, AoWMapEF;
 
 type
   TPoisonCloudEditForm = class;

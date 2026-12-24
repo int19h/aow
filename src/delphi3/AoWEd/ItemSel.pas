@@ -7,9 +7,9 @@ unit ItemSel;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWDlg;
+  Windows, Classes, Graphics, Controls, Forms, StdCtrls,
+  ExtCtrls, Grids, ComCtrls, ImageLib, Engine, AoWE, AoWDlg;
 
 type
   TItemSelectionDlg = class;
@@ -42,7 +42,7 @@ type
 
 
 implementation
-
+uses SelAbDlg;
 constructor TItemSelectionDlg.CreateSelection(AOwner: Classes.TComponent; ItemType: TItemType);
 begin
   FItemType := ItemType;

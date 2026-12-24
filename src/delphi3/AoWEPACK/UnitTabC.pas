@@ -9,7 +9,7 @@ uses
 
 type
   TUnitTabControl = class;
-  TOnSelectUnitEvent = procedure(Sender: TObject; UnitIndex: Integer) of object;
+  TOnSelectUnitEvent = procedure(Sender: TUnitTabControl; UnitIndex: Integer) of object;
 
 
   { TUnitTabControl (instance size 336, VMT 55800EA4):

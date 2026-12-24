@@ -5,9 +5,9 @@ unit EAoWMO;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWMapEF;
+  SysUtils, Classes, Controls, Forms,
+  ComCtrls, Engine, HSEngine, AoWMapEF;
 
 type
   TAoWMapObjEditForm = class;
@@ -29,7 +29,7 @@ type
 
 
 implementation
-
+uses EItemHS;
 constructor TAoWMapObjEditForm.vmt90(Obj: TEObject; Done: TEditDoneEvent);
 begin
   if not (Obj is THexagonSprite) then raise Exception.Create('EditObject needs to be a THexagonSprite descendant');

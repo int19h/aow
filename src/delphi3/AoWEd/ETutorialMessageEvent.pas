@@ -5,9 +5,9 @@ unit ETutorialMessageEvent;
   TTutorialMessageEventEditForm edits the inherited $20C map object. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, FlagEvents, AoWE, EFlagEvent;
+  Classes, Controls, Menus, Forms, StdCtrls, ComCtrls,
+  Engine, FlagEvents, AoWE, EFlagEvent, EAoWMO, AoWMapEF;
 
 type
   TTutorialMessageEventEditForm = class;
@@ -35,7 +35,7 @@ type
 
 
 implementation
-
+uses EItemHS;
 class function TTutorialMessageEventEditor.EditorClassID: Integer;
 begin Result := $2056B; end;
 

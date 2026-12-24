@@ -822,73 +822,24 @@ begin
 end;
 
 function AoWCDInserted: Boolean;
-asm
-  { The shipped GOG binary patches the drive scan to True followed by 54 NOPs. }
-  PUSH EBX
-  PUSH ESI
-  PUSH EDI
-  PUSH ECX
-  XOR EBX, EBX
-  MOV BL, 1
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  NOP
-  MOV EAX, EBX
-  POP EDX
-  POP EDI
-  POP ESI
-  POP EBX
+{ Reconstructed retail drive scan (A:..Z:); the shipped binary overwrites the
+  56-byte loop body after linking with MOV BL, 1 and 54 NOPs. }
+var
+  Drives: DWORD;
+  I: Integer;
+  Drive: Char;
+begin
+  Result := False;
+  Drives := GetLogicalDrives;
+  for I := 0 to 25 do
+  begin
+    if (Drives and 1) <> 0 then
+    begin
+      Drive := Char(Ord('A') + I);
+      Result := Result or ValidAoWCD(Drive);
+    end;
+    Drives := Drives shr 1;
+  end;
 end;
 
 function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Boolean;

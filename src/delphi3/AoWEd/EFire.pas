@@ -7,9 +7,9 @@ unit EFire;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO;
+  SysUtils, Classes, Controls, Menus, Forms,
+  StdCtrls, Engine, AoWE, EAoWMO, AoWMapEF;
 
 type
   TFireEditForm = class;
@@ -36,7 +36,7 @@ type
 
 
 implementation
-
+uses EConstr;
 class procedure TFireEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TFireEditForm.vmt90(Obj, Done); end;
 

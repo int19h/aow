@@ -7,7 +7,7 @@ unit FastCombatWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, EventLog, AoWComp, AoWE, AoWButton, AoWCheckBox, AoWHScroll, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
+  Classes, Forms, GFXE, ImageLib, IvMulti, EventLog, AoWComp, AoWE, AoWButton, AoWCheckBox, AoWHScroll, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
 
 type
   TFastCombatWindow = class;
@@ -114,15 +114,15 @@ type
 
 procedure ShowCombatEvent(Dialog: TFastCombatWindow; Event: TCombatEventLog; Done: TExecuteDoneEvent);
 
+var
+  FastCombatWindow: TFastCombatWindow; { $45B1B0 }
+
 implementation
 
-uses AoWWinMan, aowIntGfxMod, E2Globals, E3Globals;
+uses SysUtils, AoWWinMan, aowIntGfxMod, AOWWinManager, AoWVScroll;
 
 
 procedure InitializeCombatDialog(Dialog: TFastCombatWindow; Logbook: TCombatLogbook); forward;
-
-
-
 
 
 

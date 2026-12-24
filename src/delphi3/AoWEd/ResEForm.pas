@@ -5,9 +5,9 @@ unit ResEForm;
   $1EC engine, $1F0 completion event, $1F8 resource. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti;
+  SysUtils, Classes, Controls,
+  Forms, StdCtrls, ExtCtrls, Engine;
 
 type
   TResourceEditForm = class;
@@ -34,7 +34,7 @@ type
 
 
 implementation
-
+uses TerTSFrm;
 constructor TResourceEditForm.Create(AOwner: Classes.TComponent);
 begin
   raise Exception.Create('Use CreateForm instead of Create (TResourceEditForm)');

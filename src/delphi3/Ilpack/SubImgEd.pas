@@ -12,15 +12,15 @@ uses
   ImageLib, SImgSEd;
 
 type
+  { SubImgEd.TSubImageSelectedEvent }
+  TSubImageSelectedEvent = procedure(Image: TLibraryImage; ImageIndex, SubImageIndex: Integer;
+    Sender: TObject) of object;
+
   { SubImgEd.TEditMode }
   TEditMode = (emNone, emReadOnly, emWriteOnly, emReadWrite);
 
   { SubImgEd.TEditEvent: OnCut, OnCopy, OnPaste and OnDelete; False cancels the operation }
   TEditEvent = function(Sender: TObject): Boolean of object;
-
-  { SubImgEd.TSubImageSelectedEvent }
-  TSubImageSelectedEvent = procedure(Image: TLibraryImage; ImageIndex, SubImageIndex: Integer;
-    Sender: TObject) of object;
 
   { SubImgEd.TSubImageList (instance size 344): the list box of a TSubImageEditor (its Owner).
     +$154 FPopupMenu. }

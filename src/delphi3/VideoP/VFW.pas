@@ -42,7 +42,7 @@ const
 
   { typed constants: their addresses are exported by the package }
   ICTYPE_VIDEO: DWORD = $63646976;  { 'vidc' }
-  ICTYPE_AUDIO: DWORD = $63647561;  { 'audc' }
+  ICTYPE_AUDIO: DWORD = $73647561;  { 'auds', as in the shipped constant }
   ICM_FRAMERATE: DWORD = $526D7246; { 'FrmR' }
 
   IID_IAVIFile: TGUID = '{00020020-0000-0000-C000-000000000046}';
@@ -230,8 +230,8 @@ function ReleaseVFW: Boolean;
 implementation
 
 const
-  MSVFW32DLL: string = 'msvfw32.dll';
-  AVIFIL32DLL: string = 'avifil32.dll';
+  MSVFW32DLL: string = 'msvfw32.dll'#0;
+  AVIFIL32DLL: string = 'avifil32.dll'#0;
   hMSVFW32: THandle = 0;
   hAVIFIL32: THandle = 0;
 

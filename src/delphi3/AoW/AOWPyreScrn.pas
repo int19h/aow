@@ -7,7 +7,7 @@ unit AOWPyreScrn;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWImage, AoWPanel, aowUserDrawBox, AoWE, EventLog;
+  Classes, Controls, Forms, GFXE, Sound, AoWImage, AoWPanel, aowUserDrawBox, EventLog;
 
 type
   TPyreScreen = class;
@@ -41,9 +41,35 @@ type
 var
   PyreScreen: TPyreScreen;
 
+procedure FinishPyre(Dialog: TPyreScreen);
+
 implementation
 
-uses AoWResultsWin, E3Globals, AoWWinMan, E1Globals, AoWExeForms, AoWVideoDlg;
+uses Windows, SysUtils, ImageLib, AoWE, AoWWinMan, AoWVideoDlg, FontMod, aowIntGfxMod, AOWTitleWindow, AoWSoundDlg, AOWWinManager, AoWResultsWin;
+
+procedure FinishPyre(Dialog: TPyreScreen);
+var
+  Done: TExecuteDoneEvent;
+  Event: TGameOverEventLog;
+begin
+  SetSFXVolume(SoundDlg.SFXVolume.Position);
+  Dialog.ClearFire;
+  if Dialog.FSavedSongStatus <> nil then
+  begin
+    RestoreSongStatus(Dialog.FSavedSongStatus);
+    Dialog.FSavedSongStatus.Free;
+    Dialog.FSavedSongStatus := nil;
+  end;
+  Dialog.FGameOverEvent.Handled;
+  General.Manager.OverlayPriority := 0;
+  Done := Dialog.FDone;
+  Event := Dialog.FGameOverEvent;
+  Dialog.FDone := nil;
+  Dialog.FGameOverEvent := nil;
+  if Assigned(Done) then Done(Event);
+  if Event <> nil then Event.Release;
+end;
+
 
 procedure TPyreScreen.DeadPnlUpdate;
 begin end;
@@ -142,9 +168,9 @@ begin
   IntGfxMod.PyreFrames.LoadDiscardableImageData;
   TitleWindow.TitlePnl.Visible := False;
   AOWPyreScrn.PyreScreen.DeadPnl.Visible := True;
-  AoWExeForms.VideoDialog.SetSceneSize(640, 480);
-  SetVideoMode(AoWExeForms.VideoDialog, scmTitle);
-  AoWExeForms.VideoDialog.ApplyMode;
+  AoWVideoDlg.VideoDialog.SetSceneSize(640, 480);
+  SetVideoMode(AoWVideoDlg.VideoDialog, scmTitle);
+  AoWVideoDlg.VideoDialog.ApplyMode;
   TitleWindow.TitleWin.Visible := True;
   SetCurrentDir(ExtractFileDir(Application.ExeName));
 end;

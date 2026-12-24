@@ -1,15 +1,15 @@
 { Interface declaration run owned by P2. }
-  { TUnitResourceAbilityOwner (instance size 20, VMT 55784B80) }
-  TUnitResourceAbilityOwner = class(TAbilityOwner)
-  public
-    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
-  end;
 
-  { THeroResourceAbilityOwner (instance size 20, VMT 55789DE8) }
-  THeroResourceAbilityOwner = class(TAbilityOwner)
-  public
-    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
-  end;
+
+
+
+
+
+
+
+
+
+
 
 function TranslateRStr(const S: string): string;
 function HitRole(AttackDefense: Integer): Boolean;
@@ -96,8 +96,8 @@ var
   MovePointTables: array[0..255] of TMovePointTable; { $558EA040 }
 
 
-const
-  CommandAbilityIDs: array[0..2] of Integer = (29, 28, 148); { 557F8492 }
+
+
 resourcestring AltarOfDeathRStr = 'Altar of Death'; AltarOfFireRStr = 'Altar of Fire';
   AltarOfIceRStr = 'Altar of Ice'; AltarOfLifeRStr = 'Altar of Life';
   AltarOfLightningRStr = 'Altar of Lightning'; AltarOfPestilenceRStr = 'Altar of Pestilence';

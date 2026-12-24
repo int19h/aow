@@ -278,6 +278,8 @@ type
     property SongNames: TStringList read FSongNames;
     property CurrentIndex: Integer read FCurrentIndex;
     property OnSongChange: TNotifyEvent read FOnSongChange write FOnSongChange;
+  published
+    property OnSongChanged: TNotifyEvent read FOnSongChange write FOnSongChange;
   end;
 
   { Sound.TSFX (instance size 12): +8 FFileName. One wave file of a sequence. }

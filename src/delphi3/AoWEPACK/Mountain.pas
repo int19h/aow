@@ -36,11 +36,13 @@ type
     function ResourceUserClassID: Integer; override;
   end;
 
+  TRaisedMountainMode = set of (mmHide);
+
   { TRaisedMountain (instance size 32, VMT 557A2940): $1C FMode,
     $1D FPlayer, $1E FDuration, $1F FOriginalOverlay. }
   TRaisedMountain = class(TILTerrainMO)
   public
-    FMode: set of (rmRaising); { $1C }
+    FMode: TRaisedMountainMode; { $1C }
     FPlayer: Shortint; { $1D }
     FDuration: Shortint; { $1E }
     FOriginalOverlay: Shortint; { $1F }
@@ -90,9 +92,9 @@ type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
   TLocation = packed record X, Y, Layer, Reserved: Shortint end;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
+
+
+
 
 class function TMountainMO.ClassID: Integer;
 begin Result := $20168; end;
@@ -191,7 +193,7 @@ begin repeat { one-pass repeat gives the original register homes }
   Overlay := FOriginalOverlay;
   Self.Destroy;
   if Overlay > 0 then
-    WorldMap^.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
+    AoWE.AoWHSMap.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
 until True; end;
 
 procedure TRaisedMountain.NewTurn(Player: Shortint);
@@ -218,28 +220,28 @@ end;
 
 procedure TRaisedMountain.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 begin
-  if not (rmRaising in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
+  if not (mmHide in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
 procedure TRaisedMountain.ShowRaiseTerrainAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
   Field: TMapField;
 begin
-  Field := WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
+  Field := AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
   { Original tests the base mountain ID, although this object is raised terrain. }
   if (Self = Field.FindOwnedChild($20168)) and (Anim.FFrameCounter = 0) then
-    if (WorldMap^.FSeatedPlayer = Anim.FTag) or
+    if (AoWE.AoWHSMap.FSeatedPlayer = Anim.FTag) or
       AoWE.AoWHSMap.WatchingTerrain(GetXhx, GetYhx, GetLhx, 0) then
-      WorldSet^.FSpellControl.GetSpell(19).FCastSounds.Play(0);
+      AoWE.AoWHSSet.FSpellControl.GetSpell(19).FCastSounds.Play(0);
 end;
 
 procedure TRaisedMountain.NewFrameRaiseTerrainAnimation(Anim: TAnimation; FrameCounter: Integer);
 var
   Field: TMapField;
 begin
-  Anim := TAnimation(WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
+  Anim := TAnimation(AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
   if (TMapField(Anim).FindOwnedChild($2016A) = Self) and (FrameCounter = 9) then
-    FMode := FMode - [rmRaising];
+    FMode := FMode - [mmHide];
 end;
 
 class function TRaisedMountainResource.ClassID: Integer;
@@ -266,8 +268,8 @@ var
   Found: Boolean;
   Anim: TImageSequenceAnimation;
 begin
-  Resources := WorldSet^.MapObjectResourceList.FChildren;
-  Level := WorldMap^.MapContainer.MapLevels[TLocation(FLocation).Layer];
+  Resources := AoWE.AoWHSSet.MapObjectResourceList.FChildren;
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[TLocation(FLocation).Layer];
   InitHNWalk(Walk, TLocation(FLocation).X, TLocation(FLocation).Y, 0);
   while Walk.Radius <= 1 do
   begin
@@ -275,7 +277,7 @@ begin
     begin
       Field := TAoWMapField(Level.Field[Walk.X, Walk.Y]);
       Resource := nil;
-      if TRaiseTerrain(WorldSet^.FSpellControl.GetSpell(19)).ValidTargetMapF(Field) then
+      if TRaiseTerrain(AoWE.AoWHSSet.FSpellControl.GetSpell(19)).ValidTargetMapF(Field) then
       begin
         Found := False;
         I := Resources.Count;
@@ -289,19 +291,19 @@ begin
         begin
           Field.RestoreTerrain;
           Mountain := TRaisedMountain(Resource.CreateResourceUser);
-          Mountain.FDuration := (WorldMap^.Random(11) - 5) div 5 + 3;
+          Mountain.FDuration := (AoWE.AoWHSMap.Random(11) - 5) div 5 + 3;
           Mountain.FPlayer := Caster.FPlayer;
           Mountain.FOriginalOverlay := Field.OverlayType;
-          WorldMap^.ClearTerrain(Walk.X, Walk.Y, TLocation(FLocation).Layer, 0, -1);
-          if WorldMap^.PlaceHX(Mountain, Walk.X, Walk.Y, TLocation(FLocation).Layer) then
+          AoWE.AoWHSMap.ClearTerrain(Walk.X, Walk.Y, TLocation(FLocation).Layer, 0, -1);
+          if AoWE.AoWHSMap.PlaceHX(Mountain, Walk.X, Walk.Y, TLocation(FLocation).Layer) then
           begin
-            Mountain.FMode := Mountain.FMode + [rmRaising];
+            Mountain.FMode := Mountain.FMode + [mmHide];
             Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(WorldSet^.FSpellControl.GetSpell(19).FCastImages.ImageSequences[0]);
+            Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(19).FCastImages.ImageSequences[0]);
             Anim.FOnShow := Mountain.ShowRaiseTerrainAnimation;
             Anim.FOnNewFrame := Mountain.NewFrameRaiseTerrainAnimation;
-            Anim.FFrameCounter := -WorldMap^.Random(15);
-            WorldMap^.PlaceHX(Anim, Walk.X, Walk.Y, TLocation(FLocation).Layer);
+            Anim.FFrameCounter := -AoWE.AoWHSMap.Random(15);
+            AoWE.AoWHSMap.PlaceHX(Anim, Walk.X, Walk.Y, TLocation(FLocation).Layer);
           end;
         end;
       end;
@@ -314,9 +316,9 @@ function TRaiseTerrainTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
 begin
   inherited Process(A1, A2);
   RaiseTerrain(A1);
-  WorldMap^.ValidateTerrainObservation(A1.FPlayer,
+  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
     TLocation(FLocation).X, TLocation(FLocation).Y, TLocation(FLocation).Layer, 1);
-  WorldSet^.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
   Result := False;
 end;
 
@@ -372,7 +374,7 @@ begin
   Event := TRaiseTerrainTE.Create(nil);
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer, TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  WorldMap^.FTokenManager.GetTokenControl(TAbstractUnit(A1).FPlayer).AddEvent(Event);
+  AoWE.AoWHSMap.FTokenManager.GetTokenControl(TAbstractUnit(A1).FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;

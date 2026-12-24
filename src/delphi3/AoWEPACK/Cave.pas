@@ -79,8 +79,8 @@ type
     Race: Shortint;
   end;
   TCaveMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
+
 
 constructor TCave.Create(AOwner: Engine.TECustomNode);
 begin
@@ -100,13 +100,13 @@ begin
     begin
       if OldEntrance = ceUp then
       begin
-        Partner := TCave(WorldMap^.MapContainer.GetField(FXhx, FYhx,
+        Partner := TCave(AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx,
           TMapField(Owner).Lhx - 1).FindOwnedChild($2037E));
         if (Partner <> nil) and (Partner.FEntrance = ceDown) then Partner.Destroy;
       end
       else
       begin
-        Partner := TCave(WorldMap^.MapContainer.GetField(FXhx, FYhx,
+        Partner := TCave(AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx,
           TMapField(Owner).Lhx + 1).FindOwnedChild($2037E));
         if (Partner <> nil) and (Partner.FEntrance = ceUp) then Partner.Destroy;
       end;
@@ -219,9 +219,9 @@ begin
   begin
     case FEntrance of
       ceDown:
-        Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx + 1);
+        Field := AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx + 1);
       ceUp:
-        Field := WorldMap^.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx - 1);
+        Field := AoWE.AoWHSMap.MapContainer.GetField(FXhx, FYhx, TMapField(Owner).Lhx - 1);
     else
       Field := nil;
     end;
@@ -257,7 +257,7 @@ function TCave.EnterMovePoints(Army: TArmy; Selection: Byte): Integer;
 var Field: TMapField; L: Integer;
 begin
   if FEntrance = ceDown then L := GetLhx + 1 else L := GetLhx - 1;
-  Field := WorldMap^.MapContainer.GetField(GetXhx, GetYhx, L);
+  Field := AoWE.AoWHSMap.MapContainer.GetField(GetXhx, GetYhx, L);
   Result := Army.MoveOnMovePoints(Selection, Field.TerrainType, Field.OverlayType);
 end;
 
@@ -268,7 +268,7 @@ var
   AUnit: TAbstractUnit;
 begin
   if FEntrance = ceDown then L := GetLhx + 1 else L := GetLhx - 1;
-  Field := WorldMap^.MapContainer.GetField(GetXhx, GetYhx, L);
+  Field := AoWE.AoWHSMap.MapContainer.GetField(GetXhx, GetYhx, L);
   Result := 0;
   for I := 0 to Units.Count - 1 do
   begin
@@ -381,7 +381,7 @@ begin
   if ArmyHS <> nil then
   begin
     if FEntrance = ceDown then L := GetLhx + 1 else L := GetLhx - 1;
-    TAoWMapLevel(WorldMap^.MapContainer.GetMapLevel(L)).ExploreArea(
+    TAoWMapLevel(AoWE.AoWHSMap.MapContainer.GetMapLevel(L)).ExploreArea(
       ArmyHS.GetXhx, ArmyHS.GetYhx, TArmy(ArmyHS.FArmy).FPlayer,
       TArmy(ArmyHS.FArmy).VisibilityRange);
   end;

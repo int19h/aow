@@ -5,9 +5,9 @@ unit FontMod;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti;
+  Classes,
+  Forms, ImageLib;
 
 type
   TFontModule = class;
@@ -29,8 +29,8 @@ var
   FontModule: TFontModule;
 
 implementation
-
-uses HSEdMod;
+uses
+  HSEdMod, IvTestDi, AoWTCReg;
 
 procedure TFontModule.FontModuleCreate;
 begin

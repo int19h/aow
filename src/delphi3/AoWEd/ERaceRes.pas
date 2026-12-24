@@ -5,9 +5,9 @@ unit ERaceRes;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AlgnmBox, AoWREFrm, UnitIGrd, AoWE;
+  Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, Dialogs,
+  ComCtrls, ImageLib, Engine, AoWE, UnitIGrd, ResEForm, AoWREFrm, AlgnmBox;
 
 type
   TRaceResourceEditForm = class;
@@ -70,8 +70,8 @@ type
 
 
 implementation
-
-uses UnitFlt;
+uses
+  UnitTabC, UnitFlt, SelAbDlg;
 
 class function TRaceResourceEditor.EditorClassID: Integer;
 begin

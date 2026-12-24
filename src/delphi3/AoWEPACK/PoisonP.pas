@@ -9,7 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, GlobalTargetSpells, Animation, AoWE;
 
 type
-  TPoisonPlantStatus = set of (ppsSummoning);
+  TPoisonPlantMode = set of (ppmHide);
   TPoisonPlant = class;
   TPoisonPlantResource = class;
   TPoisonPlantSpellTE = class;
@@ -20,7 +20,7 @@ type
     $1C summoning status; $1D caster player; $1E remaining turns; $1F original overlay. }
   TPoisonPlant = class(TILTerrainMO)
   public
-    FPlantStatus: TPoisonPlantStatus; { $1C }
+    FPlantStatus: TPoisonPlantMode; { $1C }
     FCasterPlayer: Shortint; { $1D }
     FDaysRemaining: Shortint; { $1E }
     FOriginalOverlay: Shortint; { $1F }
@@ -260,7 +260,7 @@ end;
 
 procedure TPoisonPlant.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 begin
-  if not (ppsSummoning in FPlantStatus) then
+  if not (ppmHide in FPlantStatus) then
     inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
@@ -282,7 +282,7 @@ var
 begin
   Animation := TAnimation(AoWHSMap.MapContainer.GetField(Animation.GetXhx, Animation.GetYhx, Animation.GetLhx));
   if (Self = TMapField(Animation).FindOwnedChild($2039E)) and (FrameCounter = 9) then
-    FPlantStatus := FPlantStatus - [ppsSummoning];
+    FPlantStatus := FPlantStatus - [ppmHide];
 end;
 
 class function TPoisonPlantResource.ResourceEditName: string;
@@ -337,7 +337,7 @@ begin
           AoWHSMap.ClearTerrain(X, Y, FLocation.L, 0, -1);
           if AoWHSMap.PlaceHX(Plant, X, Y, FLocation.L) then
           begin
-            Plant.FPlantStatus := [ppsSummoning];
+            Plant.FPlantStatus := [ppmHide];
             Animation := TImageSequenceAnimation.Create(nil);
             Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(12).FCastImages.ImageSequences[0]);
             Animation.FOnShow := Plant.ShowSummonAnimation;

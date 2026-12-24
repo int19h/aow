@@ -11,13 +11,33 @@ uses
 
 type
   TAoWMapControl = class;
-  TMapEvent = procedure of object;
-  TMapPlayerEvent = procedure(Player: Shortint) of object;
-  TMapDayEvent = procedure(Day: Integer) of object;
-  TMapObjectEvent = procedure(Obj: TObject) of object;
-  TMapEndTurnEvent = procedure(Player: Shortint; Automatic: Boolean) of object;
-  TMapExecuteLogEvent = procedure(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent) of object;
-  TMapTargetEvent = procedure(Control: TTargetSelectionControl; Change: TTargetSelectionChange) of object;
+  TOnMessageEvent = procedure(var EMsg: TEMsg) of object;
+  TArmySelectedEvent = procedure(Army: TArmy) of object;
+  TArmyDeselectedEvent = procedure(Army: TArmy) of object;
+  TArmyEvent = procedure(Army: TArmy) of object;
+  TStructureSelectedEvent = procedure(Structure: TStructure) of object;
+  TStructureDeselectedEvent = procedure(Structure: TStructure) of object;
+  TStructureEvent = procedure(Structure: TStructure) of object;
+  TUnitEvent = procedure(U: TAbstractUnit) of object;
+  TPlayerChangedEvent = procedure(Player: Shortint) of object;
+  TNewTurnEvent = procedure(Player: Shortint) of object;
+  TShowMessageEvent = procedure(const Info: TShowMessageInfo) of object;
+  TDayChangedEvent = procedure(Day: Integer) of object;
+  TMapChangedEvent = procedure(const ChangedArea: TMapAreaInfo) of object;
+  TScannerIconsChangedEvent = procedure(const ChangedArea: TMapAreaInfo) of object;
+  TCombatEvent = procedure(const CombatCallBackEvent: TCallBackEvent) of object;
+  TArmyChangedEvent = procedure(Army: TArmy) of object;
+  TStructureChangedEvent = procedure(Structure: TStructure) of object;
+  TOnGameOverEvent = procedure(Player: Shortint) of object;
+  TOnPlayerTerminatedEvent = procedure(Player: Shortint) of object;
+  TOnGameTerminatedEvent = procedure(GameResult: TGameResult) of object;
+  TOnExecuteEventLogEvent = procedure(EventLog: TEventLog; ExecuteDoneEvent: TExecuteDoneEvent; Asynchronous: Boolean) of object;
+  TTargetSelectionChangeEvent = procedure(TSC: TTargetSelectionControl; Change: TTargetSelectionChange) of object;
+  TCastSpellEvent = procedure(SC: TSpellCaster) of object;
+  TActivateAbilityEvent = procedure(AAI: TActivateAbilityInfo) of object;
+  TEndTurnEvent = procedure(Player: Shortint; Canceled: Boolean) of object;
+  TItemsSelectedEvent = procedure(Items: TItemHS) of object;
+  THSChangedEvent = procedure(HS: THexagonSprite) of object;
   PExecuteLogInfo = ^TExecuteLogInfo;
   TExecuteLogInfo = record
     Log: TEventLog;
@@ -29,52 +49,52 @@ type
   { TAoWMapControl (instance size 404, VMT 55804D8C) }
   TAoWMapControl = class(TComponent)
   public
-    FOnSelectArmy: TMapObjectEvent; { +$24 }
-    FOnDeselectArmy: TMapObjectEvent; { +$2C }
-    FOnDblClickArmy: TMapObjectEvent; { +$34 }
-    FOnArmyChanged: TMapObjectEvent; { +$3C }
-    FOnArmyDestroyed: TMapObjectEvent; { +$44 }
-    FOnSelectStructure: TMapObjectEvent; { +$4C }
-    FOnDeselectStructure: TMapObjectEvent; { +$54 }
-    FOnDblClickStructure: TMapObjectEvent; { +$5C }
-    FOnStructureChanged: TMapObjectEvent; { +$64 }
-    FOnStructureDestroyed: TMapObjectEvent; { +$6C }
-    FOnSelectItem: TMapObjectEvent; { +$74 }
-    FOnDeselectItem: TMapObjectEvent; { +$7C }
-    FOnUnitChanged: TMapObjectEvent; { +$84 }
-    FOnUnitDestroyed: TMapObjectEvent; { +$8C }
-    FOnActivateAbility: TNotifyEvent; { +$94 }
+    FOnSelectArmy: TArmySelectedEvent; { +$24 }
+    FOnDeselectArmy: TArmySelectedEvent; { +$2C }
+    FOnDblClickArmy: TArmySelectedEvent; { +$34 }
+    FOnArmyChanged: TArmyChangedEvent; { +$3C }
+    FOnArmyDestroyed: TArmyEvent; { +$44 }
+    FOnSelectStructure: TStructureSelectedEvent; { +$4C }
+    FOnDeselectStructure: TStructureSelectedEvent; { +$54 }
+    FOnDblClickStructure: TStructureSelectedEvent; { +$5C }
+    FOnStructureChanged: TStructureChangedEvent; { +$64 }
+    FOnStructureDestroyed: TStructureEvent; { +$6C }
+    FOnSelectItem: TItemsSelectedEvent; { +$74 }
+    FOnDeselectItem: TItemsSelectedEvent; { +$7C }
+    FOnUnitChanged: TUnitEvent; { +$84 }
+    FOnUnitDestroyed: TUnitEvent; { +$8C }
+    FOnActivateAbility: TActivateAbilityEvent; { +$94 }
     FOnDiplomaticChange: TNotifyEvent; { +$9C }
     FOnActivateHSM: TNotifyEvent; { +$A4 }
     FOnDeactivateHSM: TNotifyEvent; { +$AC }
-    FOnIncomeChanged: TMapPlayerEvent; { +$B4 }
-    FOnUpkeepChanged: TMapPlayerEvent; { +$BC }
-    FOnGemsChanged: TMapPlayerEvent; { +$C4 }
-    FOnPlayerMagicChanged: TMapPlayerEvent; { +$CC }
+    FOnIncomeChanged: TPlayerChangedEvent; { +$B4 }
+    FOnUpkeepChanged: TPlayerChangedEvent; { +$BC }
+    FOnGemsChanged: TPlayerChangedEvent; { +$C4 }
+    FOnPlayerMagicChanged: TPlayerChangedEvent; { +$CC }
     FOnGlobalMagicChanged: TNotifyEvent; { +$D4 }
-    FOnShowMessage: TNotifyEvent; { +$DC }
-    FOnChangeDay: TMapDayEvent; { +$E4 }
-    FOnNewTurn: TNotifyEvent; { +$EC }
-    FOnPlayerChanged: TMapPlayerEvent; { +$F4 }
-    FOnSeatedPlayerChanged: TMapPlayerEvent; { +$FC }
-    FOnCombatEvent: TNotifyEvent; { +$104 }
-    FOnExecuteEventLog: TMapExecuteLogEvent; { +$10C }
-    FOnMapChanged: TNotifyEvent; { +$114 }
-    FOnScannerIconsChanged: TNotifyEvent; { +$11C }
+    FOnShowMessage: TShowMessageEvent; { +$DC }
+    FOnChangeDay: TDayChangedEvent; { +$E4 }
+    FOnNewTurn: TNewTurnEvent; { +$EC }
+    FOnPlayerChanged: TPlayerChangedEvent; { +$F4 }
+    FOnSeatedPlayerChanged: TPlayerChangedEvent; { +$FC }
+    FOnCombatEvent: TCombatEvent; { +$104 }
+    FOnExecuteEventLog: TOnExecuteEventLogEvent; { +$10C }
+    FOnMapChanged: TMapChangedEvent; { +$114 }
+    FOnScannerIconsChanged: TScannerIconsChangedEvent; { +$11C }
     FOnMapSettingsChanged: TNotifyEvent; { +$124 }
-    FOnLogbookChanged: TMapPlayerEvent; { +$12C }
-    FOnGameOver: TNotifyEvent; { +$134 }
-    FOnGameTerminated: TMapPlayerEvent; { +$13C }
-    FOnPlayerTerminated: TNotifyEvent; { +$144 }
+    FOnLogbookChanged: TPlayerChangedEvent; { +$12C }
+    FOnGameOver: TOnGameOverEvent; { +$134 }
+    FOnGameTerminated: TOnGameTerminatedEvent; { +$13C }
+    FOnPlayerTerminated: TOnPlayerTerminatedEvent; { +$144 }
     FOnActivateCombatMap: TNotifyEvent; { +$14C }
     FOnDeactivateCombatMap: TNotifyEvent; { +$154 }
-    FOnTargetSelectionChange: TMapTargetEvent; { +$15C }
+    FOnTargetSelectionChange: TTargetSelectionChangeEvent; { +$15C }
     FOnViewPortChange: TNotifyEvent; { +$164 }
-    FOnCastSpell: TNotifyEvent; { +$16C }
-    FOnEndTurn: TMapEndTurnEvent; { +$174 }
+    FOnCastSpell: TCastSpellEvent; { +$16C }
+    FOnEndTurn: TEndTurnEvent; { +$174 }
     FOnRelationsChanged: TNotifyEvent; { +$17C }
     FOnExitGameEvent: TNotifyEvent; { +$184 }
-    FOnHSChanged: TNotifyEvent; { +$18C }
+    FOnHSChanged: THSChangedEvent; { +$18C }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure LinkToHSM;
@@ -120,11 +140,11 @@ type
     procedure ActivateAbility(Sender: TObject);
     procedure DiplomaticChange(Sender: TObject);
     procedure RelationsChanged(Sender: TObject);
-  published property OnArmySelected: TMapObjectEvent read FOnSelectArmy write FOnSelectArmy; property OnArmyDeselected: TMapObjectEvent read FOnDeselectArmy write FOnDeselectArmy; property OnArmyDblClick: TMapObjectEvent read FOnDblClickArmy write FOnDblClickArmy; property OnArmyChanged: TMapObjectEvent read FOnArmyChanged write FOnArmyChanged; property OnArmyDestroyed: TMapObjectEvent read FOnArmyDestroyed write FOnArmyDestroyed; property OnStructureSelected: TMapObjectEvent read FOnSelectStructure write FOnSelectStructure; property OnStructureDeselected: TMapObjectEvent read FOnDeselectStructure write FOnDeselectStructure; property OnStructureDblClick: TMapObjectEvent read FOnDblClickStructure write FOnDblClickStructure; property OnStructureChanged: TMapObjectEvent read FOnStructureChanged write FOnStructureChanged;
-    property OnStructureDestroyed: TMapObjectEvent read FOnStructureDestroyed write FOnStructureDestroyed; property OnUnitChanged: TMapObjectEvent read FOnUnitChanged write FOnUnitChanged; property OnUnitDestroyed: TMapObjectEvent read FOnUnitDestroyed write FOnUnitDestroyed; property OnActivateHSM: TNotifyEvent read FOnActivateHSM write FOnActivateHSM; property OnDeactivateHSM: TNotifyEvent read FOnDeactivateHSM write FOnDeactivateHSM; property OnGemsChanged: TMapPlayerEvent read FOnGemsChanged write FOnGemsChanged; property OnIncomeChanged: TMapPlayerEvent read FOnIncomeChanged write FOnIncomeChanged; property OnUpkeepChanged: TMapPlayerEvent read FOnUpkeepChanged write FOnUpkeepChanged; property OnShowMessage: TNotifyEvent read FOnShowMessage write FOnShowMessage;
-    property OnDayChanged: TMapDayEvent read FOnChangeDay write FOnChangeDay; property OnPlayerChanged: TMapPlayerEvent read FOnPlayerChanged write FOnPlayerChanged; property OnNewTurn: TNotifyEvent read FOnNewTurn write FOnNewTurn; property OnEndTurn: TMapEndTurnEvent read FOnEndTurn write FOnEndTurn; property OnHSChanged: TNotifyEvent read FOnHSChanged write FOnHSChanged; property OnSeatedPlayerChanged: TMapPlayerEvent read FOnSeatedPlayerChanged write FOnSeatedPlayerChanged; property OnMapChanged: TNotifyEvent read FOnMapChanged write FOnMapChanged; property OnScannerIconsChanged: TNotifyEvent read FOnScannerIconsChanged write FOnScannerIconsChanged; property OnMapSettingsChanged: TNotifyEvent read FOnMapSettingsChanged write FOnMapSettingsChanged; property OnCombat: TNotifyEvent read FOnCombatEvent write FOnCombatEvent;
-    property OnLogbookChanged: TMapPlayerEvent read FOnLogbookChanged write FOnLogbookChanged; property OnTargetSelectionChange: TMapTargetEvent read FOnTargetSelectionChange write FOnTargetSelectionChange; property OnCastSpell: TNotifyEvent read FOnCastSpell write FOnCastSpell; property OnActivateAbility: TNotifyEvent read FOnActivateAbility write FOnActivateAbility; property OnPlayerMagicChanged: TMapPlayerEvent read FOnPlayerMagicChanged write FOnPlayerMagicChanged; property OnGlobalMagicChanged: TNotifyEvent read FOnGlobalMagicChanged write FOnGlobalMagicChanged; property OnRelationsChanged: TNotifyEvent read FOnRelationsChanged write FOnRelationsChanged; property OnActivateCombatMap: TNotifyEvent read FOnActivateCombatMap write FOnActivateCombatMap;
-    property OnDeactivateCombatMap: TNotifyEvent read FOnDeactivateCombatMap write FOnDeactivateCombatMap; property OnItemsSelected: TMapObjectEvent read FOnSelectItem write FOnSelectItem; property OnItemsDeselected: TMapObjectEvent read FOnDeselectItem write FOnDeselectItem; property OnGameOver: TNotifyEvent read FOnGameOver write FOnGameOver; property OnGameTerminated: TMapPlayerEvent read FOnGameTerminated write FOnGameTerminated; property OnPlayerTerminated: TNotifyEvent read FOnPlayerTerminated write FOnPlayerTerminated; property OnExecuteEventLog: TMapExecuteLogEvent read FOnExecuteEventLog write FOnExecuteEventLog; property OnViewPortChange: TNotifyEvent read FOnViewPortChange write FOnViewPortChange; property OnDiplomaticChange: TNotifyEvent read FOnDiplomaticChange write FOnDiplomaticChange;
+  published property OnArmySelected: TArmySelectedEvent read FOnSelectArmy write FOnSelectArmy; property OnArmyDeselected: TArmySelectedEvent read FOnDeselectArmy write FOnDeselectArmy; property OnArmyDblClick: TArmySelectedEvent read FOnDblClickArmy write FOnDblClickArmy; property OnArmyChanged: TArmyChangedEvent read FOnArmyChanged write FOnArmyChanged; property OnArmyDestroyed: TArmyEvent read FOnArmyDestroyed write FOnArmyDestroyed; property OnStructureSelected: TStructureSelectedEvent read FOnSelectStructure write FOnSelectStructure; property OnStructureDeselected: TStructureSelectedEvent read FOnDeselectStructure write FOnDeselectStructure; property OnStructureDblClick: TStructureSelectedEvent read FOnDblClickStructure write FOnDblClickStructure; property OnStructureChanged: TStructureChangedEvent read FOnStructureChanged write FOnStructureChanged;
+    property OnStructureDestroyed: TStructureEvent read FOnStructureDestroyed write FOnStructureDestroyed; property OnUnitChanged: TUnitEvent read FOnUnitChanged write FOnUnitChanged; property OnUnitDestroyed: TUnitEvent read FOnUnitDestroyed write FOnUnitDestroyed; property OnActivateHSM: TNotifyEvent read FOnActivateHSM write FOnActivateHSM; property OnDeactivateHSM: TNotifyEvent read FOnDeactivateHSM write FOnDeactivateHSM; property OnGemsChanged: TPlayerChangedEvent read FOnGemsChanged write FOnGemsChanged; property OnIncomeChanged: TPlayerChangedEvent read FOnIncomeChanged write FOnIncomeChanged; property OnUpkeepChanged: TPlayerChangedEvent read FOnUpkeepChanged write FOnUpkeepChanged; property OnShowMessage: TShowMessageEvent read FOnShowMessage write FOnShowMessage;
+    property OnDayChanged: TDayChangedEvent read FOnChangeDay write FOnChangeDay; property OnPlayerChanged: TPlayerChangedEvent read FOnPlayerChanged write FOnPlayerChanged; property OnNewTurn: TNewTurnEvent read FOnNewTurn write FOnNewTurn; property OnEndTurn: TEndTurnEvent read FOnEndTurn write FOnEndTurn; property OnHSChanged: THSChangedEvent read FOnHSChanged write FOnHSChanged; property OnSeatedPlayerChanged: TPlayerChangedEvent read FOnSeatedPlayerChanged write FOnSeatedPlayerChanged; property OnMapChanged: TMapChangedEvent read FOnMapChanged write FOnMapChanged; property OnScannerIconsChanged: TScannerIconsChangedEvent read FOnScannerIconsChanged write FOnScannerIconsChanged; property OnMapSettingsChanged: TNotifyEvent read FOnMapSettingsChanged write FOnMapSettingsChanged; property OnCombat: TCombatEvent read FOnCombatEvent write FOnCombatEvent;
+    property OnLogbookChanged: TPlayerChangedEvent read FOnLogbookChanged write FOnLogbookChanged; property OnTargetSelectionChange: TTargetSelectionChangeEvent read FOnTargetSelectionChange write FOnTargetSelectionChange; property OnCastSpell: TCastSpellEvent read FOnCastSpell write FOnCastSpell; property OnActivateAbility: TActivateAbilityEvent read FOnActivateAbility write FOnActivateAbility; property OnPlayerMagicChanged: TPlayerChangedEvent read FOnPlayerMagicChanged write FOnPlayerMagicChanged; property OnGlobalMagicChanged: TNotifyEvent read FOnGlobalMagicChanged write FOnGlobalMagicChanged; property OnRelationsChanged: TNotifyEvent read FOnRelationsChanged write FOnRelationsChanged; property OnActivateCombatMap: TNotifyEvent read FOnActivateCombatMap write FOnActivateCombatMap;
+    property OnDeactivateCombatMap: TNotifyEvent read FOnDeactivateCombatMap write FOnDeactivateCombatMap; property OnItemsSelected: TItemsSelectedEvent read FOnSelectItem write FOnSelectItem; property OnItemsDeselected: TItemsSelectedEvent read FOnDeselectItem write FOnDeselectItem; property OnGameOver: TOnGameOverEvent read FOnGameOver write FOnGameOver; property OnGameTerminated: TOnGameTerminatedEvent read FOnGameTerminated write FOnGameTerminated; property OnPlayerTerminated: TOnPlayerTerminatedEvent read FOnPlayerTerminated write FOnPlayerTerminated; property OnExecuteEventLog: TOnExecuteEventLogEvent read FOnExecuteEventLog write FOnExecuteEventLog; property OnViewPortChange: TNotifyEvent read FOnViewPortChange write FOnViewPortChange; property OnDiplomaticChange: TNotifyEvent read FOnDiplomaticChange write FOnDiplomaticChange;
     property OnExitGame: TNotifyEvent read FOnExitGameEvent write FOnExitGameEvent; end;
 
 procedure Register;
@@ -303,12 +323,12 @@ begin
   if Assigned(FOnDblClickArmy) then
   begin
     HS := AoWHSMap.Selection.FindClass(TArmyHS);
-    if HS <> nil then FOnDblClickArmy(TObject(TRawObject(Pointer(HS)^).Fields[$1C div 4]));
+    if HS <> nil then FOnDblClickArmy(TArmy(TRawObject(Pointer(HS)^).Fields[$1C div 4]));
   end;
   if Assigned(FOnDblClickStructure) then
   begin
     HS := AoWHSMap.Selection.FindClass(TStructure);
-    if HS <> nil then FOnDblClickStructure(HS);
+    if HS <> nil then FOnDblClickStructure(TStructure(HS));
   end;
 end;
 
@@ -317,9 +337,9 @@ var Selection: THexagonSpriteSelection;
 begin
   try
   Selection := AoWHSMap.Selection;
-  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4]).GetArmyHS <> nil) then FOnSelectArmy(TObject(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
-  if Assigned(FOnSelectStructure) and (Selection.EventHS is TStructure) then FOnSelectStructure(Selection.EventHS);
-  if Assigned(FOnSelectItem) and (Selection.EventHS is TItemHS) then FOnSelectItem(Selection.EventHS);
+  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4]).GetArmyHS <> nil) then FOnSelectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
+  if Assigned(FOnSelectStructure) and (Selection.EventHS is TStructure) then FOnSelectStructure(TStructure(Selection.EventHS));
+  if Assigned(FOnSelectItem) and (Selection.EventHS is TItemHS) then FOnSelectItem(TItemHS(Selection.EventHS));
   except
     Dialogs.ShowMessage('Exception occurred during SelectHS event (TAoWMapControl)');
   end;
@@ -330,9 +350,9 @@ var Selection: THexagonSpriteSelection;
 begin
   try
   Selection := AoWHSMap.Selection;
-  if Assigned(FOnDeselectArmy) and (Selection.EventHS is TArmyHS) then FOnDeselectArmy(TObject(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
-  if Assigned(FOnDeselectStructure) and (Selection.EventHS is TStructure) then FOnDeselectStructure(Selection.EventHS);
-  if Assigned(FOnDeselectItem) and (Selection.EventHS is TItemHS) then FOnDeselectItem(Selection.EventHS);
+  if Assigned(FOnDeselectArmy) and (Selection.EventHS is TArmyHS) then FOnDeselectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
+  if Assigned(FOnDeselectStructure) and (Selection.EventHS is TStructure) then FOnDeselectStructure(TStructure(Selection.EventHS));
+  if Assigned(FOnDeselectItem) and (Selection.EventHS is TItemHS) then FOnDeselectItem(TItemHS(Selection.EventHS));
   except
     Dialogs.ShowMessage('Exception occurred during DeselectHS event (TAoWMapControl)');
   end;
@@ -341,7 +361,7 @@ end;
 procedure TAoWMapControl.MapChanged(Sender: TObject);
 begin
   try
-    if Assigned(FOnMapChanged) then FOnMapChanged(Sender);
+    if Assigned(FOnMapChanged) then FOnMapChanged(TMapAreaInfo(Pointer(Sender)^));
   except
     Dialogs.ShowMessage('Exception occurred during MapChanged event (TAoWMapControl)');
   end;
@@ -350,7 +370,7 @@ end;
 procedure TAoWMapControl.ScannerIconsChanged(Sender: TObject);
 begin
   try
-    if Assigned(FOnScannerIconsChanged) then FOnScannerIconsChanged(Sender);
+    if Assigned(FOnScannerIconsChanged) then FOnScannerIconsChanged(TMapAreaInfo(Pointer(Sender)^));
   except
     Dialogs.ShowMessage('Exception occurred during ScannerIconsChanged event (TAoWMapControl)');
   end;
@@ -386,7 +406,7 @@ end;
 procedure TAoWMapControl.NewTurn(Sender: TObject);
 begin
   try
-    if Assigned(FOnNewTurn) then FOnNewTurn(Sender);
+    if Assigned(FOnNewTurn) then FOnNewTurn(Shortint(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during NewTurn event (TAoWMapControl)');
   end;
@@ -458,7 +478,7 @@ end;
 procedure TAoWMapControl.ShowMessage(Sender: TObject);
 begin
   try
-    if Assigned(FOnShowMessage) then FOnShowMessage(Sender);
+    if Assigned(FOnShowMessage) then FOnShowMessage(TShowMessageInfo(Pointer(Sender)^));
   except
     Dialogs.ShowMessage('Exception occurred during ShowMessage event (TAoWMapControl)');
   end;
@@ -476,7 +496,7 @@ end;
 procedure TAoWMapControl.CombatEvent(Sender: TObject);
 begin
   try
-    if Assigned(FOnCombatEvent) then FOnCombatEvent(Sender);
+    if Assigned(FOnCombatEvent) then FOnCombatEvent(TCallBackEvent(Pointer(Sender)^));
   except
     Dialogs.ShowMessage('Exception occurred during on combat event (TAoWMapControl)');
   end;
@@ -494,7 +514,7 @@ end;
 procedure TAoWMapControl.StructureChanged(Obj: TObject);
 begin
   try
-    if Assigned(FOnStructureChanged) then FOnStructureChanged(Obj);
+    if Assigned(FOnStructureChanged) then FOnStructureChanged(TStructure(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnStructureChanged event (TAoWMapControl)');
   end;
@@ -503,7 +523,7 @@ end;
 procedure TAoWMapControl.StructureDestroyed(Obj: TObject);
 begin
   try
-    if Assigned(FOnStructureDestroyed) then FOnStructureDestroyed(Obj);
+    if Assigned(FOnStructureDestroyed) then FOnStructureDestroyed(TStructure(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnStructureDestroyed event (TAoWMapControl)');
   end;
@@ -512,7 +532,7 @@ end;
 procedure TAoWMapControl.ArmyChanged(Obj: TObject);
 begin
   try
-    if Assigned(FOnArmyChanged) then FOnArmyChanged(Obj);
+    if Assigned(FOnArmyChanged) then FOnArmyChanged(TArmy(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnArmyChanged event (TAoWMapControl)');
   end;
@@ -521,7 +541,7 @@ end;
 procedure TAoWMapControl.ArmyDestroyed(Obj: TObject);
 begin
   try
-    if Assigned(FOnArmyDestroyed) then FOnArmyDestroyed(Obj);
+    if Assigned(FOnArmyDestroyed) then FOnArmyDestroyed(TArmy(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnArmyDestroyed event (TAoWMapControl)');
   end;
@@ -530,7 +550,7 @@ end;
 procedure TAoWMapControl.HSChanged(Sender: TObject);
 begin
   try
-    if Assigned(FOnHSChanged) then FOnHSChanged(Sender);
+    if Assigned(FOnHSChanged) then FOnHSChanged(THexagonSprite(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during OnHSChanged event (TAoWMapControl)');
   end;
@@ -539,7 +559,7 @@ end;
 procedure TAoWMapControl.UnitChanged(Obj: TObject);
 begin
   try
-    if Assigned(FOnUnitChanged) then FOnUnitChanged(Obj);
+    if Assigned(FOnUnitChanged) then FOnUnitChanged(TAbstractUnit(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnUnitChanged event (TAoWMapControl)');
   end;
@@ -548,7 +568,7 @@ end;
 procedure TAoWMapControl.UnitDestroyed(Obj: TObject);
 begin
   try
-    if Assigned(FOnUnitDestroyed) then FOnUnitDestroyed(Obj);
+    if Assigned(FOnUnitDestroyed) then FOnUnitDestroyed(TAbstractUnit(Obj));
   except
     Dialogs.ShowMessage('Exception occurred during OnUnitDestroyed event (TAoWMapControl)');
   end;
@@ -557,7 +577,7 @@ end;
 procedure TAoWMapControl.GameOver(Sender: TObject);
 begin
   try
-    if Assigned(FOnGameOver) then FOnGameOver(Sender);
+    if Assigned(FOnGameOver) then FOnGameOver(Shortint(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during OnGameOver event (TAoWMapControl)');
   end;
@@ -566,7 +586,7 @@ end;
 procedure TAoWMapControl.GameTerminated(Sender: TObject);
 begin
   try
-    if Assigned(FOnGameTerminated) then FOnGameTerminated(PMapState(AoWHSMap)^.Result);
+    if Assigned(FOnGameTerminated) then FOnGameTerminated(TGameResult(PMapState(AoWHSMap)^.Result));
   except
     Dialogs.ShowMessage('Exception occurred during OnGameTerminated event (TAoWMapControl)');
   end;
@@ -575,7 +595,7 @@ end;
 procedure TAoWMapControl.PlayerTerminated(Sender: TObject);
 begin
   try
-    if Assigned(FOnPlayerTerminated) then FOnPlayerTerminated(Sender);
+    if Assigned(FOnPlayerTerminated) then FOnPlayerTerminated(Shortint(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during OnPlayerTerminated event (TAoWMapControl)');
   end;
@@ -585,7 +605,7 @@ procedure TAoWMapControl.ExecuteEventLog(Info: TObject);
 begin
   try
     if Assigned(FOnExecuteEventLog) then
-      FOnExecuteEventLog(PExecuteEventLogInfo(Info)^.Log, PExecuteEventLogInfo(Info)^.Immediate, PExecuteEventLogInfo(Info)^.Done);
+      FOnExecuteEventLog(PExecuteEventLogInfo(Info)^.Log, PExecuteEventLogInfo(Info)^.Done, PExecuteEventLogInfo(Info)^.Immediate);
   except
     Dialogs.ShowMessage('Exception occurred during OnExecuteEventLog event (TAoWMapControl)');
   end;
@@ -621,7 +641,7 @@ end;
 procedure TAoWMapControl.CastSpell(Sender: TObject);
 begin
   try
-    if Assigned(FOnCastSpell) then FOnCastSpell(Sender);
+    if Assigned(FOnCastSpell) then FOnCastSpell(TSpellCaster(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during OnCastSpell event (TAoWMapControl)');
   end;
@@ -639,7 +659,7 @@ end;
 procedure TAoWMapControl.ActivateAbility(Sender: TObject);
 begin
   try
-    if Assigned(FOnActivateAbility) then FOnActivateAbility(Sender);
+    if Assigned(FOnActivateAbility) then FOnActivateAbility(TActivateAbilityInfo(Sender));
   except
     Dialogs.ShowMessage('Exception occurred during OnActivateAbility event (TAoWMapControl)');
   end;

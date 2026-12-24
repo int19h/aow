@@ -1219,7 +1219,7 @@ var
 begin
   Level := GetLevel(A1);
   if Level <> 0 then
-    Result := P4LeadershipAttack[Level]
+    Result := LeadershipAttackProgression[Level]
   else
     Result := 0;
 end;
@@ -1230,7 +1230,7 @@ var
 begin
   Level := GetLevel(A1);
   if Level <> 0 then
-    Result := P4LeadershipDefense[Level]
+    Result := LeadershipDefenseProgression[Level]
   else
     Result := 0;
 end;

@@ -7,7 +7,7 @@ unit AoWNewTurnDialog;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWTC, AoWFrame, AoWImage, AoWLabel, AoWWindow;
+  Classes, Controls, Forms, GFXE, AoWE, EventLog, AoWFrame, AoWImage, AoWLabel, AoWWindow;
 
 type
   TNewTurnDlg = class;
@@ -43,9 +43,12 @@ type
   end;
 
 
+var
+  NewTurnDlg: TNewTurnDlg; { $45B1E8 }
+
 implementation
 
-uses AoWWinMan, E3Globals;
+uses Windows, SysUtils, AoWTC, AoWWinMan, AoWPInfoWin, AOWWinManager;
 
 procedure TNewTurnDlg.FinishDialog;
 var

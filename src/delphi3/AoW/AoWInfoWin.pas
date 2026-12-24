@@ -6,7 +6,7 @@ unit AoWInfoWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AOWGauge, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Forms, GFXE, IvMulti, AoWE, AOWGauge, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TIWindow = class;
@@ -130,9 +130,11 @@ procedure UpdateStructureInfo(Dialog: TIWindow; Structure: TStructure);
 procedure ShowItemSelection(Dialog: TIWindow; Items: TItemHS);
 procedure UpdateItemSelection(Dialog: TIWindow; Items: TItemHS);
 
+procedure HideItemSelection(Window: TIWindow);
+
 implementation
 
-uses E3Globals, Mine, PowerNode, Farm, Tower, Sign, AoWWinMan, AoWExeForms, AoWCityScreen, AoWProdScreen, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, aowHelpWin, E2CampaignSupport;
+uses SysUtils, Classes, Engine, ImageLib, HSEngine, Mine, PowerNode, Farm, Tower, Sign, AoWWinMan, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, aowHelpWin, aowIntGfxMod, AoWTBWindow, AoWUnitWindow, WMCampaign, AoWTabPanel, AOWDialogWin, AoWProdScreen, AoWCityScreen;
 
 procedure TIWindow.InfoWinResize;
 begin
@@ -692,6 +694,13 @@ end;
 procedure UpdateItemSelection(Dialog: TIWindow; Items: TItemHS);
 begin
   if Dialog.InfoWin.Visible and (Items = Dialog.FItemBag) then ShowItemSelection(Dialog, Dialog.FItemBag);
+end;
+
+
+procedure HideItemSelection(Window: TIWindow);
+begin
+  Window.InfoWin.Visible := False;
+  Window.FItemBag := nil;
 end;
 
 end.

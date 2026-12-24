@@ -51,7 +51,7 @@ type
     OnShow: TShowAnimationEvent;
   end;
 const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
   SpringMode: TAnimationControlMode = [amLinkToNewFrame, amOwnedByMap];
 
 { needs: AnimationControlMode returns TAnimationControlMode in AL. }
@@ -94,17 +94,17 @@ begin
   for I := 0 to ArmyHS.FArmy.Count - 1 do
     ArmyHS.FArmy.GetUnit(I).ExpandAbility(99);
   if (ArmyHS.FArmy.FPlayer =
-    WorldMap^.FSeatedPlayer) or
-    TAoWHSMap(Pointer(WorldMap)^).Watching(GetXhx, GetYhx, GetLhx, 0) then
+    AoWE.AoWHSMap.FSeatedPlayer) or
+    AoWE.AoWHSMap.Watching(GetXhx, GetYhx, GetLhx, 0) then
     Sound.PlaySample('SFX\ATTACK\ENCHP02.WAV');
-  if WorldMap^.Visible(GetXhx, GetYhx, GetLhx, 0) then
+  if AoWE.AoWHSMap.Visible(GetXhx, GetYhx, GetLhx, 0) then
   begin
     Anim := TSpringOfLifeAnimation.Create(nil);
     R := Rect(-16, -8, 32, 40);
     Anim.SetDimensions(R);
     Anim.FAnimationLevel := 27;
     TSpringAnimationCallback(Pointer(Anim)^).OnShow := ShowBlessingAnimation;
-    WorldMap^.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
+    AoWE.AoWHSMap.PlaceHX(Anim, GetXhx, GetYhx, GetLhx);
   end;
 end;
 

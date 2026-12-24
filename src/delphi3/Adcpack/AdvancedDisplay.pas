@@ -29,7 +29,7 @@ const
 
 type
   TDisplayMode = (dmWindowed, dmFullScreen);
-
+  TDisplayModeStatus = (dmChanging, dmActivated, dmVisible);
   { AdvancedDisplay.TAdvancedDisplay (instance size 340): +$118 FDisplayMode, +$11C FOldParent,
     +$120 FOldExStyle, +$124 FOldStyle, +$128 FPlacement (44 bytes). VMT: Create (+$24), WndProc
     (+$40) and CreateParams (+$5C) overridden; MouseDown and KeyDown are dynamic overrides. }

@@ -52,9 +52,39 @@ implementation
 
 uses AoWE, CombatILTer, CityWall, AoWTC;
 
-procedure TCombatFire.DeActivate;
+procedure CreateFire(Spread: Boolean; Chance, Xhx, Yhx: Integer);
+var
+  Fire: TCombatFire;
+  CanBurn: Boolean;
+  Terrain: TCombatILTerrain;
+  Wall: TCityWall;
 begin
-  inherited Deactivate;
+  if AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).TerrainType <> 15 then
+    if AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($22054A) = nil then
+      if AoWHSMap.Random(100) < Chance then
+      begin
+        CanBurn := False;
+        if (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 9) or
+          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 1) or
+          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 2) or
+          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 3) then
+          CanBurn := True
+        else
+        begin
+          Terrain := TCombatILTerrain(AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($220136));
+          if Terrain <> nil then
+            if Terrain.GetBurnValue > 0 then CanBurn := True;
+          Wall := TCityWall(AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($220504));
+          if Wall <> nil then
+            if Wall.FWallType = 1 then
+              if Wall.FHitPoints > 0 then CanBurn := True;
+        end;
+        if CanBurn then
+        begin
+          Fire := TCombatFire.Create(nil);
+          if not AoWCombatMap.PlaceHX(Fire, Xhx, Yhx, 0) then Fire.Free;
+        end;
+      end;
 end;
 
 constructor TCombatFire.Create(AOwner: Engine.TECustomNode);
@@ -93,6 +123,11 @@ begin
   FYShift := Random(10) + 11;
   FPlayer := AoWCombatMap.FCurrentCombatPlayer;
   FFirstTurn := True;
+end;
+
+procedure TCombatFire.DeActivate;
+begin
+  inherited Deactivate;
 end;
 
 procedure TCombatFire.NewTurn;
@@ -165,41 +200,6 @@ begin Result := 'Combat Fire'; end;
 
 function TCombatFireResource.ResourceUserClassID: Integer;
 begin Result := $22054A; end;
-
-procedure CreateFire(Spread: Boolean; Chance, Xhx, Yhx: Integer);
-var
-  Fire: TCombatFire;
-  CanBurn: Boolean;
-  Terrain: TCombatILTerrain;
-  Wall: TCityWall;
-begin
-  if AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).TerrainType <> 15 then
-    if AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($22054A) = nil then
-      if AoWHSMap.Random(100) < Chance then
-      begin
-        CanBurn := False;
-        if (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 9) or
-          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 1) or
-          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 2) or
-          (AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).GetDecorationType = 3) then
-          CanBurn := True
-        else
-        begin
-          Terrain := TCombatILTerrain(AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($220136));
-          if Terrain <> nil then
-            if Terrain.GetBurnValue > 0 then CanBurn := True;
-          Wall := TCityWall(AoWCombatMap.MapContainer.GetMapLevel(0).GetField(Xhx, Yhx).FindOwnedChild($220504));
-          if Wall <> nil then
-            if Wall.FWallType = 1 then
-              if Wall.FHitPoints > 0 then CanBurn := True;
-        end;
-        if CanBurn then
-        begin
-          Fire := TCombatFire.Create(nil);
-          if not AoWCombatMap.PlaceHX(Fire, Xhx, Yhx, 0) then Fire.Free;
-        end;
-      end;
-end;
 
 procedure RegisterCombatFire(AEngine: TEngine);
 begin

@@ -7,7 +7,7 @@ unit AoWWizardsTowerDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, City, WizardsTower, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Classes, Forms, GFXE, IvMulti, AoWComp, WizardsTower, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
 
 type
   TWizardsTowerDlg = class;
@@ -47,9 +47,12 @@ type
   end;
 
 
+var
+  WizardsTowerDlg: TWizardsTowerDlg;
+
 implementation
 
-uses AoWWinMan, E3Globals;
+uses Windows, ImageLib, AoWE, AoWWinMan;
 
 procedure TWizardsTowerDlg.ClearEvent;
 var

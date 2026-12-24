@@ -7,7 +7,7 @@ unit AoWGamePlayDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWReg, EventLog, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, IvMulti, EventLog, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
 
 type
   TGamePlayDlg = class;
@@ -88,9 +88,12 @@ type
   end;
 
 
+var
+  GamePlayDialog: TGamePlayDlg;
+
 implementation
 
-uses AoWWinMan, AoWExeForms;
+uses AoWE, AoWReg, AoWWinMan, AoWLenLine, AoWPInfoWin, AoWTCReg, DebMDlg, AoWUnit, AoWMessageDlg, AoWRelations;
 
 procedure TGamePlayDlg.GamePlayDlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -157,11 +160,11 @@ begin
     begin
       if not AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).ChangePlayerSettings(PasswordEdit.Text, Error) then
       begin
-        ResetMessageDialog(AoWExeForms.MessageDlg);
-        AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-        AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(CouldntChangePasswordRStr));
-        AoWExeForms.MessageDlg.OKPnl.Visible := True;
-        AoWExeForms.MessageDlg.Dlg.Visible := True;
+        ResetMessageDialog(AoWMessageDlg.MessageDlg);
+        AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+        AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(CouldntChangePasswordRStr));
+        AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+        AoWMessageDlg.MessageDlg.Dlg.Visible := True;
       end;
     end;
   AoWEngine.FRegistry.SetAutoSave(AutoSaveCB.Checked);
@@ -219,11 +222,11 @@ begin
   if TPasswordEventLog(Log).FPassword = FNewPassword then PasswordEdit.Text := Encode(FNewPassword, 0)
   else
   begin
-    ResetMessageDialog(AoWExeForms.MessageDlg);
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConfirmationFailedRStr));
-    AoWExeForms.MessageDlg.OKPnl.Visible := True;
-    AoWExeForms.MessageDlg.Dlg.Visible := True;
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConfirmationFailedRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
   end;
 end;
 

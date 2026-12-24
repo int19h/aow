@@ -5,9 +5,9 @@ unit HeroLibF;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, HeroGrid, AoWE;
+  SysUtils, Classes, Controls, Forms, StdCtrls, ExtCtrls, Dialogs,
+  Grids, ComCtrls, Engine, HSEngine, AoWE, IvMulti, HeroGrid;
 
 type
   THeroLibraryEditForm = class;
@@ -60,8 +60,8 @@ type
 
 
 implementation
-
-uses EHero;
+uses
+  PasswordDialog, EHero;
 
 procedure THeroLibraryEditForm.EditHero(Hero: THero; ReadOnly: Boolean);
 var Dlg: THeroEditForm;

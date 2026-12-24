@@ -30,8 +30,8 @@ type
     function GetLeader(Player: Shortint): TLeader;
     function GetSelectedLeader: TLeader;
     procedure SetSelectedLeader(Value: TLeader);
-    procedure RemoveFromMap; published property SelectionEnabled; public { AoWEd 0042D0F8 }
-  published property EditLeaderEnabled: Boolean read FReserved1DD write FReserved1DD; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnSelectCell; property OnDblClick; property DefaultRowHeight; property DefaultColWidth; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowLevel: Boolean read FShowLevel write FShowLevel; property Font; end;
+    procedure RemoveFromMap; { AoWEd 0042D0F8 }
+  published property EditLeaderEnabled: Boolean read FReserved1DD write FReserved1DD; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnSelectCell; property OnDblClick; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowLevel: Boolean read FShowLevel write FShowLevel; property Font; end;
 
 procedure Register;
 

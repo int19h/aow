@@ -24,7 +24,7 @@ unit ZoomControl;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs;
 
 type
   TZoomState = (zsNormal, zsMaximized, zsMinimized);

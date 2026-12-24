@@ -5,9 +5,9 @@ unit EHeroRes;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AlgnmBox, EAUnitRes, RaceBox, SpinEdit, AoWE;
+  Windows, SysUtils, Classes, Controls, Forms, StdCtrls, ExtCtrls, GFXE, ComCtrls,
+  ImageLib, Engine, AoWE, SpinEdit, ResEForm, AoWREFrm, EAUnitRes, RaceBox, AlgnmBox;
 
 type
   THeroResourceEditForm = class;
@@ -79,8 +79,8 @@ type
 
 
 implementation
-
-uses FaceSel, SelAbDlg;
+uses
+  AoWDlg, SelAbDlg, FaceSel;
 
 
 procedure THeroResourceEditForm.LoadSettings;

@@ -7,7 +7,7 @@ unit AOWDialogWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TDWin = class;
@@ -53,9 +53,12 @@ type
   end;
 
 
+var
+  DialogWin: TDWin;
+
 implementation
 
-uses AoWWinMan, E3Globals, AoWE, AoWTC, E1Globals;
+uses Windows, AoWWinMan, AoWE, AoWTC, City, AoWConstructDlg, AoWWorldMap, aowMapEvents, AoWUnitWindow;
 
 procedure TDWin.DButtonClick(Sender: TObject);
 begin

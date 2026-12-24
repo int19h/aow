@@ -5,9 +5,9 @@ unit LicenseF;
   Stub bodies are placeholders for source recovery. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
+  Windows, Messages, SysUtils, Classes, Graphics,
+  Controls, Forms, Dialogs, StdCtrls, ExtCtrls;
 
 type
   TLicenseForm = class;
@@ -31,7 +31,7 @@ type
 
 
 implementation
-
+uses AoWE, DsgnIntf, IniFiles, HashTabU, GFXE, Math, IvAMulti, Buttons, IvStamp, Registry, IvCommon;
 procedure TLicenseForm.FormCreate(Sender: TObject);
 begin
   LicenseMemo.Lines.LoadFromFile(AoWEngine.StartupDirectory + 'LICENSE.TXT');

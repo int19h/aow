@@ -5,9 +5,9 @@ unit EHero;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, ItemGrid, SpinEdit, AoWE, ItemFlt;
+  Windows, SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, GFXE,
+  ComCtrls, ImageLib, Engine, HSEngine, AoWE, IvMulti, DisplayC, ItemGrid, SpinEdit, ItemFlt;
 
 type
   THeroEditForm = class;
@@ -176,8 +176,8 @@ type
 
 
 implementation
-
-uses MDIForm, FaceSel, EItem;
+uses
+  ItemCtrl, AoWDlg, FaceSel, EItem, MDIForm;
 
 procedure THeroEditForm.vmt80;
 var

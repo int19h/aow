@@ -5,9 +5,9 @@ unit EUnitGFX;
 {$R+,Q+}
 
 interface
-
 uses
-  {$IFDEF RUNTIME_PACKAGES} EStrGrid, {$ENDIF} Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWREFrm, Buttons, ILTools, SpinEdit;
+  SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, Dialogs, Buttons, Grids, GFXE,
+  ComCtrls, ImageLib, Engine, Sound, AoWE, DisplayC, SpinEdit, ResEForm, AoWREFrm, EStrGrid, ILTools;
 
 type
 {$IFDEF RUNTIME_PACKAGES}
@@ -133,8 +133,8 @@ type
 
 
 implementation
-
-uses EUGFXGen, HSEdMod, SFXEdDlg;
+uses
+  HSEdMod, AoWDlg, EUGFXGen, SFXEdDlg;
 {$IFNDEF RUNTIME_PACKAGES}
 procedure TEditStringGrid.SetRowCount(Value: Integer); external 'VCLADDON.dpl' name 'EStrGrid.TEditStringGrid.SetRowCount@23EDC2EF';
 {$ENDIF}

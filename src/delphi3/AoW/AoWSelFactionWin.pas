@@ -6,7 +6,7 @@ unit AoWSelFactionWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWPanel;
+  Classes, Controls, Forms, IvMulti, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWPanel;
 
 type
   TSelFactionWin = class;
@@ -58,7 +58,7 @@ procedure ShowFactionSelection(Dialog: TSelFactionWin);
 
 implementation
 
-uses AoWE, AoWExeForms, AoWWinMan, E2Globals, E2GameFlow, aowIntStr;
+uses Windows, ImageLib, AoWE, AoWWinMan, AoWIntStr, aowIntGfxMod, AoWTitleScene, AOWTitleWindow, AoWBaseWin, AoWCampaignJoin;
 
 procedure TSelFactionWin.CloseSelection;
 begin

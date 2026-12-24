@@ -6,7 +6,7 @@ unit AOWChatWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AoWButton, AoWEdit, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Forms, GFXE, IvMulti, AoWButton, AoWEdit, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TChatWindow = class;
@@ -40,9 +40,12 @@ type
   end;
 
 
+var
+  ChatWindow: TChatWindow;
+
 implementation
 
-uses AoWWinMan, aowSetupEvents;
+uses Classes, NetworkE, AoWE, AoWComp, AoWWinMan, aowDPlayComp, AoWTCUnit, aowSetupEvents, AOWPyreScrn, AoWSoundDlg, WMCampaign, AoWSyncDlg, AoWProgressDialog;
 
 procedure TChatWindow.MinClick;
 begin

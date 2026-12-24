@@ -5,9 +5,9 @@ unit EArmy;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO, PlayerBox, UnitGrid;
+  Windows, Classes, Graphics, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, Engine, HSEngine, AoWE, UnitGrid, EAoWMO, AoWMapEF, PlayerBox;
 
 type
   TArmyEditForm = class;
@@ -70,8 +70,8 @@ type
 var ArmyPlaceControl: TArmyPlaceControl; { AoWEd 0042B645 }
 
 implementation
-
-uses UnitFlt, MDIForm, EHero;
+uses
+  HSMEdit, UnitTabC, UnitFlt, EConstr, EHero, MDIForm;
 
 var SavedPosition: TPoint;
 

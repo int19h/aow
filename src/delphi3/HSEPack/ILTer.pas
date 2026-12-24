@@ -59,8 +59,8 @@ type
   { ILTer.TFixedILTerrainMOR (instance size 68) }
   TFixedILTerrainMOR = class(TILTerrainMOR)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

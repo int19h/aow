@@ -7,9 +7,9 @@ unit EChangeSong;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, Buttons, EMoveOnEvent;
+  Classes, Controls, Menus, Forms, StdCtrls, Buttons,
+  ComCtrls, Engine, Sound, AoWE, EAoWMO, EMoveOnEvent, AoWMapEF;
 
 type
   TChangeSongEditForm = class;
@@ -41,8 +41,8 @@ type
 
 
 implementation
-
-uses MoveOnEvents;
+uses
+  MoveOnEvents;
 
 class procedure TChangeSongEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

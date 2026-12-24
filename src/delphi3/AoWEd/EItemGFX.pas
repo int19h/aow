@@ -5,9 +5,9 @@ unit EItemGFX;
   TItemGFXEditForm $230 bytes; $22C FItemGFX is the edited resource. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWREFrm, SpinEdit;
+  Classes, Controls, Forms, StdCtrls, ComCtrls,
+  ImageLib, Engine, AoWE, SpinEdit, ResEForm, AoWREFrm;
 
 type
   TItemGFXEditForm = class;
@@ -48,7 +48,7 @@ type
 
 
 implementation
-
+uses EHero;
 class procedure TItemGFXEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TItemGFXEditForm.vmt80(AEngine, TEResource(Obj), Done); end;
 

@@ -6,7 +6,7 @@ unit aowSetupEvents;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWSetup, aowDPlayComp;
+  Forms, AoWSetup, aowDPlayComp;
 
 type
   TSetupEvents = class;
@@ -53,10 +53,39 @@ type
 var
   SetupEvents: TSetupEvents;
 
+function StartLobby(Events: TSetupEvents): Boolean;
+
 implementation
 
-uses AoWE, AoWExeForms, E2Globals, E2GameFlow, AoWWinMan, AoWUnit,
-  AoWReg, AoWScenSetup, AoWSyncDlg, AoWMessageDlg;
+uses
+  SysUtils, Classes, Engine, Sound, NetworkE, HSEngine, AoWE, AoWWinMan, AoWReg, AoWTBWindow, AoWLeaderSetup, AoWEdit, AoWListBox, AoWLabel, AOWGauge, EventLog, AOWWinManager, AOWMultiWin, AoWUnit, AoWMessageDlg, AoWSyncDlg, AoWProgressDialog, AOWChatWin, AoWScenSetup;
+
+function StartLobby(Events: TSetupEvents): Boolean;
+begin
+  if Events.DPlay.CheckLobby then
+  begin
+    if Events.DPlay.IsHost then
+    begin
+      AoWEngine.OutputDebugStr('Setting up host (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
+      Events.SetupControl.SetupHost(Events.DPlay.PlayerName, 1, Events.DPlay.PlayerID);
+    end
+    else
+    begin
+      AoWEngine.OutputDebugStr('Joining session (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
+      Events.SetupControl.SetupUser(Events.DPlay.PlayerName, Events.DPlay.PlayerID);
+    end;
+    ScenSetup.Execute(Events.SetupControl);
+    Events.FLobbyGame := True;
+    Result := True;
+  end
+  else
+  begin
+    AoWEngine.OutputDebugStr('Not lobbied');
+    Events.FLobbyGame := False;
+    Result := False;
+  end;
+end;
+
 
 procedure TSetupEvents.ClearChat;
 begin
@@ -172,12 +201,12 @@ begin
   if ScenSetup.ScenSetupPnl.Visible then
   begin
     ScenSetup.ExitGameClick(nil);
-    ResetMessageDialog(AoWExeForms.MessageDlg);
-    AoWExeForms.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouWereEjectedByTheHostRStr));
-    AoWExeForms.MessageDlg.OKPnl.Visible := True;
-    AoWExeForms.MessageDlg.Dlg.Visible := True;
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouWereEjectedByTheHostRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
   end;
 end;
 
@@ -248,13 +277,13 @@ begin DPlay.LockSession; end;
 
 procedure TSetupEvents.SetupControlIncompatibleVersion(Control: TSetupControl; Major, Minor: Integer);
 begin
-  ResetMessageDialog(AoWExeForms.MessageDlg);
-  AoWExeForms.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
-  AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-  AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(IncompatibleVersionRStr));
-  AoWExeForms.MessageDlg.MessageMemo.Items.Add(AoWE.Format(TranslateRStr(VersionXYRequiredRStr), [IntToStr(Major), IntToStr(Minor)]));
-  AoWExeForms.MessageDlg.OKPnl.Visible := True;
-  AoWExeForms.MessageDlg.Dlg.Visible := True;
+  ResetMessageDialog(AoWMessageDlg.MessageDlg);
+  AoWMessageDlg.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
+  AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+  AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(IncompatibleVersionRStr));
+  AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(AoWE.Format(TranslateRStr(VersionXYRequiredRStr), [IntToStr(Major), IntToStr(Minor)]));
+  AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+  AoWMessageDlg.MessageDlg.Dlg.Visible := True;
   DPlay.CloseSession;
   ScenSetup.CloseSetup;
   if SetupEvents.FLobbyGame then MainForm.Close else MultiWindow.Execute('');
@@ -264,12 +293,12 @@ procedure TSetupEvents.DPlaySessionLost;
 begin
   if AoWHSMap = nil then
   begin
-    ResetMessageDialog(AoWExeForms.MessageDlg);
-    AoWExeForms.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add('');
-    AoWExeForms.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConnectionLostRStr));
-    AoWExeForms.MessageDlg.OKPnl.Visible := True;
-    AoWExeForms.MessageDlg.Dlg.Visible := True;
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.TitleLbl.Text := TranslateRStr(WarningRStr);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConnectionLostRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
     DPlay.Disconnect;
     ScenSetup.CloseSetup;
     General.Manager.OverlayPriority := 0;

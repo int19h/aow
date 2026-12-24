@@ -37,7 +37,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('AOW Tools', [TAoWUserWindow]);
+  RegisterComponents('AOW Interface', [TAoWUserWindow]);
 end;
 
 

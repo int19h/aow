@@ -566,8 +566,8 @@
     procedure MainReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     procedure GetLocation(var Xhx, Yhx, Lhx: Shortint); override;
-    function GetUnitConcealedForPlayer(Index: Integer; Player: Shortint): Boolean; override;
-    function GetConcealedForPlayer(Player: Shortint): Boolean; override;
+    function GetUnitConcealedforPlayer(Index: Integer; Player: Shortint): Boolean; override;
+    function GetConcealedforPlayer(Player: Shortint): Boolean; override;
     procedure Setup(Army: TArmy; Selection: Byte); virtual;  { +0C0 }
     procedure SetConcealedForPlayer(Player: Shortint; Value: Boolean);
     procedure SetUnitConcealedForPlayer(Index: Integer; Player: Shortint; Value: Boolean);

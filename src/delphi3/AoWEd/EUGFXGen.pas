@@ -5,9 +5,9 @@ unit EUGFXGen;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWDlg, SpinEdit;
+  SysUtils, Classes, Controls, Forms, StdCtrls,
+  ExtCtrls, ImageLib, Engine, AoWE, SpinEdit, AoWDlg;
 
 type
   TUnitGFXGeneraterDlg = class;

@@ -5,9 +5,9 @@ unit ScannerFlt;
   Scanner input and invalidation follow the original viewport calculations. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWInterfaceImgLib, AOWWinManager, AoWWindow, MapCtrl, Scanner, AoWE;
+  Forms, Controls, Menus, Classes, AoWE, HSEngine, IvMulti,
+  DisplayC, AoWControl, Scanner, MapCtrl, AoWWindow, AOWInterfaceImgLib, AOWWinManager;
 
 type
   TScannerFloater = class;
@@ -54,8 +54,8 @@ var
   ScannerFloater: TScannerFloater;
 
 implementation
-
-uses MDIForm;
+uses
+  HSMEdit, AoWEMod, MDIForm;
 
 {$R+,Q+}
 

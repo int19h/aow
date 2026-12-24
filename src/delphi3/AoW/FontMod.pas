@@ -7,7 +7,7 @@ unit FontMod;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti;
+  Forms, ImageLib;
 
 type
   TFontModule = class;
@@ -33,7 +33,10 @@ type
   end;
 
 
-implementation
+var
+  FontModule: TFontModule;
+
+implementation uses Classes;
 
 
 end.

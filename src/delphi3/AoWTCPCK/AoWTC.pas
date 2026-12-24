@@ -13,6 +13,16 @@ uses
   Engine, HSEngine, AoWE, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, GFXE, ImageLib, Sound, NetworkE, aowFX, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle, FleeLoc;
 
 type
+  TCombatMoveMode = set of (mmWallCrushing, mmMelee, mmMoveRanged, mmaiMove, mmaiWall, mmClimbing); { ot=1 }
+  TFireStart = (fsNew, fsSpread);  { ot=1 }
+  TTCDeathMethod = (dmNormal, dmExplode);  { ot=1 }
+  TTCAction = (caMove, caMeleeHit, caMeleeMiss, caAbility, caHit, caKilled, caStepUp, caStepBack, caBusy, caRoundAttack, caRoundAttackHit, caFreeStruck, caBreathAttack);  { ot=1 }
+  TfxType = (fxNone, fxArrow, fxRock, fxComet, fxTouch, fxBreath, fxCometBall, fxEffect, fxFBExplosion, fxScreenNESW, fxScreenNS, fxRay, fxChain, fxSwarm, fxScreenSwarm, fxSFOverlay, fxDamLightning, fxDamFire, fxDamPoison, fxDamMagic, fxDamHoly, fxDamDeath, fxDamCold, fxSacredWrath, fxSWComet, fxDispel, fxWallSmoke, fxBlood, fxAltArrow, fxTremors, fxGeyser, fxGeyserWater, fxHailImpact, fxCloud, fxCloudPuff, fxHitGround, fxHitWater, fxHighPrayer, fxPrayerGlow, fxResurrect, fxFrostBeam, fxFrost, fxMindDecay, fxDecayLeg, fxShockWave, fxDecayComet, fxSacFlame, fxWinds, fxSacFire, fxBreathDam);  { ot=1 }
+  TRndHexMask = (rndNone, rndCenter, rndNorth, rndNE, rndSE, rndSouth, rndSW, rndNW, rndNWSW, rndNESE, rndNNW, rndNNE, rndSSW, rndSSE, rndCN, rndCNE, rndCSE, rndCS, rndCSW, rndCNW, rndRC, rndRN, rndRNE, rndRSE, rndRS, rndRSW, rndRNW);  { ot=1 }
+  TTCAbil = (tcWallCrushing, tcFire, tcabMax);  { ot=1 }
+  TaiStatus = (aiIdle, aiBusy, aiDone);  { ot=1 }
+  TaiMoveType = (aiMove, aiTouch, aiMelee, aiRanged, aiFake, aiMoveRanged, aiWallTouch, aiWallRanged);  { ot=1 }
+resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; type
   TTCAbility = class;
   TROb = class;
   TAoWNewCombatMapSettings = class;
@@ -39,16 +49,6 @@ type
   TAoWCombatMap = class;
   TTacticalCombat = class;
   TRndTacHsm = class;
-
-  TCombatMoveMode = set of (mmWallCrushing, mmMelee, mmMoveRanged, mmaiMove, mmaiWall, mmClimbing); { ot=1 }
-  TFireStart = (fsNew, fsSpread);  { ot=1 }
-  TTCDeathMethod = (dmNormal, dmExplode);  { ot=1 }
-  TTCAction = (caMove, caMeleeHit, caMeleeMiss, caAbility, caHit, caKilled, caStepUp, caStepBack, caBusy, caRoundAttack, caRoundAttackHit, caFreeStruck, caBreathAttack);  { ot=1 }
-  TfxType = (fxNone, fxArrow, fxRock, fxComet, fxTouch, fxBreath, fxCometBall, fxEffect, fxFBExplosion, fxScreenNESW, fxScreenNS, fxRay, fxChain, fxSwarm, fxScreenSwarm, fxSFOverlay, fxDamLightning, fxDamFire, fxDamPoison, fxDamMagic, fxDamHoly, fxDamDeath, fxDamCold, fxSacredWrath, fxSWComet, fxDispel, fxWallSmoke, fxBlood, fxAltArrow, fxTremors, fxGeyser, fxGeyserWater, fxHailImpact, fxCloud, fxCloudPuff, fxHitGround, fxHitWater, fxHighPrayer, fxPrayerGlow, fxResurrect, fxFrostBeam, fxFrost, fxMindDecay, fxDecayLeg, fxShockWave, fxDecayComet, fxSacFlame, fxWinds, fxSacFire, fxBreathDam);  { ot=1 }
-  TRndHexMask = (rndNone, rndCenter, rndNorth, rndNE, rndSE, rndSouth, rndSW, rndNW, rndNWSW, rndNESE, rndNNW, rndNNE, rndSSW, rndSSE, rndCN, rndCNE, rndCSE, rndCS, rndCSW, rndCNW, rndRC, rndRN, rndRNE, rndRSE, rndRS, rndRSW, rndRNW);  { ot=1 }
-  TTCAbil = (tcWallCrushing, tcFire, tcabMax);  { ot=1 }
-  TaiStatus = (aiIdle, aiBusy, aiDone);  { ot=1 }
-  TaiMoveType = (aiMove, aiTouch, aiMelee, aiRanged, aiFake, aiMoveRanged, aiWallTouch, aiWallRanged);  { ot=1 }
 
   { TTCAbility (instance size 12, VMT 00411A60) }
   TTCAbility = class(TObject)
@@ -165,7 +165,7 @@ type
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
   end;
 
   { TfxHS (instance size 56, VMT 00412028)
@@ -198,14 +198,14 @@ type
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
   end;
 
   { TCItemHS (instance size 20, VMT 00412198) }
   TCItemHS = class(TItemHS)
   public
-    procedure Deactivate; override;
+    procedure DeActivate; override;
   end;
 
   { TUnitPositionHS (instance size 28, VMT 00412314)
@@ -243,7 +243,7 @@ type
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
   end;
 
   { TCCorpseHS (instance size 44, VMT 0041261C)
@@ -264,7 +264,7 @@ type
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
   end;
 
@@ -354,7 +354,7 @@ type
     procedure MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); override;
     procedure CanMoveOn(const Info: HSEngine.THSMoveOnInfo; var MoveResult: HSEngine.THSMoveOnResult); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
     procedure UpdateMapField(const Info: HSEngine.THSMapFieldInfo); override;
     procedure Select; override;
     procedure Unselect; override;
@@ -376,7 +376,7 @@ type
     $1C FTargetImages; $20 FRangedPathHS; $24 FTargetX; $28 FTargetY; $2C FCursorImage; $2E FCursorFrame; $34 FRangedPath; $38 FObstacles. }
   TCombatUnitSelectionControl = class(TMoveSelector)
   public
-    FPathInvalid: set of (piMove, piRanged); { $18 }
+    FPathInvalid: TCombatMoveMode; { $18 }
     F_CombatUnitSelectionControl_19: array[0..2] of Byte;
     FTargetImages: TCustomImageLibrary; { $1C }
     FRangedPathHS: TRangedPathHS; { $20 }
@@ -561,14 +561,15 @@ function GetRangedDirIndex(A1: Integer; A2: Integer): Word;
 { conflict: function GetRangedDirIndex(A1: Integer; A2: Integer): Integer; }
 
 var
+  CombatXLoc, CombatYLoc, CombatLLoc: Integer;
   AoWCombatMap: TAoWCombatMap;
-  CombatXLoc, CombatYLoc, CombatLLoc: Integer; { $46C058..$46C064 }
-  TCAttack, TCDamage: array[0..1] of Integer;
-  { conflict: const TCAttack: array[0..1] of Integer = (6, 10); }
-  { conflict: const TCDamage: array[0..1] of Integer = (6, 1); }
 const
+  DefPosX: array[0..47] of Integer = (32,30,34,32,28,36,30,34,34,36,32,38,30,36,32,34,36,34,38,32,36,30,34,32,32,34,30,32,36,28,34,30,30,28,32,26,34,28,32,30,28,30,26,32,28,34,30,32);
+  DefPosY: array[0..47] of Integer = (26,27,27,28,28,28,29,29,27,28,26,29,27,30,28,29,30,31,29,32,28,31,29,30,32,31,31,30,30,30,29,29,31,30,32,29,31,28,30,29,28,27,29,26,30,27,29,28);
+  TCAttack: array[0..1] of Integer = (6, 10);
+  TCDamage: array[0..1] of Integer = (6, 1);
   raDir: array[0..17] of Integer = (0,0,0,1,0,2,3,4,5,6,0,0,0,0,0,0,0,0);
-  { conflict: raDir: array[0..16] of Integer = (0, 0, 0, 1, 0, 2, 3, 4, 5, 6, 0, 0, 0, 0, 0, 0, 0); }
+  rndHex: array[0..18] of Integer = (6, 0, 1, 3, 4, 5, 2, 18, 12, 7, 11, 10, 17, 15, 9, 16, 13, 8, 14);
   AbilTypes: array[0..169] of TfxType = (
     fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone,
     fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxNone, fxArrow, fxNone,
@@ -597,6 +598,13 @@ const
     fxNone, fxNone, fxNone, fxNone, fxCometBall, fxEffect, fxHighPrayer, fxRay, fxCloud, fxScreenNESW, fxMindDecay, fxChain,
     fxBreath, fxNone, fxEffect, fxEffect, fxTremors, fxEffect, fxBreath, fxScreenSwarm, fxScreenNS, fxRock, fxGeyser, fxAltArrow,
     fxFrostBeam, fxEffect, fxRock, fxCometBall, fxScreenNS, fxSacredWrath, fxWinds, fxShockWave, fxSacFlame, fxResurrect, fxResurrect);
+  BreathHit: array[0..11] of Integer = (0, 1, 4, 7, 8, 2, 5, 9, 10, 3, 6, 11);
+  BreathDir: array[1..60] of Integer = (
+    1, 2, 3, 4, 5, 6, 1, 1, 2, 2, 3, 3,
+    4, 4, 5, 5, 6, 6, 1, 1, 2, 2, 2, 3,
+    3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 1,
+    1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4,
+    4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 1);
   BreathHN: array[0..71] of Integer = (
     1, 18, 7, 8, 36, 19, 20, 59, 60, 37, 38, 39,
     2, 8, 9, 10, 21, 22, 23, 39, 40, 41, 42, 43,
@@ -604,150 +612,142 @@ const
     4, 12, 13, 14, 27, 28, 29, 47, 48, 49, 50, 51,
     5, 14, 15, 16, 30, 31, 32, 51, 52, 53, 54, 55,
     6, 16, 17, 18, 33, 34, 35, 55, 56, 57, 58, 59);
-  BreathDir: array[1..60] of Integer = (
-    1, 2, 3, 4, 5, 6, 1, 1, 2, 2, 3, 3,
-    4, 4, 5, 5, 6, 6, 1, 1, 2, 2, 2, 3,
-    3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 1,
-    1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4,
-    4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 1);
   StatusAbils: array[0..13] of Integer = (149, 150, 48, 92, 93, 94, 95, 96, 97, 98, 107, 163, 127, 34);
   WallISIndex: array[0..1] of Integer = (30, 0);
-  rndHex: array[0..18] of Integer = (6, 0, 1, 3, 4, 5, 2, 18, 12, 7, 11, 10, 17, 15, 9, 16, 13, 8, 14);
-  BreathHit: array[0..11] of Integer = (0, 1, 4, 7, 8, 2, 5, 9, 10, 3, 6, 11);
   WallMaxHP: array[0..1] of Integer = (7, 13);
-
-resourcestring
-  IndRStr = 'Independents';
-  BeginRoundRStr = 'begin their round.';
+  clusterChk: array[0..17] of Integer = (1, 2, 6, 16, 7, 8, 9, 17, 18, 19, 20, 21, 22, 23, 33, 34, 35, 36);
+  MapShape: array[0..3769] of TRndHexMask = (
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNorth,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNNW,rndNNW,rndNorth,rndCN,rndNorth,rndCN,rndNorth,rndCN,rndNorth,rndCN,rndNorth,rndNNE,rndNNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCN,rndCenter,rndCN,rndCenter,rndCN,rndCenter,rndCN,rndCenter,rndCN,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNWSW,rndNWSW,rndNWSW,rndNWSW,rndNWSW,rndNWSW,rndCNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCNE,rndNESE,rndNESE,rndNESE,rndNESE,rndNESE,rndNESE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCSE,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndCSW,rndCS,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndCS,rndCSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSouth,rndCS,rndCS,rndCS,rndCS,rndCS,rndCS,rndCS,rndCS,rndCS,rndSouth,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSSW,rndSSW,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSSE,rndSSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndSouth,rndSouth,rndSouth,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone);
+  MapRoads: array[0..3769] of TRndHexMask = (
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNorth,rndNorth,rndNorth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndNone,rndNone,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNone,rndNone,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRNW,rndRNW,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndRNE,rndRNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndRN,rndNorth,rndNorth,rndNorth,rndRN,rndNE,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndNW,rndNW,rndNW,rndCenter,rndCenter,rndCenter,rndNE,rndNE,rndNE,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRNW,rndRNW,rndNW,rndNW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndNE,rndNE,rndRNE,rndRNE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndCenter,rndCenter,rndCenter,rndCenter,rndCenter,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSouth,rndCenter,rndSouth,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndRSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndSW,rndSW,rndSW,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndSE,rndSE,rndSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSW,rndRSW,rndRSW,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRSE,rndRSE,rndSE,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndRS,rndSouth,rndSouth,rndSouth,rndRS,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndSouth,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,
+    rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone,rndNone);
 
 implementation
-
 uses CombatHex, CombatTE, AoWReg, CombatTerrain, HxBridge, City, CombatRoad, CityWall, CombatFire;
-type
-  PCombatMapBytes = ^TCombatMapBytes;
-  TCombatMapBytes = array[0..3769] of Byte;
-const
-  DefPosX: array[0..47] of Integer = (32,30,34,32,28,36,30,34,34,36,32,38,30,36,32,34,36,34,38,32,36,30,34,32,32,34,30,32,36,28,34,30,30,28,32,26,34,28,32,30,28,30,26,32,28,34,30,32);
-  DefPosY: array[0..47] of Integer = (26,27,27,28,28,28,29,29,27,28,26,29,27,30,28,29,30,31,29,32,28,31,29,30,32,31,31,30,30,30,29,29,31,30,32,29,31,28,30,29,28,27,29,26,30,27,29,28);
-  MapShape: TCombatMapBytes = (
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 10, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 11, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 10, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 10, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 10, 10, 2, 14, 2, 14, 2, 14, 2, 14, 2, 11, 11, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 14, 1, 14, 1, 14, 1, 14, 1, 14, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 7, 19, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 15, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 15, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 18, 18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 16, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 18, 17, 1, 1, 1, 1, 1, 1, 1, 1, 1, 17, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 5, 17, 17, 17, 17, 17, 17, 17, 17, 17, 5, 13, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 13, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 13, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 12, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 13, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-  MapRoads: TCombatMapBytes = (
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 0, 0, 21, 2, 2, 2, 21, 0, 0, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 0, 0, 21, 2, 2, 2, 21, 0, 0, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 26, 26, 21, 2, 2, 2, 21, 22, 22, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 7, 21, 2, 2, 2, 21, 3, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 7, 7, 7, 1, 1, 1, 3, 3, 3, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 26, 7, 7, 1, 1, 1, 1, 1, 3, 3, 22, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 1, 1, 1, 1, 1, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 1, 1, 1, 1, 1, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 5, 1, 5, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 24, 5, 5, 5, 24, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 24, 5, 5, 5, 24, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 25, 6, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 4, 23, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 25, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 23, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 5, 5, 5, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-  clusterChk: array[0..17] of Integer = (1, 2, 6, 16, 7, 8, 9, 17, 18, 19, 20, 21, 22, 23, 33, 34, 35, 36);
+
+
+
+
+
+
+
+
+
+
+
 
 constructor TCAI.Create;
 begin
@@ -2583,7 +2583,7 @@ begin
   end;
 end;
 
-procedure TCItemHS.Deactivate;
+procedure TCItemHS.DeActivate;
 var ItemHS: TItemHS; Items: TECustomNode; I: Integer;
 begin
   FItems.FOnChanged := nil;
@@ -2625,93 +2625,6 @@ end;
 
 procedure TTacticalCombatUnit.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin inherited MsgProc(Msg, Sender); end;
-
-function TTacticalCombatUnit.ExecuteDamage(A1: Integer): Integer;
-var
-  Corpse: TCCorpseHS;
-  Sequence: TImageSequence;
-  Effect: TfxHS;
-  Speed, VZ, Gravity, Z: Single;
-  J, X, Y, I: Integer;
-  R: TRect;
-
-  procedure MakeBlood;
-  var Count, X, Y, Direction: Integer;
-      Blood: TCBloodHS;
-  begin
-    if GetEnabled and (FUnitHS <> nil) and (FUnit.GetBloodType <> btNone) then begin
-      if (A1 >= GetHitPoints) and (GetAbilityEnabled($83) or (FDeathMethod = dmExplode)) then
-        Count := Random(5) + 10
-      else Count := Random(A1 + 7) - 4;
-      while Count > 0 do begin
-        Direction := Random(12);
-        if Direction > 6 then Direction := 0;
-        CenterHNtoHX(FUnitHS.GetXhx, FUnitHS.GetYhx, Direction, X, Y);
-        if (AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType <> 0) and
-          (AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType <> 9) then begin
-          Blood := TCBloodHS.Create(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y]);
-          Blood.Activate;
-          Blood.FOffsetX := Random(32) - 32;
-          Blood.FOffsetY := Random(32) - 32;
-          Blood.FFrame := Random(AoWHSSet.FImageSequences.ImageSequences[4].GetTotalSequenceFrames);
-        end;
-        Dec(Count);
-      end;
-    end;
-  end;
-
-begin
-  MakeBlood;
-  Result := inherited ExecuteDamage(A1);
-  if not GetEnabled then begin
-    if FUnitHS <> nil then begin
-      if GetAbilityEnabled($83) then begin
-        MakeHitBlood(Self, 100);
-        for I := 0 to 9 do begin
-          Effect := AoWCombatMap.AddEffect(fxDecayComet);
-          Effect.FAbilityIndex := $34;
-          Effect.FSpellIndex := $6A;
-          HXtoHP(FUnitHS.GetXhx, FUnitHS.GetYhx, X, Y);
-          Effect.FPath.Add(TXYZ.Create);
-          Effect.FPath[0].X := X + 16;
-          Effect.FPath[0].Y := Y + 8;
-          for J := 0 to 10 do begin
-            Speed := (Random(50) + 50) * 0.1;
-            Gravity := 1.5;
-            VZ := (Random(25) + 25) * 0.1;
-            Z := 0;
-            MakeArcPath(Effect.FPath[Effect.FPath.Count - 1].X,
-              Effect.FPath[Effect.FPath.Count - 1].Y - Effect.FPath[Effect.FPath.Count - 1].Z,
-              Random(360), Z, Speed, VZ, Gravity, Effect.FPath);
-          end;
-        end;
-      end else begin
-        if (AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx].TerrainType <> 0) and
-          (AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx].TerrainType <> 9) then begin
-          Corpse := TCCorpseHS.Create(AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx]);
-          Corpse.FUnitGFX := FUnitHS.FUnitGFXResource;
-          Sequence := Corpse.FUnitGFX.FSequences.ImageSequences[30];
-          if Sequence <> nil then Corpse.FFrame := Random(Sequence.GetTotalSequenceFrames);
-          case FDeathMethod of dmNormal: begin
-            case FUnit.GetBloodType of btNone: Corpse.FSequenceIndex := -1
-            else begin
-              Corpse.FSequenceIndex := (Integer(FUnit.GetUnitSize) and $7F) + 30;
-              if Corpse.FSequenceIndex > 32 then Corpse.FSequenceIndex := 32;
-            end; end;
-          end; dmExplode: Corpse.FSequenceIndex := -1; end;
-          Corpse.FOffsetX := Random(10) - 5;
-          Corpse.FOffsetY := Random(10) - 5;
-          if FUnit.GetUnitType <> utMachine then Corpse.FUnit := Self;
-          Corpse.Activate;
-        end;
-      end;
-      R := Rect(FUnitHS.GetXhx, FUnitHS.GetYhx, FUnitHS.GetXhx + 1, FUnitHS.GetYhx + 1);
-      FUnitHS.Free;
-      FUnitHS := nil;
-      AoWCombatMap.TriggerMapChangedEvent(R, 0);
-    end;
-  end else if FUnitHS <> nil then FUnitHS.SetUnitGFXResourceIndex(FUnit.GetUnitGFXResourceIndex);
-end;
 
 procedure TCombatMoveControl.ProcessMove(A1: TMoveControlSettings);
 begin
@@ -2848,8 +2761,8 @@ begin
   FPathMovePoints := 0;
   UnitHS := TTacticalCombatUnitHS(FMoveObject);
   if (GetTCUnitHS <> nil) and ((GetTCUnitHS.FSelectedAbility = $75) or (GetTCUnitHS.FSelectedAbility = $41)) then
-    TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := TCombatMoveMode(Byte(FPathInvalid)) + [mmWallCrushing]
-  else TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := TCombatMoveMode(Byte(FPathInvalid));
+    TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := FPathInvalid + [mmWallCrushing]
+  else TCombatMoveControlSettings(FMoveControlSettings).FMoveFlags := FPathInvalid;
   FMoveControlSettings.Reset;
   FMoveControlSettings.SetSourcePos(UnitHS.GetXhx, UnitHS.GetYhx, UnitHS.GetLhx);
   FMoveControlSettings.FPlayer := UnitHS.FUnit.GetPlayer;
@@ -3294,7 +3207,7 @@ procedure TCombatUnitSelectionControl.Update;
 begin
   if GetTCUnitHS <> nil then
     GetTCUnitHS.FUnit.FUnit.CreateMovePointTable(FMoveControlSettings.FMovePointTable);
-  FPathInvalid := [piRanged];
+  FPathInvalid := [mmMelee];
 end;
 
 procedure TCombatUnitSelectionControl.SetTCUnitHS(U: TTacticalCombatUnitHS);
@@ -3334,6 +3247,93 @@ begin
     AoWCombatMap.DynamicFixedVisibleHS.RemoveChild(FRangedPathHS);
     FRangedPathHS.FSelection := nil;
   end;
+end;
+
+function TTacticalCombatUnit.ExecuteDamage(A1: Integer): Integer;
+var
+  Corpse: TCCorpseHS;
+  Sequence: TImageSequence;
+  Effect: TfxHS;
+  Speed, VZ, Gravity, Z: Single;
+  J, X, Y, I: Integer;
+  R: TRect;
+
+  procedure MakeBlood;
+  var Count, X, Y, Direction: Integer;
+      Blood: TCBloodHS;
+  begin
+    if GetEnabled and (FUnitHS <> nil) and (FUnit.GetBloodType <> btNone) then begin
+      if (A1 >= GetHitPoints) and (GetAbilityEnabled($83) or (FDeathMethod = dmExplode)) then
+        Count := Random(5) + 10
+      else Count := Random(A1 + 7) - 4;
+      while Count > 0 do begin
+        Direction := Random(12);
+        if Direction > 6 then Direction := 0;
+        CenterHNtoHX(FUnitHS.GetXhx, FUnitHS.GetYhx, Direction, X, Y);
+        if (AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType <> 0) and
+          (AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType <> 9) then begin
+          Blood := TCBloodHS.Create(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y]);
+          Blood.Activate;
+          Blood.FOffsetX := Random(32) - 32;
+          Blood.FOffsetY := Random(32) - 32;
+          Blood.FFrame := Random(AoWHSSet.FImageSequences.ImageSequences[4].GetTotalSequenceFrames);
+        end;
+        Dec(Count);
+      end;
+    end;
+  end;
+
+begin
+  MakeBlood;
+  Result := inherited ExecuteDamage(A1);
+  if not GetEnabled then begin
+    if FUnitHS <> nil then begin
+      if GetAbilityEnabled($83) then begin
+        MakeHitBlood(Self, 100);
+        for I := 0 to 9 do begin
+          Effect := AoWCombatMap.AddEffect(fxDecayComet);
+          Effect.FAbilityIndex := $34;
+          Effect.FSpellIndex := $6A;
+          HXtoHP(FUnitHS.GetXhx, FUnitHS.GetYhx, X, Y);
+          Effect.FPath.Add(TXYZ.Create);
+          Effect.FPath[0].X := X + 16;
+          Effect.FPath[0].Y := Y + 8;
+          for J := 0 to 10 do begin
+            Speed := (Random(50) + 50) * 0.1;
+            Gravity := 1.5;
+            VZ := (Random(25) + 25) * 0.1;
+            Z := 0;
+            MakeArcPath(Effect.FPath[Effect.FPath.Count - 1].X,
+              Effect.FPath[Effect.FPath.Count - 1].Y - Effect.FPath[Effect.FPath.Count - 1].Z,
+              Random(360), Z, Speed, VZ, Gravity, Effect.FPath);
+          end;
+        end;
+      end else begin
+        if (AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx].TerrainType <> 0) and
+          (AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx].TerrainType <> 9) then begin
+          Corpse := TCCorpseHS.Create(AoWCombatMap.MapContainer.MapLevels[0].Field[FUnitHS.GetXhx, FUnitHS.GetYhx]);
+          Corpse.FUnitGFX := FUnitHS.FUnitGFXResource;
+          Sequence := Corpse.FUnitGFX.FSequences.ImageSequences[30];
+          if Sequence <> nil then Corpse.FFrame := Random(Sequence.GetTotalSequenceFrames);
+          case FDeathMethod of dmNormal: begin
+            case FUnit.GetBloodType of btNone: Corpse.FSequenceIndex := -1
+            else begin
+              Corpse.FSequenceIndex := (Integer(FUnit.GetUnitSize) and $7F) + 30;
+              if Corpse.FSequenceIndex > 32 then Corpse.FSequenceIndex := 32;
+            end; end;
+          end; dmExplode: Corpse.FSequenceIndex := -1; end;
+          Corpse.FOffsetX := Random(10) - 5;
+          Corpse.FOffsetY := Random(10) - 5;
+          if FUnit.GetUnitType <> utMachine then Corpse.FUnit := Self;
+          Corpse.Activate;
+        end;
+      end;
+      R := Rect(FUnitHS.GetXhx, FUnitHS.GetYhx, FUnitHS.GetXhx + 1, FUnitHS.GetYhx + 1);
+      FUnitHS.Free;
+      FUnitHS := nil;
+      AoWCombatMap.TriggerMapChangedEvent(R, 0);
+    end;
+  end else if FUnitHS <> nil then FUnitHS.SetUnitGFXResourceIndex(FUnit.GetUnitGFXResourceIndex);
 end;
 
 { The original unit was longer: the line number compiled into the Assert of inc\TCUnitHS.pas (4262) proves that 588 more lines preceded this point. Their content is unknown; the blank lines below keep the Assert line number identical. }
@@ -3926,13 +3926,6 @@ end;
 
 {$I inc\TCUnitHS.pas}
 
-procedure TCCorpseHS.Deactivate;
-begin
-  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
-  FUnitGFX.Release;
-  inherited Deactivate;
-end;
-
 class function TCCorpseHS.ClassID: Integer;
 begin
   Result := $220108;
@@ -3983,6 +3976,13 @@ begin
   if FSequenceIndex > -1 then AoWCombatMap.NewFrameEvents.Add(NewFrame);
   FUnitGFX.AddRef;
   FSequenceFrame := -1;
+end;
+
+procedure TCCorpseHS.DeActivate;
+begin
+  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
+  FUnitGFX.Release;
+  inherited Deactivate;
 end;
 
 procedure TCCorpseHS.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
@@ -4252,7 +4252,7 @@ begin
     TerrainBuffer := AllocMem($EBA);
     for Row := 6 to 52 do
       for Col := 6 to 58 do begin
-        Shape := MapShape[Row * 65 + Col];
+        Shape := Byte(MapShape[Row * 65 + Col]);
         case Shape of
           14: if Random(100) < 50 then Shape := 1 else Shape := 2;
           15: if Random(100) < 50 then Shape := 1 else Shape := 3;
@@ -4293,7 +4293,7 @@ begin
       end;
       for Row := 6 to 52 do
         for Col := 6 to 58 do begin
-          Shape := MapRoads[Row * 65 + Col];
+          Shape := Byte(MapRoads[Row * 65 + Col]);
           case Shape of
             21: if Random(100) < 50 then Shape := 0 else Shape := 2;
             22: if Random(100) < 50 then Shape := 0 else Shape := 3;
@@ -4624,183 +4624,159 @@ begin
   end;
 end;
 
-procedure TRndTacHsm.InitTables;
+procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
+  X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
+var X, Y: Integer;
 begin
-  FNeighborWeights[1] := 500;
-  FNeighborWeights[2] := 500;
-  FNeighborWeights[4] := 1500;
-  FNeighborWeights[5] := 200;
-  FNeighborWeights[10] := 1500;
-  FNeighborWeights[11] := 500;
-  FNeighborWeights[17] := 2000;
-  FNeighborWeights[18] := 1500;
-  FTerrainWeights[19] := 2500;
-  FTerrainWeights[20] := 0;
-  FTerrainWeights[21] := 35;
-  FTerrainWeights[22] := 0;
-  FTerrainWeights[23] := 6;
-  FTerrainWeights[24] := 2;
-  FTerrainWeights[25] := 1;
-  FTerrainWeights[26] := 2;
-  FTerrainWeights[27] := 5;
-  FTerrainWeights[29] := 90;
-  FTerrainWeights[30] := 60;
-  FTerrainWeights[31] := 2;
-  FTerrainWeights[32] := 30;
-  FTerrainWeights[33] := 10;
-  FTerrainWeights[34] := 0;
-  FTerrainWeights[35] := 3;
-  FTerrainWeights[38] := 2500;
-  FTerrainWeights[39] := 5;
-  FTerrainWeights[40] := 0;
-  FTerrainWeights[41] := 0;
-  FTerrainWeights[42] := 6;
-  FTerrainWeights[43] := 0;
-  FTerrainWeights[44] := 5;
-  FTerrainWeights[45] := 5;
-  FTerrainWeights[46] := 2;
-  FTerrainWeights[48] := 35;
-  FTerrainWeights[49] := 20;
-  FTerrainWeights[50] := 5;
-  FTerrainWeights[51] := 30;
-  FTerrainWeights[52] := 5;
-  FTerrainWeights[53] := 2;
-  FTerrainWeights[54] := 1;
-  FTerrainWeights[57] := 2500;
-  FTerrainWeights[58] := 8;
-  FTerrainWeights[59] := 0;
-  FTerrainWeights[60] := 0;
-  FTerrainWeights[61] := 6;
-  FTerrainWeights[62] := 0;
-  FTerrainWeights[63] := 2;
-  FTerrainWeights[64] := 2;
-  FTerrainWeights[65] := 1;
-  FTerrainWeights[67] := 15;
-  FTerrainWeights[68] := 20;
-  FTerrainWeights[69] := 2;
-  FTerrainWeights[70] := 30;
-  FTerrainWeights[71] := 5;
-  FTerrainWeights[72] := 1;
-  FTerrainWeights[73] := 1;
-  FTerrainWeights[76] := 2500;
-  FTerrainWeights[77] := 8;
-  FTerrainWeights[78] := 0;
-  FTerrainWeights[79] := 0;
-  FTerrainWeights[80] := 6;
-  FTerrainWeights[81] := 0;
-  FTerrainWeights[82] := 2;
-  FTerrainWeights[83] := 2;
-  FTerrainWeights[84] := 1;
-  FTerrainWeights[86] := 15;
-  FTerrainWeights[87] := 20;
-  FTerrainWeights[88] := 2;
-  FTerrainWeights[89] := 20;
-  FTerrainWeights[90] := 5;
-  FTerrainWeights[91] := 1;
-  FTerrainWeights[92] := 1;
-  FTerrainWeights[95] := 2500;
-  FTerrainWeights[96] := 5;
-  FTerrainWeights[97] := 0;
-  FTerrainWeights[98] := 1;
-  FTerrainWeights[99] := 3;
-  FTerrainWeights[100] := 0;
-  FTerrainWeights[101] := 5;
-  FTerrainWeights[102] := 5;
-  FTerrainWeights[103] := 4;
-  FTerrainWeights[105] := 10;
-  FTerrainWeights[106] := 45;
-  FTerrainWeights[107] := 5;
-  FTerrainWeights[108] := 12;
-  FTerrainWeights[109] := 10;
-  FTerrainWeights[110] := 4;
-  FTerrainWeights[111] := 3;
-  FTerrainWeights[114] := 2500;
-  FTerrainWeights[115] := 0;
-  FTerrainWeights[116] := 0;
-  FTerrainWeights[117] := 0;
-  FTerrainWeights[118] := 0;
-  FTerrainWeights[119] := 0;
-  FTerrainWeights[120] := 0;
-  FTerrainWeights[121] := 0;
-  FTerrainWeights[122] := 0;
-  FTerrainWeights[124] := 0;
-  FTerrainWeights[125] := 0;
-  FTerrainWeights[126] := 0;
-  FTerrainWeights[127] := 0;
-  FTerrainWeights[128] := 0;
-  FTerrainWeights[129] := 0;
-  FTerrainWeights[130] := 0;
-  FTerrainWeights[228] := 2500;
-  FTerrainWeights[229] := 0;
-  FTerrainWeights[230] := 0;
-  FTerrainWeights[231] := 0;
-  FTerrainWeights[232] := 0;
-  FTerrainWeights[233] := 10;
-  FTerrainWeights[234] := 0;
-  FTerrainWeights[235] := 0;
-  FTerrainWeights[236] := 0;
-  FTerrainWeights[238] := 30;
-  FTerrainWeights[239] := 70;
-  FTerrainWeights[240] := 4;
-  FTerrainWeights[241] := 0;
-  FTerrainWeights[242] := 50;
-  FTerrainWeights[243] := 4;
-  FTerrainWeights[244] := 10;
-  FTerrainWeights[245] := 80;
-  FTagWeights[20] := 800;
-  FTagWeights[21] := 100;
-  FTagWeights[29] := 300;
-  FTagWeights[25] := 20;
-  FTagWeights[26] := 40;
-  FTagWeights[27] := 10;
-  FTagWeights[40] := 900;
-  FTagWeights[48] := 400;
-  FTagWeights[44] := 20;
-  FTagWeights[45] := 40;
-  FTagWeights[46] := 10;
-  FTagWeights[60] := 250;
-  FTagWeights[61] := 200;
-  FTagWeights[86] := 300;
-  FTagWeights[80] := 500;
-  FTagWeights[100] := 500;
-  FTagWeights[105] := 200;
-  FTagWeights[99] := 100;
-  FTagWeights[120] := 250;
-  FTagWeights[121] := 250;
-  FTagWeights[122] := 100;
-  FTagWeights[144] := 600;
-  FTagWeights[147] := 250;
-  FTagWeights[149] := 150;
-  FTagWeights[164] := 250;
-  FTagWeights[167] := 100;
-  FTagWeights[163] := 200;
-  FTagWeights[162] := 200;
-  FTagWeights[181] := 500;
-  FTagWeights[191] := 450;
-  FTagWeights[200] := 150;
-  FTagWeights[196] := 40;
-  FTagWeights[197] := 20;
-  FTagWeights[198] := 10;
-  FTagWeights[211] := 450;
-  FTagWeights[219] := 150;
-  FTagWeights[215] := 20;
-  FTagWeights[216] := 20;
-  FTagWeights[217] := 40;
-  FTagWeights[241] := 500;
-  FTagWeights[239] := 200;
-  FTagWeights[242] := 50;
-  FTagWeights[244] := 20;
-  FTagWeights[258] := 600;
-  FTagWeights[261] := 350;
-  FTagWeights[263] := 300;
-  FTagWeights[181] := 600;
+  case Ability of
+    $37: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+    $16, $18, $19: MakeRangedPath(Side, 50, 100, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+    $2C, $2D, $39, $3A, $7B: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+    $1E, $1F, $56..$5A: begin
+      Path.Add(TXYZ.Create);
+      HXtoHP(X2, Y2, X, Y);
+      Path[0].X := X + 12;
+      Path[0].Y := Y + 12;
+      Obstacles.Clear;
+    end;
+    $34: begin
+      case Spell of
+        $67: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        $6B: begin
+          MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+          Obstacles.Clear;
+        end;
+        $75: MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        $64: MakeRangedPath(Side, 50, 35, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        $77: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+      else
+        case SpellTypes[Spell] of
+          fxBreath, fxEffect, fxScreenNS, fxScreenSwarm, fxGeyser, fxTremors,
+          fxCloud, fxResurrect, fxFrostBeam, fxMindDecay, fxShockWave, fxSacFlame, fxWinds: begin
+            Path.Add(TXYZ.Create);
+            HXtoHP(X2, Y2, X, Y);
+            Path[0].X := X + 12;
+            Path[0].Y := Y + 12;
+            Obstacles.Clear;
+          end;
+        else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        end;
+      end;
+    end;
+  else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+  end;
 end;
 
-procedure TRangedPathHS.Deactivate;
+procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;
+  X1, Y1, X2, Y2, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
+  var Path: TXYZList; var Obstacles: TList);
+var
+  I, A, B, NX, NY, Steps: Integer;
+  X, Y, LastX, LastY, StartX, StartY, EndX, EndY: Integer;
+  Point: TXYZ;
+  Height: Single;
+  Obstacle: TROb;
+  UnitHS: TTacticalCombatUnitHS;
+  Wall: TCityWall;
 begin
-  AoWHSSet.ImageLibraryManager.ReleaseIL([icDisk], 'TCombat\Misc.ILB');
-  AoWHSSet.ImageLibraryManager.ReleaseIL([icDisk], 'TargHex.ILB');
-  inherited Deactivate;
+  Path.Clear;
+  Obstacles.Clear;
+  HXtoHP(X1, Y1, X, Y);
+  HXtoHP(X2, Y2, LastX, LastY);
+  Inc(X, 13);
+  Inc(Y, 13);
+  LastX := LastX + 13 + OffsetX;
+  LastY := LastY + 13 + OffsetY;
+  I := 0;
+  A := Abs(X2 - X1);
+  B := Abs(Y2 - Y1);
+  Steps := (A + B) * 100 div Speed;
+  if Steps < 2 then Steps := 2;
+  while I <= Steps do begin
+    Point := TXYZ.Create;
+    Path.Add(Point);
+    Point.X := (LastX - X) * I div Steps + X;
+    Point.Y := (LastY - Y) * I div Steps + Y;
+    B := Steps div 2;
+    if I > B then A := Steps - I + 1
+    else if I = B then A := I
+    else A := I + 1;
+    if Arc = 0 then Point.Z := 0
+    else begin
+      Height := A * Steps * Arc div 10;
+      Point.Z := Round(Sqrt(Height)) - Steps * 10 div Arc;
+    end;
+    Inc(I);
+  end;
+  LastX := 0;
+  LastY := 0;
+  Point := Path[0];
+  HPtoHX(Point.X, Point.Y, StartX, StartY);
+  Point := Path[Path.Count - 1];
+  HPtoHX(Point.X, Point.Y, EndX, EndY);
+  for I := 0 to Path.Count - 1 do begin
+    Point := Path[I];
+    HPtoHX(Point.X, Point.Y, X, Y);
+    if ((X <> StartX) or (Y <> StartY)) and ((X <> EndX) or (Y <> EndY)) then begin
+      Steps := 0;
+      if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType = 15 then Steps := 3
+      else if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType = 7 then Steps := 3
+      else begin
+        A := dHXtoRad(X, Y, StartX, StartY);
+        if not IncludeUnits then UnitHS := nil
+        else UnitHS := TTacticalCombatUnitHS(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220104));
+        Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220504));
+        if (Wall = nil) and (Side = csAttacker) then Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220506));
+        if A = 1 then begin
+          if (UnitHS <> nil) and (UnitHS.FUnit.GetSide <> Side) then Steps := 1;
+          if (Wall <> nil) and (Wall.FHitPoints > 0) and (Side = csAttacker) then Steps := 4;
+        end else if A > 1 then begin
+          if UnitHS <> nil then Steps := 1;
+          if Wall = nil then begin if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].OverlayType = 8 then Steps := 1; end else begin
+            if Wall.FHitPoints > 0 then
+              if A > 2 then Steps := 2 else begin
+                Wall := nil;
+                B := 1;
+                while (Wall = nil) and (B < 7) do begin
+                  CenterHNtoHX(StartX, StartY, B, NX, NY);
+                  Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[NX, NY].FindOwnedChild($220504));
+                  if Wall = nil then Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[NX, NY].FindOwnedChild($220506));
+                  Inc(B);
+                end;
+                if Wall = nil then Steps := 2;
+              end;
+          end;
+        end;
+      end;
+      if Steps > 0 then begin
+        case Steps of 1: begin
+          HXtoHP(X, Y, A, B);
+          A := Point.X + 11 - A;
+          if A > 23 then A := 47 - A;
+          B := Point.Y + 3 - B;
+          if B > 15 then B := 31 - B;
+          A := (A + B - Point.Z) * 2;
+        end; 2: A := 200 - Point.Z * 3;
+        3: A := 100;
+        4: A := 50; end;
+        if A > 0 then begin
+          if (X <> LastX) or (Y <> LastY) then begin
+            Obstacle := TROb.Create;
+            Obstacle.PathIndex := I;
+            Obstacles.Add(Obstacle);
+            LastX := X;
+            LastY := Y;
+            Steps := 1;
+          end else begin
+            Obstacle := Obstacles[Obstacles.Count - 1];
+            if (Steps = 2) and (Obstacle.Chance < A) then Obstacle.Chance := A;
+          end;
+          if (Steps <> 2) and (Steps <> 4) then Inc(Obstacle.Chance, A);
+          if Obstacle.Chance > 100 then Obstacle.Chance := 100;
+        end;
+      end;
+    end;
+  end;
 end;
 
 class function TRangedPathHS.ClassID: Integer;
@@ -4814,6 +4790,13 @@ begin
   inherited Activate;
   FMiscImages := AoWHSSet.ImageLibraryManager.LinkToIL([icDisk], 'TCombat\Misc.ILB');
   FTargetImages := AoWHSSet.ImageLibraryManager.LinkToIL([icDisk], 'TargHex.ILB');
+end;
+
+procedure TRangedPathHS.DeActivate;
+begin
+  AoWHSSet.ImageLibraryManager.ReleaseIL([icDisk], 'TCombat\Misc.ILB');
+  AoWHSSet.ImageLibraryManager.ReleaseIL([icDisk], 'TargHex.ILB');
+  inherited Deactivate;
 end;
 
 procedure TRangedPathHS.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
@@ -5165,12 +5148,6 @@ begin
   end;
 end;
 
-procedure TfxHS.Deactivate;
-begin
-  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
-  inherited Deactivate;
-end;
-
 constructor TfxHS.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -5194,6 +5171,12 @@ begin
   inherited Activate;
   AoWCombatMap.NewFrameEvents.Add(NewFrame);
   FFrame := -1;
+end;
+
+procedure TfxHS.DeActivate;
+begin
+  AoWCombatMap.NewFrameEvents.Remove(NewFrame);
+  inherited Deactivate;
 end;
 
 function TfxHS.GetShowPriority: Integer;
@@ -5487,7 +5470,7 @@ begin
               Effect.FSpellIndex := FSpellIndex;
                 MakeSwarmPath(Random(10) + 10, Random(10) + FFrame div 4,
                   (I mod 6) * 60 + FFrame, Random(360), FPath[0].X, FPath[0].Y,
-                  TSwarmDirection(Random(2)), Effect.FPath);
+                  TCircleDir(Random(2)), Effect.FPath);
               end;
             end;
             30..59: begin
@@ -5497,7 +5480,7 @@ begin
               Effect.FSpellIndex := FSpellIndex;
                 MakeSwarmPath(Random(10) + 10, Random(10) + (60 - FFrame) div 4,
                   (I mod 6) * 60 + FFrame, Random(360), FPath[0].X, FPath[0].Y,
-                  TSwarmDirection(Random(2)), Effect.FPath);
+                  TCircleDir(Random(2)), Effect.FPath);
               end;
             end;
             60..89: begin
@@ -5507,7 +5490,7 @@ begin
               Effect.FSpellIndex := FSpellIndex;
                 MakeSwarmPath(Random(10) + 10, Random(10) + (FFrame - 60) div 2,
                   (I mod 6) * 60 + FFrame, Random(360), FPath[0].X, FPath[0].Y,
-                  TSwarmDirection(Random(2)), Effect.FPath);
+                  TCircleDir(Random(2)), Effect.FPath);
               end;
             end;
             90..119: begin
@@ -5517,7 +5500,7 @@ begin
               Effect.FSpellIndex := FSpellIndex;
                 MakeSwarmPath(Random(10) + 10, Random(10) + (120 - FFrame) div 2,
                   (I mod 6) * 60 + FFrame, Random(360), FPath[0].X, FPath[0].Y,
-                  TSwarmDirection(Random(2)), Effect.FPath);
+                  TCircleDir(Random(2)), Effect.FPath);
               end;
             end;
             150: begin
@@ -5629,7 +5612,7 @@ begin
                     MakeSwarmPath(Random(5) + 20, (FPath.Count - I) div 5, 0, Random(360),
                       FPath[I].X + Random(10) - 5,
                       FPath[I].Y - FPath[I].Z + Random(10) - 5,
-                      TSwarmDirection(Random(2)), Effect.FPath);
+                      TCircleDir(Random(2)), Effect.FPath);
                   end;
               end;
           end;
@@ -5724,7 +5707,7 @@ begin
                     Effect.FSpellIndex := FSpellIndex;
                     MakeSwarmPath(Random(10) + 10, I div 2, 45, Random(360),
                       FPath[0].X + 100 - I, FPath[0].Y - 200 - 50 + I,
-                      TSwarmDirection(Random(2)), Effect.FPath);
+                      TCircleDir(Random(2)), Effect.FPath);
                   end;
             50..149: begin
               if FFrame mod 2 > 0 then
@@ -5735,7 +5718,7 @@ begin
                     Effect.FSpellIndex := FSpellIndex;
                     MakeSwarmPath(Random(10) + 10, I div 2, 45, Random(360),
                       FPath[0].X + 100 - I, FPath[0].Y - 200 - 50 + I,
-                      TSwarmDirection(Random(2)), Effect.FPath);
+                      TCircleDir(Random(2)), Effect.FPath);
                   end;
               if (FFrame mod 5 = 0) and (FFrame < 85) then begin
                 Effect := AoWCombatMap.AddEffect(fxDecayComet);
@@ -6340,11 +6323,6 @@ begin
   end;
 end;
 
-procedure TCBloodHS.Deactivate;
-begin
-  inherited Deactivate;
-end;
-
 class function TCBloodHS.ClassID: Integer;
 begin
   Result := $220107;
@@ -6376,6 +6354,183 @@ begin
   inherited Activate;
 end;
 
+procedure TCBloodHS.DeActivate;
+begin
+  inherited Deactivate;
+end;
+
+procedure TRndTacHsm.InitTables;
+begin
+  FNeighborWeights[1] := 500;
+  FNeighborWeights[2] := 500;
+  FNeighborWeights[4] := 1500;
+  FNeighborWeights[5] := 200;
+  FNeighborWeights[10] := 1500;
+  FNeighborWeights[11] := 500;
+  FNeighborWeights[17] := 2000;
+  FNeighborWeights[18] := 1500;
+  FTerrainWeights[19] := 2500;
+  FTerrainWeights[20] := 0;
+  FTerrainWeights[21] := 35;
+  FTerrainWeights[22] := 0;
+  FTerrainWeights[23] := 6;
+  FTerrainWeights[24] := 2;
+  FTerrainWeights[25] := 1;
+  FTerrainWeights[26] := 2;
+  FTerrainWeights[27] := 5;
+  FTerrainWeights[29] := 90;
+  FTerrainWeights[30] := 60;
+  FTerrainWeights[31] := 2;
+  FTerrainWeights[32] := 30;
+  FTerrainWeights[33] := 10;
+  FTerrainWeights[34] := 0;
+  FTerrainWeights[35] := 3;
+  FTerrainWeights[38] := 2500;
+  FTerrainWeights[39] := 5;
+  FTerrainWeights[40] := 0;
+  FTerrainWeights[41] := 0;
+  FTerrainWeights[42] := 6;
+  FTerrainWeights[43] := 0;
+  FTerrainWeights[44] := 5;
+  FTerrainWeights[45] := 5;
+  FTerrainWeights[46] := 2;
+  FTerrainWeights[48] := 35;
+  FTerrainWeights[49] := 20;
+  FTerrainWeights[50] := 5;
+  FTerrainWeights[51] := 30;
+  FTerrainWeights[52] := 5;
+  FTerrainWeights[53] := 2;
+  FTerrainWeights[54] := 1;
+  FTerrainWeights[57] := 2500;
+  FTerrainWeights[58] := 8;
+  FTerrainWeights[59] := 0;
+  FTerrainWeights[60] := 0;
+  FTerrainWeights[61] := 6;
+  FTerrainWeights[62] := 0;
+  FTerrainWeights[63] := 2;
+  FTerrainWeights[64] := 2;
+  FTerrainWeights[65] := 1;
+  FTerrainWeights[67] := 15;
+  FTerrainWeights[68] := 20;
+  FTerrainWeights[69] := 2;
+  FTerrainWeights[70] := 30;
+  FTerrainWeights[71] := 5;
+  FTerrainWeights[72] := 1;
+  FTerrainWeights[73] := 1;
+  FTerrainWeights[76] := 2500;
+  FTerrainWeights[77] := 8;
+  FTerrainWeights[78] := 0;
+  FTerrainWeights[79] := 0;
+  FTerrainWeights[80] := 6;
+  FTerrainWeights[81] := 0;
+  FTerrainWeights[82] := 2;
+  FTerrainWeights[83] := 2;
+  FTerrainWeights[84] := 1;
+  FTerrainWeights[86] := 15;
+  FTerrainWeights[87] := 20;
+  FTerrainWeights[88] := 2;
+  FTerrainWeights[89] := 20;
+  FTerrainWeights[90] := 5;
+  FTerrainWeights[91] := 1;
+  FTerrainWeights[92] := 1;
+  FTerrainWeights[95] := 2500;
+  FTerrainWeights[96] := 5;
+  FTerrainWeights[97] := 0;
+  FTerrainWeights[98] := 1;
+  FTerrainWeights[99] := 3;
+  FTerrainWeights[100] := 0;
+  FTerrainWeights[101] := 5;
+  FTerrainWeights[102] := 5;
+  FTerrainWeights[103] := 4;
+  FTerrainWeights[105] := 10;
+  FTerrainWeights[106] := 45;
+  FTerrainWeights[107] := 5;
+  FTerrainWeights[108] := 12;
+  FTerrainWeights[109] := 10;
+  FTerrainWeights[110] := 4;
+  FTerrainWeights[111] := 3;
+  FTerrainWeights[114] := 2500;
+  FTerrainWeights[115] := 0;
+  FTerrainWeights[116] := 0;
+  FTerrainWeights[117] := 0;
+  FTerrainWeights[118] := 0;
+  FTerrainWeights[119] := 0;
+  FTerrainWeights[120] := 0;
+  FTerrainWeights[121] := 0;
+  FTerrainWeights[122] := 0;
+  FTerrainWeights[124] := 0;
+  FTerrainWeights[125] := 0;
+  FTerrainWeights[126] := 0;
+  FTerrainWeights[127] := 0;
+  FTerrainWeights[128] := 0;
+  FTerrainWeights[129] := 0;
+  FTerrainWeights[130] := 0;
+  FTerrainWeights[228] := 2500;
+  FTerrainWeights[229] := 0;
+  FTerrainWeights[230] := 0;
+  FTerrainWeights[231] := 0;
+  FTerrainWeights[232] := 0;
+  FTerrainWeights[233] := 10;
+  FTerrainWeights[234] := 0;
+  FTerrainWeights[235] := 0;
+  FTerrainWeights[236] := 0;
+  FTerrainWeights[238] := 30;
+  FTerrainWeights[239] := 70;
+  FTerrainWeights[240] := 4;
+  FTerrainWeights[241] := 0;
+  FTerrainWeights[242] := 50;
+  FTerrainWeights[243] := 4;
+  FTerrainWeights[244] := 10;
+  FTerrainWeights[245] := 80;
+  FTagWeights[20] := 800;
+  FTagWeights[21] := 100;
+  FTagWeights[29] := 300;
+  FTagWeights[25] := 20;
+  FTagWeights[26] := 40;
+  FTagWeights[27] := 10;
+  FTagWeights[40] := 900;
+  FTagWeights[48] := 400;
+  FTagWeights[44] := 20;
+  FTagWeights[45] := 40;
+  FTagWeights[46] := 10;
+  FTagWeights[60] := 250;
+  FTagWeights[61] := 200;
+  FTagWeights[86] := 300;
+  FTagWeights[80] := 500;
+  FTagWeights[100] := 500;
+  FTagWeights[105] := 200;
+  FTagWeights[99] := 100;
+  FTagWeights[120] := 250;
+  FTagWeights[121] := 250;
+  FTagWeights[122] := 100;
+  FTagWeights[144] := 600;
+  FTagWeights[147] := 250;
+  FTagWeights[149] := 150;
+  FTagWeights[164] := 250;
+  FTagWeights[167] := 100;
+  FTagWeights[163] := 200;
+  FTagWeights[162] := 200;
+  FTagWeights[181] := 500;
+  FTagWeights[191] := 450;
+  FTagWeights[200] := 150;
+  FTagWeights[196] := 40;
+  FTagWeights[197] := 20;
+  FTagWeights[198] := 10;
+  FTagWeights[211] := 450;
+  FTagWeights[219] := 150;
+  FTagWeights[215] := 20;
+  FTagWeights[216] := 20;
+  FTagWeights[217] := 40;
+  FTagWeights[241] := 500;
+  FTagWeights[239] := 200;
+  FTagWeights[242] := 50;
+  FTagWeights[244] := 20;
+  FTagWeights[258] := 600;
+  FTagWeights[261] := 350;
+  FTagWeights[263] := 300;
+  FTagWeights[181] := 600;
+end;
+
 procedure TTacticalCombatPlayer.SetAuto(Value: Boolean);
 begin
   FAuto := Value;
@@ -6391,161 +6546,6 @@ end;
 function TTacticalCombatPlayerList.GetPlayers(Index: Shortint): TTacticalCombatPlayer;
 begin
   Result := TTacticalCombatPlayer(FPlayers.GetPlayers(Index));
-end;
-
-procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
-  X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
-var X, Y: Integer;
-begin
-  case Ability of
-    $37: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-    $16, $18, $19: MakeRangedPath(Side, 50, 100, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-    $2C, $2D, $39, $3A, $7B: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-    $1E, $1F, $56..$5A: begin
-      Path.Add(TXYZ.Create);
-      HXtoHP(X2, Y2, X, Y);
-      Path[0].X := X + 12;
-      Path[0].Y := Y + 12;
-      Obstacles.Clear;
-    end;
-    $34: begin
-      case Spell of
-        $67: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        $6B: begin
-          MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-          Obstacles.Clear;
-        end;
-        $75: MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        $64: MakeRangedPath(Side, 50, 35, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        $77: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-      else
-        case SpellTypes[Spell] of
-          fxBreath, fxEffect, fxScreenNS, fxScreenSwarm, fxGeyser, fxTremors,
-          fxCloud, fxResurrect, fxFrostBeam, fxMindDecay, fxShockWave, fxSacFlame, fxWinds: begin
-            Path.Add(TXYZ.Create);
-            HXtoHP(X2, Y2, X, Y);
-            Path[0].X := X + 12;
-            Path[0].Y := Y + 12;
-            Obstacles.Clear;
-          end;
-        else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        end;
-      end;
-    end;
-  else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-  end;
-end;
-
-procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;
-  X1, Y1, X2, Y2, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
-  var Path: TXYZList; var Obstacles: TList);
-var
-  I, A, B, NX, NY, Steps: Integer;
-  X, Y, LastX, LastY, StartX, StartY, EndX, EndY: Integer;
-  Point: TXYZ;
-  Height: Single;
-  Obstacle: TROb;
-  UnitHS: TTacticalCombatUnitHS;
-  Wall: TCityWall;
-begin
-  Path.Clear;
-  Obstacles.Clear;
-  HXtoHP(X1, Y1, X, Y);
-  HXtoHP(X2, Y2, LastX, LastY);
-  Inc(X, 13);
-  Inc(Y, 13);
-  LastX := LastX + 13 + OffsetX;
-  LastY := LastY + 13 + OffsetY;
-  I := 0;
-  A := Abs(X2 - X1);
-  B := Abs(Y2 - Y1);
-  Steps := (A + B) * 100 div Speed;
-  if Steps < 2 then Steps := 2;
-  while I <= Steps do begin
-    Point := TXYZ.Create;
-    Path.Add(Point);
-    Point.X := (LastX - X) * I div Steps + X;
-    Point.Y := (LastY - Y) * I div Steps + Y;
-    B := Steps div 2;
-    if I > B then A := Steps - I + 1
-    else if I = B then A := I
-    else A := I + 1;
-    if Arc = 0 then Point.Z := 0
-    else begin
-      Height := A * Steps * Arc div 10;
-      Point.Z := Round(Sqrt(Height)) - Steps * 10 div Arc;
-    end;
-    Inc(I);
-  end;
-  LastX := 0;
-  LastY := 0;
-  Point := Path[0];
-  HPtoHX(Point.X, Point.Y, StartX, StartY);
-  Point := Path[Path.Count - 1];
-  HPtoHX(Point.X, Point.Y, EndX, EndY);
-  for I := 0 to Path.Count - 1 do begin
-    Point := Path[I];
-    HPtoHX(Point.X, Point.Y, X, Y);
-    if ((X <> StartX) or (Y <> StartY)) and ((X <> EndX) or (Y <> EndY)) then begin
-      Steps := 0;
-      if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType = 15 then Steps := 3
-      else if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].TerrainType = 7 then Steps := 3
-      else begin
-        A := dHXtoRad(X, Y, StartX, StartY);
-        if not IncludeUnits then UnitHS := nil
-        else UnitHS := TTacticalCombatUnitHS(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220104));
-        Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220504));
-        if (Wall = nil) and (Side = csAttacker) then Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220506));
-        if A = 1 then begin
-          if (UnitHS <> nil) and (UnitHS.FUnit.GetSide <> Side) then Steps := 1;
-          if (Wall <> nil) and (Wall.FHitPoints > 0) and (Side = csAttacker) then Steps := 4;
-        end else if A > 1 then begin
-          if UnitHS <> nil then Steps := 1;
-          if Wall = nil then begin if AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].OverlayType = 8 then Steps := 1; end else begin
-            if Wall.FHitPoints > 0 then
-              if A > 2 then Steps := 2 else begin
-                Wall := nil;
-                B := 1;
-                while (Wall = nil) and (B < 7) do begin
-                  CenterHNtoHX(StartX, StartY, B, NX, NY);
-                  Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[NX, NY].FindOwnedChild($220504));
-                  if Wall = nil then Wall := TCityWall(AoWCombatMap.MapContainer.MapLevels[0].Field[NX, NY].FindOwnedChild($220506));
-                  Inc(B);
-                end;
-                if Wall = nil then Steps := 2;
-              end;
-          end;
-        end;
-      end;
-      if Steps > 0 then begin
-        case Steps of 1: begin
-          HXtoHP(X, Y, A, B);
-          A := Point.X + 11 - A;
-          if A > 23 then A := 47 - A;
-          B := Point.Y + 3 - B;
-          if B > 15 then B := 31 - B;
-          A := (A + B - Point.Z) * 2;
-        end; 2: A := 200 - Point.Z * 3;
-        3: A := 100;
-        4: A := 50; end;
-        if A > 0 then begin
-          if (X <> LastX) or (Y <> LastY) then begin
-            Obstacle := TROb.Create;
-            Obstacle.PathIndex := I;
-            Obstacles.Add(Obstacle);
-            LastX := X;
-            LastY := Y;
-            Steps := 1;
-          end else begin
-            Obstacle := Obstacles[Obstacles.Count - 1];
-            if (Steps = 2) and (Obstacle.Chance < A) then Obstacle.Chance := A;
-          end;
-          if (Steps <> 2) and (Steps <> 4) then Inc(Obstacle.Chance, A);
-          if Obstacle.Chance > 100 then Obstacle.Chance := 100;
-        end;
-      end;
-    end;
-  end;
 end;
 
 procedure RegisterAoWTCClasses(AEngine: TEngine);

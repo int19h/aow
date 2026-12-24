@@ -1234,7 +1234,7 @@ begin
       (Shortint(FAction.FOtherPlayer) < TPlayerList(AoWHSMap.FPlayers).Count) then
       Race := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FAction.FOtherPlayer)).FPlayerRace
     else Race := 12;
-    Result := P5RaceColors[Race];
+    Result := RaceColors[Race];
   end
   else if FAction.FReaction = darAccept then
   begin
@@ -1242,7 +1242,7 @@ begin
       (Shortint(FAction.FTarget) < TPlayerList(AoWHSMap.FPlayers).Count) then
       Race := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FAction.FTarget)).FPlayerRace
     else Race := 12;
-    Result := P5RaceColors[Race];
+    Result := RaceColors[Race];
   end
   else if AoWHSMap.FSeatedPlayer <> Shortint(FAction.FSource) then
   begin
@@ -1250,7 +1250,7 @@ begin
       (Shortint(FAction.FSource) < TPlayerList(AoWHSMap.FPlayers).Count) then
       Race := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FAction.FSource)).FPlayerRace
     else Race := 12;
-    Result := P5RaceColors[Race];
+    Result := RaceColors[Race];
   end
   else
   begin
@@ -1258,7 +1258,7 @@ begin
       (Shortint(FAction.FTarget) < TPlayerList(AoWHSMap.FPlayers).Count) then
       Race := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FAction.FTarget)).FPlayerRace
     else Race := 12;
-    Result := P5RaceColors[Race];
+    Result := RaceColors[Race];
   end;
 end;
 

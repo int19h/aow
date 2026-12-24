@@ -7,7 +7,7 @@ unit AoWHeroInfoDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
 
 type
   THeroInfoDlg = class;
@@ -54,12 +54,12 @@ type
 
 procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
 
+var
+  HeroInfoDlg: THeroInfoDlg;
+
 implementation
 
-uses AoWWinMan, aowIntGfxMod, E3Globals, E2CampaignSupport;
-
-
-
+uses SysUtils, ImageLib, AoWWinMan, aowIntGfxMod, WMCampaign, AOWControlWin, AoWUnitWindow;
 
 
 

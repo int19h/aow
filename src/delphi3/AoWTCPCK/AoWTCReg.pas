@@ -5,19 +5,19 @@ unit AoWTCReg;
 {$O-,Q+,R+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
+  GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic;
 
 
 
 procedure RegisterTacticalCombat(AEngine: TEngine);
 
 implementation
-
-uses WorkShop, Townhall, House, SingleCombatHex, IsoCombatHex, MainStructure, CenterViewLoc,
-  FleeLoc, CombatHex, CombatTE, CombatTerrain, CombatRoad, CombatObstacle, CombatILTer,
-  CityWall, CombatFire, AoWTC;
+uses
+  WorkShop, IsoCombatHex, Townhall, House, SingleCombatHex, MainStructure,
+  CombatStructure, CenterViewLoc, FleeLoc, CombatHex, CombatTE, CombatTerrain,
+  CombatRoad, CombatObstacle, CombatILTer, CityWall, CombatFire, AoWTC;
 
 procedure RegisterTacticalCombat(AEngine: TEngine);
 begin

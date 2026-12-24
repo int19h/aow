@@ -23,7 +23,7 @@ uses
   Classes, ImageLib, Math;
 
 type
-  TSwarmDirection = (sdForward, sdBackward);
+  TCircleDir = (dirClockwise, dirCounter);
 
   { aowFX.TXYZ (instance size 16): one point, +4 X, +8 Y, +$C Z. }
   TXYZ = class(TObject)
@@ -79,7 +79,7 @@ type
 
 procedure ScatterPath(var List: TXYZList);
 procedure MakeLinePath(X1, Y1, X2, Y2, Steps: Integer; var List: TXYZList);
-procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TSwarmDirection;
+procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TCircleDir;
   var List: TXYZList);
 procedure MakeLightningPath(X1, Y1, X2, Y2: Integer; var List: TXYZList);
 procedure MakeArcPath(X, Y, Angle: Integer; var Z, Speed, VZ, Gravity: Single;
@@ -201,7 +201,7 @@ begin
   end;
 end;
 
-procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TSwarmDirection;
+procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TCircleDir;
   var List: TXYZList);
 var
   Total, B: Integer;
@@ -222,13 +222,13 @@ begin
     XYZ.Y := Round(Cos(Rad) * R) + Y;
     List.Add(XYZ);
     case Direction of
-      sdForward:
+      dirClockwise:
         begin
           Angle := Angle + Step;
           if Angle >= 360 then
             Angle := Angle - 360;
         end;
-      sdBackward:
+      dirCounter:
         begin
           Angle := Angle - Step;
           { sic: tests 360 instead of 0, so the angle is never wrapped back }

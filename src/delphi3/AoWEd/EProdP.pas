@@ -7,9 +7,9 @@ unit EProdP;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EConstr;
+  Classes, Graphics, Controls, Menus, Forms,
+  StdCtrls, Engine, AoWE, EAoWMO, EConstr, AoWMapEF;
 
 type
   TProductionPlaceEditForm = class;
@@ -39,8 +39,8 @@ type
 
 
 implementation
-
-uses PrdPlace;
+uses
+  PrdPlace;
 
 function TProductionPlaceEditForm.DefendersEnabled: Boolean;
 begin

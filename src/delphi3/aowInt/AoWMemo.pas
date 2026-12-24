@@ -15,8 +15,6 @@ uses
   AoWWinControl, AoWBaseWin;
 
 type
-  TMemoType = (mtNormal, mtBlank);
-
   { AoWMemo.TColorChange (instance size 12): the color of a wrapped line. +4 FHasColor, +8
     FColor }
   TColorChange = class(TObject)
@@ -24,6 +22,8 @@ type
     FHasColor: Boolean;
     FColor: TColor;
   end;
+
+  TMemoType = (mtNormal, mtBlank);
 
   { AoWMemo.TAOWMemo (instance size 396). Fields: +$114 F114 (cleared by CheckMouseUp, not read),
     +$118 FItems (the text, one paragraph a line), +$11C FColorList (TColorChange of every wrapped

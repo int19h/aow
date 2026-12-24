@@ -32,12 +32,9 @@ type
     function GetUnit(ACol, ARow: Integer): Integer;
     function GetSelectedUnit: Integer;
     procedure DblClick; override;
-    published property SelectionEnabled; public { $55801091 }
-    published property OnSelectCell; public { $5580104D }
-    published property ColCount; public { $55801165 }
     property Col; { $55801175 }
     property Row; { $55801194 }
-  published property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property DoubleUnitsEnabled: Boolean read FDoubleUnitsEnabled write FDoubleUnitsEnabled; property Sorted: Boolean read FSorted write FSorted; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ShowHint; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property DoubleUnitsEnabled: Boolean read FDoubleUnitsEnabled write FDoubleUnitsEnabled; property Sorted: Boolean read FSorted write FSorted; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ShowHint; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
 
 procedure Register;
 
@@ -46,7 +43,7 @@ implementation
 uses UnitIDlg;
 
 type PAoWSet = ^TAoWHSSet;
-const WorldSet: PAoWSet = @AoWE.AoWHSSet;
+
 
 constructor TUnitIndexGrid.Create(AOwner: Classes.TComponent);
 begin
@@ -96,17 +93,17 @@ begin
   if (FUnitIndexList <> nil) and (Index < FUnitIndexList.Count) and
     (FUnitIndexList[Index] <> -1) then
   begin
-    if WorldSet^.FUnitResources.GetUnitResource(FUnitIndexList[Index]) <> nil then
+    if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]) <> nil then
     begin
-      GFXIndex := WorldSet^.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FUnitGFXResourceIndex;
-      WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
-      Sequence := WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
+      GFXIndex := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FUnitGFXResourceIndex;
+      AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
+      Sequence := AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
       if Sequence <> nil then
         BltImageSequence(Sequence, Canvas.Handle, 8, 16, ARect, 0, $610000);
-      WorldSet^.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
+      AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
       if FShowUnitLevel then
       begin
-        Level := IntToStr(WorldSet^.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FLevel);
+        Level := IntToStr(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FLevel);
         Canvas.Brush.Style := bsClear;
         Canvas.Font.Color := $FEDCCD;
         Inc(ARect.Left, 3);
@@ -182,7 +179,7 @@ begin
   if GetSelectedUnit <> -1 then
   begin
     Dlg := TUnitInfoDlg.Create(Application);
-    Dlg.ShowUnitResource(WorldSet^.FUnitResources.GetUnitResource(GetSelectedUnit));
+    Dlg.ShowUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(GetSelectedUnit));
     Dlg.Free;
   end;
 end;

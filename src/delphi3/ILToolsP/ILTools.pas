@@ -14,7 +14,6 @@ type
   TSequenceLayerSelector = class;
   TSequenceDisplayEditor = class;
   TOnCreateImageSequenceEvent = procedure(ImageSequencer: TImageSequencer; CreatedImageSequence: TImageSequence) of object;
-  TOnShowImageSequenceEvent = procedure(ImageSequence: TImageSequence; ImageIndex, Xshow, Yshow: Integer; SurfaceDesc: TSurfaceDesc) of object;
 
   { TImageSequencer: instance size $4C; $24 manager, $28 change event,
     $30 create event, $38 sequences, $3C index, $40 current, $44 selector, $48 display. }
@@ -41,9 +40,9 @@ type
     property CurrentImageSequence: TImageSequence read FCurrentImageSequence write SetCurrentImageSequence;
     property CurrentSequenceIndex: Integer read FCurrentSequenceIndex write SetCurrentSequenceIndex;
   published
-    property ILManager: TImageLibraryManager read FILManager write FILManager;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnCreateImageSequence: TOnCreateImageSequenceEvent read FOnCreateImageSequence write FOnCreateImageSequence;
+    property ILManager: TImageLibraryManager read FILManager write FILManager;
   end;
 
   { TSequenceLayerSelector: instance size $144; $140 image sequencer. }
@@ -61,6 +60,7 @@ type
     property ImageSequencer: TImageSequencer read FImageSequencer write SetImageSequencer;
   end;
 
+  TOnShowImageSequenceEvent = procedure(ImageSequence: TImageSequence; ImageIndex, Xshow, Yshow: Integer; SurfaceDesc: TSurfaceDesc) of object;
   { TSequenceDisplayEditor: instance size $1E0; $1AC sequencer, $1B0 preview indices,
     $1B4 frame, $1B8/$1BC center, $1C0 dragging, $1C4 start event,
     $1CC/$1D0 last mouse position, $1D4 show event, $1DC looped. }

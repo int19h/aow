@@ -10,6 +10,8 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
 type
+  TItemSortMode = (ismName, ismType);
+  TEditItemEvent = procedure(pItem: TItem) of object;
   TItemGrid = class;
 
 
@@ -22,8 +24,8 @@ type
     FStream: TMemoryStream; { +$1E8 }
     FEditable: Boolean; { $1EC; AoWEd 00420664 }
     FShowAvailability: Boolean; { $1ED }
-    FSort: Byte; { +$1EE }
-    FReserved1EF: Byte; published property SelectionEnabled; property Col; property Row; public { AoWEd 004164F4, 0041638B }
+    FSort: TItemSortMode; { +$1EE }
+    FReserved1EF: Byte; property Col; property Row; { AoWEd 004164F4, 0041638B }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; AState: Grids.TGridDrawState); override;
@@ -38,15 +40,15 @@ type
     procedure CreateNewItem;  { draft }
     procedure AddItem(Item: TItem);
     procedure DeleteItem;  { draft }
-  published property ShowAvailability: Boolean read FShowAvailability write FShowAvailability; property EditItemEnabled: Boolean read FEditable write FEditable; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property FocusColor; property Align; property OnDblClick; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property ShowAvailability: Boolean read FShowAvailability write FShowAvailability; property EditItemEnabled: Boolean read FEditable write FEditable; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property OnDblClick; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
 
 procedure Register;
 
 implementation
 
 type TItemAvailabilityNames = array[TItemAvailability] of string;
-const
-  ItemAvailabilityRStr: ^TItemAvailabilityNames = @AoWE.ItemAvailabilityRStr;
+
+
 
 
 type
@@ -143,7 +145,7 @@ begin
   if List <> nil then
     if not (Engine.csArrayMode in List.GetControlStyle) then
     begin
-      case FSort of
+      case Byte(FSort) of
         1: FItems.SortOnType;
         0: FItems.SortOnName;
       end;
@@ -158,13 +160,13 @@ end;
 
 procedure TItemGrid.SortOnName;
 begin
-  FSort := 0;
+  FSort := ismName;
   UpdateItems;
 end;
 
 procedure TItemGrid.SortOnType;
 begin
-  FSort := 1;
+  FSort := ismType;
   UpdateItems;
 end;
 
@@ -203,7 +205,7 @@ begin
       DrawText(Canvas.Handle, PChar(Text), Length(Text), R, DT_WORDBREAK or DT_EXPANDTABS);
       if FShowAvailability then
       begin
-        Text := AoWE.TranslateRStr(ItemAvailabilityRStr^[Item.FAvailability]);
+        Text := AoWE.TranslateRStr(AoWE.ItemAvailabilityRStr[Item.FAvailability]);
         R := ARect;
         Inc(R.Top, 28);
         R.Left := R.Left + H - 2;

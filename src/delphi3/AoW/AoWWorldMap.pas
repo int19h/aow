@@ -6,7 +6,7 @@ unit AoWWorldMap;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWVideoDlg, AoWComp, AoWBookWindow, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWTargetSelection;
+  Classes, Controls, Forms, Engine, GFXE, IvMulti, WMCampaign, AoWComp, AoWBookWindow, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWTargetSelection, EventLog;
 
 type
   TWorldMap = class;
@@ -133,21 +133,87 @@ type
   end;
 
 
-function GetCampaignPage(Pages: TWMCampaignScenarioPageList; Index: Integer): TWMCampaignScenarioPage;
 
 var TargetSelectionDlg: TTargetSelectionDlg; WorldMap: TWorldMap; { $45B0F8 }
 
+procedure ShowInformationBook(Dialog: TWorldMap; Event: TShowBookEventLog; Done: TExecuteDoneEvent);
+procedure LoadWorldCampaign(Dialog: TWorldMap; Name: string);
+procedure ShowCampaignMap(Dialog: TWorldMap);
+
 implementation
 
-uses AoWExeForms, AoWWinMan, E2CampaignSupport, PageTurnCtrl, E2Globals, E2GameFlow, AoWCampaignTransferDlg, AoWLeaderSetup, aowIntStr;
+uses Windows, SysUtils, ImageLib, Sound, AoWE, AoWWinMan, PageTurnCtrl, AoWIntStr, aowIntGfxMod, AoWTBWindow, AOWDialogWin, AOWWinManager, AoWBaseWin, AoWLeaderSetup, AOWTitleWindow, AoWCampaignSettings, AoWTitleScene, AoWCampaignTransferDlg;
+
+procedure ShowInformationBook(Dialog: TWorldMap; Event: TShowBookEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    FOnBookClosed := TNotifyEvent(Done);
+    FBookContext := Event;
+    if FBookContext <> nil then FBookContext.AddRef;
+    LabelL.Text := AoWHSMap.FMapName;
+    MemoL.Items.Clear;
+    MemoL.Items.AddStrings(AoWHSMap.FDescription);
+    LabelR.Text := TranslateRStr(MapSettingsRStr);
+    MemoR.Items.Clear;
+    if AoWHSMap.FVictoryCondition = TVictoryCondition(0) then
+      MemoR.Items.Add(AoWE.Format(TranslateRStr(ObjectiveXRStr), [TranslateRStr(ConquerTheMapRStr)]))
+    else MemoR.Items.Add(AoWE.Format(TranslateRStr(ObjectiveXRStr), [TranslateRStr(AoWE.TVictoryConditionRStr[AoWHSMap.FVictoryCondition])]));
+    if AoWHSMap.FDayLimit > 0 then MemoR.Items.Add(AoWE.Format(TranslateRStr(DayLimitXRStr), [IntToStr(AoWHSMap.FDayLimit)]));
+    if AoWHSMap.FAlliedVictory then
+      MemoR.Items.Add(AoWE.Format(TranslateRStr(AlliedVictoryXRStr), [TranslateRStr(EnabledRStr)]))
+    else MemoR.Items.Add(AoWE.Format(TranslateRStr(AlliedVictoryXRStr), [TranslateRStr(DisabledRStr)]));
+    MemoR.Items.Add(AoWE.Format(TranslateRStr(PlayersOnMapXRStr), [IntToStr(AoWHSMap.FPlayers.GetCount - 1)]));
+    MemoR.Items.Add(AoWE.Format(TranslateRStr(MaximumSphereLevelXRStr), [IntToStr(AoWHSMap.FSphereCount)]));
+    MemoR.Items.Add(AoWE.Format(TranslateRStr(MaximumPlayerHeroesXRStr), [IntToStr(AoWHSMap.FHeroCountMax)]));
+    if (AoWHSMap.FConnectionType = TPlayerConnectionType(0)) and AoWHSMap.FRequestCombatType then
+      MemoR.Items.Add(AoWE.Format(TranslateRStr(GametypeXRStr),
+        [TranslateRStr(AoWE.TPlayerConnectionTypeRStr[AoWHSMap.FConnectionType]) + '/' + TranslateRStr(HotSeatRStr)]))
+    else MemoR.Items.Add(AoWE.Format(TranslateRStr(GametypeXRStr), [TranslateRStr(AoWE.TPlayerConnectionTypeRStr[AoWHSMap.FConnectionType])]));
+    MemoR.Items.Add(AoWE.Format(TranslateRStr(TurnModeXRStr), [TranslateRStr(TPlayModeRStr[AoWHSMap.FPlayMode])]));
+    PicL.Visible := False; PicR.Visible := False; MemoL.Visible := True;
+    MemoR.Visible := True; Back.Visible := False; Cancel.Visible := False;
+    Next.Visible := False; BookWin.Visible := True;
+    if BookWin.FBackSurface <> nil then BookWin.FBackSurface.Cls(BookWin.FMaskColor);
+    General.Manager.OverlayPriority := 49;
+  end;
+end;
+
+
+procedure LoadWorldCampaign(Dialog: TWorldMap; Name: string);
+begin
+  AoWEngine.LoadCampaign(AoWEngine.StartupDirectory + 'Scenario\Campaign\' + Name);
+end;
+
+
+procedure ShowCampaignMap(Dialog: TWorldMap);
+var
+  Song: string;
+begin
+  Dialog.ResetCampaign;
+  AoWEngine.CloseHSM(nil);
+  TitleWindow.TitleWin.Visible := True;
+  TitleWindow.TitlePnl.Visible := False;
+  Dialog.WorldPnl.Visible := True;
+  Dialog.FPathFrame := 0;
+  Dialog.FPathDelay := 5;
+  Dialog.DescLbl.Text := '';
+  General.Manager.OverlayPriority := 249;
+  SongPlayer.Stop(False);
+  SetCurrentDir(AoWEngine.StartupDirectory);
+  if GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary = '' then
+    Song := 'Songs\Title.IT'
+  else Song := 'Songs\' + GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary;
+  PlaySongEx(Song, 1, 0, True);
+  Dialog.PPawn.CurrentImage := Dialog.GetCampaign.FFaction + 7;
+  Dialog.EPawn.CurrentImage := 8 - Dialog.GetCampaign.FFaction;
+  Dialog.UpdateCampaignState;
+end;
+
 
 var
   BookStartVisible: Boolean;
 procedure TWorldMap.ResetCampaign; begin GetCampaign.FState := 0; GetCampaign.FPage := 0; InfoPnl.Visible := False; ShowBtn.Text := TranslateRStr(ShowInfoRStr); end;
-function GetCampaignPage(Pages: TWMCampaignScenarioPageList; Index: Integer): TWMCampaignScenarioPage;
-begin
-  Result := TWMCampaignScenarioPage(Pages.FChildren.List^[Index]);
-end;
 procedure TWorldMap.ShowCampaignHistory; var Scenario: TWMCampaignScenario; begin GetCampaign.FState := 10; GetCampaign.FPage := 0; Scenario := GetCampaignScenario(GetCampaign, GetCampaign.FCurrentScenarioID); while (Scenario.FIntroPages.Count > GetCampaign.FPage + 2) and ((GetCampaignPage(Scenario.FIntroPages, GetCampaign.FPage + 2).FImageLibrary <> '') or (GetCampaignPage(Scenario.FIntroPages, GetCampaign.FPage + 2).FText.Count > 0)) do Inc(GetCampaign.FPage, 2); ShowIntroPages(GetCampaign.FCurrentScenarioID); end;
 function TWorldMap.GetCampaign: TWMCampaign;
 begin

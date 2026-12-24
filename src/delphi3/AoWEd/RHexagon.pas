@@ -7,9 +7,9 @@ unit RHexagon;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RMapObj;
+  Classes, Controls, Menus, Forms,
+  ComCtrls, Engine, HSEngine, RMapObj;
 
 type
   THexagonResourceEditForm = class;
@@ -35,8 +35,8 @@ type
 
 
 implementation
-
-uses TerTSFrm, TerCBox;
+uses
+  TerCBox, TerTSFrm;
 
 var
   EditHexagonResource: TMapObjectResource;

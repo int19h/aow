@@ -63,8 +63,8 @@ type
     Costs: array[0..15, 0..15] of Shortint;
   end;
 
-const
-  WorldMap: PAoWHSMap = @AoWE.AoWHSMap;
+
+
 
 constructor THexagonBridge.Create(AOwner: TECustomNode);
 begin
@@ -168,7 +168,7 @@ begin
       for I := 0 to FSideB.Count - 1 do
       begin
         CenterHNtoHX(TMapField(Owner).Xhx, TMapField(Owner).Yhx, FSideB[I], Xhx, Yhx);
-        MapField := WorldMap^.MapContainer.GetField(Xhx, Yhx, TMapField(Owner).Lhx);
+        MapField := AoWE.AoWHSMap.MapContainer.GetField(Xhx, Yhx, TMapField(Owner).Lhx);
         TMoveControl(Info.Sender).ExecuteExternalMove(TAoWMapField(Info.MapField), TAoWMapField(MapField),
           TMoveControl(Info.Sender).FMovePointTable[MapField.TerrainType, MapField.OverlayType]);
       end;
@@ -177,7 +177,7 @@ begin
       for I := 0 to FSideA.Count - 1 do
       begin
         CenterHNtoHX(TMapField(Owner).Xhx, TMapField(Owner).Yhx, FSideA[I], Xhx, Yhx);
-        MapField := WorldMap^.MapContainer.GetField(Xhx, Yhx, TMapField(Owner).Lhx);
+        MapField := AoWE.AoWHSMap.MapContainer.GetField(Xhx, Yhx, TMapField(Owner).Lhx);
         TMoveControl(Info.Sender).ExecuteExternalMove(TAoWMapField(Info.MapField), TAoWMapField(MapField),
           TMoveControl(Info.Sender).FMovePointTable[MapField.TerrainType, MapField.OverlayType]);
       end;
@@ -313,7 +313,7 @@ begin
     if DirectionValid(TMapField(Owner), 1) then FDirection := 1
     else if DirectionValid(TMapField(Owner), 2) then FDirection := 2
     else if DirectionValid(TMapField(Owner), 0) then FDirection := 0
-    else if msEditting in WorldMap^.Status then FDirection := -1;
+    else if msEditting in AoWE.AoWHSMap.Status then FDirection := -1;
     UpdateExclusiveMoves;
   end;
 end;

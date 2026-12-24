@@ -14,6 +14,7 @@ type
     Kind: Byte;
   end;
   PCrystalAIInfo = ^TCrystalAIInfo;
+  TManaCrystalsGenerateMode = (gmUserDefined, gmLow, gmNormal, gmHigh, gmRandom);
   TManaCrystals = class;
   TManaCrystalsResource = class;
 
@@ -60,7 +61,7 @@ type
     Reserved: array[0..23] of Byte;
     Flags: Integer;
   end;
-const WorldMap: PCrystalMap = @AoWE.AoWHSMap;
+
 constructor TManaCrystals.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -80,11 +81,11 @@ end;
 
 procedure TManaCrystals.GenerateManaCrystalsAmount;
 begin
-  if FSize = 4 then FSize := WorldMap^.Random(3) + 1;
+  if FSize = 4 then FSize := AoWE.AoWHSMap.Random(3) + 1;
   case FSize of
-    1: FAmount := WorldMap^.Random(25) + 25;
-    2: FAmount := WorldMap^.Random(25) + 50;
-    3: FAmount := WorldMap^.Random(50) + 100;
+    1: FAmount := AoWE.AoWHSMap.Random(25) + 25;
+    2: FAmount := AoWE.AoWHSMap.Random(25) + 50;
+    3: FAmount := AoWE.AoWHSMap.Random(50) + 100;
   end;
 end;
 
@@ -109,7 +110,7 @@ end;
 procedure TManaCrystals.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
-  if (Msg.MsgID = $20020001) and (WorldMap^.FDay = 1) then
+  if (Msg.MsgID = $20020001) and (AoWE.AoWHSMap.FDay = 1) then
     GenerateManaCrystalsAmount;
 end;
 
@@ -118,18 +119,18 @@ var
   Log: TLocationTextEventLog;
 begin
   if Byte(TArmy(ArmyHS.FArmy).FPlayer) = 0 then Exit;
-  if (Byte(TCrystalMapFields(Pointer(WorldMap^)^).SeatedPlayer) =
+  if (Byte(TCrystalMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer) =
     Byte(TArmy(ArmyHS.FArmy).FPlayer)) or
-    WorldMap^.Watching(GetXhx, GetYhx, GetLhx, 0) then
+    AoWE.AoWHSMap.Watching(GetXhx, GetYhx, GetLhx, 0) then
     PlaySample('SFX\EVENTS\MANA.WAV');
-  with TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)) do
+  with TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)) do
     TCrystalMagic(FMagicControl).Mana := TCrystalMagic(FMagicControl).Mana + FAmount;
   Log := TLocationTextEventLog.Create(nil);
   Log.FPlayer := Byte(TArmy(ArmyHS.FArmy).FPlayer);
   PString(@Log.FText)^ := SysUtils.Format(TranslateRStr(ManaCrystalsFoundRStr),
     [IntToStr(FAmount)]);
   Log.SetLocation(GetXhx, GetYhx, GetLhx);
-  TEventLogbook(TPlayerList(WorldMap^.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)).FEventLogbook).AddEvent(Log);
+  TEventLogbook(TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)).FEventLogbook).AddEvent(Log);
   Log.Release;
   Destroy;
 end;

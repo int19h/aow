@@ -7,7 +7,7 @@ unit AoWUnitWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWTC, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, ImageLib, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
 
 type
   TUnitWindow = class;
@@ -195,7 +195,7 @@ var
 
 implementation
 
-uses E2Globals, AoWExeForms, AoWWinMan, E3Globals, AoWInfoBanner, aowIntStr;
+uses SysUtils, Engine, Sound, AoWTC, AoWIntStr, AoWWinGeneric, AoWInfoBanner, AoWItemBanner, AoWWinMan, AOWDialogWin, AoWUnit, aowIntGfxMod, AOWControlWin;
 
 
 

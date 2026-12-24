@@ -6,7 +6,7 @@ unit AoWItemsFoundDlg;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, ItemExpS, EventLog, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWE, ItemExpS, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TItemsFoundDlg = class;
@@ -56,9 +56,12 @@ type
   end;
 
 
+var
+  ItemsFoundDlg: TItemsFoundDlg;
+
 implementation
 
-uses AoWWinMan, AoWExeForms, AoWItemBanner, E2CampaignSupport;
+uses Windows, Engine, HSEngine, AoWComp, AoWWinMan, AoWItemBanner, AoWUnitWindow, WMCampaign, AoWTabPanel;
 procedure TItemsFoundDlg.Reset; begin FItemOffset := 0; PickupPnl.Visible := False; OKPnl.Visible := False; end;
 procedure TItemsFoundDlg.DlgHide;
 begin Finish; end;

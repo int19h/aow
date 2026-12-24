@@ -190,10 +190,10 @@ type
     Reserved: array[0..$6C] of Byte;
     Detail: Byte;
   end;
-const
-  GlobalSpellMap: PGlobalSpellMap = @AoWHSMap;
-  GlobalSpellSet: PGlobalSpellSet = @AoWHSSet;
-  GlobalSpellEngine: PGlobalSpellEngine = @AoWEngine;
+
+
+
+
 
 { needs: pointer and Boolean results on the shared procedure drafts. }
 constructor TConcealAreaHS.Create(AOwner: Engine.TECustomNode);
@@ -220,24 +220,24 @@ begin
   FY := Y;
   FLayer := Layer;
   FFrame := 0;
-  TSFXLibrary(TSpellControl(GlobalSpellSet^.FSpellControl).GetSpell(1).
+  TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(1).
     FCastSounds).Play(0);
-  GlobalSpellMap^.DynamicFixedVisibleHS.AddChild(Self);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.AddChild(Self);
   InitHNWalk(Walk,FX,FY,0);
-  Level := GlobalSpellMap^.MapContainer.MapLevels[FLayer];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[FLayer];
   while Walk.Radius <= Radius do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and
       (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
-      if TAoWMapField(Level.GetField(Walk.X,Walk.Y)).GetExplored(GlobalSpellMap^.FSeatedPlayer) then FHexagons.Add(Walk.HN);
+      if TAoWMapField(Level.GetField(Walk.X,Walk.Y)).GetExplored(AoWE.AoWHSMap.FSeatedPlayer) then FHexagons.Add(Walk.HN);
     WalkToNextHN(Walk);
   end;
 end;
 
 procedure TConcealAreaHS.StopAnimation;
 begin
-  GlobalSpellMap^.DynamicFixedVisibleHS.RemoveChild(Self);
-  GlobalSpellMap^.DynamicVisibleHS.RemoveChild(Self);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.RemoveChild(Self);
+  AoWE.AoWHSMap.DynamicVisibleHS.RemoveChild(Self);
   Destroy;
 end;
 
@@ -247,11 +247,11 @@ var
   Xhp,Yhp,HX,HY,Intensity,Radius,Direction,X,Y: Integer;
   I,Delay: Integer;
 begin
-  if GlobalSpellMap^.ViewL = FLayer then
+  if AoWE.AoWHSMap.ViewL = FLayer then
   begin
     Inc(FFrame);
-    if (GlobalSpellEngine^.FAnimationDetail = 2) and
-      (GlobalSpellMap^.ViewL = FLayer) then
+    if (AoWE.AoWEngine.FAnimationDetail = 2) and
+      (AoWE.AoWHSMap.ViewL = FLayer) then
     begin
       Intensity := 60-Abs(FFrame*3-60);
       HXtoHP(FX,FY,Xhp,Yhp);
@@ -262,12 +262,12 @@ begin
         HNtoHP(FHexagons[I],HX,HY);
         Inc(HX,Xhp);
         Inc(HY,Yhp);
-        TCustomImageLibrary(GlobalSpellSet^.FGeneralImages)[5].
+        TCustomImageLibrary(AoWE.AoWHSSet.FGeneralImages)[5].
           ShowBlended(HX,HY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
       end;
     end;
     { Original bug: Xhp/Yhp are uninitialized outside high detail. }
-    RandSeed := GlobalSpellMap^.FInitialRandomSeed;
+    RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to 200 do
     begin
       Radius := Random(448);
@@ -276,7 +276,7 @@ begin
       if FFrame-Delay >= 0 then
       begin
         AoWE.DegreesRadToCo(Direction,Radius,X,Y);
-        TImageSequenceList(TSpellControl(GlobalSpellSet^.FSpellControl).GetSpell(57).FCastImages).Show(0,Xhp+X,Yhp+Y,FFrame-Delay,SurfaceDesc);
+        TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FCastImages).Show(0,Xhp+X,Yhp+Y,FFrame-Delay,SurfaceDesc);
       end;
     end;
     if FFrame = 40 then StopAnimation;
@@ -427,24 +427,24 @@ begin
   FY := Y;
   FLayer := Layer;
   FFrame := 0;
-  TSFXLibrary(TSpellControl(GlobalSpellSet^.FSpellControl).GetSpell(2).
+  TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(2).
     FCastSounds).Play(0);
   InitHNWalk(Walk,X,Y,0);
-  Level := GlobalSpellMap^.MapContainer.MapLevels[Layer];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[Layer];
   while Walk.Radius <= Radius do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and
       (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
-      if not TAoWMapField(Level.GetField(Walk.X,Walk.Y)).GetExplored(GlobalSpellMap^.FSeatedPlayer) then FHexagons.Add(Walk.HN);
+      if not TAoWMapField(Level.GetField(Walk.X,Walk.Y)).GetExplored(AoWE.AoWHSMap.FSeatedPlayer) then FHexagons.Add(Walk.HN);
     WalkToNextHN(Walk);
   end;
-  GlobalSpellMap^.DynamicFixedVisibleHS.AddChild(Self);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.AddChild(Self);
 end;
 
 procedure TBirdsViewHS.StopAnimation;
 begin
-  GlobalSpellMap^.DynamicFixedVisibleHS.RemoveChild(Self);
-  GlobalSpellMap^.DynamicVisibleHS.RemoveChild(Self);
+  AoWE.AoWHSMap.DynamicFixedVisibleHS.RemoveChild(Self);
+  AoWE.AoWHSMap.DynamicVisibleHS.RemoveChild(Self);
   Destroy;
 end;
 
@@ -454,7 +454,7 @@ var
   Xhp,Yhp,HX,HY,Intensity,Radius,Direction,X,Y: Integer;
   I,Delay: Integer;
 begin
-  if GlobalSpellMap^.ViewL = FLayer then
+  if AoWE.AoWHSMap.ViewL = FLayer then
   begin
     Inc(FFrame);
     Intensity := 100-FFrame*2;
@@ -466,10 +466,10 @@ begin
       HNtoHP(FHexagons[I],HX,HY);
       Inc(HX,Xhp);
       Inc(HY,Yhp);
-      TCustomImageLibrary(GlobalSpellSet^.FGeneralImages)[5].
+      TCustomImageLibrary(AoWE.AoWHSSet.FGeneralImages)[5].
         ShowBlended(HX,HY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
     end;
-    RandSeed := GlobalSpellMap^.FInitialRandomSeed;
+    RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to 200 do
     begin
       Radius := Random(448);
@@ -478,7 +478,7 @@ begin
       if FFrame-Delay >= 0 then
       begin
         AoWE.DegreesRadToCo(Direction,Radius,X,Y);
-        TImageSequenceList(TSpellControl(GlobalSpellSet^.FSpellControl).
+        TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).
           GetSpell(57).FCastImages).Show(0,Xhp+X,Yhp+Y,FFrame-Delay,SurfaceDesc);
       end;
     end;

@@ -7,7 +7,7 @@ unit AOWControlWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TControlWin = class;
@@ -123,7 +123,7 @@ var
 
 implementation
 
-uses aowIntGfxMod, AoWWinMan, E3Globals, aowHelpWin, aowIntStr;
+uses SysUtils, Engine, ImageLib, HSEngine, AoWE, AoWIntStr, AoWTBWindow, AoWUnitWindow, AoWWinMan, aowHelpWin, aowIntGfxMod, AoWUnitBanner;
 
 
 procedure TControlWin.UpdateArmy;
@@ -412,11 +412,11 @@ begin
   end;
 end;
 
-type PCGeneral=^TGeneral; TCMap=class(TAoWHSMap) public procedure CenterViewTo(Xhx,Yhx,Lhx:Integer); override; abstract; end; const CGeneral:PCGeneral=@AoWWinMan.General; procedure TControlWin.CenterClick; { General read once through a typed constant pointer; abstract override view calls CenterViewTo virtually. }
-var G:PCGeneral; begin G:=CGeneral;
-  TGeneral(Integer(G^)+0).PlayButtonSound(0);
-  TCMap(AoWHSMap).CenterViewTo(G^.FUnitList.FX, G^.FUnitList.FY, G^.FUnitList.FL);
-  AoWHSMap.PlayCenterAnimation(G^.FUnitList.FX, G^.FUnitList.FY, G^.FUnitList.FL);
+type TCMap = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+procedure TControlWin.CenterClick; begin
+  General.PlayButtonSound(0);
+  TCMap(AoWHSMap).CenterViewTo(General.FUnitList.FX, General.FUnitList.FY, General.FUnitList.FL);
+  AoWHSMap.PlayCenterAnimation(General.FUnitList.FX, General.FUnitList.FY, General.FUnitList.FL);
 end;
 
 procedure TControlWin.Unit1FramePreDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc);

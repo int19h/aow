@@ -18,7 +18,7 @@
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    procedure Deactivate; override;
+    procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
   end;
 

@@ -667,6 +667,7 @@ type
     property Rectangles[Index: Integer]: TRectangle read GetRectangle;
   end;
 
+  TOnProgressEvent = procedure(Sender: TObject; Progress: Integer; const ProgressMessage: string) of object;
   TOnDrawRectEvent = procedure(Sender: TObject; const R: TRect) of object;
 
   { GFXE.TDrawPanel (instance size 324): a panel that paints through OnDraw. +$138
@@ -789,7 +790,6 @@ type
   end;
 
   TBltRectProc = procedure(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
-  TProgressEvent = procedure(Sender: TObject; Percent: Integer; Param: Integer) of object;
 
 var
   AlphaBlendTable: TLookupBlendTableCollection100;
@@ -827,7 +827,7 @@ function GetPixelInfo(const SD: TSurfaceDesc; X, Y: Integer): Integer;
 function MASKtoPFID(BitCount: Integer; RMask, GMask, BMask, AMask: Integer): Integer;
 function PFIDtoMASK(PixelFormatID: Integer; var RMask, GMask, BMask, AMask: Integer): Integer;
 procedure CreateSDfromSD(const Src: TSurfaceDesc; const R: TRect; var Dest: TSurfaceDesc);
-function GetSurfaceRectangles(SD: TSurfaceDesc; TransparentColor: Integer; OnProgress: TProgressEvent): TRectangleList;
+function GetSurfaceRectangles(SD: TSurfaceDesc; TransparentColor: Integer; OnProgress: TOnProgressEvent): TRectangleList;
 procedure MinimizeTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
 procedure MinimizeInvTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
 procedure DrawLine16(X1, Y1, X2, Y2, Skip: Integer; Color: Word; const SD: TSurfaceDesc);
@@ -2462,7 +2462,7 @@ end;
 
 { The rectangles of a surface: the maximal rectangles of TransparentColor bordered by other
   colors, found from their top left corners. }
-function GetSurfaceRectangles(SD: TSurfaceDesc; TransparentColor: Integer; OnProgress: TProgressEvent): TRectangleList;
+function GetSurfaceRectangles(SD: TSurfaceDesc; TransparentColor: Integer; OnProgress: TOnProgressEvent): TRectangleList;
 var
   List: TRectangleList; R: TRectangle;
   X, Y: Word;
@@ -2531,7 +2531,7 @@ begin
       if GetPixel(X, Y) = TransparentColor then
         begin R := FindRectangle(X, Y); if R <> nil then List.Add(R); end;
     if Assigned(OnProgress) and ((Y mod 20 = 0) or (Y = SD.Height - 1)) then
-      OnProgress(nil, Round(Y * 100 / (SD.Height - 1)), 0);
+      OnProgress(nil, Round(Y * 100 / (SD.Height - 1)), '');
   end;
   if List.Count = 0 then
   begin

@@ -5,9 +5,9 @@ unit RFire;
   Fire type handlers use TFireResource.FFireType at inherited resource offset $308. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, RILTer, AoWE;
+  Classes, Controls, Forms, StdCtrls, ExtCtrls,
+  Engine, HSEngine, AoWE, RMapObj, RMultiHx, RILTer;
 
 type
   TFireResourceEditForm = class;
@@ -34,7 +34,7 @@ type
 
 
 implementation
-
+uses RPlayerStructure;
 class procedure TFireResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TFireResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);

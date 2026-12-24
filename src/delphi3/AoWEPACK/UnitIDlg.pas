@@ -43,6 +43,8 @@ type
     function ShowUnitResource(Resource: TUnitResource): Integer;
   end;
 
+var
+  UnitInfoDlg: TUnitInfoDlg;
 
 implementation
 
@@ -86,9 +88,9 @@ type
     AbilityOwner: TAbilityOwner; { +$38 }
   end;
 
-const
+
   { needs: AoWE.TAlignmentRStr, an initialized string table absent from the draft. }
-  AlignmentNames: ^TAlignmentNames = @AoWE.TAlignmentRStr;
+
 
 { needs: typed callable results for the draft methods; preserve the existing ABI. }
 function Stat(AUnit: TAbstractUnit; VMTOffset: Integer): Shortint; assembler;
@@ -106,7 +108,7 @@ begin
   NamePnl.Caption := AUnit.GetName;
   AbilitiesMemo.Lines.Clear;
   AlignmentPnl.Caption := AoWE.Format(AoWE.TranslateRStr(AlignmentXRStr),
-    [AoWE.TranslateRStr(AlignmentNames^[AUnit.GetAlignment])]);
+    [AoWE.TranslateRStr(AoWE.TAlignmentRStr[AUnit.GetAlignment])]);
   AUnit.ListAbilities(AbilitiesMemo.Lines);
   MovesLbl.Caption := IntToStr(AUnit.GetMoves);
   Result := ShowModal;
@@ -123,7 +125,7 @@ begin
   NamePnl.Caption := Resource.GetUnitName;
   AbilitiesMemo.Lines.Clear;
   AlignmentPnl.Caption := AoWE.Format(AoWE.TranslateRStr(AlignmentXRStr),
-    [AoWE.TranslateRStr(AlignmentNames^[Resource.FAlignment])]);
+    [AoWE.TranslateRStr(AoWE.TAlignmentRStr[Resource.FAlignment])]);
   Resource.FAbilities[urNone].ListAbilities(AbilitiesMemo.Lines);
   Result := ShowModal;
 end;

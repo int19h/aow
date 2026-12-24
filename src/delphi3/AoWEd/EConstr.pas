@@ -5,9 +5,9 @@ unit EConstr;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO, PlayerBox, checklst;
+  Windows, SysUtils, Classes, Graphics, Controls, Menus, Forms, StdCtrls,
+  ExtCtrls, GFXE, ComCtrls, Engine, AoWE, checklst, EAoWMO, AoWMapEF, PlayerBox;
 
 type
   TPlayerConstructionEditForm = class;

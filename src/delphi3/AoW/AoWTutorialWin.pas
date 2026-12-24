@@ -7,7 +7,7 @@ unit AoWTutorialWin;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWButton, AoWMemo, AoWVScroll, AoWWindow, EventLog;
+  Forms, IvMulti, AoWButton, AoWMemo, AoWVScroll, AoWWindow, EventLog;
 
 type
   TTutorialWindow = class;
@@ -31,9 +31,20 @@ type
   end;
 
 
+procedure ShowTutorialMessage(Dialog: TTutorialWindow);
+
+var
+  TutorialWindow: TTutorialWindow;
+
 implementation
 
-uses AoWWinMan;
+uses Classes, AoWWorldMap, AoWPasswordDlg, AoWSMTPDlg, AoWSendEmailGameDlg, AoWItemsFoundDlg, AoWWizardsTowerDlg, AoWUnitBanner, AoWPartyJoin, AoWGamePlayDlg;
+
+procedure ShowTutorialMessage(Dialog: TTutorialWindow);
+begin
+  if Dialog.MessageMemo.Items.Count > 0 then Dialog.Dlg.Visible := True;
+end;
+
 
 procedure TTutorialWindow.DlgHide;
 begin

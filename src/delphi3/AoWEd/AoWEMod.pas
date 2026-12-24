@@ -4,9 +4,9 @@ unit AoWEMod;
   The registration helpers are the original 15-byte routines called at $41FE38/$41FEFC. }
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti;
+  Classes,
+  Forms, Engine;
 
 type
   TAoWEngineModule = class;
@@ -22,9 +22,9 @@ type
 
 
 implementation
-
-uses AoWE, AoWTCReg, FontMod,
-  RPad, RHexagon, RRoad, RBridge, RIsoHex, RILTer, RAoWTer, RMultiHx, RConstr, RCity, EUnitGFX, EUnitRes, ERaceRes, EHeroRes, EItemGFX, EFaceRes, EItemHS, RProdP, RMapObj, RFire, RExploreS, RDungeon, RCTerrain, RCILTer, ETCUnitPos, RPlayerStructure, ROverlay, ESign, Ecity, ETeleprt, EConstr, EArmy, EGems, EExplorS, EDungeon, EItmExpS, EFire, EFarm, EProdP, EPoisonC, EManaC, EChangeSong, EShowMessage, EPlaySample, EWizardsTower, ETutorialMessageEvent, EFlagMsgEvent, ESmokeC;
+uses
+  AoWE, FontMod, AoWTCReg, RPad, RBridge, TerTSFrm, RHexagon, RRoad, RIsoHex, RAoWTer, UnitFlt, ROverlay, RCity, RProdP, RFire, RExploreS, RDungeon, RTerrain, RCTerrain, RILTer, RCILTer, RConstr, RMultiHx, RPlayerStructure, EUnitGFX, EUnitRes, ERaceRes,
+  EHeroRes, EItemGFX, EFaceRes, EItemHS, ESign, Ecity, ETeleprt, RMapObj, EArmy, EGems, EDungeon, EExplorS, EItmExpS, EManaC, EWizardsTower, ESmokeC, EFire, EFarm, EConstr, EProdP, ETCUnitPos, EPoisonC, EChangeSong, EShowMessage, EPlaySample, ETutorialMessageEvent, EFlagMsgEvent;
 
 procedure RegisterPadResourceEditor(AEngine: TEngine);
 begin

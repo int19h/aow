@@ -7,7 +7,7 @@ unit AoWCityScreen;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, City, AoWE, AoWTC, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
+  Classes, Controls, Forms, Engine, GFXE, IvMulti, City, AoWTC, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
 
 type
   TCityScreen = class;
@@ -240,7 +240,7 @@ var
 
 implementation
 
-uses AoWExeForms, AoWWinMan, OverviewUnit;
+uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AoWWinMan, OverviewUnit, AoWInfoBanner, aowIntGfxMod, AOWWinManager;
 
 procedure TCityScreen.ShowCity(City: TCity); { Tried split production and army loop indices; no exact match. }
 var

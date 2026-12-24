@@ -10,6 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
 type
+  TItemSortMode = (ismName, ismType);
   TItemControlGrid = class;
 
 
@@ -23,7 +24,7 @@ type
     FShowStatus: Boolean; { $1E6 }
     FReserved1E7: Byte;
     FMap: TAoWHSMap; { +$1E8 }
-    FSort: Byte; { +$1EC }
+    FSort: TItemSortMode; { +$1EC }
     FReserved1ED: array[0..2] of Byte;
     FOnUnselect: TNotifyEvent; { +$1F0 }
     destructor Destroy; override;
@@ -42,8 +43,8 @@ type
     procedure Unselect;
     procedure EditItemDone(ResultCode: TEditResult; Obj: TEObject);
     procedure DeleteItem;  { draft }
-    procedure RemoveItemFromMap; published property SelectionEnabled; public { AoWEd 0042B7C6 }
-  published property EditItemEnabled: Boolean read FDisplayMode write FDisplayMode; property ShowFreeItemsOnly: Boolean read FUnplacedOnly write FUnplacedOnly; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property FocusColor; property Align; property BltMode; property OnCellUpdated; property OnDblClick; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+    procedure RemoveItemFromMap; { AoWEd 0042B7C6 }
+  published property EditItemEnabled: Boolean read FDisplayMode write FDisplayMode; property ShowFreeItemsOnly: Boolean read FUnplacedOnly write FUnplacedOnly; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property OnDblClick; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
 
 procedure Register;
 
@@ -107,7 +108,7 @@ begin
   GrowDirection := ilVertical;
   ScrollBars := ssVertical;
   FIndices := TIntegerList.Create;
-  FSort := 0;
+  FSort := ismName;
 end;
 
 destructor TItemControlGrid.Destroy;
@@ -164,9 +165,9 @@ end;
 
 procedure TItemControlGrid.SortOnName;
 begin
-  if FSort <> 0 then
+  if FSort <> ismName then
   begin
-    FSort := 0;
+    FSort := ismName;
     FIndices.Sort(ItemControlCompareName);
     Invalidate;
   end;
@@ -174,9 +175,9 @@ end;
 
 procedure TItemControlGrid.SortOnType;
 begin
-  if FSort <> 1 then
+  if FSort <> ismType then
   begin
-    FSort := 1;
+    FSort := ismType;
     FIndices.Sort(ItemControlCompareType);
     Invalidate;
   end;
@@ -228,7 +229,7 @@ begin
         if (Item.Owner = nil) or not FUnplacedOnly then FIndices.Add(I);
     end;
   end;
-  case FSort of
+  case Byte(FSort) of
     1: FIndices.Sort(ItemControlCompareType);
     0: FIndices.Sort(ItemControlCompareName);
   end;

@@ -5,7 +5,7 @@ unit AoWPWindows;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AOWMenu, StartMenu;
+  Forms, IvMulti, AOWMenu, StartMenu;
 
 type
   TPopupWindows = class;
@@ -38,11 +38,14 @@ type
   end;
 
 
+var
+  PopupWindows: TPopupWindows;
+
 implementation
 
-uses ShellAPI, AoWE, AoWUnit, AoWWinMan, AoWVideoDlg, AoWSoundDlg,
-  AoWExeForms, E2Globals, E2GameFlow, E1Globals, E1GameFlow, E3Globals, aowHelpWin,
-  AoWGamePlayDlg, AoWFileDialog, E3EventDialogs, aowIntStr;
+uses
+  Classes, ShellAPI, AoWE, AoWUnit, AoWWinMan, AoWIntStr, AoWGamePlayDlg, AoWSoundDlg,
+  AoWEmailSettingsDlg, AoWWorldMap, AoWFileDialog, AoWVideoDlg, AOWTitleWindow, aowHelpWin, AOWDialogWin;
 
 procedure ShowSoundSettings(Dialog: TSoundDlg);
 begin
@@ -59,18 +62,18 @@ begin
     1: ShowSoundSettings(SoundDlg);
     2: GamePlayDialog.GamePlayDlg.Visible := True;
     3: General.ResetLayout;
-    4: E3Globals.ShowEmailSettings(E3Globals.EmailSettingsDlg);
-    5: E2Globals.DialogWin.DebugWin.Visible := True;
+    4: AoWEmailSettingsDlg.ShowEmailSettings(AoWEmailSettingsDlg.EmailSettingsDlg);
+    5: AOWDialogWin.DialogWin.DebugWin.Visible := True;
   end;
 end;
 
 procedure TPopupWindows.EndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: E2Globals.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
+    0: AOWDialogWin.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
          TranslateRStr(SurrenderYourEmpireRStr), 4);
     1: AoWHSMap.ExitGame(egmTerminate, nil);
-    2: if AoWEngine.FDemo then E2Globals.TitleWindow.ShowExitSplash else MainForm.Close;
+    2: if AoWEngine.FDemo then AOWTitleWindow.TitleWindow.ShowExitSplash else MainForm.Close;
   end;
 end;
 
@@ -85,15 +88,15 @@ end;
 procedure TPopupWindows.OverViewsMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: E3EventDialogs.ShowInformationBook(E1Globals.WorldMap, nil, nil); { Original opens the information book. }
-    1: if AoWEngine.FCampaign <> nil then E1Globals.WorldMap.ShowCampaignHistory;
+    0: AoWWorldMap.ShowInformationBook(AoWWorldMap.WorldMap, nil, nil); { Original opens the information book. }
+    1: if AoWEngine.FCampaign <> nil then AoWWorldMap.WorldMap.ShowCampaignHistory;
   end;
 end;
 
 procedure TPopupWindows.TCEndMenuSelect(Sender: TAOWMenu);
 begin
   case Sender.FSelectedItem of
-    0: E2Globals.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
+    0: AOWDialogWin.DialogWin.Confirm( TranslateRStr(ConfirmRStr),
          TranslateRStr(QuitCombatRStr), 6);
   end;
 end;

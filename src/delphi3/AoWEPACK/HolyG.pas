@@ -15,11 +15,13 @@ type
   THolyGroundSpell = class;
 
 
+  THolyGroundMode = set of (hgmHide);
+
   { THolyGround (instance size 32, VMT 557C79A0): $1C FMode, $1D FPlayer,
     $1E FDuration, $1F FOriginalOverlay. }
   THolyGround = class(TILTerrainMO)
   public
-    FMode: set of (hgSummoning); { $1C }
+    FMode: THolyGroundMode; { $1C }
     FPlayer: Shortint; { $1D }
     FDuration: Shortint; { $1E }
     FOriginalOverlay: Shortint; { $1F }
@@ -72,22 +74,22 @@ procedure UnRegisterHolyGround(Engine: TEngine);
 
 implementation
 
-{$IFDEF RUNTIME_PACKAGES}
-var
-  RandomSeed: ^Integer;
-{$ENDIF}
+
+
+
+
 
 type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
-const
-  WorldMap: PAoWMap = @AoWE.AoWHSMap;
-  WorldSet: PAoWSet = @AoWE.AoWHSSet;
-  WorldEngine: ^TAoWEngine = @AoWE.AoWEngine;
-{$IFNDEF RUNTIME_PACKAGES}
-  RandomSeed: ^Integer = @System.RandSeed;
-{$ENDIF}
-  EvilAlignments: ^TAlignments = @AoWE.alsPureEvil;
+
+
+
+
+
+
+
+
 
 class function THolyGround.ClassID: Integer;
 begin Result := $20393; end;
@@ -99,7 +101,7 @@ var
   AUnit: TAbstractUnit;
 begin
   Damaged := 0;
-  RandomSeed^ := WorldMap^.Random($FFFFFF);
+  System.RandSeed := AoWE.AoWHSMap.Random($FFFFFF);
   Log := TArmyEventLog.Create(nil);
   Log.FArmyText := TranslateRStr(HolyGroundDamageRStr);
   Log.FArmyMessages.Add(TranslateRStr(HolyGroundDamageRStr));
@@ -111,7 +113,7 @@ begin
     begin
       AUnit := GetUnit(I);
       if (AUnit.GetAlignment <> alNone) and
-        (AUnit.GetAlignment in EvilAlignments^) and not AUnit.GetAbilityEnabled(1) then
+        (AUnit.GetAlignment in AoWE.alsPureEvil) and not AUnit.GetAbilityEnabled(1) then
       begin
         Damage := AUnit.ExecuteDamageRole(3, 4, [dtHoly]);
         if Damage > AUnit.GetHitPoints then Damage := AUnit.GetHitPoints;
@@ -138,7 +140,7 @@ end;
 
 procedure THolyGround.ArmyPlaced(Army: TArmyHS);
 begin
-  if not (msEditting in WorldMap^.Status) then TriggerArmyDamage(Army);
+  if not (msEditting in AoWE.AoWHSMap.Status) then TriggerArmyDamage(Army);
 end;
 
 procedure THolyGround.RestoreTerrain;
@@ -148,7 +150,7 @@ begin repeat { one-pass repeat gives the original register homes }
   Overlay := FOriginalOverlay;
   Destroy;
   if Overlay > 0 then
-    WorldMap^.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
+    AoWE.AoWHSMap.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
 until True; end;
 
 procedure THolyGround.NewTurn(Player: Shortint);
@@ -173,7 +175,7 @@ begin
     Dec(I);
     AUnit := Units.GetUnit(I);
     Result := not (dtHoly in AUnit.GetImmunityTypes) and
-      (AUnit.GetAlignment <> alNone) and (AUnit.GetAlignment in EvilAlignments^) and
+      (AUnit.GetAlignment <> alNone) and (AUnit.GetAlignment in AoWE.alsPureEvil) and
       not AUnit.GetAbilityEnabled(1);
   end;
 end;
@@ -222,7 +224,7 @@ begin
   if Msg.MsgID = $1142 then
   begin
     if (FResource.TerrainList.Terrain[Msg.HN] >= 0) and
-      not (msEditting in WorldMap^.Status) then
+      not (msEditting in AoWE.AoWHSMap.Status) then
     begin
       ArmyPlaced(TArmyHS(Msg.Param[0]));
       Exit;
@@ -248,26 +250,26 @@ end;
 
 procedure THolyGround.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 begin
-  if not (hgSummoning in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
+  if not (hgmHide in FMode) then inherited Show(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
 procedure THolyGround.ShowSummonAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var Field: TMapField;
 begin
-  Field := WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
-  if (Self = Field.FindOwnedChild($20393)) and (Ord(WorldEngine^.FAnimationDetail) <> 0) and
+  Field := AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx);
+  if (Self = Field.FindOwnedChild($20393)) and (Ord(AoWE.AoWEngine.FAnimationDetail) <> 0) and
     (Anim.FFrameCounter = 0) then
-    if (WorldMap^.FSeatedPlayer = Anim.FTag) or
+    if (AoWE.AoWHSMap.FSeatedPlayer = Anim.FTag) or
       AoWE.AoWHSMap.WatchingTerrain(GetXhx, GetYhx, GetLhx, 0) then
-      WorldSet^.FSpellControl.GetSpell(13).FCastSounds.Play(0);
+      AoWE.AoWHSSet.FSpellControl.GetSpell(13).FCastSounds.Play(0);
 end;
 
 procedure THolyGround.NewFrameSummonAnimation(Anim: TAnimation; FrameCounter: Integer);
 var Field: TMapField;
 begin
-  Anim := TAnimation(WorldMap^.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
+  Anim := TAnimation(AoWE.AoWHSMap.MapContainer.GetField(Anim.GetXhx, Anim.GetYhx, Anim.GetLhx));
   if (Self = TMapField(Anim).FindOwnedChild($20393)) and (FrameCounter = 9) then
-    FMode := FMode - [hgSummoning];
+    FMode := FMode - [hgmHide];
 end;
 
 class function THolyGroundResource.ResourceEditName: string;
@@ -291,33 +293,33 @@ var
   Ground: THolyGround;
   Anim: TImageSequenceAnimation;
 begin
-  Level := WorldMap^.MapContainer.GetMapLevel(TXYL(FLocation).L);
+  Level := AoWE.AoWHSMap.MapContainer.GetMapLevel(TXYL(FLocation).L);
   InitHNWalk(Walk, TXYL(FLocation).X, TXYL(FLocation).Y, 0);
-  Resource := THolyGroundResource(WorldSet^.MapObjectResourceList.FindChild($20394));
+  Resource := THolyGroundResource(AoWE.AoWHSSet.MapObjectResourceList.FindChild($20394));
   while Walk.Radius <= 1 do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
     begin
       Field := TAoWMapField(Level.Field[Walk.X, Walk.Y]);
-      if THolyGroundSpell(WorldSet^.FSpellControl.GetSpell(13)).ValidTargetMapF(Field) then
+      if THolyGroundSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(13)).ValidTargetMapF(Field) then
         if Field.GetArmyHS = nil then
         begin
           Field.RestoreTerrain;
           Ground := THolyGround(Resource.CreateResourceUser);
-          Ground.FDuration := (WorldMap^.Random(11) - 5) div 5 + 3;
+          Ground.FDuration := (AoWE.AoWHSMap.Random(11) - 5) div 5 + 3;
           Ground.FPlayer := Caster.FPlayer;
           Ground.FOriginalOverlay := Field.OverlayType;
-          WorldMap^.ClearTerrain(Walk.X, Walk.Y, TXYL(FLocation).L, 0, -1);
-          if WorldMap^.PlaceHX(Ground, Walk.X, Walk.Y, TXYL(FLocation).L) then
+          AoWE.AoWHSMap.ClearTerrain(Walk.X, Walk.Y, TXYL(FLocation).L, 0, -1);
+          if AoWE.AoWHSMap.PlaceHX(Ground, Walk.X, Walk.Y, TXYL(FLocation).L) then
           begin
-            Ground.FMode := [hgSummoning];
+            Ground.FMode := [hgmHide];
             Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(WorldSet^.FSpellControl.GetSpell(13).FCastImages.ImageSequences[0]);
+            Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(13).FCastImages.ImageSequences[0]);
             Anim.FOnShow := Ground.ShowSummonAnimation;
             Anim.FOnNewFrame := Ground.NewFrameSummonAnimation;
-            Anim.FFrameCounter := -WorldMap^.Random(15);
+            Anim.FFrameCounter := -AoWE.AoWHSMap.Random(15);
             Anim.FTag := Caster.FPlayer;
-            WorldMap^.PlaceHX(Anim, Walk.X, Walk.Y, TXYL(FLocation).L);
+            AoWE.AoWHSMap.PlaceHX(Anim, Walk.X, Walk.Y, TXYL(FLocation).L);
           end
           else Ground.Free;
         end;
@@ -330,9 +332,9 @@ function THolyGroundSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
 begin
   inherited Process(A1, A2);
   CreateHolyGround(A1);
-  WorldMap^.ValidateTerrainObservation(A1.FPlayer,
+  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
     TXYL(FLocation).X, TXYL(FLocation).Y, TXYL(FLocation).L, 1);
-  WorldSet^.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
   Result := False;
 end;
 
@@ -387,7 +389,7 @@ begin
   Event := THolyGroundSpellTE.Create(nil);
   Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer, TAbstractUnit(A1).FUnitID, FBaseManaCost);
   Event.SetLocation(A2, A3, A4);
-  WorldMap^.FTokenManager.GetTokenControl(TAbstractUnit(A1).FPlayer).AddEvent(Event);
+  AoWE.AoWHSMap.FTokenManager.GetTokenControl(TAbstractUnit(A1).FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
@@ -405,9 +407,9 @@ begin
 end;
 
 initialization
-{$IFDEF RUNTIME_PACKAGES}
-  RandomSeed := @System.RandSeed;
-{$ENDIF}
+
+
+
 finalization
 
 end.

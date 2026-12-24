@@ -7,9 +7,9 @@ unit ESign;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EAoWMO;
+  Classes, Controls, Menus, Forms,
+  StdCtrls, Engine, AoWE, EAoWMO, AoWMapEF;
 
 type
   TSignEditForm = class;
@@ -36,8 +36,8 @@ type
 
 
 implementation
-
-uses Sign;
+uses
+  Sign;
 
 class procedure TSignEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin

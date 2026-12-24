@@ -1,5 +1,5 @@
 { Interface declaration run owned by P1. }
-  TUnitSelectorNotifyEvent = procedure(Selector: TUnitSelector) of object;
+
   { TUnitCategoryList (instance size 16, VMT 55711230) }
   TUnitCategoryList = class(TList)
   public
@@ -53,8 +53,8 @@
     FSelectable: Byte;  { $16 }
     F_UnitSelector_17: array[0..0] of Byte;
     FSourceUnitID: Integer; { $18 }
-    FOnSelect: TUnitSelectorNotifyEvent;  { $1C }
-    FOnCancel: TUnitSelectorNotifyEvent;  { $24 }
+    FOnSelect: TNotifyEvent;  { $1C }
+    FOnCancel: TNotifyEvent;  { $24 }
     destructor Destroy; override;
     procedure SetSelection(Value: Byte); virtual;
     function CanSelectUnit(A1: TUnit): Boolean; virtual; { +004 }

@@ -1,10 +1,4 @@
 {
-  "AoWTC.TCItemHS.DeActivate": "TCItemHS.Deactivate",
-  "AoWTC.TTacticalCombatUnitHS.DeActivate": "TTacticalCombatUnitHS.Deactivate",
-  "AoWTC.TCCorpseHS.DeActivate": "TCCorpseHS.Deactivate",
-  "AoWTC.TRangedPathHS.DeActivate": "TRangedPathHS.Deactivate",
-  "AoWTC.TfxHS.DeActivate": "TfxHS.Deactivate",
-  "AoWTC.TCBloodHS.DeActivate": "TCBloodHS.Deactivate",
   "00414418:412": "TCAI.MultDEV",
   "00429E78:17880": "TfxHS.NewFrame",
   "0042F978:2110": "TfxHS.Show",

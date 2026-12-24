@@ -7,9 +7,9 @@ unit EDungeon;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE, EExplorS, UnitGrid;
+  Classes, Controls, Menus, Forms, StdCtrls, ExtCtrls,
+  ComCtrls, Engine, AoWE, UnitGrid, EAoWMO, EExplorS, AoWMapEF;
 
 type
   TDungeonEditForm = class;
@@ -51,8 +51,8 @@ type
 
 
 implementation
-
-uses Dungeon, UnitFlt;
+uses
+  Dungeon, UnitFlt;
 
 class procedure TDungeonEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TDungeonEditForm.vmt90(Obj, Done); end;

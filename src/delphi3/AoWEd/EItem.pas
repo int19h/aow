@@ -5,9 +5,9 @@ unit EItem;
 {$R+,Q+}
 
 interface
-
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, Spin, SpinEdit, AoWE;
+  Windows, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, GFXE,
+  ComCtrls, ImageLib, Engine, AoWE, IvMulti, DisplayC, SpinEdit, Spin;
 
 type
   TItemEditForm = class;
@@ -84,8 +84,8 @@ type
 
 
 implementation
-
-uses MDIForm, SelAbDlg, ItemSel, Hsmedit;
+uses
+  AoWDlg, ItemSel, SelAbDlg, MDIForm;
 
 procedure TItemEditForm.UpdateControls;
 begin
@@ -197,11 +197,11 @@ begin
     Item.Changed;
   end;
 end;
-{ View of THSMEdit with abstract overrides, so the loop calls go through the VMT; MainCell gives the dead MainForm load. } type TDisplayView = class(TCustomDisplay) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; type PMainForm = ^TMainForm; const MainCell: PMainForm = @MainForm;
+{ View of THSMEdit with abstract overrides, so the loop calls go through the VMT. } type TDisplayView = class(TCustomDisplay) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end;
 procedure TItemEditForm.FormCreate(Sender: TObject);
-var List: TStringList; I: Integer; H: THSMEdit; D: Integer;
-begin { D is unused; the subtraction loads MainCell. }
-  H := MainForm.HSMEdit; if H.Activated then begin D := Integer(MainCell) - Integer(MainCell); TDisplayView(H).PauseFrameUpdateLoop; end;
+var List: TStringList; I: Integer;
+begin
+  if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).PauseFrameUpdateLoop;
   List := TStringList.Create;
   for I := 0 to AoWHSSet.FSpellControl.GetCount - 1 do
     if AoWHSSet.FSpellControl.GetSpell(I) <> nil then
@@ -212,9 +212,9 @@ begin { D is unused; the subtraction loads MainCell. }
 end;
 
 
-procedure TItemEditForm.FormDestroy; var H: THSMEdit; D: Integer;
-begin { D is unused; the subtraction loads MainCell. }
-  H := MainForm.HSMEdit; if H.Activated then begin D := Integer(MainCell) - Integer(MainCell); TDisplayView(H).ResumeFrameUpdateLoop; end;
+procedure TItemEditForm.FormDestroy;
+begin
+  if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).ResumeFrameUpdateLoop;
   if FItem <> nil then begin FItem.Free; FItem := nil; end;
 end;
 
