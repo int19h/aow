@@ -30,11 +30,11 @@ type
     FMapAlignHeight: AoWComp.TAOWAlignHeight; { $6F }
     { conflict: FCombatAlignHeight: TAOWAlignHeight; }
     function InsideMap(X, Y: Integer): Boolean; { 00450DE8 }
-    published procedure MWindowCreate; public
     published procedure MapWindowMouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure MapWindowMouseUp(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure MapWindowMouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer); public
     published procedure MapViewerSceneChanged; public
+    published procedure MWindowCreate; public
     published procedure MapWindowResize; public
     published procedure MapWindowExit(Sender: TObject); public
     published procedure MapWindowUpdate; public
@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses AoWE, AoWTC, AoWWinMan, aowIntGfxMod, AoWBaseWin, AoWWinGeneric, Scanner, AoWTabPanel, AoWReg, AoWFileDialog, AoWUnit, AoWTCScanner, AoWSWindow;
+uses AoWE, AoWTC, AoWBaseWin, AoWWinGeneric, Scanner, AoWTabPanel, AoWReg, AOWDialogWin, AoWFileDialog, aowIntGfxMod, AoWTCScanner, AoWUnit, AoWWinMan, AoWSWindow;
 
 procedure TMWindow.MWindowCreate;
 begin
@@ -79,7 +79,8 @@ begin
     AoWHSMap.Mouse.Up(Button, Shift, -1, -1);
 end;
 
-procedure TMWindow.MapWindowMouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer); { Tried coordinate identity assignments; no exact match. }
+procedure TMWindow.MapWindowMouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer);
+
 begin
   with MapWindow do
     if (X > WinLeft + 11) and (X < MapWindow.WinLeft + WinWidth - 11) and
@@ -106,7 +107,7 @@ begin
     TCScanner.Scanner.SetTTop(MWindow.MapViewer.SceneY div 32 - 6);
   end;
   if AoWHSMap.FCombatMap = nil then
-    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> SWindow.Scanner.FLevel then
+    if AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL) <> TSWindow(Pointer(@SWindow)^).Scanner.FLevel then
     begin
       SWindow.Scanner.FUpdateStep := -1;
       SWindow.Scanner.SetLevel(AoWHSMap.MapContainer.GetMapLevel(MapViewer.SceneL));

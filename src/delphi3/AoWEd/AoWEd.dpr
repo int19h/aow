@@ -118,10 +118,6 @@ uses
 
 var
   InstanceMapping: THandle;
-  InstanceTAoWEngineModule: AoWEMod.TAoWEngineModule;
-  InstanceTAboutDlg: AboutDialog.TAboutDlg;
-  InstanceTMapValidationDlg: ValidateMapDlg.TMapValidationDlg;
-  Splash: SplashFrm.TSplashForm;
 
 function CanStartEditor: Boolean;
 begin
@@ -130,32 +126,30 @@ end;
 
 begin
   InstanceMapping := CreateFileMapping(THandle(-1), nil, PAGE_READONLY, 0, 32, 'AOWED');
-  try
-    if (InstanceMapping <> 0) and (GetLastError = ERROR_ALREADY_EXISTS) then
-      ShowMessage(AoWEdStr.AlreadyRunningRStr)
-    else if CanStartEditor then begin
+  if (InstanceMapping = 0) or (GetLastError <> ERROR_ALREADY_EXISTS) then begin
+    if CanStartEditor then begin
       Splash := SplashFrm.TSplashForm.Create(Application);
       Splash.Show;
       Splash.Update;
       Application.Initialize;
-      Application.Title := 'Age of Wonders Editor';
+      Application.Title := 'AoWEd';
       Application.CreateForm(HSEdMod.THSEditModule, HSEdMod.HSEditModule);
       Application.CreateForm(FontMod.TFontModule, FontMod.FontModule);
-      Application.CreateForm(AoWEMod.TAoWEngineModule, InstanceTAoWEngineModule);
+      Application.CreateForm(AoWEMod.TAoWEngineModule, AoWEMod.AoWEngineModule);
       Application.CreateForm(MDIForm.TMainForm, MDIForm.MainForm);
       Application.CreateForm(UnitFlt.TUnitFloater, UnitFlt.UnitFloater);
       Application.CreateForm(ItemFlt.TItemFloater, ItemFlt.ItemFloater);
       Application.CreateForm(PlInfFlt.TPlayerInfoFloater, PlInfFlt.PlayerInfoFloater);
       Application.CreateForm(ScannerFlt.TScannerFloater, ScannerFlt.ScannerFloater);
-      Application.CreateForm(AboutDialog.TAboutDlg, InstanceTAboutDlg);
-      Application.CreateForm(ValidateMapDlg.TMapValidationDlg, InstanceTMapValidationDlg);
+      Application.CreateForm(AboutDialog.TAboutDlg, AboutDialog.AboutDlg);
+      Application.CreateForm(ValidateMapDlg.TMapValidationDlg, ValidateMapDlg.MapValidationDlg);
       MDIForm.MainForm.Show;
       MDIForm.MainForm.Update;
       Splash.Hide;
       Splash.Free;
       Application.Run;
     end;
-  finally
-    if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
-  end;
+  end else
+    ShowMessage(AoWEdStr.AlreadyRunningRStr);
+  if InstanceMapping <> 0 then CloseHandle(InstanceMapping);
 end.

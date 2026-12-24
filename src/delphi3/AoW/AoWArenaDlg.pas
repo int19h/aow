@@ -48,8 +48,8 @@ type
     FOnClose: TExecuteDoneEvent; { $AC }
     procedure DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
     procedure ClearEvent;
-    published procedure CloseClick; public  { draft }
     published procedure SelectBtnClick; public  { draft }
+    published procedure CloseClick; public  { draft }
     published procedure U1Change(Sender: TObject); public
     published procedure U1PreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure DlgHide; public  { draft }
@@ -65,28 +65,28 @@ procedure ResetArena(Dialog: TArenaDlg);
 
 var
   ArenaDlg: TArenaDlg;
-
 implementation
-
-uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AoWWinMan, FontMod, aowIntGfxMod, AOWWinManager;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, AoWRealm, AOWDialogWin, aowIntGfxMod, FontMod, AoWWinMan;
+procedure ResetArena(Dialog: TArenaDlg);
+begin
+  with Dialog do
+  begin
+    U1.Checked := False; U2.Checked := False; U3.Checked := False; U4.Checked := False;
+    U5.Checked := False; U6.Checked := False; U7.Checked := False; U8.Checked := False;
+    SelectionInfoLbl.Text := '';
+  end;
+end;
+procedure TArenaDlg.ClearEvent;
+var
+  Event: TEnterArenaEventLog;
+  Notify: TExecuteDoneEvent;
+begin
+  General.Manager.OverlayPriority := 0;
+  Notify := FOnClose; Event := FEvent;
+  FOnClose := nil; FEvent := nil;
+  if Assigned(Notify) then Notify(Event);
+  if Event <> nil then Event.Release;
+end;
 procedure ShowArena(Dialog: TArenaDlg; Event: TEnterArenaEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
@@ -99,6 +99,24 @@ begin
     General.Manager.OverlayPriority := 49;
     Dlg.Visible := True;
   end;
+end;
+
+procedure TArenaDlg.CloseClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
+end;
+
+procedure TArenaDlg.SelectBtnClick;
+var
+  Reason: string;
+begin
+  General.PlayButtonSound(0);
+  if FEvent.Train(Reason) then
+  begin
+    Dlg.Visible := False;
+  end
+  else AoWHSMap.ShowWarning(Reason);
 end;
 
 procedure TArenaDlg.DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
@@ -135,36 +153,6 @@ begin
       FontModule.Age8.SetTextCentered(X + 25, Y + 62, IntToStr(FEvent.FArena.UnitTrainCost(U)), SD);
     end;
   end;
-end;
-
-procedure TArenaDlg.ClearEvent;
-var
-  Event: TEnterArenaEventLog;
-  Notify: TExecuteDoneEvent;
-begin
-  General.Manager.OverlayPriority := 0;
-  Notify := FOnClose; Event := FEvent;
-  FOnClose := nil; FEvent := nil;
-  if Assigned(Notify) then Notify(Event);
-  if Event <> nil then Event.Release;
-end;
-
-procedure TArenaDlg.CloseClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
-end;
-
-procedure TArenaDlg.SelectBtnClick;
-var
-  Reason: string;
-begin
-  General.PlayButtonSound(0);
-  if FEvent.Train(Reason) then
-  begin
-    Dlg.Visible := False;
-  end
-  else AoWHSMap.ShowWarning(Reason);
 end;
 
 procedure TArenaDlg.U1Change(Sender: TObject);
@@ -235,14 +223,26 @@ begin
 end;
 
 
-procedure ResetArena(Dialog: TArenaDlg);
-begin
-  with Dialog do
-  begin
-    U1.Checked := False; U2.Checked := False; U3.Checked := False; U4.Checked := False;
-    U5.Checked := False; U6.Checked := False; U7.Checked := False; U8.Checked := False;
-    SelectionInfoLbl.Text := '';
-  end;
-end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 end.

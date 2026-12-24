@@ -33,11 +33,21 @@ type
   end;
 
 
+procedure RegisterFireResourceEditor(AEngine: TEngine);
+
 implementation
 uses RPlayerStructure;
+class function TFireResourceEditor.EditorClassID: Integer;
+begin Result := $2077F; end;
+
 class procedure TFireResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TFireResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterFireResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TFireResourceEditor);
 end;
 
 procedure TFireResourceEditForm.FireTypeBoxChange(Sender: TObject);
@@ -50,9 +60,5 @@ begin
   inherited FormCreate(Sender);
   FireTypeBox.ItemIndex := Ord(TFireResource(FResource).FFireType);
 end;
-
-
-class function TFireResourceEditor.EditorClassID: Integer;
-begin Result := $2077F; end;
 
 end.

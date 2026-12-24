@@ -36,7 +36,12 @@ type
   end;
 
 
+procedure RegisterPoisonCloudEditor(AEngine: TEngine);
+
 implementation
+
+class function TPoisonCloudEditor.EditorClassID: Integer;
+begin Result := $2123F; end;
 
 class procedure TPoisonCloudEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
@@ -46,6 +51,11 @@ end;
 class procedure TPoisonCloudEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterPoisonCloudEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TPoisonCloudEditor);
 end;
 
 procedure TPoisonCloudEditForm.FormCreate(Sender: TObject);
@@ -65,8 +75,4 @@ begin
   end;
   TPoisonCloud(FMapObject).FDrifting := MoveableCheck.Checked;
 end;
-
-class function TPoisonCloudEditor.EditorClassID: Integer;
-begin Result := $2123F; end;
-
 end.

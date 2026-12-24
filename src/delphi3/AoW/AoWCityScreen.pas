@@ -203,18 +203,14 @@ type
     procedure ProductionEvent(Event: TCityProductionEventLog);
     procedure CityChanged(Sender: TObject);
     procedure ShowCity(City: TCity);
-    published procedure CityScreenCreate; public
-    published procedure CityScreenDestroy; public
-    published procedure ActivityChange(Sender: TObject); public
-    published procedure ActivityDoubleClick(Sender: TObject); public
-    published procedure ProductionChange(Sender: TObject); public
-    published procedure ProductionDoubleClick(Sender: TObject); public
-    published procedure ProductionsUpdate(Sender: TObject); public
-    published procedure ActivityPreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
-    published procedure CityBtn1Click(Sender: TObject); public
-    published procedure CityBtn2Click; public
     published procedure CityBtn3Click; public
-    published procedure PreDrawProductions(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure CityBtn1Click(Sender: TObject); public
+    published procedure ActivityChange(Sender: TObject); public
+    published procedure ActivityPreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
+    published procedure CityBtn2Click; public
+    published procedure PreDrawProductions(Sender: TAoWComponent; SD: TSurfaceDesc); public
+    published procedure ProductionChange(Sender: TObject); public
+    published procedure ProductionsUpdate(Sender: TObject); public
     published procedure SortMigrationRacesClick; public
     published procedure SortMigrationTurnsClick; public
     published procedure SortMigrationRelationClick; public
@@ -223,12 +219,16 @@ type
     published procedure UFaceDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure QueueLBChange(Sender: TAOWListBox); public
     published procedure CurrentActionImageDraw(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure MapViewDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure LoopQueueBoxChange; public
     published procedure RacePortraitDraw(Sender: TObject; SD: TSurfaceDesc); public
-    published procedure MapViewDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
     published procedure MapViewUpdate; public
     published procedure DlgHide; public
+    published procedure CityScreenCreate; public
+    published procedure CityScreenDestroy; public
+    published procedure ProductionDoubleClick(Sender: TObject); public
+    published procedure ActivityDoubleClick(Sender: TObject); public
     published procedure UAbilitiesLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure PPrevClick; public
     published procedure PNextClick; public
@@ -240,22 +240,99 @@ var
 
 implementation
 
-uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AoWWinMan, OverviewUnit, AoWInfoBanner, aowIntGfxMod, AOWWinManager;
+uses OverviewUnit, Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, aowIntGfxMod, AoWWinMan, AoWInfoBanner;
+
+procedure TCityScreen.CityScreenCreate;
+begin
+  FImages := TIntegerList.Create;
+end;
+
+procedure TCityScreen.CityScreenDestroy;
+begin
+  FImages.Free;
+end;
+
+procedure TCityScreen.FreePreview;
+begin
+  if FPreview <> nil then
+  begin
+    FPreview.Free;
+    FPreview := nil;
+  end;
+end;
+
+procedure TCityScreen.ReleaseImages;
+var
+  I: Integer;
+begin
+  for I := FImages.Count - 1 downto 0 do
+    AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FImages[I]).Release;
+  FImages.Clear;
+end;
+
+procedure TCityScreen.LoadUnitImages(Index: Integer);
+var
+  Gfx: Integer;
+begin
+  Gfx := AoWHSSet.FUnitResources.GetUnitResource(Index).FUnitGFXResourceIndex;
+  AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Gfx).AddRef;
+  FImages.Add(Gfx);
+end;
+
+procedure TCityScreen.Reset;
+begin
+  ReleaseImages;
+  FMode := 0;
+  InfoPnl.Visible := True;
+  InfoPnl2.Visible := True;
+  ActivityPnl.Visible := False;
+  ActivityPnl2.Visible := False;
+  UnitPnl.Visible := False;
+  UpgradePnl.Visible := False;
+  MigratePnl.Visible := False;
+  CityBtn1.Visible := True;
+  CityBtn1.Text := TranslateRStr(OptionsRStr);
+  CityBtn2.Visible := False;
+  PPrev.Visible := not CityBtn2.Visible;
+  PNext.Visible := not CityBtn2.Visible;
+  ShadowL.Visible := AoWEngine.FAnimationDetail <> 0;
+  ShadowR.Visible := AoWEngine.FAnimationDetail <> 0;
+  Oval.Visible := AoWEngine.FAnimationDetail <> 0;
+  FMigrationSort := 0;
+  FProductionIndex := 0;
+  QueueLB.Selected := -1;
+  FreePreview;
+  QueueLbl.Text := TranslateRStr(QueueRStr);
+  RepeatLbl.Text := TranslateRStr(RepeatRStr);
+  if FMigrations <> nil then
+  begin
+    FMigrations.Free;
+    FMigrations := nil;
+  end;
+end;
+
+procedure TCityScreen.CloseCity;
+begin
+  Reset;
+  FCity := nil;
+  General.Manager.OverlayPriority := 0;
+end;
 
 procedure TCityScreen.ShowCity(City: TCity); { Tried split production and army loop indices; no exact match. }
-var
-  I, J, Direction: Integer;
+var P:Pointer;
+  K, I, J, Direction: Integer;
   Army: TArmyHS;
   Armies: TArmyHSList;
   Generator: TRndTacHsm;
 begin
+ P:=@Army;
   Reset;
   FCity := City;
   UpdateInfo;
   SetMode(0);
   FreePreview;
-  for I := 0 to FCity.FProduction.FUnitProductions.GetCount - 1 do
-    LoadUnitImages(FCity.FProduction.FUnitProductions.GetItem(I).FUnitIndex);
+  for K := 0 to FCity.FProduction.FUnitProductions.GetCount - 1 do
+    LoadUnitImages(FCity.FProduction.FUnitProductions.GetItem(K).FUnitIndex);
   Generator := TRndTacHsm.Create;
   FPreview := Generator.RandomMap(nil, FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
   Generator.Free;
@@ -289,14 +366,389 @@ begin
 end;
 
 
-procedure TCityScreen.CityScreenCreate;
+procedure TCityScreen.ProductionEvent(Event: TCityProductionEventLog);
 begin
-  FImages := TIntegerList.Create;
+  ShowCity(Event.GetCity);
+  SetMode(1);
+  SelectDefaultAction;
+end;
+{ Implementation-only view of the dialog for the hide call; never instantiated, fields never accessed. } type TVisibleView = class(TAoWComponent) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure SetVisible(Value: Boolean); override; abstract; end;
+procedure TCityScreen.CityChanged(Sender: TObject);
+var D: TVisibleView; begin D := TVisibleView(Dlg);
+  if D.Visible and (Sender = FCity) then
+    if FCity.FPlayer <> AoWHSMap.FSeatedPlayer then D.SetVisible(False)
+    else UpdateInfo;
 end;
 
-procedure TCityScreen.CityScreenDestroy;
+procedure TCityScreen.UpdateInfo; { Tried explicit integer color type; literal masking persists; no exact match. }
+var
+  Reason: string;
+  I, J: Integer;
 begin
-  FImages.Free;
+  StructName.Text := FCity.GetName;
+  PopulationHdr.Items.Clear;
+  PopulationHdr.Items.Add(TranslateRStr(PopulationRStr) + ':');
+  PopulationHdr.Items.Add(' ' + TranslateRStr(RaceNamesPluralRStr[FCity.FRace]));
+  PopulationHdr.Items.Add(TranslateRStr(StatusRStr) + ':');
+  PopulationHdr.Items.Add(' ' + TranslateRStr(TCivilStatusRStr[FCity.GetCivilStatus]));
+  PopulationMemo.Items.Clear;
+  FCity.ListCivilStatusInfo(PopulationMemo.Items);
+  IncomeHdr.Items.Clear;
+  IncomeHdr.Items.Add(TranslateRStr(IncomeRStr));
+  IncomeHdr.Items.Add(AoWE.Format(' ' + TranslateRStr(XGoldRStr), [IntToStr(FCity.FIncome)]));
+  IncomeMemo.Items.Clear;
+  IncomeGoldMemo.Items.Clear;
+  FCity.ListIncomeInfo(IncomeMemo.Items, IncomeGoldMemo.Items);
+  EnhancementsHdr.Items.Clear;
+  EnhancementsHdr.Items.Add(TranslateRStr(EnhancementsRStr));
+  EnhancementsMemo.Items.Clear;
+  FCity.ListEnhancementsInfo(EnhancementsMemo.Items);
+  if FMigrations <> nil then
+  begin
+    FMigrations.Free;
+    FMigrations := nil;
+  end;
+  FMigrations := FCity.CreateMigrationSelection;
+  CurrentRace.Text := TranslateRStr(RaceNamesPluralRStr[FCity.FRace]);
+  CurrentRelation.Text := TranslateRStr(TStatusRStr[AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelation(FCity.FPlayer)]);
+  MigrationRaceLB.Items.Clear;
+  MigrationTurnsLB.Items.Clear;
+  MigrationRelationLB.Items.Clear;
+  if FMigrations <> nil then
+    for I := 0 to FMigrations.GetCount - 1 do
+    begin
+      MigrationRaceLB.Items.AddObject(TranslateRStr(RaceNamesPluralRStr[FMigrations.GetItems(I).FRace]), FMigrations.GetItems(I));
+      MigrationTurnsLB.Items.Add(IntToStr(FMigrations.GetItems(I).FTime));
+      MigrationRelationLB.Items.Add(TranslateRStr(TStatusRStr[FMigrations.GetItems(I).FRelation]));
+    end;
+  SortMigration;
+  QueueLB.Items.Clear;
+  for I := 0 to FCity.FProduction.FQueue.GetCount - 1 do
+    QueueLB.Items.Add(IntToStr(I + 1) + '. ' + FCity.FProduction.FQueue.GetItem(I).GetName);
+  for I := FCity.FProduction.FQueue.GetCount to 4 do
+    QueueLB.Items.Add(IntToStr(I + 1) + '. ' + TranslateRStr(EmptyQueueRStr));
+  if QueueLB.Selected >= FCity.FProduction.FQueue.GetCount then
+  begin
+    QueueLB.Selected := FCity.FProduction.FQueue.GetCount - 1;
+    FQueueIndex := QueueLB.Selected;
+  end;
+  LoopQueueBox.Checked := FCity.FProduction.FLoopQueue;
+  if FCity.GetActiveAction <> caNone then
+  begin
+    ActiveAction.Text := FCity.FProduction.FQueue.GetItem(0).GetNameProgressive;
+    if FCity.FProduction.FSettings.FTurnsLeft <> -1 then
+    begin
+      ActiveActionTurns.Text := FmtTurnsLeftStr(FCity.FProduction.FSettings.FTurnsLeft);
+      ActiveActionTurns.Visible := True;
+      ActiveActionTurns.TextColor := $678376;
+      with ActiveActionTurnsBar do
+      begin
+        Min := 0;
+        Max := FCity.FProduction.FSettings.FTurnsTotal;
+        Position := FCity.FProduction.FSettings.FTurnsTotal - FCity.FProduction.FSettings.FTurnsLeft;
+      end;
+      ActiveActionTurnsBar.Visible := True;
+    end
+    else
+    begin
+      ActiveActionTurns.Visible := False;
+      ActiveActionTurnsBar.Visible := False;
+    end;
+    CurrentActionImage.CurrentImage := ActivityImage(FCity.GetActiveAction);
+  end
+  else
+  begin
+    if FCity.FProduction.FQueue.GetCount = 0 then
+    begin
+      ActiveAction.Text := TranslateRStr(ProducingMerchandiseRStr);
+      ActiveActionTurns.Text := '(' + LowerCase(TranslateRStr(DefaultRStr)) + ')';
+      ActiveActionTurns.TextColor := $678376;
+      ActiveActionTurnsBar.Visible := False;
+      CurrentActionImage.CurrentImage := ActivityImage(FCity.GetActiveAction);
+    end
+    else
+    begin
+      Reason := '';
+      ActiveAction.Text := FCity.FProduction.FQueue.GetItem(0).GetNameProgressive;
+      FCity.FProduction.CanExecuteProduction(FCity.FProduction.FQueue.GetItem(0), Reason);
+      ActiveActionTurns.Text := Reason;
+      ActiveActionTurns.TextColor := $FF;
+      ActiveActionTurnsBar.Visible := False;
+      CurrentActionImage.CurrentImage := ActivityImage(ProductionIDToCityAction(FCity.FProduction.FQueue.GetItem(0).FProductionID));
+    end;
+  end;
+  if (FMode = 1) and (FAction <> caNone) then SelectAction(FAction);
+  Dlg.FDrawn := False;
+end;
+
+procedure TCityScreen.SetMode(Mode: Byte);
+begin
+  FMode := Mode;
+  case FMode of
+    0: begin
+      InfoPnl.Visible := True;
+      InfoPnl2.Visible := True;
+      ActivityPnl.Visible := False;
+      ActivityPnl2.Visible := False;
+      CityBtn1.Text := TranslateRStr(ChangeRStr);
+      CityBtn1.Visible := True;
+      CityBtn2.Visible := False;
+      PPrev.Visible := not CityBtn2.Visible;
+      PNext.Visible := not CityBtn2.Visible;
+      CityBtn3.Text := TranslateRStr(ExitRStr);
+      QueueLB.Selected := -1;
+      LPillar.Visible := True;
+      RPillar.Visible := True;
+      MapView.WinHeight := InfoPnl.WinTop - MapView.WinTop;
+    end;
+    1: begin
+      QueueLB.Selected := -1;
+      InfoPnl.Visible := False;
+      InfoPnl2.Visible := False;
+      ActivityPnl.Visible := True;
+      ActivityPnl2.Visible := True;
+      CityBtn1.Text := TranslateRStr(InfoRStr);
+      CityBtn3.Text := TranslateRStr(DoneRStr);
+      LPillar.Visible := False;
+      RPillar.Visible := False;
+      MapView.WinHeight := ActivityPnl.WinTop - MapView.WinTop;
+      MigrationRaceLB.CaptureInput := True;
+      MigrationTurnsLB.CaptureInput := True;
+      MigrationRelationLB.CaptureInput := True;
+    end;
+    2: begin
+      ResetChecks;
+      QueueLB.Selected := -1;
+      InfoPnl.Visible := False;
+      InfoPnl2.Visible := False;
+      ActivityPnl.Visible := True;
+      ActivityPnl2.Visible := True;
+      LPillar.Visible := False;
+      RPillar.Visible := False;
+      CityBtn1.Text := TranslateRStr(InfoRStr);
+      CityBtn3.Text := TranslateRStr(DoneRStr);
+      MigrationRaceLB.CaptureInput := False;
+      MigrationTurnsLB.CaptureInput := False;
+      MigrationRelationLB.CaptureInput := False;
+      MigrationRaceLB.Selected := -1;
+      MigrationTurnsLB.Selected := -1;
+      MigrationRelationLB.Selected := -1;
+    end;
+  end;
+end;
+
+procedure TCityScreen.SortMigration;
+begin
+  case FMigrationSort of
+    0: SortStringsNumericalAscending(MigrationTurnsLB.Items, [MigrationRaceLB.Items, MigrationRelationLB.Items]);
+    1: SortStringsNumericalDescending(MigrationTurnsLB.Items, [MigrationRaceLB.Items, MigrationRelationLB.Items]);
+    2: SortStringsAscending(MigrationRaceLB.Items, [MigrationTurnsLB.Items, MigrationRelationLB.Items]);
+    3: SortStringsDescending(MigrationRaceLB.Items, [MigrationTurnsLB.Items, MigrationRelationLB.Items]);
+    4: SortStringsAscending(MigrationRelationLB.Items, [MigrationTurnsLB.Items, MigrationRaceLB.Items]);
+    5: SortStringsDescending(MigrationRelationLB.Items, [MigrationTurnsLB.Items, MigrationRaceLB.Items]);
+  end;
+end;
+
+procedure TCityScreen.SelectMigration(Index: Integer);
+var
+  Item: TMigrationItem;
+begin
+  if (Index >= 0) and (Index < MigrationRaceLB.Items.Count) then
+  begin
+    Item := TMigrationItem(MigrationRaceLB.Items.Objects[Index]);
+    MigrationRaceLB.Selected := Index;
+    MigrationTurnsLB.Selected := Index;
+    MigrationRelationLB.Selected := Index;
+    MigrateTurns.Text := IntToStr(Item.FTime);
+    MigrateInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -15]);
+    MigrateInfo.Text := MigrateInfo.Text + '   ';
+    MigrateInfo.Text := MigrateInfo.Text + AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesRStr[Item.FRace]), 10]);
+    CityBtn1.Visible := True;
+    CityBtn1.Text := TranslateRStr(MigrateRStr);
+  end
+  else
+  begin
+    MigrationRaceLB.Selected := -1;
+    MigrationTurnsLB.Selected := -1;
+    MigrationRelationLB.Selected := -1;
+    MigrateInfo.Text := '';
+    MigrateTurns.Text := '-';
+    UpgradeInfo.Text := '';
+    CityBtn1.Visible := False;
+  end;
+end;
+
+procedure TCityScreen.SelectProduction(Index: Integer);
+var
+  P: TUnitProduction;
+begin
+  P := FCity.FProduction.FUnitProductions.GetItem(Index);
+  if P <> nil then
+  begin
+    FProductionIndex := Index;
+    if P.FResearched then
+    begin
+      SelectAction(caProduce);
+      AoWHSMap.FTutorialControl.ShowMessage($3A, True, True);
+    end
+    else SelectAction(caResearch);
+  end;
+end;
+
+procedure TCityScreen.ResetChecks;
+begin
+  P1CB.Checked := False;
+  P2CB.Checked := False;
+  P3CB.Checked := False;
+  P4CB.Checked := False;
+  P5CB.Checked := False;
+  P6CB.Checked := False;
+  P7CB.Checked := False;
+  P8CB.Checked := False;
+  P9CB.Checked := False;
+  P10CB.Checked := False;
+  P11CB.Checked := False;
+  P12CB.Checked := False;
+  B1CB.Checked := False;
+  B2CB.Checked := False;
+  B3CB.Checked := False;
+  B4CB.Checked := False;
+  B5CB.Checked := False;
+  B6CB.Checked := False;
+end;
+
+procedure TCityScreen.SelectDefaultAction;
+begin
+  ResetChecks;
+  B1CB.Checked := True;
+  SelectAction(caTrade);
+end;
+
+procedure TCityScreen.SelectAction(Action: TCityAction);
+var
+  U: TUnit;
+begin
+  if FMode <> 1 then SetMode(1);
+  FAction := Action;
+  UpgradePnl.Visible := False;
+  UnitPnl.Visible := False;
+  MigratePnl.Visible := False;
+  UpgradePic.CurrentImage := 21;
+  UpgradeCost.Text := '-';
+  UpgradeTurns.Text := '-';
+  UpgradeInfo.Text := '';
+  CityBtn1.Visible := False;
+  CityBtn2.Visible := False;
+  case FAction of
+    caTrade: begin
+      CityBtn1.Visible := True;
+      CityBtn1.Text := TranslateRStr(ProduceMerchandiseRStr);
+      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
+      CityBtn2.Text := TranslateRStr(QueueRStr);
+      UpgradeMemo.Items.Text := TranslateRStr(CityTradeRStr);
+      UpgradePnl.Visible := True;
+      UpgradePic.CurrentImage := 20;
+      UpgradeLbl.Text := TranslateRStr(ProduceMerchandiseRStr);
+    end;
+    caUpgrade: begin
+      CityBtn1.Visible := True;
+      CityBtn1.Text := TranslateRStr(UpgradeRStr);
+      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
+      CityBtn2.Text := TranslateRStr(QueueRStr);
+      UpgradeMemo.Items.Text := TranslateRStr(CityUpgradeRStr);
+      UpgradePnl.Visible := True;
+      UpgradePic.CurrentImage := 23;
+      UpgradeCost.Text := IntToStr(FCity.UpgradeCost);
+      UpgradeTurns.Text := IntToStr(FCity.UpgradeTime);
+      UpgradeLbl.Text := TranslateRStr(UpgradeRStr);
+      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesPluralRStr[FCity.FRace]), 5]);
+    end;
+    caFortify: begin
+      CityBtn1.Visible := True;
+      CityBtn1.Text := TranslateRStr(FortifyRStr);
+      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
+      CityBtn2.Text := TranslateRStr(QueueRStr);
+      UpgradeMemo.Items.Text := TranslateRStr(CityFortifyRStr);
+      UpgradePnl.Visible := True;
+      if FCity.FWallType = 0 then UpgradePic.CurrentImage := 21
+      else UpgradePic.CurrentImage := 22;
+      if FCity.FortifyCost > 0 then
+      begin
+        UpgradeCost.Text := IntToStr(FCity.FortifyCost);
+        UpgradeTurns.Text := IntToStr(FCity.FortifyTime);
+      end
+      else
+      begin
+        UpgradeCost.Text := '-';
+        UpgradeTurns.Text := '-';
+      end;
+      UpgradeLbl.Text := TranslateRStr(FortifyRStr);
+      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), 5]);
+    end;
+    caMigrate: begin
+      MigratePnl.Visible := True;
+      SelectMigration(0);
+    end;
+    caLoot: begin
+      CityBtn1.Visible := True;
+      CityBtn1.Text := TranslateRStr(LootRStr);
+      UpgradeMemo.Items.Text := TranslateRStr(CityLootRStr);
+      UpgradePnl.Visible := True;
+      UpgradePic.CurrentImage := 25;
+      UpgradeLbl.Text := TranslateRStr(LootRStr);
+      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -30]);
+    end;
+    caRaze: begin
+      CityBtn1.Visible := True;
+      CityBtn1.Text := TranslateRStr(RazeRStr) + '!';
+      UpgradeMemo.Items.Text := TranslateRStr(CityRazeRStr);
+      UpgradePnl.Visible := True;
+      UpgradePic.CurrentImage := 26;
+      UpgradeLbl.Text := TranslateRStr(RazeRStr);
+      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -30]);
+    end;
+    caResearch, caProduce: begin
+      U := FCity.FProduction.CreateUnitProduction(FProductionIndex);
+      UnitPnl.Visible := True;
+      UAttack.Text := IntToStr(U.GetAttack);
+      UDefense.Text := IntToStr(U.GetDefense);
+      UResistance.Text := IntToStr(U.GetResistance);
+      UDamage.Text := IntToStr(U.GetDamage);
+      UHits.Text := IntToStr(U.GetHits);
+      UMoves.Text := IntToStr(U.GetMoves);
+      UMovesIcon.CurrentImage := General.MTtoInt(U.GetMoveTypes);
+      UAlignment.Text := AoWE.Format(TranslateRStr(AlignmentXRStr), [TranslateRStr(TAlignmentRStr[U.GetAlignment])]);
+      ULevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(U.GetUnitLevel)]) + ' / ' +
+        AoWE.Format(TranslateRStr(UpkeepXRStr), [Byte(U.GetUpkeep)]);
+      if AoWEngine.FDebug then
+        AoWHSMap.ShowMessage('AI Prio:' + IntToStr(GetUnitIndexAIPriority(U.FUnitResource.UnitResourceIndex, FCity.FPlayer, 0)));
+      UAbilitiesLB.Items.Clear;
+      U.ListAbilities(UAbilitiesLB.Items);
+      if FAction = caProduce then
+      begin
+        CityBtn1.Visible := True;
+        CityBtn1.Text := TranslateRStr(ProduceRStr);
+        CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
+        CityBtn2.Text := TranslateRStr(QueueRStr);
+        UnitLbl.Text := AoWE.Format(TranslateRStr(ProduceXRStr), [U.GetName]);
+        UCost.Text := IntToStr(FCity.FProduction.UnitProductionGold(FProductionIndex));
+        UTurns.Text := IntToStr(FCity.FProduction.UnitProductionTime(FProductionIndex));
+      end
+      else
+      begin
+        CityBtn1.Visible := True;
+        CityBtn1.Text := TranslateRStr(InstallRStr);
+        CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
+        CityBtn2.Text := TranslateRStr(QueueRStr);
+        UnitLbl.Text := AoWE.Format(TranslateRStr(InstallXRStr), [U.GetName]);
+        UCost.Text := IntToStr(FCity.FProduction.UnitResearchGold(FProductionIndex));
+        UTurns.Text := IntToStr(FCity.FProduction.UnitResearchTime(FProductionIndex));
+      end;
+      U.Release;
+    end;
+  end;
+  PPrev.Visible := False;
+  PNext.Visible := False;
 end;
 
 procedure TCityScreen.ActivityChange(Sender: TObject);
@@ -343,6 +795,21 @@ end;
 procedure TCityScreen.ProductionsUpdate(Sender: TObject);
 begin
   TAOWCheckBox(Sender).CaptureInput := FCity.FProduction.FUnitProductions.GetItem(TAOWCheckBox(Sender).Tag) <> nil;
+end;
+
+function TCityScreen.ActivityImage(Action: TCityAction) : Integer;
+begin
+  case Action of
+    caTrade: Result := 40;
+    caUpgrade: Result := 43;
+    caFortify: if FCity.FWallType = 0 then Result := 41 else Result := 42;
+    caMigrate: Result := 44;
+    caLoot: Result := 45;
+    caRaze: Result := 46;
+    caProduce: Result := 4;
+    caResearch: Result := 5;
+  else Result := 40;
+  end;
 end;
 
 procedure TCityScreen.ActivityPreDraw(Sender: TAoWComponent; SD: TSurfaceDesc);
@@ -469,20 +936,20 @@ begin
   AoWHSMap.FTutorialControl.ShowMessage($3C, True, True);
 end;
 
-procedure TCityScreen.PreDrawProductions(Sender: TObject; SD: TSurfaceDesc); { Tried typed sender Tag and record declaration order; typed sender records and unit identity; unit local first with typed Sender and style before rectangle; base unit local with explicit ShowEx view; no exact match. }
+procedure TCityScreen.PreDrawProductions(Sender: TAoWComponent; SD: TSurfaceDesc);
 var
-  R: TRect;
   Info: TP2UnitShowInfo;
+  R: TRect;
   U: TUnit;
   P: TUnitProduction;
 begin
   R := Rect(ActivityPnl.WinLeft + TAoWComponent(Sender).WinLeft, ActivityPnl.WinTop + TAoWComponent(Sender).WinTop,
     ActivityPnl2.WinLeft + TAoWComponent(Sender).WinLeft + TAoWComponent(Sender).WinWidth,
     ActivityPnl.WinTop + TAoWComponent(Sender).WinTop + TAoWComponent(Sender).WinHeight); { Original uses two different panels. }
-  P := FCity.FProduction.FUnitProductions.GetItem(TAoWComponent(Sender).Tag);
+  P := FCity.FProduction.FUnitProductions.GetItem(Sender.Tag);
   if P <> nil then
   begin
-    U := FCity.FProduction.CreateUnitProduction(TAoWComponent(Sender).Tag);
+    U := FCity.FProduction.CreateUnitProduction(Sender.Tag);
     Info.Direction := 3;
     Info.Overlays := [];
     Info.Animation := TUnitAnimation(0);
@@ -744,471 +1211,5 @@ begin
   end;
 end;
 
-
-procedure TCityScreen.FreePreview;
-begin
-  if FPreview <> nil then
-  begin
-    FPreview.Free;
-    FPreview := nil;
-  end;
-end;
-
-procedure TCityScreen.ReleaseImages;
-var
-  I: Integer;
-begin
-  for I := FImages.Count - 1 downto 0 do
-    AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FImages[I]).Release;
-  FImages.Clear;
-end;
-
-procedure TCityScreen.LoadUnitImages(Index: Integer);
-var
-  Gfx: Integer;
-begin
-  Gfx := AoWHSSet.FUnitResources.GetUnitResource(Index).FUnitGFXResourceIndex;
-  AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Gfx).AddRef;
-  FImages.Add(Gfx);
-end;
-
-procedure TCityScreen.ResetChecks;
-begin
-  P1CB.Checked := False;
-  P2CB.Checked := False;
-  P3CB.Checked := False;
-  P4CB.Checked := False;
-  P5CB.Checked := False;
-  P6CB.Checked := False;
-  P7CB.Checked := False;
-  P8CB.Checked := False;
-  P9CB.Checked := False;
-  P10CB.Checked := False;
-  P11CB.Checked := False;
-  P12CB.Checked := False;
-  B1CB.Checked := False;
-  B2CB.Checked := False;
-  B3CB.Checked := False;
-  B4CB.Checked := False;
-  B5CB.Checked := False;
-  B6CB.Checked := False;
-end;
-
-procedure TCityScreen.Reset;
-begin
-  ReleaseImages;
-  FMode := 0;
-  InfoPnl.Visible := True;
-  InfoPnl2.Visible := True;
-  ActivityPnl.Visible := False;
-  ActivityPnl2.Visible := False;
-  UnitPnl.Visible := False;
-  UpgradePnl.Visible := False;
-  MigratePnl.Visible := False;
-  CityBtn1.Visible := True;
-  CityBtn1.Text := TranslateRStr(OptionsRStr);
-  CityBtn2.Visible := False;
-  PPrev.Visible := not CityBtn2.Visible;
-  PNext.Visible := not CityBtn2.Visible;
-  ShadowL.Visible := AoWEngine.FAnimationDetail <> 0;
-  ShadowR.Visible := AoWEngine.FAnimationDetail <> 0;
-  Oval.Visible := AoWEngine.FAnimationDetail <> 0;
-  FMigrationSort := 0;
-  FProductionIndex := 0;
-  QueueLB.Selected := -1;
-  FreePreview;
-  QueueLbl.Text := TranslateRStr(QueueRStr);
-  RepeatLbl.Text := TranslateRStr(RepeatRStr);
-  if FMigrations <> nil then
-  begin
-    FMigrations.Free;
-    FMigrations := nil;
-  end;
-end;
-
-procedure TCityScreen.CloseCity;
-begin
-  Reset;
-  FCity := nil;
-  General.Manager.OverlayPriority := 0;
-end;
-
-procedure TCityScreen.SetMode(Mode: Byte);
-begin
-  FMode := Mode;
-  case FMode of
-    0: begin
-      InfoPnl.Visible := True;
-      InfoPnl2.Visible := True;
-      ActivityPnl.Visible := False;
-      ActivityPnl2.Visible := False;
-      CityBtn1.Text := TranslateRStr(ChangeRStr);
-      CityBtn1.Visible := True;
-      CityBtn2.Visible := False;
-      PPrev.Visible := not CityBtn2.Visible;
-      PNext.Visible := not CityBtn2.Visible;
-      CityBtn3.Text := TranslateRStr(ExitRStr);
-      QueueLB.Selected := -1;
-      LPillar.Visible := True;
-      RPillar.Visible := True;
-      MapView.WinHeight := InfoPnl.WinTop - MapView.WinTop;
-    end;
-    1: begin
-      QueueLB.Selected := -1;
-      InfoPnl.Visible := False;
-      InfoPnl2.Visible := False;
-      ActivityPnl.Visible := True;
-      ActivityPnl2.Visible := True;
-      CityBtn1.Text := TranslateRStr(InfoRStr);
-      CityBtn3.Text := TranslateRStr(DoneRStr);
-      LPillar.Visible := False;
-      RPillar.Visible := False;
-      MapView.WinHeight := ActivityPnl.WinTop - MapView.WinTop;
-      MigrationRaceLB.CaptureInput := True;
-      MigrationTurnsLB.CaptureInput := True;
-      MigrationRelationLB.CaptureInput := True;
-    end;
-    2: begin
-      ResetChecks;
-      QueueLB.Selected := -1;
-      InfoPnl.Visible := False;
-      InfoPnl2.Visible := False;
-      ActivityPnl.Visible := True;
-      ActivityPnl2.Visible := True;
-      LPillar.Visible := False;
-      RPillar.Visible := False;
-      CityBtn1.Text := TranslateRStr(InfoRStr);
-      CityBtn3.Text := TranslateRStr(DoneRStr);
-      MigrationRaceLB.CaptureInput := False;
-      MigrationTurnsLB.CaptureInput := False;
-      MigrationRelationLB.CaptureInput := False;
-      MigrationRaceLB.Selected := -1;
-      MigrationTurnsLB.Selected := -1;
-      MigrationRelationLB.Selected := -1;
-    end;
-  end;
-end;
-
-procedure TCityScreen.SortMigration;
-begin
-  case FMigrationSort of
-    0: SortStringsNumericalAscending(MigrationTurnsLB.Items, [MigrationRaceLB.Items, MigrationRelationLB.Items]);
-    1: SortStringsNumericalDescending(MigrationTurnsLB.Items, [MigrationRaceLB.Items, MigrationRelationLB.Items]);
-    2: SortStringsAscending(MigrationRaceLB.Items, [MigrationTurnsLB.Items, MigrationRelationLB.Items]);
-    3: SortStringsDescending(MigrationRaceLB.Items, [MigrationTurnsLB.Items, MigrationRelationLB.Items]);
-    4: SortStringsAscending(MigrationRelationLB.Items, [MigrationTurnsLB.Items, MigrationRaceLB.Items]);
-    5: SortStringsDescending(MigrationRelationLB.Items, [MigrationTurnsLB.Items, MigrationRaceLB.Items]);
-  end;
-end;
-
-function TCityScreen.ActivityImage(Action: TCityAction) : Integer;
-begin
-  case Action of
-    caTrade: Result := 40;
-    caUpgrade: Result := 43;
-    caFortify: if FCity.FWallType = 0 then Result := 41 else Result := 42;
-    caMigrate: Result := 44;
-    caLoot: Result := 45;
-    caRaze: Result := 46;
-    caProduce: Result := 4;
-    caResearch: Result := 5;
-  else Result := 40;
-  end;
-end;
-
-procedure TCityScreen.SelectDefaultAction;
-begin
-  ResetChecks;
-  B1CB.Checked := True;
-  SelectAction(caTrade);
-end;
-
-procedure TCityScreen.SelectProduction(Index: Integer);
-var
-  P: TUnitProduction;
-begin
-  P := FCity.FProduction.FUnitProductions.GetItem(Index);
-  if P <> nil then
-  begin
-    FProductionIndex := Index;
-    if P.FResearched then
-    begin
-      SelectAction(caProduce);
-      AoWHSMap.FTutorialControl.ShowMessage($3A, True, True);
-    end
-    else SelectAction(caResearch);
-  end;
-end;
-
-procedure TCityScreen.SelectMigration(Index: Integer);
-var
-  Item: TMigrationItem;
-begin
-  if (Index >= 0) and (Index < MigrationRaceLB.Items.Count) then
-  begin
-    Item := TMigrationItem(MigrationRaceLB.Items.Objects[Index]);
-    MigrationRaceLB.Selected := Index;
-    MigrationTurnsLB.Selected := Index;
-    MigrationRelationLB.Selected := Index;
-    MigrateTurns.Text := IntToStr(Item.FTime);
-    MigrateInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -15]);
-    MigrateInfo.Text := MigrateInfo.Text + '   ';
-    MigrateInfo.Text := MigrateInfo.Text + AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesRStr[Item.FRace]), 10]);
-    CityBtn1.Visible := True;
-    CityBtn1.Text := TranslateRStr(MigrateRStr);
-  end
-  else
-  begin
-    MigrationRaceLB.Selected := -1;
-    MigrationTurnsLB.Selected := -1;
-    MigrationRelationLB.Selected := -1;
-    MigrateInfo.Text := '';
-    MigrateTurns.Text := '-';
-    UpgradeInfo.Text := '';
-    CityBtn1.Visible := False;
-  end;
-end;
-
-procedure TCityScreen.SelectAction(Action: TCityAction);
-var
-  U: TUnit;
-begin
-  if FMode <> 1 then SetMode(1);
-  FAction := Action;
-  UpgradePnl.Visible := False;
-  UnitPnl.Visible := False;
-  MigratePnl.Visible := False;
-  UpgradePic.CurrentImage := 21;
-  UpgradeCost.Text := '-';
-  UpgradeTurns.Text := '-';
-  UpgradeInfo.Text := '';
-  CityBtn1.Visible := False;
-  CityBtn2.Visible := False;
-  case FAction of
-    caTrade: begin
-      CityBtn1.Visible := True;
-      CityBtn1.Text := TranslateRStr(ProduceMerchandiseRStr);
-      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
-      CityBtn2.Text := TranslateRStr(QueueRStr);
-      UpgradeMemo.Items.Text := TranslateRStr(CityTradeRStr);
-      UpgradePnl.Visible := True;
-      UpgradePic.CurrentImage := 20;
-      UpgradeLbl.Text := TranslateRStr(ProduceMerchandiseRStr);
-    end;
-    caUpgrade: begin
-      CityBtn1.Visible := True;
-      CityBtn1.Text := TranslateRStr(UpgradeRStr);
-      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
-      CityBtn2.Text := TranslateRStr(QueueRStr);
-      UpgradeMemo.Items.Text := TranslateRStr(CityUpgradeRStr);
-      UpgradePnl.Visible := True;
-      UpgradePic.CurrentImage := 23;
-      UpgradeCost.Text := IntToStr(FCity.UpgradeCost);
-      UpgradeTurns.Text := IntToStr(FCity.UpgradeTime);
-      UpgradeLbl.Text := TranslateRStr(UpgradeRStr);
-      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesPluralRStr[FCity.FRace]), 5]);
-    end;
-    caFortify: begin
-      CityBtn1.Visible := True;
-      CityBtn1.Text := TranslateRStr(FortifyRStr);
-      CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
-      CityBtn2.Text := TranslateRStr(QueueRStr);
-      UpgradeMemo.Items.Text := TranslateRStr(CityFortifyRStr);
-      UpgradePnl.Visible := True;
-      if FCity.FWallType = 0 then UpgradePic.CurrentImage := 21
-      else UpgradePic.CurrentImage := 22;
-      if FCity.FortifyCost > 0 then
-      begin
-        UpgradeCost.Text := IntToStr(FCity.FortifyCost);
-        UpgradeTurns.Text := IntToStr(FCity.FortifyTime);
-      end
-      else
-      begin
-        UpgradeCost.Text := '-';
-        UpgradeTurns.Text := '-';
-      end;
-      UpgradeLbl.Text := TranslateRStr(FortifyRStr);
-      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationPlusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), 5]);
-    end;
-    caMigrate: begin
-      MigratePnl.Visible := True;
-      SelectMigration(0);
-    end;
-    caLoot: begin
-      CityBtn1.Visible := True;
-      CityBtn1.Text := TranslateRStr(LootRStr);
-      UpgradeMemo.Items.Text := TranslateRStr(CityLootRStr);
-      UpgradePnl.Visible := True;
-      UpgradePic.CurrentImage := 25;
-      UpgradeLbl.Text := TranslateRStr(LootRStr);
-      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -30]);
-    end;
-    caRaze: begin
-      CityBtn1.Visible := True;
-      CityBtn1.Text := TranslateRStr(RazeRStr) + '...';
-      UpgradeMemo.Items.Text := TranslateRStr(CityRazeRStr);
-      UpgradePnl.Visible := True;
-      UpgradePic.CurrentImage := 26;
-      UpgradeLbl.Text := TranslateRStr(RazeRStr);
-      UpgradeInfo.Text := AoWE.Format(TranslateRStr(XRelationMinusYRStr), [TranslateRStr(RaceNamesRStr[FCity.FRace]), -30]);
-    end;
-    caResearch, caProduce: begin
-      U := FCity.FProduction.CreateUnitProduction(FProductionIndex);
-      UnitPnl.Visible := True;
-      UAttack.Text := IntToStr(U.GetAttack);
-      UDefense.Text := IntToStr(U.GetDefense);
-      UResistance.Text := IntToStr(U.GetResistance);
-      UDamage.Text := IntToStr(U.GetDamage);
-      UHits.Text := IntToStr(U.GetHits);
-      UMoves.Text := IntToStr(U.GetMoves);
-      UMovesIcon.CurrentImage := General.MTtoInt(U.GetMoveTypes);
-      UAlignment.Text := AoWE.Format(TranslateRStr(AlignmentXRStr), [TranslateRStr(TAlignmentRStr[U.GetAlignment])]);
-      ULevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(U.GetUnitLevel)]) + ' / ' +
-        AoWE.Format(TranslateRStr(UpkeepXRStr), [Byte(U.GetUpkeep)]);
-      if AoWEngine.FDebug then
-        AoWHSMap.ShowMessage('AI Prio:' + IntToStr(GetUnitIndexAIPriority(U.FUnitResource.UnitResourceIndex, FCity.FPlayer, 0)));
-      UAbilitiesLB.Items.Clear;
-      U.ListAbilities(UAbilitiesLB.Items);
-      if FAction = caProduce then
-      begin
-        CityBtn1.Visible := True;
-        CityBtn1.Text := TranslateRStr(ProduceRStr);
-        CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
-        CityBtn2.Text := TranslateRStr(QueueRStr);
-        UnitLbl.Text := AoWE.Format(TranslateRStr(ProduceXRStr), [U.GetName]);
-        UCost.Text := IntToStr(FCity.FProduction.UnitProductionGold(FProductionIndex));
-        UTurns.Text := IntToStr(FCity.FProduction.UnitProductionTime(FProductionIndex));
-      end
-      else
-      begin
-        CityBtn1.Visible := True;
-        CityBtn1.Text := TranslateRStr(InstallRStr);
-        CityBtn2.Visible := not FCity.FProduction.GetQueueLocked;
-        CityBtn2.Text := TranslateRStr(QueueRStr);
-        UnitLbl.Text := AoWE.Format(TranslateRStr(InstallXRStr), [U.GetName]);
-        UCost.Text := IntToStr(FCity.FProduction.UnitResearchGold(FProductionIndex));
-        UTurns.Text := IntToStr(FCity.FProduction.UnitResearchTime(FProductionIndex));
-      end;
-      U.Release;
-    end;
-  end;
-  PPrev.Visible := False;
-  PNext.Visible := False;
-end;
-
-procedure TCityScreen.UpdateInfo; { Tried explicit integer color type; literal masking persists; no exact match. }
-var
-  Reason: string;
-  I, J: Integer;
-begin
-  StructName.Text := FCity.GetName;
-  PopulationHdr.Items.Clear;
-  PopulationHdr.Items.Add(TranslateRStr(PopulationRStr) + ':');
-  PopulationHdr.Items.Add(' ' + TranslateRStr(RaceNamesPluralRStr[FCity.FRace]));
-  PopulationHdr.Items.Add(TranslateRStr(StatusRStr) + ':');
-  PopulationHdr.Items.Add(' ' + TranslateRStr(TCivilStatusRStr[FCity.GetCivilStatus]));
-  PopulationMemo.Items.Clear;
-  FCity.ListCivilStatusInfo(PopulationMemo.Items);
-  IncomeHdr.Items.Clear;
-  IncomeHdr.Items.Add(TranslateRStr(IncomeRStr));
-  IncomeHdr.Items.Add(AoWE.Format(' ' + TranslateRStr(XGoldRStr), [IntToStr(FCity.FIncome)]));
-  IncomeMemo.Items.Clear;
-  IncomeGoldMemo.Items.Clear;
-  FCity.ListIncomeInfo(IncomeMemo.Items, IncomeGoldMemo.Items);
-  EnhancementsHdr.Items.Clear;
-  EnhancementsHdr.Items.Add(TranslateRStr(EnhancementsRStr));
-  EnhancementsMemo.Items.Clear;
-  FCity.ListEnhancementsInfo(EnhancementsMemo.Items);
-  if FMigrations <> nil then
-  begin
-    FMigrations.Free;
-    FMigrations := nil;
-  end;
-  FMigrations := FCity.CreateMigrationSelection;
-  CurrentRace.Text := TranslateRStr(RaceNamesPluralRStr[FCity.FRace]);
-  CurrentRelation.Text := TranslateRStr(TStatusRStr[AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelation(FCity.FPlayer)]);
-  MigrationRaceLB.Items.Clear;
-  MigrationTurnsLB.Items.Clear;
-  MigrationRelationLB.Items.Clear;
-  if FMigrations <> nil then
-    for I := 0 to FMigrations.GetCount - 1 do
-    begin
-      MigrationRaceLB.Items.AddObject(TranslateRStr(RaceNamesPluralRStr[FMigrations.GetItems(I).FRace]), FMigrations.GetItems(I));
-      MigrationTurnsLB.Items.Add(IntToStr(FMigrations.GetItems(I).FTime));
-      MigrationRelationLB.Items.Add(TranslateRStr(TStatusRStr[FMigrations.GetItems(I).FRelation]));
-    end;
-  SortMigration;
-  QueueLB.Items.Clear;
-  for I := 0 to FCity.FProduction.FQueue.GetCount - 1 do
-    QueueLB.Items.Add(IntToStr(I + 1) + '. ' + FCity.FProduction.FQueue.GetItem(I).GetName);
-  for I := FCity.FProduction.FQueue.GetCount to 4 do
-    QueueLB.Items.Add(IntToStr(I + 1) + '. ' + TranslateRStr(EmptyQueueRStr));
-  if QueueLB.Selected >= FCity.FProduction.FQueue.GetCount then
-  begin
-    QueueLB.Selected := FCity.FProduction.FQueue.GetCount - 1;
-    FQueueIndex := QueueLB.Selected;
-  end;
-  LoopQueueBox.Checked := FCity.FProduction.FLoopQueue;
-  if FCity.GetActiveAction <> caNone then
-  begin
-    ActiveAction.Text := FCity.FProduction.FQueue.GetItem(0).GetNameProgressive;
-    if FCity.FProduction.FSettings.FTurnsLeft <> -1 then
-    begin
-      ActiveActionTurns.Text := FmtTurnsLeftStr(FCity.FProduction.FSettings.FTurnsLeft);
-      ActiveActionTurns.Visible := True;
-      ActiveActionTurns.TextColor := $678376;
-      with ActiveActionTurnsBar do
-      begin
-        Min := 0;
-        Max := FCity.FProduction.FSettings.FTurnsTotal;
-        Position := FCity.FProduction.FSettings.FTurnsTotal - FCity.FProduction.FSettings.FTurnsLeft;
-      end;
-      ActiveActionTurnsBar.Visible := True;
-    end
-    else
-    begin
-      ActiveActionTurns.Visible := False;
-      ActiveActionTurnsBar.Visible := False;
-    end;
-    CurrentActionImage.CurrentImage := ActivityImage(FCity.GetActiveAction);
-  end
-  else
-  begin
-    if FCity.FProduction.FQueue.GetCount = 0 then
-    begin
-      ActiveAction.Text := TranslateRStr(ProducingMerchandiseRStr);
-      ActiveActionTurns.Text := '(' + LowerCase(TranslateRStr(DefaultRStr)) + ')';
-      ActiveActionTurns.TextColor := $678376;
-      ActiveActionTurnsBar.Visible := False;
-      CurrentActionImage.CurrentImage := ActivityImage(FCity.GetActiveAction);
-    end
-    else
-    begin
-      Reason := '';
-      ActiveAction.Text := FCity.FProduction.FQueue.GetItem(0).GetNameProgressive;
-      FCity.FProduction.CanExecuteProduction(FCity.FProduction.FQueue.GetItem(0), Reason);
-      ActiveActionTurns.Text := Reason;
-      ActiveActionTurns.TextColor := $FF;
-      ActiveActionTurnsBar.Visible := False;
-      CurrentActionImage.CurrentImage := ActivityImage(ProductionIDToCityAction(FCity.FProduction.FQueue.GetItem(0).FProductionID));
-    end;
-  end;
-  if (FMode = 1) and (FAction <> caNone) then SelectAction(FAction);
-  Dlg.FDrawn := False;
-end;
-
-procedure TCityScreen.ProductionEvent(Event: TCityProductionEventLog);
-begin
-  ShowCity(Event.GetCity);
-  SetMode(1);
-  SelectDefaultAction;
-end;
-{ Implementation-only view of the dialog for the hide call; never instantiated, fields never accessed. } type TVisibleView = class(TAoWComponent) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure SetVisible(Value: Boolean); override; abstract; end;
-procedure TCityScreen.CityChanged(Sender: TObject);
-var D: TVisibleView; begin D := TVisibleView(Dlg);
-  if D.Visible and (Sender = FCity) then
-    if FCity.FPlayer <> AoWHSMap.FSeatedPlayer then D.SetVisible(False)
-    else UpdateInfo;
-end;
 
 end.

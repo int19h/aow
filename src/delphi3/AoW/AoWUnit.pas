@@ -43,13 +43,13 @@ type
     published procedure DisplayMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
     published procedure DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure DisplayResizeBackSurface(Sender: TObject; Width, Height: Integer); public
     published procedure DisplayDblClick; public
     published procedure DisplaySurfaceDataLost; public
     published procedure FormDestroy; public
     published procedure DisplayActivateDC(Sender: TObject; DC: TAbstractDC); public
     published procedure FormShow; public
     published procedure DisplayKeyPress(Sender: TObject; var Key: Char); public
+    published procedure DisplayResizeBackSurface(Sender: TObject; Width, Height: Integer); public
     published procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean); public
     published procedure DisplaySwapDC(DC: TAbstractDC); public
   end;
@@ -66,17 +66,14 @@ procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 implementation
 
 uses
-  SysUtils, Dialogs, Engine, Sound, HSEngine, AoWReg, AoWTCReg, AoWWinMan, AoWIntStr, Scanner, AoWSetup, aowDPlayComp, AoWLabel, AoWVScroll, AoWEdit, AOWWinManager, AoWTutorialWin, AoWMagic, AoWIntroScene, AoWArenaDlg, AoWSoundDlg, AoWScenSetup, aowSetupEvents, AoWTitleScene, AoWFileDialog, AoWTCScanner, FastCombatWin, OverviewUnit, AoWCityScreen, AoWHeroInfoDlg, AOWPyreScrn, ProgDlg, AoWSWindow, AOWMWindow, AoWVideoDlg, AOWTitleWindow, AOWMultiWin, aowIntGfxMod, AOWDialogWin, FontMod, AoWTBWindow;
+  AoWSWindow, ProgDlg, AoWTutorialWin, AoWScenSetup, AoWSoundDlg, VFW, Video, DSound, AoWIntroScene, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AOWPyreScrn, AoWTCReg, SysUtils, Dialogs, Engine, Sound, HSEngine, AoWReg, Scanner, AoWSetup, aowDPlayComp, AoWLabel, AoWVScroll, AoWEdit, AOWWinManager, IvAMulti, IvDictio, AoWIntStr, aowIntGfxMod, FontMod, AOWTitleWindow, AoWTitleScene, AoWFileDialog, AOWMWindow, AoWVideoDlg, AOWMultiWin, aowSetupEvents, AOWDialogWin, AoWWinMan, AoWTBWindow;
+
+var
+  AoWDictionary: TAoWDictionary;
 
 procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 begin
   Form.FCursor := Abs(Cursor);
-end;
-
-
-procedure TMainForm.ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
-begin
-  if Exited then Application.Terminate;
 end;
 
 procedure TMainForm.GetCursorRect(X, Y: Integer; var R: TRect);
@@ -119,14 +116,14 @@ begin
     end;
 end;
 
-{ K81: never instantiated; 50 unused byte fields before the override give the original stack slot for the cursor index. } type TCursorImageView = class(TLibraryImage) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50: Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end; procedure TMainForm.DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc);
+procedure TMainForm.DrawCursor(X, Y: Integer; const Surface: TSurfaceDesc);
 var
   Cursor: Integer;
 begin
   if X <> -1 then
     if (AoWHSMap <> nil) and (msActivated in AoWHSMap.Status) then
     begin
-      if FCursorImage <> nil then TCursorImageView(FCursorImage).Show(X + (-15), Y + (-20), Surface);
+      if FCursorImage <> nil then FCursorImage.Show(X + (-15), Y + (-20), Surface);
       Cursor := FCursor;
       if (Cursor = 9999) and (AoWHSMap <> nil) then Cursor := AoWHSMap.Mouse.Cursor;
       if (Cursor <> 1) and (AoWHSSet.FCursorImages[Cursor] <> nil) then
@@ -140,7 +137,7 @@ begin
             FCursorChanged := True;
             Exit;
           end;
-        TCursorImageView(AoWHSSet.FCursorImages[Cursor]).Show(X + (-25), Y + (-25), Surface);
+        AoWHSSet.FCursorImages[Cursor].Show(X + (-25), Y + (-25), Surface);
       end;
     end
     else
@@ -454,6 +451,12 @@ begin
 end;
 
 
+procedure TMainForm.ExitGameDone(Mode: TExitGameMode; Exited: Boolean);
+begin
+  if Exited then Application.Terminate;
+end;
+
+
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
   if AoWHSMap <> nil then
@@ -487,4 +490,18 @@ begin
     end;
 end;
 
+initialization
+  AoWDictionary := TAoWDictionary.Create(nil);
+  AoWDictionary.SetDictionaryName('AoW');
+  AoWDictionary.FFileName := AoWEngine.StartupDirectory + 'Dict\' + 'AoW.MLD';
+  case AoWEngine.FRegistry.GetLanguage of
+    alAuto: AoWDictionary.SetLanguage($FFFFFFFF);
+    alEnglish: AoWDictionary.SetLanguage(1);
+    alGerman: AoWDictionary.SetLanguage(2);
+    alFrench: AoWDictionary.SetLanguage(3);
+    alItalian: AoWDictionary.SetLanguage(4);
+    alSpanish: AoWDictionary.SetLanguage(5);
+  end;
+finalization
+  AoWDictionary.Free;
 end.

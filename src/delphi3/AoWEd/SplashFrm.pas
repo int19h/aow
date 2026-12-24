@@ -31,6 +31,9 @@ type
   end;
 
 
+var
+  Splash: TSplashForm;
+
 implementation
 uses
   AoWE, AoWEMod, MDIForm;

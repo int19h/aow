@@ -57,7 +57,86 @@ var
 
 implementation
 
-uses Windows, Engine, ImageLib, FontMod, aowIntGfxMod, AoWWorldMap, AOWTitleWindow, AoWBaseWin, WMCampaign, AoWLeaderSetup;
+uses Windows, Engine, ImageLib, AoWBaseWin, aowIntGfxMod, WMCampaign, FontMod, AOWTitleWindow, AoWWorldMap, AoWLeaderSetup;
+
+
+procedure TCampaignJoinDlg.CampaignJoinDlgCreate;
+begin
+  FLeader := TLeader.Create(nil);
+  FScrollText := TStringList.Create;
+end;
+
+
+procedure TCampaignJoinDlg.CampaignJoinDlgDestroy;
+begin
+  FLeader.Release;
+  FScrollText.Free;
+end;
+
+
+
+procedure TCampaignJoinDlg.LeaderCustomized(Sender: TObject);
+var
+  Leader: TLeader;
+begin
+  with TLeaderSetupControl(Sender) do
+  if FStatus = lssDone then
+  begin
+    Leader := TLeader(FOriginalLeader.Copy(AoWEngine));
+    AoWWorldMap.WorldMap.GetCampaign.FTransferSettings.SetLeader(Leader);
+    Leader.Release;
+    FinishSelection;
+  end
+  else ShowLeaderChoices;
+end;
+
+procedure TCampaignJoinDlg.CustomizeLeader;
+var
+  Control: TLeaderSetupControl;
+begin
+  FStage := 2;
+  CharGenPnl.Visible := False;
+  Control := TLeaderSetupControl.Create(nil);
+  Control.FLeader.Assign(FLeader, AoWEngine);
+  Control.FOriginalLeader.Assign(FLeader, AoWEngine);
+  Control.FMode := Control.FMode + [lsmCampaign];
+  case FFaction of
+    0:
+    begin
+    Control.FItems.Add(4); Control.FItems.Add(6); Control.FItems.Add(5);
+    Control.FItems.Add(2); Control.FItems.Add(1); Control.FItems.Add(3);
+    end;
+    1:
+    begin
+    Control.FItems.Add(8); Control.FItems.Add(9); Control.FItems.Add(10);
+    Control.FItems.Add(2); Control.FItems.Add(1); Control.FItems.Add(3);
+    end;
+  end;
+  LeaderSetupWin.Execute(Control);
+  Control.FOnDone := LeaderCustomized;
+  Control.Release;
+  LeaderSetupWin.LeaderPnl.ILTexture := IntGfxMod.FactionWin;
+  LeaderSetupWin.LeaderPnl.ILIndexTexture := FFaction + 10;
+end;
+
+procedure TCampaignJoinDlg.ShowLeaderChoices;
+begin
+  FStage := 1;
+  LeaderTypePnl.Visible := True;
+  ScrollTextDB.Visible := False;
+  CharGenPnl.Visible := True;
+end;
+
+procedure TCampaignJoinDlg.ResetCampaignJoin;
+begin
+  CharGenPnl.Visible := True;
+  LeaderTypePnl.Visible := False;
+  AOWTitleWindow.TitleWindow.TitleWin.Visible := True;
+  ScrollTextDB.Visible := True;
+  FScrollDelay := 0;
+  FScrollPosition := 0;
+  FScrollText.Clear;
+end;
 
 procedure StartCampaignJoin(Dialog: TCampaignJoinDlg; Faction: Integer);
 var
@@ -95,18 +174,10 @@ begin
   Lines.Free;
 end;
 
-
-procedure TCampaignJoinDlg.CampaignJoinDlgCreate;
+procedure TCampaignJoinDlg.FinishSelection;
 begin
-  FLeader := TLeader.Create(nil);
-  FScrollText := TStringList.Create;
-end;
-
-
-procedure TCampaignJoinDlg.CampaignJoinDlgDestroy;
-begin
-  FLeader.Release;
-  FScrollText.Free;
+  CharGenPnl.Visible := False;
+  ShowCampaignMap(AoWWorldMap.WorldMap);
 end;
 
 
@@ -173,76 +244,5 @@ end;
 
 procedure TCampaignJoinDlg.DefaultFacePnlMouseDown(A1: Integer; A2: Integer; A3: Integer; A4: Integer; A5: Integer);
 begin end;
-
-
-
-procedure TCampaignJoinDlg.ShowLeaderChoices;
-begin
-  FStage := 1;
-  LeaderTypePnl.Visible := True;
-  ScrollTextDB.Visible := False;
-  CharGenPnl.Visible := True;
-end;
-
-procedure TCampaignJoinDlg.LeaderCustomized(Sender: TObject);
-var
-  Leader: TLeader;
-begin
-  with TLeaderSetupControl(Sender) do
-  if FStatus = lssDone then
-  begin
-    Leader := TLeader(FOriginalLeader.Copy(AoWEngine));
-    AoWWorldMap.WorldMap.GetCampaign.FTransferSettings.SetLeader(Leader);
-    Leader.Release;
-    FinishSelection;
-  end
-  else ShowLeaderChoices;
-end;
-
-procedure TCampaignJoinDlg.CustomizeLeader;
-var
-  Control: TLeaderSetupControl;
-begin
-  FStage := 2;
-  CharGenPnl.Visible := False;
-  Control := TLeaderSetupControl.Create(nil);
-  Control.FLeader.Assign(FLeader, AoWEngine);
-  Control.FOriginalLeader.Assign(FLeader, AoWEngine);
-  Control.FMode := Control.FMode + [lsmCampaign];
-  case FFaction of
-    0:
-    begin
-    Control.FItems.Add(4); Control.FItems.Add(6); Control.FItems.Add(5);
-    Control.FItems.Add(2); Control.FItems.Add(1); Control.FItems.Add(3);
-    end;
-    1:
-    begin
-    Control.FItems.Add(8); Control.FItems.Add(9); Control.FItems.Add(10);
-    Control.FItems.Add(2); Control.FItems.Add(1); Control.FItems.Add(3);
-    end;
-  end;
-  LeaderSetupWin.Execute(Control);
-  Control.FOnDone := LeaderCustomized;
-  Control.Release;
-  LeaderSetupWin.LeaderPnl.ILTexture := IntGfxMod.FactionWin;
-  LeaderSetupWin.LeaderPnl.ILIndexTexture := FFaction + 10;
-end;
-
-procedure TCampaignJoinDlg.ResetCampaignJoin;
-begin
-  CharGenPnl.Visible := True;
-  LeaderTypePnl.Visible := False;
-  AOWTitleWindow.TitleWindow.TitleWin.Visible := True;
-  ScrollTextDB.Visible := True;
-  FScrollDelay := 0;
-  FScrollPosition := 0;
-  FScrollText.Clear;
-end;
-
-procedure TCampaignJoinDlg.FinishSelection;
-begin
-  CharGenPnl.Visible := False;
-  ShowCampaignMap(AoWWorldMap.WorldMap);
-end;
 
 end.

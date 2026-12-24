@@ -138,13 +138,13 @@ type
     published procedure DefUpClick; public
     published procedure DefDnClick; public
     published procedure DamUpClick; public
-    published procedure DamDnClick; public
     published procedure ResUpClick; public
     published procedure ResDnClick; public
     published procedure HitUpClick; public
-    published procedure HitDnClick; public
+    published procedure DamDnClick; public
     published procedure MovUpClick; public
     published procedure MovDnClick; public
+    published procedure HitDnClick; public
     published procedure SelectedAbilitiesChange; public
     published procedure SelectedAbilitiesCostChange; public
     published procedure SelectedAbilitiesSBChange; public
@@ -165,11 +165,107 @@ type
   end;
 
 
+procedure ShowHeroUpgrade(Dialog: THeroUpgradeDlg; Event: THeroUpgradeEventLog; Completed: TExecuteDoneEvent);
+
 var
   HeroUpgradeDlg: THeroUpgradeDlg;
 
-implementation uses Windows, SysUtils, Engine, NetworkE, AoWWinMan, AoWInfoBanner;
+implementation uses Windows, SysUtils, Engine, NetworkE, AoWInfoBanner, AoWWinMan;
 
+
+procedure THeroUpgradeDlg.ClearHero;
+var
+  OnClose: TExecuteDoneEvent;
+  Hero: THeroUpgradeEventLog;
+begin
+  OnClose := FOnClose;
+  Hero := FReferencedHero;
+  FOnClose := nil;
+  FReferencedHero := nil;
+  if Assigned(OnClose) then OnClose(Hero);
+  if Hero <> nil then Hero.Release;
+  FEditedHero.Free;
+  FEditedHero := nil;
+end;
+
+function THeroUpgradeDlg.ValidateHero: Boolean;
+begin
+  FHero := THero(AoWHSMap.FUnitControl.FindUnit(FReferencedHero.FUnitID));
+  Result := FHero <> nil;
+  if not Result then Dlg.Visible := False;
+end;
+
+
+
+procedure ShowHeroUpgrade(Dialog: THeroUpgradeDlg; Event: THeroUpgradeEventLog; Completed: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    FReferencedHero := Event; FReferencedHero.AddRef; FOnClose := Completed;
+    if ValidateHero then
+    begin
+      FEditedHero := THero(FHero.Copy(AoWEngine));
+      UpdateStatistics;
+      RefreshAbilities;
+      UnitName.Text := FHero.FHeroName;
+      LevelLbl.Text := TranslateRStr(LevelRStr) + ' ' + IntToStr(FHero.GetLevel);
+      if FReferencedHero.FNewLevel - FReferencedHero.FOldLevel > 1 then
+        HeaderLbl.Text := AoWE.Format(TranslateRStr(XMadeYLevelsRStr),
+          [FHero.FHeroName, FReferencedHero.FNewLevel - FReferencedHero.FOldLevel]) + '!'
+      else
+        HeaderLbl.Text := AoWE.Format(TranslateRStr(XMadeALevelRStr), [FHero.FHeroName]) + '!';
+      Dlg.Visible := True;
+    end;
+  end;
+end;
+
+procedure THeroUpgradeDlg.UpdateStatistics;
+begin
+  AttB.Text := IntToStr(FHero.GetInherentAttack);
+  DefB.Text := IntToStr(FHero.GetInherentDefense);
+  DamB.Text := IntToStr(FHero.GetInherentDamage);
+  ResB.Text := IntToStr(FHero.GetInherentResistance);
+  HitB.Text := IntToStr(FHero.GetHits);
+  MovB.Text := IntToStr(FHero.GetMoves);
+  AttA.Text := IntToStr(FEditedHero.FUnitAttack - FHero.FUnitAttack);
+  DefA.Text := IntToStr(FEditedHero.FUnitDefense - FHero.FUnitDefense);
+  DamA.Text := IntToStr(FEditedHero.FUnitDamage - FHero.FUnitDamage);
+  ResA.Text := IntToStr(FEditedHero.FUnitResistance - FHero.FUnitResistance);
+  HitA.Text := IntToStr(FEditedHero.FUnitHits - FHero.FUnitHits);
+  MovA.Text := IntToStr(FEditedHero.FUnitMoves - FHero.FUnitMoves);
+  AttValue.Text := IntToStr(FEditedHero.GetInherentAttack);
+  DefValue.Text := IntToStr(FEditedHero.GetInherentDefense);
+  DamValue.Text := IntToStr(FEditedHero.GetInherentDamage);
+  ResValue.Text := IntToStr(FEditedHero.GetInherentResistance);
+  HitValue.Text := IntToStr(FEditedHero.GetHits);
+  MovValue.Text := IntToStr(FEditedHero.GetMoves);
+  SkillPoints.Text := IntToStr(FEditedHero.GetSkillPoints) + '/' + IntToStr(FHero.GetSkillPoints);
+end;
+
+procedure THeroUpgradeDlg.RefreshStatistics;
+begin
+  UpdateStatistics;
+end;
+
+procedure THeroUpgradeDlg.SortSelected;
+begin
+  case FSelectedSort of
+    0: SortStringsAscending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
+    1: SortStringsDescending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
+    2: SortStringsNumericalAscending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
+    3: SortStringsNumericalDescending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
+  end;
+end;
+
+procedure THeroUpgradeDlg.SortAvailable;
+begin
+  case FAvailableSort of
+    0: SortStringsAscending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
+    1: SortStringsDescending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
+    2: SortStringsNumericalAscending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
+    3: SortStringsNumericalDescending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
+  end;
+end;
 procedure THeroUpgradeDlg.RefreshAbilities;
 var
   Name, Cost: string;
@@ -212,94 +308,16 @@ begin
   SortSelected;
 end;
 
-function THeroUpgradeDlg.CanAddAbility(AbilityID: Integer): Boolean;
-begin
-  if not AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FEditedHero) or
-    (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FEditedHero) > FEditedHero.GetSkillPoints) then
-    Result := False
-  else Result := True;
-end;
-
-procedure THeroUpgradeDlg.SetSelectedIndex(Index: Integer);
-begin
-  SelectedAbilities.Selected := Index;
-  SelectedAbilitiesCost.Selected := Index;
-end;
-
 procedure THeroUpgradeDlg.SetAvailableIndex(Index: Integer);
 begin
   AvailableAbilities.Selected := Index;
   AvailableAbilitiesCost.Selected := Index;
 end;
 
-procedure THeroUpgradeDlg.SortAvailable;
+procedure THeroUpgradeDlg.SetSelectedIndex(Index: Integer);
 begin
-  case FAvailableSort of
-    0: SortStringsAscending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
-    1: SortStringsDescending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
-    2: SortStringsNumericalAscending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
-    3: SortStringsNumericalDescending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
-  end;
-end;
-
-procedure THeroUpgradeDlg.SortSelected;
-begin
-  case FSelectedSort of
-    0: SortStringsAscending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
-    1: SortStringsDescending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
-    2: SortStringsNumericalAscending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
-    3: SortStringsNumericalDescending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
-  end;
-end;
-
-procedure THeroUpgradeDlg.RefreshStatistics;
-begin
-  UpdateStatistics;
-end;
-
-procedure THeroUpgradeDlg.UpdateStatistics;
-begin
-  AttB.Text := IntToStr(FHero.GetInherentAttack);
-  DefB.Text := IntToStr(FHero.GetInherentDefense);
-  DamB.Text := IntToStr(FHero.GetInherentDamage);
-  ResB.Text := IntToStr(FHero.GetInherentResistance);
-  HitB.Text := IntToStr(FHero.GetHits);
-  MovB.Text := IntToStr(FHero.GetMoves);
-  AttA.Text := IntToStr(FEditedHero.FUnitAttack - FHero.FUnitAttack);
-  DefA.Text := IntToStr(FEditedHero.FUnitDefense - FHero.FUnitDefense);
-  DamA.Text := IntToStr(FEditedHero.FUnitDamage - FHero.FUnitDamage);
-  ResA.Text := IntToStr(FEditedHero.FUnitResistance - FHero.FUnitResistance);
-  HitA.Text := IntToStr(FEditedHero.FUnitHits - FHero.FUnitHits);
-  MovA.Text := IntToStr(FEditedHero.FUnitMoves - FHero.FUnitMoves);
-  AttValue.Text := IntToStr(FEditedHero.GetInherentAttack);
-  DefValue.Text := IntToStr(FEditedHero.GetInherentDefense);
-  DamValue.Text := IntToStr(FEditedHero.GetInherentDamage);
-  ResValue.Text := IntToStr(FEditedHero.GetInherentResistance);
-  HitValue.Text := IntToStr(FEditedHero.GetHits);
-  MovValue.Text := IntToStr(FEditedHero.GetMoves);
-  SkillPoints.Text := IntToStr(FEditedHero.GetSkillPoints) + '/' + IntToStr(FHero.GetSkillPoints);
-end;
-
-function THeroUpgradeDlg.ValidateHero: Boolean;
-begin
-  FHero := THero(AoWHSMap.FUnitControl.FindUnit(FReferencedHero.FUnitID));
-  Result := FHero <> nil;
-  if not Result then Dlg.Visible := False;
-end;
-
-procedure THeroUpgradeDlg.ClearHero;
-var
-  OnClose: TExecuteDoneEvent;
-  Hero: THeroUpgradeEventLog;
-begin
-  OnClose := FOnClose;
-  Hero := FReferencedHero;
-  FOnClose := nil;
-  FReferencedHero := nil;
-  if Assigned(OnClose) then OnClose(Hero);
-  if Hero <> nil then Hero.Release;
-  FEditedHero.Free;
-  FEditedHero := nil;
+  SelectedAbilities.Selected := Index;
+  SelectedAbilitiesCost.Selected := Index;
 end;
 
 procedure THeroUpgradeDlg.CloseClick;
@@ -445,6 +463,14 @@ begin
   AvailableAbilitiesCost.ListOffset := AvailableAbilitiesSB.Position;
 end;
 
+function THeroUpgradeDlg.CanAddAbility(AbilityID: Integer): Boolean;
+begin
+  if not AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FEditedHero) or
+    (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FEditedHero) > FEditedHero.GetSkillPoints) then
+    Result := False
+  else Result := True;
+end;
+
 procedure THeroUpgradeDlg.AddAbilityBtnClick;
 var
   List: TAOWListBox;
@@ -572,6 +598,5 @@ procedure THeroUpgradeDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShi
 begin
   if Key = VK_ESCAPE then Dlg.Visible := False;
 end;
-
 
 end.

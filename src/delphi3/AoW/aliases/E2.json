@@ -86,7 +86,7 @@
   "FUN_0041c344": "TWorldMap.ShowIntroPages",
   "FUN_0041c89c": "TWorldMap.ShowSpheres",
   "0041c814:133": "TWorldMap.SpheresDone",
-  "FUN_00454b70": "LoadGame<LoadCampaign",
+  "FUN_00454b70": "LoadGame",
   "FUN_00454d2c": "StartGame<AoWWinMan",
   "FUN_00455eac": "HasModalWindow",
   "FUN_00452918": "TMainForm.GetCursorRect",

@@ -207,17 +207,16 @@ type
     procedure SetFixedSpheres(Value: Integer);
     procedure Reset;
     procedure UpdateSpheres;
-    published procedure LeaderSetupWinCreate; public
-    published procedure LeaderSetupWinDestroy; public
-    published procedure AddAbilityClick; public
-    published procedure RemoveAbilityClick; public
     published procedure DrawSelectionFace(Sender: TObject; SD: TSurfaceDesc); public
-    published procedure FacePrevBtnClick; public
-    published procedure FaceNextBtnClick; public
     published procedure PrevBtnClick; public
     published procedure NextBtnClick; public
-    published procedure MainFaceFrPreDraw(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure FacePrevBtnClick; public
+    published procedure FaceNextBtnClick; public
+    published procedure LeaderSetupWinCreate; public
+    published procedure LeaderSetupWinDestroy; public
     published procedure NameEditChange; public
+    published procedure AddAbilityClick; public
+    published procedure RemoveAbilityClick; public
     published procedure SelectedAbilitiesCostChange; public
     published procedure SelectedAbilitiesChange; public
     published procedure AvailableAbilitiesCostChange; public
@@ -245,7 +244,6 @@ type
     published procedure SelAirClick; public
     published procedure SelEarthClick; public
     published procedure DeleteSphereClick(Sender: TObject); public
-    published procedure RaceCBChange; public
     published procedure SelectedAbilitiesSortClick; public
     published procedure SelectedAbilitiesCostSortClick; public
     published procedure AvailableAbilitiesSortClick; public
@@ -253,6 +251,8 @@ type
     published procedure SBaseClick; public
     published procedure SExtraClick; public
     published procedure SFinalClick; public
+    published procedure MainFaceFrPreDraw(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure RaceCBChange; public
     published procedure SelectedAbilitiesCostMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure AvailableAbilitiesMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
   end;
@@ -263,7 +263,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, Engine, AoWWinMan, AoWInfoBanner, aowIntGfxMod, AoWBaseWin, aowSetupEvents, AOWTitleWindow, AoWMessageDlg;
+uses Windows, SysUtils, Engine, AoWBaseWin, aowSetupEvents, AoWInfoBanner, aowIntGfxMod, AOWTitleWindow, AoWWinMan, AoWMessageDlg;
 
 
 procedure TLeaderSetupWin.LeaderSetupWinCreate;
@@ -274,6 +274,151 @@ end;
 procedure TLeaderSetupWin.LeaderSetupWinDestroy;
 begin
   FLeader.Free;
+end;
+
+procedure TLeaderSetupWin.LoadLeader;
+begin
+  FLeader.Assign(FSetup.FOriginalLeader, AoWEngine);
+end;
+
+procedure TLeaderSetupWin.SaveLeader;
+var
+  Leader: TLeader;
+begin
+  FSetup.FOriginalLeader.Assign(FLeader, AoWEngine);
+  Leader := FSetup.FOriginalLeader;
+  LeaderName.Text := Leader.FHeroName;
+  UAttack.Text := IntToStr(Leader.GetInherentAttack);
+  UDefense.Text := IntToStr(Leader.GetInherentDefense);
+  UDamage.Text := IntToStr(Leader.GetInherentDamage);
+  UResistance.Text := IntToStr(Leader.GetInherentResistance);
+  UHits.Text := IntToStr(Leader.GetHits);
+  UMoves.Text := IntToStr(Leader.GetMoves);
+  UAbilities.Items.Clear;
+  Leader.ListAbilities(UAbilities.Items);
+  SideNameLbl.Text := TranslateRStr(RaceNamesPluralRStr[Leader.FRace]);
+  ShieldL.CurrentImage := Leader.FRace + 13;
+  ShieldR.CurrentImage := Leader.FRace + 13;
+end;
+
+procedure TLeaderSetupWin.UpdateSkillPoints;
+begin
+  SkillPointsLbl.Text := TranslateRStr(SkillPointsRStr) + ' ' +
+    IntToStr(FLeader.GetSkillPoints) + '/' + IntToStr(FLeader.GetSkillPointsMax);
+end;
+
+procedure TLeaderSetupWin.UpdateStatistics;
+var
+  Res: THeroResource;
+begin
+  Res := FLeader.FHeroResource;
+  AttB.Text := IntToStr(Res.FAttack);
+  DefB.Text := IntToStr(Res.FDefense);
+  DamB.Text := IntToStr(Res.FDamage);
+  ResB.Text := IntToStr(Res.FResistance);
+  HitB.Text := IntToStr(Res.FHits);
+  MovB.Text := IntToStr(Res.FMoves);
+  AttA.Text := IntToStr(FLeader.FUnitAttack);
+  DefA.Text := IntToStr(FLeader.FUnitDefense);
+  DamA.Text := IntToStr(FLeader.FUnitDamage);
+  ResA.Text := IntToStr(FLeader.FUnitResistance);
+  HitA.Text := IntToStr(FLeader.FUnitHits);
+  MovA.Text := IntToStr(FLeader.FUnitMoves);
+  AttValue.Text := IntToStr(FLeader.GetInherentAttack);
+  DefValue.Text := IntToStr(FLeader.GetInherentDefense);
+  DamValue.Text := IntToStr(FLeader.GetInherentDamage);
+  ResValue.Text := IntToStr(FLeader.GetInherentResistance);
+  HitValue.Text := IntToStr(FLeader.GetHits);
+  MovValue.Text := IntToStr(FLeader.GetMoves);
+  UpdateSkillPoints;
+end;
+
+procedure TLeaderSetupWin.UpdateLeader;
+begin
+  NameEdit.Text := FLeader.FHeroName;
+  UpdateAbilities;
+  UpdateStatistics;
+end;
+
+procedure TLeaderSetupWin.SortSelectedAbilities;
+begin
+  case FSelectedSort of
+    0: SortStringsAscending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
+    1: SortStringsDescending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
+    2: SortStringsNumericalAscending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
+    3: SortStringsNumericalDescending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
+  end;
+end;
+
+procedure TLeaderSetupWin.SortAvailableAbilities;
+begin
+  case FAvailableSort of
+    0: SortStringsAscending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
+    1: SortStringsDescending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
+    2: SortStringsNumericalAscending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
+    3: SortStringsNumericalDescending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
+  end;
+end;
+
+procedure TLeaderSetupWin.UpdateAbilities;
+var
+  I: Integer;
+  Name, Cost: string;
+  Ability: TAbility;
+begin
+  AvailableAbilities.Items.Clear;
+  AvailableAbilitiesCost.Items.Clear;
+  for I := 0 to AoWHSSet.FAbilityControl.GetCount - 1 do
+    if (AoWHSSet.FAbilityControl.GetAbility(I) <> nil) and
+      (AoWHSSet.FAbilityControl.GetAbility(I).FSelectionTypes * [astCustomizeLeader, astHeroUpgrade] <> []) then
+      if AoWHSSet.FAbilityControl.GetAbility(I).CanExpand(FLeader) then
+      begin
+        AvailableAbilities.Items.AddObject(AoWHSSet.FAbilityControl.GetAbility(I).ExpandName(FLeader), TObject(I));
+        AvailableAbilitiesCost.Items.Add(IntToStr(AoWHSSet.FAbilityControl.GetAbility(I).ExpandCost(FLeader)));
+      end;
+  SelectedAbilities.Items.Clear;
+  SelectedAbilitiesCost.Items.Clear;
+  for I := 0 to FLeader.GetAbCount - 1 do
+  begin
+    Ability := AoWHSSet.FAbilityControl.GetAbility(I);
+    if FLeader.GetAbSet(I) and (FLeader.FHeroResource.FAbilities.GetAbSet(I) or
+      (Ability.FSelectionTypes * [astCustomizeLeader, astHeroUpgrade] <> [])) then
+    begin
+      Name := AoWHSSet.FAbilityControl.GetAbility(I).GetName(FLeader);
+      if FLeader.FHeroResource.FAbilities.GetAbSet(I) and
+        (FLeader.FHeroResource.FAbilities.GetAbLevel(I) = FLeader.GetAbilityLevel(I)) then
+      begin
+        Name := Name + ' (' + TranslateRStr(FixedRStr) + ')';
+        Cost := '-';
+      end
+      else
+        Cost := IntToStr(Ability.GetSkillPoints(FLeader) - Ability.GetSkillPoints(FLeader.FHeroResource.FAbilities));
+      SelectedAbilitiesCost.Items.Add(Cost);
+      SelectedAbilities.Items.AddObject(Name, TObject(I));
+    end;
+  end;
+  AvailableAbilitiesLB.Max := AvailableAbilities.Items.Count - 1;
+  SelectedAbilitiesLB.Max := SelectedAbilities.Items.Count - 1;
+  SortAvailableAbilities;
+  SortSelectedAbilities;
+end;
+
+procedure TLeaderSetupWin.SelectAvailableAbility(Index: Integer);
+begin
+  AvailableAbilities.Selected := Index;
+  AvailableAbilitiesCost.Selected := Index;
+end;
+
+procedure TLeaderSetupWin.SelectSelectedAbility(Index: Integer);
+begin
+  SelectedAbilities.Selected := Index;
+  SelectedAbilitiesCost.Selected := Index;
+end;
+
+function TLeaderSetupWin.CanAddAbility(AbilityID: Integer): Boolean;
+begin
+  Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FLeader) and
+    (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FLeader) <= FLeader.GetSkillPoints);
 end;
 
 procedure TLeaderSetupWin.AddAbilityClick;
@@ -307,6 +452,87 @@ begin
     UpdateAbilities;
     UpdateLeader;
   end;
+end;
+
+procedure TLeaderSetupWin.SetPhase(Value: Integer);
+begin
+  FPhase := Value;
+  Phase1Pnl.Visible := Value = 1;
+  Phase2Pnl.Visible := Value = 2;
+  Phase3Pnl.Visible := Value = 3;
+  Phase1Header.Visible := Value = 1;
+  Phase2Header.Visible := Value = 2;
+  Phase3Header.Visible := Value = 3;
+  StatPnl.Visible := Value > 2;
+  AbilityPnl.Visible := Value > 2;
+  LeaderName.Visible := Value > 1;
+  LeaderLbl.Visible := not (lsmCampaign in FSetup.FMode);
+  SideNameLbl.Visible := not (lsmCampaign in FSetup.FMode);
+  ShieldL.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
+  ShieldR.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
+  MainFaceFr.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
+  MainFace.Visible := MainFaceFr.Visible;
+  if (Value = 3) or ((Value = 2) and (FSetup.FMode * [lsmSpheres] = [])) or
+    ((Value = 1) and (FSetup.FMode * [lsmSettings, lsmSpheres] = [])) then
+    NextBtn.Text := TranslateRStr(FinishRStr)
+  else
+    NextBtn.Text := TranslateRStr(NextRStr);
+  case Value of
+    1: UpdateLeader;
+    2: UpdateLeader;
+    3: UpdateSpheres;
+  end;
+end;
+
+procedure TLeaderSetupWin.SetFixedSpheres(Value: Integer);
+begin
+  FFixedSpheres := Value;
+  UpdateSpheres;
+end;
+
+procedure TLeaderSetupWin.Reset;
+begin
+  ClearBtn.Visible := True;
+  DefaultBtn.Visible := True;
+  PrevBtn.Visible := True;
+  NextBtn.Visible := True;
+  Phase1Header.Text := TranslateRStr(Step1CustomizeLeaderRStr);
+  Phase2Header.Text := TranslateRStr(Step2AssignSkillPointsRStr);
+  Phase3Header.Text := TranslateRStr(Step3AssignSpheresRStr);
+  SetFixedSpheres(0);
+end;
+
+procedure TLeaderSetupWin.Execute(Control: TLeaderSetupControl);
+var
+  I: Integer;
+begin
+  Reset;
+  if FSetup <> nil then FSetup.Release;
+  FSetup := Control;
+  FSetup.AddRef;
+  FSelectedSort := 0;
+  FAvailableSort := 0;
+  LeaderPnl.ILTexture := IntGfxMod.TitleScreen;
+  LeaderPnl.ILIndexTexture := 4;
+  RaceCB.Visible := (FSetup.FItems.Count <> 0) and (lsmCampaign in FSetup.FMode);
+  RaceLbl.Visible := RaceCB.Visible;
+  if RaceCB.Visible then
+  begin
+    RaceCB.Items.Clear;
+    for I := 0 to FSetup.FItems.Count - 1 do
+      RaceCB.Items.AddObject(TranslateRStr(RaceNamesRStr[FSetup.FItems[I]]), TObject(FSetup.FItems[I]));
+    RaceCB.Selected := FSetup.FItems.IndexOf(FSetup.FOriginalLeader.FRace);
+  end;
+  SideNameLbl.Text := TranslateRStr(RaceNamesPluralRStr[FSetup.FOriginalLeader.FRace]);
+  ShieldL.CurrentImage := FSetup.FOriginalLeader.FRace + 13;
+  ShieldR.CurrentImage := FSetup.FOriginalLeader.FRace + 13;
+  ShieldR.Visible := not (lsmCampaign in FSetup.FMode);
+  LoadLeader;
+  SaveLeader;
+  if lsmLook in FSetup.FMode then SetPhase(1)
+  else if lsmSettings in FSetup.FMode then SetPhase(2)
+  else if lsmSpheres in FSetup.FMode then SetPhase(3);
+  LeaderPnl.Visible := True;
 end;
 
 procedure TLeaderSetupWin.DrawSelectionFace(Sender: TObject; SD: TSurfaceDesc);
@@ -354,6 +580,33 @@ begin
   General.PlayButtonSound(0);
   FLeader.SetFaceIndex(AoWHSSet.FFaceResources.NextFace(FLeader.FFaceIndex));
   TitleWindow.TitleWin.FDrawn := False;
+end;
+
+procedure TLeaderSetupWin.Finish;
+var
+  Control: TLeaderSetupControl;
+begin
+  SaveLeader;
+  Control := FSetup;
+  Control.FStatus := lssDone;
+  FSetup := nil;
+  LeaderPnl.Visible := False;
+  SetupEvents.UpdatePlayerName(Control.FOriginalLeader.FHeroName);
+  Control.Done;
+  Control.Release;
+end;
+
+procedure TLeaderSetupWin.Cancel;
+var
+  Control: TLeaderSetupControl;
+begin
+  SaveLeader;
+  Control := FSetup;
+  Control.FStatus := lssCanceled;
+  FSetup := nil;
+  LeaderPnl.Visible := False;
+  Control.Done;
+  Control.Release;
 end;
 
 procedure TLeaderSetupWin.PrevBtnClick;
@@ -601,6 +854,113 @@ begin
   end;
 end;
 
+procedure TLeaderSetupWin.UpdateSpheres;
+var
+  I: Integer;
+  Btn: TAOWButton;
+begin
+  for I := 0 to 6 do
+  begin
+    case I of
+      0: Btn := Sel1;
+      1: Btn := Sel2;
+      2: Btn := Sel3;
+      3: Btn := Sel4;
+      4: Btn := Sel5;
+      5: Btn := Sel6;
+      6: Btn := Sel7;
+    else Btn := nil;
+    end;
+    if I < FLeader.GetSphereCount then
+    begin
+      Btn.Visible := True;
+      case Integer(FLeader.GetSpheres(I)) and $7F of
+        1: begin Btn.ILIndexDown := 28; Btn.ILIndexLit := 29; Btn.ILIndexUp := 27; end;
+        5: begin Btn.ILIndexDown := 43; Btn.ILIndexLit := 44; Btn.ILIndexUp := 42; end;
+        3: begin Btn.ILIndexDown := 34; Btn.ILIndexLit := 35; Btn.ILIndexUp := 33; end;
+        4: begin Btn.ILIndexDown := 37; Btn.ILIndexLit := 38; Btn.ILIndexUp := 36; end;
+        6: begin Btn.ILIndexDown := 40; Btn.ILIndexLit := 41; Btn.ILIndexUp := 39; end;
+        2: begin Btn.ILIndexDown := 31; Btn.ILIndexLit := 32; Btn.ILIndexUp := 30; end;
+      end;
+    end
+    else Btn.Visible := False;
+    if I < FFixedSpheres then
+    begin
+      Btn.FCaptureInput := False;
+      Btn.ILIndexUp := Btn.ILIndexUp + 1;
+    end
+    else Btn.FCaptureInput := True;
+  end;
+  SelectedSpheresLbl.Text := TranslateRStr(SelectedSpheresRStr) + ' (' +
+    IntToStr(FLeader.GetSphereCount) + '/' + IntToStr(FLeader.FSpherePicksMax) + ')';
+  if FLeader.CanAddSphere(msLife) then
+  begin
+    SelLife.ILIndexUp := 27;
+    SelLife.FCaptureInput := True;
+  end
+  else
+  begin
+    SelLife.ILIndexUp := 28;
+    SelLife.FCaptureInput := False;
+  end;
+  if FLeader.CanAddSphere(msDeath) then
+  begin
+    SelDeath.ILIndexUp := 30;
+    SelDeath.FCaptureInput := True;
+  end
+  else
+  begin
+    SelDeath.ILIndexUp := 31;
+    SelDeath.FCaptureInput := False;
+  end;
+  if FLeader.CanAddSphere(msFire) then
+  begin
+    SelFire.ILIndexUp := 42;
+    SelFire.FCaptureInput := True;
+  end
+  else
+  begin
+    SelFire.ILIndexUp := 43;
+    SelFire.FCaptureInput := False;
+  end;
+  if FLeader.CanAddSphere(msWater) then
+  begin
+    SelWater.ILIndexUp := 39;
+    SelWater.FCaptureInput := True;
+  end
+  else
+  begin
+    SelWater.ILIndexUp := 40;
+    SelWater.FCaptureInput := False;
+  end;
+  if FLeader.CanAddSphere(msEarth) then
+  begin
+    SelEarth.ILIndexUp := 33;
+    SelEarth.FCaptureInput := True;
+  end
+  else
+  begin
+    SelEarth.ILIndexUp := 34;
+    SelEarth.FCaptureInput := False;
+  end;
+  if FLeader.CanAddSphere(msAir) then
+  begin
+    SelAir.ILIndexUp := 36;
+    SelAir.FCaptureInput := True;
+  end
+  else
+  begin
+    SelAir.ILIndexUp := 37;
+    SelAir.FCaptureInput := False;
+  end;
+  SelLife.FDrawn := False;
+  SelDeath.FDrawn := False;
+  SelFire.FDrawn := False;
+  SelWater.FDrawn := False;
+  SelEarth.FDrawn := False;
+  SelAir.FDrawn := False;
+end;
+
 procedure TLeaderSetupWin.SelLifeClick;
 begin
   General.PlayButtonSound(0);
@@ -744,367 +1104,6 @@ begin
     if Ability <> nil then
       InfoBanner.ShowInfo(Ability.GetName(nil), Ability.FDescription);
   end;
-end;
-
-
-procedure TLeaderSetupWin.LoadLeader;
-begin
-  FLeader.Assign(FSetup.FOriginalLeader, AoWEngine);
-end;
-
-procedure TLeaderSetupWin.SaveLeader;
-var
-  Leader: TLeader;
-begin
-  FSetup.FOriginalLeader.Assign(FLeader, AoWEngine);
-  Leader := FSetup.FOriginalLeader;
-  LeaderName.Text := Leader.FHeroName;
-  UAttack.Text := IntToStr(Leader.GetInherentAttack);
-  UDefense.Text := IntToStr(Leader.GetInherentDefense);
-  UDamage.Text := IntToStr(Leader.GetInherentDamage);
-  UResistance.Text := IntToStr(Leader.GetInherentResistance);
-  UHits.Text := IntToStr(Leader.GetHits);
-  UMoves.Text := IntToStr(Leader.GetMoves);
-  UAbilities.Items.Clear;
-  Leader.ListAbilities(UAbilities.Items);
-  SideNameLbl.Text := TranslateRStr(RaceNamesPluralRStr[Leader.FRace]);
-  ShieldL.CurrentImage := Leader.FRace + 13;
-  ShieldR.CurrentImage := Leader.FRace + 13;
-end;
-
-procedure TLeaderSetupWin.UpdateSkillPoints;
-begin
-  SkillPointsLbl.Text := TranslateRStr(SkillPointsRStr) + ' ' +
-    IntToStr(FLeader.GetSkillPoints) + '/' + IntToStr(FLeader.GetSkillPointsMax);
-end;
-
-procedure TLeaderSetupWin.UpdateStatistics;
-var
-  Res: THeroResource;
-begin
-  Res := FLeader.FHeroResource;
-  AttB.Text := IntToStr(Res.FAttack);
-  DefB.Text := IntToStr(Res.FDefense);
-  DamB.Text := IntToStr(Res.FDamage);
-  ResB.Text := IntToStr(Res.FResistance);
-  HitB.Text := IntToStr(Res.FHits);
-  MovB.Text := IntToStr(Res.FMoves);
-  AttA.Text := IntToStr(FLeader.FUnitAttack);
-  DefA.Text := IntToStr(FLeader.FUnitDefense);
-  DamA.Text := IntToStr(FLeader.FUnitDamage);
-  ResA.Text := IntToStr(FLeader.FUnitResistance);
-  HitA.Text := IntToStr(FLeader.FUnitHits);
-  MovA.Text := IntToStr(FLeader.FUnitMoves);
-  AttValue.Text := IntToStr(FLeader.GetInherentAttack);
-  DefValue.Text := IntToStr(FLeader.GetInherentDefense);
-  DamValue.Text := IntToStr(FLeader.GetInherentDamage);
-  ResValue.Text := IntToStr(FLeader.GetInherentResistance);
-  HitValue.Text := IntToStr(FLeader.GetHits);
-  MovValue.Text := IntToStr(FLeader.GetMoves);
-  UpdateSkillPoints;
-end;
-
-procedure TLeaderSetupWin.UpdateLeader;
-begin
-  NameEdit.Text := FLeader.FHeroName;
-  UpdateAbilities;
-  UpdateStatistics;
-end;
-
-procedure TLeaderSetupWin.SortSelectedAbilities;
-begin
-  case FSelectedSort of
-    0: SortStringsAscending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
-    1: SortStringsDescending(SelectedAbilities.Items, [SelectedAbilitiesCost.Items]);
-    2: SortStringsNumericalAscending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
-    3: SortStringsNumericalDescending(SelectedAbilitiesCost.Items, [SelectedAbilities.Items]);
-  end;
-end;
-
-procedure TLeaderSetupWin.SelectSelectedAbility(Index: Integer);
-begin
-  SelectedAbilities.Selected := Index;
-  SelectedAbilitiesCost.Selected := Index;
-end;
-
-procedure TLeaderSetupWin.SortAvailableAbilities;
-begin
-  case FAvailableSort of
-    0: SortStringsAscending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
-    1: SortStringsDescending(AvailableAbilities.Items, [AvailableAbilitiesCost.Items]);
-    2: SortStringsNumericalAscending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
-    3: SortStringsNumericalDescending(AvailableAbilitiesCost.Items, [AvailableAbilities.Items]);
-  end;
-end;
-
-procedure TLeaderSetupWin.SelectAvailableAbility(Index: Integer);
-begin
-  AvailableAbilities.Selected := Index;
-  AvailableAbilitiesCost.Selected := Index;
-end;
-
-function TLeaderSetupWin.CanAddAbility(AbilityID: Integer): Boolean;
-begin
-  Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FLeader) and
-    (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FLeader) <= FLeader.GetSkillPoints);
-end;
-
-procedure TLeaderSetupWin.UpdateAbilities;
-var
-  I: Integer;
-  Name, Cost: string;
-  Ability: TAbility;
-begin
-  AvailableAbilities.Items.Clear;
-  AvailableAbilitiesCost.Items.Clear;
-  for I := 0 to AoWHSSet.FAbilityControl.GetCount - 1 do
-    if (AoWHSSet.FAbilityControl.GetAbility(I) <> nil) and
-      (AoWHSSet.FAbilityControl.GetAbility(I).FSelectionTypes * [astCustomizeLeader, astHeroUpgrade] <> []) then
-      if AoWHSSet.FAbilityControl.GetAbility(I).CanExpand(FLeader) then
-      begin
-        AvailableAbilities.Items.AddObject(AoWHSSet.FAbilityControl.GetAbility(I).ExpandName(FLeader), TObject(I));
-        AvailableAbilitiesCost.Items.Add(IntToStr(AoWHSSet.FAbilityControl.GetAbility(I).ExpandCost(FLeader)));
-      end;
-  SelectedAbilities.Items.Clear;
-  SelectedAbilitiesCost.Items.Clear;
-  for I := 0 to FLeader.GetAbCount - 1 do
-  begin
-    Ability := AoWHSSet.FAbilityControl.GetAbility(I);
-    if FLeader.GetAbSet(I) and (FLeader.FHeroResource.FAbilities.GetAbSet(I) or
-      (Ability.FSelectionTypes * [astCustomizeLeader, astHeroUpgrade] <> [])) then
-    begin
-      Name := AoWHSSet.FAbilityControl.GetAbility(I).GetName(FLeader);
-      if FLeader.FHeroResource.FAbilities.GetAbSet(I) and
-        (FLeader.FHeroResource.FAbilities.GetAbLevel(I) = FLeader.GetAbilityLevel(I)) then
-      begin
-        Name := Name + ' (' + TranslateRStr(FixedRStr) + ')';
-        Cost := '-';
-      end
-      else
-        Cost := IntToStr(Ability.GetSkillPoints(FLeader) - Ability.GetSkillPoints(FLeader.FHeroResource.FAbilities));
-      SelectedAbilitiesCost.Items.Add(Cost);
-      SelectedAbilities.Items.AddObject(Name, TObject(I));
-    end;
-  end;
-  AvailableAbilitiesLB.Max := AvailableAbilities.Items.Count - 1;
-  SelectedAbilitiesLB.Max := SelectedAbilities.Items.Count - 1;
-  SortAvailableAbilities;
-  SortSelectedAbilities;
-end;
-
-procedure TLeaderSetupWin.SetFixedSpheres(Value: Integer);
-begin
-  FFixedSpheres := Value;
-  UpdateSpheres;
-end;
-
-procedure TLeaderSetupWin.Reset;
-begin
-  ClearBtn.Visible := True;
-  DefaultBtn.Visible := True;
-  PrevBtn.Visible := True;
-  NextBtn.Visible := True;
-  Phase1Header.Text := TranslateRStr(Step1CustomizeLeaderRStr);
-  Phase2Header.Text := TranslateRStr(Step2AssignSkillPointsRStr);
-  Phase3Header.Text := TranslateRStr(Step3AssignSpheresRStr);
-  SetFixedSpheres(0);
-end;
-
-procedure TLeaderSetupWin.SetPhase(Value: Integer);
-begin
-  FPhase := Value;
-  Phase1Pnl.Visible := Value = 1;
-  Phase2Pnl.Visible := Value = 2;
-  Phase3Pnl.Visible := Value = 3;
-  Phase1Header.Visible := Value = 1;
-  Phase2Header.Visible := Value = 2;
-  Phase3Header.Visible := Value = 3;
-  StatPnl.Visible := Value > 2;
-  AbilityPnl.Visible := Value > 2;
-  LeaderName.Visible := Value > 1;
-  LeaderLbl.Visible := not (lsmCampaign in FSetup.FMode);
-  SideNameLbl.Visible := not (lsmCampaign in FSetup.FMode);
-  ShieldL.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
-  ShieldR.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
-  MainFaceFr.Visible := not (lsmCampaign in FSetup.FMode) or (Value > 1);
-  MainFace.Visible := MainFaceFr.Visible;
-  if (Value = 3) or ((Value = 2) and (FSetup.FMode * [lsmSpheres] = [])) or
-    ((Value = 1) and (FSetup.FMode * [lsmSettings, lsmSpheres] = [])) then
-    NextBtn.Text := TranslateRStr(FinishRStr)
-  else
-    NextBtn.Text := TranslateRStr(NextRStr);
-  case Value of
-    1: UpdateLeader;
-    2: UpdateLeader;
-    3: UpdateSpheres;
-  end;
-end;
-
-procedure TLeaderSetupWin.UpdateSpheres;
-var
-  I: Integer;
-  Btn: TAOWButton;
-begin
-  for I := 0 to 6 do
-  begin
-    case I of
-      0: Btn := Sel1;
-      1: Btn := Sel2;
-      2: Btn := Sel3;
-      3: Btn := Sel4;
-      4: Btn := Sel5;
-      5: Btn := Sel6;
-      6: Btn := Sel7;
-    else Btn := nil;
-    end;
-    if I < FLeader.GetSphereCount then
-    begin
-      Btn.Visible := True;
-      case Integer(FLeader.GetSpheres(I)) and $7F of
-        1: begin Btn.ILIndexDown := 28; Btn.ILIndexLit := 29; Btn.ILIndexUp := 27; end;
-        5: begin Btn.ILIndexDown := 43; Btn.ILIndexLit := 44; Btn.ILIndexUp := 42; end;
-        3: begin Btn.ILIndexDown := 34; Btn.ILIndexLit := 35; Btn.ILIndexUp := 33; end;
-        4: begin Btn.ILIndexDown := 37; Btn.ILIndexLit := 38; Btn.ILIndexUp := 36; end;
-        6: begin Btn.ILIndexDown := 40; Btn.ILIndexLit := 41; Btn.ILIndexUp := 39; end;
-        2: begin Btn.ILIndexDown := 31; Btn.ILIndexLit := 32; Btn.ILIndexUp := 30; end;
-      end;
-    end
-    else Btn.Visible := False;
-    if I < FFixedSpheres then
-    begin
-      Btn.FCaptureInput := False;
-      Btn.ILIndexUp := Btn.ILIndexUp + 1;
-    end
-    else Btn.FCaptureInput := True;
-  end;
-  SelectedSpheresLbl.Text := TranslateRStr(SelectedSpheresRStr) + ' (' +
-    IntToStr(FLeader.GetSphereCount) + '/' + IntToStr(FLeader.FSpherePicksMax) + ')';
-  if FLeader.CanAddSphere(msLife) then
-  begin
-    SelLife.ILIndexUp := 27;
-    SelLife.FCaptureInput := True;
-  end
-  else
-  begin
-    SelLife.ILIndexUp := 28;
-    SelLife.FCaptureInput := False;
-  end;
-  if FLeader.CanAddSphere(msDeath) then
-  begin
-    SelDeath.ILIndexUp := 30;
-    SelDeath.FCaptureInput := True;
-  end
-  else
-  begin
-    SelDeath.ILIndexUp := 31;
-    SelDeath.FCaptureInput := False;
-  end;
-  if FLeader.CanAddSphere(msFire) then
-  begin
-    SelFire.ILIndexUp := 42;
-    SelFire.FCaptureInput := True;
-  end
-  else
-  begin
-    SelFire.ILIndexUp := 43;
-    SelFire.FCaptureInput := False;
-  end;
-  if FLeader.CanAddSphere(msWater) then
-  begin
-    SelWater.ILIndexUp := 39;
-    SelWater.FCaptureInput := True;
-  end
-  else
-  begin
-    SelWater.ILIndexUp := 40;
-    SelWater.FCaptureInput := False;
-  end;
-  if FLeader.CanAddSphere(msEarth) then
-  begin
-    SelEarth.ILIndexUp := 33;
-    SelEarth.FCaptureInput := True;
-  end
-  else
-  begin
-    SelEarth.ILIndexUp := 34;
-    SelEarth.FCaptureInput := False;
-  end;
-  if FLeader.CanAddSphere(msAir) then
-  begin
-    SelAir.ILIndexUp := 36;
-    SelAir.FCaptureInput := True;
-  end
-  else
-  begin
-    SelAir.ILIndexUp := 37;
-    SelAir.FCaptureInput := False;
-  end;
-  SelLife.FDrawn := False;
-  SelDeath.FDrawn := False;
-  SelFire.FDrawn := False;
-  SelWater.FDrawn := False;
-  SelEarth.FDrawn := False;
-  SelAir.FDrawn := False;
-end;
-
-procedure TLeaderSetupWin.Execute(Control: TLeaderSetupControl);
-var
-  I: Integer;
-begin
-  Reset;
-  if FSetup <> nil then FSetup.Release;
-  FSetup := Control;
-  FSetup.AddRef;
-  FSelectedSort := 0;
-  FAvailableSort := 0;
-  LeaderPnl.ILTexture := IntGfxMod.TitleScreen;
-  LeaderPnl.ILIndexTexture := 4;
-  RaceCB.Visible := (FSetup.FItems.Count <> 0) and (lsmCampaign in FSetup.FMode);
-  RaceLbl.Visible := RaceCB.Visible;
-  if RaceCB.Visible then
-  begin
-    RaceCB.Items.Clear;
-    for I := 0 to FSetup.FItems.Count - 1 do
-      RaceCB.Items.AddObject(TranslateRStr(RaceNamesRStr[FSetup.FItems[I]]), TObject(FSetup.FItems[I]));
-    RaceCB.Selected := FSetup.FItems.IndexOf(FSetup.FOriginalLeader.FRace);
-  end;
-  SideNameLbl.Text := TranslateRStr(RaceNamesPluralRStr[FSetup.FOriginalLeader.FRace]);
-  ShieldL.CurrentImage := FSetup.FOriginalLeader.FRace + 13;
-  ShieldR.CurrentImage := FSetup.FOriginalLeader.FRace + 13;
-  ShieldR.Visible := not (lsmCampaign in FSetup.FMode);
-  LoadLeader;
-  SaveLeader;
-  if lsmLook in FSetup.FMode then SetPhase(1)
-  else if lsmSettings in FSetup.FMode then SetPhase(2)
-  else if lsmSpheres in FSetup.FMode then SetPhase(3);
-  LeaderPnl.Visible := True;
-end;
-
-procedure TLeaderSetupWin.Finish;
-var
-  Control: TLeaderSetupControl;
-begin
-  SaveLeader;
-  Control := FSetup;
-  Control.FStatus := lssDone;
-  FSetup := nil;
-  LeaderPnl.Visible := False;
-  SetupEvents.UpdatePlayerName(Control.FOriginalLeader.FHeroName);
-  Control.Done;
-  Control.Release;
-end;
-
-procedure TLeaderSetupWin.Cancel;
-var
-  Control: TLeaderSetupControl;
-begin
-  SaveLeader;
-  Control := FSetup;
-  Control.FStatus := lssCanceled;
-  FSetup := nil;
-  LeaderPnl.Visible := False;
-  Control.Done;
-  Control.Release;
 end;
 
 end.

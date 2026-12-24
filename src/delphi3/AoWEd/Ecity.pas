@@ -51,8 +51,31 @@ type
   end;
 
 
+procedure RegisterCityEditor(AEngine: TEngine);
+
 implementation
 uses PlayerBox;
+class function TCityEditor.EditorClassID: Integer;
+begin Result := $20108; end;
+
+class procedure TCityEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin TCityEditForm.vmt90(Obj, Done); end;
+
+class procedure TCityEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
+begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterCityEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TCityEditor);
+end;
+
+procedure TCityEditForm.FormCreate(Sender: TObject);
+begin
+  inherited FormCreate(Sender);
+  UpdateControls;
+end;
+
+
 procedure TCityEditForm.UpdateControls;
 var
   C: TCity;
@@ -90,19 +113,6 @@ begin
   end;
   DefendersCB.ItemIndex := Ord(C.FDefendersMode);
   MainPageControl.ActivePage := MainPageControl.Pages[0];
-end;
-
-
-class procedure TCityEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TCityEditForm.vmt90(Obj, Done); end;
-
-class procedure TCityEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
-begin Handled := Handled + [emEdit]; end;
-
-procedure TCityEditForm.FormCreate(Sender: TObject);
-begin
-  inherited FormCreate(Sender);
-  UpdateControls;
 end;
 
 
@@ -165,9 +175,5 @@ begin
   TCity(FMapObject).FDefendersMode := TDefendersGenerateMode(DefendersCB.ItemIndex);
 end;
 
-
-
-class function TCityEditor.EditorClassID: Integer;
-begin Result := $20108; end;
 
 end.

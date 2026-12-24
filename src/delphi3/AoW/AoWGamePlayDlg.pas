@@ -80,11 +80,11 @@ type
     FNewPassword: string; { $130 }
     procedure PasswordEntered(Log: TEventLog);
     procedure PasswordConfirmed(Log: TEventLog);
+    published procedure CancelClick(Sender: TObject); public
     published procedure GamePlayDlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
     published procedure GamePlayDlgShow(Sender: TObject); public
     published procedure ChangePasswordBtnClick; public
     published procedure OKBtnClick(Sender: TObject); public
-    published procedure CancelClick(Sender: TObject); public
   end;
 
 
@@ -93,7 +93,7 @@ var
 
 implementation
 
-uses AoWE, AoWReg, AoWWinMan, AoWLenLine, AoWPInfoWin, AoWTCReg, DebMDlg, AoWUnit, AoWMessageDlg, AoWRelations;
+uses AoWE, AoWReg, AoWMessageDlg, AoWWinMan;
 
 procedure TGamePlayDlg.GamePlayDlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -131,6 +131,36 @@ begin
   Sim7CB.Checked := wpHeroUpgrade in Events;
   Sim8CB.Checked := wpHeroJoin in Events;
   PasswordEdit.Text := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSettings;
+end;
+
+procedure TGamePlayDlg.PasswordEntered(Log: TEventLog);
+var
+  Password: TPasswordEventLog;
+begin
+  if TPasswordEventLog(Log).FPressedButton = pebOk then
+    if TPasswordEventLog(Log).FPassword <> '' then
+    begin
+      FNewPassword := TPasswordEventLog(Log).FPassword;
+      Password := TPasswordEventLog.Create(nil);
+      Password.FTitle := TranslateRStr(PasswordConfirmationRStr);
+      Password.FPrompt := TranslateRStr(ReenterNewPasswordRStr);
+      AoWHSMap.TriggerExecuteEventLog(Password, True, PasswordConfirmed);
+      Password.Release;
+    end
+    else PasswordEdit.Text := '';
+end;
+
+procedure TGamePlayDlg.PasswordConfirmed(Log: TEventLog);
+begin
+  if TPasswordEventLog(Log).FPassword = FNewPassword then PasswordEdit.Text := Encode(FNewPassword, 0)
+  else
+  begin
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConfirmationFailedRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
+  end;
 end;
 
 procedure TGamePlayDlg.ChangePasswordBtnClick;
@@ -198,36 +228,6 @@ procedure TGamePlayDlg.CancelClick(Sender: TObject);
 begin
   General.PlayButtonSound(0);
   GamePlayDlg.Visible := False;
-end;
-
-procedure TGamePlayDlg.PasswordEntered(Log: TEventLog);
-var
-  Password: TPasswordEventLog;
-begin
-  if TPasswordEventLog(Log).FPressedButton = pebOk then
-    if TPasswordEventLog(Log).FPassword <> '' then
-    begin
-      FNewPassword := TPasswordEventLog(Log).FPassword;
-      Password := TPasswordEventLog.Create(nil);
-      Password.FTitle := TranslateRStr(PasswordConfirmationRStr);
-      Password.FPrompt := TranslateRStr(ReenterNewPasswordRStr);
-      AoWHSMap.TriggerExecuteEventLog(Password, True, PasswordConfirmed);
-      Password.Release;
-    end
-    else PasswordEdit.Text := '';
-end;
-
-procedure TGamePlayDlg.PasswordConfirmed(Log: TEventLog);
-begin
-  if TPasswordEventLog(Log).FPassword = FNewPassword then PasswordEdit.Text := Encode(FNewPassword, 0)
-  else
-  begin
-    ResetMessageDialog(AoWMessageDlg.MessageDlg);
-    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
-    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(ConfirmationFailedRStr));
-    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
-    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
-  end;
 end;
 
 end.

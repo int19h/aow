@@ -27,6 +27,8 @@ type
   end;
 
 
+procedure RegisterRoadResourceEditor(AEngine: TEngine);
+
 implementation
 uses TerTSFrm;
 class function TRoadResourceEditor.EditorClassID: Integer;
@@ -39,5 +41,10 @@ begin
   TRoadResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
 end;
 
+
+procedure RegisterRoadResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TRoadResourceEditor);
+end;
 
 end.

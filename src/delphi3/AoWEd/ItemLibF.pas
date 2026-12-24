@@ -73,56 +73,6 @@ begin
   Dlg.Free;
 end;
 
-procedure TItemLibraryEditForm.EditSelectedItem;
-begin
-  if LibraryItemGrid.GetSelectedItem <> nil then
-    EditItem(LibraryItemGrid.GetSelectedItem, (AoWHSMap <> nil) and (FLibraryIndex = 0));
-end;
-
-procedure TItemLibraryEditForm.UpdateLibraries;
-var I: Integer; Manager: TItemLibraryManager;
-begin
-  LibraryCB.Items.Clear;
-  if AoWHSSet <> nil then
-  begin
-    Manager := AoWHSSet.FItemLibraries;
-    for I := 0 to Manager.GetCount - 1 do LibraryCB.Items.Add(Manager.GetLibrary(I).GetName);
-  end
-  else FLibraryIndex := -1;
-  LibraryCB.ItemIndex := FLibraryIndex;
-  CopyBtn.Enabled := AoWHSMap <> nil;
-  AddBtn.Enabled := AoWHSMap <> nil;
-end;
-
-procedure TItemLibraryEditForm.SetLibraryIndex(Index: Integer);
-begin
-  if (Index >= 0) and (Index < LibraryCB.Items.Count) then FLibraryIndex := Index
-  else FLibraryIndex := 0;
-  LibraryCB.ItemIndex := FLibraryIndex;
-  if (AoWHSSet <> nil) and (FLibraryIndex <> -1) then
-  begin
-    LibraryItemGrid.SetItems(AoWHSSet.FItemLibraries.GetLibrary(FLibraryIndex));
-    LibraryItemGrid.FEditable := (FLibraryIndex <> 0) or (AoWHSMap = nil);
-  end
-  else
-  begin
-    LibraryItemGrid.SetItems(nil);
-    LibraryItemGrid.FEditable := False;
-  end;
-  if (FLibraryIndex = 0) and (AoWHSMap <> nil) then
-  begin
-    DeleteLibrary.Enabled := False;
-    NewItem.Enabled := False;
-    DeleteItem.Enabled := False;
-  end
-  else
-  begin
-    DeleteLibrary.Enabled := True;
-    NewItem.Enabled := True;
-    DeleteItem.Enabled := True;
-  end;
-end;
-
 procedure TItemLibraryEditForm.AddBtnClick;
 var X, Y, Index: Integer; Item: TItem;
 begin
@@ -161,6 +111,50 @@ begin
       end;
 end;
 
+
+procedure TItemLibraryEditForm.SetLibraryIndex(Index: Integer);
+begin
+  if (Index >= 0) and (Index < LibraryCB.Items.Count) then FLibraryIndex := Index
+  else FLibraryIndex := 0;
+  LibraryCB.ItemIndex := FLibraryIndex;
+  if (AoWHSSet <> nil) and (FLibraryIndex <> -1) then
+  begin
+    LibraryItemGrid.SetItems(AoWHSSet.FItemLibraries.GetLibrary(FLibraryIndex));
+    LibraryItemGrid.FEditable := (FLibraryIndex <> 0) or (AoWHSMap = nil);
+  end
+  else
+  begin
+    LibraryItemGrid.SetItems(nil);
+    LibraryItemGrid.FEditable := False;
+  end;
+  if (FLibraryIndex = 0) and (AoWHSMap <> nil) then
+  begin
+    DeleteLibrary.Enabled := False;
+    NewItem.Enabled := False;
+    DeleteItem.Enabled := False;
+  end
+  else
+  begin
+    DeleteLibrary.Enabled := True;
+    NewItem.Enabled := True;
+    DeleteItem.Enabled := True;
+  end;
+end;
+
+procedure TItemLibraryEditForm.UpdateLibraries;
+var I: Integer; Manager: TItemLibraryManager;
+begin
+  LibraryCB.Items.Clear;
+  if AoWHSSet <> nil then
+  begin
+    Manager := AoWHSSet.FItemLibraries;
+    for I := 0 to Manager.GetCount - 1 do LibraryCB.Items.Add(Manager.GetLibrary(I).GetName);
+  end
+  else FLibraryIndex := -1;
+  LibraryCB.ItemIndex := FLibraryIndex;
+  CopyBtn.Enabled := AoWHSMap <> nil;
+  AddBtn.Enabled := AoWHSMap <> nil;
+end;
 
 procedure TItemLibraryEditForm.FormShow;
 begin
@@ -228,6 +222,13 @@ begin
     AoWHSMap.FItemControl.UpdateLibraryItems;
     AoWHSSet.FItemLibraries.WriteUserLibraries;
   end;
+end;
+
+
+procedure TItemLibraryEditForm.EditSelectedItem;
+begin
+  if LibraryItemGrid.GetSelectedItem <> nil then
+    EditItem(LibraryItemGrid.GetSelectedItem, (AoWHSMap <> nil) and (FLibraryIndex = 0));
 end;
 
 

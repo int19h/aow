@@ -7,7 +7,7 @@ unit AoWMsgReceiveDlg;
 interface
 
 uses
-  Forms, IvMulti, AoWButton, AoWImage, AoWMemo, AoWVScroll, AoWWindow, EventLog;
+  Forms, IvMulti, AoWButton, AoWImage, AoWMemo, AoWVScroll, AoWWindow, EventLog, Classes;
 
 type
   TMsgReceiveDlg = class;
@@ -33,24 +33,15 @@ type
   end;
 
 
+procedure ShowReceivedMessage(Dialog: TMsgReceiveDlg; Event: TEventLog; Done: TExecuteDoneEvent);
+
 var
   MsgReceiveDlg: TMsgReceiveDlg;
 
 implementation
 
-uses Classes, AoWWinMan;
+uses AoWE, AoWWinMan;
 
-procedure TMsgReceiveDlg.CloseClick;
-begin
-  General.PlayButtonSound(0);
-  MsgReceiveWin.Visible := False;
-end;
-
-
-procedure TMsgReceiveDlg.MsgReceiveWinHide;
-begin
-  FinishDialog;
-end;
 
 
 
@@ -65,6 +56,33 @@ begin
   FEvent := nil;
   if Assigned(Done) then Done(Log);
   if Log <> nil then Log.Release;
+end;
+
+
+procedure ShowReceivedMessage(Dialog: TMsgReceiveDlg; Event: TEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    FEvent := Event;
+    FEvent.AddRef;
+    FDone := Done;
+    HeaderMemo.Items.Text := Event.GetText;
+    MessageMemo.Items.Text := TGameOverEventLog(Event).FMessage.Text;
+    LShield.CurrentImage := AoWHSMap.FPlayers.GetPlayers(Event.FPlayer).FPlayerRace + 13;
+    RShield.CurrentImage := LShield.CurrentImage;
+    MsgReceiveWin.Visible := True;
+  end;
+end;
+procedure TMsgReceiveDlg.CloseClick;
+begin
+  General.PlayButtonSound(0);
+  MsgReceiveWin.Visible := False;
+end;
+
+
+procedure TMsgReceiveDlg.MsgReceiveWinHide;
+begin
+  FinishDialog;
 end;
 
 end.

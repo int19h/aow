@@ -41,7 +41,12 @@ type
   end;
 
 
+procedure RegisterPlayerConstructionEditor(AEngine: TEngine);
+
 implementation
+
+class function TPlayerConstructionEditor.EditorClassID: Integer;
+begin Result := $2034C; end;
 
 class procedure TPlayerConstructionEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
@@ -51,6 +56,11 @@ end;
 class procedure TPlayerConstructionEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterPlayerConstructionEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TPlayerConstructionEditor);
 end;
 
 procedure TPlayerConstructionEditForm.FormCreate(Sender: TObject);
@@ -104,9 +114,5 @@ begin
   PlayerComboBox.Color := clWindow;
   PlayerComboBox.Enabled := True;
 end;
-
-
-class function TPlayerConstructionEditor.EditorClassID: Integer;
-begin Result := $2034C; end;
 
 end.

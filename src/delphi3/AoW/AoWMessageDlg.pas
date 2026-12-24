@@ -7,7 +7,7 @@ unit AoWMessageDlg;
 interface
 
 uses
-  Forms, IvMulti, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Forms, IvMulti, EventLog, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, Classes;
 
 type
   TMessageDlg = class;
@@ -63,22 +63,11 @@ var MessageDlg: TMessageDlg;
 
 { Shared unnamed routines called by the leader setup window. }
 procedure ResetMessageDialog(Dialog: TMessageDlg);
+procedure ShowMessageEvent(Dialog: TMessageDlg; Event: TMessageEventLog; Done: TExecuteDoneEvent);
 
 implementation
 
-uses Classes, AoWE;
-
-procedure ResetMessageDialog(Dialog: TMessageDlg);
-begin
-  Dialog.YesNoPnl.Visible := False;
-  Dialog.YesNoCancelPnl.Visible := False;
-  Dialog.OKPnl.Visible := False;
-  Dialog.OKCancelPnl.Visible := False;
-  Dialog.MessageMemo.Items.Clear;
-  Dialog.MemoPnl.Visible := True;
-  Dialog.HeaderMemoPnl.Visible := False;
-  Dialog.TitleLbl.Text := TranslateRStr(MessageRStr);
-end;
+uses AoWE;
 
 
 procedure TMessageDlg.FinishDialog;
@@ -93,6 +82,52 @@ begin
   FEvent := nil;
   if Assigned(Done) then Done(Log);
   if Log <> nil then Log.Release;
+end;
+
+procedure ResetMessageDialog(Dialog: TMessageDlg);
+begin
+  Dialog.YesNoPnl.Visible := False;
+  Dialog.YesNoCancelPnl.Visible := False;
+  Dialog.OKPnl.Visible := False;
+  Dialog.OKCancelPnl.Visible := False;
+  Dialog.MessageMemo.Items.Clear;
+  Dialog.MemoPnl.Visible := True;
+  Dialog.HeaderMemoPnl.Visible := False;
+  Dialog.TitleLbl.Text := TranslateRStr(MessageRStr);
+end;
+
+
+procedure ShowMessageEvent(Dialog: TMessageDlg; Event: TMessageEventLog; Done: TExecuteDoneEvent);
+var
+  Log: TMessageEventLog;
+begin
+  ResetMessageDialog(Dialog);
+  with Dialog do
+  begin
+    FDone := Done; FEvent := Event; FEvent.AddRef;
+    Log := FEvent;
+    TitleLbl.Text := Log.FTitle;
+    case Log.FLayout of
+      melNormal:
+      begin
+      MessageMemo.Items.Text := Log.FMessage.Text;
+      if Length(MessageMemo.Items.Text) < 80 then MessageMemo.Items.Insert(0, '');
+      end;
+      melHeader:
+      begin
+      MemoPnl.Visible := False; HeaderMemoPnl.Visible := True;
+      HeaderLbl.Text := Log.FHeader;
+      HeaderMemo.Items.Text := Log.FMessage.Text;
+      end;
+    end;
+    case Log.FButtons of
+      mebOK: OKPnl.Visible := True;
+      mebOKCancel: OKCancelPnl.Visible := True;
+      mebYesNo: YesNoPnl.Visible := True;
+      mebYesNoCancel: YesNoCancelPnl.Visible := True;
+    end;
+    Dlg.Visible := True;
+  end;
 end;
 
 

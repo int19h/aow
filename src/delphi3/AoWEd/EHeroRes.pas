@@ -78,9 +78,57 @@ type
   end;
 
 
+procedure RegisterHeroResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   AoWDlg, SelAbDlg, FaceSel;
+
+
+class function THeroResourceEditor.EditorClassID: Integer;
+begin Result := $20231; end;
+
+
+class procedure THeroResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin
+  THeroResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+end;
+
+
+procedure RegisterHeroResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(THeroResourceEditor);
+end;
+
+procedure THeroResourceEditForm.FormCreate;
+begin
+  inherited FormCreate;
+  FUpdating := False;
+  FHeroResource := THeroResource(FUnitResource);
+  MainPageControl.ActivePage := GeneralSheet;
+  FRaces := TRaceList.Create(nil);
+  FRaces.Update;
+  RaceBox.SetRaces(FRaces);
+  FPointsCaption := LevelPointsUsed.Caption;
+  LoadSettings;
+end;
+
+
+procedure THeroResourceEditForm.FormDestroy;
+begin
+  FRaces.Free;
+end;
+
+
+procedure THeroResourceEditForm.AbilityBtnClick;
+var Dlg: TAbilitySelectionDlg;
+begin
+  Dlg := TAbilitySelectionDlg.CreateSelection(FHeroResource.FAbilities, Self);
+  if Dlg.ShowModal = mrOK then FHeroResource.FAbilities.Assign(Dlg.FAbilityOwner, AoWEngine);
+  Dlg.Free;
+  FHeroResource.FAbilities.ListAbilities(AbilityListBox.Items);
+  LevelPointsChanged(Self);
+end;
 
 
 procedure THeroResourceEditForm.LoadSettings;
@@ -124,47 +172,6 @@ begin
       FHidden := DesignerOnlyBox.Checked;
     end;
 end;
-
-class function THeroResourceEditor.EditorClassID: Integer;
-begin Result := $20231; end;
-
-
-class procedure THeroResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin
-  THeroResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
-end;
-
-
-procedure THeroResourceEditForm.FormCreate;
-begin
-  inherited FormCreate;
-  FUpdating := False;
-  FHeroResource := THeroResource(FUnitResource);
-  MainPageControl.ActivePage := GeneralSheet;
-  FRaces := TRaceList.Create(nil);
-  FRaces.Update;
-  RaceBox.SetRaces(FRaces);
-  FPointsCaption := LevelPointsUsed.Caption;
-  LoadSettings;
-end;
-
-
-procedure THeroResourceEditForm.FormDestroy;
-begin
-  FRaces.Free;
-end;
-
-
-procedure THeroResourceEditForm.AbilityBtnClick;
-var Dlg: TAbilitySelectionDlg;
-begin
-  Dlg := TAbilitySelectionDlg.CreateSelection(FHeroResource.FAbilities, Self);
-  if Dlg.ShowModal = mrOK then FHeroResource.FAbilities.Assign(Dlg.FAbilityOwner, AoWEngine);
-  Dlg.Free;
-  FHeroResource.FAbilities.ListAbilities(AbilityListBox.Items);
-  LevelPointsChanged(Self);
-end;
-
 
 procedure THeroResourceEditForm.OKBtnClick;
 begin

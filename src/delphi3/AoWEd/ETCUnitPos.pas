@@ -40,7 +40,12 @@ type
   end;
 
 
+procedure RegisterUnitPositionEditor(AEngine: TEngine);
+
 implementation
+
+class function TUnitPositionEditor.EditorClassID: Integer;
+begin Result := $220103; end;
 
 class procedure TUnitPositionEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
@@ -50,6 +55,11 @@ end;
 class procedure TUnitPositionEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterUnitPositionEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TUnitPositionEditor);
 end;
 
 procedure TTCUnitPositionEditForm.FormCreate;
@@ -76,8 +86,4 @@ begin
   else Direction := 2;
   TUnitPositionHS(FMapObject).FDirection := Direction;
 end;
-
-class function TUnitPositionEditor.EditorClassID: Integer;
-begin Result := $220103; end;
-
 end.

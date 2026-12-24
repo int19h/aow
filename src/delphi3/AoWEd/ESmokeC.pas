@@ -34,13 +34,23 @@ type
   end;
 
 
+procedure RegisterSmokeCloudEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
+class function TSmokeCloudEditor.EditorClassID: Integer;
+begin Result := $21242; end;
+
 class procedure TSmokeCloudEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TSmokeCloudEditForm.vmt90(Obj, Done); end;
 
 class procedure TSmokeCloudEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterSmokeCloudEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TSmokeCloudEditor);
+end;
 
 procedure TSmokeCloudEditForm.FormCreate(Sender: TObject);
 begin
@@ -61,9 +71,5 @@ begin
   TSmokeCloud(FMapObject).FDrifting := MoveableCheck.Checked;
 end;
 
-
-
-class function TSmokeCloudEditor.EditorClassID: Integer;
-begin Result := $21242; end;
 
 end.

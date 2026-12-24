@@ -7,7 +7,7 @@ unit AoWPartyJoin;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, Dungeon;
 
 type
   TPartyJoinDlg = class;
@@ -52,26 +52,41 @@ type
     function ValidateJoin: Boolean;
     procedure FinishDialog;
     procedure DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-    published procedure PartyJoinDlgCreate; public  { draft }
-    published procedure PartyJoinDlgDestroy; public  { draft }
     published procedure LeftBtnClick; public  { draft }
     published procedure MiddleBtnClick; public  { draft }
     published procedure RightBtnClick; public  { draft }
+    published procedure PartyJoinDlgCreate; public  { draft }
+    published procedure PartyJoinDlgDestroy; public  { draft }
+    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public  { draft }
     published procedure CloseClick; public  { draft }
     published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
-    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public  { draft }
     published procedure DlgHide; public  { draft }
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public  { draft }
   end;
 
+
+procedure ResetPartyJoin(Dialog: TPartyJoinDlg);
+procedure UpdatePartyJoin(Dialog: TPartyJoinDlg);
+procedure ShowPartyJoin(Dialog: TPartyJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
+procedure ShowPrisonersJoin(Dialog: TPartyJoinDlg; Event: TPrisonersJoinEventLog; Done: TExecuteDoneEvent);
 
 var
   PartyJoinDlg: TPartyJoinDlg;
 
 implementation
 
-uses Engine, ImageLib, AoWWinMan, aowIntGfxMod, AOWControlWin, AoWUnitWindow;
+uses Engine, ImageLib, aowIntGfxMod, AOWControlWin, AoWUnitWindow, AoWWinMan;
+
+procedure TPartyJoinDlg.PartyJoinDlgCreate;
+begin
+  FUnits := TUnitUserList.Create(nil);
+end;
+
+procedure TPartyJoinDlg.PartyJoinDlgDestroy;
+begin
+  FUnits.Free;
+end;
 
 function TPartyJoinDlg.ValidateJoin: Boolean;
 begin
@@ -99,42 +114,57 @@ begin
   if Event <> nil then Event.Release;
 end;
 
-procedure TPartyJoinDlg.DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-var
-  Alignment: AoWE.TAlignment;
-  X, Y: Integer;
-  OldClip: TRect;
-  Info: TP2UnitShowInfo;
+procedure ResetPartyJoin(Dialog: TPartyJoinDlg);
 begin
-  if Index < FUnits.GetCount then
+  with Dialog do
   begin
-    OldClip := Surface.ClipRect;
-    Surface.ClipRect := R;
-    X := (R.Right + R.Left) div 2;
-    Y := (R.Top + R.Bottom) div 2;
-    Alignment := FUnits.GetUnit(Index).GetAlignment;
-    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
-      with IntGfxMod.UnitBGs[Integer(Alignment)] do
-        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
-    FillChar(Info, SizeOf(Info), 0);
-    Info.Direction := 3;
-    Info.Overlays := [uoHitPoints, uoRank];
-    FUnits.GetUnit(Index).ShowEx(X - 33, Y - 35, Surface, Info);
-    if (FSelection shr Index) and 1 = 0 then
-      with IntGfxMod.UnitBGs[7] do
-        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
-    Surface.ClipRect := OldClip;
+    LeftBtn.Visible := True; MiddleBtn.Visible := True; RightBtn.Visible := True;
+    Title.Text := TranslateRStr(PartyJoinRStr);
   end;
 end;
 
-procedure TPartyJoinDlg.PartyJoinDlgCreate;
+procedure UpdatePartyJoin(Dialog: TPartyJoinDlg);
 begin
-  FUnits := TUnitUserList.Create(nil);
+  with Dialog do
+    if ValidateJoin then
+    begin
+      FUnits.Clear;
+      FFaceUnit := AoWHSMap.FUnitControl.FindUnit(FJoinEvent.FFirstUnitID);
+      FJoinEvent.ListJoinUnits(FUnits, FSelection);
+      JoinMemo.Items.Text := FJoinEvent.FJoinMessage.Text;
+    end;
 end;
 
-procedure TPartyJoinDlg.PartyJoinDlgDestroy;
+procedure ShowPartyJoin(Dialog: TPartyJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
 begin
-  FUnits.Free;
+  ResetPartyJoin(Dialog);
+  with Dialog do
+  begin
+    Dlg.Visible := True;
+    FJoinEvent := Event; FJoinEvent.AddRef;
+    FDone := Done;
+    LeftBtn.Text := TranslateRStr(AcceptRStr);
+    MiddleBtn.Text := TranslateRStr(AttackRStr);
+    RightBtn.Text := TranslateRStr(CancelRStr);
+    UpdatePartyJoin(Dialog);
+    AoWHSMap.FTutorialControl.ShowMessage(70, True, True);
+  end;
+end;
+
+procedure ShowPrisonersJoin(Dialog: TPartyJoinDlg; Event: TPrisonersJoinEventLog; Done: TExecuteDoneEvent);
+begin
+  ResetPartyJoin(Dialog);
+  with Dialog do
+  begin
+    Dlg.Visible := True;
+    Title.Text := TranslateRStr(PrisonerLiberationRStr);
+    FJoinEvent := Event; FJoinEvent.AddRef;
+    FDone := Done;
+    LeftBtn.Text := TranslateRStr(AcceptRStr);
+    MiddleBtn.Visible := False;
+    RightBtn.Text := TranslateRStr(RejectRStr);
+    UpdatePartyJoin(Dialog);
+  end;
 end;
 
 procedure TPartyJoinDlg.LeftBtnClick;
@@ -176,6 +206,34 @@ begin
   begin
     General.PlayButtonSound(0);
     Dlg.Visible := False;
+  end;
+end;
+
+procedure TPartyJoinDlg.DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
+var
+  Alignment: AoWE.TAlignment;
+  X, Y: Integer;
+  OldClip: TRect;
+  Info: TP2UnitShowInfo;
+begin
+  if Index < FUnits.GetCount then
+  begin
+    OldClip := Surface.ClipRect;
+    Surface.ClipRect := R;
+    X := (R.Right + R.Left) div 2;
+    Y := (R.Top + R.Bottom) div 2;
+    Alignment := FUnits.GetUnit(Index).GetAlignment;
+    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
+      with IntGfxMod.UnitBGs[Integer(Alignment)] do
+        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
+    FillChar(Info, SizeOf(Info), 0);
+    Info.Direction := 3;
+    Info.Overlays := [uoHitPoints, uoRank];
+    FUnits.GetUnit(Index).ShowEx(X - 33, Y - 35, Surface, Info);
+    if (FSelection shr Index) and 1 = 0 then
+      with IntGfxMod.UnitBGs[7] do
+        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
+    Surface.ClipRect := OldClip;
   end;
 end;
 
@@ -235,6 +293,7 @@ procedure TPartyJoinDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShift
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
+
 
 
 end.

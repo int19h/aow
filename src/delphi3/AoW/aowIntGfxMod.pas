@@ -7,7 +7,7 @@ unit aowIntGfxMod;
 interface
 
 uses
-  Forms, ImageLib, AOWInterfaceImgLib;
+  Forms, ImageLib, AOWInterfaceImgLib, Classes;
 
 type
   TIntGfxMod = class;
@@ -70,7 +70,7 @@ type
 var
   IntGfxMod: TIntGfxMod;
 
-implementation uses Classes;
+implementation
 
 
 end.

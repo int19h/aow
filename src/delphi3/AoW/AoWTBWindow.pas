@@ -7,7 +7,7 @@ unit AoWTBWindow;
 interface
 
 uses
-  Forms, Dialogs, AoWIntStr, AoWCheckBox, AoWTC, AoWFrame, AoWPanel, MapCtrl, TurnButton, AoWEdit, AoWLabel, AoWImage, AoWMemo, AoWHTMLMemo, GFXE, IvMulti, AOWMenuBar, AoWButton, AoWWindow;
+  AoWIntStr, CheckLst, IvMulti, GFXE, AOWWinManager, AoWWindow, AOWMenuBar, AoWButton, AoWCheckBox, AoWTC, AoWFrame, AoWPanel, TurnButton, AoWEdit, AoWLabel, AoWImage, Forms, Classes;
 
 type
   TTBWindow = class;
@@ -120,7 +120,7 @@ var
 
 implementation
 
-uses SysUtils, Classes, Engine, ImageLib, AoWE, AOWWinManager, aowIntGfxMod, aowHelpWin, AOWGauge, AoWHScroll, AoWListBox, AoWRealm, AoWWinMan, AoWInfoWin, AoWPInfoWin, AoWRelations, AoWTCUnit, AoWMagic, AOWChatWin, AoWTCScanner, AoWSWindow, aowMapEvents, AOWControlWin, AoWUnitWindow, AoWPWindows, FontMod;
+uses AoWRealm, aowIntGfxMod, AoWPInfoWin, AoWMagic, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AoWRelations, AoWSWindow, aowMapEvents, AoWWinMan, AoWUnitWindow, AOWControlWin, AoWPWindows, FontMod, SysUtils, Engine, ImageLib, AoWE;
 
 procedure TTBWindow.TurnButtonAnimDone;
 begin
@@ -367,7 +367,7 @@ procedure TTBWindow.OV2BtnClick;
 begin
   General.PlayButtonSound(0);
   if AoWMagic.MagicWin.Dlg.Visible then HideMagic(MagicWin)
-  else aowMapEvents.ShowMagicWindow(MagicWin);
+  else AoWMagic.ShowMagicWindow(MagicWin);
 end;
 
 procedure TTBWindow.TCUnitBtnClick;

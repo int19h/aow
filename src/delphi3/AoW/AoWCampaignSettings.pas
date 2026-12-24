@@ -7,7 +7,7 @@ unit AoWCampaignSettings;
 interface
 
 uses
-  Forms, IvMulti, AoWButton, AoWComboBox, AoWFrame, AoWImage, AoWLabel, AoWVScroll, AoWWindow;
+  Forms, IvMulti, AoWButton, AoWComboBox, AoWFrame, AoWImage, AoWLabel, AoWVScroll, AoWWindow, Classes;
 
 type
   TCampaignSettingsDlg = class;
@@ -43,7 +43,7 @@ type
 var
   CampaignSettingsDlg: TCampaignSettingsDlg;
 
-implementation uses Classes, AoWE;
+implementation uses AoWE, AoWLeaderSetup, AoWTitleScene, AoWWinMan;
 
 procedure TCampaignSettingsDlg.DlgShow(Sender: TObject);
 var

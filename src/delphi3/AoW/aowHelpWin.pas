@@ -7,7 +7,7 @@ unit aowHelpWin;
 interface
 
 uses
-  Forms, IvMulti, EventLog, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWVScroll, AoWWindow;
+  Forms, IvMulti, EventLog, AoWButton, AoWImage, AoWLabel, AoWMemo, AoWVScroll, AoWWindow, Classes;
 
 type
   THelpWindow = class;
@@ -45,7 +45,7 @@ type
 
 var HelpWindow: THelpWindow; procedure ShowHelp(HelpID: Integer); { 0040471C }
 
-implementation uses Classes, AoWE, AoWComp;
+implementation uses AoWHTMLMemo, AoWE, AoWComp;
 
 
 
@@ -79,6 +79,16 @@ begin
   HelpWin.Visible := True;
 end;
 
+procedure THelpWindow.CloseBtnClick;
+begin
+  HelpWin.Visible := False;
+end;
+
+procedure THelpWindow.HelpWinHide;
+begin
+  FinishDialog;
+end;
+
 procedure ShowHelp(HelpID: Integer);
 var
   Lines: TStringList;
@@ -95,16 +105,6 @@ begin
   if (HelpWindow.HelpMemo.Items.Count > 0) and (HelpWindow.HelpMemo.Items[0] = '') then HelpWindow.HelpMemo.Items.Delete(0);
   HelpWindow.HelpWin.Visible := True;
   Lines.Free;
-end;
-
-procedure THelpWindow.CloseBtnClick;
-begin
-  HelpWin.Visible := False;
-end;
-
-procedure THelpWindow.HelpWinHide;
-begin
-  FinishDialog;
 end;
 
 procedure THelpWindow.HelpWinResize;

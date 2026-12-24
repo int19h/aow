@@ -40,7 +40,7 @@ var
 
 implementation
 
-uses ImageLib, Sound, aowIntGfxMod, AoWBaseWin, AoWResultsWin, AoWUnit, AoWCampaignJoin, AoWSelFactionWin, AoWTitleScene, AoWVideoDlg;
+uses ImageLib, Sound, AoWBaseWin, AoWResultsWin, AoWSelFactionWin, aowIntGfxMod, AoWUnit, AoWTitleScene, AoWVideoDlg;
 
 procedure TTitleWindow.TitleWinDrawSurface(Sender: TObject; Surface: TSurface; X, Y: Integer);
 var

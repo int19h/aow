@@ -26,12 +26,12 @@ type
     procedure ReleaseSound;
     procedure Finish;
     procedure Execute;
-    published procedure VideoPlayerStreamSound(Mode: TStreamSoundMode; Data: Pointer; DataSize: Integer); public
     published procedure WindowDrawSurfaceEx(Surface: TSurface; var Handled: Boolean); public
     published procedure WindowHide; public
     published procedure WindowUpdate; public
     published procedure WindowMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure WindowKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
+    published procedure VideoPlayerStreamSound(Mode: TStreamSoundMode; Data: Pointer; DataSize: Integer); public
   end;
 
 
@@ -40,7 +40,7 @@ var
 
 implementation
 
-uses Sound, Windows, ActiveX, AoWE, AoWUnit, AoWVideoDlg, AoWSoundDlg, AoWTitleScene, AoWReg, AOWWinManager;
+uses Sound, Windows, ActiveX, AoWE, AoWReg, AOWWinManager, AoWVideoDlg, AoWTitleScene, AoWSoundDlg, AoWUnit;
 
 procedure TIntroScene.InitializeSound;
 var

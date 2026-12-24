@@ -166,12 +166,11 @@ type
     procedure ShowResearchedEvent(Event: TPlayerMagicEventLog; Done: TExecuteDoneEvent);
     procedure ShowCasting(Activation: TActivateAbilityInfo);
     procedure ShowCombatCasting(Activation: TActivateAbilityInfo);
+    published procedure CancelClick; public
     published procedure SpellBookCreate; public
     published procedure SpellBookDestroy; public
-    published procedure CancelClick; public
     published procedure NextBtnClick; public
     published procedure PrevBtnClick; public
-    published procedure SpellIconDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure SelectSpellBtnClick(Sender: TObject); public
     published procedure GlobalBtnClick(Sender: TObject); public
     published procedure UnitBtnClick; public
@@ -180,6 +179,7 @@ type
     published procedure CastingBtnClick; public
     published procedure CancelCastingBtnClick; public
     published procedure FaceDraw(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure SpellIconDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure ResearchIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc); public
     published procedure CastingIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc); public
     published procedure CancelResearchBtnClick; public
@@ -195,7 +195,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, ImageLib, Sound, AoWTC, PageTurnCtrl, AoWUnit, AoWWinMan, AOWWinManager, AoWMagic, AOWMultiWin;
+uses Windows, SysUtils, ImageLib, Sound, AoWTC, PageTurnCtrl, AOWWinManager, AoWPowerDlg, AoWMagic, AoWUnit, AoWWinMan, AOWMultiWin;
 
 procedure TSpellBook.SpellBookCreate;
 var Defaults: TDoubleItem;
@@ -212,6 +212,293 @@ begin
   begin FActivation.Release; FActivation := nil; end;
   FPlayerPages.Free;
   FSpells.Free;
+end;
+
+procedure TSpellBook.ShowBook;
+begin
+  General.Manager.OverlayPriority := 49;
+  if (AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC) and AoWUnit.MainForm.DXDC.UseVideoMemory then
+    General.Manager.FDrawOverlay := False;
+  Dlg.Visible := True;
+end;
+
+procedure TSpellBook.FinishDialog;
+var Done: TExecuteDoneEvent; Event: TPlayerMagicEventLog;
+begin
+  PlaySample('SFX\INT\BOOKCLSE.WAV');
+  Done := FDone; Event := FEvent; FDone := nil; FEvent := nil;
+  if Assigned(Done) then Done(Event);
+  if Event <> nil then Event.Release;
+  General.Manager.OverlayPriority := 0;
+  General.Manager.FDrawOverlay := True;
+  MagicWin.Dlg.FDrawn := False;
+end;
+
+procedure TSpellBook.UnitChanged(U: TAbstractUnit);
+begin
+  if Dlg.Visible and ((U = nil) or ((FMode in [0, 1]) and (U = FHero))) then
+  begin UpdateSpellPages; UpdateInfoPages; end;
+end;
+
+procedure TSpellBook.PlayerChanged(Player: Shortint);
+begin
+  if Dlg.Visible and (Player = AoWHSMap.FSeatedPlayer) then
+  begin UpdateSpellPages; UpdateInfoPages; end;
+end;
+
+procedure TSpellBook.ShowSpellEntry(Spell: TSpell; Panel: TAOWPanel; Button: TAOWButton;
+  Name, SpellClass, Cost: TAOWLabel; Memo: TAOWMemo; Icon: TAOWImage);
+var Reason: string; Turns: Integer; Control: TPlayerMagicControl;
+begin
+  if Spell <> nil then
+
+  begin
+    Panel.Visible := True;
+    Name.Text := Spell.FSpellName;
+    SpellClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
+      TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+    if FMode = 2 then
+    begin
+      if Spell.FSpellControlTypes = [sctGlobal] then SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(GlobalRStr)
+      else if Spell.FSpellControlTypes = [sctCombat] then SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(CombatRStr)
+      else if Spell.FSpellControlTypes = [sctGlobal, sctCombat] then
+        SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(GlobalRStr) + '/' + TranslateRStr(CombatRStr);
+    end;
+    Memo.Items := Spell.FSpellText;
+    if FHero = nil then Cost.Text := AoWE.Format(TranslateRStr(CostXRStr), [Spell.FBaseManaCost])
+    else Cost.Text := AoWE.Format(TranslateRStr(CostXRStr), [FHero.CastingMana(Spell)]);
+    if ((FMode = 0) and (not (sctGlobal in Spell.FSpellControlTypes) or FHero.Casting)) or
+      ((FMode = 1) and (not (sctCombat in Spell.FSpellControlTypes) or FHero.Casting or
+      not FHero.CanCastSpellInstantly(Spell.FSpellID, Spell.FBaseManaCost, Reason))) or
+      ((FMode = 2) and (AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID <> 0)) then
+    begin
+      Memo.TextColor := $4C4C4C; Name.TextColor := $4C4C4C; SpellClass.TextColor := $4C4C4C; Cost.TextColor := $4C4C4C;
+      Button.Visible := False; Icon.Tag := Icon.Tag or $10;
+    end
+    else
+    begin
+      Memo.TextColor := $13243C; Name.TextColor := $13243C; SpellClass.TextColor := $5A2734; Cost.TextColor := $5A2734;
+      Button.Visible := True; Icon.Tag := Icon.Tag and $F;
+    end;
+    if Spell.FManaUpkeep > 0 then
+      Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(UpkeepXRStr), [Spell.FManaUpkeep]);
+    if FMode in [0, 1] then
+    begin
+      Turns := FHero.CastingTurns(Spell);
+      if Turns = 0 then Reason := TranslateRStr(InstantRStr)
+      else Reason := AoWE.Format(TranslateRStr(TurnsXRStr), [IntToStr(Turns)]);
+      Cost.Text := Cost.Text + ' ' + Reason;
+    end
+    else if (FMode = 2) or (FMode = 3) then
+    begin
+      Control := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl;
+      Turns := Control.ResearchTurns(Control.GetNetPowerToResearch, Spell.FResearchCost);
+      if Turns < 999 then Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(TurnsXRStr), [IntToStr(Turns)])
+      else Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(XTurnsRStr), ['?']);
+    end;
+  end else Panel.Visible := False;
+end;
+
+function TSpellBook.ValidateHero: Boolean;
+begin
+  if FActivation <> nil then
+  begin
+    FHero := THero(AoWHSMap.FUnitControl.FindUnit(FActivation.FUnitID));
+    Result := (FHero <> nil) and not (usKilled in FHero.FUnitStatus);
+  end
+  else Result := True;
+end;
+
+procedure TSpellBook.UpdateSpellPages;
+var I: Integer; Spell: TSpell;
+begin
+  if ValidateHero then
+  begin
+    case FMode of
+    2, 3:
+    begin
+      FSpells.Clear;
+      AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.ListResearchSpells(FSpells, [stCombat, stUnit, stGlobal]);
+      FSpells.SortOnLevel;
+      LeftHeader.Text := AoWE.Format(TranslateRStr(ResearchXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+      RightHeader.Text := AoWE.Format(TranslateRStr(ResearchXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+      LeftHeader.Text := TranslateRStr(ResearchSpellRStr); { Original overwrites the type-specific headers. }
+      RightHeader.Text := TranslateRStr(ResearchSpellRStr);
+    end;
+0:
+    begin
+      FSpells.Clear;
+      AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.ListSpells(FSpells, [FSpellType]);
+      FSpells.SortOnLevel;
+      LeftHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+      RightHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+    end;
+    1:
+    begin
+      FSpells.Clear;
+      AoWHSMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedPlayer).FMagicControl.ListSpells(FSpells, [FSpellType]);
+      FSpells.SortOnLevel;
+      LeftHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+      RightHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
+    end;
+    end; for I := FSpells.GetCount - 1 downto 0 do
+      if (FSpells.GetSpell(I).FSpellID >= 100) and (SpellTypes[FSpells.GetSpell(I).FSpellID] = fxNone) then FSpells.Delete(I);
+    Spell := FSpells.GetSpell(FPage * 8); ShowSpellEntry(Spell, S1Pnl, S1Btn, S1Spell, S1Class, S1Cost, S1Memo, S1Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 1); ShowSpellEntry(Spell, S2Pnl, S2Btn, S2Spell, S2Class, S2Cost, S2Memo, S2Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 2); ShowSpellEntry(Spell, S3Pnl, S3Btn, S3Spell, S3Class, S3Cost, S3Memo, S3Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 3); ShowSpellEntry(Spell, S4Pnl, S4Btn, S4Spell, S4Class, S4Cost, S4Memo, S4Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 4); ShowSpellEntry(Spell, S5Pnl, S5Btn, S5Spell, S5Class, S5Cost, S5Memo, S5Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 5); ShowSpellEntry(Spell, S6Pnl, S6Btn, S6Spell, S6Class, S6Cost, S6Memo, S6Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 6); ShowSpellEntry(Spell, S7Pnl, S7Btn, S7Spell, S7Class, S7Cost, S7Memo, S7Icn);
+    Spell := FSpells.GetSpell(FPage * 8 + 7); ShowSpellEntry(Spell, S8Pnl, S8Btn, S8Spell, S8Class, S8Cost, S8Memo, S8Icn);
+    if FMode = 0 then
+    begin
+      FPlayerPages.Count := AoWHSMap.FSeatedPlayer + 1;
+      FPlayerPages.List^[AoWHSMap.FSeatedPlayer].A := Ord(FSpellType);
+      FPlayerPages.List^[AoWHSMap.FSeatedPlayer].B := FPage;
+    end;
+    if FPageKind = 1 then
+    begin
+      NextBtn.Visible := FSpells.GetCount - (FPage + 1) * 8 > 0;
+      PrevBtn.Visible := FPage <> 0;
+    end;
+  end else Dlg.Visible := False;
+end;
+
+procedure TSpellBook.UpdateInfoPages;
+var Player: Shortint; Leader: TLeader; I: Integer; Button: TAOWButton;
+  Control: TPlayerMagicControl; Spell: TSpell;
+begin
+  if ValidateHero then
+  begin
+    if FMode = 1 then Player := AoWCombatMap.FSeatedPlayer else Player := AoWHSMap.FSeatedPlayer;
+    Leader := AoWHSMap.FPlayers.GetPlayers(Player).FLeader;
+    for I := 0 to 6 do
+    begin
+      case I of
+        0: Button := Sel1; 1: Button := Sel2; 2: Button := Sel3; 3: Button := Sel4;
+        4: Button := Sel5; 5: Button := Sel6; 6: Button := Sel7;
+      else Button := nil; end;
+      if I < Leader.GetSphereCount then
+      begin
+        Button.Visible := True;
+        case Integer(Leader.GetSpheres(I)) and $7F of
+          1: begin Button.ILIndexDown := 28; Button.ILIndexLit := 29; Button.ILIndexUp := 27; end;
+          5: begin Button.ILIndexDown := 43; Button.ILIndexLit := 44; Button.ILIndexUp := 42; end;
+          3: begin Button.ILIndexDown := 34; Button.ILIndexLit := 35; Button.ILIndexUp := 33; end;
+          4: begin Button.ILIndexDown := 37; Button.ILIndexLit := 38; Button.ILIndexUp := 36; end;
+          6: begin Button.ILIndexDown := 40; Button.ILIndexLit := 41; Button.ILIndexUp := 39; end;
+          2: begin Button.ILIndexDown := 31; Button.ILIndexLit := 32; Button.ILIndexUp := 30; end;
+        end;
+      end
+      else Button.Visible := False;
+    end;
+    NameLbl.Text := FHero.FHeroName;
+    ManaPoolLbl.Text := TranslateRStr(ManaPoolRStr) + ': ' + IntToStr(AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FMana);
+    CastingPointsLbl.Text := TranslateRStr(CastingPointsRStr) + ': ' + IntToStr(FHero.GetCastingPoints) + '/' + IntToStr(FHero.GetCastingPointsMax);
+    ResearchManaPoolLbl.Text := ManaPoolLbl.Text;
+    ResearchPointsLbl.Text := TranslateRStr(ResearchPointsRStr) + ': ' +
+      IntToStr(AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.GetNetPowerToResearch);
+    if FMode in [2, 3] then
+    begin
+      CurrentPointsLbl.Text := ''; CastingPointsMaxLbl.Text := '';
+      SpellBookLbl.Visible := False; ResearchBookLbl.Visible := True; CastingPage.Visible := False;
+      Control := AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl;
+      if Control.FResearchSpellID <> 0 then
+      begin
+        ResearchPnl.Visible := True; ResearchNone.Visible := False;
+        Spell := AoWHSSet.FSpellControl.GetSpell(Control.FResearchSpellID);
+        ResearchLbl.Text := TranslateRStr(CurrentlyResearchingRStr) + ':';
+        ResearchMemo.Items := Spell.FSpellText; ResearchName.Text := Spell.FSpellName;
+        ResearchClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
+          TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+        ResearchCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(FHero.CastingMana(Spell)) + ' ' + TranslateRStr(ManaRStr);
+        if Control.GetResearchTurnsLeft < 999 then
+          ResearchStatus.Text := FmtTurnsLeftStr(Control.GetResearchTurnsLeft)
+        else ResearchStatus.Text := AoWE.Format(TranslateRStr(XTurnsRStr), ['?']);
+        CancelResearchBtn.Text := TranslateRStr(CancelRStr);
+        ResearchStatus.Visible := True;
+      end
+      else
+      begin
+        if FMode = 3 then
+        begin
+          ResearchPnl.Visible := True; ResearchNone.Visible := False;
+          Spell := AoWHSSet.FSpellControl.GetSpell(FResearchedSpell);
+          ResearchLbl.Text := TranslateRStr(ResearchedRStr) + ':';
+          ResearchMemo.Items := Spell.FSpellText;
+          ResearchName.Text := Spell.FSpellName;
+          ResearchClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
+            TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+          ResearchCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(Spell.FBaseManaCost) + ' ' + TranslateRStr(ManaRStr);
+          ResearchStatus.Visible := False;
+          CancelResearchBtn.Text := TranslateRStr(ResearchRStr);
+          CancelResearchBtn.ToolTipText.Text := TranslateRStr(ResearchNewSpellRStr);
+        end
+        else
+        begin
+          ResearchPnl.Visible := False; ResearchNone.Visible := True;
+          CancelResearchBtn.Text := TranslateRStr(ResearchRStr);
+          CancelResearchBtn.ToolTipText.Text := TranslateRStr(CancelSpellResearchRStr);
+        end;
+      end;
+    end
+    else if FMode in [0, 1] then
+    begin
+      CurrentPointsLbl.Text := IntToStr(FHero.GetCastingPoints);
+      CastingPointsMaxLbl.Text := IntToStr(FHero.GetCastingPointsMax);
+      SpellBookLbl.Visible := True; ResearchBookLbl.Visible := False; ResearchPage.Visible := False;
+      if FHero.Casting then
+      begin
+        NoneCastingLbl.Visible := False;
+        Spell := AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID);
+        CastingSpell.Text := Spell.FSpellName;
+        CastingClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
+          TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+        CastingCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(FHero.FCastingProgress) + ' ' + TranslateRStr(ManaRStr);
+        CastingMemo.Items := Spell.FSpellText;
+        CastingStatus.Text := '(' + FmtTurnsLeftStr(FHero.CastingTurnsLeft) + ')';
+        CastingPnl.Visible := True;
+        if FHero.CastingReady then
+        begin CastingBtn.Visible := True; CastingStatus.Text := TranslateRStr(CastingReadyRStr); end
+        else
+        begin
+          CastingBtn.Visible := False;
+          CastingStatus.Text := '(' + FmtTurnsLeftStr(FHero.CastingTurnsLeft) + ')';
+        end;
+      end
+      else
+      begin CastingPnl.Visible := False; NoneCastingLbl.Visible := True; end;
+    end else begin CastingPnl.Visible := False; NoneCastingLbl.Visible := True; end;
+  end;
+end;
+
+procedure TSpellBook.SetPageKind(Kind: Byte);
+begin
+  FPageKind := Kind;
+  LeftSpellPage.Visible := Kind = 1;
+  RightSpellPage.Visible := Kind = 1;
+  LeftInfoPage.Visible := Kind = 0;
+  RightInfoPage.Visible := Kind = 0;
+  case Kind of
+    1: begin
+      NextBtn.Visible := FSpells.GetCount - (FPage + 1) * 8 > 0;
+      PrevBtn.Visible := FPage <> 0;
+    end;
+    0: begin NextBtn.Visible := False; PrevBtn.Visible := False; end;
+  end;
+end;
+
+procedure TSpellBook.Reset;
+begin
+  if FActivation <> nil then
+  begin FActivation.Release; FActivation := nil; end;
+  FSpells.Clear; FPage := 0; FHero := nil;
+  ResearchPage.Visible := True; CastingPage.Visible := True;
+  GlobalBtn.Visible := True;
+  GlobalBtn.ILIndexDown := 17; GlobalBtn.ILIndexLit := 18; GlobalBtn.ILIndexUp := 16;
+  CombatBtn.Visible := True; UnitBtn.Visible := True; InfoBtn.Visible := True;
+  CurrentPointsLbl.Visible := True; CastingPointsMaxLbl.Visible := True; Line.Visible := True;
 end;
 
 procedure TSpellBook.CancelClick;
@@ -292,166 +579,6 @@ begin
     Dlg.StartAnim(ptmRight);
     PlaySample('Sfx\Int\Pagef1.wav');
     SetPageKind(0);
-  end;
-end;
-
-procedure TSpellBook.CastingBtnClick;
-var Reason: string;
-begin
-  General.PlayButtonSound(0);
-  if ValidateHero then
-  begin
-    case FMode of
-      0: if FHero.CastSpell(FHero.FCastingSpellID, Reason) then Dlg.Visible := False
-         else AoWHSMap.ShowWarning(Reason);
-      1: SelectSpell(AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID));
-    end;
-  end;
-end;
-
-procedure TSpellBook.CancelCastingBtnClick;
-begin
-  General.PlayButtonSound(0);
-  if ValidateHero then FHero.CancelCasting;
-end;
-
-procedure TSpellBook.FaceDraw(Sender: TObject; SD: TSurfaceDesc);
-var R: TRect;
-begin
-  with TAOWImage(Sender) do
-    R := Rect(LeftInfoPage.WinLeft + WinLeft, LeftInfoPage.WinTop + WinTop,
-      LeftInfoPage.WinLeft + WinLeft + WinWidth,
-      LeftInfoPage.WinTop + WinTop + WinHeight);
-  FHero.GetFace.ShowStretched(R, SD);
-end;
-
-procedure TSpellBook.ResearchIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc); { Tried cast sender with and coordinate order; cast sender and coordinate identity; opaque Sender and explicit image with cast; coordinate order; named parent window local for coordinate computation; no exact match. }
-var Spell: TSpell; X: Integer;
-begin
-  Spell := AoWHSSet.FSpellControl.GetSpell(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID);
-  if (Spell = nil) and (FMode = 3) then Spell := AoWHSSet.FSpellControl.GetSpell(FResearchedSpell);
-  if Spell <> nil then with Sender do
-  begin
-    X := FAOWWindow.WinLeft;
-    Spell.FCastImages.Show(10, WinLeft + X, FAOWWindow.WinTop + WinTop, 0, SD);
-  end;
-end;
-
-procedure TSpellBook.CastingIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc); { Tried cast sender with and coordinate order; cast sender and coordinate identity; opaque Sender and explicit image with cast; coordinate order; named parent window local for coordinate computation; no exact match. }
-var Spell: TSpell; X: Integer;
-begin
-  if FHero <> nil then
-    if FHero.Casting then
-    begin
-      Spell := AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID);
-      if Spell <> nil then with Sender do
-      begin
-        X := FAOWWindow.WinLeft;
-        Spell.FCastImages.Show(10, WinLeft + X, FAOWWindow.WinTop + WinTop, 0, SD);
-      end;
-    end;
-end;
-
-procedure TSpellBook.CancelResearchBtnClick;
-var Control: TPlayerMagicControl;
-begin
-  General.PlayButtonSound(0);
-  if ValidateHero then
-  begin
-    Control := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl;
-    if Control.FResearchSpellID <> 0 then Control.ResearchSpell(0) else GlobalBtnClick(Self);
-  end;
-end;
-
-procedure TSpellBook.Sel1Click;
-begin General.PlayButtonSound(0); end;
-
-procedure TSpellBook.DlgHide;
-begin FinishDialog; end;
-
-procedure TSpellBook.DlgUpdate;
-begin
-  if Dlg.Visible then
-    if not ValidateHero then Dlg.Visible := False;
-end;
-
-procedure TSpellBook.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  if Key = VK_ESCAPE then
-  begin
-    if (AoWHSMap.FCombatMap <> nil) and (General.FCombatUnit <> nil) then
-      General.FCombatUnit.SelectAbility(-1);
-    Dlg.Visible := False;
-  end;
-end;
-
-procedure TSpellBook.ShowBook;
-begin
-  General.Manager.OverlayPriority := 49;
-  if (AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC) and AoWUnit.MainForm.DXDC.UseVideoMemory then
-    General.Manager.FDrawOverlay := False;
-  Dlg.Visible := True;
-end;
-
-procedure TSpellBook.FinishDialog;
-var Done: TExecuteDoneEvent; Event: TPlayerMagicEventLog;
-begin
-  PlaySample('SFX\INT\BOOKCLSE.WAV');
-  Done := FDone; Event := FEvent; FDone := nil; FEvent := nil;
-  if Assigned(Done) then Done(Event);
-  if Event <> nil then Event.Release;
-  General.Manager.OverlayPriority := 0;
-  General.Manager.FDrawOverlay := True;
-  MagicWin.Dlg.FDrawn := False;
-end;
-
-function TSpellBook.ValidateHero: Boolean;
-begin
-  if FActivation <> nil then
-  begin
-    FHero := THero(AoWHSMap.FUnitControl.FindUnit(FActivation.FUnitID));
-    Result := (FHero <> nil) and not (usKilled in FHero.FUnitStatus);
-  end
-  else Result := True;
-end;
-
-procedure TSpellBook.PlayerChanged(Player: Shortint);
-begin
-  if Dlg.Visible and (Player = AoWHSMap.FSeatedPlayer) then
-  begin UpdateSpellPages; UpdateInfoPages; end;
-end;
-
-procedure TSpellBook.UnitChanged(U: TAbstractUnit);
-begin
-  if Dlg.Visible and ((U = nil) or ((FMode in [0, 1]) and (U = FHero))) then
-  begin UpdateSpellPages; UpdateInfoPages; end;
-end;
-
-procedure TSpellBook.Reset;
-begin
-  if FActivation <> nil then
-  begin FActivation.Release; FActivation := nil; end;
-  FSpells.Clear; FPage := 0; FHero := nil;
-  ResearchPage.Visible := True; CastingPage.Visible := True;
-  GlobalBtn.Visible := True;
-  GlobalBtn.ILIndexDown := 17; GlobalBtn.ILIndexLit := 18; GlobalBtn.ILIndexUp := 16;
-  CombatBtn.Visible := True; UnitBtn.Visible := True; InfoBtn.Visible := True;
-  CurrentPointsLbl.Visible := True; CastingPointsMaxLbl.Visible := True; Line.Visible := True;
-end;
-
-procedure TSpellBook.SetPageKind(Kind: Byte);
-begin
-  FPageKind := Kind;
-  LeftSpellPage.Visible := Kind = 1;
-  RightSpellPage.Visible := Kind = 1;
-  LeftInfoPage.Visible := Kind = 0;
-  RightInfoPage.Visible := Kind = 0;
-  case Kind of
-    1: begin
-      NextBtn.Visible := FSpells.GetCount - (FPage + 1) * 8 > 0;
-      PrevBtn.Visible := FPage <> 0;
-    end;
-    0: begin NextBtn.Visible := False; PrevBtn.Visible := False; end;
   end;
 end;
 
@@ -582,220 +709,107 @@ begin
   else Reset;
 end;
 
-procedure TSpellBook.UpdateSpellPages;
-var I: Integer; Spell: TSpell;
+procedure TSpellBook.CastingBtnClick;
+var Reason: string;
 begin
+  General.PlayButtonSound(0);
   if ValidateHero then
   begin
     case FMode of
-    2, 3:
-    begin
-      FSpells.Clear;
-      AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.ListResearchSpells(FSpells, [stCombat, stUnit, stGlobal]);
-      FSpells.SortOnLevel;
-      LeftHeader.Text := AoWE.Format(TranslateRStr(ResearchXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-      RightHeader.Text := AoWE.Format(TranslateRStr(ResearchXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-      LeftHeader.Text := TranslateRStr(ResearchSpellRStr); { Original overwrites the type-specific headers. }
-      RightHeader.Text := TranslateRStr(ResearchSpellRStr);
+      0: if FHero.CastSpell(FHero.FCastingSpellID, Reason) then Dlg.Visible := False
+         else AoWHSMap.ShowWarning(Reason);
+      1: SelectSpell(AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID));
     end;
-0:
-    begin
-      FSpells.Clear;
-      AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.ListSpells(FSpells, [FSpellType]);
-      FSpells.SortOnLevel;
-      LeftHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-      RightHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-    end;
-    1:
-    begin
-      FSpells.Clear;
-      AoWHSMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedPlayer).FMagicControl.ListSpells(FSpells, [FSpellType]);
-      FSpells.SortOnLevel;
-      LeftHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-      RightHeader.Text := AoWE.Format(TranslateRStr(CastXSpellRStr), [TranslateRStr(TSpellTypeRStr[FSpellType])]);
-    end;
-    end; for I := FSpells.GetCount - 1 downto 0 do
-      if (FSpells.GetSpell(I).FSpellID >= 100) and (SpellTypes[FSpells.GetSpell(I).FSpellID] = fxNone) then FSpells.Delete(I);
-    Spell := FSpells.GetSpell(FPage * 8); ShowSpellEntry(Spell, S1Pnl, S1Btn, S1Spell, S1Class, S1Cost, S1Memo, S1Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 1); ShowSpellEntry(Spell, S2Pnl, S2Btn, S2Spell, S2Class, S2Cost, S2Memo, S2Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 2); ShowSpellEntry(Spell, S3Pnl, S3Btn, S3Spell, S3Class, S3Cost, S3Memo, S3Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 3); ShowSpellEntry(Spell, S4Pnl, S4Btn, S4Spell, S4Class, S4Cost, S4Memo, S4Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 4); ShowSpellEntry(Spell, S5Pnl, S5Btn, S5Spell, S5Class, S5Cost, S5Memo, S5Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 5); ShowSpellEntry(Spell, S6Pnl, S6Btn, S6Spell, S6Class, S6Cost, S6Memo, S6Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 6); ShowSpellEntry(Spell, S7Pnl, S7Btn, S7Spell, S7Class, S7Cost, S7Memo, S7Icn);
-    Spell := FSpells.GetSpell(FPage * 8 + 7); ShowSpellEntry(Spell, S8Pnl, S8Btn, S8Spell, S8Class, S8Cost, S8Memo, S8Icn);
-    if FMode = 0 then
-    begin
-      FPlayerPages.Count := AoWHSMap.FSeatedPlayer + 1;
-      FPlayerPages.List^[AoWHSMap.FSeatedPlayer].A := Ord(FSpellType);
-      FPlayerPages.List^[AoWHSMap.FSeatedPlayer].B := FPage;
-    end;
-    if FPageKind = 1 then
-    begin
-      NextBtn.Visible := FSpells.GetCount - (FPage + 1) * 8 > 0;
-      PrevBtn.Visible := FPage <> 0;
-    end;
-  end else Dlg.Visible := False;
+  end;
 end;
 
-procedure TSpellBook.ShowSpellEntry(Spell: TSpell; Panel: TAOWPanel; Button: TAOWButton;
-  Name, SpellClass, Cost: TAOWLabel; Memo: TAOWMemo; Icon: TAOWImage);
-var Reason: string; Turns: Integer; Control: TPlayerMagicControl;
+procedure TSpellBook.CancelCastingBtnClick;
 begin
-  if Spell <> nil then
+  General.PlayButtonSound(0);
+  if ValidateHero then FHero.CancelCasting;
+end;
 
+procedure TSpellBook.FaceDraw(Sender: TObject; SD: TSurfaceDesc);
+var R: TRect;
+begin
+  with TAOWImage(Sender) do
+    R := Rect(LeftInfoPage.WinLeft + WinLeft, LeftInfoPage.WinTop + WinTop,
+      LeftInfoPage.WinLeft + WinLeft + WinWidth,
+      LeftInfoPage.WinTop + WinTop + WinHeight);
+  FHero.GetFace.ShowStretched(R, SD);
+end;
+
+procedure TSpellBook.ResearchIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc);
+var
+  Spell: TSpell;
+  X, Y: Integer;
+  Img: TAOWImage;
+begin
+  Spell := AoWHSSet.FSpellControl.GetSpell(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID);
+  if (Spell = nil) and (FMode = 3) then
   begin
-    Panel.Visible := True;
-    Name.Text := Spell.FSpellName;
-    SpellClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
-      TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
-    if FMode = 2 then
+    repeat Self := Self until True;
+    Spell := AoWHSSet.FSpellControl.GetSpell(FResearchedSpell);
+  end;
+  repeat Spell := Spell until True;
+  if Spell <> nil then
+  begin
+    Img := Sender;
+    with Img do
     begin
-      if Spell.FSpellControlTypes = [sctGlobal] then SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(GlobalRStr)
-      else if Spell.FSpellControlTypes = [sctCombat] then SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(CombatRStr)
-      else if Spell.FSpellControlTypes = [sctGlobal, sctCombat] then
-        SpellClass.Text := SpellClass.Text + ', ' + TranslateRStr(GlobalRStr) + '/' + TranslateRStr(CombatRStr);
+      X := FAOWWindow.WinLeft;
+      Y := FAOWWindow.WinTop + WinTop;
+      Spell.FCastImages.Show(10, WinLeft + X, Y, 0, SD);
+      repeat Sender := Sender until True;
     end;
-    Memo.Items := Spell.FSpellText;
-    if FHero = nil then Cost.Text := AoWE.Format(TranslateRStr(CostXRStr), [Spell.FBaseManaCost])
-    else Cost.Text := AoWE.Format(TranslateRStr(CostXRStr), [FHero.CastingMana(Spell)]);
-    if ((FMode = 0) and (not (sctGlobal in Spell.FSpellControlTypes) or FHero.Casting)) or
-      ((FMode = 1) and (not (sctCombat in Spell.FSpellControlTypes) or FHero.Casting or
-      not FHero.CanCastSpellInstantly(Spell.FSpellID, Spell.FBaseManaCost, Reason))) or
-      ((FMode = 2) and (AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID <> 0)) then
-    begin
-      Memo.TextColor := $4C4C4C; Name.TextColor := $4C4C4C; SpellClass.TextColor := $4C4C4C; Cost.TextColor := $4C4C4C;
-      Button.Visible := False; Icon.Tag := Icon.Tag or $10;
-    end
-    else
-    begin
-      Memo.TextColor := $13243C; Name.TextColor := $13243C; SpellClass.TextColor := $5A2734; Cost.TextColor := $5A2734;
-      Button.Visible := True; Icon.Tag := Icon.Tag and $F;
-    end;
-    if Spell.FManaUpkeep > 0 then
-      Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(UpkeepXRStr), [Spell.FManaUpkeep]);
-    if FMode in [0, 1] then
-    begin
-      Turns := FHero.CastingTurns(Spell);
-      if Turns = 0 then Reason := TranslateRStr(InstantRStr)
-      else Reason := AoWE.Format(TranslateRStr(TurnsXRStr), [IntToStr(Turns)]);
-      Cost.Text := Cost.Text + ' ' + Reason;
-    end
-    else if (FMode = 2) or (FMode = 3) then
-    begin
-      Control := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl;
-      Turns := Control.ResearchTurns(Control.GetNetPowerToResearch, Spell.FResearchCost);
-      if Turns < 999 then Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(TurnsXRStr), [IntToStr(Turns)])
-      else Cost.Text := Cost.Text + ' ' + AoWE.Format(TranslateRStr(XTurnsRStr), ['?']);
-    end;
-  end else Panel.Visible := False;
+  end;
 end;
 
-procedure TSpellBook.UpdateInfoPages;
-var Player: Shortint; Leader: TLeader; I: Integer; Button: TAOWButton;
-  Control: TPlayerMagicControl; Spell: TSpell;
+procedure TSpellBook.CastingIcnDraw(Sender: TAOWImage; SD: TSurfaceDesc);
+var Spell: TSpell; X, Y: Integer;
 begin
+  if FHero <> nil then
+    if FHero.Casting then
+    begin
+      Spell := AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID);
+      if Spell <> nil then with TAOWImage(Sender) do
+      begin
+        X := FAOWWindow.WinLeft; Y := FAOWWindow.WinTop + WinTop;
+        Spell.FCastImages.Show(10, X + WinLeft, Y, 0, SD);
+      end;
+    end;
+end;
+
+procedure TSpellBook.CancelResearchBtnClick;
+var Control: TPlayerMagicControl;
+begin
+  General.PlayButtonSound(0);
   if ValidateHero then
   begin
-    if FMode = 1 then Player := AoWCombatMap.FSeatedPlayer else Player := AoWHSMap.FSeatedPlayer;
-    Leader := AoWHSMap.FPlayers.GetPlayers(Player).FLeader;
-    for I := 0 to 6 do
-    begin
-      case I of
-        0: Button := Sel1; 1: Button := Sel2; 2: Button := Sel3; 3: Button := Sel4;
-        4: Button := Sel5; 5: Button := Sel6; 6: Button := Sel7;
-      else Button := nil; end;
-      if I < Leader.GetSphereCount then
-      begin
-        Button.Visible := True;
-        case Integer(Leader.GetSpheres(I)) and $7F of
-          1: begin Button.ILIndexDown := 28; Button.ILIndexLit := 29; Button.ILIndexUp := 27; end;
-          5: begin Button.ILIndexDown := 43; Button.ILIndexLit := 44; Button.ILIndexUp := 42; end;
-          3: begin Button.ILIndexDown := 34; Button.ILIndexLit := 35; Button.ILIndexUp := 33; end;
-          4: begin Button.ILIndexDown := 37; Button.ILIndexLit := 38; Button.ILIndexUp := 36; end;
-          6: begin Button.ILIndexDown := 40; Button.ILIndexLit := 41; Button.ILIndexUp := 39; end;
-          2: begin Button.ILIndexDown := 31; Button.ILIndexLit := 32; Button.ILIndexUp := 30; end;
-        end;
-      end
-      else Button.Visible := False;
-    end;
-    NameLbl.Text := FHero.FHeroName;
-    ManaPoolLbl.Text := TranslateRStr(ManaPoolRStr) + ': ' + IntToStr(AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FMana);
-    CastingPointsLbl.Text := TranslateRStr(CastingPointsRStr) + ': ' + IntToStr(FHero.GetCastingPoints) + '/' + IntToStr(FHero.GetCastingPointsMax);
-    ResearchManaPoolLbl.Text := ManaPoolLbl.Text;
-    ResearchPointsLbl.Text := TranslateRStr(ResearchPointsRStr) + ': ' +
-      IntToStr(AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.GetNetPowerToResearch);
-    if FMode in [2, 3] then
-    begin
-      CurrentPointsLbl.Text := ''; CastingPointsMaxLbl.Text := '';
-      SpellBookLbl.Visible := False; ResearchBookLbl.Visible := True; CastingPage.Visible := False;
-      Control := AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl;
-      if Control.FResearchSpellID <> 0 then
-      begin
-        ResearchPnl.Visible := True; ResearchNone.Visible := False;
-        Spell := AoWHSSet.FSpellControl.GetSpell(Control.FResearchSpellID);
-        ResearchLbl.Text := TranslateRStr(CurrentlyResearchingRStr) + ':';
-        ResearchMemo.Items := Spell.FSpellText; ResearchName.Text := Spell.FSpellName;
-        ResearchClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
-          TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
-        ResearchCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(FHero.CastingMana(Spell)) + ' ' + TranslateRStr(ManaRStr);
-        if Control.GetResearchTurnsLeft < 999 then
-          ResearchStatus.Text := FmtTurnsLeftStr(Control.GetResearchTurnsLeft)
-        else ResearchStatus.Text := AoWE.Format(TranslateRStr(XTurnsRStr), ['?']);
-        CancelResearchBtn.Text := TranslateRStr(CancelRStr);
-        ResearchStatus.Visible := True;
-      end
-      else
-      begin
-        if FMode = 3 then
-        begin
-          ResearchPnl.Visible := True; ResearchNone.Visible := False;
-          Spell := AoWHSSet.FSpellControl.GetSpell(FResearchedSpell);
-          ResearchLbl.Text := TranslateRStr(ResearchedRStr) + ':';
-          ResearchMemo.Items := Spell.FSpellText;
-          ResearchName.Text := Spell.FSpellName;
-          ResearchClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
-            TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
-          ResearchCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(Spell.FBaseManaCost) + ' ' + TranslateRStr(ManaRStr);
-          ResearchStatus.Visible := False;
-          CancelResearchBtn.Text := TranslateRStr(ResearchRStr);
-          CancelResearchBtn.ToolTipText.Text := TranslateRStr(ResearchNewSpellRStr);
-        end
-        else
-        begin
-          ResearchPnl.Visible := False; ResearchNone.Visible := True;
-          CancelResearchBtn.Text := TranslateRStr(ResearchRStr);
-          CancelResearchBtn.ToolTipText.Text := TranslateRStr(CancelSpellResearchRStr);
-        end;
-      end;
-    end
-    else if FMode in [0, 1] then
-    begin
-      CurrentPointsLbl.Text := IntToStr(FHero.GetCastingPoints);
-      CastingPointsMaxLbl.Text := IntToStr(FHero.GetCastingPointsMax);
-      SpellBookLbl.Visible := True; ResearchBookLbl.Visible := False; ResearchPage.Visible := False;
-      if FHero.Casting then
-      begin
-        NoneCastingLbl.Visible := False;
-        Spell := AoWHSSet.FSpellControl.GetSpell(FHero.FCastingSpellID);
-        CastingSpell.Text := Spell.FSpellName;
-        CastingClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
-          TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
-        CastingCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(FHero.FCastingProgress) + ' ' + TranslateRStr(ManaRStr);
-        CastingMemo.Items := Spell.FSpellText;
-        CastingStatus.Text := '(' + FmtTurnsLeftStr(FHero.CastingTurnsLeft) + ')';
-        CastingPnl.Visible := True;
-        if FHero.CastingReady then
-        begin CastingBtn.Visible := True; CastingStatus.Text := TranslateRStr(CastingReadyRStr); end
-        else
-        begin
-          CastingBtn.Visible := False;
-          CastingStatus.Text := '(' + FmtTurnsLeftStr(FHero.CastingTurnsLeft) + ')';
-        end;
-      end
-      else
-      begin CastingPnl.Visible := False; NoneCastingLbl.Visible := True; end;
-    end else begin CastingPnl.Visible := False; NoneCastingLbl.Visible := True; end;
+    Control := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl;
+    if Control.FResearchSpellID <> 0 then Control.ResearchSpell(0) else GlobalBtnClick(Self);
+  end;
+end;
+
+procedure TSpellBook.Sel1Click;
+begin General.PlayButtonSound(0); end;
+
+procedure TSpellBook.DlgHide;
+begin FinishDialog; end;
+
+procedure TSpellBook.DlgUpdate;
+begin
+  if Dlg.Visible then
+    if not ValidateHero then Dlg.Visible := False;
+end;
+
+procedure TSpellBook.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_ESCAPE then
+  begin
+    if (AoWHSMap.FCombatMap <> nil) and (General.FCombatUnit <> nil) then
+      General.FCombatUnit.SelectAbility(-1);
+    Dlg.Visible := False;
   end;
 end;
 

@@ -48,12 +48,14 @@ type
   end;
 
 
+procedure ShowCityNegotiation(Dialog: TCityJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
+
 var
   CityJoinDlg: TCityJoinDlg;
 
 implementation
 
-uses ImageLib, AoWWinMan;
+uses ImageLib, City, HSEngine, AoWWinMan;
 
 procedure TCityJoinDlg.FinishDialog;
 var
@@ -66,6 +68,31 @@ begin
   FEvent := nil;
   if Assigned(Done) then Done(Log);
   if Log <> nil then Log.Release;
+end;
+
+
+
+procedure ShowCityNegotiation(Dialog: TCityJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
+var
+  Log: TNegotiateRequestEventLog;
+  Town: TCity;
+begin
+  with Dialog do
+  begin
+    FDone := Done;
+    FEvent := Event;
+    FEvent.AddRef;
+    Log := FEvent;
+    Memo.Items.Text := Log.FJoinMessage.Text;
+    ApproachLbl.Text := Log.FText;
+    Town := TCity(AoWHSMap.MapContainer.GetField(Log.FX, Log.FY, Log.FL).FindNoneTransparentHS(TCity));
+    FRace := Town.FRace;
+    CityPicLine.ImageTop := Town.GetTopCityActionImage(caNone);
+    CityPicLine.ImageMiddle := Town.GetMiddleCityActionImage(caNone);
+    CityPicLine.ImageBottom := Town.GetBottomCityActionImage(caNone);
+    Dlg.Visible := True;
+    AoWHSMap.FTutorialControl.ShowMessage(62, True, True);
+  end;
 end;
 
 
@@ -117,6 +144,5 @@ procedure TCityJoinDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
-
 
 end.

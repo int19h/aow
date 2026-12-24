@@ -7,7 +7,7 @@ unit AoWUnitWindow;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, ImageLib, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  AoWItemsFoundDlg, aowMapEvents, AoWListBox, AoWMemo, Windows, Classes, Controls, Forms, GFXE, ImageLib, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
 
 type
   TUnitWindow = class;
@@ -151,7 +151,6 @@ type
     FShowInfo: TP2UnitShowInfo; { $23C }
     procedure ShowUnit; { draft; 00407DB8 }
     procedure UpdateGround(Offset: Integer);
-    published procedure PreDrawAbilityItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc); public
     published procedure HelpClick(Sender: TObject); public
     published procedure T1AbilityLBChange(Sender: TObject); public
     published procedure T1SbarChange(Sender: TObject); public
@@ -169,6 +168,7 @@ type
     published procedure UnitWinEnter(Sender: TObject); public
     published procedure UnitWinExit(Sender: TObject); public
     published procedure UnitWinShow(Sender: TObject); public
+    published procedure PreDrawAbilityItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc); public
     published procedure GroundRClick(Sender: TObject); public
     published procedure GroundLClick(Sender: TObject); public
     published procedure CloseClick(Sender: TObject); public
@@ -195,7 +195,7 @@ var
 
 implementation
 
-uses SysUtils, Engine, Sound, AoWTC, AoWIntStr, AoWWinGeneric, AoWInfoBanner, AoWItemBanner, AoWWinMan, AOWDialogWin, AoWUnit, aowIntGfxMod, AOWControlWin;
+uses SysUtils, Engine, Sound, AoWTC, AoWWinGeneric, AoWIntStr, aowIntGfxMod, AOWDialogWin, AoWUnit, AoWWinMan, AoWInfoBanner, AoWItemBanner, AOWControlWin;
 
 
 
@@ -215,6 +215,30 @@ begin
     (acAction in A2.GetControlType(General.FSelectedUnit)) then V2 := 10 else V2 := 0;
   Result := V2 - V1;
   if Result = 0 then Result := CompareStr(S1, S2);
+end;
+
+procedure TUnitWindow.PreDrawAbilityItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
+var
+  Enabled: Boolean;
+  A: TAbility;
+begin
+  A := AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem]));
+  if AoWHSMap.FCombatMap = nil then
+    Enabled := (A <> nil) and (General.FSelectedUnit <> nil) and
+      (General.FSelectedUnit.FPlayer = AoWHSMap.FSeatedPlayer) and
+      (acAction in A.GetControlType(General.FSelectedUnit))
+  else
+  begin
+    Enabled := (A <> nil) and (General.FCombatUnit <> nil) and
+      (acCombatAction in AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem])).GetControlType(General.FCombatUnit.FUnit.FUnit)) and
+      (General.FCombatUnit.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) and
+      (General.FCombatUnit.FUnit.FMovePoints > 0) and
+      (not ((AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem])).GetCombatMode(General.FCombatUnit.FUnit.FUnit) in
+        [cmShortRange, cmMediumRange, cmLongRange]) or
+        (Integer(T1AbilityLB.Items.Objects[DrawItem]) = 52)) or
+        (General.FCombatUnit.FUnit.FUnit.GetMoves = General.FCombatUnit.FUnit.FMovePoints));
+  end;
+  if Enabled then Sender.TextColor := $DFFEFF else Sender.TextColor := $8FA9A0;
 end;
 
 procedure TUnitWindow.ShowUnit; { Hero branch first; one-pass loops around U and the tab clear set the original register use. }
@@ -454,28 +478,44 @@ begin
   end;
 end;
 
-procedure TUnitWindow.PreDrawAbilityItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
+procedure TUnitWindow.UpdateGround(Offset: Integer);
+
 var
-  Enabled: Boolean;
-  A: TAbility;
+  H: THero;
 begin
-  A := AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem]));
-  if AoWHSMap.FCombatMap = nil then
-    Enabled := (A <> nil) and (General.FSelectedUnit <> nil) and
-      (General.FSelectedUnit.FPlayer = AoWHSMap.FSeatedPlayer) and
-      (acAction in A.GetControlType(General.FSelectedUnit))
-  else
-  begin
-    Enabled := (A <> nil) and (General.FCombatUnit <> nil) and
-      (acCombatAction in AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem])).GetControlType(General.FCombatUnit.FUnit.FUnit)) and
-      (General.FCombatUnit.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) and
-      (General.FCombatUnit.FUnit.FMovePoints > 0) and
-      (not ((AoWHSSet.FAbilityControl.GetAbility(Integer(T1AbilityLB.Items.Objects[DrawItem])).GetCombatMode(General.FCombatUnit.FUnit.FUnit) in
-        [cmShortRange, cmMediumRange, cmLongRange]) or
-        (Integer(T1AbilityLB.Items.Objects[DrawItem]) = 52)) or
-        (General.FCombatUnit.FUnit.FUnit.GetMoves = General.FCombatUnit.FUnit.FMovePoints));
-  end;
-  if Enabled then Sender.TextColor := $DFFEFF else Sender.TextColor := $8FA9A0;
+  Gnd1.Tag := -1;
+  Gnd2.Tag := -1;
+  Gnd3.Tag := -1;
+  Gnd4.Tag := -1;
+  Gnd5.Tag := -1;
+  Gnd1.Checked := False;
+  Gnd2.Checked := False;
+  Gnd3.Checked := False;
+  Gnd4.Checked := False;
+  Gnd5.Checked := False;
+  if General.FSelectedUnit <> nil then
+    if General.FSelectedUnit is THero then
+      begin H:=THero(General.FSelectedUnit); if H.GetItemsOnGround <> nil then
+      begin
+        FGroundCount := H.GetItemsOnGround.Count;
+        FGroundOffset := Offset;
+        { Original last-page clamp leaves only four items visible. }
+        if FGroundOffset + 5 > FGroundCount then FGroundOffset := FGroundCount - 4;
+        if FGroundOffset < 0 then FGroundOffset := 0;
+        GroundL.Visible := FGroundOffset > 0;
+        GroundR.Visible := FGroundOffset + 5 <= FGroundCount;
+        if FGroundOffset < H.GetItemsOnGround.Count then
+          Gnd1.Tag := H.GetItemsOnGround.GetItem(FGroundOffset).FItemID;
+        if FGroundOffset + 1 < H.GetItemsOnGround.Count then
+          Gnd2.Tag := H.GetItemsOnGround.GetItem(FGroundOffset + 1).FItemID;
+        if FGroundOffset + 2 < H.GetItemsOnGround.Count then
+          Gnd3.Tag := H.GetItemsOnGround.GetItem(FGroundOffset + 2).FItemID;
+        if FGroundOffset + 3 < H.GetItemsOnGround.Count then
+          Gnd4.Tag := H.GetItemsOnGround.GetItem(FGroundOffset + 3).FItemID;
+        if FGroundOffset + 4 < H.GetItemsOnGround.Count then
+          Gnd5.Tag := H.GetItemsOnGround.GetItem(FGroundOffset + 4).FItemID;
+      end;
+ end;
 end;
 
 procedure TUnitWindow.HelpClick(Sender: TObject);
@@ -954,44 +994,5 @@ begin
   end;
 end;
 
-
-procedure TUnitWindow.UpdateGround(Offset: Integer); { Tried hero pointer-cast views; no exact match. }
-var
-  U: TAbstractUnit;
-begin
-  Gnd1.Tag := -1;
-  Gnd2.Tag := -1;
-  Gnd3.Tag := -1;
-  Gnd4.Tag := -1;
-  Gnd5.Tag := -1;
-  Gnd1.Checked := False;
-  Gnd2.Checked := False;
-  Gnd3.Checked := False;
-  Gnd4.Checked := False;
-  Gnd5.Checked := False;
-  U := General.FSelectedUnit;
-  if U <> nil then
-    if U is THero then
-      if THero(U).GetItemsOnGround <> nil then
-      begin
-        FGroundCount := THero(U).GetItemsOnGround.Count;
-        FGroundOffset := Offset;
-        { Original last-page clamp leaves only four items visible. }
-        if FGroundCount < Offset + 5 then FGroundOffset := FGroundCount - 4;
-        if FGroundOffset < 0 then FGroundOffset := 0;
-        GroundL.Visible := FGroundOffset > 0;
-        GroundR.Visible := FGroundOffset + 5 <= FGroundCount;
-        if FGroundOffset < THero(U).GetItemsOnGround.Count then
-          Gnd1.Tag := THero(U).GetItemsOnGround.GetItem(FGroundOffset).FItemID;
-        if FGroundOffset + 1 < THero(U).GetItemsOnGround.Count then
-          Gnd2.Tag := THero(U).GetItemsOnGround.GetItem(FGroundOffset + 1).FItemID;
-        if FGroundOffset + 2 < THero(U).GetItemsOnGround.Count then
-          Gnd3.Tag := THero(U).GetItemsOnGround.GetItem(FGroundOffset + 2).FItemID;
-        if FGroundOffset + 3 < THero(U).GetItemsOnGround.Count then
-          Gnd4.Tag := THero(U).GetItemsOnGround.GetItem(FGroundOffset + 3).FItemID;
-        if FGroundOffset + 4 < THero(U).GetItemsOnGround.Count then
-          Gnd5.Tag := THero(U).GetItemsOnGround.GetItem(FGroundOffset + 4).FItemID;
-      end;
-end;
 
 end.

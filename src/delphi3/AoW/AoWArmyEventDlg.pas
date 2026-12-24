@@ -38,9 +38,9 @@ type
     procedure DrawUnits(X, Y: Integer; const SD: TSurfaceDesc);
     procedure DrawUnit(Index, X, Y: Integer; SD: TSurfaceDesc);
     procedure ClearEvent;
+    published procedure CloseClick; public  { draft }
     published procedure ArmyEventDlgCreate; public  { draft }
     published procedure ArmyEventDlgDestroy; public  { draft }
-    published procedure CloseClick; public  { draft }
     published procedure UnitPnlDrawBack(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure UnitPnlUpdate; public  { draft }
     published procedure ArmyEventWinHide; public  { draft }
@@ -55,32 +55,32 @@ var
 
 implementation
 
-uses Windows, Sound, AoWWinMan, AOWWinManager;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+uses Windows, Sound, AOWWinManager, AoWWinMan;
+procedure TArmyEventDlg.ArmyEventDlgCreate;
+begin
+  FUnits := TByteList.Create;
+end;
+procedure TArmyEventDlg.ArmyEventDlgDestroy;
+begin
+  FUnits.Free;
+end;
+procedure TArmyEventDlg.ClearEvent;
+var
+  Event: TArmyEventLog;
+  Notify: TExecuteDoneEvent;
+  I, Resource: Integer;
+begin
+  General.Manager.OverlayPriority := 0;
+  for I := 0 to FUnits.Count - 1 do
+  begin
+    Resource := FEvent.FArmyView.GetUnit(FUnits[I]).GetUnitGFXResourceIndex;
+    if Resource <> -1 then AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Resource).Release;
+  end;
+  Notify := FOnClose; Event := FEvent;
+  FOnClose := nil; FEvent := nil;
+  if Assigned(Notify) then Notify(Event);
+  if Event <> nil then Event.Release;
+end;
 procedure ShowArmyEvent(Dialog: TArmyEventDlg; Event: TArmyEventLog; Done: TExecuteDoneEvent);
 var
   Log: TArmyEventLog;
@@ -110,12 +110,10 @@ begin
   end;
 end;
 
-procedure TArmyEventDlg.DrawUnits(X, Y: Integer; const SD: TSurfaceDesc);
-var
-  Offset, I: Integer;
+procedure TArmyEventDlg.CloseClick;
 begin
-  with FUnits do begin Offset := X - Count * 16;
-  for I := 0 to Count - 1 do DrawUnit(I, I * 32 + Offset, Y, SD); end;
+  General.PlayButtonSound(0);
+  ArmyEventWin.Visible := False;
 end;
 
 procedure TArmyEventDlg.DrawUnit(Index, X, Y: Integer; SD: TSurfaceDesc);
@@ -150,38 +148,12 @@ begin
   else Event.FArmyView.GetUnit(FUnits[Index]).Show(X, Y, SD);
 end;
 
-procedure TArmyEventDlg.ClearEvent;
+procedure TArmyEventDlg.DrawUnits(X, Y: Integer; const SD: TSurfaceDesc);
 var
-  Event: TArmyEventLog;
-  Notify: TExecuteDoneEvent;
-  I, Resource: Integer;
+  Offset, I: Integer;
 begin
-  General.Manager.OverlayPriority := 0;
-  for I := 0 to FUnits.Count - 1 do
-  begin
-    Resource := FEvent.FArmyView.GetUnit(FUnits[I]).GetUnitGFXResourceIndex;
-    if Resource <> -1 then AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Resource).Release;
-  end;
-  Notify := FOnClose; Event := FEvent;
-  FOnClose := nil; FEvent := nil;
-  if Assigned(Notify) then Notify(Event);
-  if Event <> nil then Event.Release;
-end;
-
-procedure TArmyEventDlg.ArmyEventDlgCreate;
-begin
-  FUnits := TByteList.Create;
-end;
-
-procedure TArmyEventDlg.ArmyEventDlgDestroy;
-begin
-  FUnits.Free;
-end;
-
-procedure TArmyEventDlg.CloseClick;
-begin
-  General.PlayButtonSound(0);
-  ArmyEventWin.Visible := False;
+  with FUnits do begin Offset := X - Count * 16;
+  for I := 0 to Count - 1 do DrawUnit(I, I * 32 + Offset, Y, SD); end;
 end;
 
 procedure TArmyEventDlg.UnitPnlDrawBack(Sender: TAoWComponent; SD: TSurfaceDesc);
@@ -204,6 +176,34 @@ procedure TArmyEventDlg.ArmyEventWinKeyDown(Sender: TObject; var Key: Word; Shif
 begin
   if (Key = VK_ESCAPE) or (Key = VK_SPACE) then ArmyEventWin.Visible := False;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 end.

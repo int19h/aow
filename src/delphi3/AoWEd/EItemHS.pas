@@ -65,9 +65,31 @@ type
 
 var ItemPlaceControl: TItemPlaceControl; { AoWEd 0042B68C }
 
+procedure RegisterItemHSEditor(AEngine: TEngine);
+
 implementation
 uses
   ItemCtrl, ItemFlt, AoWREFrm, EItem;
+
+class function TItemHSEditor.EditorClassID: Integer;
+begin
+  Result := $20271;
+end;
+
+class procedure TItemHSEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin
+  TItemHSEditForm.vmt90(Obj, Done);
+end;
+
+class procedure TItemHSEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
+begin
+  Handled := Handled + [emEdit];
+end;
+
+procedure RegisterItemHSEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TItemHSEditor);
+end;
 
 procedure TItemHSEditForm.SetItemsMode(Mode: Integer);
 begin
@@ -90,21 +112,6 @@ begin
   end;
 end;
 
-
-class function TItemHSEditor.EditorClassID: Integer;
-begin
-  Result := $20271;
-end;
-
-class procedure TItemHSEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin
-  TItemHSEditForm.vmt90(Obj, Done);
-end;
-
-class procedure TItemHSEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
-begin
-  Handled := Handled + [emEdit];
-end;
 
 procedure TItemHSEditForm.FormCreate(Sender: TObject);
 begin
@@ -188,19 +195,6 @@ begin
 end;
 
 
-procedure TItemHSEditForm.ItemGridDblClick;
-var Item: TItem; Dlg: TItemEditForm;
-begin
-  Item := ItemGrid.GetSelectedItem;
-  if Item <> nil then
-  begin
-    Dlg := TItemEditForm.Create(Application);
-    if Item.GetLibraryItem then Dlg.EditLibraryItem(Item)
-    else Dlg.EditItem(Item);
-    Dlg.Free;
-  end;
-end;
-
 procedure TItemPlaceControl.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 var
   X, Y, L: Integer;
@@ -237,5 +231,24 @@ begin
 end;
 
 
+
+procedure TItemHSEditForm.ItemGridDblClick;
+var Item: TItem; Dlg: TItemEditForm;
+begin
+  Item := ItemGrid.GetSelectedItem;
+  if Item <> nil then
+  begin
+    Dlg := TItemEditForm.Create(Application);
+    if Item.GetLibraryItem then Dlg.EditLibraryItem(Item)
+    else Dlg.EditItem(Item);
+    Dlg.Free;
+  end;
+end;
+
+initialization
+  ItemPlaceControl := TItemPlaceControl.Create(nil);
+
+finalization
+  ItemPlaceControl.Free;
 
 end.

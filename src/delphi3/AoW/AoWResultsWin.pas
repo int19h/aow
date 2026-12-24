@@ -7,7 +7,7 @@ unit AoWResultsWin;
 interface
 
 uses
-  Windows, Classes, Forms, Engine, GFXE, ImageLib, IvMulti, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWMemo, AoWPanel;
+  AoWTitleScene, Windows, Classes, Forms, Engine, GFXE, ImageLib, IvMulti, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWMemo, AoWPanel;
 
 type
   TResultsWin = class;
@@ -69,16 +69,16 @@ type
     procedure DrawArmies(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
     procedure DrawStructures(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
     procedure DrawStrength(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
-    published procedure ResultsWinCreate; public  { draft }
-    published procedure ResultsWinDestroy; public  { draft }
-    published procedure ContinueBtnClick; public  { draft }
-    published procedure ExitBtnClick; public  { draft }
     published procedure ResultsPnlUpdate; public  { draft }
     published procedure AxisDraw(Sender: TObject; Surface: TSurfaceDesc); public
+    published procedure ContinueBtnClick; public  { draft }
     published procedure AgendaChange; public  { draft }
     published procedure ResultsPnlShow; public  { draft }
+    published procedure ResultsWinCreate; public  { draft }
+    published procedure ResultsWinDestroy; public  { draft }
     published procedure P1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure P1CBChange(Sender: TObject); public
+    published procedure ExitBtnClick; public  { draft }
   end;
 
 
@@ -87,8 +87,64 @@ var
 procedure ShowResults(Window: TResultsWin);
 implementation
 
-uses SysUtils, Sound, AoWE, AoWComp, AoWWinMan, aowIntGfxMod, AoWVideoDlg, AoWWorldMap, AOWTitleWindow, AoWGamePlayDlg, AOWPyreScrn, AoWSoundDlg, ShellAPI, AoWPWindows, AoWMagic, AoWPOP3Dlg;
+uses SysUtils, Sound, AoWE, AoWComp, AoWPWindows, aowIntGfxMod, AoWSoundDlg, AOWPyreScrn, AOWTitleWindow, AoWVideoDlg, AoWWorldMap, AoWWinMan;
 
+
+procedure TResultsWin.ResultsWinCreate;
+begin
+  FPlayers := TByteList.Create;
+  FControls := TList.Create;
+  FControls.Add(P1CB);
+  FControls.Add(P2CB);
+  FControls.Add(P3CB);
+  FControls.Add(P4CB);
+  FControls.Add(P5CB);
+  FControls.Add(P6CB);
+  FControls.Add(P7CB);
+  FControls.Add(P8CB);
+  FControls.Add(P9CB);
+  FControls.Add(P10CB);
+  FControls.Add(P11CB);
+  FControls.Add(P12CB);
+end;
+
+procedure TResultsWin.ResultsWinDestroy;
+begin
+  FPlayers.Free;
+  FControls.Free;
+end;
+
+procedure ShowResults(Window: TResultsWin); var I: Integer; begin if AoWEngine.FDemo then PlaySongEx('Songs\Special\end2.s3m', 2, 2, True) else PlaySongEx('Songs\Special\Sunset.it', 2, 2, True); SetMusicVolume(0); FadeMusicVolume(AoWSoundDlg.SoundDlg.MusicVolume.Position, 1); Window.FPlayers.Clear; for I := 1 to AoWHSMap.FPlayers.Count - 1 do if AoWHSMap.FPlayers.GetPlayers(I).FPlayerType <> ptIndependent then Window.FPlayers.Add(I); for I := 0 to 11 do begin TAOWCheckBox(Window.FControls[I]).Visible := I < Window.FPlayers.Count; TAOWCheckBox(Window.FControls[I]).Checked := (I < Window.FPlayers.Count) and (Window.FPlayers[I] = AoWHSMap.FSeatedPlayer); end; if (AoWEngine.FCampaign <> nil) and (AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FGameOverStatus = goLost) then begin Window.ContinueBtn.Text := TranslateRStr(ReplayRStr); Window.ExitBtn.Visible := True; end else begin Window.ContinueBtn.Text :=
+TranslateRStr(ContinueRStr); Window.ExitBtn.Visible := False; end; ResultsWin.ResultsPnl.Visible := True; end;
+procedure TResultsWin.ContinueBtnClick;
+begin
+  FinishPyre(PyreScreen);
+  General.PlayButtonSound(0);
+  ResultsWin.ResultsPnl.Visible := False;
+  FadeMusicVolume(SoundDlg.MusicVolume.Position, 2);
+  if AoWHSMap.FGameStatus = gsTerminated then
+  begin
+    if AoWEngine.FCampaign = nil then General.ReturnToTitle
+    else ShowCampaignMap(WorldMap);
+  end
+  else
+  begin
+    TitleWindow.TitleWin.Visible := False;
+    SetVideoMode(VideoDialog, scmGame);
+    VideoDialog.ApplyMode;
+  end;
+end;
+
+procedure TResultsWin.ExitBtnClick;
+begin
+  ResultsPnl.Visible := False;
+  General.ReturnToTitle;
+end;
+
+procedure TResultsWin.ResultsPnlUpdate;
+begin
+  PyreScreen.DeadPnlUpdate;
+end;
 
 procedure TResultsWin.UpdateSelection;
 var
@@ -267,60 +323,6 @@ begin
   end;
 end;
 
-procedure TResultsWin.ResultsWinCreate;
-begin
-  FPlayers := TByteList.Create;
-  FControls := TList.Create;
-  FControls.Add(P1CB);
-  FControls.Add(P2CB);
-  FControls.Add(P3CB);
-  FControls.Add(P4CB);
-  FControls.Add(P5CB);
-  FControls.Add(P6CB);
-  FControls.Add(P7CB);
-  FControls.Add(P8CB);
-  FControls.Add(P9CB);
-  FControls.Add(P10CB);
-  FControls.Add(P11CB);
-  FControls.Add(P12CB);
-end;
-
-procedure TResultsWin.ResultsWinDestroy;
-begin
-  FPlayers.Free;
-  FControls.Free;
-end;
-
-procedure TResultsWin.ContinueBtnClick;
-begin
-  FinishPyre(PyreScreen);
-  General.PlayButtonSound(0);
-  ResultsWin.ResultsPnl.Visible := False;
-  FadeMusicVolume(SoundDlg.MusicVolume.Position, 2);
-  if AoWHSMap.FGameStatus = gsTerminated then
-  begin
-    if AoWEngine.FCampaign = nil then General.ReturnToTitle
-    else ShowCampaignMap(WorldMap);
-  end
-  else
-  begin
-    TitleWindow.TitleWin.Visible := False;
-    SetVideoMode(VideoDialog, scmGame);
-    VideoDialog.ApplyMode;
-  end;
-end;
-
-procedure TResultsWin.ExitBtnClick;
-begin
-  ResultsPnl.Visible := False;
-  General.ReturnToTitle;
-end;
-
-procedure TResultsWin.ResultsPnlUpdate;
-begin
-  PyreScreen.DeadPnlUpdate;
-end;
-
 procedure TResultsWin.AxisDraw(Sender: TObject; Surface: TSurfaceDesc);
 begin
   DrawGraphs(Surface);
@@ -365,6 +367,4 @@ begin Control := TAOWCheckBox(Sender);
     ResValues.Items.Add('0%');
   end;
 end;
-procedure ShowResults(Window: TResultsWin); var I: Integer; begin if AoWEngine.FDemo then PlaySongEx('Songs\Special\end2.s3m', 2, 2, True) else PlaySongEx('Songs\Special\Sunset.it', 2, 2, True); SetMusicVolume(0); FadeMusicVolume(AoWSoundDlg.SoundDlg.MusicVolume.Position, 1); Window.FPlayers.Clear; for I := 1 to AoWHSMap.FPlayers.Count - 1 do if AoWHSMap.FPlayers.GetPlayers(I).FPlayerType <> ptIndependent then Window.FPlayers.Add(I); for I := 0 to 11 do begin TAOWCheckBox(Window.FControls[I]).Visible := I < Window.FPlayers.Count; TAOWCheckBox(Window.FControls[I]).Checked := (I < Window.FPlayers.Count) and (Window.FPlayers[I] = AoWHSMap.FSeatedPlayer); end; if (AoWEngine.FCampaign <> nil) and (AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FGameOverStatus = goLost) then begin Window.ContinueBtn.Text := TranslateRStr(ReplayRStr); Window.ExitBtn.Visible := True; end else begin Window.ContinueBtn.Text :=
-TranslateRStr(ContinueRStr); Window.ExitBtn.Visible := False; end; ResultsWin.ResultsPnl.Visible := True; end;
 end.

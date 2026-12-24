@@ -59,10 +59,26 @@ uses
 
 {$R+,Q+}
 
+constructor TScannerFloater.Create(AOwner: Classes.TComponent);
+begin
+  inherited Create(AOwner);
+  Left := 0;
+  Top := 90;
+  Width := 170;
+  Height := 200;
+end;
+
+
+destructor TScannerFloater.Destroy;
+begin
+  inherited Destroy;
+end;
+
+
 procedure TScannerFloater.SetMap(Map: TAoWHSMap);
 begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
   FMap := Map;
-  if Map <> nil then
+  if FMap <> nil then
   begin
     Map.SetExplorationEnabled(False);
     FMap.SetFogEnabled(False);
@@ -94,6 +110,7 @@ begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-sh
       FIncremental := False;
       FDrawn := False;
       SetSize;
+      repeat Control := Control until True;
     end;
     Scanner.FUpdateStep := -1;
     Scanner.DrawMap(0, 0, 999, 999);
@@ -105,22 +122,6 @@ procedure TScannerFloater.ShowScanner;
 begin
   if FMap <> nil then Show;
 end;
-
-constructor TScannerFloater.Create(AOwner: Classes.TComponent);
-begin
-  inherited Create(AOwner);
-  Left := 0;
-  Top := 90;
-  Width := 170;
-  Height := 200;
-end;
-
-
-destructor TScannerFloater.Destroy;
-begin
-  inherited Destroy;
-end;
-
 
 procedure TScannerFloater.DisplayResize(Sender: TObject);
 begin

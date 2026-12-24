@@ -45,8 +45,33 @@ procedure FinishPyre(Dialog: TPyreScreen);
 
 implementation
 
-uses Windows, SysUtils, ImageLib, AoWE, AoWWinMan, AoWVideoDlg, FontMod, aowIntGfxMod, AOWTitleWindow, AoWSoundDlg, AOWWinManager, AoWResultsWin;
+uses Windows, SysUtils, ImageLib, AoWE, AOWWinManager, AoWTitleScene, AoWResultsWin, aowIntGfxMod, FontMod, AoWSoundDlg, AOWTitleWindow, AoWVideoDlg, AoWWinMan;
 
+
+procedure TPyreScreen.ShowGameOver(Event: TGameOverEventLog; Done: TExecuteDoneEvent);
+begin
+  FAnimationFrame := 0;
+  FGameOverEvent := Event; FGameOverEvent.AddRef; FDone := Done;
+  FSavedSongStatus := BackupSongStatus;
+  FadeMusicVolume(0, 1);
+  General.Manager.OverlayPriority := 249;
+  case AoWHSMap.FPlayers.GetPlayers(Event.FPlayer).FGameOverStatus of
+    goLost:
+      begin
+        FAnimation := PlaySampleEx('Sfx\Attack\Fireloop.wav', 64, True, 0, spCenter, nil);
+        AoWHSMap.FTutorialControl.ShowMessage(68, True, True);
+      end;
+    goWon: AoWHSMap.FTutorialControl.ShowMessage(67, True, True);
+  end;
+  IntGfxMod.PyreFrames.LoadDiscardableImageData;
+  TitleWindow.TitlePnl.Visible := False;
+  AOWPyreScrn.PyreScreen.DeadPnl.Visible := True;
+  AoWVideoDlg.VideoDialog.SetSceneSize(640, 480);
+  SetVideoMode(AoWVideoDlg.VideoDialog, scmTitle);
+  AoWVideoDlg.VideoDialog.ApplyMode;
+  TitleWindow.TitleWin.Visible := True;
+  SetCurrentDir(ExtractFileDir(Application.ExeName));
+end;
 procedure FinishPyre(Dialog: TPyreScreen);
 var
   Done: TExecuteDoneEvent;
@@ -68,6 +93,20 @@ begin
   Dialog.FGameOverEvent := nil;
   if Assigned(Done) then Done(Event);
   if Event <> nil then Event.Release;
+end;
+
+
+procedure TPyreScreen.ClearFire;
+begin
+  if FAnimation <> nil then begin FAnimation.Free; FAnimation := nil; end;
+end;
+
+procedure TPyreScreen.FinishScreen;
+begin
+  ClearFire;
+  IntGfxMod.PyreFrames.ReleaseDiscardableImageData;
+  AOWPyreScrn.PyreScreen.DeadPnl.Visible := False;
+  AoWResultsWin.ShowResults(ResultsWin);
 end;
 
 
@@ -135,44 +174,5 @@ end;
 
 procedure TPyreScreen.DeadPnlKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin case Key of VK_RETURN, VK_ESCAPE: FinishScreen; end; end;
-
-
-procedure TPyreScreen.ClearFire;
-begin
-  if FAnimation <> nil then begin FAnimation.Free; FAnimation := nil; end;
-end;
-
-procedure TPyreScreen.FinishScreen;
-begin
-  ClearFire;
-  IntGfxMod.PyreFrames.ReleaseDiscardableImageData;
-  AOWPyreScrn.PyreScreen.DeadPnl.Visible := False;
-  AoWResultsWin.ShowResults(ResultsWin);
-end;
-
-procedure TPyreScreen.ShowGameOver(Event: TGameOverEventLog; Done: TExecuteDoneEvent);
-begin
-  FAnimationFrame := 0;
-  FGameOverEvent := Event; FGameOverEvent.AddRef; FDone := Done;
-  FSavedSongStatus := BackupSongStatus;
-  FadeMusicVolume(0, 1);
-  General.Manager.OverlayPriority := 249;
-  case AoWHSMap.FPlayers.GetPlayers(Event.FPlayer).FGameOverStatus of
-    goLost:
-      begin
-        FAnimation := PlaySampleEx('Sfx\Attack\Fireloop.wav', 64, True, 0, spCenter, nil);
-        AoWHSMap.FTutorialControl.ShowMessage(68, True, True);
-      end;
-    goWon: AoWHSMap.FTutorialControl.ShowMessage(67, True, True);
-  end;
-  IntGfxMod.PyreFrames.LoadDiscardableImageData;
-  TitleWindow.TitlePnl.Visible := False;
-  AOWPyreScrn.PyreScreen.DeadPnl.Visible := True;
-  AoWVideoDlg.VideoDialog.SetSceneSize(640, 480);
-  SetVideoMode(AoWVideoDlg.VideoDialog, scmTitle);
-  AoWVideoDlg.VideoDialog.ApplyMode;
-  TitleWindow.TitleWin.Visible := True;
-  SetCurrentDir(ExtractFileDir(Application.ExeName));
-end;
 
 end.

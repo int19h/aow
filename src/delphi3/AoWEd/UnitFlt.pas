@@ -51,33 +51,6 @@ begin
   ResetSelection;
 end;
 
-procedure TUnitFloater.HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
-begin
-  UnitTabControl.FSelectionControl.SetSelectedHero(HeroControlGrid.GetHero(HeroControlGrid.ImageIndex(ACol, ARow)));
-  HeroControlGrid.SelectionEnabled := True;
-end;
-
-procedure TUnitFloater.HeroSelectionSheetEnter;
-begin
-  HeroControlGrid.SelectionEnabled := UnitTabControl.FSelectionControl.FSelectedHero <> nil;
-end;
-
-procedure TUnitFloater.FormShow;
-begin
-  if FShowHeroes then HeroControlGrid.SetAoWHSMap(AoWHSMap);
-end;
-
-procedure TUnitFloater.MapControlActivateHSM;
-begin
-  HeroControlGrid.SetAoWHSMap(AoWHSMap);
-end;
-
-procedure TUnitFloater.MapControlDeactivateHSM;
-begin
-  HeroControlGrid.SetAoWHSMap(nil);
-end;
-
-
 procedure TUnitFloater.ResetSelection;
 begin
   SetShowHeroes(False);
@@ -109,5 +82,32 @@ begin
     else MainPageControl.ActivePage := nil
   else MainPageControl.ActivePage := UnitSelectionSheet;
 end;
+
+procedure TUnitFloater.HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+begin
+  UnitTabControl.FSelectionControl.SetSelectedHero(HeroControlGrid.GetHero(HeroControlGrid.ImageIndex(ACol, ARow)));
+  HeroControlGrid.SelectionEnabled := True;
+end;
+
+procedure TUnitFloater.HeroSelectionSheetEnter;
+begin
+  HeroControlGrid.SelectionEnabled := UnitTabControl.FSelectionControl.FSelectedHero <> nil;
+end;
+
+procedure TUnitFloater.FormShow;
+begin
+  if FShowHeroes then HeroControlGrid.SetAoWHSMap(AoWHSMap);
+end;
+
+procedure TUnitFloater.MapControlActivateHSM;
+begin
+  HeroControlGrid.SetAoWHSMap(AoWHSMap);
+end;
+
+procedure TUnitFloater.MapControlDeactivateHSM;
+begin
+  HeroControlGrid.SetAoWHSMap(nil);
+end;
+
 
 end.

@@ -27,6 +27,8 @@ type
   end;
 
 
+procedure RegisterBridgeResourceEditor(AEngine: TEngine);
+
 implementation
 uses RILTer;
 class function TBridgeResourceEditor.EditorClassID: Integer;
@@ -35,5 +37,10 @@ begin Result := $20175; end;
 class procedure TBridgeResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TBridgeResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
 
+
+procedure RegisterBridgeResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TBridgeResourceEditor);
+end;
 
 end.

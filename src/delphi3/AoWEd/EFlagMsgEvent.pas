@@ -37,6 +37,8 @@ type
   end;
 
 
+procedure RegisterFlagMessageEventEditor(AEngine: TEngine);
+
 implementation
 uses Spin;
 class function TFlagMessageEventEditor.EditorClassID: Integer;
@@ -52,6 +54,11 @@ end;
 class procedure TFlagMessageEventEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterFlagMessageEventEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TFlagMessageEventEditor);
 end;
 
 procedure TFlagMessageEventEditForm.FormCreate(Sender: TObject);

@@ -10,6 +10,12 @@ uses
   Windows, Classes, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWComboBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
+  { TFileTime (instance size 12, VMT 0041EB14) }
+  TFileTime = class(TObject)
+  public
+    FTime: TDateTime; { $04; 0041F71B }
+  end;
+
   TFileDlgWindow = class;
 
 
@@ -108,77 +114,21 @@ type
   end;
 
 
+procedure ShowSaveGameEvent(Dialog: TFileDlgWindow; Event: TSaveGameEventLog; Done: TExecuteDoneEvent);
+
 var
   FileDlgWindow: TFileDlgWindow;
+  FileDialogText: string;
 
 procedure OpenSelectedGame(Dialog: TFileDlgWindow);
 
 implementation
 
-uses SysUtils, Engine, ImageLib, AoWWinMan, aowIntGfxMod, AOWMultiWin, AoWTBWindow, AoWTitleScene, AoWUnit, AoWScenSetup, AoWWorldMap;
-
-procedure OpenSelectedGame(Dialog: TFileDlgWindow);
-begin
-  Dialog.LoadSelectedGame(Dialog.FLastFileName);
-end;
-
+uses SysUtils, Engine, ImageLib, AoWTitleScene, aowIntGfxMod, AoWScenSetup, AoWUnit, AOWMultiWin, AoWWinMan, AoWTBWindow, AoWWorldMap;
 
 var
   Drives, Directories, Files: TStringList;
 
-function CompareFileDates(const S1, S2: string; O1, O2: TObject): Integer;
-begin
-  if (O1 = nil) and (O2 = nil) then Result := CompareText(S1, S2)
-  else if O1 = nil then Result := -1
-  else if O2 = nil then Result := 1
-  else if AoWWorldMap.TFileTime(O2).FTime > AoWWorldMap.TFileTime(O1).FTime then Result := 1
-  else if AoWWorldMap.TFileTime(O2).FTime < AoWWorldMap.TFileTime(O1).FTime then Result := -1
-  else Result := 0;
-end;
-
-
-procedure TFileDlgWindow.ExitForLoad(Mode: TExitGameMode; Success: Boolean);
-begin
-  if Success then ExitState := 2;
-end;
-
-procedure TFileDlgWindow.LoadSelectedGame(const Name: string);
-var
-  Map: TAoWHSMap;
-begin
-  AoWEngine.CloseCampaign;
-  AoWEngine.CloseHSM(nil);
-  if LowerCase(ExtractFileExt(Name)) = '.acg' then
-  begin
-    if not AoWEngine.FDemo then
-    begin
-      LoadCampaign(General, Name);
-      if AoWHSMap <> nil then StartGame(General);
-    end;
-  end
-  else
-  begin
-    AoWEngine.CloseCampaign;
-    Map := TAoWHSMap(AoWEngine.CreatePreviewHSM(Name));
-    if Map <> nil then
-    try
-      if Map.FConnectionType <> pcNetwork then
-      begin
-        LoadGame(General, Name);
-        if AoWHSMap <> nil then StartGame(General);
-      end
-      else
-      begin
-        TitleScene.HideScene;
-        General.HideWindows;
-        TBWindow.TaskWindow.Visible := False;
-        MultiWindow.Execute(ExtractRelativePath(AoWEngine.StartupDirectory, Name));
-      end;
-    finally
-      Map.Free;
-    end;
-  end;
-end;
 
 procedure TFileDlgWindow.FinishDialog;
 var
@@ -191,6 +141,21 @@ begin
   FSaveEvent := nil;
   if Assigned(Done) then Done(Event);
   if Event <> nil then Event.Release;
+end;
+
+
+procedure ShowSaveGameEvent(Dialog: TFileDlgWindow; Event: TSaveGameEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    FDone := Done; FSaveEvent := Event; FSaveEvent.AddRef;
+    FMode := 1;
+    FileDialog.Visible := True;
+    if Event.FDirectory <> '' then SetCurrentDirectory(PChar(Event.FDirectory));
+    SFileName.Text := Event.FDefaultName;
+    Title.Text := Event.FTitle;
+    FindFiles;
+  end;
 end;
 
 procedure TFileDlgWindow.CloseClick;
@@ -244,7 +209,7 @@ var
   Extension, Directory: string;
   I: Integer;
   Search: TSearchRec;
-  Stamp: AoWWorldMap.TFileTime;
+  Stamp: TFileTime;
 begin
   for I := 0 to DateLB.Items.Count - 1 do
     if DateLB.Items.Objects[I] <> nil then DateLB.Items.Objects[I].Free;
@@ -274,7 +239,7 @@ begin
           IncludeFile := IncludeFile or ((FMode = 2) and (Extension = '.hsm')) or (Extension = '.asg');
           if IncludeFile then
           begin
-            Stamp := AoWWorldMap.TFileTime.Create;
+            Stamp := TFileTime.Create;
             Stamp.FTime := FileDateToDateTime(Search.Time);
             Files.AddObject(Search.Name, Stamp);
           end;
@@ -298,7 +263,7 @@ begin
   PathEdit.Text := Directory + '\';
   for I := 0 to Directories.Count - 1 do DateLB.Items.Add('');
   for I := 0 to Files.Count - 1 do
-    DateLB.Items.AddObject(DateTimeToStr(AoWWorldMap.TFileTime(Files.Objects[I]).FTime), Files.Objects[I]);
+    DateLB.Items.AddObject(DateTimeToStr(TFileTime(Files.Objects[I]).FTime), Files.Objects[I]);
 end;
 
 procedure TFileDlgWindow.FileDlgWindowCreate;
@@ -319,6 +284,54 @@ begin
   Drives.Free;
   Directories.Free;
   Files.Free;
+end;
+
+procedure TFileDlgWindow.LoadSelectedGame(const Name: string);
+var
+  Map: TAoWHSMap;
+begin
+  AoWEngine.CloseCampaign;
+  AoWEngine.CloseHSM(nil);
+  if LowerCase(ExtractFileExt(Name)) = '.acg' then
+  begin
+    if not AoWEngine.FDemo then
+    begin
+      LoadCampaign(General, Name);
+      if AoWHSMap <> nil then StartGame(General);
+    end;
+  end
+  else
+  begin
+    AoWEngine.CloseCampaign;
+    Map := TAoWHSMap(AoWEngine.CreatePreviewHSM(Name));
+    if Map <> nil then
+    try
+      if Map.FConnectionType <> pcNetwork then
+      begin
+        LoadGame(General, Name);
+        if AoWHSMap <> nil then StartGame(General);
+      end
+      else
+      begin
+        TitleScene.HideScene;
+        General.HideWindows;
+        TBWindow.TaskWindow.Visible := False;
+        MultiWindow.Execute(ExtractRelativePath(AoWEngine.StartupDirectory, Name));
+      end;
+    finally
+      Map.Free;
+    end;
+  end;
+end;
+procedure OpenSelectedGame(Dialog: TFileDlgWindow);
+begin
+  Dialog.LoadSelectedGame(Dialog.FLastFileName);
+end;
+
+
+procedure TFileDlgWindow.ExitForLoad(Mode: TExitGameMode; Success: Boolean);
+begin
+  if Success then ExitState := 2;
 end;
 
 procedure TFileDlgWindow.OpenbutClick(Sender: TObject); { Tried pointer-cell setup argument staging; explicit PChar-to-string extension operand; no exact match. }
@@ -392,7 +405,7 @@ begin
         end;
       2: if (FileName.Text <> '') and FileExists(FileName.Text) then
         begin
-          PickScenarioMap(ScenSetup, FileName.Text);
+          repeat Sender:=Sender; until True; PickScenarioMap(ScenSetup, FileName.Text);
           FLastFileName := FileName.Text;
         end;
     end;
@@ -465,6 +478,13 @@ begin
   SPlayers.Text := LPlayers.Text;
   SSize.Text := LSize.Text;
   STowns.Text := LTowns.Text;
+end;
+
+
+procedure TFileDlgWindow.FileLBDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
+begin
+  if Directories.Count > DrawItem then
+    IntGfxMod.LBIcons[0].ShowClipped(DrawRect.Left + 2, DrawRect.Top + 1, SurfDesc);
 end;
 
 procedure TFileDlgWindow.FileDialogShow;
@@ -554,6 +574,17 @@ begin
   FileLBChange(FileLB);
 end;
 
+
+function CompareFileDates(const S1, S2: string; O1, O2: TObject): Integer;
+begin
+  if (O1 = nil) and (O2 = nil) then Result := CompareText(S1, S2)
+  else if O1 = nil then Result := -1
+  else if O2 = nil then Result := 1
+  else if TFileTime(O2).FTime > TFileTime(O1).FTime then Result := 1
+  else if TFileTime(O2).FTime < TFileTime(O1).FTime then Result := -1
+  else Result := 0;
+end;
+
 procedure TFileDlgWindow.DateBtnClick(Sender: TObject);
 var
   Selected: string;
@@ -588,13 +619,6 @@ end;
 procedure TFileDlgWindow.FileDialogKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   if Key = 27 then FileDialog.Visible := False;
-end;
-
-
-procedure TFileDlgWindow.FileLBDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
-begin
-  if Directories.Count > DrawItem then
-    IntGfxMod.LBIcons[0].ShowClipped(DrawRect.Left + 2, DrawRect.Top + 1, SurfDesc);
 end;
 
 end.

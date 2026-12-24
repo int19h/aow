@@ -6,7 +6,7 @@ unit AoWItemsFoundDlg;
 interface
 
 uses
-  Classes, Controls, Forms, GFXE, IvMulti, AoWE, ItemExpS, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  AoWWinMan, DPlay, DPLobby, aowDPlayComp, AoWListBox, CMapCtrl, Scanner, AoWMemo, DebMDlg, CombatStructure, WorkShop, IsoCombatHex, Townhall, House, SingleCombatHex, MainStructure, CenterViewLoc, AoWTCReg, FontMod, AoWComboBox, AoWHScroll, AOWGauge, AoWLenLine, aowIntGfxMod, AoWUnitBanner, AoWHTMLMemo, aowHelpWin, AoWUnit, aowMapEvents, Classes, Controls, Forms, GFXE, IvMulti, AoWE, ItemExpS, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TItemsFoundDlg = class;
@@ -47,7 +47,7 @@ type
     procedure Finish; procedure Reset;
     published procedure DlgHide; public
     published procedure CloseBtn2Click; public
-    published procedure Gnd3Draw(Sender: TObject; SD: TSurfaceDesc); public
+    published procedure Gnd3Draw(Sender: TAOWCheckBox; SD: TSurfaceDesc); public
     published procedure PickupBtnClick; public
     published procedure Gnd3MouseDown(Sender: TAOWCheckBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure LeftBtnClick; public
@@ -56,15 +56,14 @@ type
   end;
 
 
+procedure ShowItemsFound(Dialog: TItemsFoundDlg; Event: TItemExplorationSiteEventLog; Done: TExecuteDoneEvent);
+
 var
   ItemsFoundDlg: TItemsFoundDlg;
 
 implementation
 
-uses Windows, Engine, HSEngine, AoWComp, AoWWinMan, AoWItemBanner, AoWUnitWindow, WMCampaign, AoWTabPanel;
-procedure TItemsFoundDlg.Reset; begin FItemOffset := 0; PickupPnl.Visible := False; OKPnl.Visible := False; end;
-procedure TItemsFoundDlg.DlgHide;
-begin Finish; end;
+uses Windows, Engine, HSEngine, AoWComp, AoWTabPanel, AoWRealm, AoWItemBanner, AoWUnitWindow;
 
 procedure TItemsFoundDlg.Finish;
 var
@@ -79,6 +78,7 @@ begin
   if Assigned(Done) then Done(Event);
   if Event <> nil then Event.Release;
 end;
+procedure TItemsFoundDlg.Reset; begin FItemOffset := 0; PickupPnl.Visible := False; OKPnl.Visible := False; end;
 
 function TItemsFoundDlg.GetHero: THero;
 var Army: TArmyHS;
@@ -88,25 +88,51 @@ begin
   begin
     Army := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(Integer(FEvent.FLocation))).GetArmyHS;
     if (Army <> nil) and (Army.FArmy.FPlayer = AoWHSMap.FSeatedPlayer) then
-      Result := Army.FArmy.Hero($FF, AllHeroTypes);
+      Result := Army.FArmy.Hero($FF, htAll);
   end;
 end;
+
+
+procedure ShowItemsFound(Dialog: TItemsFoundDlg; Event: TItemExplorationSiteEventLog; Done: TExecuteDoneEvent);
+var
+  Log: TItemExplorationSiteEventLog;
+begin
+  with Dialog do
+  begin
+    Reset;
+    FOnDone := Done;
+    FEvent := Event;
+    FEvent.AddRef;
+    Log := FEvent;
+    TitleLbl.Text := Log.FTitle;
+    MessageMemo.Items.Text := Log.FMessages.Text;
+    LeftBtn.Visible := Log.FItemIDs.Count > 5;
+    RightBtn.Visible := Log.FItemIDs.Count > 5;
+    if GetHero = nil then OKPnl.Visible := True
+    else PickupPnl.Visible := True;
+    AoWHSMap.FTutorialControl.ShowMessage(54, True, True);
+    Dlg.FDrawn := False;
+    Dlg.Visible := True;
+  end;
+end;
+procedure TItemsFoundDlg.DlgHide;
+begin Finish; end;
 
 procedure TItemsFoundDlg.CloseBtn2Click;
 begin Dlg.Visible := False; end;
 
-procedure TItemsFoundDlg.Gnd3Draw(Sender: TObject; SD: TSurfaceDesc); { Tried typed Sender distinct coordinate cast; no exact match. }
+procedure TItemsFoundDlg.Gnd3Draw(Sender: TAOWCheckBox; SD: TSurfaceDesc);
 var
   Event: TItemExplorationSiteEventLog;
-  Item: TItem;
+  Item: TItem; Slot: TAOWCheckBox;
 begin
   Event := FEvent;
   if Event <> nil then
-    if TComponent(Sender).Tag + FItemOffset < Event.FItemIDs.Count then
+    if Sender.Tag + FItemOffset < Event.FItemIDs.Count then
     begin
-      Item := AoWHSMap.FItemControl.FindItem(FEvent.FItemIDs[TComponent(Sender).Tag + FItemOffset]);
-      if Item <> nil then Item.Show(Dlg.WinLeft + TAoWComponent(Sender).WinLeft,
-        Dlg.WinTop + TAoWComponent(Sender).WinTop, SD);
+      Slot := Sender;
+      Item := AoWHSMap.FItemControl.FindItem(Event.FItemIDs[Sender.Tag + FItemOffset]);
+      if Item <> nil then Item.Show(Dlg.WinLeft + Slot.WinLeft, Dlg.WinTop + Slot.WinTop, SD);
     end;
 end;
 

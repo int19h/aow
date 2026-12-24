@@ -34,6 +34,8 @@ type
   end;
 
 
+procedure RegisterHexagonResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   TerCBox, TerTSFrm;
@@ -104,6 +106,11 @@ procedure THexagonResourceEditForm.FormCreate(Sender: TObject);
 begin
   inherited FormCreate(Sender);
   MainPageControl.Pages[1].TabVisible := False;
+end;
+
+procedure RegisterHexagonResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(THexagonResourceEditor);
 end;
 
 

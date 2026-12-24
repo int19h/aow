@@ -25,6 +25,9 @@ type
   end;
 
 
+var
+  MapValidationDlg: TMapValidationDlg;
+
 implementation
 uses PasswordDialog;
 

@@ -85,13 +85,23 @@ type
   end;
 
 
+procedure RegisterUnitResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   SelAbDlg;
 
+class function TUnitResourceEditor.EditorClassID: Integer;
+begin Result := $20212; end;
+
 class procedure TUnitResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TUnitResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+end;
+
+procedure RegisterUnitResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TUnitResourceEditor);
 end;
 
 procedure TUnitResourceEditForm.FormCreate(Sender: TObject);
@@ -133,6 +143,12 @@ begin
   FRaces.Free;
 end;
 
+procedure TUnitResourceEditForm.SetRank(Rank: TUnitRank);
+begin
+  AbilityRankTabs.TabIndex := Ord(Rank);
+  FRank := Rank;
+  TUnitResource(FUnitResource).FAbilities[Rank].ListAbilities(AbilityListBox.Items);
+end;
 procedure TUnitResourceEditForm.RaceBoxChange(Sender: TObject);
 var Race: Shortint;
 begin
@@ -180,15 +196,5 @@ begin
   SetRank(TUnitRank(AbilityRankTabs.TabIndex));
 end;
 
-
-procedure TUnitResourceEditForm.SetRank(Rank: TUnitRank);
-begin
-  AbilityRankTabs.TabIndex := Ord(Rank);
-  FRank := Rank;
-  TUnitResource(FUnitResource).FAbilities[Rank].ListAbilities(AbilityListBox.Items);
-end;
-
-class function TUnitResourceEditor.EditorClassID: Integer;
-begin Result := $20212; end;
 
 end.

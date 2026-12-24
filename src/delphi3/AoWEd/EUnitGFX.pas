@@ -132,16 +132,14 @@ type
   end;
 
 
+procedure RegisterUnitGFXResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   HSEdMod, AoWDlg, EUGFXGen, SFXEdDlg;
 {$IFNDEF RUNTIME_PACKAGES}
 procedure TEditStringGrid.SetRowCount(Value: Integer); external 'VCLADDON.dpl' name 'EStrGrid.TEditStringGrid.SetRowCount@23EDC2EF';
 {$ENDIF}
-const
-  DirectionNames: array[1..6] of string = ('U', 'U/R', 'D/R', 'D', 'D/L', 'U/L');
-  ActionNames: array[0..4] of string = ('Stand Still', 'Move', 'Attack', 'Hit', 'Shadow');
-
 class function TUnitGFXResourceEditor.EditorClassID: Integer;
 begin
   Result := $20210;
@@ -151,6 +149,15 @@ class procedure TUnitGFXResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engin
 begin
   TUnitGFXResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
 end;
+
+procedure RegisterUnitGFXResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TUnitGFXResourceEditor);
+end;
+
+const
+  DirectionNames: array[1..6] of string = ('U', 'U/R', 'D/R', 'D', 'D/L', 'U/L');
+  ActionNames: array[0..4] of string = ('Stand Still', 'Move', 'Attack', 'Hit', 'Shadow');
 
 destructor TUnitGFXResourceEditForm.Destroy;
 begin
@@ -405,6 +412,14 @@ begin
     SFX.Play(ImageIndex mod 100);
 end;
 
+procedure TUnitGFXResourceEditForm.EditSFX(SFX: TSFXLibrary);
+var Dlg: TSFXLibraryEditDlg;
+begin
+  Dlg := TSFXLibraryEditDlg.Create(Self);
+  Dlg.Edit(AoWEngine, SFX, AoWHSSet.SFXManager);
+  Dlg.Free;
+end;
+
 procedure TUnitGFXResourceEditForm.EditStandstillSFXClick(Sender: TObject);
 begin
   EditSFX(FResource.FSFXLibraries[0]);
@@ -506,13 +521,5 @@ begin
     SequenceDisplayEditor.Color := ColorDialog.Color;
 end;
 
-
-procedure TUnitGFXResourceEditForm.EditSFX(SFX: TSFXLibrary);
-var Dlg: TSFXLibraryEditDlg;
-begin
-  Dlg := TSFXLibraryEditDlg.Create(Self);
-  Dlg.Edit(AoWEngine, SFX, AoWHSSet.SFXManager);
-  Dlg.Free;
-end;
 
 end.

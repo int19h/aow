@@ -45,8 +45,8 @@ type
     published procedure CancelBtnClick; public
     published procedure ConstructionListChange; public
     published procedure ConstructionCostListChange; public
-    published procedure ConstructionTurnsListChange; public
     published procedure ConstructBtnClick(Sender: TObject); public
+    published procedure ConstructionTurnsListChange; public
     published procedure SortConstructionsBtnClick; public
     published procedure SortConstructionCostBtnClick; public
     published procedure SortConstructionTurnsBtnClick; public
@@ -60,12 +60,73 @@ var
 
 implementation
 
-uses Windows, SysUtils, AoWWinMan, AOWChatWin, AoWDisjunctionDlg, AoWCastUnitSpellDlg;
+uses Windows, SysUtils, AoWWinMan;
 
+
+procedure TConstructDlg.Finish;
+begin
+  if FRequest <> nil then
+  begin
+    FRequest.Release;
+    FRequest := nil;
+  end;
+end;
+
+procedure TConstructDlg.UpdateConstructions;
+var
+  Days, Gold: Integer;
+  U: TAbstractUnit;
+  Name: string;
+  I: Integer;
+  Ability: TConstructAbility;
+  Control: TConstructionControl;
+begin
+  Dlg.FDrawn := False;
+  U := AoWHSMap.FUnitControl.FindUnit(FRequest.FUnitID);
+  ConstructionList.Items.Clear;
+  ConstructionCostList.Items.Clear;
+  ConstructionTurnsList.Items.Clear;
+  Ability := TConstructAbility(AoWHSSet.FAbilityControl.GetAbility(125));
+  for I := 0 to Ability.FConstructionControls.Count - 1 do
+  begin
+    Control := Ability.FConstructionControls.GetConstructionControl(I);
+    Control.GetInfo(U, Name, Gold, Days);
+    ConstructionList.Items.AddObject(Name, Control);
+    if Gold <> 0 then ConstructionCostList.Items.Add(IntToStr(Gold))
+    else ConstructionCostList.Items.Add('-');
+    if Days <> 0 then ConstructionTurnsList.Items.Add(IntToStr(Days))
+    else ConstructionTurnsList.Items.Add('-');
+  end;
+end;
+
+procedure TConstructDlg.Execute(Request: TActivateAbilityInfo);
+begin
+  if FRequest <> nil then FRequest.Release;
+  FRequest := Request;
+  FRequest.AddRef;
+  UpdateConstructions;
+  Dlg.Visible := True;
+end;
 procedure TConstructDlg.CancelBtnClick;
 begin
   General.PlayButtonSound(0);
   Dlg.Visible := False;
+end;
+
+procedure TConstructDlg.SelectConstruction(Index: Integer);
+begin
+  if (Index >= 0) and (Index < ConstructionList.Items.Count) then
+  begin
+    ConstructionList.Selected := Index;
+    ConstructionCostList.Selected := Index;
+    ConstructionTurnsList.Selected := Index;
+  end
+  else
+  begin
+    ConstructionList.Selected := -1;
+    ConstructionCostList.Selected := -1;
+    ConstructionTurnsList.Selected := -1;
+  end;
 end;
 
 procedure TConstructDlg.ConstructionListChange;
@@ -107,67 +168,6 @@ begin General.PlayButtonSound(0); end;
 
 procedure TConstructDlg.DlgHide;
 begin Finish; end;
-
-procedure TConstructDlg.Finish;
-begin
-  if FRequest <> nil then
-  begin
-    FRequest.Release;
-    FRequest := nil;
-  end;
-end;
-
-procedure TConstructDlg.Execute(Request: TActivateAbilityInfo);
-begin
-  if FRequest <> nil then FRequest.Release;
-  FRequest := Request;
-  FRequest.AddRef;
-  UpdateConstructions;
-  Dlg.Visible := True;
-end;
-
-procedure TConstructDlg.SelectConstruction(Index: Integer);
-begin
-  if (Index >= 0) and (Index < ConstructionList.Items.Count) then
-  begin
-    ConstructionList.Selected := Index;
-    ConstructionCostList.Selected := Index;
-    ConstructionTurnsList.Selected := Index;
-  end
-  else
-  begin
-    ConstructionList.Selected := -1;
-    ConstructionCostList.Selected := -1;
-    ConstructionTurnsList.Selected := -1;
-  end;
-end;
-
-procedure TConstructDlg.UpdateConstructions;
-var
-  Days, Gold: Integer;
-  U: TAbstractUnit;
-  Name: string;
-  I: Integer;
-  Ability: TConstructAbility;
-  Control: TConstructionControl;
-begin
-  Dlg.FDrawn := False;
-  U := AoWHSMap.FUnitControl.FindUnit(FRequest.FUnitID);
-  ConstructionList.Items.Clear;
-  ConstructionCostList.Items.Clear;
-  ConstructionTurnsList.Items.Clear;
-  Ability := TConstructAbility(AoWHSSet.FAbilityControl.GetAbility(125));
-  for I := 0 to Ability.FConstructionControls.Count - 1 do
-  begin
-    Control := Ability.FConstructionControls.GetConstructionControl(I);
-    Control.GetInfo(U, Name, Gold, Days);
-    ConstructionList.Items.AddObject(Name, Control);
-    if Gold <> 0 then ConstructionCostList.Items.Add(IntToStr(Gold))
-    else ConstructionCostList.Items.Add('-');
-    if Days <> 0 then ConstructionTurnsList.Items.Add(IntToStr(Days))
-    else ConstructionTurnsList.Items.Add('-');
-  end;
-end;
 
 procedure TConstructDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin if Key = VK_ESCAPE then Dlg.Visible := False; end;

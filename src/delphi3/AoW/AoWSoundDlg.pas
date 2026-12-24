@@ -77,9 +77,8 @@ type
     published procedure SFXVolumeChange; public
     published procedure RemoveBtnClick(Sender: TObject); public
     published procedure SoundSetup; public
-    published procedure PlayBtnClick; public
-    published procedure SongChange(Sender: TObject); public
     published procedure FindFiles; public
+    published procedure PlayBtnClick; public
     published procedure SongLBChange; public
     published procedure AddBtnClick(Sender: TObject); public
     published procedure SoundDlgWindowCreate; public
@@ -89,6 +88,7 @@ type
     published procedure SQCB2Change(Sender: TObject); public
     published procedure SQCB3Change(Sender: TObject); public
     published procedure SQCB4Change(Sender: TObject); public
+    published procedure SongChange(Sender: TObject); public
     published procedure PlayLBDrawItem(Sender: TObject; const R: TRect; Index: Integer; var SurfDesc: TSurfaceDesc); public
     published procedure MusicEnabledChkChange(Sender: TObject); public
     published procedure SFXEnabledChkChange(Sender: TObject); public
@@ -98,16 +98,28 @@ type
   end;
 
 
+procedure ShowSoundSettings(Dialog: TSoundDlg);
+
 var
   SoundDlg: TSoundDlg;
 
 implementation
 
-uses SysUtils, Engine, ImageLib, AoWE, AoWWinMan, aowIntGfxMod;
+uses SysUtils, Engine, ImageLib, AoWE, AoWTitleScene, aowIntGfxMod, AoWWinMan;
 
 var
   SongFiles: TStringList;
 
+
+
+
+procedure ShowSoundSettings(Dialog: TSoundDlg);
+begin
+  Dialog.AddBtn.Visible := False;
+  Dialog.FindFiles;
+  Dialog.SoundSetup;
+  Dialog.Dlg.Visible := True;
+end;
 procedure TSoundDlg.CloseClick;
 begin
   General.PlayButtonSound(0);
@@ -356,6 +368,5 @@ procedure TSoundDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftStat
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
-
 
 end.

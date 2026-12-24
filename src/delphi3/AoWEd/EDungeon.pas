@@ -50,15 +50,25 @@ type
   end;
 
 
+procedure RegisterDungeonEditor(AEngine: TEngine);
+
 implementation
 uses
   Dungeon, UnitFlt;
+
+class function TDungeonEditor.EditorClassID: Integer;
+begin Result := $2032A; end;
 
 class procedure TDungeonEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TDungeonEditForm.vmt90(Obj, Done); end;
 
 class procedure TDungeonEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterDungeonEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TDungeonEditor);
+end;
 
 procedure TDungeonEditForm.MainPageControlChange(Sender: TObject);
 begin
@@ -128,8 +138,4 @@ begin
     AutoGeneratePrisBtn.Checked := True;
   end;
 end;
-
-class function TDungeonEditor.EditorClassID: Integer;
-begin Result := $2032A; end;
-
 end.

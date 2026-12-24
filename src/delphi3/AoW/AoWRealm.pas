@@ -7,7 +7,7 @@ unit AoWRealm;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  AoWProdScreen, AoWInfoWin, AoWTargetSelection, AoWUnitSelDlg, AoWDeformFaceDlg, AoWHeroUpgradeDlg, AoWArmyInfoDlg, AoWHeroInfoDlg, AoWArenaDlg, AoWWizardsTowerDlg, Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
 
 type
   TRealmWin = class;
@@ -118,14 +118,7 @@ type
     published procedure PartyVSBChange; public
     published procedure Unit1LBChange(Sender: TObject); public
     published procedure T2MorLBDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc); public
-    published procedure CityListMouseDown(Sender: TAOWListBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure CityListChange(Sender: TObject); public
-    published procedure CityDoubleClick(Sender: TObject); public
-    published procedure PlaceListDoubleClick(Sender: TObject); public
-    published procedure PlacesListMouseDown(Sender: TAOWListBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure HeroListDoubleClick(Sender: TObject); public
-    published procedure HeroListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure HeroInfoClick; public
     published procedure T2LevelLBDoubleClick; public
     published procedure T2WallLBDoubleClick; public
     published procedure T2RaceLBDoubleClick; public
@@ -151,9 +144,11 @@ type
     published procedure HeroVSBChange; public
     published procedure T5HeroInfDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
     published procedure Unit1LBDoubleClick(Sender: TObject); public
+    published procedure HeroListDoubleClick(Sender: TObject); public
     published procedure T5SNameClick(Sender: TObject; Button: Integer); public
     published procedure T5SHealthClick(Sender: TObject; Button: Integer); public
     published procedure T5SLevelClick(Sender: TObject; Button: Integer); public
+    published procedure HeroInfoClick; public
     published procedure GotoButClick; public
     published procedure T4PnlShow(Sender: TObject); public
     published procedure T4PnlHide(Sender: TObject); public
@@ -162,6 +157,11 @@ type
     published procedure IncomeSBChange; public
     published procedure T3ActivityClick(Sender: TObject; Button: Integer); public
     published procedure UpkeepSBChange; public
+    published procedure CityDoubleClick(Sender: TObject); public
+    published procedure HeroListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure PlaceListDoubleClick(Sender: TObject); public
+    published procedure CityListMouseDown(Sender: TAOWListBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure PlacesListMouseDown(Sender: TAOWListBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure DlgShow; public
     published procedure DlgHide; public
     published procedure HelpClick; public
@@ -173,8 +173,53 @@ var
 
 implementation
 
-uses SysUtils, ImageLib, HSEngine, AoWE, aowIntGfxMod, PrdPlace, City, aowHelpWin, Farm, Mine, BldGuild, AoWWinGeneric, AoWBaseWin, AoWWinControl, aowUserDrawBox, AoWProdScreen, AoWWinMan, AoWUnitWindow, AoWCityScreen, AoWUnitBanner;
+uses SysUtils, ImageLib, HSEngine, AoWE, PrdPlace, City, Farm, Mine, BldGuild, AoWWinGeneric, AoWBaseWin, AoWWinControl, aowIntGfxMod, AoWUnitBanner, aowHelpWin, AoWUnitWindow, AoWCityScreen, AoWWinMan;
 
+
+procedure TRealmWin.UpdateIncome;
+var
+  Value: Integer;
+begin
+  Treasury.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FGems);
+  NetInc.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FIncome -
+    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetUpkeep);
+  Income.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FIncome);
+  Upkeep.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetUpkeep);
+  IncomeMem.Items.Clear;
+  IncomeValue.Items.Clear;
+  UpkeepValue.Items.Clear;
+  Value := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FBaseIncome;
+  if Value <> 0 then
+  begin
+    IncomeMem.Items.Add(TranslateRStr(ExternalIncomeRStr));
+    IncomeValue.Items.Add(IntToStr(Value));
+  end;
+  Value := CityIncome(AoWHSMap.FSeatedPlayer);
+  if Value <> 0 then
+  begin
+    IncomeMem.Items.Add(TranslateRStr(CitiesRStr));
+    IncomeValue.Items.Add(IntToStr(Value));
+  end;
+  Value := FarmIncome(AoWHSMap.FSeatedPlayer);
+  if Value <> 0 then
+  begin
+    IncomeMem.Items.Add(TranslateRStr(FarmsRStr));
+    IncomeValue.Items.Add(IntToStr(Value));
+  end;
+  Value := MineIncome(AoWHSMap.FSeatedPlayer);
+  if Value <> 0 then
+  begin
+    IncomeMem.Items.Add(TranslateRStr(MinesRStr));
+    IncomeValue.Items.Add(IntToStr(Value));
+  end;
+  Value := BuildersGuildIncome(AoWHSMap.FSeatedPlayer);
+  if Value <> 0 then
+  begin
+    IncomeMem.Items.Add(TranslateRStr(BuildersGuildsRStr));
+    IncomeValue.Items.Add(IntToStr(Value));
+  end;
+  UpkeepValue.Items.Add(IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmyUpkeep));
+end;
 procedure TRealmWin.UpdateCities;
 var
   I: Integer;
@@ -235,49 +280,22 @@ begin
   end;
 end;
 
-procedure TRealmWin.UpdateIncome;
+procedure TRealmWin.UpdatePlaces;
 var
-  Value: Integer;
+  I: Integer;
+  Place: TPlayerStructure;
 begin
-  Treasury.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FGems);
-  NetInc.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FIncome -
-    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetUpkeep);
-  Income.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FIncome);
-  Upkeep.Text := IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetUpkeep);
-  IncomeMem.Items.Clear;
-  IncomeValue.Items.Clear;
-  UpkeepValue.Items.Clear;
-  Value := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FBaseIncome;
-  if Value <> 0 then
+  T3Name.Items.Clear;
+  T3ActLB.Items.Clear;
+  for I := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FStructures.GetCount - 1 do
   begin
-    IncomeMem.Items.Add(TranslateRStr(ExternalIncomeRStr));
-    IncomeValue.Items.Add(IntToStr(Value));
+    Place := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FStructures.GetStructure(I);
+    if not (Place is TCity) then
+    begin
+      T3Name.Items.AddObject(Place.EditName, Place);
+      T3ActLB.Items.Add(Place.GetCurrentActivityText);
+    end;
   end;
-  Value := CityIncome(AoWHSMap.FSeatedPlayer);
-  if Value <> 0 then
-  begin
-    IncomeMem.Items.Add(TranslateRStr(CitiesRStr));
-    IncomeValue.Items.Add(IntToStr(Value));
-  end;
-  Value := FarmIncome(AoWHSMap.FSeatedPlayer);
-  if Value <> 0 then
-  begin
-    IncomeMem.Items.Add(TranslateRStr(FarmsRStr));
-    IncomeValue.Items.Add(IntToStr(Value));
-  end;
-  Value := MineIncome(AoWHSMap.FSeatedPlayer);
-  if Value <> 0 then
-  begin
-    IncomeMem.Items.Add(TranslateRStr(MinesRStr));
-    IncomeValue.Items.Add(IntToStr(Value));
-  end;
-  Value := BuildersGuildIncome(AoWHSMap.FSeatedPlayer);
-  if Value <> 0 then
-  begin
-    IncomeMem.Items.Add(TranslateRStr(BuildersGuildsRStr));
-    IncomeValue.Items.Add(IntToStr(Value));
-  end;
-  UpkeepValue.Items.Add(IntToStr(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmyUpkeep));
 end;
 
 procedure TRealmWin.UpdateHeroes;
@@ -306,24 +324,6 @@ begin
   end;
 end;
 
-procedure TRealmWin.UpdatePlaces;
-var
-  I: Integer;
-  Place: TPlayerStructure;
-begin
-  T3Name.Items.Clear;
-  T3ActLB.Items.Clear;
-  for I := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FStructures.GetCount - 1 do
-  begin
-    Place := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FStructures.GetStructure(I);
-    if not (Place is TCity) then
-    begin
-      T3Name.Items.AddObject(Place.EditName, Place);
-      T3ActLB.Items.Add(Place.GetCurrentActivityText);
-    end;
-  end;
-end;
-
 procedure TRealmWin.UpdateOther;
 begin
 end;
@@ -340,43 +340,6 @@ begin
       4: UpdateHeroes;
       5: UpdateOther;
     end;
-end;
-
-procedure TRealmWin.DrawArmyUnit(Column: Integer; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
-var
-  U: TAbstractUnit;
-  OldClip: TRect;
-begin
-  if Column < AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(DrawItem).GetCount then
-  begin
-    OldClip := SurfDesc.ClipRect;
-    SurfDesc.ClipRect.Left := DrawRect.Left + 2;
-    SurfDesc.ClipRect.Top := DrawRect.Top + 1;
-    SurfDesc.ClipRect.Right := DrawRect.Right - 2;
-    SurfDesc.ClipRect.Bottom := DrawRect.Top + Unit1LB.ItemHeight - 6;
-    if DrawRect.Bottom - DrawRect.Top < Unit1LB.ItemHeight - 6 then SurfDesc.ClipRect.Bottom := DrawRect.Bottom;
-    U := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(DrawItem).GetUnit(Column);
-    if Integer(U.GetAlignment) < TIntGfxMod(IntGfxMod).UnitBGs.Count then
-      IntGfxMod.UnitBGs[Ord(U.GetAlignment)].ShowClipped(
-        DrawRect.Left - (IntGfxMod.UnitBGs[Ord(U.GetAlignment)].Width - (DrawRect.Right - DrawRect.Left)) div 2,
-        DrawRect.Top - (IntGfxMod.UnitBGs[Ord(U.GetAlignment)].Height - (DrawRect.Bottom - DrawRect.Top - 10)) div 2,
-        SurfDesc);
-    U.ShowEx(DrawRect.Left - (U.GetPreviewImage.Width - (DrawRect.Right - DrawRect.Left)) div 2,
-      DrawRect.Top - (U.GetPreviewImage.Height - (Unit1LB.ItemHeight - 10)) div 2, SurfDesc, General.FUnitShowInfo);
-    with UnitGg do
-    begin
-      Visible := True;
-      Max := U.GetHits;
-      Position := U.GetHitPoints;
-      WinLeft := DrawRect.Left - T4LBPnl.WinLeft + 5;
-      WinWidth := DrawRect.Right - DrawRect.Left - 10;
-      WinTop := DrawRect.Top + Unit1LB.ItemHeight - T4LBPnl.WinTop - 9;
-      SetSize; { Original sizes and draws the gauge directly. }
-      Draw(SurfDesc);
-      Visible := False;
-    end;
-    SurfDesc.ClipRect := OldClip;
-  end;
 end;
 
 procedure TRealmWin.OWMinIconClick;
@@ -452,6 +415,43 @@ begin
   Icon := Ord(PChar(T2MorLB.Items[DrawItem])^) - Ord('0');
   IntGfxMod.LBIcons[Icon + 9].ShowClipped(DrawRect.Left + (DrawRect.Right - DrawRect.Left) div 2 -
       IntGfxMod.LBIcons[Icon + 9].Width div 2, DrawRect.Top, SurfDesc);
+end;
+
+procedure TRealmWin.DrawArmyUnit(Column: Integer; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc);
+var
+  U: TAbstractUnit;
+  OldClip: TRect;
+begin
+  if Column < AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(DrawItem).GetCount then
+  begin
+    OldClip := SurfDesc.ClipRect;
+    SurfDesc.ClipRect.Left := DrawRect.Left + 2;
+    SurfDesc.ClipRect.Top := DrawRect.Top + 1;
+    SurfDesc.ClipRect.Right := DrawRect.Right - 2;
+    SurfDesc.ClipRect.Bottom := DrawRect.Top + Unit1LB.ItemHeight - 6;
+    if DrawRect.Bottom - DrawRect.Top < Unit1LB.ItemHeight - 6 then SurfDesc.ClipRect.Bottom := DrawRect.Bottom;
+    U := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(DrawItem).GetUnit(Column);
+    if Integer(U.GetAlignment) < TIntGfxMod(IntGfxMod).UnitBGs.Count then
+      IntGfxMod.UnitBGs[Ord(U.GetAlignment)].ShowClipped(
+        DrawRect.Left - (IntGfxMod.UnitBGs[Ord(U.GetAlignment)].Width - (DrawRect.Right - DrawRect.Left)) div 2,
+        DrawRect.Top - (IntGfxMod.UnitBGs[Ord(U.GetAlignment)].Height - (DrawRect.Bottom - DrawRect.Top - 10)) div 2,
+        SurfDesc);
+    U.ShowEx(DrawRect.Left - (U.GetPreviewImage.Width - (DrawRect.Right - DrawRect.Left)) div 2,
+      DrawRect.Top - (U.GetPreviewImage.Height - (Unit1LB.ItemHeight - 10)) div 2, SurfDesc, General.FUnitShowInfo);
+    with UnitGg do
+    begin
+      Visible := True;
+      Max := U.GetHits;
+      Position := U.GetHitPoints;
+      WinLeft := DrawRect.Left - T4LBPnl.WinLeft + 5;
+      WinWidth := DrawRect.Right - DrawRect.Left - 10;
+      WinTop := DrawRect.Top + Unit1LB.ItemHeight - T4LBPnl.WinTop - 9;
+      SetSize; { Original sizes and draws the gauge directly. }
+      Draw(SurfDesc);
+      Visible := False;
+    end;
+    SurfDesc.ClipRect := OldClip;
+  end;
 end;
 
 procedure TRealmWin.CityListMouseDown(Sender: TAOWListBox; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

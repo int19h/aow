@@ -32,7 +32,12 @@ type
   end;
 
 
+procedure RegisterFarmEditor(AEngine: TEngine);
+
 implementation
+
+class function TFarmEditor.EditorClassID: Integer;
+begin Result := $2036E; end;
 
 class procedure TFarmEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TFarmEditForm.vmt90(Obj, Done); end;
@@ -40,14 +45,15 @@ begin TFarmEditForm.vmt90(Obj, Done); end;
 class procedure TFarmEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
 
+procedure RegisterFarmEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TFarmEditor);
+end;
+
 procedure TFarmEditForm.FormCreate(Sender: TObject);
 begin
   inherited FormCreate(Sender);
   IncomeLabel.Caption := IntToStr(TFarm(FMapObject).FIncome);
 end;
-
-
-class function TFarmEditor.EditorClassID: Integer;
-begin Result := $2036E; end;
 
 end.

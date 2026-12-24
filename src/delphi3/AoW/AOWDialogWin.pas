@@ -58,8 +58,24 @@ var
 
 implementation
 
-uses Windows, AoWWinMan, AoWE, AoWTC, City, AoWConstructDlg, AoWWorldMap, aowMapEvents, AoWUnitWindow;
+uses Windows, AoWE, AoWTC, City, AoWRealm, AoWSendEmailGameDlg, AoWWorldMap, AoWItemBanner, AoWWizardsTowerDlg, AoWUnitBanner, AoWWinMan, aowMapEvents, AoWUnitWindow;
 
+
+
+procedure TDWin.AddDebugMessage(const Text: string);
+begin
+  DebugMemo.Items.Add(Text);
+  if DebugMemo.Items.Count > 99 then DebugMemo.Items.Delete(0);
+  DebugMemo.FSized := False;
+  DMemoScroll.Position := DMemoScroll.Max;
+end;
+
+procedure TDWin.Confirm(Title, Text: string; Action: Byte);
+begin
+  FAction := Action;
+  DTitle.Text := Title; DMessage.Text := Text;
+  yesPnl.Visible := True; okPnl.Visible := False; Dialog.Visible := True;
+end;
 procedure TDWin.DButtonClick(Sender: TObject);
 begin
   General.PlayButtonSound(0);
@@ -110,22 +126,6 @@ begin
     VK_ESCAPE: DButtonClick(Self);
     VK_RETURN: if yesPnl.Visible then yesBtnClick(Self) else DButtonClick(Self);
   end;
-end;
-
-
-procedure TDWin.AddDebugMessage(const Text: string);
-begin
-  DebugMemo.Items.Add(Text);
-  if DebugMemo.Items.Count > 99 then DebugMemo.Items.Delete(0);
-  DebugMemo.FSized := False;
-  DMemoScroll.Position := DMemoScroll.Max;
-end;
-
-procedure TDWin.Confirm(Title, Text: string; Action: Byte);
-begin
-  FAction := Action;
-  DTitle.Text := Title; DMessage.Text := Text;
-  yesPnl.Visible := True; okPnl.Visible := False; Dialog.Visible := True;
 end;
 
 end.

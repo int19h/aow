@@ -36,17 +36,31 @@ type
   { TChangeSongEditor (instance size 8, VMT 0041E868) }
   TChangeSongEditor = class(TAoWMapObjectEditor)
   public class function EditorClassID: Integer; override;
+    class procedure Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent); override;
     class procedure UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu); override;
   end;
 
+
+procedure RegisterChangeSongEditor(AEngine: TEngine);
 
 implementation
 uses
   MoveOnEvents;
 
+class function TChangeSongEditor.EditorClassID: Integer;
+begin Result := $2054B; end;
+
+class procedure TChangeSongEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin TChangeSongEditForm.vmt90(Obj, Done); end;
+
 class procedure TChangeSongEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
 const SongPath = 'SONGS\'; { One untyped constant for both Search paths gives the original argument load order. }
+procedure RegisterChangeSongEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TChangeSongEditor);
+end;
+
 procedure TChangeSongEditForm.FormCreate(Sender: TObject);
 begin
   inherited FormCreate(Sender);
@@ -72,8 +86,4 @@ procedure TChangeSongEditForm.PlaySongClick(Sender: TObject);
 begin
   Sound.PlaySong(TChangeSongMoveOnEvent(FMapObject).FSongFileName);
 end;
-
-class function TChangeSongEditor.EditorClassID: Integer;
-begin Result := $2054B; end;
-
 end.

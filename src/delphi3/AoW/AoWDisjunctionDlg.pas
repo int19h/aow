@@ -74,8 +74,105 @@ var
 
 implementation
 
-uses Windows, SysUtils, Engine, HSEngine, AoWE, AoWWinMan, AOWWinManager;
+uses Windows, SysUtils, Engine, HSEngine, AoWE, AOWWinManager, AoWWinMan;
 
+
+
+
+
+procedure TDisjunctionDlg.ClearCaster;
+begin
+  General.Manager.OverlayPriority := 0;
+  if FCaster <> nil then
+  begin
+    FCaster.Release;
+    FCaster := nil;
+  end;
+end;
+
+procedure TDisjunctionDlg.UpdateEnchantments;
+var
+  Magic: TGlobalMagicControl;
+  I: Integer;
+  Reason: string;
+begin
+  Magic := AoWHSMap.FGlobalMagicControl;
+  EnchantmentList.Items.Clear;
+  OwnerList.Items.Clear;
+  for I := 0 to Magic.FEnchantments.Count - 1 do
+    if Magic.FEnchantments.GetEnchantments(I).FPlayerIndex <> AoWHSMap.FSeatedPlayer then
+      if Magic.FEnchantments.GetEnchantments(I).VisibleForPlayer(AoWHSMap.FSeatedPlayer) then
+        if Magic.FEnchantments.GetEnchantments(I).CanDispel(AoWHSMap.FSeatedPlayer, Reason) then
+        begin
+          Reason := Magic.FEnchantments.GetEnchantments(I).GetName;
+          EnchantmentList.Items.AddObject(Magic.FEnchantments.GetEnchantments(I).GetName,
+            TObject(Magic.FEnchantments.GetEnchantments(I).FEnchantmentID));
+          OwnerList.Items.Add(AoWHSMap.FPlayers.GetPlayers(Magic.FEnchantments.GetEnchantments(I).FPlayerIndex).FLeader.FHeroName);
+        end;
+  SortEnchantments;
+  UpdateChance;
+end;
+
+procedure TDisjunctionDlg.SortEnchantments;
+begin
+  case FSortOrder of
+    0: SortStringsAscending(EnchantmentList.Items, [OwnerList.Items]);
+    1: SortStringsDescending(EnchantmentList.Items, [OwnerList.Items]);
+    2: SortStringsAscending(OwnerList.Items, [EnchantmentList.Items]);
+    3: SortStringsDescending(OwnerList.Items, [EnchantmentList.Items]);
+  end;
+end;
+
+procedure TDisjunctionDlg.UpdateChance;
+begin
+  if FCaster.GetEnoughMana then DisjunctionMana.TextColor := $C0C0C0
+  else DisjunctionMana.TextColor := $FF;
+  DisjunctionMana.Text := IntToStr(AoWHSSet.FSpellControl.GetSpell($33).FBaseManaCost) + ' + ' +
+    IntToStr(FCaster.GetMana) + ' = ' + IntToStr(AoWHSSet.FSpellControl.GetSpell($33).FBaseManaCost + FCaster.GetMana);
+  DisjunctionChance.Text := IntToStr(FCaster.FDispelChance) + '%';
+  ChanceSlider.Max := FCaster.GetDispelChanceMax;
+  ChanceSlider.Position := FCaster.FDispelChance;
+end;
+
+procedure TDisjunctionDlg.SelectEnchantment(Index: Integer);
+var
+  Enchantment: TGlobalEnchantment;
+  Location: TXYL;
+begin
+  if (Index >= 0) and (Index < EnchantmentList.Items.Count) then
+  begin
+    EnchantmentList.Selected := Index;
+    OwnerList.Selected := Index;
+    FCaster.SetEnchantmentID(Integer(EnchantmentList.Items.Objects[Index]));
+    Enchantment := FCaster.SelectedEnchantment;
+    if Enchantment <> nil then
+    begin
+      Location := Enchantment.GetLocation;
+      FMapX := Location.X;
+      FMapY := Location.Y;
+      FMapL := Location.L;
+    end
+    else FMapX := -1;
+    if FMapX = -1 then FCaster.GetSource.GetLocation(FMapX, FMapY, FMapL);
+    UpdateChance;
+  end
+  else
+  begin
+    EnchantmentList.Selected := -1;
+    OwnerList.Selected := -1;
+  end;
+end;
+
+procedure TDisjunctionDlg.Execute(Caster: TDisjunctionSpellCaster);
+begin
+  if FCaster <> nil then FCaster.Release;
+  FCaster := Caster;
+  FCaster.AddRef;
+  UpdateEnchantments;
+  SelectEnchantment(0);
+  General.Manager.OverlayPriority := $31;
+  Dlg.Visible := True;
+end;
 procedure TDisjunctionDlg.CancelBtnClick;
 begin
   Dlg.Visible := False;
@@ -174,103 +271,6 @@ procedure TDisjunctionDlg.MapViewUpdate;
 begin
   General.Manager.OverlayPriority := $31;
   MapView.FDrawn := MapView.FDrawn and ((AoWHSMap.Frame and 1) <> 0);
-end;
-
-
-
-
-procedure TDisjunctionDlg.ClearCaster;
-begin
-  General.Manager.OverlayPriority := 0;
-  if FCaster <> nil then
-  begin
-    FCaster.Release;
-    FCaster := nil;
-  end;
-end;
-
-procedure TDisjunctionDlg.UpdateEnchantments;
-var
-  Magic: TGlobalMagicControl;
-  I: Integer;
-  Reason: string;
-begin
-  Magic := AoWHSMap.FGlobalMagicControl;
-  EnchantmentList.Items.Clear;
-  OwnerList.Items.Clear;
-  for I := 0 to Magic.FEnchantments.Count - 1 do
-    if Magic.FEnchantments.GetEnchantments(I).FPlayerIndex <> AoWHSMap.FSeatedPlayer then
-      if Magic.FEnchantments.GetEnchantments(I).VisibleForPlayer(AoWHSMap.FSeatedPlayer) then
-        if Magic.FEnchantments.GetEnchantments(I).CanDispel(AoWHSMap.FSeatedPlayer, Reason) then
-        begin
-          Reason := Magic.FEnchantments.GetEnchantments(I).GetName;
-          EnchantmentList.Items.AddObject(Magic.FEnchantments.GetEnchantments(I).GetName,
-            TObject(Magic.FEnchantments.GetEnchantments(I).FEnchantmentID));
-          OwnerList.Items.Add(AoWHSMap.FPlayers.GetPlayers(Magic.FEnchantments.GetEnchantments(I).FPlayerIndex).FLeader.FHeroName);
-        end;
-  SortEnchantments;
-  UpdateChance;
-end;
-
-procedure TDisjunctionDlg.SortEnchantments;
-begin
-  case FSortOrder of
-    0: SortStringsAscending(EnchantmentList.Items, [OwnerList.Items]);
-    1: SortStringsDescending(EnchantmentList.Items, [OwnerList.Items]);
-    2: SortStringsAscending(OwnerList.Items, [EnchantmentList.Items]);
-    3: SortStringsDescending(OwnerList.Items, [EnchantmentList.Items]);
-  end;
-end;
-
-procedure TDisjunctionDlg.UpdateChance;
-begin
-  if FCaster.GetEnoughMana then DisjunctionMana.TextColor := $C0C0C0
-  else DisjunctionMana.TextColor := $FF;
-  DisjunctionMana.Text := IntToStr(AoWHSSet.FSpellControl.GetSpell($33).FBaseManaCost) + '+' +
-    IntToStr(FCaster.GetMana) + '=' + IntToStr(AoWHSSet.FSpellControl.GetSpell($33).FBaseManaCost + FCaster.GetMana);
-  DisjunctionChance.Text := IntToStr(FCaster.FDispelChance) + '%';
-  ChanceSlider.Max := FCaster.GetDispelChanceMax;
-  ChanceSlider.Position := FCaster.FDispelChance;
-end;
-
-procedure TDisjunctionDlg.SelectEnchantment(Index: Integer);
-var
-  Enchantment: TGlobalEnchantment;
-  Location: TXYL;
-begin
-  if (Index >= 0) and (Index < EnchantmentList.Items.Count) then
-  begin
-    EnchantmentList.Selected := Index;
-    OwnerList.Selected := Index;
-    FCaster.SetEnchantmentID(Integer(EnchantmentList.Items.Objects[Index]));
-    Enchantment := FCaster.SelectedEnchantment;
-    if Enchantment <> nil then
-    begin
-      Location := Enchantment.GetLocation;
-      FMapX := Location.X;
-      FMapY := Location.Y;
-      FMapL := Location.L;
-    end
-    else FMapX := -1;
-    if FMapX = -1 then FCaster.GetSource.GetLocation(FMapX, FMapY, FMapL);
-    UpdateChance;
-  end
-  else
-  begin
-    EnchantmentList.Selected := -1;
-    OwnerList.Selected := -1;
-  end;
-end;
-
-procedure TDisjunctionDlg.Execute(Caster: TDisjunctionSpellCaster);
-begin
-  if FCaster <> nil then FCaster.Release;
-  FCaster := Caster;
-  FCaster.AddRef;
-  UpdateEnchantments;
-  SelectEnchantment(0);
-  General.Manager.OverlayPriority := $31;
-  Dlg.Visible := True;
 end;
 
 end.

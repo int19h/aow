@@ -53,22 +53,10 @@ type
   end;
 
 
+procedure RegisterWizardsTowerEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
-procedure TWizardsTowerEditForm.UpdateControls;
-begin
-  LifeCB.Enabled := RandomRB.Checked;
-  DeathCB.Enabled := RandomRB.Checked;
-  WaterCB.Enabled := RandomRB.Checked;
-  FireCB.Enabled := RandomRB.Checked;
-  EarthCB.Enabled := RandomRB.Checked;
-  AirCB.Enabled := RandomRB.Checked;
-  CosmicCB.Enabled := RandomRB.Checked;
-  SecretCB.Enabled := RandomRB.Checked;
-  LevelRG.Enabled := RandomRB.Checked;
-  SpellComboBox.Enabled := not RandomRB.Checked;
-end;
-
 class function TWizardsTowerEditor.EditorClassID: Integer;
 begin Result := $2089E; end;
 
@@ -77,6 +65,11 @@ begin TWizardsTowerEditForm.vmt90(Obj, Done); end;
 
 class procedure TWizardsTowerEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterWizardsTowerEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TWizardsTowerEditor);
+end;
 
 procedure TWizardsTowerEditForm.FormCreate(Sender: TObject);
 var
@@ -128,6 +121,20 @@ begin
   else Tower.FSpellID := 0;
   UpdateControls;
   inherited OKBtnClick(Sender);
+end;
+
+procedure TWizardsTowerEditForm.UpdateControls;
+begin
+  LifeCB.Enabled := RandomRB.Checked;
+  DeathCB.Enabled := RandomRB.Checked;
+  WaterCB.Enabled := RandomRB.Checked;
+  FireCB.Enabled := RandomRB.Checked;
+  EarthCB.Enabled := RandomRB.Checked;
+  AirCB.Enabled := RandomRB.Checked;
+  CosmicCB.Enabled := RandomRB.Checked;
+  SecretCB.Enabled := RandomRB.Checked;
+  LevelRG.Enabled := RandomRB.Checked;
+  SpellComboBox.Enabled := not RandomRB.Checked;
 end;
 
 procedure TWizardsTowerEditForm.CustomRBClick(Sender: TObject);

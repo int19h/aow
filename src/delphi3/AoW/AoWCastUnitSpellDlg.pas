@@ -7,7 +7,7 @@ unit AoWCastUnitSpellDlg;
 interface
 
 uses
-  Forms, GFXE, IvMulti, AoWE, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Forms, GFXE, IvMulti, AoWE, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, Classes;
 
 type
   TCastUnitSpellDlg = class;
@@ -60,8 +60,8 @@ type
     FCaster: TUnitSpellCaster; { $E0 }
     procedure ClearCaster; { 00432174 }
     procedure DrawUnit(Index, X, Y: Integer; var Surface: TSurfaceDesc); { 0043222C }
-    published procedure CloseClick; public  { draft }
     published procedure CastButClick; public  { draft }
+    published procedure CloseClick; public  { draft }
     published procedure U1Change(Sender: TAOWCheckBox); public
     published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
@@ -72,17 +72,71 @@ type
   end;
 
 
+procedure ShowUnitSpellCaster(Dialog: TCastUnitSpellDlg; Caster: TUnitSpellCaster);
+
 var
   CastUnitSpellDlg: TCastUnitSpellDlg;
 
 implementation
 
-uses Windows, SysUtils, Classes, ImageLib, AoWWinMan, aowIntGfxMod;
+uses Windows, SysUtils, ImageLib, aowIntGfxMod, AoWWinMan;
+
+procedure ShowUnitSpellCaster(Dialog: TCastUnitSpellDlg; Caster: TUnitSpellCaster);
+var
+  Hero: THero;
+  Spell: TSpell;
+begin
+  with Dialog do
+  begin
+    if FCaster <> nil then FCaster.Release;
+    FCaster := Caster;
+    FCaster.AddRef;
+    Hero := THero(AoWHSMap.FUnitControl.FindUnit(FCaster.FCasterSourceID));
+    if Hero <> nil then
+    begin
+      CasterNameLbl.Text := Hero.GetName;
+      CastingPointsLbl.Text := TranslateRStr(CastingPointsRStr) + ': ' +
+        IntToStr(Hero.GetCastingPoints) + '/' + IntToStr(Hero.GetCastingPointsMax);
+    end;
+    Spell := AoWHSSet.FSpellControl.GetSpell(FCaster.FCasterSpellID);
+    SpellNameLbl.Text := Spell.FSpellName;
+    { Original still uses Hero below if the source-unit lookup failed. }
+    SpellManaLbl.Text := TranslateRStr(CastingCostRStr) + ': ' +
+      IntToStr(Hero.CastingMana(Spell)) + ' ' + TranslateRStr(ManaRStr);
+    SpellUpkeepLbl.Text := TranslateRStr(UpkeepRStr) + ': ' +
+      IntToStr(Spell.FManaUpkeep) + ' ' + TranslateRStr(ManaRStr);
+    CastingManaLbl.Text := TranslateRStr(ManaRStr) + ': ' +
+      IntToStr(AoWHSMap.FPlayers.GetPlayers(Hero.FPlayer).FMagicControl.FMana);
+    U1.Checked := False; U2.Checked := False; U3.Checked := False; U4.Checked := False;
+    U5.Checked := False; U6.Checked := False; U7.Checked := False; U8.Checked := False;
+    SelectionInfoLbl.Text := '';
+    Dlg.Visible := True;
+  end;
+end;
 
 procedure TCastUnitSpellDlg.ClearCaster;
 begin
   FCaster.Release;
   FCaster := nil;
+end;
+
+procedure TCastUnitSpellDlg.CloseClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
+end;
+
+procedure TCastUnitSpellDlg.CastButClick;
+var
+  Reason: string;
+begin
+  General.PlayButtonSound(0);
+  if FCaster.CanCast(Reason) then
+  begin
+    FCaster.Cast;
+    Dlg.Visible := False;
+  end
+  else AoWHSMap.ShowMessage(Reason);
 end;
 
 procedure TCastUnitSpellDlg.DrawUnit(Index, X, Y: Integer; var Surface: TSurfaceDesc);
@@ -110,25 +164,6 @@ begin
   end;
 end;
 
-
-procedure TCastUnitSpellDlg.CloseClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
-end;
-
-procedure TCastUnitSpellDlg.CastButClick;
-var
-  Reason: string;
-begin
-  General.PlayButtonSound(0);
-  if FCaster.CanCast(Reason) then
-  begin
-    FCaster.Cast;
-    Dlg.Visible := False;
-  end
-  else AoWHSMap.ShowMessage(Reason);
-end;
 
 procedure TCastUnitSpellDlg.U1Change(Sender: TAOWCheckBox);
 var
@@ -158,7 +193,7 @@ begin
   begin
     if FCaster.CanCast(Reason) then SelectionInfoLbl.TextColor := 0
     else SelectionInfoLbl.TextColor := $95;
-    SelectionInfoLbl.Text := TranslateRStr(RequiredManaRStr) + ' ' + IntToStr(FCaster.GetRequiredMana);
+    SelectionInfoLbl.Text := TranslateRStr(RequiredManaRStr) + ': ' + IntToStr(FCaster.GetRequiredMana);
   end
   else SelectionInfoLbl.Text := '';
 end;
@@ -224,6 +259,7 @@ begin
   if Dlg.Visible and (FCaster <> nil) then
     if not FCaster.Valid then Dlg.Visible := False;
 end;
+
 
 
 end.

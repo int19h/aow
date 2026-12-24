@@ -119,39 +119,39 @@ var
 
 implementation
 
-uses SysUtils, AoWWinMan, aowIntGfxMod, AOWWinManager, AoWVScroll;
+uses SysUtils, AOWWinManager, AoWVScroll, aowIntGfxMod, AoWWinMan;
 
 
+
+
+procedure TFastCombatWindow.FastCombatWindowCreate;
+begin
+  FViewer := TCombatViewer.Create;
+end;
+procedure TFastCombatWindow.FastCombatWindowDestroy;
+begin
+  FViewer.Free;
+end;
+procedure TFastCombatWindow.FinishDialog;
+var
+  Done: TExecuteDoneEvent;
+  Log: TEventLog;
+begin
+  FViewer.Finalize;
+  General.Manager.OverlayPriority := 0;
+  Done := FDone;
+  Log := FEvent;
+  FDone := nil;
+  FEvent := nil;
+  if Assigned(Done) then Done(Log);
+  if Log <> nil then Log.Release;
+end;
+procedure TFastCombatWindow.SetPhase(Phase: Byte);
+begin
+  FPhase := Phase;
+  FPhaseFrame := 0;
+end;
 procedure InitializeCombatDialog(Dialog: TFastCombatWindow; Logbook: TCombatLogbook); forward;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 procedure ShowCombatEvent(Dialog: TFastCombatWindow; Event: TCombatEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
@@ -337,65 +337,6 @@ begin
           end;
 end;
 
-procedure TFastCombatWindow.UpdateShields;
-var
-  Data: TCombatData;
-  Left, Right: Integer;
-  LeftOpacity, RightOpacity: Integer;
-begin
-  Data := FViewer.FCombat.FCombatData;
-  if Data.FPlayers.GetPlayers(Data.FAttackerPlayer).FPlayer = 0 then Left := 12
-  else Left := AoWHSMap.FPlayers.GetPlayers(Data.FPlayers.GetPlayers(Data.FAttackerPlayer).FPlayer).FPlayerRace;
-  if (Data.FCurrentPlayer = $FF) or
-    (Data.FPlayers.GetPlayers(Data.FCurrentPlayer).FSideIndex <> 0) then LeftOpacity := 60
-  else LeftOpacity := 100;
-  if FPhase = 3 then LeftOpacity := 100;
-  if Data.FPlayers.GetPlayers(Data.FDefenderPlayer).FPlayer = 0 then Right := 12
-  else Right := AoWHSMap.FPlayers.GetPlayers(Data.FPlayers.GetPlayers(Data.FDefenderPlayer).FPlayer).FPlayerRace;
-  if (Data.FCurrentPlayer = $FF) or
-    (Data.FPlayers.GetPlayers(Data.FCurrentPlayer).FSideIndex <> 1) then RightOpacity := 60
-  else RightOpacity := 100;
-  if FPhase = 3 then RightOpacity := 100;
-  if (Left <> FLeftShield) or (LeftOpacity <> FLeftOpacity) then
-  begin
-    FLeftShield := Left;
-    FLeftOpacity := LeftOpacity;
-    LShieldUser.FDrawn := False;
-  end;
-  if (Right <> FRightShield) or (RightOpacity <> FRightOpacity) then
-  begin
-    FRightShield := Right;
-    FRightOpacity := RightOpacity;
-    RShieldUser.FDrawn := False;
-  end;
-end;
-
-procedure TFastCombatWindow.FinishDialog;
-var
-  Done: TExecuteDoneEvent;
-  Log: TEventLog;
-begin
-  FViewer.Finalize;
-  General.Manager.OverlayPriority := 0;
-  Done := FDone;
-  Log := FEvent;
-  FDone := nil;
-  FEvent := nil;
-  if Assigned(Done) then Done(Log);
-  if Log <> nil then Log.Release;
-end;
-
-
-procedure TFastCombatWindow.FastCombatWindowCreate;
-begin
-  FViewer := TCombatViewer.Create;
-end;
-
-procedure TFastCombatWindow.FastCombatWindowDestroy;
-begin
-  FViewer.Free;
-end;
-
 procedure TFastCombatWindow.CloseButClick;
 begin
   General.PlayButtonSound(0);
@@ -517,6 +458,39 @@ procedure TFastCombatWindow.SequenceSpeedSldChange;
 begin
   if FViewer <> nil then FViewer.SetSpeed(20 - SequenceSpeedSld.Position);
 end;
+
+procedure TFastCombatWindow.UpdateShields;
+var
+  Data: TCombatData;
+  Left, Right: Integer;
+  LeftOpacity, RightOpacity: Integer;
+begin
+  Data := FViewer.FCombat.FCombatData;
+  if Data.FPlayers.GetPlayers(Data.FAttackerPlayer).FPlayer = 0 then Left := 12
+  else Left := AoWHSMap.FPlayers.GetPlayers(Data.FPlayers.GetPlayers(Data.FAttackerPlayer).FPlayer).FPlayerRace;
+  if (Data.FCurrentPlayer = $FF) or
+    (Data.FPlayers.GetPlayers(Data.FCurrentPlayer).FSideIndex <> 0) then LeftOpacity := 60
+  else LeftOpacity := 100;
+  if FPhase = 3 then LeftOpacity := 100;
+  if Data.FPlayers.GetPlayers(Data.FDefenderPlayer).FPlayer = 0 then Right := 12
+  else Right := AoWHSMap.FPlayers.GetPlayers(Data.FPlayers.GetPlayers(Data.FDefenderPlayer).FPlayer).FPlayerRace;
+  if (Data.FCurrentPlayer = $FF) or
+    (Data.FPlayers.GetPlayers(Data.FCurrentPlayer).FSideIndex <> 1) then RightOpacity := 60
+  else RightOpacity := 100;
+  if FPhase = 3 then RightOpacity := 100;
+  if (Left <> FLeftShield) or (LeftOpacity <> FLeftOpacity) then
+  begin
+    FLeftShield := Left;
+    FLeftOpacity := LeftOpacity;
+    LShieldUser.FDrawn := False;
+  end;
+  if (Right <> FRightShield) or (RightOpacity <> FRightOpacity) then
+  begin
+    FRightShield := Right;
+    FRightOpacity := RightOpacity;
+    RShieldUser.FDrawn := False;
+  end;
+end;
 { Implementation-only view of a shield image for the draw calls; never instantiated, fields never accessed. } type TShieldView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end;
 procedure TFastCombatWindow.LShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
 var S: TAoWComponent; begin S := Sender;
@@ -546,10 +520,36 @@ begin
   if (Key = 27) or (Key = 32) then FCWin.Visible := False;
 end;
 
-procedure TFastCombatWindow.SetPhase(Phase: Byte);
-begin
-  FPhase := Phase;
-  FPhaseFrame := 0;
-end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 end.

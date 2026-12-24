@@ -47,8 +47,8 @@ type
     procedure DrawUnit(Index: Integer; const R: TRect; var SD: TSurfaceDesc);
     procedure ClearEvent;
     published procedure CloseBtnClick; public  { draft }
-    published procedure CloseClick; public  { draft }
     published procedure U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure CloseClick; public  { draft }
     published procedure U1PreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure FaceFramePreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure DlgHide; public  { draft }
@@ -56,13 +56,63 @@ type
   end;
 
 
+procedure ShowArmyInfo(Dialog: TArmyInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
+
 var
   ArmyInfoDlg: TArmyInfoDlg;
 
 implementation
 
-uses ImageLib, AoWWinMan, AOWControlWin, aowIntGfxMod, AoWUnitWindow;
+uses ImageLib, aowIntGfxMod, AOWControlWin, AoWUnitWindow, AoWWinMan;
 
+
+procedure TArmyInfoDlg.ClearEvent;
+var
+  Event: TArmyInfoEventLog;
+  Notify: TExecuteDoneEvent;
+begin
+  if FUnitInfoShown then
+  begin
+    FUnitInfoShown := False;
+    UnitWindow.UnitWin.Priority := ControlWin.ControlWindow.Priority;
+    UnitWindow.UnitWin.Visible := False;
+  end;
+  Notify := FOnClose; Event := FEvent; Event := Event; Event := Event;
+  FOnClose := nil; FEvent := nil;
+  if Assigned(Notify) then Notify(Event);
+  if Event <> nil then Event.Release;
+end;
+
+
+
+procedure ShowArmyInfo(Dialog: TArmyInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
+var
+  Log: TArmyInfoEventLog;
+begin
+  with Dialog do
+  begin
+    FOnClose := Done;
+    FEvent := Event;
+    FEvent.AddRef;
+    Message.Items.Text := Event.FMessages.Text;
+    Title.Text := Event.FTitle;
+    HeaderLbl.Text := Event.FDescription;
+    Dlg.Visible := True;
+    FUnitInfoShown := False;
+  end;
+end;
+
+procedure TArmyInfoDlg.CloseBtnClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
+end;
+
+procedure TArmyInfoDlg.CloseClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
+end;
 procedure TArmyInfoDlg.DrawUnit(Index: Integer; const R: TRect; var SD: TSurfaceDesc);
 var
   SaveRect: TRect;
@@ -90,35 +140,6 @@ begin
     end;
     SD.ClipRect := SaveRect;
   end;
-end;
-
-procedure TArmyInfoDlg.ClearEvent;
-var
-  Event: TArmyInfoEventLog;
-  Notify: TExecuteDoneEvent;
-begin
-  if FUnitInfoShown then
-  begin
-    FUnitInfoShown := False;
-    UnitWindow.UnitWin.Priority := ControlWin.ControlWindow.Priority;
-    UnitWindow.UnitWin.Visible := False;
-  end;
-  Notify := FOnClose; Event := FEvent; Event := Event; Event := Event;
-  FOnClose := nil; FEvent := nil;
-  if Assigned(Notify) then Notify(Event);
-  if Event <> nil then Event.Release;
-end;
-
-procedure TArmyInfoDlg.CloseBtnClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
-end;
-
-procedure TArmyInfoDlg.CloseClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
 end;
 
 procedure TArmyInfoDlg.U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -170,6 +191,5 @@ procedure TArmyInfoDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if (Key = VK_ESCAPE) or (Key = VK_SPACE) then Dlg.Visible := False;
 end;
-
 
 end.

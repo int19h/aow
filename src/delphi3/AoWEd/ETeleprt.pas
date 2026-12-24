@@ -43,6 +43,8 @@ type
   end;
 
 
+procedure RegisterTeleportEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
 class function TTeleportEditor.EditorClassID: Integer;
@@ -58,6 +60,11 @@ end;
 class procedure TTeleportEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterTeleportEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TTeleportEditor);
 end;
 
 procedure TTeleportEditForm.FormCreate;

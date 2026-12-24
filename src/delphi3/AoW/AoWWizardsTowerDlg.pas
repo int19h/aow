@@ -47,12 +47,14 @@ type
   end;
 
 
+procedure ShowTower(Dialog: TWizardsTowerDlg; Event: TEnterWizardsTowerEventLog; Done: TExecuteDoneEvent);
+
 var
   WizardsTowerDlg: TWizardsTowerDlg;
 
 implementation
 
-uses Windows, ImageLib, AoWE, AoWWinMan;
+uses Windows, ImageLib, AoWE, SysUtils, AoWRealm, AoWWinMan;
 
 procedure TWizardsTowerDlg.ClearEvent;
 var
@@ -65,6 +67,41 @@ begin
   if Assigned(Notify) then Notify(Event);
   if Event <> nil then Event.Release;
   AoWHSMap.FTutorialControl.ShowMessage(69, True, True);
+end;
+
+
+
+procedure ShowTower(Dialog: TWizardsTowerDlg; Event: TEnterWizardsTowerEventLog; Done: TExecuteDoneEvent);
+var
+  Tower: TWizardsTower;
+  Spell: TSpell;
+begin
+  with Dialog do
+  begin
+    FOnClose := Done;
+    FEvent := Event;
+    FEvent.AddRef;
+    Tower := FEvent.FTower;
+    if Tower.FSpellID <> 0 then
+    begin
+      PriceLbl.Text := AoWE.Format(TranslateRStr(ForXGoldRStr), [IntToStr(FEvent.FTower.BuyCost)]) + ',';
+      Spell := AoWHSSet.FSpellControl.GetSpell(Tower.FSpellID);
+      SpellName.Text := Spell.FSpellName;
+      SpellClass.Text := TranslateRStr(TMagicSphereRStr[Spell.FMagicSphere]) + ', ' +
+        TranslateRStr(LevelRStr) + ' ' + IntToStr(Spell.FSpellLevel);
+      SpellCost.Text := TranslateRStr(CastingCostRStr) + ': ' + IntToStr(Spell.FBaseManaCost) + ' ' + TranslateRStr(ManaRStr);
+      ResearchMemo.Items.Text := Spell.FSpellText.Text;
+    end
+    else
+    begin
+      PriceLbl.Text := '';
+      SpellName.Text := TranslateRStr(NoneRStr);
+      SpellClass.Text := '';
+      SpellCost.Text := '';
+      ResearchMemo.Items.Text := '';
+    end;
+    Dlg.Visible := True;
+  end;
 end;
 
 procedure TWizardsTowerDlg.CancelBtnClick;
@@ -105,6 +142,5 @@ procedure TWizardsTowerDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TSh
 begin
   if Key = VK_ESCAPE then Dlg.Visible := False;
 end;
-
 
 end.

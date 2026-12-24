@@ -31,6 +31,7 @@ type
     MeleeTargetEdit: TCheckBox; { +0368 }
     public
     published procedure FormCreate(Sender: TObject); public
+    published procedure CloseBtnClick(Sender: TObject); public
   end;
 
   { TCombatTerrainResourceEditor (instance size 8, VMT 0040AFC0) }
@@ -40,10 +41,20 @@ type
   end;
 
 
+procedure RegisterCombatTerrainResourceEditor(AEngine: TEngine);
+
 implementation
 uses RPlayerStructure;
+class function TCombatTerrainResourceEditor.EditorClassID: Integer;
+begin Result := $220167; end;
+
 class procedure TCombatTerrainResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TCombatTerrainResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterCombatTerrainResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TCombatTerrainResourceEditor);
+end;
 
 procedure TCombatTerrainResourceEditForm.FormCreate(Sender: TObject);
 begin
@@ -85,8 +96,13 @@ begin
   DecorationComboBox.ItemIndex := TCombatTerrainResource(FResource).DecorationType;
 end;
 
-
-class function TCombatTerrainResourceEditor.EditorClassID: Integer;
-begin Result := $220167; end;
+procedure TCombatTerrainResourceEditForm.CloseBtnClick(Sender: TObject);
+begin
+  TCombatTerrainResource(FResource).FDefense := DefenseValueEdit.Value;
+  TCombatTerrainResource(FResource).FBurnValue := BurnValueEdit.Value;
+  TCombatTerrainResource(FResource).FHitPoints := HitPointsEdit.Value;
+  TCombatTerrainResource(FResource).FMeleeTarget := MeleeTargetEdit.Checked;
+  inherited CloseBtnClick(Sender);
+end;
 
 end.

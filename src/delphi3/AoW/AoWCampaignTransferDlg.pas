@@ -7,7 +7,7 @@ unit AoWCampaignTransferDlg;
 interface
 
 uses
-  Forms, GFXE, IvMulti, AoWComp, AoWBookWindow, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel;
+  AoWWorldMap, Forms, GFXE, IvMulti, AoWComp, AoWBookWindow, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWPanel, Classes;
 
 type
   TCampaignTransferDlg = class;
@@ -130,38 +130,38 @@ type
     published procedure CancelClick; public  { draft }
     published procedure GoldSliderChange(Sender: TObject); public
     published procedure ManaSliderChange(Sender: TObject); public
+    published procedure LHeroesDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
     published procedure LHeroLBClick(Sender: TObject); public
     published procedure LHeroRBClick(Sender: TObject); public
-    published procedure LItemLBClick(Sender: TObject); public
-    published procedure LItemRBClick(Sender: TObject); public
-    published procedure LUnitLBClick(Sender: TObject); public
-    published procedure LUnitRBClick(Sender: TObject); public
+    published procedure RHeroesDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
     published procedure RHeroLBClick(Sender: TObject); public
     published procedure RHeroRBClick(Sender: TObject); public
+    published procedure LItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
+    published procedure LItemRBClick(Sender: TObject); public
+    published procedure LItemLBClick(Sender: TObject); public
+    published procedure LHeroesSelect(Sender: TObject); public
+    published procedure LItemsSelect(Sender: TObject); public
+    published procedure LUnitSelect(Sender: TObject); public
+    published procedure AddBtnClick(Sender: TObject); public
+    published procedure LHeroesUpdate(Sender: TObject); public
+    published procedure RemoveBtnClick(Sender: TObject); public
+    published procedure RHeroesUpdate(Sender: TObject); public
+    published procedure RHeroesSelect(Sender: TObject); public
+    published procedure RItemsSelect(Sender: TObject); public
+    published procedure RItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
+    published procedure LUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
+    published procedure LUnitLBClick(Sender: TObject); public
+    published procedure LUnitRBClick(Sender: TObject); public
     published procedure RItemLBClick(Sender: TObject); public
     published procedure RItemRBClick(Sender: TObject); public
     published procedure RUnitLBClick(Sender: TObject); public
     published procedure RUnitRBClick(Sender: TObject); public
-    published procedure LHeroesDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure RHeroesDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure LUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure RUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure LItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure RItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure LHeroesSelect(Sender: TObject); public
-    published procedure LItemsSelect(Sender: TObject); public
-    published procedure LUnitSelect(Sender: TObject); public
-    published procedure RHeroesSelect(Sender: TObject); public
-    published procedure RItemsSelect(Sender: TObject); public
-    published procedure RUnitsSelect(Sender: TObject); public
-    published procedure AddBtnClick(Sender: TObject); public
-    published procedure RemoveBtnClick(Sender: TObject); public
-    published procedure LHeroesUpdate(Sender: TObject); public
     published procedure LItemsUpdate(Sender: TObject); public
     published procedure LUnitsUpdate(Sender: TObject); public
-    published procedure RHeroesUpdate(Sender: TObject); public
     published procedure RItemsUpdate(Sender: TObject); public
     published procedure RUnitsUpdate(Sender: TObject); public
+    published procedure RUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
+    published procedure RUnitsSelect(Sender: TObject); public
     published procedure AutoBtnClick(Sender: TObject); public
   end;
 
@@ -171,7 +171,101 @@ var
 
 implementation
 
-uses Windows, SysUtils, Classes, Engine, ImageLib, Sound, AoWE, FontMod, aowIntGfxMod, AoWWorldMap, AoWVScroll;
+uses Windows, SysUtils, Engine, ImageLib, Sound, AoWE, AoWVScroll, aowIntGfxMod, FontMod;
+
+procedure TCampaignTransferDlg.UpdateControls;
+var
+  S: TAoWCampaignTransferSettings;
+begin
+  S := AoWEngine.FCampaign.FTransferSettings;
+  TransferPointsLbl.Text := IntToStr(S.FTransferPointsLeft) + '/' + IntToStr(S.FTransferPointsMax);
+  TransferManaLbl.Text := IntToStr(S.FSelectedTransferMana);
+  TransferGoldLbl.Text := IntToStr(S.FSelectedTransferGold);
+  ManaLeftLbl.Text := IntToStr(S.FTransferManaMax - S.FSelectedTransferMana);
+  GoldLeftLbl.Text := IntToStr(S.FTransferGoldMax - S.FSelectedTransferGold);
+  ManaSlider.Position := S.FSelectedTransferMana;
+  GoldSlider.Position := S.FSelectedTransferGold;
+  LHeroLB.Visible := FLeftHero <> 0;
+  LHeroRB.Visible := S.FHeroes.Count > FLeftHero + 4;
+  LItemLB.Visible := FLeftItem <> 0;
+  LItemRB.Visible := S.FItems.Count > FLeftItem + 4;
+  LUnitLB.Visible := FLeftUnit <> 0;
+  LUnitRB.Visible := S.FUnits.Count > FLeftUnit + 4;
+  RHeroLB.Visible := FRightHero <> 0;
+  RHeroRB.Visible := FRightHero + 4 < S.FSelectedHeroes.Count;
+  RItemLB.Visible := FRightItem <> 0;
+  RItemRB.Visible := FRightItem + 4 < S.FSelectedItems.Count;
+  RUnitLB.Visible := FRightUnit <> 0;
+  RUnitRB.Visible := FRightUnit + 4 < S.FSelectedUnits.Count;
+  TransBookWin.FDrawn := False;
+end;
+
+procedure TCampaignTransferDlg.ResetSelection;
+begin
+  FLeftHero := 0;
+  FRightHero := 0;
+  FLeftUnit := 0;
+  FRightUnit := 0;
+  FLeftItem := 0;
+  FRightItem := 0;
+  ClearLeftSelection;
+  ClearRightSelection;
+end;
+
+procedure TCampaignTransferDlg.ClearLeftSelection;
+begin
+  LHero1.Checked := False;
+  LHero2.Checked := False;
+  LHero3.Checked := False;
+  LHero4.Checked := False;
+  LItem1.Checked := False;
+  LItem2.Checked := False;
+  LItem3.Checked := False;
+  LItem4.Checked := False;
+  LUnit1.Checked := False;
+  LUnit2.Checked := False;
+  LUnit3.Checked := False;
+  LUnit4.Checked := False;
+  FLeftKind := 0;
+  FLeftSelection := -1;
+end;
+
+procedure TCampaignTransferDlg.ClearRightSelection;
+begin
+  RHero1.Checked := False;
+  RHero2.Checked := False;
+  RHero3.Checked := False;
+  RHero4.Checked := False;
+  RItem1.Checked := False;
+  RItem2.Checked := False;
+  RItem3.Checked := False;
+  RItem4.Checked := False;
+  RUnit1.Checked := False;
+  RUnit2.Checked := False;
+  RUnit3.Checked := False;
+  RUnit4.Checked := False;
+  FRightKind := 0;
+  FRightSelection := -1;
+end;
+
+procedure TCampaignTransferDlg.Execute;
+var
+  C: TAoWCampaign;
+begin
+  C := AoWEngine.FCampaign;
+  ResetSelection;
+  C.FTransferSettings.SetupSelection(AoWEngine.StartupDirectory + 'Scenario\Campaign\' +
+    C.FScenarios.GetScenario(C.FNextScenarioID).FFileName);
+  if C.FTransferSettings.FTransferPointsMax > 0 then
+  begin
+    GoldSlider.Max := C.FTransferSettings.FTransferGoldMax;
+    ManaSlider.Max := C.FTransferSettings.FTransferManaMax;
+    UpdateControls;
+    TransBookWin.Visible := True;
+  end
+  else
+    BookStartClick(Self);
+end;
 
 procedure TCampaignTransferDlg.BookStartClick(Sender: TObject);
 begin
@@ -381,7 +475,13 @@ begin
   end;
 end;
 
-procedure TCampaignTransferDlg.RUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); { Tried name repeated rectangle X; rectangle declaration before object locals; no exact match. }
+
+
+
+
+
+
+procedure TCampaignTransferDlg.RUnitsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc);
 var
   Obj: TAbstractUnit;
   S: TAoWCampaignTransferSettings;
@@ -442,7 +542,7 @@ begin
   end;
 end;
 
-procedure TCampaignTransferDlg.RItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); { Tried name repeated rectangle X; rectangle declaration before object locals; no exact match. }
+procedure TCampaignTransferDlg.RItemsDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc);
 var
   Obj: TItem;
   S: TAoWCampaignTransferSettings;
@@ -679,102 +779,6 @@ begin
   AoWEngine.FCampaign.FTransferSettings.AutoSelect;
   UpdateControls;
   TransBookWin.FDrawn := False;
-end;
-
-
-
-procedure TCampaignTransferDlg.UpdateControls;
-var
-  S: TAoWCampaignTransferSettings;
-begin
-  S := AoWEngine.FCampaign.FTransferSettings;
-  TransferPointsLbl.Text := IntToStr(S.FTransferPointsLeft) + '/' + IntToStr(S.FTransferPointsMax);
-  TransferManaLbl.Text := IntToStr(S.FSelectedTransferMana);
-  TransferGoldLbl.Text := IntToStr(S.FSelectedTransferGold);
-  ManaLeftLbl.Text := IntToStr(S.FTransferManaMax - S.FSelectedTransferMana);
-  GoldLeftLbl.Text := IntToStr(S.FTransferGoldMax - S.FSelectedTransferGold);
-  ManaSlider.Position := S.FSelectedTransferMana;
-  GoldSlider.Position := S.FSelectedTransferGold;
-  LHeroLB.Visible := FLeftHero <> 0;
-  LHeroRB.Visible := S.FHeroes.Count > FLeftHero + 4;
-  LItemLB.Visible := FLeftItem <> 0;
-  LItemRB.Visible := S.FItems.Count > FLeftItem + 4;
-  LUnitLB.Visible := FLeftUnit <> 0;
-  LUnitRB.Visible := S.FUnits.Count > FLeftUnit + 4;
-  RHeroLB.Visible := FRightHero <> 0;
-  RHeroRB.Visible := FRightHero + 4 < S.FSelectedHeroes.Count;
-  RItemLB.Visible := FRightItem <> 0;
-  RItemRB.Visible := FRightItem + 4 < S.FSelectedItems.Count;
-  RUnitLB.Visible := FRightUnit <> 0;
-  RUnitRB.Visible := FRightUnit + 4 < S.FSelectedUnits.Count;
-  TransBookWin.FDrawn := False;
-end;
-
-procedure TCampaignTransferDlg.ResetSelection;
-begin
-  FLeftHero := 0;
-  FRightHero := 0;
-  FLeftUnit := 0;
-  FRightUnit := 0;
-  FLeftItem := 0;
-  FRightItem := 0;
-  ClearLeftSelection;
-  ClearRightSelection;
-end;
-
-procedure TCampaignTransferDlg.ClearLeftSelection;
-begin
-  LHero1.Checked := False;
-  LHero2.Checked := False;
-  LHero3.Checked := False;
-  LHero4.Checked := False;
-  LItem1.Checked := False;
-  LItem2.Checked := False;
-  LItem3.Checked := False;
-  LItem4.Checked := False;
-  LUnit1.Checked := False;
-  LUnit2.Checked := False;
-  LUnit3.Checked := False;
-  LUnit4.Checked := False;
-  FLeftKind := 0;
-  FLeftSelection := -1;
-end;
-
-procedure TCampaignTransferDlg.ClearRightSelection;
-begin
-  RHero1.Checked := False;
-  RHero2.Checked := False;
-  RHero3.Checked := False;
-  RHero4.Checked := False;
-  RItem1.Checked := False;
-  RItem2.Checked := False;
-  RItem3.Checked := False;
-  RItem4.Checked := False;
-  RUnit1.Checked := False;
-  RUnit2.Checked := False;
-  RUnit3.Checked := False;
-  RUnit4.Checked := False;
-  FRightKind := 0;
-  FRightSelection := -1;
-end;
-
-procedure TCampaignTransferDlg.Execute;
-var
-  C: TAoWCampaign;
-begin
-  C := AoWEngine.FCampaign;
-  ResetSelection;
-  C.FTransferSettings.SetupSelection(AoWEngine.StartupDirectory + '\Maps\' +
-    C.FScenarios.GetScenario(C.FNextScenarioID).FFileName);
-  if C.FTransferSettings.FTransferPointsMax > 0 then
-  begin
-    GoldSlider.Max := C.FTransferSettings.FTransferGoldMax;
-    ManaSlider.Max := C.FTransferSettings.FTransferManaMax;
-    UpdateControls;
-    TransBookWin.Visible := True;
-  end
-  else
-    BookStartClick(Self);
 end;
 
 end.

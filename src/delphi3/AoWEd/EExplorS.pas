@@ -55,6 +55,8 @@ type
   end;
 
 
+procedure RegisterExplorationSiteEditor(AEngine: TEngine);
+
 implementation
 uses UnitTabC, EConstr;
 class function TExplorationSiteEditor.EditorClassID: Integer;
@@ -65,6 +67,11 @@ begin TExplorationSiteEditForm.vmt90(Obj, Done); end;
 
 class procedure TExplorationSiteEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterExplorationSiteEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TExplorationSiteEditor);
+end;
 
 procedure TExplorationSiteEditForm.AddBtnClick(Sender: TObject);
 begin

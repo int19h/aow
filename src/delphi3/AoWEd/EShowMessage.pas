@@ -33,13 +33,23 @@ type
   end;
 
 
+procedure RegisterShowMessageEditor(AEngine: TEngine);
+
 implementation
+
+class function TShowMessageEditor.EditorClassID: Integer;
+begin Result := $2054D; end;
 
 class procedure TShowMessageEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TShowMessageEditForm.vmt90(Obj, Done); end;
 
 class procedure TShowMessageEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterShowMessageEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TShowMessageEditor);
+end;
 
 procedure TShowMessageEditForm.OKBtnClick(Sender: TObject);
 begin
@@ -52,9 +62,5 @@ begin
   inherited FormCreate(Sender);
   MessageMemo.Lines.Text := TShowMessageMoveOnEvent(FMapObject).FMessage.Text;
 end;
-
-
-class function TShowMessageEditor.EditorClassID: Integer;
-begin Result := $2054D; end;
 
 end.

@@ -7,7 +7,7 @@ unit AoWTitleScene;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, ImageLib, AoWLabel, AoWMemo, AowUserWindow;
+  AOWTitleWindow, AOWPyreScrn, AoWSoundDlg, AoWFileDialog, AoWCampaignTransferDlg, AowUserWindow, Windows, Classes, Controls, Forms, GFXE, ImageLib, AoWLabel, AoWMemo;
 
 type
   TTitleScene = class;
@@ -48,9 +48,9 @@ type
     procedure ResetScene;
     procedure AdvanceFrame;
     function HitTest: Integer;
-    published procedure WindowDrawSurfaceEx(Surface: TSurface; var Drawn: Boolean); public
     published procedure TitleSceneCreate; public
     published procedure TitleSceneDestroy; public
+    published procedure WindowDrawSurfaceEx(Surface: TSurface; var Drawn: Boolean); public
     published procedure WindowUpdate; public  { draft }
     published procedure WindowMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure WindowMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
@@ -64,35 +64,32 @@ var
 
 implementation
 
-uses SysUtils, Sound, AoWE, AoWWinMan, AoWFileDialog, AoWVideoDlg, FontMod, AOWMultiWin, AOWWinManager, AOWTitleWindow, AoWUnit, AoWProgressDialog, AoWMessageDlg, AoWSelFactionWin;
+uses SysUtils, Sound, AoWE, AOWWinManager, AoWMessageDlg, AoWEmailSettingsDlg, AoWEmailGameSettingsDlg, AoWLeaderSetup, FontMod, AoWVideoDlg, AoWProgressDialog, AOWMultiWin, AoWUnit, AoWWinMan, AoWSelFactionWin;
 
 
 const
   TitleButtons: array[0..4] of string = (ScenarioRStr, CampaignRStr, TutorialRStr, LoadGameRStr, ExitRStr);
 
-procedure TTitleScene.ShowScene(PlayMusic: Boolean);
+function TTitleScene.HitTest: Integer;
+var
+  Found: Boolean;
+  X, Spacing: Integer;
 begin
-  if PlayMusic and not ((SongPlayer.CurrentIndex <> -1) and (SongPlayer.CurrentIndex < SongPlayer.Songs.Count) and
-      (SongPlayer.Songs[SongPlayer.CurrentIndex] = 'SONGS\TITLE.IT')) then
+  if (FSceneRect.Bottom - 125 < FMouseY) and (FMouseY < FSceneRect.Bottom) then
+  begin
+    Spacing := 120;
+    X := (TitleSceneIL[10].Width + (FSceneRect.Left + FSceneRect.Right)) div 2 - 320;
+    Result := 5;
+    Found := False;
+    while (Result <> 0) and not Found do
     begin
-      SongPlayer.Songs.Clear;
-      SongPlayer.Songs.Add('SONGS\TITLE.IT');
-      SongPlayer.Play(0);
+      Dec(Result);
+      Found := (Spacing * Result + X < FMouseX) and
+        (TitleSceneIL[10].Width + X + Spacing * Result > FMouseX);
     end;
-  General.Manager.OverlayPriority := 0;
-  TitleSceneIL.LoadDiscardableImageData;
-  VideoDialog.SetSceneSize(640, 480);
-  SetVideoMode(VideoDialog, scmTitle);
-  VideoDialog.ApplyMode;
-  MainForm.Display.FrameRate := 30;
-  MainForm.DXDC.UseVerticalBlank := True; { Original enables vertical blank synchronization. }
-  FRedrawBackground := True;
-  FPressedButton := -1;
-  FHoverButton := -1;
-  FFont := FontModule.AoW15WhiteGrey;
-  FCreditsFont := FontModule.AoW15WhiteGrey;
-  Window.WinManager.ILIndexTBack := 4;
-  Window.Visible := True;
+    if not Found then Result := -1;
+  end
+  else Result := -1;
 end;
 
 procedure TTitleScene.DrawCredits(var Surface: TSurfaceDesc);
@@ -203,7 +200,7 @@ begin
     end;
   if Page = 3 then FShowIntro := False;
 end;
-{ Abstract override view of TLibraryImage.Show and a string cursor steer register allocation to the original. } type PTitleString = ^string; TTitleImageView = class(TLibraryImage) public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+{ A string cursor steers register allocation to the original. } type PTitleString = ^string;
 procedure TTitleScene.DrawScene(var Surface: TSurfaceDesc);
 var
   X, Y, Frame, Spacing, I, Image: Integer;
@@ -223,8 +220,8 @@ begin
   Frame := FFrame - 25;
   if Frame < 0 then Frame := 0;
   Frame := -((Frame + 490) mod TitleSceneIL[0].Width);
-  TTitleImageView(TitleSceneIL[0]).Show(Frame, Y, Surface);
-  TTitleImageView(TitleSceneIL[0]).Show(Frame + TitleSceneIL[0].Width, Y, Surface);
+  TitleSceneIL[0].Show(Frame, Y, Surface);
+  TitleSceneIL[0].Show(Frame + TitleSceneIL[0].Width, Y, Surface);
   if not FShowCredits and (FFrame > 25) then
   begin
     if FFrame < 75 then Frame := (FFrame - 25) * 2
@@ -232,7 +229,7 @@ begin
     else Frame := 100;
     X := (FSceneRect.Right - FSceneRect.Left - TitleSceneIL[1].Width) div 2;
     if Frame < 100 then TitleSceneIL[1].ShowBlended(X, Y + 10, Surface, AlphaBlendTable.GetLookupTables(Frame))
-    else TTitleImageView(TitleSceneIL[3]).Show(X, Y + 10, Surface);
+    else TitleSceneIL[3].Show(X, Y + 10, Surface);
   end;
   Spacing := 120;
   X := (TitleSceneIL[10].Width + (FSceneRect.Left + FSceneRect.Right)) div 2 - 320;
@@ -241,31 +238,16 @@ begin
     if (I = FPressedButton) and (I = HitTest) then Image := 2
     else if (FPressedButton = -1) and (I = FHoverButton) then Image := 1
     else Image := 0;
-    TTitleImageView(TitleSceneIL[I * 3 + 10 + Image]).Show(X + Spacing * I, Y + 355, Surface);
+    TitleSceneIL[I * 3 + 10 + Image].Show(X + Spacing * I, Y + 355, Surface);
     if I = HitTest then
     begin
       FFont.Color := $FFFFFF;
       FFont.SetTextCentered(X + Spacing * I + TitleSceneIL[10].Width div 2, Y + 445, TranslateRStr(P^), Surface);
     end;
-    if AoWEngine.FAnimationDetail = 2 then TTitleImageView(TitleSceneIL[25]).Show(X + Spacing * I, Y + 355, Surface);
+    if AoWEngine.FAnimationDetail = 2 then TitleSceneIL[25].Show(X + Spacing * I, Y + 355, Surface);
   Inc(I); Inc(P); until I = 5;
   if FShowCredits then DrawCredits(Surface);
   if FShowIntro then DrawIntro(Surface);
-end;
-
-procedure TTitleScene.HideScene;
-begin
-  Window.Visible := False;
-end;
-
-procedure TTitleScene.ResetScene;
-begin
-  FHoverButton := -1;
-  FFrame := 0;
-  FTotalFrame := 0;
-  FShowCredits := False;
-  FTotalFrame := 0; { Original repeats the total-frame reset. }
-  FShowIntro := False;
 end;
 
 procedure TTitleScene.AdvanceFrame;
@@ -283,28 +265,6 @@ begin
     FIntroFrame := 0;
     FShowIntro := True;
   end;
-end;
-
-function TTitleScene.HitTest: Integer;
-var
-  Found: Boolean;
-  X, Spacing: Integer;
-begin
-  if (FSceneRect.Bottom - 125 < FMouseY) and (FMouseY < FSceneRect.Bottom) then
-  begin
-    Spacing := 120;
-    X := (TitleSceneIL[10].Width + (FSceneRect.Left + FSceneRect.Right)) div 2 - 320;
-    Result := 5;
-    Found := False;
-    while (Result <> 0) and not Found do
-    begin
-      Dec(Result);
-      Found := (Spacing * Result + X < FMouseX) and
-        (TitleSceneIL[10].Width + X + Spacing * Result > FMouseX);
-    end;
-    if not Found then Result := -1;
-  end
-  else Result := -1;
 end;
 
 procedure TTitleScene.WindowDrawSurfaceEx(Surface: TSurface; var Drawn: Boolean);
@@ -328,6 +288,46 @@ begin
   except
     raise Exception.Create('Failure during TitleScene DrawSurface');
   end;
+end;
+
+procedure TTitleScene.ResetScene;
+begin
+  FHoverButton := -1;
+  FFrame := 0;
+  FTotalFrame := 0;
+  FShowCredits := False;
+  FTotalFrame := 0; { Original repeats the total-frame reset. }
+  FShowIntro := False;
+end;
+
+procedure TTitleScene.ShowScene(PlayMusic: Boolean);
+begin
+  if PlayMusic and not ((SongPlayer.CurrentIndex <> -1) and (SongPlayer.CurrentIndex < SongPlayer.Songs.Count) and
+      (SongPlayer.Songs[SongPlayer.CurrentIndex] = 'SONGS\TITLE.IT')) then
+    begin
+      SongPlayer.Songs.Clear;
+      SongPlayer.Songs.Add('SONGS\TITLE.IT');
+      SongPlayer.Play(0);
+    end;
+  General.Manager.OverlayPriority := 0;
+  TitleSceneIL.LoadDiscardableImageData;
+  VideoDialog.SetSceneSize(640, 480);
+  SetVideoMode(VideoDialog, scmTitle);
+  VideoDialog.ApplyMode;
+  MainForm.Display.FrameRate := 30;
+  MainForm.DXDC.UseVerticalBlank := True; { Original enables vertical blank synchronization. }
+  FRedrawBackground := True;
+  FPressedButton := -1;
+  FHoverButton := -1;
+  FFont := FontModule.AoW15WhiteGrey;
+  FCreditsFont := FontModule.AoW15WhiteGrey;
+  Window.WinManager.ILIndexTBack := 4;
+  Window.Visible := True;
+end;
+
+procedure TTitleScene.HideScene;
+begin
+  Window.Visible := False;
 end;
 
 procedure TTitleScene.TitleSceneCreate;

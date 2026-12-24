@@ -7,7 +7,7 @@ unit aowTCMapEvents;
 interface
 
 uses
-  Forms, HSEngine, AoWE, AoWTC, CMapCtrl;
+  Forms, HSEngine, AoWE, AoWTC, CMapCtrl, Classes;
 
 type
   TTCMapEvents = class;
@@ -37,7 +37,7 @@ type
 
 implementation
 
-uses SysUtils, Classes, Sound, AOWMWindow, AoWTCUnit, AoWWinMan, AoWComp, aowMapEvents, AOWChatWin, AoWSpellBook, AoWTBWindow, AoWTCScanner, AoWSWindow, AoWUnitWindow, Scanner, AOWWinManager, AoWLabel, AoWImage, AoWEdit, AoWListBox;
+uses SysUtils, Sound, AoWComp, Scanner, AOWWinManager, AoWLabel, AoWImage, AoWEdit, AoWListBox, AoWTBWindow, AoWSpellBook, AoWTCUnit, AoWTCScanner, AOWChatWin, AOWMWindow, AoWSWindow, aowMapEvents, AoWWinMan, AoWUnitWindow;
 
 
 procedure TTCMapEvents.TCMapActivateMap;
@@ -139,12 +139,14 @@ begin
   AOWMWindow.MWindow.MapWindow.WinWidth := AOWMWindow.MWindow.FWorldRect.Right;
   AOWMWindow.MWindow.MapWindow.WinHeight := AOWMWindow.MWindow.FWorldRect.Bottom;
   AOWMWindow.MWindow.MapWindow.Alignment.AlignWidth := AOWMWindow.MWindow.FWorldAlignWidth;
+  repeat
   AOWMWindow.MWindow.MapWindow.Alignment.AlignHeight := AOWMWindow.MWindow.FWorldAlignHeight;
   General.ShowWindows;
   General.Manager.FAligned := False;
   AoWTBWindow.TBWindow.TBWorld.Visible := True;
   AoWTBWindow.TBWindow.TBCombat.Visible := False;
   AoWTBWindow.TBWindow.TurnButton.FButtonChecked := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FSingleProcessCycle;
+  until True;
   AoWTCScanner.TCScanner.TCScannerWin.Visible := False;
   AoWTCUnit.TCUnit.TCUnitWin.Visible := False;
   AoWTCScanner.TCScanner.Scanner.SetMap(nil);

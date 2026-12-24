@@ -47,6 +47,8 @@ type
   end;
 
 
+procedure RegisterFaceResourceEditor(AEngine: TEngine);
+
 implementation
 uses EHero;
 class function TFaceResourceEditor.EditorClassID: Integer;
@@ -58,6 +60,11 @@ begin
   TFaceResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
 end;
 
+
+procedure RegisterFaceResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TFaceResourceEditor);
+end;
 
 constructor TFaceResourceEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin

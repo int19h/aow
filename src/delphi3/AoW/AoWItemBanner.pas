@@ -7,7 +7,7 @@ unit AoWItemBanner;
 interface
 
 uses
-  Forms, GFXE, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll, aowUserDrawBox;
+  Forms, GFXE, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll, aowUserDrawBox, Classes;
 
 type
   TItemBanner = class;
@@ -41,7 +41,7 @@ var
   ItemBanner: TItemBanner;
   ItemID: Integer;
 
-implementation uses SysUtils, Classes, Engine, AoWE, AoWWinMan;
+implementation uses SysUtils, Engine, AoWE;
 
 procedure TItemBanner.IBannerPopupShow(Sender: TObject);
 var
@@ -141,13 +141,13 @@ procedure TItemBanner.IBannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; 
 begin
   if A2 = 1 then ItemBanner.IBannerPopup.Visible := False;
 end;
-{ Implementation-only view of an item for the draw call; never instantiated, fields never accessed. } type TItemView = class(TItem) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure Show(X, Y: Integer; const Surface: TSurfaceDesc); override; abstract; end;
+
 procedure TItemBanner.DrawBoxPreDraw(Sender: TObject; SurfDesc: TSurfaceDesc);
 var
   Item: TItem;
 begin
   Item := AoWHSMap.FItemControl.FindItem(ItemID);
-  if Item <> nil then TItemView(Item).Show(DrawBox.WinLeft, DrawBox.WinTop, SurfDesc);
+  if Item <> nil then Item.Show(DrawBox.WinLeft, DrawBox.WinTop, SurfDesc);
 end;
 
 

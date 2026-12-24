@@ -69,6 +69,8 @@ type
 
 var ArmyPlaceControl: TArmyPlaceControl; { AoWEd 0042B645 }
 
+procedure RegisterArmyHSEditor(AEngine: TEngine);
+
 implementation
 uses
   HSMEdit, UnitTabC, UnitFlt, EConstr, EHero, MDIForm;
@@ -88,6 +90,11 @@ end;
 class procedure TArmyHSEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterArmyHSEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TArmyHSEditor);
 end;
 
 procedure TArmyEditForm.FormCreate(Sender: TObject);
@@ -216,36 +223,6 @@ begin
   UnitGrid.DeleteUnit;
 end;
 
-procedure TArmyEditForm.UnitGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
-var AUnit: TAbstractUnit;
-begin
-  AUnit := UnitGrid.GetUnit(ACol, ARow);
-  EditBtn.Enabled := AUnit is THero;
-end;
-
-procedure TArmyEditForm.EditBtnClick(Sender: TObject);
-begin
-  if UnitGrid.GetSelectedUnit is THero then EditHero(THero(UnitGrid.GetSelectedUnit));
-end;
-
-procedure TArmyEditForm.UnitGridDblClick(Sender: TObject);
-begin
-  if UnitGrid.GetSelectedUnit is THero then EditHero(THero(UnitGrid.GetSelectedUnit));
-end;
-
-procedure TArmyEditForm.DirectionChanged(Sender: TObject);
-var Direction: Integer;
-begin
-  if Dir1.Checked then Direction := 1
-  else if Dir2.Checked then Direction := 2
-  else if Dir3.Checked then Direction := 3
-  else if Dir4.Checked then Direction := 4
-  else if Dir5.Checked then Direction := 5
-  else if Dir6.Checked then Direction := 6
-  else Direction := 2;
-  TUnitHS(FMapObject).SetDirection(Direction);
-end;
-
 procedure TArmyPlaceControl.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 var X, Y, L: Integer; Army: TArmyHS;
 begin
@@ -277,6 +254,13 @@ begin
 end;
 
 
+procedure TArmyEditForm.UnitGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+var AUnit: TAbstractUnit;
+begin
+  AUnit := UnitGrid.GetUnit(ACol, ARow);
+  EditBtn.Enabled := AUnit is THero;
+end;
+
 procedure TArmyEditForm.EditHero(Hero: THero);
 var Form: THeroEditForm;
 begin
@@ -285,5 +269,34 @@ begin
   else Form.EditHero(Hero);
   Form.Free;
 end;
+
+procedure TArmyEditForm.EditBtnClick(Sender: TObject);
+begin
+  if UnitGrid.GetSelectedUnit is THero then EditHero(THero(UnitGrid.GetSelectedUnit));
+end;
+
+procedure TArmyEditForm.UnitGridDblClick(Sender: TObject);
+begin
+  if UnitGrid.GetSelectedUnit is THero then EditHero(THero(UnitGrid.GetSelectedUnit));
+end;
+
+procedure TArmyEditForm.DirectionChanged(Sender: TObject);
+var Direction: Integer;
+begin
+  if Dir1.Checked then Direction := 1
+  else if Dir2.Checked then Direction := 2
+  else if Dir3.Checked then Direction := 3
+  else if Dir4.Checked then Direction := 4
+  else if Dir5.Checked then Direction := 5
+  else if Dir6.Checked then Direction := 6
+  else Direction := 2;
+  TUnitHS(FMapObject).SetDirection(Direction);
+end;
+
+initialization
+  ArmyPlaceControl := TArmyPlaceControl.Create(nil);
+
+finalization
+  ArmyPlaceControl.Free;
 
 end.

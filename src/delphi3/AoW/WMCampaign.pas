@@ -79,9 +79,6 @@ function GetCampaignScenario(Campaign: TWMCampaign; Index: Integer): TWMCampaign
 procedure SelectCampaignPath(Campaign: TWMCampaign; Index: Integer);
 procedure RegisterWorldMapCampaign(AEngine: TEngine);
 
-var
-  AllHeroTypes: THeroTypes = [htHero, htLeader, htHeroLeader, htMerchant]; { AoWE.htAll }
-
 implementation
 
 constructor TWMCampaignScenarioPage.Create(AOwner: Engine.TECustomNode);
@@ -174,6 +171,11 @@ begin
   Stream.rwInteger(FFaction, 30);
 end;
 
+function GetCampaignScenario(Campaign: TWMCampaign; Index: Integer): TWMCampaignScenario;
+begin
+  Result := TWMCampaignScenario(Campaign.FScenarios.GetScenario(Index));
+end;
+
 function TWMCampaign.CreateScenario: AoWE.TAoWCampaignScenario;
 begin
   Result := TWMCampaignScenario.Create(nil);
@@ -194,11 +196,6 @@ begin
     Result := Result + '.acg';
   end
   else Result := inherited GetAutoSaveFileName(Auto);
-end;
-
-function GetCampaignScenario(Campaign: TWMCampaign; Index: Integer): TWMCampaignScenario;
-begin
-  Result := TWMCampaignScenario(Campaign.FScenarios.GetScenario(Index));
 end;
 
 procedure SelectCampaignPath(Campaign: TWMCampaign; Index: Integer);

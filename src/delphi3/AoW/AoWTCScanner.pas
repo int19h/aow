@@ -7,7 +7,7 @@ unit AoWTCScanner;
 interface
 
 uses
-  Forms, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow, Scanner;
+  Forms, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWWindow, Scanner, Classes;
 
 type
   TTCScanner = class;
@@ -36,7 +36,7 @@ var
 
 implementation
 
-uses Classes, HSEngine, AoWE, AoWWinMan, AOWMWindow;
+uses HSEngine, AoWE, AOWMWindow, AoWWinMan;
 
 procedure TTCScanner.ScannerChangeTileBox;
 begin

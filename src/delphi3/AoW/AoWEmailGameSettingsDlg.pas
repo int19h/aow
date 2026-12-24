@@ -63,9 +63,9 @@ type
     published procedure EmailGameSettingsDlgCreate; public
     published procedure EmailGameSettingsDlgDestroy; public
     published procedure PlayerSBChange; public
-    published procedure EmailAddressEdit1Change(Sender: TObject); public
-    published procedure OKBtnClick(Sender: TObject); public
     published procedure CancelButClick; public
+    published procedure OKBtnClick(Sender: TObject); public
+    published procedure EmailAddressEdit1Change(Sender: TObject); public
     published procedure SettingsBtnClick; public
     published procedure LocalEmailAddressEditUpdate; public
     published procedure Player6PnlDrawBack(Sender: TAoWComponent; SD: TSurfaceDesc); public
@@ -83,7 +83,7 @@ var
 
 implementation
 
-uses Windows, ImageLib, AoWE, AoWUnit, AoWMessageDlg, AoWReg, AoWEmailSettingsDlg;
+uses Windows, ImageLib, AoWE, AoWReg, AoWMessageDlg, AoWEmailSettingsDlg, AoWUnit;
 
 procedure TEmailGameSettingsDlg.EmailGameSettingsDlgCreate;
 begin
@@ -93,6 +93,67 @@ end;
 procedure TEmailGameSettingsDlg.EmailGameSettingsDlgDestroy;
 begin
   FEmailAddresses.Free;
+end;
+
+procedure TEmailGameSettingsDlg.ResetSettings;
+begin
+  FSetupControl := nil;
+  FEmailAddresses.Clear;
+  PlayerSB.Visible := True;
+  PlayerSB.Position := 0;
+  LocalEmailAddressEdit.Text := AoWEngine.FRegistry.GetLocalEmailAddress;
+end;
+
+
+procedure TEmailGameSettingsDlg.UpdatePlayer(Index: Integer; NameLabel: TAOWLabel; EmailEdit: TAOWEdit);
+begin
+  if Index < FEmailAddresses.Count then
+  begin
+    EmailEdit.CaptureInput := True;
+    EmailEdit.Text := FEmailAddresses[Index];
+    NameLabel.Text := TranslateRStr(RaceNamesPluralRStr[Integer(FEmailAddresses.Objects[Index])]);
+  end
+  else
+  begin
+    EmailEdit.CaptureInput := False; EmailEdit.Text := ''; NameLabel.Text := '';
+  end;
+end;
+
+procedure TEmailGameSettingsDlg.UpdatePlayers;
+begin
+  PlayerSB.Min := 0; PlayerSB.Max := FEmailAddresses.Count - 1; PlayerSB.NumberVisible := 6;
+  PlayerPnl.FDrawn := False;
+  UpdatePlayer(PlayerSB.Position, PlayerLbl1, EmailAddressEdit1);
+  UpdatePlayer(PlayerSB.Position + 1, PlayerLbl2, EmailAddressEdit2);
+  UpdatePlayer(PlayerSB.Position + 2, PlayerLbl3, EmailAddressEdit3);
+  UpdatePlayer(PlayerSB.Position + 3, PlayerLbl4, EmailAddressEdit4);
+  UpdatePlayer(PlayerSB.Position + 4, PlayerLbl5, EmailAddressEdit5);
+  UpdatePlayer(PlayerSB.Position + 5, PlayerLbl6, EmailAddressEdit6);
+end;
+
+procedure TEmailGameSettingsDlg.Execute(Control: TSetupControl);
+var
+  I: Integer;
+  C: TSetupControl;
+begin
+  ResetSettings;
+  FSetupControl := TSetupControl(Control); C := FSetupControl;
+  for I := 0 to C.FSettings.Count - 1 do
+    if C.FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
+      FEmailAddresses.AddObject(AoWEngine.FRegistry.GetLocalEmailAddress, TObject(Shortint(C.FSettings.GetSettings(I).FRace)));
+  if FEmailAddresses.Count > 1 then
+  begin
+    UpdatePlayers;
+    Dlg.Visible := True;
+  end
+  else
+  begin
+    ResetMessageDialog(AoWMessageDlg.MessageDlg);
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
+    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouNeed2HumanPlayersToPlayAnEmailGameRStr));
+    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
+    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
+  end;
 end;
 
 procedure TEmailGameSettingsDlg.PlayerSBChange;
@@ -106,6 +167,18 @@ var
 begin
   I := TComponent(Sender).Tag + PlayerSB.Position;
   if I < FEmailAddresses.Count then FEmailAddresses[I] := TAOWEdit(Sender).Text;
+end;
+
+function TEmailGameSettingsDlg.SettingsComplete: Boolean;
+var
+  I: Integer;
+begin
+  I := FEmailAddresses.Count;
+  Result := (LocalEmailAddressEdit.Text <> '') and (EmailGameNameEdit.Text <> '');
+  while Result and (I <> 0) do
+  begin
+    Dec(I); Result := FEmailAddresses[I] <> '';
+  end;
 end;
 
 procedure TEmailGameSettingsDlg.OKBtnClick(Sender: TObject);
@@ -170,79 +243,6 @@ end; end;
 procedure TEmailGameSettingsDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   if Key = VK_ESCAPE then Dlg.Visible := False;
-end;
-
-
-procedure TEmailGameSettingsDlg.UpdatePlayer(Index: Integer; NameLabel: TAOWLabel; EmailEdit: TAOWEdit);
-begin
-  if Index < FEmailAddresses.Count then
-  begin
-    EmailEdit.CaptureInput := True;
-    EmailEdit.Text := FEmailAddresses[Index];
-    NameLabel.Text := TranslateRStr(RaceNamesPluralRStr[Integer(FEmailAddresses.Objects[Index])]);
-  end
-  else
-  begin
-    EmailEdit.CaptureInput := False; EmailEdit.Text := ''; NameLabel.Text := '';
-  end;
-end;
-
-procedure TEmailGameSettingsDlg.UpdatePlayers;
-begin
-  PlayerSB.Min := 0; PlayerSB.Max := FEmailAddresses.Count - 1; PlayerSB.NumberVisible := 6;
-  PlayerPnl.FDrawn := False;
-  UpdatePlayer(PlayerSB.Position, PlayerLbl1, EmailAddressEdit1);
-  UpdatePlayer(PlayerSB.Position + 1, PlayerLbl2, EmailAddressEdit2);
-  UpdatePlayer(PlayerSB.Position + 2, PlayerLbl3, EmailAddressEdit3);
-  UpdatePlayer(PlayerSB.Position + 3, PlayerLbl4, EmailAddressEdit4);
-  UpdatePlayer(PlayerSB.Position + 4, PlayerLbl5, EmailAddressEdit5);
-  UpdatePlayer(PlayerSB.Position + 5, PlayerLbl6, EmailAddressEdit6);
-end;
-
-function TEmailGameSettingsDlg.SettingsComplete: Boolean;
-var
-  I: Integer;
-begin
-  I := FEmailAddresses.Count;
-  Result := (LocalEmailAddressEdit.Text <> '') and (EmailGameNameEdit.Text <> '');
-  while Result and (I <> 0) do
-  begin
-    Dec(I); Result := FEmailAddresses[I] <> '';
-  end;
-end;
-
-procedure TEmailGameSettingsDlg.ResetSettings;
-begin
-  FSetupControl := nil;
-  FEmailAddresses.Clear;
-  PlayerSB.Visible := True;
-  PlayerSB.Position := 0;
-  LocalEmailAddressEdit.Text := AoWEngine.FRegistry.GetLocalEmailAddress;
-end;
-
-procedure TEmailGameSettingsDlg.Execute(Control: TSetupControl);
-var
-  I: Integer;
-  C: TSetupControl;
-begin
-  ResetSettings;
-  FSetupControl := TSetupControl(Control); C := FSetupControl;
-  for I := 0 to C.FSettings.Count - 1 do
-    if C.FSettings.GetSettings(I).FBehavior.PlayerType = ptHuman then
-      FEmailAddresses.AddObject(AoWEngine.FRegistry.GetLocalEmailAddress, TObject(Shortint(C.FSettings.GetSettings(I).FRace)));
-  if FEmailAddresses.Count > 1 then
-  begin
-    UpdatePlayers;
-    Dlg.Visible := True;
-  end
-  else
-  begin
-    ResetMessageDialog(AoWMessageDlg.MessageDlg);
-    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add('');
-    AoWMessageDlg.MessageDlg.MessageMemo.Items.Add(TranslateRStr(YouNeed2HumanPlayersToPlayAnEmailGameRStr));
-    AoWMessageDlg.MessageDlg.OKPnl.Visible := True;
-    AoWMessageDlg.MessageDlg.Dlg.Visible := True;
-  end;
 end;
 
 end.

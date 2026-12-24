@@ -6,7 +6,7 @@ unit AoWSyncDlg;
 interface
 
 uses
-  Forms, GFXE, IvMulti, AoWSetup, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  AOWMultiWin, AoWCampaignTransferDlg, Forms, GFXE, IvMulti, AoWSetup, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, Classes;
 
 type
   TSynchronizeDlg = class;
@@ -43,7 +43,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, Classes, AoWE, aowSetupEvents;
+uses Windows, SysUtils, AoWE, AowUserWindow, AoWMessageDlg, AoWEmailSettingsDlg, AoWEmailGameSettingsDlg, AoWProgressDialog, aowSetupEvents, WMCampaign;
 
 function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Staging the ID in Index with an unused copy restores XCHG before IndexOfRemoteID. }
 var D: Integer;

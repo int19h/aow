@@ -45,8 +45,13 @@ type
   end;
 
 
+procedure RegisterGemsEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
+class function TGemsEditor.EditorClassID: Integer;
+begin Result := $203AE; end;
+
 class procedure TGemsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TGemsEditForm.vmt90(Obj, Done);
@@ -55,6 +60,11 @@ end;
 class procedure TGemsEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterGemsEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TGemsEditor);
 end;
 
 procedure TGemsEditForm.GemsSpinChange(Sender: TObject);
@@ -106,9 +116,5 @@ procedure TGemsEditForm.GenerateModeBoxChange(Sender: TObject);
 begin
   TGems(FMapObject).FGenerateMode := TGemsGenerateMode(GenerateModeBox.ItemIndex + 1);
 end;
-
-
-class function TGemsEditor.EditorClassID: Integer;
-begin Result := $203AE; end;
 
 end.

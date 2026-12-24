@@ -47,10 +47,20 @@ type
   end;
 
 
+procedure RegisterItemGFXEditor(AEngine: TEngine);
+
 implementation
 uses EHero;
+class function TItemGFXEditor.EditorClassID: Integer;
+begin Result := $20269; end;
+
 class procedure TItemGFXEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TItemGFXEditForm.vmt80(AEngine, TEResource(Obj), Done); end;
+
+procedure RegisterItemGFXEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TItemGFXEditor);
+end;
 
 constructor TItemGFXEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin
@@ -107,9 +117,5 @@ begin
   FItemGFX.Release;
   inherited FormClose(Sender, Action);
 end;
-
-
-class function TItemGFXEditor.EditorClassID: Integer;
-begin Result := $20269; end;
 
 end.

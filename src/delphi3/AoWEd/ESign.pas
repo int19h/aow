@@ -35,9 +35,14 @@ type
   end;
 
 
+procedure RegisterSignEditor(AEngine: TEngine);
+
 implementation
 uses
   Sign;
+
+class function TSignEditor.EditorClassID: Integer;
+begin Result := $20102; end;
 
 class procedure TSignEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
@@ -47,6 +52,11 @@ end;
 class procedure TSignEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterSignEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TSignEditor);
 end;
 
 procedure TSignEditForm.FormCreate(Sender: TObject);
@@ -59,8 +69,4 @@ begin
   TSign(FMapObject).FText.Text := SignText.Lines.Text;
   inherited OKBtnClick(Sender);
 end;
-
-class function TSignEditor.EditorClassID: Integer;
-begin Result := $20102; end;
-
 end.

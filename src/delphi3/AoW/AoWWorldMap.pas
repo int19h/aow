@@ -6,11 +6,10 @@ unit AoWWorldMap;
 interface
 
 uses
-  Classes, Controls, Forms, Engine, GFXE, IvMulti, WMCampaign, AoWComp, AoWBookWindow, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, AoWTargetSelection, EventLog;
+  WMCampaign, Classes, Controls, Forms, Engine, GFXE, IvMulti, AoWComp, AoWBookWindow, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWVScroll, EventLog;
 
 type
   TWorldMap = class;
-  TFileTime = class;
 
 
   { TWorldMap: size $16C; $13C star image, $140/$144 brightness, $148/$14C path animation, $150/$154 pawn timing, $158 hover, $15C context, $160 completion event, $168 book action. VMT 0041B5B8. }
@@ -97,7 +96,7 @@ type
     procedure ShowSpheres;
     procedure SpheresDone(Sender: TObject);
     procedure BookClosed; procedure ResetCampaign; procedure ShowCampaignHistory;
-    published procedure BackClick; procedure WorldMapCreate; public
+    published procedure WorldMapCreate; public published procedure BackClick;
     published procedure NextStartClick; public
     published procedure WorldPnlUpdate; public
     published procedure Path1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
@@ -126,15 +125,9 @@ type
     published procedure BookWinHide; public
   end;
 
-  { TFileTime (instance size 12, VMT 0041EB14) }
-  TFileTime = class(TObject)
-  public
-    FTime: TDateTime; { $04; 0041F71B }
-  end;
 
 
-
-var TargetSelectionDlg: TTargetSelectionDlg; WorldMap: TWorldMap; { $45B0F8 }
+var WorldMap: TWorldMap; { $45B0F8 }
 
 procedure ShowInformationBook(Dialog: TWorldMap; Event: TShowBookEventLog; Done: TExecuteDoneEvent);
 procedure LoadWorldCampaign(Dialog: TWorldMap; Name: string);
@@ -142,7 +135,28 @@ procedure ShowCampaignMap(Dialog: TWorldMap);
 
 implementation
 
-uses Windows, SysUtils, ImageLib, Sound, AoWE, AoWWinMan, PageTurnCtrl, AoWIntStr, aowIntGfxMod, AoWTBWindow, AOWDialogWin, AOWWinManager, AoWBaseWin, AoWLeaderSetup, AOWTitleWindow, AoWCampaignSettings, AoWTitleScene, AoWCampaignTransferDlg;
+uses Windows, SysUtils, ImageLib, Sound, AoWE, PageTurnCtrl, AOWWinManager, AoWBaseWin, AoWProgressDialog, AoWCampaignSettings, AoWIntStr, aowIntGfxMod, AoWLeaderSetup, AOWTitleWindow, AOWDialogWin, AoWWinMan, AoWTBWindow, AoWTitleScene, AoWCampaignTransferDlg;
+
+function TWorldMap.GetCampaign: TWMCampaign;
+begin
+  Result := TWMCampaign(AoWEngine.FCampaign);
+end;
+
+procedure TWorldMap.ResetCampaign; begin GetCampaign.FState := 0; GetCampaign.FPage := 0; InfoPnl.Visible := False; ShowBtn.Text := TranslateRStr(ShowInfoRStr); end;
+
+procedure TWorldMap.BookClosed;
+var
+  Done: TNotifyEvent;
+  Context: TEObject;
+begin
+  Done := FOnBookClosed;
+  Context := FBookContext;
+  FOnBookClosed := nil;
+  FBookContext := nil;
+  if Assigned(Done) then Done(Context);
+  if Context <> nil then Context.Release;
+  General.Manager.OverlayPriority := 0;
+end;
 
 procedure ShowInformationBook(Dialog: TWorldMap; Event: TShowBookEventLog; Done: TExecuteDoneEvent);
 begin
@@ -179,45 +193,97 @@ begin
   end;
 end;
 
+procedure TWorldMap.WorldMapCreate;
+begin
+  RegisterWorldMapCampaign(AoWEngine);
+end;
 
 procedure LoadWorldCampaign(Dialog: TWorldMap; Name: string);
 begin
   AoWEngine.LoadCampaign(AoWEngine.StartupDirectory + 'Scenario\Campaign\' + Name);
 end;
 
-
-procedure ShowCampaignMap(Dialog: TWorldMap);
-var
-  Song: string;
+procedure TWorldMap.ShowIntroPages(Index: Integer);
 begin
-  Dialog.ResetCampaign;
-  AoWEngine.CloseHSM(nil);
-  TitleWindow.TitleWin.Visible := True;
-  TitleWindow.TitlePnl.Visible := False;
-  Dialog.WorldPnl.Visible := True;
-  Dialog.FPathFrame := 0;
-  Dialog.FPathDelay := 5;
-  Dialog.DescLbl.Text := '';
-  General.Manager.OverlayPriority := 249;
-  SongPlayer.Stop(False);
-  SetCurrentDir(AoWEngine.StartupDirectory);
-  if GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary = '' then
-    Song := 'Songs\Title.IT'
-  else Song := 'Songs\' + GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary;
-  PlaySongEx(Song, 1, 0, True);
-  Dialog.PPawn.CurrentImage := Dialog.GetCampaign.FFaction + 7;
-  Dialog.EPawn.CurrentImage := 8 - Dialog.GetCampaign.FFaction;
-  Dialog.UpdateCampaignState;
+  SetCurrentDir(AoWEngine.StartupDirectory + 'Int\Scenes');
+  LabelL.Text := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FHeading;
+  LabelR.Text := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FHeading;
+  MemoL.Items.Assign(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FText);
+  MemoR.Items.Assign(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FText);
+  leftSB.Position := 0;
+  rightSB.Position := 0;
+          if GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageLibrary = '' then PicL.ImageLib := nil
+          else
+          begin
+            IntGfxMod.BookPL.LoadFromFile(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageLibrary);
+            PicL.ImageLib := IntGfxMod.BookPL;
+            PicL.CurrentImage := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageIndex;
+            PicL.WinWidth := 0;
+            PicL.WinHeight := 0;
+            PicL.Visible := True;
+          end;
+          if GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageLibrary = '' then PicR.ImageLib := nil
+          else
+          begin
+            IntGfxMod.BookPR.LoadFromFile(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageLibrary);
+            PicR.ImageLib := IntGfxMod.BookPR;
+            PicR.CurrentImage := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageIndex;
+            PicR.WinWidth := 0;
+            PicR.WinHeight := 0;
+            PicR.Visible := True;
+          end;
+  Back.Visible := GetCampaign.FPage > 0;
+  if GetCampaign.FPage = 8 then Next.Visible := False
+  else Next.Visible := (GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 2).FImageLibrary <> '') or (GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 2).FText.Count > 0);
+  BookStart.Visible := not Next.Visible or (GetCampaign.FState = 10);
+  Cancel.Visible := WorldPnl.Visible;
+  with BookWin do begin FHidden := True; Visible := True; end;
+  if BookWin.FBackSurface <> nil then BookWin.FBackSurface.Cls(BookWin.FMaskColor);
+  if TitleWindow.TitleWin.Visible then General.Manager.OverlayPriority := 249;
 end;
 
-
-var
-  BookStartVisible: Boolean;
-procedure TWorldMap.ResetCampaign; begin GetCampaign.FState := 0; GetCampaign.FPage := 0; InfoPnl.Visible := False; ShowBtn.Text := TranslateRStr(ShowInfoRStr); end;
 procedure TWorldMap.ShowCampaignHistory; var Scenario: TWMCampaignScenario; begin GetCampaign.FState := 10; GetCampaign.FPage := 0; Scenario := GetCampaignScenario(GetCampaign, GetCampaign.FCurrentScenarioID); while (Scenario.FIntroPages.Count > GetCampaign.FPage + 2) and ((GetCampaignPage(Scenario.FIntroPages, GetCampaign.FPage + 2).FImageLibrary <> '') or (GetCampaignPage(Scenario.FIntroPages, GetCampaign.FPage + 2).FText.Count > 0)) do Inc(GetCampaign.FPage, 2); ShowIntroPages(GetCampaign.FCurrentScenarioID); end;
-function TWorldMap.GetCampaign: TWMCampaign;
+
+procedure TWorldMap.SpheresDone(Sender: TObject);
+var
+  Control: TLeaderSetupControl;
+  Leader: TLeader;
+  I: Integer;
 begin
-  Result := TWMCampaign(AoWEngine.FCampaign);
+  Control := TLeaderSetupControl(Sender);
+  with TLeaderSetupControl(Sender) do if FStatus = lssDone then
+  begin
+    Leader := TLeader(FOriginalLeader.Copy(AoWEngine));
+    for I := GetCampaign.FTransferSettings.FLeader.GetSphereCount to Leader.GetSphereCount - 1 do
+      GetCampaign.FTransferSettings.FSelectedSpheres.Add(Ord(Leader.GetSpheres(I)));
+    WorldPnl.Visible := True;
+    Inc(GetCampaign.FState);
+    UpdateCampaignState;
+  end;
+end;
+
+procedure TWorldMap.ShowSpheres;
+var
+  Picks: Integer;
+  Control: TLeaderSetupControl;
+begin
+  WorldPnl.Visible := False;
+  Picks := GetCampaign.FTransferSettings.FLeader.FSpherePicksMax;
+  Control := TLeaderSetupControl.Create(nil);
+  Control.FLeader.Assign(GetCampaign.FTransferSettings.FLeader, AoWEngine);
+  Control.FLeader.SetSpherePicksMax(Picks + 2);
+  Control.FOriginalLeader.Assign(Control.FLeader, AoWEngine);
+  Control.FMode := [lsmSpheres];
+  LeaderSetupWin.Execute(Control);
+  LeaderSetupWin.ClearBtn.Visible := False;
+  LeaderSetupWin.DefaultBtn.Visible := False;
+  LeaderSetupWin.PrevBtn.Visible := False;
+  LeaderSetupWin.SetFixedSpheres(Picks);
+  LeaderSetupWin.Phase3Header.Text := AoWE.Format(TranslateRStr(AssignXNewSpheresRStr), [IntToStr(2)]);
+  Control.FOnDone := SpheresDone;
+  Control.Release;
+  LeaderSetupWin.LeaderPnl.ILTexture := IntGfxMod.WorldMap;
+  LeaderSetupWin.LeaderPnl.ILIndexTexture := 0;
 end;
 
 const CampaignDir = 'Scenario\Campaign\'; { Untyped constant: both concatenations below get the original's string temporaries. } procedure TWorldMap.UpdateCampaignState;
@@ -409,102 +475,6 @@ begin
     end;
 end;
 
-
-procedure TWorldMap.ShowIntroPages(Index: Integer);
-begin
-  SetCurrentDir(AoWEngine.StartupDirectory + 'Int\Scenes');
-  LabelL.Text := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FHeading;
-  LabelR.Text := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FHeading;
-  MemoL.Items.Assign(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FText);
-  MemoR.Items.Assign(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FText);
-  leftSB.Position := 0;
-  rightSB.Position := 0;
-          if GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageLibrary = '' then PicL.ImageLib := nil
-          else
-          begin
-            IntGfxMod.BookPL.LoadFromFile(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageLibrary);
-            PicL.ImageLib := IntGfxMod.BookPL;
-            PicL.CurrentImage := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage).FImageIndex;
-            PicL.WinWidth := 0;
-            PicL.WinHeight := 0;
-            PicL.Visible := True;
-          end;
-          if GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageLibrary = '' then PicR.ImageLib := nil
-          else
-          begin
-            IntGfxMod.BookPR.LoadFromFile(GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageLibrary);
-            PicR.ImageLib := IntGfxMod.BookPR;
-            PicR.CurrentImage := GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 1).FImageIndex;
-            PicR.WinWidth := 0;
-            PicR.WinHeight := 0;
-            PicR.Visible := True;
-          end;
-  Back.Visible := GetCampaign.FPage > 0;
-  if GetCampaign.FPage = 8 then Next.Visible := False
-  else Next.Visible := (GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 2).FImageLibrary <> '') or (GetCampaignPage(GetCampaignScenario(GetCampaign, Index).FIntroPages, GetCampaign.FPage + 2).FText.Count > 0);
-  BookStart.Visible := not Next.Visible or (GetCampaign.FState = 10);
-  Cancel.Visible := WorldPnl.Visible;
-  with BookWin do begin FHidden := True; Visible := True; end;
-  if BookWin.FBackSurface <> nil then BookWin.FBackSurface.Cls(BookWin.FMaskColor);
-  if TitleWindow.TitleWin.Visible then General.Manager.OverlayPriority := 249;
-end;
-
-procedure TWorldMap.SpheresDone(Sender: TObject);
-var
-  Control: TLeaderSetupControl;
-  Leader: TLeader;
-  I: Integer;
-begin
-  Control := TLeaderSetupControl(Sender);
-  with TLeaderSetupControl(Sender) do if FStatus = lssDone then
-  begin
-    Leader := TLeader(FOriginalLeader.Copy(AoWEngine));
-    for I := GetCampaign.FTransferSettings.FLeader.GetSphereCount to Leader.GetSphereCount - 1 do
-      GetCampaign.FTransferSettings.FSelectedSpheres.Add(Ord(Leader.GetSpheres(I)));
-    WorldPnl.Visible := True;
-    Inc(GetCampaign.FState);
-    UpdateCampaignState;
-  end;
-end;
-
-procedure TWorldMap.ShowSpheres;
-var
-  Picks: Integer;
-  Control: TLeaderSetupControl;
-begin
-  WorldPnl.Visible := False;
-  Picks := GetCampaign.FTransferSettings.FLeader.FSpherePicksMax;
-  Control := TLeaderSetupControl.Create(nil);
-  Control.FLeader.Assign(GetCampaign.FTransferSettings.FLeader, AoWEngine);
-  Control.FLeader.SetSpherePicksMax(Picks + 2);
-  Control.FOriginalLeader.Assign(Control.FLeader, AoWEngine);
-  Control.FMode := [lsmSpheres];
-  LeaderSetupWin.Execute(Control);
-  LeaderSetupWin.ClearBtn.Visible := False;
-  LeaderSetupWin.DefaultBtn.Visible := False;
-  LeaderSetupWin.PrevBtn.Visible := False;
-  LeaderSetupWin.SetFixedSpheres(Picks);
-  LeaderSetupWin.Phase3Header.Text := AoWE.Format(TranslateRStr(AssignXNewSpheresRStr), [IntToStr(2)]);
-  Control.FOnDone := SpheresDone;
-  Control.Release;
-  LeaderSetupWin.LeaderPnl.ILTexture := IntGfxMod.WorldMap;
-  LeaderSetupWin.LeaderPnl.ILIndexTexture := 0;
-end;
-
-procedure TWorldMap.BookClosed;
-var
-  Done: TNotifyEvent;
-  Context: TEObject;
-begin
-  Done := FOnBookClosed;
-  Context := FBookContext;
-  FOnBookClosed := nil;
-  FBookContext := nil;
-  if Assigned(Done) then Done(Context);
-  if Context <> nil then Context.Release;
-  General.Manager.OverlayPriority := 0;
-end;
-
 procedure TWorldMap.BackClick;
 begin
   Back.CaptureInput := False;
@@ -523,7 +493,6 @@ begin
   FBookAction := 1;
 end;
 
-
 procedure TWorldMap.NextStartClick;
 begin
   Back.CaptureInput := False;
@@ -532,7 +501,6 @@ begin
   PlaySample('Sfx\Int\Pagef1.wav');
   FBookAction := 2;
 end;
-
 
 procedure TWorldMap.WorldPnlUpdate;
 var
@@ -628,7 +596,6 @@ begin
   end;
 end;
 
-
 procedure TWorldMap.Path1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if not BookWin.Visible then
@@ -639,7 +606,6 @@ begin
       UpdateCampaignState;
     end;
 end;
-
 
 procedure TWorldMap.Path2MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -652,7 +618,6 @@ begin
     end;
 end;
 
-
 procedure TWorldMap.Path3MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if not BookWin.Visible then
@@ -664,7 +629,6 @@ begin
     end;
 end;
 
-
 procedure TWorldMap.CancelClick;
 begin
   GetCampaign.ResetNextScenario;
@@ -673,6 +637,33 @@ begin
   UpdateCampaignState;
 end;
 
+procedure ShowCampaignMap(Dialog: TWorldMap);
+var
+  Song: string;
+begin
+  Dialog.ResetCampaign;
+  AoWEngine.CloseHSM(nil);
+  TitleWindow.TitleWin.Visible := True;
+  TitleWindow.TitlePnl.Visible := False;
+  Dialog.WorldPnl.Visible := True;
+  Dialog.FPathFrame := 0;
+  Dialog.FPathDelay := 5;
+  Dialog.DescLbl.Text := '';
+  General.Manager.OverlayPriority := 249;
+  SongPlayer.Stop(False);
+  SetCurrentDir(AoWEngine.StartupDirectory);
+  if GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary = '' then
+    Song := 'Songs\Title.IT'
+  else Song := 'Songs\' + GetCampaignScenario(Dialog.GetCampaign, Dialog.GetCampaign.FCurrentScenarioID).FImageLibrary;
+  PlaySongEx(Song, 1, 0, True);
+  Dialog.PPawn.CurrentImage := Dialog.GetCampaign.FFaction + 7;
+  Dialog.EPawn.CurrentImage := 8 - Dialog.GetCampaign.FFaction;
+  Dialog.UpdateCampaignState;
+end;
+
+
+var
+  BookStartVisible: Boolean;
 
 procedure TWorldMap.PPawnMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Control: TObject; begin Control := Sender;
@@ -685,7 +676,6 @@ var Control: TObject; begin Control := Sender;
     end;
   TAoWComponent(Control).FHandled := False; { Original hit test uses X. }
 end;
-
 
 procedure TWorldMap.PPawnMouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer);
 var
@@ -723,7 +713,6 @@ begin
   FDescriptionHandled := True;
 end;
 
-
 procedure TWorldMap.Path2MouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer);
 var
   Index: Integer;
@@ -740,7 +729,6 @@ begin
   end;
   FDescriptionHandled := True;
 end;
-
 
 procedure TWorldMap.Path3MouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer);
 var
@@ -759,7 +747,6 @@ begin
   FDescriptionHandled := True;
 end;
 
-
 procedure TWorldMap.WorldPnlMouseMove(Sender: TAoWComponent; Shift: TShiftState; X, Y: Integer);
 begin
   if not FDescriptionHandled then
@@ -767,7 +754,6 @@ begin
       with DescLbl do if Text <> '' then Text := '';
   FDescriptionHandled := False;
 end;
-
 
 procedure TWorldMap.BookStartClick;
 begin
@@ -782,7 +768,6 @@ begin
   end;
 end;
 
-
 procedure TWorldMap.BookWinAnimDone;
 begin
   Back.CaptureInput := True;
@@ -791,10 +776,8 @@ begin
   BookWin.FHidden := True;
 end;
 
-
 procedure TWorldMap.BookWinShow;
 begin FBookAction := 0; end;
-
 
 procedure TWorldMap.BookWinUpdate;
 var
@@ -825,7 +808,6 @@ begin repeat
     BookStartVisible := BookStart.Visible;
   end;
   until True; end;
-
 
 procedure TWorldMap.ShowBtnClick;
 begin
@@ -862,7 +844,6 @@ begin
   StarImg.FDrawn := False;
 end;
 
-
 procedure TWorldMap.StarImgDraw(Sender: TObject; Surface: TSurfaceDesc);
 begin
   IntGfxMod.WorldMap[FStarImage].ShowBlended(WorldPnl.WinLeft + StarImg.WinLeft,
@@ -880,7 +861,6 @@ begin
     AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[0]).GetFace.ShowStretched(R, Surface);
 end;
 
-
 procedure TWorldMap.Ally2PnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);
 var
   R: TRect;
@@ -891,7 +871,6 @@ begin
   if GetCampaign.FRaceHistory.Count > 1 then
     AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[1]).GetFace.ShowStretched(R, Surface);
 end;
-
 
 procedure TWorldMap.Ally3PnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);
 var
@@ -904,7 +883,6 @@ begin
     AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[2]).GetFace.ShowStretched(R, Surface);
 end;
 
-
 procedure TWorldMap.HeroPnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);
 var
   R: TRect;
@@ -916,7 +894,6 @@ begin
     GetCampaign.FTransferSettings.FLeader.ShowFace(R, Surface);
 end;
 
-
 procedure TWorldMap.SetBtnClick;
 begin
   CampaignSettingsDlg.Dlg.Visible := True;
@@ -924,11 +901,5 @@ end;
 
 procedure TWorldMap.BookWinHide;
 begin BookClosed; end;
-
-
-procedure TWorldMap.WorldMapCreate;
-begin
-  RegisterWorldMapCampaign(AoWEngine);
-end;
 
 end.

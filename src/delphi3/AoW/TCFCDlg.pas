@@ -57,8 +57,22 @@ var
 
 implementation
 
-uses Windows, HSEngine, AoWComp, AoWWinMan, AOWDialogWin, AOWWinManager;
+uses Windows, HSEngine, AoWComp, AOWWinManager, AOWDialogWin, AoWWinMan;
 
+
+procedure TTCFCDialog.Finish;
+var
+  Done: TNotifyEvent;
+  Request: TCombatTypeRequestEventLog;
+begin
+  General.Manager.OverlayPriority := 0;
+  Done := FOnDone;
+  Request := FRequest;
+  FOnDone := nil;
+  FRequest := nil;
+  if Assigned(Done) then Done(Request);
+  if Request <> nil then Request.Release;
+end;
 procedure ShowCombatType(Dialog: TTCFCDialog; Event: TCombatTypeRequestEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
@@ -145,20 +159,6 @@ begin MapView.FDrawn := MapView.FDrawn and Odd(AoWHSMap.Frame); end;
 
 procedure TTCFCDialog.DlgHide;
 begin Finish; end;
-
-procedure TTCFCDialog.Finish;
-var
-  Done: TNotifyEvent;
-  Request: TCombatTypeRequestEventLog;
-begin
-  General.Manager.OverlayPriority := 0;
-  Done := FOnDone;
-  Request := FRequest;
-  FOnDone := nil;
-  FRequest := nil;
-  if Assigned(Done) then Done(Request);
-  if Request <> nil then Request.Release;
-end;
 
 procedure TTCFCDialog.TCchkDoubleClick(Sender: TObject);
 begin

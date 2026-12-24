@@ -40,6 +40,8 @@ type
   end;
 
 
+procedure RegisterProductionPlaceResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   UnitTabC, UnitFlt;
@@ -52,6 +54,11 @@ end;
 class procedure TProductionPlaceResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TProdPlaceResEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterProductionPlaceResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TProductionPlaceResourceEditor);
 end;
 
 procedure TProdPlaceResEditForm.FormCreate(Sender: TObject);

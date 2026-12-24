@@ -32,10 +32,20 @@ type
   end;
 
 
+procedure RegisterILTerrainResourceEditor(AEngine: TEngine);
+
 implementation
+
+class function TILTerrainResourceEditor.EditorClassID: Integer;
+begin Result := $20187; end;
 
 class procedure TILTerrainResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TILTerrainResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterILTerrainResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TILTerrainResourceEditor);
+end;
 
 constructor TILTerrainResourceEditForm.CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent);
 begin
@@ -93,9 +103,5 @@ begin
   Result := True;
 end;
 
-
-
-class function TILTerrainResourceEditor.EditorClassID: Integer;
-begin Result := $20187; end;
 
 end.

@@ -6,7 +6,7 @@ unit AoWInfoWin;
 interface
 
 uses
-  Windows, Forms, GFXE, IvMulti, AoWE, AOWGauge, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Forms, GFXE, IvMulti, AoWE, AOWGauge, AoWArnoLine, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, Classes;
 
 type
   TIWindow = class;
@@ -134,7 +134,7 @@ procedure HideItemSelection(Window: TIWindow);
 
 implementation
 
-uses SysUtils, Classes, Engine, ImageLib, HSEngine, Mine, PowerNode, Farm, Tower, Sign, AoWWinMan, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, aowHelpWin, aowIntGfxMod, AoWTBWindow, AoWUnitWindow, WMCampaign, AoWTabPanel, AOWDialogWin, AoWProdScreen, AoWCityScreen;
+uses SysUtils, Engine, ImageLib, HSEngine, Mine, PowerNode, Farm, Tower, Sign, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, AoWTabPanel, aowIntGfxMod, aowHelpWin, AoWWinMan, AoWUnitWindow, AoWTBWindow, AoWProdScreen, AoWCityScreen;
 
 procedure TIWindow.InfoWinResize;
 begin
@@ -163,18 +163,18 @@ begin end;
 
 procedure TIWindow.ProdOrb1Draw;
 begin end;
-type { TCenterView: implementation-only view of TAoWHSMap for the centering calls; never instantiated. } TCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+
 procedure TIWindow.CenterClick;
 var Bag: TItemHS; begin
   General.PlayButtonSound(0);
   Bag := FItemBag; if Bag <> nil then
   begin
-    TCenterView(AoWHSMap).CenterViewTo(Bag.Xhx, FItemBag.Yhx, FItemBag.Lhx);
+    AoWHSMap.CenterViewTo(Bag.Xhx, FItemBag.Yhx, FItemBag.Lhx);
     AoWHSMap.PlayCenterAnimation(FItemBag.Xhx, FItemBag.Yhx, FItemBag.Lhx); Exit;
   end
   else
   begin
-    TCenterView(AoWHSMap).CenterViewTo(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
+    AoWHSMap.CenterViewTo(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
     AoWHSMap.PlayCenterAnimation(General.FStructure.Xhx, General.FStructure.Yhx, General.FStructure.Lhx);
   end;
 end;
@@ -216,29 +216,13 @@ begin
   begin
     Army := TAoWMapField(FItemBag.Owner).GetArmyHS;
     if (Army <> nil) and (Army.FArmy.FPlayer = AoWHSMap.FSeatedPlayer) then
-      if Army.FArmy.Hero($FF, AllHeroTypes) <> nil then
+      if Army.FArmy.Hero($FF, htAll) <> nil then
       begin
-        General.FSelectedUnit := Army.FArmy.Hero($FF, AllHeroTypes);
+        General.FSelectedUnit := Army.FArmy.Hero($FF, htAll);
         UnitWindow.ShowUnit;
         UnitWindow.UnitTab.Selected := 2;
       end;
   end;
-end;
-
-procedure TIWindow.ItembagLBDrawItem(Sender: TObject; const DrawRect: TRect; DrawItem: Integer; const Surface: TSurfaceDesc);
-begin
-  if FItemBag <> nil then
-    if FItemBag.FItems.Count > ItembagLB.ListOffset then { Original uses the scroll offset for every row. }
-      FItemBag.FItems.GetItem(ItembagLB.ListOffset).Show(DrawRect.Left + 10, DrawRect.Top + 10, Surface);
-end;
-
-procedure TIWindow.HelpClick;
-begin ShowHelp(504); end;
-
-procedure TIWindow.ESSBChange;
-begin
-  ESMemo.FDrawn := False;
-  InfoWin.FDrawn := False;
 end;
 
 procedure ResetStructureInfo(Dialog: TIWindow);
@@ -677,7 +661,7 @@ begin
     if (Army <> nil) and (Army.FArmy.FPlayer = AoWHSMap.FSeatedPlayer) then
     begin
       ItemBagMemo.Visible := False;
-      MainBtn.Visible := Army.FArmy.Hero($FF, AllHeroTypes) <> nil;
+      MainBtn.Visible := Army.FArmy.Hero($FF, htAll) <> nil;
       MainBtn.Text := TranslateRStr(PickupRStr);
       ItembagLB.Visible := True; ItembagLB.Items.Clear; ItembagSB.Visible := True;
       for I := 0 to Items.FItems.Count - 1 do ItembagLB.Items.Add('');
@@ -691,16 +675,32 @@ begin
   end;
 end;
 
-procedure UpdateItemSelection(Dialog: TIWindow; Items: TItemHS);
-begin
-  if Dialog.InfoWin.Visible and (Items = Dialog.FItemBag) then ShowItemSelection(Dialog, Dialog.FItemBag);
-end;
-
 
 procedure HideItemSelection(Window: TIWindow);
 begin
   Window.InfoWin.Visible := False;
   Window.FItemBag := nil;
+end;
+
+procedure TIWindow.ItembagLBDrawItem(Sender: TObject; const DrawRect: TRect; DrawItem: Integer; const Surface: TSurfaceDesc);
+begin
+  if FItemBag <> nil then
+    if FItemBag.FItems.Count > ItembagLB.ListOffset then { Original uses the scroll offset for every row. }
+      FItemBag.FItems.GetItem(ItembagLB.ListOffset).Show(DrawRect.Left + 10, DrawRect.Top + 10, Surface);
+end;
+
+procedure UpdateItemSelection(Dialog: TIWindow; Items: TItemHS);
+begin
+  if Dialog.InfoWin.Visible and (Items = Dialog.FItemBag) then ShowItemSelection(Dialog, Dialog.FItemBag);
+end;
+
+procedure TIWindow.HelpClick;
+begin ShowHelp(504); end;
+
+procedure TIWindow.ESSBChange;
+begin
+  ESMemo.FDrawn := False;
+  InfoWin.FDrawn := False;
 end;
 
 end.

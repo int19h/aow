@@ -52,7 +52,20 @@ type
   end;
 
 
+procedure RegisterMultiHexResourceEditor(AEngine: TEngine);
+
 implementation
+
+class function TMultiHexResourceEditor.EditorClassID: Integer;
+begin Result := $10155; end;
+
+class procedure TMultiHexResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin TMultiHexResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterMultiHexResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TMultiHexResourceEditor);
+end;
 
 procedure TMultiHexResourceEditForm.SetTool(Value: Byte);
 begin
@@ -60,24 +73,6 @@ begin
   DragBtn.Down := Value = 1;
   FTool := Value;
 end;
-
-procedure TMultiHexResourceEditForm.ShowHexagonText(Hexagon, dX, dY: Integer; Text: string; Color: TColor; const SD: TSurfaceDesc);
-var
-  X, Y: Integer;
-begin
-  HNtoHP(Hexagon, X, Y);
-  X := (Display.Width shr 1) + X + dX;
-  Y := (Display.Height shr 1) + Y + dY;
-  if Length(Text) > 6 then Text := Copy(Text, 1, 6) + '.';
-  with HSEditModule do
-    if HSEditFont <> nil then HSEditFont.SetTextCentered(X, Y, Text, SD);
-end;
-
-class function TMultiHexResourceEditor.EditorClassID: Integer;
-begin Result := $10155; end;
-
-class procedure TMultiHexResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TMultiHexResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
 
 function TMultiHexResourceEditForm.vmt9C(Hexagon: Integer): Boolean;
 var
@@ -97,6 +92,18 @@ begin
     R.TerrainList.Overlay[Hexagon] := -2;
   end;
   Result := True;
+end;
+
+procedure TMultiHexResourceEditForm.ShowHexagonText(Hexagon, dX, dY: Integer; Text: string; Color: TColor; const SD: TSurfaceDesc);
+var
+  X, Y: Integer;
+begin
+  HNtoHP(Hexagon, X, Y);
+  X := (Display.Width shr 1) + X + dX;
+  Y := (Display.Height shr 1) + Y + dY;
+  if Length(Text) > 6 then Text := Copy(Text, 1, 6) + '..';
+  with HSEditModule do
+    if HSEditFont <> nil then HSEditFont.SetTextCentered(X, Y, Text, SD);
 end;
 
 procedure TMultiHexResourceEditForm.vmt98(const SD: TSurfaceDesc);

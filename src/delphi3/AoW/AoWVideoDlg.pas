@@ -7,7 +7,7 @@ unit AoWVideoDlg;
 interface
 
 uses
-  Classes, Forms, GFXE, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  PageTurnCtrl, AoWBookWindow, AoWSWindow, Classes, Forms, GFXE, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TVideoDialog = class; TScreenMode = (scmWindowed, scmGame, scmTitle); { 0040B034 }
@@ -50,9 +50,9 @@ type
     function CurrentMode: Integer;
     procedure ChangeResolution(W, H: Integer);
     procedure UpdateModes;
+    published procedure CloseButClick; public  { draft }
     published procedure VideoDlgWindowCreate; public  { draft }
     published procedure VideoDlgWindowDestroy; public  { draft }
-    published procedure CloseButClick; public  { draft }
     published procedure ApplyBtnClick; public  { draft }
     published procedure ResCBChange(Sender: TObject); public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
@@ -68,7 +68,18 @@ procedure SetVideoSize(Dialog: TVideoDialog; Width, Height: Integer);
 
 implementation
 
-uses Windows, SysUtils, DisplayC, HSEngine, AoWE, AoWWinMan, AoWReg, AoWSWindow, AoWUnit, AOWMWindow;
+uses Windows, SysUtils, DisplayC, HSEngine, AoWE, AoWReg, AoWUnit, AoWWinMan, AOWMWindow;
+
+procedure TVideoDialog.VideoDlgWindowCreate;
+begin
+  FDisplayModes := TDisplayModeList.Create;
+  ListDisplayModes(FDisplayModes, 0, 0, 16);
+end;
+
+procedure TVideoDialog.VideoDlgWindowDestroy;
+begin
+  FDisplayModes.Free;
+end;
 
 procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: TScreenMode);
 { conflict: procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: Byte); }
@@ -88,41 +99,10 @@ begin
   if Dialog.FFullScreen = scmGame then Dialog.FModeChanged := True;
 end;
 
-
-function TVideoDialog.CurrentMode: Integer;
-var
-  W, H, I: Integer;
+procedure TVideoDialog.SetSceneSize(W, H: Integer);
 begin
-  if AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC then
-  begin
-    W := AoWUnit.MainForm.DXDC.DisplayWidth; H := AoWUnit.MainForm.DXDC.DisplayHeight;
-    I := FDisplayModes.Count - 1;
-    while (I >= 0) and ((W <> FDisplayModes.Items[I].Width) or (H <> FDisplayModes.Items[I].Height)) do Dec(I);
-    Result := DisplayModesLB.Items.IndexOfObject(TObject(I));
-  end
-  else Result := 0;
-end;
-
-procedure TVideoDialog.ChangeResolution(W, H: Integer);
-begin
-  if W <> 0 then
-  begin
-    if AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC then
-    begin
-      if (W <> AoWUnit.MainForm.DXDC.DisplayWidth) or (H <> AoWUnit.MainForm.DXDC.DisplayHeight) then
-      begin
-        AoWUnit.MainForm.DXDC.SwitchResolution(W, H); MWindow.MapViewer.ResetStaticSurface;
-        if Dlg.Visible then begin Dlg.FBackSurface.Free; Dlg.FBackSurface := nil; end;
-      end;
-    end
-    else
-    begin
-      AoWUnit.MainForm.DXDC.DisplayWidth := W; AoWUnit.MainForm.DXDC.DisplayHeight := H;
-      AoWUnit.MainForm.Display.SwapDC;
-    end;
-  end
-  else if AoWUnit.MainForm.Display.ActiveDC = AoWUnit.MainForm.DXDC then AoWUnit.MainForm.Display.SwapDC;
-  UpdateModes; General.ResetLayout;
+  FSceneWidth := W; FSceneHeight := H;
+  if FFullScreen = scmTitle then FModeChanged := True;
 end;
 
 procedure TVideoDialog.UpdateModes;
@@ -148,21 +128,88 @@ begin
   end;
 end;
 
-procedure TVideoDialog.VideoDlgWindowCreate;
+procedure TVideoDialog.ShowModes;
 begin
-  FDisplayModes := TDisplayModeList.Create;
-  ListDisplayModes(FDisplayModes, 0, 0, 16);
+  Dlg.Visible := True;
+  UpdateModes;
 end;
 
-procedure TVideoDialog.VideoDlgWindowDestroy;
+
+procedure TVideoDialog.ChangeResolution(W, H: Integer);
 begin
-  FDisplayModes.Free;
+  if W <> 0 then
+  begin
+    if AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC then
+    begin
+      if (W <> AoWUnit.MainForm.DXDC.DisplayWidth) or (H <> AoWUnit.MainForm.DXDC.DisplayHeight) then
+      begin
+        AoWUnit.MainForm.DXDC.SwitchResolution(W, H); MWindow.MapViewer.ResetStaticSurface;
+        if Dlg.Visible then begin Dlg.FBackSurface.Free; Dlg.FBackSurface := nil; end;
+      end;
+    end
+    else
+    begin
+      AoWUnit.MainForm.DXDC.DisplayWidth := W; AoWUnit.MainForm.DXDC.DisplayHeight := H;
+      AoWUnit.MainForm.Display.SwapDC;
+    end;
+  end
+  else if AoWUnit.MainForm.Display.ActiveDC = AoWUnit.MainForm.DXDC then AoWUnit.MainForm.Display.SwapDC;
+  UpdateModes; General.ResetLayout;
+end;
+
+procedure TVideoDialog.ApplyMode;
+begin
+  if FModeChanged then
+  begin
+    if AoWUnit.MainForm.Display.ActiveDC <> nil then
+      case FFullScreen of
+        scmGame: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then ChangeResolution(FDisplayWidth, FDisplayHeight)
+           else ChangeResolution(0, 0);
+        scmTitle: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then
+             if AoWEngine.FRegistry.GetAllowResolutionSwitches and (AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC) then
+               ChangeResolution(FSceneWidth, FSceneHeight)
+             else ChangeResolution(FDisplayWidth, FDisplayHeight)
+           else ChangeResolution(0, 0);
+        scmWindowed: ChangeResolution(0, 0);
+      end
+    else
+      case FFullScreen of
+        scmTitle: if AoWEngine.FRegistry.GetAllowResolutionSwitches then
+           begin
+             AoWUnit.MainForm.DXDC.DisplayWidth := FSceneWidth;
+             AoWUnit.MainForm.DXDC.DisplayHeight := FSceneHeight;
+             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
+             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
+           end;
+        scmGame: begin
+             AoWUnit.MainForm.DXDC.DisplayWidth := FDisplayWidth;
+             AoWUnit.MainForm.DXDC.DisplayHeight := FDisplayHeight;
+             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
+             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
+           end;
+      end;
+    FModeChanged := False;
+  end;
 end;
 
 procedure TVideoDialog.CloseButClick;
 begin
   General.PlayButtonSound(0);
   Dlg.Visible := False;
+end;
+
+function TVideoDialog.CurrentMode: Integer;
+var
+  W, H, I: Integer;
+begin
+  if AoWUnit.MainForm.DXDC = AoWUnit.MainForm.Display.ActiveDC then
+  begin
+    W := AoWUnit.MainForm.DXDC.DisplayWidth; H := AoWUnit.MainForm.DXDC.DisplayHeight;
+    I := FDisplayModes.Count - 1;
+    while (I >= 0) and ((W <> FDisplayModes.Items[I].Width) or (H <> FDisplayModes.Items[I].Height)) do Dec(I);
+    Result := DisplayModesLB.Items.IndexOfObject(TObject(I));
+  end
+  else Result := 0;
 end;
 
 procedure TVideoDialog.ApplyBtnClick;
@@ -201,53 +248,6 @@ end;
 procedure TVideoDialog.DlgShow;
 begin
   VideoDialog.ResCB.Checked := AoWEngine.FRegistry.GetAllowResolutionSwitches;
-end;
-
-procedure TVideoDialog.SetSceneSize(W, H: Integer);
-begin
-  FSceneWidth := W; FSceneHeight := H;
-  if FFullScreen = scmTitle then FModeChanged := True;
-end;
-
-procedure TVideoDialog.ApplyMode;
-begin
-  if FModeChanged then
-  begin
-    if AoWUnit.MainForm.Display.ActiveDC <> nil then
-      case FFullScreen of
-        scmGame: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then ChangeResolution(FDisplayWidth, FDisplayHeight)
-           else ChangeResolution(0, 0);
-        scmTitle: if AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC then
-             if AoWEngine.FRegistry.GetAllowResolutionSwitches and (AoWUnit.MainForm.Display.ActiveDC <> AoWUnit.MainForm.WinDC) then
-               ChangeResolution(FSceneWidth, FSceneHeight)
-             else ChangeResolution(FDisplayWidth, FDisplayHeight)
-           else ChangeResolution(0, 0);
-        scmWindowed: ChangeResolution(0, 0);
-      end
-    else
-      case FFullScreen of
-        scmTitle: if AoWEngine.FRegistry.GetAllowResolutionSwitches then
-           begin
-             AoWUnit.MainForm.DXDC.DisplayWidth := FSceneWidth;
-             AoWUnit.MainForm.DXDC.DisplayHeight := FSceneHeight;
-             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
-             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
-           end;
-        scmGame: begin
-             AoWUnit.MainForm.DXDC.DisplayWidth := FDisplayWidth;
-             AoWUnit.MainForm.DXDC.DisplayHeight := FDisplayHeight;
-             AoWUnit.MainForm.Display.BackSurfaceWidth := AoWUnit.MainForm.DXDC.DisplayWidth;
-             AoWUnit.MainForm.Display.BackSurfaceHeight := AoWUnit.MainForm.DXDC.DisplayHeight;
-           end;
-      end;
-    FModeChanged := False;
-  end;
-end;
-
-procedure TVideoDialog.ShowModes;
-begin
-  Dlg.Visible := True;
-  UpdateModes;
 end;
 
 end.

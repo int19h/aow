@@ -179,6 +179,79 @@ implementation
 uses
   ItemCtrl, AoWDlg, FaceSel, EItem, MDIForm;
 
+procedure THeroEditForm.SetHero(Hero: THero);
+var Types: THeroTypes; List: TStringList; Saved: THero; Index: Integer;
+begin
+  Saved := FSavedHero;
+  if Saved <> nil then Saved.Free;
+  ItemSheet.TabVisible := usActivated in Hero.FUnitStatus;
+  SpheresSheet.TabVisible := (usActivated in Hero.FUnitStatus) and (Hero is TLeader);
+  FHero := Hero;
+  FSavedHero := THero(Hero.Copy(AoWEngine));
+  ItemGrid.SetItems(FHero.FInventory);
+  BodyGrid.SetItems(FHero.FHeroItems);
+  { The original builds a singleton set for the selected hero type. }
+
+  List := AoWHSSet.FHeroResources.CreateHeroResourceStrings([FHero.GetHeroType]);
+  HeroResourceComboBox.Items := List;
+  List.Free;
+  Index := FHero.FHeroResourceIndex;
+  if Index = -1 then
+  begin
+    HeroResourceComboBox.ItemIndex := 0;
+    HeroResourceComboBoxChange(Self);
+  end
+  else HeroResourceComboBox.ItemIndex := Index;
+end;
+
+{ Implementation-only view of a hero for the activation calls; never instantiated. } type THeroActivationView = class(THero) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end; function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
+var Active: Boolean;
+begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
+  MainPageControl.ActivePage := GeneralSheet;
+  if usActivated in Hero.FUnitStatus then
+  begin
+    OKBtn.Visible := True;
+    CancelBtn.Caption := TranslateRStr(CancelRStr);
+  end
+  else
+  begin
+    CancelBtn.Caption := TranslateRStr(CloseRStr);
+    OKBtn.Visible := False;
+  end;
+  FReadOnly := True;
+  SetHero(Hero);
+  UpdateControls;
+  Result := ShowModal = mrOK;
+  if not Result then
+  begin
+    Active := usActivated in Hero.FUnitStatus;
+    if Active then THeroActivationView(Hero).Deactivate;
+    Hero.Assign(FSavedHero, AoWEngine);
+    if Active then THeroActivationView(Hero).Activate;
+  end;
+  { Result already holds the outcome. }
+end;
+
+function THeroEditForm.EditHero(Hero: THero): Boolean;
+var Active: Boolean;
+begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
+  MainPageControl.ActivePage := GeneralSheet;
+  CancelBtn.Caption := TranslateRStr(CancelRStr);
+  OKBtn.Visible := True;
+  FReadOnly := False;
+  SetHero(Hero);
+  UpdateControls;
+  Result := ShowModal = mrOK;
+  if not Result then
+  begin
+    Active := usActivated in Hero.FUnitStatus;
+    if Active then THeroActivationView(Hero).Deactivate;
+    Hero.Assign(FSavedHero, AoWEngine);
+    if Active then THeroActivationView(Hero).Activate;
+  end;
+  { Result already holds the outcome. }
+end;
+
 procedure THeroEditForm.vmt80;
 var
   Index, Top, I: Integer;
@@ -261,6 +334,137 @@ begin
     (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FHero) <= FHero.GetSkillPoints);
 end;
 type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
+procedure THeroEditForm.UpdateAddButton;
+var AbilityID: Integer; begin
+  with AvailableAbBox do
+    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); AddBtn.Enabled := vmt94(AbilityID); end
+    else AddBtn.Enabled := False;
+end;
+
+procedure THeroEditForm.UpdateDeleteButton;
+var AbilityID: Integer; begin
+  with SelectedAbBox do
+    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); DeleteBtn.Enabled := vmt90(AbilityID); end
+    else DeleteBtn.Enabled := False;
+end;
+
+procedure THeroEditForm.UpdateStatistics;
+begin
+  Attack.Caption := IntToStr(FHero.FHeroResource.FAttack + FHero.FUnitAttack);
+  Defense.Caption := IntToStr(FHero.FHeroResource.FDefense + FHero.FUnitDefense);
+  Resistance.Caption := IntToStr(FHero.FHeroResource.FResistance + FHero.FUnitResistance);
+  Damage.Caption := IntToStr(FHero.FHeroResource.FDamage + FHero.FUnitDamage);
+  Hits.Caption := IntToStr(FHero.FHeroResource.FHits + FHero.FUnitHits);
+  Moves.Caption := IntToStr(FHero.FHeroResource.FMoves + FHero.FUnitMoves);
+end;
+
+procedure THeroEditForm.UpdateLeader; var Hero: TLeader;
+begin
+  Hero := TLeader(FHero); if TObject(Hero) is TLeader then
+  begin
+    Caption := TranslateRStr(LeaderRStr) + ' ' + TranslateRStr(PropertiesRStr);
+    LifeEdit.Value := Hero.GetSpherePicks(msLife);
+    DeathEdit.Value := Hero.GetSpherePicks(msDeath);
+    FireEdit.Value := Hero.GetSpherePicks(msFire);
+    AirEdit.Value := Hero.GetSpherePicks(msAir);
+    EarthEdit.Value := Hero.GetSpherePicks(msEarth);
+    WaterEdit.Value := Hero.GetSpherePicks(msWater);
+  end;
+end;
+
+procedure THeroEditForm.UpdateControls;
+var
+  I: Integer;
+begin
+  with FHero do
+  begin
+    NameEdit.Text := FHeroName;
+    NicknameEdit.Text := GetNickname;
+    HeroLevelEdit.Value := GetLevel;
+    if GetLibraryHero then
+    begin
+      SourceLibraryLbl.Visible := True;
+      SourceLibraryLbl.Caption := AoWE.Format(TranslateRStr(SourceLibraryXRStr), [GetLibraryName]);
+    end
+    else SourceLibraryLbl.Visible := False;
+    with HeroResourceComboBox do
+    begin
+      I := 0;
+      HeroResourceComboBox.ItemIndex := -1;
+      while (I <> Items.Count) and (HeroResourceComboBox.ItemIndex = -1) do
+      begin
+        if AoWHSSet.FHeroResources.GetHeroResource(Integer(Items.Objects[I])).FRace = FHero.FRace then
+          HeroResourceComboBox.ItemIndex := I;
+        Inc(I);
+      end;
+    end;
+    GenderBox.ItemIndex := Integer(FGender);
+    AttackEdit.Value := FUnitAttack;
+    DefenseEdit.Value := FUnitDefense;
+    ResistanceEdit.Value := FUnitResistance;
+    DamageEdit.Value := FUnitDamage;
+    HitsEdit.Value := FUnitHits;
+    MovesEdit.Value := FUnitMoves;
+    AttackBase.Caption := IntToStr(FHeroResource.FAttack);
+    DefenseBase.Caption := IntToStr(FHeroResource.FDefense);
+    ResistanceBase.Caption := IntToStr(FHeroResource.FResistance);
+    DamageBase.Caption := IntToStr(FHeroResource.FDamage);
+    HitsBase.Caption := IntToStr(FHeroResource.FHits);
+    MovesBase.Caption := IntToStr(FHeroResource.FMoves);
+  end;
+  UpdateStatistics;
+  UpdateLeader;
+  UpdateSkillPoints;
+  vmt80;
+  vmt84;
+  UpdateAddButton;
+  UpdateDeleteButton;
+  if FReadOnly then
+  begin
+    NameEdit.Color := clBtnFace;
+    NicknameEdit.Color := clBtnFace;
+    HeroResourceComboBox.Color := clBtnFace;
+    HeroLevelEdit.Color := clBtnFace;
+    GenderBox.Color := clBtnFace;
+    AttackEdit.Color := clBtnFace;
+    DefenseEdit.Color := clBtnFace;
+    ResistanceEdit.Color := clBtnFace;
+    DamageEdit.Color := clBtnFace;
+    HitsEdit.Color := clBtnFace;
+    MovesEdit.Color := clBtnFace;
+    SelectedAbBox.Color := clBtnFace;
+    AvailableAbBox.Color := clBtnFace;
+    ItemGrid.SelectionEnabled := False;
+    BodyGrid.SelectionEnabled := False;
+    GeneralSheet.Enabled := False;
+  end
+  else
+  begin
+    NameEdit.Color := clWindow;
+    NicknameEdit.Color := clWindow;
+    HeroResourceComboBox.Color := clWindow;
+    HeroLevelEdit.Color := clWindow;
+    GenderBox.Color := clWindow;
+    AttackEdit.Color := clWindow;
+    DefenseEdit.Color := clWindow;
+    ResistanceEdit.Color := clWindow;
+    DamageEdit.Color := clWindow;
+    HitsEdit.Color := clWindow;
+    MovesEdit.Color := clWindow;
+    SelectedAbBox.Color := clWindow;
+    AvailableAbBox.Color := clWindow;
+    ItemGrid.SelectionEnabled := False;
+    BodyGrid.SelectionEnabled := True;
+    GeneralSheet.Enabled := True;
+  end;
+  { Original dereferences AoWHSMap for leaders without a nil check. }
+  if (FHero is TLeader) and (AoWHSMap.FGameType <> gtCampaign) then
+  begin
+    NicknameEdit.Color := clBtnFace;
+    NicknameEdit.Enabled := False;
+  end;
+end;
+
 procedure THeroEditForm.FormCreate;
 begin { Match trials (3): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
   if MainForm.HSMEdit.Activated then MainForm.HSMEdit.PauseFrameUpdateLoop;
@@ -282,6 +486,11 @@ begin
   end;
   if MainForm.HSMEdit.Activated then TDisplayView(MainForm.HSMEdit).ResumeFrameUpdateLoop;
   ItemFloater.Hide;
+end;
+
+procedure THeroEditForm.UpdateSkillPoints;
+begin
+  SkillPoints.Caption := TranslateRStr(SkillPointsRStr) + ' ' + IntToStr(FHero.GetSkillPoints) + '/' + IntToStr(FHero.GetSkillPointsMax);
 end;
 
 procedure THeroEditForm.HeroResourceComboBoxChange(Sender: TObject);
@@ -508,214 +717,5 @@ begin
 end;
 
 
-
-procedure THeroEditForm.UpdateAddButton;
-var AbilityID: Integer; begin
-  with AvailableAbBox do
-    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); AddBtn.Enabled := vmt94(AbilityID); end
-    else AddBtn.Enabled := False;
-end;
-
-procedure THeroEditForm.UpdateDeleteButton;
-var AbilityID: Integer; begin
-  with SelectedAbBox do
-    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); DeleteBtn.Enabled := vmt90(AbilityID); end
-    else DeleteBtn.Enabled := False;
-end;
-
-procedure THeroEditForm.UpdateStatistics;
-begin
-  Attack.Caption := IntToStr(FHero.FHeroResource.FAttack + FHero.FUnitAttack);
-  Defense.Caption := IntToStr(FHero.FHeroResource.FDefense + FHero.FUnitDefense);
-  Resistance.Caption := IntToStr(FHero.FHeroResource.FResistance + FHero.FUnitResistance);
-  Damage.Caption := IntToStr(FHero.FHeroResource.FDamage + FHero.FUnitDamage);
-  Hits.Caption := IntToStr(FHero.FHeroResource.FHits + FHero.FUnitHits);
-  Moves.Caption := IntToStr(FHero.FHeroResource.FMoves + FHero.FUnitMoves);
-end;
-
-procedure THeroEditForm.UpdateLeader; var Hero: TLeader;
-begin
-  Hero := TLeader(FHero); if TObject(Hero) is TLeader then
-  begin
-    Caption := TranslateRStr(LeaderRStr) + ' ' + TranslateRStr(PropertiesRStr);
-    LifeEdit.Value := Hero.GetSpherePicks(msLife);
-    DeathEdit.Value := Hero.GetSpherePicks(msDeath);
-    FireEdit.Value := Hero.GetSpherePicks(msFire);
-    AirEdit.Value := Hero.GetSpherePicks(msAir);
-    EarthEdit.Value := Hero.GetSpherePicks(msEarth);
-    WaterEdit.Value := Hero.GetSpherePicks(msWater);
-  end;
-end;
-
-procedure THeroEditForm.UpdateControls;
-var
-  I: Integer;
-begin
-  with FHero do
-  begin
-    NameEdit.Text := FHeroName;
-    NicknameEdit.Text := GetNickname;
-    HeroLevelEdit.Value := GetLevel;
-    if GetLibraryHero then
-    begin
-      SourceLibraryLbl.Visible := True;
-      SourceLibraryLbl.Caption := AoWE.Format(TranslateRStr(SourceLibraryXRStr), [GetLibraryName]);
-    end
-    else SourceLibraryLbl.Visible := False;
-    with HeroResourceComboBox do
-    begin
-      I := 0;
-      HeroResourceComboBox.ItemIndex := -1;
-      while (I <> Items.Count) and (HeroResourceComboBox.ItemIndex = -1) do
-      begin
-        if AoWHSSet.FHeroResources.GetHeroResource(Integer(Items.Objects[I])).FRace = FHero.FRace then
-          HeroResourceComboBox.ItemIndex := I;
-        Inc(I);
-      end;
-    end;
-    GenderBox.ItemIndex := Integer(FGender);
-    AttackEdit.Value := FUnitAttack;
-    DefenseEdit.Value := FUnitDefense;
-    ResistanceEdit.Value := FUnitResistance;
-    DamageEdit.Value := FUnitDamage;
-    HitsEdit.Value := FUnitHits;
-    MovesEdit.Value := FUnitMoves;
-    AttackBase.Caption := IntToStr(FHeroResource.FAttack);
-    DefenseBase.Caption := IntToStr(FHeroResource.FDefense);
-    ResistanceBase.Caption := IntToStr(FHeroResource.FResistance);
-    DamageBase.Caption := IntToStr(FHeroResource.FDamage);
-    HitsBase.Caption := IntToStr(FHeroResource.FHits);
-    MovesBase.Caption := IntToStr(FHeroResource.FMoves);
-  end;
-  UpdateStatistics;
-  UpdateLeader;
-  UpdateSkillPoints;
-  vmt80;
-  vmt84;
-  UpdateAddButton;
-  UpdateDeleteButton;
-  if FReadOnly then
-  begin
-    NameEdit.Color := clBtnFace;
-    NicknameEdit.Color := clBtnFace;
-    HeroResourceComboBox.Color := clBtnFace;
-    HeroLevelEdit.Color := clBtnFace;
-    GenderBox.Color := clBtnFace;
-    AttackEdit.Color := clBtnFace;
-    DefenseEdit.Color := clBtnFace;
-    ResistanceEdit.Color := clBtnFace;
-    DamageEdit.Color := clBtnFace;
-    HitsEdit.Color := clBtnFace;
-    MovesEdit.Color := clBtnFace;
-    SelectedAbBox.Color := clBtnFace;
-    AvailableAbBox.Color := clBtnFace;
-    ItemGrid.SelectionEnabled := False;
-    BodyGrid.SelectionEnabled := False;
-    GeneralSheet.Enabled := False;
-  end
-  else
-  begin
-    NameEdit.Color := clWindow;
-    NicknameEdit.Color := clWindow;
-    HeroResourceComboBox.Color := clWindow;
-    HeroLevelEdit.Color := clWindow;
-    GenderBox.Color := clWindow;
-    AttackEdit.Color := clWindow;
-    DefenseEdit.Color := clWindow;
-    ResistanceEdit.Color := clWindow;
-    DamageEdit.Color := clWindow;
-    HitsEdit.Color := clWindow;
-    MovesEdit.Color := clWindow;
-    SelectedAbBox.Color := clWindow;
-    AvailableAbBox.Color := clWindow;
-    ItemGrid.SelectionEnabled := False;
-    BodyGrid.SelectionEnabled := True;
-    GeneralSheet.Enabled := True;
-  end;
-  { Original dereferences AoWHSMap for leaders without a nil check. }
-  if (FHero is TLeader) and (AoWHSMap.FGameType <> gtCampaign) then
-  begin
-    NicknameEdit.Color := clBtnFace;
-    NicknameEdit.Enabled := False;
-  end;
-end;
-
-procedure THeroEditForm.UpdateSkillPoints;
-begin
-  SkillPoints.Caption := TranslateRStr(SkillPointsRStr) + ' ' + IntToStr(FHero.GetSkillPoints) + '/' + IntToStr(FHero.GetSkillPointsMax);
-end;
-
-procedure THeroEditForm.SetHero(Hero: THero);
-var Types: THeroTypes; List: TStringList; Saved: THero; Index: Integer;
-begin
-  Saved := FSavedHero;
-  if Saved <> nil then Saved.Free;
-  ItemSheet.TabVisible := usActivated in Hero.FUnitStatus;
-  SpheresSheet.TabVisible := (usActivated in Hero.FUnitStatus) and (Hero is TLeader);
-  FHero := Hero;
-  FSavedHero := THero(Hero.Copy(AoWEngine));
-  ItemGrid.SetItems(FHero.FInventory);
-  BodyGrid.SetItems(FHero.FHeroItems);
-  { The original builds a singleton set for the selected hero type. }
-
-  List := AoWHSSet.FHeroResources.CreateHeroResourceStrings([FHero.GetHeroType]);
-  HeroResourceComboBox.Items := List;
-  List.Free;
-  Index := FHero.FHeroResourceIndex;
-  if Index = -1 then
-  begin
-    HeroResourceComboBox.ItemIndex := 0;
-    HeroResourceComboBoxChange(Self);
-  end
-  else HeroResourceComboBox.ItemIndex := Index;
-end;
-
-{ Implementation-only view of a hero for the activation calls; never instantiated. } type THeroActivationView = class(THero) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end; function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
-var Active: Boolean;
-begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
-  MainPageControl.ActivePage := GeneralSheet;
-  if usActivated in Hero.FUnitStatus then
-  begin
-    OKBtn.Visible := True;
-    CancelBtn.Caption := TranslateRStr(CancelRStr);
-  end
-  else
-  begin
-    CancelBtn.Caption := TranslateRStr(CloseRStr);
-    OKBtn.Visible := False;
-  end;
-  FReadOnly := True;
-  SetHero(Hero);
-  UpdateControls;
-  Result := ShowModal = mrOK;
-  if not Result then
-  begin
-    Active := usActivated in Hero.FUnitStatus;
-    if Active then THeroActivationView(Hero).Deactivate;
-    Hero.Assign(FSavedHero, AoWEngine);
-    if Active then THeroActivationView(Hero).Activate;
-  end;
-  { Result already holds the outcome. }
-end;
-
-function THeroEditForm.EditHero(Hero: THero): Boolean;
-var Active: Boolean;
-begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
-  MainPageControl.ActivePage := GeneralSheet;
-  CancelBtn.Caption := TranslateRStr(CancelRStr);
-  OKBtn.Visible := True;
-  FReadOnly := False;
-  SetHero(Hero);
-  UpdateControls;
-  Result := ShowModal = mrOK;
-  if not Result then
-  begin
-    Active := usActivated in Hero.FUnitStatus;
-    if Active then THeroActivationView(Hero).Deactivate;
-    Hero.Assign(FSavedHero, AoWEngine);
-    if Active then THeroActivationView(Hero).Activate;
-  end;
-  { Result already holds the outcome. }
-end;
 
 end.

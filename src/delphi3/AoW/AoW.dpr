@@ -3,126 +3,126 @@ program AoW;
 {$APPTYPE GUI}
 {$R '..\..\res\AoW.res'}
 
-{ Unit order from the original PACKAGEINFO; form order from the original startup code. }
+{ Unit order from the original CODE layout; form order from the original startup code. }
 uses
-  Forms,
-  AoWTBWindow,
-  SysUtils,
-  Classes,
-  IvCommon,
-  IvStamp,
-  IvDemoD,
-  IvParser,
-  IvMLDFil,
-  IvMlRead,
-  IvReader,
-  Galaxy,
-  GalSndS,
-  EList,
-  LicenseF,
-  AoWHTMLMemo,
-  FileCtrl,
-  AoWLenLine,
-  ProgDlg,
-  agConst,
-  agtypes,
-  msCls,
-  msaddred,
-  msutils,
-  msmime,
-  agwsock,
-  agrasAPI,
-  agRasCmp,
-  msconst,
-  mspop3cl,
-  msnwscls,
-  msuucode,
-  mspars,
-  mspop3,
-  AoWTCReg,
-  Windows,
-  Dialogs,
-  AoWE,
-  AoWReg,
-  aowTCMapEvents,
-  AoWRegistrationDlg,
-  AoWIntroScene,
-  AoWGamePlayDlg,
-  AoWTutorialWin,
-  AoWPasswordDlg,
-  AoWSMTPDlg,
-  AoWSendEmailGameDlg,
-  AoWItemsFoundDlg,
-  AoWArenaDlg,
-  AoWWizardsTowerDlg,
-  AoWRealm,
-  AoWHeroInfoDlg,
-  AoWArmyInfoDlg,
-  AoWHeroUpgradeDlg,
-  AoWDeformFaceDlg,
-  AoWUnitSelDlg,
-  AoWTargetSelection,
-  AoWProdScreen,
-  AoWCityScreen,
-  AoWInfoWin,
-  TCFCDlg,
-  AoWNewTurnDialog,
-  AoWMsgReceiveDlg,
-  AoWHeroJoinDlg,
-  AoWPartyJoin,
-  AoWCityJoinDlg,
-  AoWPInfoWin,
-  AoWRelations,
-  AoWCityRebelDlg,
-  AoWArmyEventDlg,
-  FastCombatWin,
-  AoWTCUnit,
-  AoWDisjunctionDlg,
-  AoWCastUnitSpellDlg,
-  AoWConstructDlg,
-  AoWPowerDlg,
-  AoWMagic,
-  AoWPOP3Dlg,
-  AoWResultsWin,
-  AOWPyreScrn,
-  AoWSoundDlg,
-  WMCampaign,
-  AoWSyncDlg,
-  AoWProgressDialog,
-  AOWChatWin,
-  AoWEmailSettingsDlg,
-  AoWEmailGameSettingsDlg,
-  AoWScenSetup,
-  aowSetupEvents,
-  AoWMessageDlg,
-  AoWLeaderSetup,
-  AoWCampaignJoin,
-  AoWSelFactionWin,
-  AoWTitleScene,
-  AoWCampaignTransferDlg,
-  AoWWorldMap,
-  AoWFileDialog,
-  AoWTCScanner,
-  AoWSWindow,
-  AOWMWindow,
-  AoWVideoDlg,
-  AOWTitleWindow,
-  AOWMultiWin,
-  AoWSpellBook,
-  aowMapEvents,
-  AoWInfoBanner,
-  AoWItemBanner,
-  aowHelpWin,
-  aowIntGfxMod,
-  AoWUnitBanner,
-  AOWControlWin,
-  AoWUnitWindow,
-  AOWDialogWin,
-  AoWPWindows,
-  FontMod,
-  AoWUnit,
-  AoWWinMan,
-  AoWCampaignSettings;
+  Windows, AoWTBWindow, Messages,
+  SysUtils, ActiveX, consts,
+  typinfo, Classes, Graphics,
+  Forms, commdlg, StdCtrls,
+  ExtCtrls, Dialogs, IvCommon,
+  IvStamp, IvDemoD, IvParser,
+  IvMLDFil, IvMlRead, IvReader,
+  Galaxy, GalSndS, EList,
+  LicenseF, AoWHTMLMemo, FileCtrl,
+  AoWLenLine, ProgDlg, agConst,
+  agtypes, msCls, msaddred,
+  msutils, msmime, agwsock,
+  agrasAPI, agRasCmp, msconst,
+  mspop3cl, msnwscls, msuucode,
+  mspars, mspop3, AoWTCReg,
+  AoWE, AoWReg, aowTCMapEvents,
+  AoWRegistrationDlg, AoWIntroScene, AoWGamePlayDlg,
+  AoWTutorialWin, AoWPasswordDlg, AoWSMTPDlg,
+  AoWSendEmailGameDlg, AoWItemsFoundDlg, AoWArenaDlg,
+  AoWWizardsTowerDlg, AoWRealm, AoWHeroInfoDlg,
+  AoWArmyInfoDlg, AoWHeroUpgradeDlg, AoWDeformFaceDlg,
+  AoWUnitSelDlg, AoWTargetSelection, AoWProdScreen,
+  AoWCityScreen, AoWInfoWin, TCFCDlg,
+  AoWNewTurnDialog, AoWMsgReceiveDlg, AoWHeroJoinDlg,
+  AoWPartyJoin, AoWCityJoinDlg, AoWPInfoWin,
+  AoWRelations, AoWCityRebelDlg, AoWArmyEventDlg,
+  FastCombatWin, AoWTCUnit, AoWDisjunctionDlg,
+  AoWCastUnitSpellDlg, AoWConstructDlg, AoWPowerDlg,
+  AoWMagic, AoWPOP3Dlg, AoWResultsWin,
+  AOWPyreScrn, AoWSoundDlg, WMCampaign,
+  AoWSyncDlg, AoWProgressDialog, AOWChatWin,
+  AoWEmailSettingsDlg, AoWEmailGameSettingsDlg, AoWScenSetup,
+  aowSetupEvents, AoWMessageDlg, AoWLeaderSetup,
+  AoWCampaignJoin, AoWSelFactionWin, AoWTitleScene,
+  AoWCampaignTransferDlg, AoWWorldMap, AoWFileDialog,
+  AoWTCScanner, AoWSWindow, AOWMWindow,
+  AoWVideoDlg, AOWTitleWindow, AOWMultiWin,
+  AoWSpellBook, aowMapEvents, AoWInfoBanner,
+  AoWItemBanner, aowHelpWin, aowIntGfxMod,
+  AoWUnitBanner, AOWControlWin, AoWUnitWindow,
+  AOWDialogWin, AoWPWindows, FontMod,
+  AoWUnit, AoWWinMan, AoWCampaignSettings;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -141,7 +141,7 @@ begin
     Application.CreateForm(aowIntGfxMod.TIntGfxMod, aowIntGfxMod.IntGfxMod);
     Application.CreateForm(FontMod.TFontModule, FontMod.FontModule);
     Application.CreateForm(AoWWinMan.TGeneral, AoWWinMan.General);
-    Application.CreateForm(AoWTargetSelection.TTargetSelectionDlg, AoWWorldMap.TargetSelectionDlg);
+    Application.CreateForm(AoWTargetSelection.TTargetSelectionDlg, AoWTargetSelection.TargetSelectionDlg);
     Application.CreateForm(aowSetupEvents.TSetupEvents, aowSetupEvents.SetupEvents);
     Application.CreateForm(aowMapEvents.TMapEvents, aowMapEvents.MapEvents);
     Application.CreateForm(aowTCMapEvents.TTCMapEvents, InstanceTTCMapEvents);

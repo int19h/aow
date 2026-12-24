@@ -6,7 +6,7 @@ unit aowSetupEvents;
 interface
 
 uses
-  Forms, AoWSetup, aowDPlayComp;
+  Forms, AoWSetup, aowDPlayComp, Classes;
 
 type
   TSetupEvents = class;
@@ -24,29 +24,29 @@ type
     procedure ClearChat;
     procedure UpdateChatPlayers;
     procedure UpdatePlayerName(const Name: string);
-    published procedure SetupControlStart; public
-    published procedure SetupControlSendMap(Control: TSetupControl; Data: Pointer; Size, Recipient: Integer); public
-    published procedure DPlayFileStartMessage(ID: Integer; var Name: string; Size: Integer; var Response: Byte); public
-    published procedure DPlayFileDoneMessage(ID: Integer; const FileData: TGDFile); public
-    published procedure DPlayFileProgressMessage(ID, Position, Size: Integer); public
     published procedure DPlayChatMessage(var Message: string; var ToID, FromID: Integer); public
-    published procedure DPlayMessageTimeout(var Message: TGDMessage); public
     published procedure DPlayEjected; public
+    published procedure DPlayMessageTimeout(var Message: TGDMessage); public
     published procedure DPlayPingMessage(PingMS, Player: Integer); public
     published procedure SetupControlCustomizeLeader(Control: TSetupControl; Leader: TCustomizeLeaderControl); public
     published procedure SetupControlLoadMap(Control: TSetupControl; const FileName: string); public
     published function SetupControlSendData(Data: Pointer; Size, Recipient: Integer): Boolean; public
     published procedure SetupControlSettingChanged; public
+    published procedure SetupControlStart; public
     published procedure SetupControlEjectPlayer(Control: TSetupControl; RemoteID: Integer); public
     published procedure DPlayMessage(var Data: Pointer; var Size, ToID, FromID: Integer); public
+    published procedure DPlayDestroyPlayer(ID, NumPlayers: Integer); public
     published procedure SetupControlSynchronize(Control: TSetupControl); public
     published procedure SetupControlPlayerSetupDone; public
-    published procedure SetupControlIncompatibleVersion(Control: TSetupControl; Major, Minor: Integer); public
     published procedure DPlaySessionLost; public
+    published procedure SetupControlIncompatibleVersion(Control: TSetupControl; Major, Minor: Integer); public
+    published procedure SetupControlSendMap(Control: TSetupControl; Data: Pointer; Size, Recipient: Integer); public
+    published procedure DPlayFileStartMessage(ID: Integer; var Name: string; Size: Integer; var Response: Byte); public
     published procedure SetupControlSendingMaps; public
+    published procedure DPlayFileDoneMessage(ID: Integer; const FileData: TGDFile); public
+    published procedure DPlayFileProgressMessage(ID, Position, Size: Integer); public
     published procedure DPlayMessageError; public
     published procedure SetupEventsCreate; public
-    published procedure DPlayDestroyPlayer(ID, NumPlayers: Integer); public
   end;
 
 
@@ -58,63 +58,7 @@ function StartLobby(Events: TSetupEvents): Boolean;
 implementation
 
 uses
-  SysUtils, Classes, Engine, Sound, NetworkE, HSEngine, AoWE, AoWWinMan, AoWReg, AoWTBWindow, AoWLeaderSetup, AoWEdit, AoWListBox, AoWLabel, AOWGauge, EventLog, AOWWinManager, AOWMultiWin, AoWUnit, AoWMessageDlg, AoWSyncDlg, AoWProgressDialog, AOWChatWin, AoWScenSetup;
-
-function StartLobby(Events: TSetupEvents): Boolean;
-begin
-  if Events.DPlay.CheckLobby then
-  begin
-    if Events.DPlay.IsHost then
-    begin
-      AoWEngine.OutputDebugStr('Setting up host (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
-      Events.SetupControl.SetupHost(Events.DPlay.PlayerName, 1, Events.DPlay.PlayerID);
-    end
-    else
-    begin
-      AoWEngine.OutputDebugStr('Joining session (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
-      Events.SetupControl.SetupUser(Events.DPlay.PlayerName, Events.DPlay.PlayerID);
-    end;
-    ScenSetup.Execute(Events.SetupControl);
-    Events.FLobbyGame := True;
-    Result := True;
-  end
-  else
-  begin
-    AoWEngine.OutputDebugStr('Not lobbied');
-    Events.FLobbyGame := False;
-    Result := False;
-  end;
-end;
-
-
-procedure TSetupEvents.ClearChat;
-begin
-  ChatWindow.ChatMemo.Items.Clear;
-  ChatWindow.ChatEdit.Text := '';
-end;
-
-procedure TSetupEvents.UpdateChatPlayers;
-var
-  I: Integer;
-begin
-  ChatWindow.PlayerList.Items.Clear;
-  ChatWindow.PlayerList.Items.AddObject(TranslateRStr(AllPlayersRStr), nil);
-  if AoWHSMap <> nil then
-    for I := 1 to AoWHSMap.FPlayers.Count - 1 do
-      if (I <> AoWHSMap.FSeatedPlayer) and (AoWHSMap.FPlayers.GetPlayers(I).FStatus <> psTerminated) and
-        (AoWHSMap.FPlayerCommunicator.PCC.Players[I].ConnectionMode = cmRemote) then
-      begin
-        ChatWindow.PlayerList.Items.AddObject(AoWHSMap.FPlayers.GetPlayers(I).FLeader.FHeroName,
-          TObject(AoWHSMap.FPlayerCommunicator.PCC.Players[I].SystemID));
-        ChatWindow.PlayerList.Selected := 0;
-      end;
-end;
-
-procedure TSetupEvents.UpdatePlayerName(const Name: string);
-begin
-  if SetupControl.GetRemote and DPlay.Connected then
-    DPlay.PlayerName := Name;
-end;
+  SysUtils, Engine, Sound, NetworkE, HSEngine, AoWE, AoWReg, AoWEdit, AoWListBox, AoWLabel, AOWGauge, EventLog, AOWWinManager, AoWSyncDlg, AoWMessageDlg, AoWUnit, AoWProgressDialog, AOWMultiWin, AoWLeaderSetup, AoWWinMan, AoWTBWindow, AOWChatWin, AoWScenSetup;
 
 procedure TSetupEvents.SetupControlStart;
 begin
@@ -157,6 +101,32 @@ begin
   begin
     ProgressDialog.StatusLbl.Text := IntToStr(Position div 1000) + 'k of ' + IntToStr(Size div 1000) + 'k';
     ProgressDialog.Bar.Position := Position;
+  end;
+end;
+
+function StartLobby(Events: TSetupEvents): Boolean;
+begin
+  if Events.DPlay.CheckLobby then
+  begin
+    if Events.DPlay.IsHost then
+    begin
+      AoWEngine.OutputDebugStr('Setting up host (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
+      Events.SetupControl.SetupHost(Events.DPlay.PlayerName, 1, Events.DPlay.PlayerID);
+    end
+    else
+    begin
+      AoWEngine.OutputDebugStr('Joining session (DPID:' + IntToStr(Events.DPlay.PlayerID) + ')');
+      Events.SetupControl.SetupUser(Events.DPlay.PlayerName, Events.DPlay.PlayerID);
+    end;
+    ScenSetup.Execute(Events.SetupControl);
+    Events.FLobbyGame := True;
+    Result := True;
+  end
+  else
+  begin
+    AoWEngine.OutputDebugStr('Not lobbied');
+    Events.FLobbyGame := False;
+    Result := False;
   end;
 end;
 
@@ -238,7 +208,7 @@ begin
   if Control.FStream.Size <> 0 then
   begin
     AoWEngine.LoadHSMfromStream(Control.FStream, False, General.MapProgress);
-    AoWHSMap.FileName := AoWEngine.StartupDirectory + 'Scenario\' + ExtractFileName(FileName);
+    AoWHSMap.FileName := AoWEngine.StartupDirectory + 'Save\' + ExtractFileName(FileName);
   end
   else AoWEngine.LoadHSM(FileName, False, General.MapProgress);
   General.Manager.OverlayPriority := 0;
@@ -253,6 +223,30 @@ end;
 
 procedure TSetupEvents.SetupControlSettingChanged;
 begin UpdateScenarioSetup(ScenSetup); end;
+
+
+procedure TSetupEvents.ClearChat;
+begin
+  ChatWindow.ChatMemo.Items.Clear;
+  ChatWindow.ChatEdit.Text := '';
+end;
+
+procedure TSetupEvents.UpdateChatPlayers;
+var
+  I: Integer;
+begin
+  ChatWindow.PlayerList.Items.Clear;
+  ChatWindow.PlayerList.Items.AddObject(TranslateRStr(AllPlayersRStr), nil);
+  if AoWHSMap <> nil then
+    for I := 1 to AoWHSMap.FPlayers.Count - 1 do
+      if (I <> AoWHSMap.FSeatedPlayer) and (AoWHSMap.FPlayers.GetPlayers(I).FStatus <> psTerminated) and
+        (AoWHSMap.FPlayerCommunicator.PCC.Players[I].ConnectionMode = cmRemote) then
+      begin
+        ChatWindow.PlayerList.Items.AddObject(AoWHSMap.FPlayers.GetPlayers(I).FLeader.FHeroName,
+          TObject(AoWHSMap.FPlayerCommunicator.PCC.Players[I].SystemID));
+        ChatWindow.PlayerList.Selected := 0;
+      end;
+end;
 
 procedure TSetupEvents.SetupControlEjectPlayer(Control: TSetupControl; RemoteID: Integer);
 begin DPlay.EjectPlayer(RemoteID); end;
@@ -270,6 +264,12 @@ begin
   General.Manager.FAligned := False;
   ScenSetup.ScenSetupPnl.Visible := False;
   if Control.GetRemote then SynchronizeDlg.Dlg.Visible := True;
+end;
+
+procedure TSetupEvents.UpdatePlayerName(const Name: string);
+begin
+  if SetupControl.GetRemote and DPlay.Connected then
+    DPlay.PlayerName := Name;
 end;
 
 procedure TSetupEvents.SetupControlPlayerSetupDone;

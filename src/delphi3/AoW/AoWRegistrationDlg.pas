@@ -5,7 +5,7 @@ unit AoWRegistrationDlg;
 interface
 
 uses
-  Forms, StdCtrls;
+  Forms, StdCtrls, Controls, Classes;
 
 type
   TRegistrationDlg = class(TForm)
@@ -23,7 +23,7 @@ type
 var
   RegistrationDlg: TRegistrationDlg;
 
-implementation uses Classes, Controls;
+implementation
 
 procedure TRegistrationDlg.FormCreate(Sender: TObject);
 begin

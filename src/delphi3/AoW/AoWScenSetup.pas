@@ -7,7 +7,7 @@ unit AoWScenSetup;
 interface
 
 uses
-  Windows, Forms, GFXE, IvMulti, AoWSetup, AoWComp, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll;
+  Windows, Forms, GFXE, IvMulti, AoWSetup, AoWComp, AoWButton, AoWCheckBox, AoWComboBox, AoWEdit, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, Classes;
 
 type
   TScenSetup = class;
@@ -219,31 +219,31 @@ type
     published procedure ExitGameClick(Sender: TObject); public
     { conflict: procedure ExitGameClick; }
     published procedure ChatEditReturn; public
-    published procedure PlayerListDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SD: TSurfaceDesc); public
-    published procedure PingListDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SD: TSurfaceDesc); public
     published procedure ScenSetupPnlUpdate; public
     published procedure PickScenarioBtnClick; public  { draft }
+    published procedure RacePlayerCBChange(Sender: TObject); public
     published procedure PreferredRaceCBChange; public
     published procedure StartBtnClick; public
     published procedure EjectBtnClick; public
-    published procedure MakeHostBtnClick; public
-    published procedure PlayerListSBChange; public
-    published procedure PlayerListChange(Sender: TObject); public
     published procedure TurnTimeSlChange; public
     published procedure TurnsCBChange(Sender: TObject); public
     published procedure TurnsSlChange(Sender: TObject); public
     published procedure PlayModeCBChange; public
-    published procedure RacePlayerCBChange(Sender: TObject); public
     published procedure RaceBehaviorCBChange(Sender: TAOWComboBox); public
-    published procedure LeadersOnMapCBChange(Sender: TObject); public
     published procedure CustomizeLeadersChange(Sender: TObject); public
-    published procedure AlliedVictoryCBChange(Sender: TObject); public
-    published procedure ExplorationChange(Sender: TObject); public
-    published procedure AlwaysViewTCCBChange; public
     published procedure SettingsClick; public
     published procedure RacePnlDrawBack(Sender: TAoWComponent; SD: TSurfaceDesc); public
+    published procedure PlayerListSBChange; public
+    published procedure PlayerListChange(Sender: TObject); public
+    published procedure ExplorationChange(Sender: TObject); public
+    published procedure MakeHostBtnClick; public
+    published procedure PingListDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SD: TSurfaceDesc); public
+    published procedure PlayerListDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SD: TSurfaceDesc); public
+    published procedure LeadersOnMapCBChange(Sender: TObject); public
+    published procedure AlliedVictoryCBChange(Sender: TObject); public
     published procedure ChatSBUpdate; public
     published procedure TacticalCombatCBChange; public
+    published procedure AlwaysViewTCCBChange; public
     procedure UpdateTurnTime;
     procedure UpdateTurnLimit;
     procedure SelectPlayer(Index: Integer);
@@ -258,7 +258,66 @@ var
 
 implementation
 
-uses SysUtils, Classes, ImageLib, Sound, AoWE, AoWUnit, AoWWinMan, aowSetupEvents, aowDPlayComp, AoWFileDialog, FontMod, aowIntGfxMod, AOWMultiWin, AOWTitleWindow, AoWEmailGameSettingsDlg;
+uses SysUtils, ImageLib, Sound, AoWE, aowDPlayComp, AoWEmailGameSettingsDlg, aowIntGfxMod, FontMod, AoWUnit, AOWTitleWindow, AoWFileDialog, AOWMultiWin, aowSetupEvents, AoWWinMan;
+
+
+procedure TScenSetup.Execute(Control: TSetupControl);
+var
+  Availability: TTacticalCombatAvailability;
+begin
+  FSetupControl := Control;
+  TitleWindow.TitleWin.Visible := True;
+  ScenSetupPnl.Visible := True;
+  ChatMemo.Items.Clear;
+  ChatEdit.Text := '';
+  FValidateDelay := 100;
+  FPingDelay := 15;
+  ChatFogPnl.Visible := not FSetupControl.GetRemote;
+  ChatMemo.FCaptureInput := FSetupControl.GetRemote;
+  ChatEdit.FCaptureInput := FSetupControl.GetRemote;
+  if FSetupControl.GetHost and (FSetupControl.FSettings.FMapName = '') then PickMap;
+  if FSetupControl.GetRemote then
+  begin
+    TacticalCombatCB.Visible := True;
+    TacticalCombatLbl.Visible := True;
+    TacticalCombatCB.Items.Clear;
+    for Availability := tcaNever to tcaAlways do
+      TacticalCombatCB.Items.AddObject(TranslateRStr(AoWE.TTacticalCombatAvailabilityRStr[Availability]), TObject(Availability));
+  end
+  else
+  begin
+    TacticalCombatCB.Visible := False;
+    TacticalCombatLbl.Visible := False;
+  end;
+  if FSetupControl.FSettings.FConnectionType = 2 then
+  begin
+    CustomizeLeadersLbl.TextColor := $808080;
+    CustomizeLeaders.FCaptureInput := False;
+    PlayModeCB.Items.Clear;
+    PlayModeCB.Items.AddObject(TranslateRStr(ClassicRStr), TObject(1));
+  end
+  else
+  begin
+    CustomizeLeadersLbl.TextColor := AlliedVictoryLbl.TextColor;
+    CustomizeLeaders.FCaptureInput := True;
+    PlayModeCB.Items.Clear;
+    PlayModeCB.Items.AddObject(TranslateRStr(SimultaneousRStr), TObject(2));
+    PlayModeCB.Items.AddObject(TranslateRStr(ClassicRStr), TObject(1));
+  end;
+  if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
+    (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
+  begin
+    SongPlayer.Songs.Clear;
+    SongPlayer.Songs.Add('SONGS\TITLE.IT');
+    SongPlayer.Play(0);
+  end;
+  UpdateScenarioSetup(Self);
+end;
+
+procedure TScenSetup.CloseSetup;
+begin
+  ScenSetupPnl.Visible := False; FSetupControl := nil;
+end;
 
 procedure UpdateScenarioRow(Setup: TScenSetup; Settings: TPlayerSetupSettings;
   PlayerBox, BehaviorBox: TAOWComboBox; Icon: TAOWImage;
@@ -269,6 +328,7 @@ var
   I: Integer;
   Visible, Found: Boolean;
 begin
+  repeat Setup:=Setup; until True;
   if Settings <> nil then
   begin
     Visible := Setup.FSetupControl.GetHost and not (pssFixed in Settings.FStatus);
@@ -471,16 +531,6 @@ begin
     end;
 end;
 
-
-
-procedure PickScenarioMap(Dialog: TScenSetup; Name: string);
-begin
-  Name := ExtractRelativePath(AoWEngine.StartupDirectory, GetCurrentDir + '\' + Name);
-  FileDlgWindow.FileDialog.Visible := False;
-  Dialog.FSetupControl.hPickMap(Name);
-end;
-
-
 procedure TScenSetup.ExitGameClick(Sender: TObject);
 { conflict: procedure TScenSetup.ExitGameClick; }
 var I: Integer; Settings: TSetupSettings;
@@ -582,10 +632,25 @@ begin
   end;
 end;
 
+procedure TScenSetup.PickMap;
+begin
+  FileDlgWindow.FMode := 2;
+  FileDlgWindow.FileDialog.Visible := True;
+end;
+
 procedure TScenSetup.PickScenarioBtnClick;
 begin
   General.PlayButtonSound(0);
   PickMap;
+end;
+
+
+
+procedure PickScenarioMap(Dialog: TScenSetup; Name: string);
+begin
+  Name := ExtractRelativePath(AoWEngine.StartupDirectory, GetCurrentDir + '\' + Name);
+  FileDlgWindow.FileDialog.Visible := False;
+  Dialog.FSetupControl.hPickMap(Name);
 end;
 
 procedure TScenSetup.PreferredRaceCBChange;
@@ -616,6 +681,22 @@ begin
     FSetupControl.hSetHostRemoteID(Integer(PlayerList.Items.Objects[PlayerList.Selected]));
 end;
 
+procedure TScenSetup.SelectPlayer(Index: Integer);
+begin
+  if (Index >= 0) and (Index < PlayerList.Items.Count) then
+  begin
+    PlayerList.Selected := Index; PingList.Selected := Index; PreferredRaceList.Selected := Index;
+    EjectBtn.Visible := FSetupControl.GetHost and
+      (Integer(PlayerList.Items.Objects[PlayerList.Selected]) <> FSetupControl.FRemotePlayer.FRemoteID);
+    MakeHostBtn.Visible := FSetupControl.CanSetHostRemoteID(Integer(PlayerList.Items.Objects[PlayerList.Selected]));
+  end
+  else
+  begin
+    PlayerList.Selected := -1; PingList.Selected := -1; PreferredRaceList.Selected := -1;
+    EjectBtn.Visible := False; MakeHostBtn.Visible := False;
+  end;
+end;
+
 procedure TScenSetup.PlayerListSBChange;
 begin
   PlayerList.ListOffset := PlayerListSB.Position;
@@ -628,6 +709,13 @@ begin
   SelectPlayer(TAOWListBox(Sender).Selected);
 end;
 
+
+procedure TScenSetup.UpdateTurnTime;
+begin
+  if TurnTimeSl.Position = 0 then TurnTimeVal.Text := LowerCase(TranslateRStr(NoTimerRStr))
+  else TurnTimeVal.Text := AoWE.Format(TranslateRStr(XMinutesRStr), [IntToStr(TurnTimeSl.Position)]);
+end;
+
 procedure TScenSetup.TurnTimeSlChange;
 begin
   FSetupControl.hSetTurnTimeLimitation(TurnTimeSl.Position); UpdateTurnTime;
@@ -637,6 +725,12 @@ procedure TScenSetup.TurnsCBChange(Sender: TObject);
 begin
   TurnsSlChange(Self);
   if TAOWCheckBox(Sender).Checked then General.PlayButtonSound(1) else General.PlayButtonSound(2);
+end;
+
+procedure TScenSetup.UpdateTurnLimit;
+begin
+  if TurnsSl.Position = 0 then TurnsVal.Text := LowerCase(TranslateRStr(NoLimitRStr))
+  else TurnsVal.Text := AoWE.Format(LowerCase(TranslateRStr(XTurnsRStr)), [IntToStr(TurnsSl.Position * 10)]);
 end;
 
 procedure TScenSetup.TurnsSlChange(Sender: TObject);
@@ -719,99 +813,6 @@ end;
 procedure TScenSetup.TacticalCombatCBChange;
 begin
   FSetupControl.hSetTacticalCombatAvailability(Byte(TacticalCombatCB.Items.Objects[TacticalCombatCB.Selected]));
-end;
-
-
-procedure TScenSetup.UpdateTurnTime;
-begin
-  if TurnTimeSl.Position = 0 then TurnTimeVal.Text := LowerCase(TranslateRStr(NoTimerRStr))
-  else TurnTimeVal.Text := AoWE.Format(TranslateRStr(XMinutesRStr), [IntToStr(TurnTimeSl.Position)]);
-end;
-
-procedure TScenSetup.UpdateTurnLimit;
-begin
-  if TurnsSl.Position = 0 then TurnsVal.Text := LowerCase(TranslateRStr(NoLimitRStr))
-  else TurnsVal.Text := AoWE.Format(LowerCase(TranslateRStr(XTurnsRStr)), [IntToStr(TurnsSl.Position * 10)]);
-end;
-
-procedure TScenSetup.SelectPlayer(Index: Integer);
-begin
-  if (Index >= 0) and (Index < PlayerList.Items.Count) then
-  begin
-    PlayerList.Selected := Index; PingList.Selected := Index; PreferredRaceList.Selected := Index;
-    EjectBtn.Visible := FSetupControl.GetHost and
-      (Integer(PlayerList.Items.Objects[PlayerList.Selected]) <> FSetupControl.FRemotePlayer.FRemoteID);
-    MakeHostBtn.Visible := FSetupControl.CanSetHostRemoteID(Integer(PlayerList.Items.Objects[PlayerList.Selected]));
-  end
-  else
-  begin
-    PlayerList.Selected := -1; PingList.Selected := -1; PreferredRaceList.Selected := -1;
-    EjectBtn.Visible := False; MakeHostBtn.Visible := False;
-  end;
-end;
-
-procedure TScenSetup.Execute(Control: TSetupControl);
-var
-  Availability: TTacticalCombatAvailability;
-begin
-  FSetupControl := Control;
-  TitleWindow.TitleWin.Visible := True;
-  ScenSetupPnl.Visible := True;
-  ChatMemo.Items.Clear;
-  ChatEdit.Text := '';
-  FValidateDelay := 100;
-  FPingDelay := 15;
-  ChatFogPnl.Visible := not FSetupControl.GetRemote;
-  ChatMemo.FCaptureInput := FSetupControl.GetRemote;
-  ChatEdit.FCaptureInput := FSetupControl.GetRemote;
-  if FSetupControl.GetHost and (FSetupControl.FSettings.FMapName = '') then PickMap;
-  if FSetupControl.GetRemote then
-  begin
-    TacticalCombatCB.Visible := True;
-    TacticalCombatLbl.Visible := True;
-    TacticalCombatCB.Items.Clear;
-    for Availability := tcaNever to tcaAlways do
-      TacticalCombatCB.Items.AddObject(TranslateRStr(AoWE.TTacticalCombatAvailabilityRStr[Availability]), TObject(Availability));
-  end
-  else
-  begin
-    TacticalCombatCB.Visible := False;
-    TacticalCombatLbl.Visible := False;
-  end;
-  if FSetupControl.FSettings.FConnectionType = 2 then
-  begin
-    CustomizeLeadersLbl.TextColor := $808080;
-    CustomizeLeaders.FCaptureInput := False;
-    PlayModeCB.Items.Clear;
-    PlayModeCB.Items.AddObject(TranslateRStr(ClassicRStr), TObject(1));
-  end
-  else
-  begin
-    CustomizeLeadersLbl.TextColor := AlliedVictoryLbl.TextColor;
-    CustomizeLeaders.FCaptureInput := True;
-    PlayModeCB.Items.Clear;
-    PlayModeCB.Items.AddObject(TranslateRStr(SimultaneousRStr), TObject(2));
-    PlayModeCB.Items.AddObject(TranslateRStr(ClassicRStr), TObject(1));
-  end;
-  if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
-    (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
-  begin
-    SongPlayer.Songs.Clear;
-    SongPlayer.Songs.Add('SONGS\TITLE.IT');
-    SongPlayer.Play(0);
-  end;
-  UpdateScenarioSetup(Self);
-end;
-
-procedure TScenSetup.CloseSetup;
-begin
-  ScenSetupPnl.Visible := False; FSetupControl := nil;
-end;
-
-procedure TScenSetup.PickMap;
-begin
-  FileDlgWindow.FMode := 2;
-  FileDlgWindow.FileDialog.Visible := True;
 end;
 
 end.

@@ -31,10 +31,20 @@ type
   end;
 
 
+procedure RegisterCityResourceEditor(AEngine: TEngine);
+
 implementation
+
+class function TCityResourceEditor.EditorClassID: Integer;
+begin Result := $20109; end;
 
 class procedure TCityResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TCityResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterCityResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TCityResourceEditor);
+end;
 
 constructor TCityResourceEditForm.CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent);
 begin
@@ -44,16 +54,15 @@ begin
 end;
 
 procedure TCityResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
-begin { Match trials (3): addressable/absolute locals, Pointer casts, zero-shift scheduling, identity assignments; still differs. }
-  if MainPageControl.ActivePage = SettingsSheet then vmt88(Index, X, Y, SD)
-  else inherited vmt90(Index, X, Y, SD);
+var PageIndex: Integer;
+begin
+  PageIndex := Index;
+  repeat Index := Index until True;
+  if MainPageControl.ActivePage = SettingsSheet then vmt88(PageIndex, X, Y, SD)
+  else inherited vmt90(PageIndex, X, Y, SD);
 end;
 
 procedure TCityResourceEditForm.ComplexBoxClick(Sender: TObject);
 begin end;
-
-
-class function TCityResourceEditor.EditorClassID: Integer;
-begin Result := $20109; end;
 
 end.

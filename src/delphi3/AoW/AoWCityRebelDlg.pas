@@ -42,6 +42,8 @@ type
   end;
 
 
+procedure ShowRebellion(Dialog: TCityRebelDlg; Event: TCityRebellionEventLog; Done: TExecuteDoneEvent);
+
 var
   CityRebelDlg: TCityRebelDlg;
 
@@ -60,16 +62,30 @@ begin
   if Event <> nil then Event.Release;
 end;
 
+
+
+procedure ShowRebellion(Dialog: TCityRebelDlg; Event: TCityRebellionEventLog; Done: TExecuteDoneEvent);
+begin
+  with Dialog do
+  begin
+    FOnClose := Done;
+    FEvent := Event;
+    FEvent.AddRef;
+    CityNameLabel.Text := FEvent.FCityName;
+    RebelWin.Visible := True;
+  end;
+end;
+
 procedure TCityRebelDlg.CloseClick;
 begin
   General.PlayButtonSound(0);
   RebelWin.Visible := False;
 end;
-type { TCenterView: implementation-only view of TAoWHSMap for the centering call; never instantiated. } TCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+
 procedure TCityRebelDlg.CenterButClick;
 begin
   General.PlayButtonSound(0);
-  with FEvent do TCenterView(AoWHSMap).CenterViewTo(FXhx, FYhx, FLhx);
+  with FEvent do AoWHSMap.CenterViewTo(FXhx, FYhx, FLhx);
 end;
 
 procedure TCityRebelDlg.RebelWinHide;
@@ -81,6 +97,5 @@ procedure TCityRebelDlg.RebelWinKeyDown(Sender: TObject; var Key: Word; Shift: T
 begin
   if (Key = VK_ESCAPE) or (Key = VK_SPACE) then RebelWin.Visible := False;
 end;
-
 
 end.

@@ -7,7 +7,7 @@ unit AoWInfoBanner;
 interface
 
 uses
-  Classes, Controls, Forms, AOWMenu, AoWLabel, AoWMemo, AoWVScroll;
+  AOWControlWin, Classes, Controls, Forms, AOWMenu, AoWLabel, AoWMemo, AoWVScroll;
 
 type
   TInfoBanner = class;
@@ -30,8 +30,8 @@ type
 var
   InfoBanner: TInfoBanner;
 
-implementation uses AOWControlWin;
-
+implementation
+uses AoWItemBanner;
 procedure TInfoBanner.ShowInfo(const Header: string; Description: TStrings);
 begin
   HeaderLbl.Text := Header;

@@ -45,8 +45,13 @@ type
   end;
 
 
+procedure RegisterManaCrystalsEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
+class function TManaCrystalsEditor.EditorClassID: Integer;
+begin Result := $203BE; end;
+
 class procedure TManaCrystalsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TManaCrystalsEditForm.vmt90(Obj, Done);
@@ -55,6 +60,16 @@ end;
 class procedure TManaCrystalsEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterManaCrystalsEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TManaCrystalsEditor);
+end;
+
+procedure TManaCrystalsEditForm.ManaSpinChange(Sender: TObject);
+begin
+  TManaCrystals(FMapObject).FAmount := ManaSpin.Value;
 end;
 
 procedure TManaCrystalsEditForm.FormCreate(Sender: TObject);
@@ -72,11 +87,6 @@ begin
     AutoGenerateClick(Self);
     GenerateModeBox.ItemIndex := TManaCrystals(FMapObject).FSize - 1;
   end;
-end;
-
-procedure TManaCrystalsEditForm.ManaSpinChange(Sender: TObject);
-begin
-  TManaCrystals(FMapObject).FAmount := ManaSpin.Value;
 end;
 
 procedure TManaCrystalsEditForm.OKBtnClick(Sender: TObject);
@@ -106,9 +116,5 @@ procedure TManaCrystalsEditForm.GenerateModeBoxChange(Sender: TObject);
 begin
   TManaCrystals(FMapObject).FSize := Byte(GenerateModeBox.ItemIndex + 1);
 end;
-
-
-class function TManaCrystalsEditor.EditorClassID: Integer;
-begin Result := $203BE; end;
 
 end.

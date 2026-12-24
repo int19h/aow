@@ -6,7 +6,7 @@ unit AOWChatWin;
 interface
 
 uses
-  Windows, Forms, GFXE, IvMulti, AoWButton, AoWEdit, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Forms, GFXE, IvMulti, AoWButton, AoWEdit, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, Classes;
 
 type
   TChatWindow = class;
@@ -45,7 +45,7 @@ var
 
 implementation
 
-uses Classes, NetworkE, AoWE, AoWComp, AoWWinMan, aowDPlayComp, AoWTCUnit, aowSetupEvents, AOWPyreScrn, AoWSoundDlg, WMCampaign, AoWSyncDlg, AoWProgressDialog;
+uses NetworkE, AoWE, AoWComp, aowDPlayComp, AoWScenSetup, aowSetupEvents, AoWWinMan;
 
 procedure TChatWindow.MinClick;
 begin
@@ -53,10 +53,10 @@ begin
   ChatWin.Visible := False;
 end;
 
-procedure TChatWindow.ChatEditReturn; { Tried name list for initial guard only; with PlayerList after nonempty guard preserves list across concatenation; named cached list with identity after the nonempty guard; nested with scopes for retained list and network component; no exact match. }
+procedure TChatWindow.ChatEditReturn;
 var Text: string;
 begin
-  if (ChatEdit.Text <> '') and (PlayerList.Selected > -1) then
+  if ChatEdit.Text <> '' then if PlayerList.Selected > -1 then
   begin
     Text := SetupEvents.DPlay.PlayerName + ': ' + ChatEdit.Text;
     SetupEvents.DPlay.SendChatMessage(Integer(PlayerList.Items.Objects[PlayerList.Selected]), Text);

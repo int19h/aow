@@ -62,7 +62,33 @@ var
 
 implementation
 
-uses SysUtils, ImageLib, AoWE, EventLog, AoWWinMan, aowHelpWin, aowIntGfxMod, AoWUnitWindow;
+uses AoWUnitWindow, aowIntGfxMod, aowHelpWin, AoWWinMan, SysUtils, ImageLib, AoWE, EventLog;
+
+procedure TPInfoW.UpdatePlayer;
+var
+  RaceIndex: Integer;
+begin
+  if AoWHSMap.FSeatedPlayer > -1 then
+  begin
+    AoWPInfoWin.PInfoW.Player.Text := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetName;
+    if AoWHSMap.FSeatedPlayer <> 0 then
+      AoWPInfoWin.PInfoW.Race.Text := TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace]);
+    AoWPInfoWin.PInfoW.Turn.Text := TranslateRStr(DayRStr) + ' ' + IntToStr(AoWHSMap.FDay);
+    RaceIndex := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace;
+    if RaceIndex = -1 then RaceIndex := 12;
+    AoWPInfoWin.PInfoW.RShield.CurrentImage := RaceIndex + 13;
+    AoWPInfoWin.PInfoW.PInfoWin.Visible := True;
+  end;
+end;
+
+
+procedure TPInfoW.UpdateEvents;
+begin
+  EventList.Items.Clear;
+  if AoWHSMap.FSeatedPlayer > -1 then
+    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FEventLogbook.ListEvents(EventList.Items);
+  EventList.ListOffset := EventList.Items.Count - 1;
+end;
 
 procedure TPInfoW.MinClick;
 begin
@@ -167,32 +193,6 @@ end;
 procedure TPInfoW.HelpClick;
 begin
   ShowHelp(502);
-end;
-
-
-procedure TPInfoW.UpdatePlayer;
-var
-  RaceIndex: Integer;
-begin
-  if AoWHSMap.FSeatedPlayer > -1 then
-  begin
-    AoWPInfoWin.PInfoW.Player.Text := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetName;
-    if AoWHSMap.FSeatedPlayer <> 0 then
-      AoWPInfoWin.PInfoW.Race.Text := TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace]);
-    AoWPInfoWin.PInfoW.Turn.Text := TranslateRStr(DayRStr) + ' ' + IntToStr(AoWHSMap.FDay);
-    RaceIndex := AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FPlayerRace;
-    if RaceIndex = -1 then RaceIndex := 12;
-    AoWPInfoWin.PInfoW.RShield.CurrentImage := RaceIndex + 13;
-    AoWPInfoWin.PInfoW.PInfoWin.Visible := True;
-  end;
-end;
-
-procedure TPInfoW.UpdateEvents;
-begin
-  EventList.Items.Clear;
-  if AoWHSMap.FSeatedPlayer > -1 then
-    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FEventLogbook.ListEvents(EventList.Items);
-  EventList.ListOffset := EventList.Items.Count - 1;
 end;
 
 end.

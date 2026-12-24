@@ -38,11 +38,12 @@ type
   end;
 
 
+procedure ShowPasswordEvent(Dialog: TPasswordDlg; Event: TPasswordEventLog; Done: TExecuteDoneEvent);
+
 var
   PasswordDlg: TPasswordDlg;
 
-implementation uses Windows;
-procedure TPasswordDlg.Reset; begin end;
+implementation uses Windows, AoWWorldMap, AoWSendEmailGameDlg;
 procedure TPasswordDlg.Finish;
 var
   Done: TExecuteDoneEvent;
@@ -53,6 +54,25 @@ begin
   FDone := nil; FPasswordEvent := nil;
   if Assigned(Done) then Done(Event);
   if Event <> nil then Event.Release;
+end;
+procedure TPasswordDlg.Reset; begin end;
+
+
+procedure ShowPasswordEvent(Dialog: TPasswordDlg; Event: TPasswordEventLog; Done: TExecuteDoneEvent);
+var
+  Log: TPasswordEventLog;
+begin
+  with Dialog do
+  begin
+    Reset;
+    FDone := Done; FPasswordEvent := Event; FPasswordEvent.AddRef;
+    Log := FPasswordEvent;
+    TitleLbl.Text := Log.FTitle;
+    PasswordLbl.Text := Log.FPrompt;
+    PasswordEdit.Text := Log.FPassword;
+    PasswordEdit.FRedraw := True;
+    Dlg.Visible := True;
+  end;
 end;
 
 procedure TPasswordDlg.DlgHide;

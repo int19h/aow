@@ -27,6 +27,8 @@ type
   end;
 
 
+procedure RegisterPlayerStructureResourceEditor(AEngine: TEngine);
+
 implementation
 uses UnitFlt;
 class function TPlayerStructureResourceEditor.EditorClassID: Integer;
@@ -35,5 +37,10 @@ begin Result := $2034D; end;
 class procedure TPlayerStructureResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TPlayerStructureResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
 
+
+procedure RegisterPlayerStructureResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TPlayerStructureResourceEditor);
+end;
 
 end.

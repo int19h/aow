@@ -40,6 +40,8 @@ type
   end;
 
 
+procedure RegisterDungeonResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   Dungeon, AoWE, UnitTabC, UnitFlt, RPlayerStructure;
@@ -49,6 +51,11 @@ begin Result := $2032B; end;
 
 class procedure TDungeonResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TDungeonResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterDungeonResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TDungeonResourceEditor);
+end;
 
 procedure TDungeonResourceEditForm.MainPageControlChange(Sender: TObject);
 begin

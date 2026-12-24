@@ -7,7 +7,7 @@ unit AoWHeroJoinDlg;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, Dungeon;
 
 type
   THeroJoinDlg = class;
@@ -48,30 +48,40 @@ type
     function ValidateJoin: Boolean;
     procedure FinishDialog;
     procedure DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
+    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
     published procedure HeroJoinDlgCreate; public  { draft }
     published procedure HeroJoinDlgDestroy; public  { draft }
-    published procedure LeftBtnClick; public  { draft }
-    published procedure MiddleBtnClick; public  { draft }
-    published procedure RightBtnClick; public  { draft }
-    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
+    published procedure LeftBtnClick; public  { draft }
+    published procedure RightBtnClick; public  { draft }
     published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public  { draft }
+    published procedure MiddleBtnClick; public  { draft }
     published procedure DlgHide; public  { draft }
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public  { draft }
   end;
 
+
+procedure ResetHeroJoin(Dialog: THeroJoinDlg);
+procedure UpdateHeroJoin(Dialog: THeroJoinDlg);
+procedure ShowHeroJoin(Dialog: THeroJoinDlg; Event: THeroJoinEventLog; Done: TExecuteDoneEvent);
+procedure ShowHeroNegotiation(Dialog: THeroJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
+procedure ShowPrisonerHero(Dialog: THeroJoinDlg; Event: TPrisonersJoinEventLog; Done: TExecuteDoneEvent);
 
 var
   HeroJoinDlg: THeroJoinDlg;
 
 implementation
 
-uses Engine, ImageLib, AoWWinMan, aowIntGfxMod, AOWControlWin, AoWUnitWindow;
+uses Engine, ImageLib, SysUtils, aowIntGfxMod, AOWControlWin, AoWUnitWindow, AoWWinMan;
 
-function THeroJoinDlg.ValidateJoin: Boolean;
+procedure THeroJoinDlg.HeroJoinDlgCreate;
 begin
-  Result := FJoinEvent.Validate;
-  if not Result then Dlg.Visible := False;
+  FUnits := TUnitUserList.Create(nil);
+end;
+
+procedure THeroJoinDlg.HeroJoinDlgDestroy;
+begin
+  FUnits.Free;
 end;
 
 procedure THeroJoinDlg.FinishDialog;
@@ -94,42 +104,74 @@ begin
   if Event <> nil then Event.Release;
 end;
 
-procedure THeroJoinDlg.DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-var
-  Alignment: AoWE.TAlignment;
-  X, Y: Integer;
-  OldClip: TRect;
-  Info: TP2UnitShowInfo;
+procedure ResetHeroJoin(Dialog: THeroJoinDlg);
 begin
-  if Index < FUnits.GetCount then
+  with Dialog do
   begin
-    OldClip := Surface.ClipRect;
-    Surface.ClipRect := R;
-    X := (R.Right + R.Left) div 2;
-    Y := (R.Top + R.Bottom) div 2;
-    Alignment := FUnits.GetUnit(Index).GetAlignment;
-    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
-      with IntGfxMod.UnitBGs[Integer(Alignment)] do
-        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
-    FillChar(Info, SizeOf(Info), 0);
-    Info.Direction := 3;
-    Info.Overlays := [uoHitPoints, uoRank];
-    FUnits.GetUnit(Index).ShowEx(X - 33, Y - 35, Surface, Info);
-    if (FSelection shr Index) and 1 = 0 then
-      with IntGfxMod.UnitBGs[7] do
-        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
-    Surface.ClipRect := OldClip;
+    LeftBtn.Visible := True; MiddleBtn.Visible := True; RightBtn.Visible := True;
   end;
 end;
 
-procedure THeroJoinDlg.HeroJoinDlgCreate;
+function THeroJoinDlg.ValidateJoin: Boolean;
 begin
-  FUnits := TUnitUserList.Create(nil);
+  Result := FJoinEvent.Validate;
+  if not Result then Dlg.Visible := False;
 end;
 
-procedure THeroJoinDlg.HeroJoinDlgDestroy;
+procedure UpdateHeroJoin(Dialog: THeroJoinDlg);
 begin
-  FUnits.Free;
+  with Dialog do
+    if ValidateJoin then
+    begin
+      FUnits.Clear;
+      FFaceUnit := AoWHSMap.FUnitControl.FindUnit(FJoinEvent.FFirstUnitID);
+      FJoinEvent.ListJoinUnits(FUnits, FSelection);
+      HeroLevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(THero(FFaceUnit).GetLevel)]);
+      HeroName.Text := THero(FFaceUnit).FHeroName;
+      JoinMemo.Items.Text := FJoinEvent.FJoinMessage.Text;
+    end;
+end;
+
+procedure ShowHeroJoin(Dialog: THeroJoinDlg; Event: THeroJoinEventLog; Done: TExecuteDoneEvent);
+begin
+  ResetHeroJoin(Dialog);
+  with Dialog do
+  begin
+    FJoinEvent := Event; FJoinEvent.AddRef; FDone := Done;
+    LeftBtn.Text := TranslateRStr(AcceptRStr);
+    MiddleBtn.Visible := False;
+    RightBtn.Text := TranslateRStr(CancelRStr);
+    UpdateHeroJoin(Dialog);
+    Dlg.Visible := True;
+  end;
+end;
+
+procedure ShowHeroNegotiation(Dialog: THeroJoinDlg; Event: TNegotiateRequestEventLog; Done: TExecuteDoneEvent);
+begin
+  ResetHeroJoin(Dialog);
+  with Dialog do
+  begin
+    FJoinEvent := Event; FJoinEvent.AddRef; FDone := Done;
+    LeftBtn.Text := TranslateRStr(AcceptRStr);
+    MiddleBtn.Text := TranslateRStr(AttackRStr);
+    RightBtn.Text := TranslateRStr(CancelRStr);
+    UpdateHeroJoin(Dialog);
+    Dlg.Visible := True;
+  end;
+end;
+
+procedure ShowPrisonerHero(Dialog: THeroJoinDlg; Event: TPrisonersJoinEventLog; Done: TExecuteDoneEvent);
+begin
+  ResetHeroJoin(Dialog);
+  with Dialog do
+  begin
+    FJoinEvent := Event; FJoinEvent.AddRef; FDone := Done;
+    LeftBtn.Text := TranslateRStr(AcceptRStr);
+    MiddleBtn.Visible := False;
+    RightBtn.Text := TranslateRStr(RejectRStr);
+    UpdateHeroJoin(Dialog);
+    Dlg.Visible := True;
+  end;
 end;
 
 procedure THeroJoinDlg.LeftBtnClick;
@@ -162,6 +204,34 @@ begin
   begin
     General.PlayButtonSound(0);
     Dlg.Visible := False;
+  end;
+end;
+
+procedure THeroJoinDlg.DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
+var
+  Alignment: AoWE.TAlignment;
+  X, Y: Integer;
+  OldClip: TRect;
+  Info: TP2UnitShowInfo;
+begin
+  if Index < FUnits.GetCount then
+  begin
+    OldClip := Surface.ClipRect;
+    Surface.ClipRect := R;
+    X := (R.Right + R.Left) div 2;
+    Y := (R.Top + R.Bottom) div 2;
+    Alignment := FUnits.GetUnit(Index).GetAlignment;
+    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
+      with IntGfxMod.UnitBGs[Integer(Alignment)] do
+        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
+    FillChar(Info, SizeOf(Info), 0);
+    Info.Direction := 3;
+    Info.Overlays := [uoHitPoints, uoRank];
+    FUnits.GetUnit(Index).ShowEx(X - 33, Y - 35, Surface, Info);
+    if (FSelection shr Index) and 1 = 0 then
+      with IntGfxMod.UnitBGs[7] do
+        ShowClipped(X - Width div 2, Y - Height div 2, Surface);
+    Surface.ClipRect := OldClip;
   end;
 end;
 
@@ -220,6 +290,7 @@ procedure THeroJoinDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
+
 
 
 end.

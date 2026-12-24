@@ -7,7 +7,7 @@ unit AOWMultiWin;
 interface
 
 uses
-  Forms, IvMulti, AoWButton, AoWEdit, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, aowDPlayComp;
+  Forms, IvMulti, AoWButton, AoWEdit, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, aowDPlayComp, Classes;
 
 type
   TMultiWindow = class;
@@ -84,10 +84,10 @@ type
     published procedure DirectBtnClick; public
     published procedure EmailBtnClick; public
     published procedure CancelOKButClick; public
-    published procedure CancelPBEMBtnClick; public
-    published procedure CheckEmailBtnClick; public  { draft }
     published procedure NewPBEMGameBtnClick; public  { draft }
     published procedure LoadPBEMGameBtnClick; public
+    published procedure CancelPBEMBtnClick; public
+    published procedure CheckEmailBtnClick; public  { draft }
     published procedure EmailSettingsBtnClick; public
     published procedure HeatNetBtnClick; public
   end;
@@ -98,10 +98,29 @@ var
 
 implementation
 
-uses Windows, SysUtils, Classes, Sound, AoWE, AoWWinMan, AoWSetup, AoWReg, AoWPOP3Dlg, ShellAPI, AoWEmailSettingsDlg, AoWScenSetup, aowSetupEvents, AoWMessageDlg, AoWTitleScene, AoWFileDialog, AoWVideoDlg, AOWTitleWindow;
+uses Windows, SysUtils, Sound, AoWE, AoWSetup, AoWReg, AoWPOP3Dlg, AoWEmailSettingsDlg, AoWMessageDlg, AoWScenSetup, AoWTitleScene, AoWFileDialog, AoWVideoDlg, aowSetupEvents, AoWWinMan, AOWTitleWindow, ShellAPI;
 
 var
   SessionRefreshDelay: Integer; { $45B170 }
+
+procedure TMultiWindow.Execute(const MapName: string);
+var I: Integer;
+begin
+  if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
+    (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
+  begin SongPlayer.Songs.Clear; SongPlayer.Songs.Add('SONGS\TITLE.IT'); SongPlayer.Play(0); end;
+  VideoDialog.SetSceneSize(640, 480);
+  FPendingMap := MapName;
+  if SetupEvents.DPlay.Connected then SetupEvents.DPlay.DisConnect;
+  TitleWindow.TitleWin.Visible := True; TitleWindow.TitlePnl.Visible := False;
+  MultiPnl.Visible := True; GamePanel.Visible := True; TCPPnl.Visible := False;
+  LanPnl.Visible := False; JoinPnl.Visible := False; TCPBtn.Visible := False;
+  IPXBtn.Visible := False; PBEMPnl.Visible := False;
+  if SetupEvents.DPlay.GetConnections = 0 then
+    for I := 0 to SetupEvents.DPlay.ConnectionItems.Count - 1 do
+      case TGDConnection(SetupEvents.DPlay.ConnectionItems[I]).FType of conTCP: TCPBtn.Visible := True;
+      conIPX: IPXBtn.Visible := True; end;
+end;
 
 procedure TMultiWindow.CloseBtnClick;
 begin
@@ -197,6 +216,36 @@ begin
   GamePanel.Visible := True;
   TCPPnl.Visible := False;
   LanPnl.Visible := False;
+end;
+
+
+
+
+function TMultiWindow.ConnectProvider(Kind: TConnectionType): Integer;
+var
+  I, Found: Integer;
+  P: ^TSetupEvents;
+  Item: TGDConnection;
+begin
+  P := @SetupEvents; I := 0;
+  Found := -1;
+  Result := 0;
+  while I < P^.DPlay.ConnectionItems.Count do
+  begin
+    with P^.DPlay.ConnectionItems do Item := Items[I];
+    if Item.FType = Kind then
+    begin
+      Found := I;
+      I := P^.DPlay.ConnectionItems.Count;
+    end;
+    repeat Kind := Kind; Found := Found until True;
+    Inc(I);
+  end;
+  if Found > -1 then
+  begin
+    P^.DPlay.TCPPort := IPEdit.Text;
+    Result := P^.DPlay.Connect(Found);
+  end;
 end;
 
 
@@ -317,6 +366,20 @@ begin
   PBEMPnl.Visible := False;
 end;
 
+function TMultiWindow.ValidateEmail: Boolean;
+begin
+  if AoWEngine.FRegistry.GetLocalEmailAddress = '' then
+  begin
+    ResetMessageDialog(MessageDlg);
+    MessageDlg.MessageMemo.Items.Add('');
+    MessageDlg.MessageMemo.Items.Add(TranslateRStr(PleaseSetupEmailSettingsFirstRStr));
+    MessageDlg.OKPnl.Visible := True;
+    MessageDlg.Dlg.Visible := True;
+    Result := False;
+  end
+  else Result := True;
+end;
+
 
 procedure TMultiWindow.CheckEmailBtnClick;
 begin
@@ -357,65 +420,6 @@ begin
       PChar(IntToStr(5223)), nil, SW_SHOW)) > 32 then Application.Terminate;
   end
   else ShowDemoMessage;
-end;
-
-
-
-
-function TMultiWindow.ConnectProvider(Kind: TConnectionType): Integer; { Tried loop local order and zero-shift lookup; no exact match. }
-var
-  I, Found: Integer;
-begin
-  I := 0;
-  Found := -1;
-  Result := 0; { Original also reports success when no provider is found. }
-  while I < SetupEvents.DPlay.ConnectionItems.Count do
-  begin
-    if TGDConnection(SetupEvents.DPlay.ConnectionItems[I]).FType = Kind then
-    begin
-      Found := I;
-      I := SetupEvents.DPlay.ConnectionItems.Count;
-    end;
-    Inc(I);
-  end;
-  if Found > -1 then
-  begin
-    SetupEvents.DPlay.TCPPort := IPEdit.Text;
-    Result := SetupEvents.DPlay.Connect(Found);
-  end;
-end;
-
-function TMultiWindow.ValidateEmail: Boolean;
-begin
-  if AoWEngine.FRegistry.GetLocalEmailAddress = '' then
-  begin
-    ResetMessageDialog(MessageDlg);
-    MessageDlg.MessageMemo.Items.Add('');
-    MessageDlg.MessageMemo.Items.Add(TranslateRStr(PleaseSetupEmailSettingsFirstRStr));
-    MessageDlg.OKPnl.Visible := True;
-    MessageDlg.Dlg.Visible := True;
-    Result := False;
-  end
-  else Result := True;
-end;
-
-procedure TMultiWindow.Execute(const MapName: string);
-var I: Integer;
-begin
-  if (SongPlayer.CurrentIndex = -1) or (SongPlayer.CurrentIndex >= SongPlayer.Songs.Count) or
-    (SongPlayer.Songs[SongPlayer.CurrentIndex] <> 'SONGS\TITLE.IT') then
-  begin SongPlayer.Songs.Clear; SongPlayer.Songs.Add('SONGS\TITLE.IT'); SongPlayer.Play(0); end;
-  VideoDialog.SetSceneSize(640, 480);
-  FPendingMap := MapName;
-  if SetupEvents.DPlay.Connected then SetupEvents.DPlay.DisConnect;
-  TitleWindow.TitleWin.Visible := True; TitleWindow.TitlePnl.Visible := False;
-  MultiPnl.Visible := True; GamePanel.Visible := True; TCPPnl.Visible := False;
-  LanPnl.Visible := False; JoinPnl.Visible := False; TCPBtn.Visible := False;
-  IPXBtn.Visible := False; PBEMPnl.Visible := False;
-  if SetupEvents.DPlay.GetConnections = 0 then
-    for I := 0 to SetupEvents.DPlay.ConnectionItems.Count - 1 do
-      case TGDConnection(SetupEvents.DPlay.ConnectionItems[I]).FType of conTCP: TCPBtn.Visible := True;
-      conIPX: IPXBtn.Visible := True; end;
 end;
 
 end.

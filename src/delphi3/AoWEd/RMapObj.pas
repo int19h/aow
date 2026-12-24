@@ -162,12 +162,19 @@ type
   end;
 
 
+procedure RegisterMapObjectResourceEditor(AEngine: TEngine);
+
 implementation
 
 var
-  SavedLeft: Integer = -1000;
-  SavedTop: Integer = 0;
-  SavedColor: TColor = 0;
+  SavedLeft: Integer;
+  SavedTop: Integer;
+  SavedColor: TColor;
+
+procedure RegisterMapObjectResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TMapObjectResourceEditor);
+end;
 
 class function TMapObjectResourceEditor.EditorClassID: Integer;
 begin
@@ -266,12 +273,6 @@ begin
   end;
 end;
 
-procedure TMapObjectResourceEditForm.DisableComplex;
-begin
-  MainPageControl.Pages[1].TabVisible := False;
-  ComplexBox.Checked := False;
-end;
-
 procedure TMapObjectResourceEditForm.vmt80;
 var
   List: TEObjectClassList;
@@ -366,6 +367,12 @@ begin
   ILManagerComboBox.ILManager := FResource.ImageSequenceList.ILManager;
 end;
 
+procedure TMapObjectResourceEditForm.DisableComplex;
+begin
+  MainPageControl.Pages[1].TabVisible := False;
+  ComplexBox.Checked := False;
+end;
+
 procedure TMapObjectResourceEditForm.vmt88(Index, X, Y: Integer; SD: TSurfaceDesc);
 begin
   if FResource.ImageLibrary.ImageExist(Index) then
@@ -439,6 +446,22 @@ begin
   end;
 end;
 
+procedure TMapObjectResourceEditForm.ImageIndexSelectorDrawCell(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
+var S: string;
+begin
+  if ARow <> 0 then S := IntToStr(ARow - 1) else S := 'Index';
+  SetTextAlign(ImageIndexSelector.Canvas.Handle, TA_CENTER);
+  ExtTextOut(ImageIndexSelector.Canvas.Handle, (R.Right + R.Left) div 2, R.Top + 2,
+    ETO_CLIPPED, @R, PChar(S), Length(S), nil);
+  SetTextAlign(ImageIndexSelector.Canvas.Handle, TA_LEFT);
+  if (ARow > 0) and (FResource.ImageSequenceList.GetImageSequence(ARow - 1) <> nil) then
+  begin
+    S := 'u';
+    ExtTextOut(ImageIndexSelector.Canvas.Handle, R.Right - 8, R.Top + 2,
+      ETO_CLIPPED, @R, PChar(S), Length(S), nil);
+  end;
+end;
+
 procedure TMapObjectResourceEditForm.PreviewFramesEditChange(Sender: TObject);
 begin
   FPreviewFrames.ItemString := PreviewFramesEdit.Text;
@@ -458,37 +481,71 @@ begin
   end;
 end;
 
-procedure TMapObjectResourceEditForm.SequenceDisplayEditorActivateDC(Sender: TObject);
+procedure TMapObjectResourceEditForm.DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  IL: TImageLibrary;
 begin
-  MainPageControlChange(Self);
-end;
-
-procedure TMapObjectResourceEditForm.PlayBtnClick(Sender: TObject);
-begin
-  SequenceDisplayEditor.FrameCount := 0;
-end;
-
-procedure TMapObjectResourceEditForm.PlayLoopedClick(Sender: TObject);
-begin
-  SequenceDisplayEditor.ShowLooped := PlayLooped.Checked;
-end;
-
-procedure TMapObjectResourceEditForm.ChangeBKColorClick(Sender: TObject);
-begin
-  with ColorDialog do
-  begin
-    Color := 0;
-    if Execute then
-    begin
-      SequenceDisplayEditor.Color := ColorDialog.Color;
-      SavedColor := ColorDialog.Color;
+  if ssCtrl in Shift then
+    case Key of
+      Ord('X'):
+        begin
+          IL := TImageLibrary.Create(Self);
+          IL.Add(FResource.CellImage.Copy);
+          IL.CopyToClipboard;
+          IL.Destroy;
+          FResource.CellImage := nil;
+          Beep;
+        end;
+      Ord('C'):
+        begin
+          IL := TImageLibrary.Create(Self);
+          if FResource.CellImage <> nil then IL.Add(FResource.CellImage.Copy)
+          else IL.Add(nil);
+          IL.CopyToClipboard;
+          IL.Destroy;
+          Beep;
+        end;
+      Ord('V'):
+        begin
+          IL := TImageLibrary.Create(Self);
+          IL.PasteFromClipboard;
+          if IL.Count <> 0 then
+          begin
+            FResource.CellImage := IL.GetImage(0);
+            Beep;
+          end;
+          { Original assumes the multihex layout without checking the resource class. }
+          with TMultiHexMOR(FResource) do
+            if CellImage <> nil then
+            begin
+              dXImage := -(CellImage.Width div 2) + 16;
+              dYImage := -(CellImage.Height div 2) + 16;
+            end;
+          { Original leaves the paste library allocated. }
+        end;
+      VK_DELETE:
+        begin
+          FResource.CellImage := nil;
+          Beep;
+        end;
     end;
-  end;
 end;
 
-procedure TMapObjectResourceEditForm.ResourceIDEditChange(Sender: TObject);
+procedure TMapObjectResourceEditForm.DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
+var
+  I: Integer;
+  SD: TSurfaceDesc;
 begin
-  FResource.ResourceID := StrToInt(ResourceIDEdit.Text);
+  if MainPageControl.ActivePage = SettingsSheet then
+  begin
+    Inc(FFrame);
+    if FFrame > $FFFFF then FFrame := 0;
+    DC.GetSurface(1).Cls(0);
+    DC.GetSurface(1).Lock(SD);
+    for I := 0 to FPreviewFrames.Count - 1 do
+      vmt90(FPreviewFrames[I], DC.GetSurface(1).Width div 2 - 16, DC.GetSurface(1).Height div 2 - 16, SD);
+    DC.GetSurface(1).Unlock;
+  end;
 end;
 
 procedure TMapObjectResourceEditForm.FrameTableEditChange(Sender: TObject);
@@ -575,6 +632,12 @@ begin
   end;
 end;
 
+procedure TMapObjectResourceEditForm.ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence);
+begin
+  Sequence.dXshift := -16;
+  Sequence.dYshift := -16;
+end;
+
 procedure TMapObjectResourceEditForm.LayerSpinUpdate(Sender: TObject);
 begin
   if ImageSequencer.CurrentImageSequence <> nil then
@@ -593,83 +656,12 @@ begin
     end;
 end;
 
-procedure TMapObjectResourceEditForm.SequenceModeBoxChange(Sender: TObject);
-var Sequence: TImageSequence;
-begin
-  Sequence := ImageSequencer.CurrentImageSequence;
-  if Sequence <> nil then
-  begin
-    Sequence.SequenceMode := TSequenceMode(SequenceModeBox.ItemIndex);
-    ImageSequencer.CurrentImageSequenceUpdated;
-  end;
-end;
-
-procedure TMapObjectResourceEditForm.SequenceSpeedBoxChange(Sender: TObject);
-begin
-  if ImageSequencer.CurrentImageSequence <> nil then
-    ImageSequencer.CurrentImageSequence.SequenceSpeed := SequenceSpeedBox.ItemIndex;
-end;
-
-procedure TMapObjectResourceEditForm.OpenLayerBtnClick(Sender: TObject);
-begin
-  ImageSequencer.AddSequenceLayer;
-end;
-
-procedure TMapObjectResourceEditForm.CloseLayerBtnClick(Sender: TObject);
-begin
-  ImageSequencer.DeleteSequenceLayer;
-end;
-
-procedure TMapObjectResourceEditForm.ImageIndexSelectorDrawCell(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
-var S: string;
-begin
-  if ARow <> 0 then S := IntToStr(ARow - 1) else S := 'Index';
-  SetTextAlign(ImageIndexSelector.Canvas.Handle, TA_CENTER);
-  ExtTextOut(ImageIndexSelector.Canvas.Handle, (R.Right + R.Left) div 2, R.Top + 2,
-    ETO_CLIPPED, @R, PChar(S), Length(S), nil);
-  SetTextAlign(ImageIndexSelector.Canvas.Handle, TA_LEFT);
-  if (ARow > 0) and (FResource.ImageSequenceList.GetImageSequence(ARow - 1) <> nil) then
-  begin
-    S := 'u';
-    ExtTextOut(ImageIndexSelector.Canvas.Handle, R.Right - 8, R.Top + 2,
-      ETO_CLIPPED, @R, PChar(S), Length(S), nil);
-  end;
-end;
-
-procedure TMapObjectResourceEditForm.ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
-begin
-  ImageSequencer.CurrentSequenceIndex := ARow - 1;
-end;
-
-procedure TMapObjectResourceEditForm.ImageSequencerCreateImageSequence(Sequencer: TImageSequencer; Sequence: TImageSequence);
-begin
-  Sequence.dXshift := -16;
-  Sequence.dYshift := -16;
-end;
-
 procedure TMapObjectResourceEditForm.SequenceDisplayEditorResizeBackSurface(DC: TAbstractDC; Width, Height: Integer);
 begin
   with Self do
   begin
     SequenceDisplayEditor.ImageCenterX := (SequenceDisplayEditor.BackSurfaceWidth shr 1) - 16;
     SequenceDisplayEditor.ImageCenterY := (SequenceDisplayEditor.BackSurfaceHeight shr 1) - 16;
-  end;
-end;
-
-procedure TMapObjectResourceEditForm.DisplayUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer);
-var
-  I: Integer;
-  SD: TSurfaceDesc;
-begin
-  if MainPageControl.ActivePage = SettingsSheet then
-  begin
-    Inc(FFrame);
-    if FFrame > $FFFFF then FFrame := 0;
-    DC.GetSurface(1).Cls(0);
-    DC.GetSurface(1).Lock(SD);
-    for I := 0 to FPreviewFrames.Count - 1 do
-      vmt90(FPreviewFrames[I], DC.GetSurface(1).Width div 2 - 16, DC.GetSurface(1).Height div 2 - 16, SD);
-    DC.GetSurface(1).Unlock;
   end;
 end;
 
@@ -694,6 +686,66 @@ begin
   DC.GetSurface(1).Unlock;
 end;
 
+procedure TMapObjectResourceEditForm.SequenceModeBoxChange(Sender: TObject);
+var Sequence: TImageSequence;
+begin
+  Sequence := ImageSequencer.CurrentImageSequence;
+  if Sequence <> nil then
+  begin
+    Sequence.SequenceMode := TSequenceMode(SequenceModeBox.ItemIndex);
+    ImageSequencer.CurrentImageSequenceUpdated;
+  end;
+end;
+
+procedure TMapObjectResourceEditForm.SequenceSpeedBoxChange(Sender: TObject);
+begin
+  if ImageSequencer.CurrentImageSequence <> nil then
+    ImageSequencer.CurrentImageSequence.SequenceSpeed := SequenceSpeedBox.ItemIndex;
+end;
+
+procedure TMapObjectResourceEditForm.SequenceDisplayEditorActivateDC(Sender: TObject);
+begin
+  MainPageControlChange(Self);
+end;
+
+procedure TMapObjectResourceEditForm.OpenLayerBtnClick(Sender: TObject);
+begin
+  ImageSequencer.AddSequenceLayer;
+end;
+
+procedure TMapObjectResourceEditForm.CloseLayerBtnClick(Sender: TObject);
+begin
+  ImageSequencer.DeleteSequenceLayer;
+end;
+
+procedure TMapObjectResourceEditForm.ImageIndexSelectorSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean);
+begin
+  ImageSequencer.CurrentSequenceIndex := ARow - 1;
+end;
+
+procedure TMapObjectResourceEditForm.PlayBtnClick(Sender: TObject);
+begin
+  SequenceDisplayEditor.FrameCount := 0;
+end;
+
+procedure TMapObjectResourceEditForm.PlayLoopedClick(Sender: TObject);
+begin
+  SequenceDisplayEditor.ShowLooped := PlayLooped.Checked;
+end;
+
+procedure TMapObjectResourceEditForm.ChangeBKColorClick(Sender: TObject);
+begin
+  with ColorDialog do
+  begin
+    Color := 0;
+    if Execute then
+    begin
+      SequenceDisplayEditor.Color := ColorDialog.Color;
+      SavedColor := ColorDialog.Color;
+    end;
+  end;
+end;
+
 procedure TMapObjectResourceEditForm.ExEditClick(Sender: TObject);
 var
   F: TImageSequenceEditor;
@@ -702,56 +754,6 @@ begin
   F.ImageSequenceList := FResource.ImageSequenceList;
   F.ShowModal;
   F.Free;
-end;
-
-procedure TMapObjectResourceEditForm.DisplayKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var
-  IL: TImageLibrary;
-begin
-  if ssCtrl in Shift then
-    case Key of
-      Ord('X'):
-        begin
-          IL := TImageLibrary.Create(Self);
-          IL.Add(FResource.CellImage.Copy);
-          IL.CopyToClipboard;
-          IL.Destroy;
-          FResource.CellImage := nil;
-          Beep;
-        end;
-      Ord('C'):
-        begin
-          IL := TImageLibrary.Create(Self);
-          if FResource.CellImage <> nil then IL.Add(FResource.CellImage.Copy)
-          else IL.Add(nil);
-          IL.CopyToClipboard;
-          IL.Destroy;
-          Beep;
-        end;
-      Ord('V'):
-        begin
-          IL := TImageLibrary.Create(Self);
-          IL.PasteFromClipboard;
-          if IL.Count <> 0 then
-          begin
-            FResource.CellImage := IL.GetImage(0);
-            Beep;
-          end;
-          { Original assumes the multihex layout without checking the resource class. }
-          with TMultiHexMOR(FResource) do
-            if CellImage <> nil then
-            begin
-              dXImage := -(CellImage.Width div 2) + 16;
-              dYImage := -(CellImage.Height div 2) + 16;
-            end;
-          { Original leaves the paste library allocated. }
-        end;
-      VK_DELETE:
-        begin
-          FResource.CellImage := nil;
-          Beep;
-        end;
-    end;
 end;
 
 procedure TMapObjectResourceEditForm.ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -832,5 +834,15 @@ begin
       Invalidate;
     end;
 end;
+
+procedure TMapObjectResourceEditForm.ResourceIDEditChange(Sender: TObject);
+begin
+  FResource.ResourceID := StrToInt(ResourceIDEdit.Text);
+end;
+
+initialization
+  SavedColor := 0;
+  SavedLeft := -1000;
+  SavedTop := -1000;
 
 end.

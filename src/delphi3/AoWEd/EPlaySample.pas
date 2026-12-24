@@ -32,15 +32,29 @@ type
   { TPlaySampleEditor (instance size 8, VMT 0041F020) }
   TPlaySampleEditor = class(TAoWMapObjectEditor)
   public class function EditorClassID: Integer; override;
+    class procedure Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent); override;
     class procedure UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu); override;
   end;
 
 
+procedure RegisterPlaySampleEditor(AEngine: TEngine);
+
 implementation
+
+class function TPlaySampleEditor.EditorClassID: Integer;
+begin Result := $2055D; end;
+
+class procedure TPlaySampleEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
+begin TPlaySampleEditForm.vmt90(Obj, Done); end;
 
 class procedure TPlaySampleEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterPlaySampleEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TPlaySampleEditor);
 end;
 
 procedure TPlaySampleEditForm.FormCreate(Sender: TObject);
@@ -60,9 +74,5 @@ begin
   TPlaySampleMoveOnEvent(FMapObject).FSampleFileName := SFXManagerBox.SFXName;
   inherited OKBtnClick(Sender);
 end;
-
-
-class function TPlaySampleEditor.EditorClassID: Integer;
-begin Result := $2055D; end;
 
 end.

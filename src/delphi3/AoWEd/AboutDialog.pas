@@ -30,6 +30,9 @@ type
   end;
 
 
+var
+  AboutDlg: TAboutDlg;
+
 implementation
 uses
   MDIForm;

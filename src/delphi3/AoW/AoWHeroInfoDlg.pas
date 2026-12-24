@@ -11,8 +11,6 @@ uses
 
 type
   THeroInfoDlg = class;
-
-
   { THeroInfoDlg: done callback $8C, army event $94, unit-details flag $98.
     (instance size 156, VMT 00447CEC) }
   THeroInfoDlg = class(TDataModule)
@@ -43,59 +41,18 @@ type
     F_HeroInfoDlg_99: array[0..2] of Byte;
     procedure FinishDialog;
     procedure DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-    published procedure CloseBtnClick; public  { draft }
     published procedure FaceFramePreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure CloseBtnClick; public  { draft }
     published procedure DlgHide; public  { draft }
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
-
-
 procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
-
 var
   HeroInfoDlg: THeroInfoDlg;
-
 implementation
-
-uses SysUtils, ImageLib, AoWWinMan, aowIntGfxMod, WMCampaign, AOWControlWin, AoWUnitWindow;
-
-
-
-
-
-
-
-
-
-
-
-procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
-var
-  Hero: THero;
-begin
-  with Dialog do
-  begin
-    Assert(FArmyInfo = nil);
-    FDone := Done;
-    FArmyInfo := Event; FArmyInfo.AddRef;
-    Message.Items.Text := Event.FMessages.Text;
-    Hero := FArmyInfo.FArmyView.Hero(FArmyInfo.FSelection, AllHeroTypes);
-    if Hero <> nil then
-    begin
-      HeroName.Text := Hero.FHeroName;
-      HeroLevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(Hero.GetLevel)]);
-    end
-    else
-    begin
-      HeroName.Text := ''; HeroLevel.Text := '';
-    end;
-    Dlg.Visible := True;
-    FDetailsOpen := False;
-  end;
-end;
-
+uses SysUtils, ImageLib, AoWPartyJoin, aowIntGfxMod, AoWWinMan, AoWUnitWindow, AOWControlWin;
 procedure THeroInfoDlg.FinishDialog;
 var
   Done: TExecuteDoneEvent;
@@ -113,6 +70,36 @@ begin
   FArmyInfo := nil;
   if Assigned(Done) then Done(Event);
   if Event <> nil then Event.Release;
+end;
+procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
+var
+  Hero: THero;
+begin
+  with Dialog do
+  begin
+    Assert(FArmyInfo = nil);
+    FDone := Done;
+    FArmyInfo := Event; FArmyInfo.AddRef;
+    Message.Items.Text := Event.FMessages.Text;
+    Hero := FArmyInfo.FArmyView.Hero(FArmyInfo.FSelection, htAll);
+    if Hero <> nil then
+    begin
+      HeroName.Text := Hero.FHeroName;
+      HeroLevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(Hero.GetLevel)]);
+    end
+    else
+    begin
+      HeroName.Text := ''; HeroLevel.Text := '';
+    end;
+    Dlg.Visible := True;
+    FDetailsOpen := False;
+  end;
+end;
+
+procedure THeroInfoDlg.CloseBtnClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
 end;
 
 procedure THeroInfoDlg.DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
@@ -143,12 +130,6 @@ begin
   end;
 end;
 
-procedure THeroInfoDlg.CloseBtnClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
-end;
-
 procedure THeroInfoDlg.FaceFramePreDraw(Sender: TObject; Surface: TSurfaceDesc);
 var
   R: TRect;
@@ -162,7 +143,7 @@ begin
     R.Top := WinTop + Dlg.WinTop;
     R.Bottom := WinHeight + R.Top;
   end;
-  Hero := FArmyInfo.FArmyView.Hero(FArmyInfo.FSelection, AllHeroTypes);
+  Hero := FArmyInfo.FArmyView.Hero(FArmyInfo.FSelection, htAll);
   if Hero.GetFace <> nil then Hero.ShowFace(R, Surface)
   else
   begin
@@ -209,6 +190,25 @@ procedure THeroInfoDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if (Key = 27) or (Key = 32) then Dlg.Visible := False;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 end.

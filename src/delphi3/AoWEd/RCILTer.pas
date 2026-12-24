@@ -43,6 +43,8 @@ type
   end;
 
 
+procedure RegisterCombatILTerrainResourceEditor(AEngine: TEngine);
+
 implementation
 uses RPlayerStructure;
 class function TCombatILTerrainResourceEditor.EditorClassID: Integer;
@@ -53,6 +55,11 @@ end;
 class procedure TCombatILTerrainResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TCombatILTerrainResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterCombatILTerrainResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TCombatILTerrainResourceEditor);
 end;
 
 procedure TCombatILTerrainResourceEditForm.FormCreate(Sender: TObject);

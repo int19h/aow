@@ -7,7 +7,7 @@ unit AoWSendEmailGameDlg;
 interface
 
 uses
-  Classes, Forms, IvMulti, AoWE, EventLog, AoWButton, AoWCheckBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, AoWSMTPDlg;
+  AoWSMTPDlg, Classes, Forms, IvMulti, AoWE, EventLog, AoWButton, AoWCheckBox, AoWEdit, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TSendEmailGameDlg = class;

@@ -38,8 +38,8 @@ type
     FCaster: TCosmeticSurgerySpellCaster; { $8C }
     procedure Execute(Caster: TCosmeticSurgerySpellCaster);
     procedure Finish;
-    published procedure CancelBtnClick; public
     published procedure CastBtnClick; public
+    published procedure CancelBtnClick; public
     published procedure DrawFace(Sender: TObject; SD: TSurfaceDesc); public
     published procedure PrevFaceBtnClick; public
     published procedure NextFaceBtnClick; public
@@ -54,6 +54,27 @@ var
 implementation
 
 uses Windows, AoWE, AoWComp, AoWWinMan;
+
+procedure TDeformFaceDlg.Execute(Caster: TCosmeticSurgerySpellCaster);
+var
+  U: TAbstractUnit;
+begin
+  FCaster := Caster;
+  FCaster.AddRef;
+  U := AoWHSMap.FUnitControl.FindUnit(FCaster.FTargetUnitID);
+  if U <> nil then
+  begin
+    UnitNameLbl.Text := U.GetName;
+    Dlg.Visible := True;
+  end
+  else Finish;
+end;
+
+procedure TDeformFaceDlg.Finish;
+begin
+  FCaster.Release;
+  FCaster := nil;
+end;
 
 procedure TDeformFaceDlg.CancelBtnClick;
 begin
@@ -120,27 +141,6 @@ end;
 
 procedure TDeformFaceDlg.DlgHide;
 begin Finish; end;
-
-procedure TDeformFaceDlg.Finish;
-begin
-  FCaster.Release;
-  FCaster := nil;
-end;
-
-procedure TDeformFaceDlg.Execute(Caster: TCosmeticSurgerySpellCaster);
-var
-  U: TAbstractUnit;
-begin
-  FCaster := Caster;
-  FCaster.AddRef;
-  U := AoWHSMap.FUnitControl.FindUnit(FCaster.FTargetUnitID);
-  if U <> nil then
-  begin
-    UnitNameLbl.Text := U.GetName;
-    Dlg.Visible := True;
-  end
-  else Finish;
-end;
 
 procedure TDeformFaceDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin

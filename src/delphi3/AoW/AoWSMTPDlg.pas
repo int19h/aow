@@ -7,7 +7,7 @@ unit AoWSMTPDlg;
 interface
 
 uses
-  msmsg, mssmtp, msmsgcls, Classes, Forms, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog;
+  AoWPasswordDlg, agConst, agtypes, msmime, msaddred, msutils, msCls, msmsgcls, agrasAPI, msmsg, agwsock, agsocket, msmb, mssmtp, Classes, Forms, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog;
 
 type
 {$IFDEF RUNTIME_PACKAGES}
@@ -97,10 +97,10 @@ type
     procedure FinishDialog;
     procedure ResetProgress;
     procedure StartSending;
-    published procedure IMSThreadTerminatedEvent(Sender: TObject); public
     published procedure DlgHide; public  { draft }
     published procedure ExitBtnClick; public  { draft }
     published procedure IMSSMTPProgress(Sender: TObject; Progress, Total: Integer); public
+    published procedure IMSThreadTerminatedEvent(Sender: TObject); public
     published procedure ProgressBarUpdate; public  { draft }
     published procedure IMSSMTPError(Sender: TObject; var Error: string); public
     published procedure DlgUpdate; public  { draft }
@@ -116,40 +116,7 @@ procedure ShowSMTPEvent(Dialog: TSMTPDlg; Event: TSMTPEventLog; Done: TExecuteDo
 
 implementation
 
-uses AoWEmailSettingsDlg, AoWReg, agsocket;
-
-procedure ShowSMTPEvent(Dialog: TSMTPDlg; Event: TSMTPEventLog; Done: TExecuteDoneEvent);
-begin
-  with Dialog do
-  begin
-    ResetProgress;
-    FDone := Done; FEvent := Event; with FEvent do AddRef;
-    RecipientLbl.Text := AoWE.Format(TranslateRStr(RecipientXRStr), [Event.FToAddress]);
-    try
-      IMSSMTP.FMessage := IMSMessage;
-      IMSSMTP.FHost := AoWEngine.FRegistry.GetSMTPServer;
-      IMSSMTP.WinsockLoaded := True;
-      with IMSMessage do
-      begin
-        FEncode := False; FIncludeHeader := False;
-        FHeader.FFrom := Event.FFromAddress;
-        FRecipients.Clear;
-        Dialog.IMSMessage.FRecipients.AddAddress(Event.FToAddress, '');
-      end;
-      IMSMessage.FSubject := Event.FSubject;
-      IMSMessage.SetBody(Event.FMessage);
-      IMSMessage.FAttachments.Clear;
-      IMSMessage.FAttachments.AddFile(Event.FFileName);
-      StartSending;
-      Dlg.Visible := True;
-    except
-      FEvent.FSuccess := False;
-      FFinished := True;
-      Dlg.Visible := True;
-    end;
-  end;
-end;
-
+uses AoWReg, AoWSendEmailGameDlg, AoWEmailSettingsDlg;
 
 {$IFNDEF RUNTIME_PACKAGES}
 procedure TmsAddressList.Clear; external 'ims.dpl' name 'msmsgcls.TmsAddressList.Clear@23EDC2EF';
@@ -199,6 +166,13 @@ begin
   ExitBtn.Visible := False;
 end;
 
+procedure TSMTPDlg.IMSThreadTerminatedEvent(Sender: TObject);
+begin
+  FEvent.FSuccess := FThread.FSuccess;
+  FFinished := True;
+  if FEvent.FSuccess then FProgress := 100;
+end;
+
 procedure TSMTPDlg.StartSending;
 begin
   ResetProgress;
@@ -208,12 +182,38 @@ begin
   FThread.Resume;
 end;
 
-procedure TSMTPDlg.IMSThreadTerminatedEvent(Sender: TObject);
+procedure ShowSMTPEvent(Dialog: TSMTPDlg; Event: TSMTPEventLog; Done: TExecuteDoneEvent);
 begin
-  FEvent.FSuccess := FThread.FSuccess;
-  FFinished := True;
-  if FEvent.FSuccess then FProgress := 100;
+  with Dialog do
+  begin
+    ResetProgress;
+    FDone := Done; FEvent := Event; with FEvent do AddRef;
+    RecipientLbl.Text := AoWE.Format(TranslateRStr(RecipientXRStr), [Event.FToAddress]);
+    try
+      IMSSMTP.FMessage := IMSMessage;
+      IMSSMTP.FHost := AoWEngine.FRegistry.GetSMTPServer;
+      IMSSMTP.WinsockLoaded := True;
+      with IMSMessage do
+      begin
+        FEncode := False; FIncludeHeader := False;
+        FHeader.FFrom := Event.FFromAddress;
+        FRecipients.Clear;
+        Dialog.IMSMessage.FRecipients.AddAddress(Event.FToAddress, '');
+      end;
+      IMSMessage.FSubject := Event.FSubject;
+      IMSMessage.SetBody(Event.FMessage);
+      IMSMessage.FAttachments.Clear;
+      IMSMessage.FAttachments.AddFile(Event.FFileName);
+      StartSending;
+      Dlg.Visible := True;
+    except
+      FEvent.FSuccess := False;
+      FFinished := True;
+      Dlg.Visible := True;
+    end;
+  end;
 end;
+
 
 procedure TSMTPDlg.DlgHide;
 begin

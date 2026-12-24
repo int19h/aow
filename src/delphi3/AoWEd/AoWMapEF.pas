@@ -109,6 +109,11 @@ begin
 end;
 
 
+procedure TAoWMapEditForm.SetPositionInfo(Info: PPoint);
+begin
+  FPositionInfo := Info;
+end;
+
 procedure TAoWMapEditForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Action := caFree;
@@ -136,10 +141,5 @@ begin
 end;
 
 
-
-procedure TAoWMapEditForm.SetPositionInfo(Info: PPoint);
-begin
-  FPositionInfo := Info;
-end;
 
 end.

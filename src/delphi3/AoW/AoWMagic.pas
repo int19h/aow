@@ -6,7 +6,7 @@ unit AoWMagic;
 interface
 
 uses
-  Classes, Controls, Forms, GFXE, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  Classes, Controls, Forms, GFXE, IvMulti, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow, AoWE, EventLog;
 
 type
   TMagicWin = class;
@@ -89,8 +89,8 @@ type
     procedure SortEnchantments;
     procedure SortGlobalEnchantments;
     procedure SortPowerSources;
+    published procedure MinimizeClick; public
     published procedure EnchantmentListDoubleClick; public
-    published procedure EnchantmentListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure DispelBtnClick; public
     published procedure EnchantmentListChange; public
     published procedure BindingListChange; public
@@ -99,16 +99,14 @@ type
     published procedure GlobalEnchantmentListChange; public
     published procedure GlobalNameListChange; public
     published procedure GlobalUpkeepListChange; public
-    published procedure PowerSourceListChange; public
-    published procedure PowerValueListChange; public
     published procedure ResearchBtnClick; public
     published procedure ChangePowerButClick; public
     published procedure SpellIcnDraw(Sender: TObject; Surface: TSurfaceDesc); public
+    published procedure PowerSourceListChange; public
+    published procedure PowerValueListChange; public
     published procedure PowerSourceListDoubleClick; public
     published procedure PowerValueListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure PowerSBChange; public
-    published procedure GlobalEnchantmentSBChange; public
-    published procedure EnchantmentSBChange; public
+    published procedure EnchantmentListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure EnchantmentSortBtnClick; public
     published procedure BindingSortBtnClick; public
     published procedure UpkeepSortBtnClick; public
@@ -118,10 +116,12 @@ type
     published procedure PowerSourceSortBtnClick; public
     published procedure PowerValueSortBtnClick; public
     published procedure HeaderTabChange; public
+    published procedure PowerSBChange; public
+    published procedure GlobalEnchantmentSBChange; public
+    published procedure EnchantmentSBChange; public
     published procedure DlgResize; public
-    published procedure DlgShow; public
-    published procedure DlgHide; public
-    published procedure HelpClick; procedure MinimizeClick; public
+    published procedure HelpClick;
+    published procedure DlgShow; public published procedure DlgHide; public
     published procedure GlobalEnchantmentMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
   end;
 
@@ -132,12 +132,62 @@ procedure RefreshGlobalMagic(Window: TMagicWin);
 procedure GlobalMagicChanged(Window: TMagicWin);
 procedure HideMagic(Window: TMagicWin);
 
+procedure ShowMagicWindow(Window: TMagicWin);
+procedure ShowMagicEvent(Window: TMagicWin; Event: TPlayerMagicEventLog; Done: TExecuteDoneEvent);
+
 var
   MagicWin: TMagicWin;
 
 implementation
 
-uses SysUtils, Engine, ImageLib, AoWE, AoWComp, AoWWinMan, aowHelpWin, AoWGamePlayDlg, AoWArmyEventDlg, AoWMessageDlg, AoWEmailGameSettingsDlg, AoWScenSetup, DSound, Video, AoWSoundDlg, AoWIntroScene, AoWTCUnit, AoWConstructDlg, AoWPowerDlg, AoWSpellBook;
+uses SysUtils, Engine, ImageLib, AoWComp, AoWSpellBook, aowHelpWin, AoWWinMan, AoWPowerDlg;
+
+
+procedure TMagicWin.MinimizeClick;
+begin
+  General.PlayButtonSound(0);
+  HideMagic(Self);
+end;
+
+
+procedure ShowMagicEvent(Window: TMagicWin; Event: TPlayerMagicEventLog; Done: TExecuteDoneEvent);
+begin
+  ShowMagicWindow(Window);
+  if Assigned(Done) then Done(Event);
+end;
+
+procedure TMagicWin.SortEnchantments;
+begin
+  case FEnchantmentSort of
+    0: SortStringsAscending(EnchantmentList.Items, [BindingList.Items, UpkeepList.Items]);
+    1: SortStringsDescending(EnchantmentList.Items, [BindingList.Items, UpkeepList.Items]);
+    2: SortStringsAscending(BindingList.Items, [EnchantmentList.Items, UpkeepList.Items]);
+    3: SortStringsDescending(BindingList.Items, [EnchantmentList.Items, UpkeepList.Items]);
+    4: SortStringsNumericalAscending(UpkeepList.Items, [EnchantmentList.Items, BindingList.Items]);
+    5: SortStringsNumericalDescending(UpkeepList.Items, [EnchantmentList.Items, BindingList.Items]);
+  end;
+end;
+
+procedure TMagicWin.SortGlobalEnchantments;
+begin
+  case FGlobalEnchantmentSort of
+    0: SortStringsAscending(GlobalEnchantmentList.Items, [GlobalNameList.Items, GlobalUpkeepList.Items]);
+    1: SortStringsDescending(GlobalEnchantmentList.Items, [GlobalNameList.Items, GlobalUpkeepList.Items]);
+    2: SortStringsAscending(GlobalNameList.Items, [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
+    3: SortStringsDescending(GlobalNameList.Items, [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
+    4: SortStringsNumericalAscending(GlobalUpkeepList.Items, [GlobalEnchantmentList.Items, GlobalNameList.Items]);
+    5: SortStringsNumericalDescending(GlobalUpkeepList.Items, [GlobalEnchantmentList.Items, GlobalNameList.Items]);
+  end;
+end;
+procedure TMagicWin.SortPowerSources;
+begin
+  case FPowerSort of
+    0: SortStringsAscending(PowerSourceList.Items, [PowerValueList.Items]);
+    1: SortStringsDescending(PowerSourceList.Items, [PowerValueList.Items]);
+    2: SortStringsNumericalAscending(PowerValueList.Items, [PowerSourceList.Items]);
+    3: SortStringsNumericalDescending(PowerValueList.Items, [PowerSourceList.Items]);
+  end;
+end;
 
 procedure RefreshMagicWindow(Window: TMagicWin);
 var Control: TPlayerMagicControl; I, Turns: Integer; Spell: TSpell;
@@ -212,12 +262,46 @@ begin
 end;
 
 
+procedure ShowMagicWindow(Window: TMagicWin);
+begin
+  if not Window.Dlg.Visible then
+  begin
+    RefreshMagicWindow(Window);
+    RefreshGlobalMagic(Window);
+  end;
+  Window.Dlg.Visible := True;
+end;
+
+
 procedure HideMagic(Window: TMagicWin);
 begin
   if Window.Dlg.Visible then Window.Dlg.Visible := False;
 end;
 
 
+
+procedure TMagicWin.EnchantmentListDoubleClick;
+begin
+  if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
+    TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]).Select;
+end;
+
+
+procedure TMagicWin.EnchantmentListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if Button = mbRight then
+    if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
+      TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]).CenterToLocation;
+end;
+
+
+procedure TMagicWin.DispelBtnClick;
+begin
+  General.PlayButtonSound(0);
+  if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
+    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.DispelEnchantment(
+      TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]));
+end;
 procedure TMagicWin.SelectEnchantment(Index: Integer);
 begin
   if Index >= EnchantmentList.Items.Count then Index := EnchantmentList.Items.Count - 1;
@@ -250,65 +334,6 @@ begin
   if Index >= PowerSourceList.Items.Count then Index := PowerSourceList.Items.Count - 1;
   PowerSourceList.Selected := Index;
   PowerValueList.Selected := Index;
-end;
-
-procedure TMagicWin.SortEnchantments;
-begin
-  case FEnchantmentSort of
-    0: SortStringsAscending(EnchantmentList.Items, [BindingList.Items, UpkeepList.Items]);
-    1: SortStringsDescending(EnchantmentList.Items, [BindingList.Items, UpkeepList.Items]);
-    2: SortStringsAscending(BindingList.Items, [EnchantmentList.Items, UpkeepList.Items]);
-    3: SortStringsDescending(BindingList.Items, [EnchantmentList.Items, UpkeepList.Items]);
-    4: SortStringsNumericalAscending(UpkeepList.Items, [EnchantmentList.Items, BindingList.Items]);
-    5: SortStringsNumericalDescending(UpkeepList.Items, [EnchantmentList.Items, BindingList.Items]);
-  end;
-end;
-
-procedure TMagicWin.SortGlobalEnchantments;
-begin
-  case FGlobalEnchantmentSort of
-    0: SortStringsAscending(GlobalEnchantmentList.Items, [GlobalNameList.Items, GlobalUpkeepList.Items]);
-    1: SortStringsDescending(GlobalEnchantmentList.Items, [GlobalNameList.Items, GlobalUpkeepList.Items]);
-    2: SortStringsAscending(GlobalNameList.Items, [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
-    3: SortStringsDescending(GlobalNameList.Items, [GlobalEnchantmentList.Items, GlobalUpkeepList.Items]);
-    4: SortStringsNumericalAscending(GlobalUpkeepList.Items, [GlobalEnchantmentList.Items, GlobalNameList.Items]);
-    5: SortStringsNumericalDescending(GlobalUpkeepList.Items, [GlobalEnchantmentList.Items, GlobalNameList.Items]);
-  end;
-end;
-
-procedure TMagicWin.SortPowerSources;
-begin
-  case FPowerSort of
-    0: SortStringsAscending(PowerSourceList.Items, [PowerValueList.Items]);
-    1: SortStringsDescending(PowerSourceList.Items, [PowerValueList.Items]);
-    2: SortStringsNumericalAscending(PowerValueList.Items, [PowerSourceList.Items]);
-    3: SortStringsNumericalDescending(PowerValueList.Items, [PowerSourceList.Items]);
-  end;
-end;
-
-
-
-procedure TMagicWin.EnchantmentListDoubleClick;
-begin
-  if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
-    TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]).Select;
-end;
-
-
-procedure TMagicWin.EnchantmentListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if Button = mbRight then
-    if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
-      TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]).CenterToLocation;
-end;
-
-
-procedure TMagicWin.DispelBtnClick;
-begin
-  General.PlayButtonSound(0);
-  if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
-    AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.DispelEnchantment(
-      TEnchantment(EnchantmentList.Items.Objects[EnchantmentList.Selected]));
 end;
 
 
@@ -408,12 +433,22 @@ begin
 end;
 
 
-procedure TMagicWin.PowerValueListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); { Tried count-first comparison distinct first selection cast; no exact match. }
+procedure TMagicWin.PowerValueListMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  L: TAOWListBox;
 begin
   if Button = mbRight then
-    if PowerSourceList.Selected >= 0 then
-    if PowerSourceList.Selected < PowerSourceList.Items.Count then
-      TPowerSource(PowerSourceList.Items.Objects[PowerSourceList.Selected]).CenterToLocation;
+    if TAOWListBox(Integer(PowerSourceList) + 0).Selected >= 0 then
+    begin
+      L := PowerSourceList;
+      if L.Items.Count > L.Selected then
+      begin
+        repeat Button := Button until True;
+        L := PowerSourceList;
+        repeat L := L until True;
+        TPowerSource(L.Items.Objects[L.Selected]).CenterToLocation;
+      end;
+    end;
 end;
 
 procedure TMagicWin.PowerSBChange;
@@ -552,13 +587,6 @@ begin
   if Button = mbRight then
     if (GlobalEnchantmentList.Selected >= 0) and (GlobalEnchantmentList.Selected < GlobalEnchantmentList.Items.Count) then
       TGlobalEnchantment(GlobalEnchantmentList.Items.Objects[GlobalEnchantmentList.Selected]).CenterToLocation;
-end;
-
-
-procedure TMagicWin.MinimizeClick;
-begin
-  General.PlayButtonSound(0);
-  HideMagic(Self);
 end;
 
 end.

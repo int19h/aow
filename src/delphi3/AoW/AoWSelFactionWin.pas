@@ -46,7 +46,7 @@ type
     published procedure LightPnlMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
     published procedure DarkPnlMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
     published procedure AbortBtnClick; public
-    published procedure FactionPnlUpdate; public
+    published procedure FactionPnlUpdate(Sender: TObject); public
     published procedure FactionPnlKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 
@@ -58,7 +58,7 @@ procedure ShowFactionSelection(Dialog: TSelFactionWin);
 
 implementation
 
-uses Windows, ImageLib, AoWE, AoWWinMan, AoWIntStr, aowIntGfxMod, AoWTitleScene, AOWTitleWindow, AoWBaseWin, AoWCampaignJoin;
+uses Windows, ImageLib, AoWE, AoWBaseWin, AoWIntStr, aowIntGfxMod, AOWTitleWindow, AoWTitleScene, AoWWinMan, AoWCampaignJoin;
 
 procedure TSelFactionWin.CloseSelection;
 begin
@@ -171,7 +171,7 @@ begin
   CloseSelection;
 end;
 
-procedure TSelFactionWin.FactionPnlUpdate; { Tried Self identity for managed initialization register; restore unused event Sender parameter; no exact match. }
+procedure TSelFactionWin.FactionPnlUpdate(Sender: TObject);
 var
   R: TRect;
 begin
@@ -202,14 +202,9 @@ begin
           TopLbl.Text := TranslateRStr(ChooseFactionRStr);
           FactionPnl.ILIndexTexture := 0;
         end;
-    with FactionPnl do R := Rect(WinLeft, WinTop, WinLeft + WinWidth, FactionPnl.WinTop + WinHeight);
+    R := Rect(FactionPnl.WinLeft, FactionPnl.WinTop, FactionPnl.WinLeft + FactionPnl.WinWidth, FactionPnl.WinTop + FactionPnl.WinHeight);
     TitleWindow.TitleWin.AddBltRect(R, nil);
   end;
-end;
-
-procedure TSelFactionWin.FactionPnlKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  case Key of VK_ESCAPE: CloseSelection; end;
 end;
 
 procedure ShowFactionSelection(Dialog: TSelFactionWin);
@@ -231,6 +226,11 @@ begin
   Dialog.FFade := -1;
   Dialog.FactionPnl.ILIndexTexture := 0;
   Dialog.F_SelFactionWin_8C[0] := 0;
+end;
+
+procedure TSelFactionWin.FactionPnlKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  case Key of VK_ESCAPE: CloseSelection; end;
 end;
 
 

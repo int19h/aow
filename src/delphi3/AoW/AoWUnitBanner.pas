@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses SysUtils, AoWE, AoWTC, AoWWinMan;
+uses SysUtils, AoWE, AoWTC, AoWWinMan, aowIntGfxMod;
 
 procedure TUnitBanner.BannerPopupShow(Sender: TObject);
 var
@@ -82,9 +82,18 @@ begin
   if AbLB.F188 <> AbLB.Selected then AbLB.Selected := AbLB.F188;
 end;
 
-procedure TUnitBanner.AbLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); { Tried with/local receiver; no exact match. }
+procedure TUnitBanner.AbLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  L: TAOWListBox;
+  N: Integer;
 begin
-  if (General.FSelectedUnit <> nil) and (AbLB.F188 >= General.FActiveAbilityCount) then AbLB.F188 := -1;
+  if General.FSelectedUnit <> nil then
+  begin
+    L := AbLB;
+    N := L.F188;
+    if N >= General.FActiveAbilityCount then L.F188 := -1;
+    repeat Self := Self until True;
+  end;
 end;
 
 procedure TUnitBanner.BannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; A4: Integer; A5: Integer);

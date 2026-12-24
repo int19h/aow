@@ -38,9 +38,16 @@ type
   end;
 
 
+procedure RegisterProductionPlaceEditor(AEngine: TEngine);
+
 implementation
 uses
   PrdPlace;
+
+procedure RegisterProductionPlaceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TProductionPlaceEditor);
+end;
 
 function TProductionPlaceEditForm.DefendersEnabled: Boolean;
 begin

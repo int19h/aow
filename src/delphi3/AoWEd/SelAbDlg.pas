@@ -62,32 +62,6 @@ begin
   FAbilityOwner := TAbilityOwner(AbilityOwner.Copy(AoWEngine));
 end;
 
-procedure TAbilitySelectionDlg.UpdateAddButton;
-var
-  Index: Integer;
-begin
-  with AvailableAbBox do
-    if ItemIndex <> -1 then
-    begin
-      Index := Integer(Items.Objects[ItemIndex]);
-      AddBtn.Enabled := vmt94(Index);
-    end
-    else AddBtn.Enabled := False;
-end;
-
-procedure TAbilitySelectionDlg.UpdateDeleteButton;
-var
-  Index: Integer;
-begin
-  with SelectedAbBox do
-    if ItemIndex <> -1 then
-    begin
-      Index := Integer(Items.Objects[ItemIndex]);
-      DeleteBtn.Enabled := vmt90(Index);
-    end
-    else DeleteBtn.Enabled := False;
-end;
-
 destructor TAbilitySelectionDlg.Destroy;
 begin
   FAbilityOwner.Free;
@@ -149,6 +123,32 @@ end;
 function TAbilitySelectionDlg.vmt94(AbilityID: Integer): Boolean;
 begin
   Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FAbilityOwner);
+end;
+
+procedure TAbilitySelectionDlg.UpdateAddButton;
+var
+  Index: Integer;
+begin
+  with AvailableAbBox do
+    if ItemIndex <> -1 then
+    begin
+      Index := Integer(Items.Objects[ItemIndex]);
+      AddBtn.Enabled := vmt94(Index);
+    end
+    else AddBtn.Enabled := False;
+end;
+
+procedure TAbilitySelectionDlg.UpdateDeleteButton;
+var
+  Index: Integer;
+begin
+  with SelectedAbBox do
+    if ItemIndex <> -1 then
+    begin
+      Index := Integer(Items.Objects[ItemIndex]);
+      DeleteBtn.Enabled := vmt90(Index);
+    end
+    else DeleteBtn.Enabled := False;
 end;
 
 procedure TAbilitySelectionDlg.AddBtnClick(Sender: TObject);

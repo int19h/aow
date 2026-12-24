@@ -69,6 +69,8 @@ type
   end;
 
 
+procedure RegisterRaceResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   UnitTabC, UnitFlt, SelAbDlg;
@@ -81,6 +83,11 @@ end;
 class procedure TRaceResourceEditor.Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent);
 begin
   TRaceResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+end;
+
+procedure RegisterRaceResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TRaceResourceEditor);
 end;
 
 procedure TRaceResourceEditForm.FormCreate(Sender: TObject);

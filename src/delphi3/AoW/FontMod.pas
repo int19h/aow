@@ -7,7 +7,7 @@ unit FontMod;
 interface
 
 uses
-  Forms, ImageLib;
+  Forms, ImageLib, Classes;
 
 type
   TFontModule = class;
@@ -36,7 +36,7 @@ type
 var
   FontModule: TFontModule;
 
-implementation uses Classes;
+implementation
 
 
 end.

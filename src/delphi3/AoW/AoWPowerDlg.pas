@@ -59,16 +59,8 @@ var
 
 implementation
 
-uses Windows, SysUtils, ImageLib, AoWE, AoWWinMan, aowIntGfxMod, AoWVScroll;
+uses Windows, SysUtils, ImageLib, AoWE, AoWVScroll, aowIntGfxMod, AoWWinMan;
 
-procedure TPowerDlg.CancelBtnClick;
-begin
-  General.PlayButtonSound(0);
-  Dlg.Visible := False;
-end;
-
-procedure TPowerDlg.PowerSliderChange;
-begin UpdatePower; end;
 
 procedure TPowerDlg.Execute;
 var Control: TPlayerMagicControl;
@@ -107,6 +99,14 @@ begin
   Research.Text := IntToStr(ResearchPower);
   Dlg.FDrawn := False;
 end;
+procedure TPowerDlg.CancelBtnClick;
+begin
+  General.PlayButtonSound(0);
+  Dlg.Visible := False;
+end;
+
+procedure TPowerDlg.PowerSliderChange;
+begin UpdatePower; end;
 
 procedure TPowerDlg.SetBtnClick;
 begin

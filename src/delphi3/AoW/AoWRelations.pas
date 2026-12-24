@@ -7,7 +7,7 @@ unit AoWRelations;
 interface
 
 uses
-  Classes, Forms, Engine, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
+  AoWArnoLine, Classes, Forms, Engine, GFXE, IvMulti, AoWE, EventLog, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWHScroll, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TRelWindow = class;
@@ -185,13 +185,13 @@ type
     procedure FinishEvent;
     procedure FinishDialog;
     procedure ClearActions;
-    published procedure RelWindowCreate; public  { draft }
-    published procedure RelWindowDestroy; public  { draft }
     published procedure ExitClick; public  { draft }
     published procedure P1CBChange(Sender: TObject); public
-    published procedure R1CBChange(Sender: TObject); public
+    published procedure RelWindowCreate; public  { draft }
+    published procedure RelWindowDestroy; public  { draft }
     published procedure P1CBPreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure R1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
+    published procedure R1CBChange(Sender: TObject); public
     published procedure P1IDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure R1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure MAcceptBtnClick; public  { draft }
@@ -200,12 +200,12 @@ type
     published procedure PlyrGlowDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure FaceFrPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure SBGoldSlidChange(Sender: TObject); public  { draft }
-    published procedure SBManaSlidChange(Sender: TObject); public  { draft }
     published procedure RelWinHide; public  { draft }
     published procedure ASelectClick; public  { draft }
     published procedure ActionsLBChange(Sender: TObject); public  { draft }
     published procedure CancelSelectedAction; public  { draft }
     published procedure ChangeActionMessage(Sender: TAOWMemo); public
+    published procedure SBManaSlidChange(Sender: TObject); public  { draft }
     published procedure MsgSendActionBtn; public  { draft }
     published procedure ReplyBtnClick; public  { draft }
     published procedure RMCancelBtnClick; public  { draft }
@@ -213,13 +213,170 @@ type
     published procedure RelWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 procedure ShowDiplomaticEvent(Dialog: TRelWindow; Event: TDiplomaticActionEventLog; Done: TExecuteDoneEvent);
-
+procedure RefreshRelations(Dialog: TRelWindow);
 var
   RelWindow: TRelWindow;
 
 implementation
 
-uses Windows, SysUtils, ImageLib, AoWWinMan, aowIntGfxMod, FontMod, AOWWinManager, AoWPInfoWin;
+uses Windows, SysUtils, ImageLib, AOWWinManager, aowIntGfxMod, FontMod, AoWWinMan, AoWPInfoWin;
+
+procedure TRelWindow.RelWindowCreate;
+begin
+  FActions := TDiplomaticActionList.Create(nil);
+  FRaces := TIntegerList.Create;
+  FPlayers := TIntegerList.Create;
+  FControls := TList.Create;
+  FControls.Add(P1I);
+  FControls.Add(P2I);
+  FControls.Add(P3I);
+  FControls.Add(P4I);
+  FControls.Add(P5I);
+  FControls.Add(P6I);
+  FControls.Add(P7I);
+  FControls.Add(P8I);
+  FControls.Add(P9I);
+  FControls.Add(P10I);
+  FControls.Add(P11I);
+  FControls.Add(P12I);
+  FControls.Add(R1I);
+  FControls.Add(R2I);
+  FControls.Add(R3I);
+  FControls.Add(R4I);
+  FControls.Add(R5I);
+  FControls.Add(R6I);
+  FControls.Add(R7I);
+  FControls.Add(R8I);
+  FControls.Add(R9I);
+  FControls.Add(R10I);
+  FControls.Add(R11I);
+  FControls.Add(R12I);
+  FControls.Add(P1CB);
+  FControls.Add(P2CB);
+  FControls.Add(P3CB);
+  FControls.Add(P4CB);
+  FControls.Add(P5CB);
+  FControls.Add(P6CB);
+  FControls.Add(P7CB);
+  FControls.Add(P8CB);
+  FControls.Add(P9CB);
+  FControls.Add(P10CB);
+  FControls.Add(P11CB);
+  FControls.Add(P12CB);
+  FControls.Add(R1CB);
+  FControls.Add(R2CB);
+  FControls.Add(R3CB);
+  FControls.Add(R4CB);
+  FControls.Add(R5CB);
+  FControls.Add(R6CB);
+  FControls.Add(R7CB);
+  FControls.Add(R8CB);
+  FControls.Add(R9CB);
+  FControls.Add(R10CB);
+  FControls.Add(R11CB);
+  FControls.Add(R12CB);
+end;
+
+procedure TRelWindow.RelWindowDestroy;
+begin
+  FActions.Free;
+  FControls.Free;
+  FPlayers.Free;
+  FRaces.Free;
+end;
+
+procedure TRelWindow.SetAction(Action: TDiplomaticAction);
+begin
+  if Action <> FAction then
+  begin
+    if FAction <> nil then FAction.Release;
+    FAction := Action;
+    if FAction <> nil then FAction.AddRef;
+  end;
+end;
+
+procedure TRelWindow.FinishEvent;
+var
+  Done: TExecuteDoneEvent;
+  Pending, Event: TDiplomaticActionEventLog;
+begin
+  Pending := FEvent;
+  if Pending <> nil then
+  begin
+    Done := FDone; Event := Pending;
+    FDone := nil;
+    FEvent := nil;
+    if Assigned(Done) then Done(Event);
+    if Event <> nil then Event.Release;
+  end;
+end;
+
+
+
+procedure RefreshRelations(Dialog: TRelWindow);
+begin
+  with Dialog do
+    if RelWin.Visible then
+    begin
+      FillPlayers;
+      RelPnl.FAligned := False;
+      RelWin.FDrawn := False;
+      if FSelectedPlayer <> -1 then HighlightPlayer(FSelectedPlayer);
+      if FInfoPlayer <> -1 then
+        if RNewActionPnl.Visible then ShowPlayerActions(FInfoPlayer)
+        else ShowPlayerInformation(FInfoPlayer)
+      else
+        if FSelectedRace <> -1 then HighlightRace(FSelectedRace);
+      if FInfoRace <> -1 then ShowRaceInformation(FInfoRace);
+    end;
+end;
+
+procedure TRelWindow.FinishDialog;
+begin
+  SetAction(nil);
+  General.Manager.OverlayPriority := 0;
+  FinishEvent;
+  AoWHSMap.FTutorialControl.ShowMessage(71, True, True);
+end;
+
+procedure TRelWindow.ClearActions;
+begin
+  SetAction(nil);
+  RNewActionPnl.Visible := True;
+  RIncomingPnl.Visible := False;
+  RMsgEditPnl.Visible := False;
+  RSBribePnl.Visible := False;
+  RMsgRecPnl.Visible := False;
+  IncommingInfoPnl.Visible := False;
+  FActions.Clear;
+  ActionsLB.Items.Clear;
+  SMemo.Items.Clear;
+  MMemo.Items.Clear;
+  ActionsLBChange(Self);
+end;
+
+procedure TRelWindow.ResetChecks;
+var
+  I: Integer;
+  Check: TAOWCheckBox;
+begin
+  FSelectedIndex := -1;
+  RelPnl.FAligned := False;
+  RelWin.FDrawn := False;
+  PlyrGlow.Alignment.TopOffset := 10;
+  for I := 24 to 35 do
+  begin
+    Check := TAOWCheckBox(FControls[I]);
+    Check.Checked := False;
+    Check.Alignment.TopOffset := 10;
+  end;
+  for I := 36 to 47 do
+  begin
+    Check := TAOWCheckBox(FControls[I]);
+    Check.Checked := False;
+    Check.Alignment.TopOffset := 185;
+  end;
+end;
 
 procedure TRelWindow.FillPlayers;
 var
@@ -268,29 +425,6 @@ begin
   TAOWCheckBox(FControls[Index + 24]).Checked := True;
   P1CBChange(TAOWCheckBox(FControls[Index + 24]));
   AoWHSMap.FTutorialControl.ShowMessage(65, True, True);
-end;
-
-procedure TRelWindow.ResetChecks;
-var
-  I: Integer;
-  Check: TAOWCheckBox;
-begin
-  FSelectedIndex := -1;
-  RelPnl.FAligned := False;
-  RelWin.FDrawn := False;
-  PlyrGlow.Alignment.TopOffset := 10;
-  for I := 24 to 35 do
-  begin
-    Check := TAOWCheckBox(FControls[I]);
-    Check.Checked := False;
-    Check.Alignment.TopOffset := 10;
-  end;
-  for I := 36 to 47 do
-  begin
-    Check := TAOWCheckBox(FControls[I]);
-    Check.Checked := False;
-    Check.Alignment.TopOffset := 185;
-  end;
 end;
 
 procedure TRelWindow.ShowPlayerActions(Player: Shortint);
@@ -420,7 +554,7 @@ begin
         if AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetFirstDaySeen(FSelectedPlayer) <> -1 then
           TAOWImage(FControls[12 + I]).ToolTipText.Add(
             TranslateRStr(TStatusRStr[AoWHSMap.FRaces.GetRace(FRaces[I]).GetPlayerRelation(FSelectedPlayer)]) +
-            ' (' + IntToStr(AoWHSMap.FRaces.GetRace(FRaces[I]).GetPlayerRelationValue(FSelectedPlayer)) + ')');
+            ' (' + IntToStr(AoWHSMap.FRaces.GetRace(FRaces[I]).GetPlayerRelationValue(FSelectedPlayer)) + '%)');
     end;
     else TAOWImage(FControls[I + 12]).ToolTipText.Clear;
     end;
@@ -478,7 +612,7 @@ begin
       if AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetFirstDaySeen(FPlayers[I]) <> -1 then
         TAOWImage(FControls[I]).ToolTipText.Add(
           TranslateRStr(TStatusRStr[AoWHSMap.FRaces.GetRace(FSelectedRace).GetPlayerRelation(FPlayers[I])]) +
-          ' (' + IntToStr(AoWHSMap.FRaces.GetRace(FSelectedRace).GetPlayerRelationValue(FPlayers[I])) + ')');
+          ' (' + IntToStr(AoWHSMap.FRaces.GetRace(FSelectedRace).GetPlayerRelationValue(FPlayers[I])) + '%)');
     end;
     else TAOWImage(FControls[I]).ToolTipText.Clear;
     end;
@@ -488,120 +622,6 @@ begin
     TAOWImage(FControls[I + 12]).CurrentImage := 5;
     TAOWImage(FControls[I + 12]).ToolTipText.Clear;
   end;
-end;
-
-procedure TRelWindow.SetAction(Action: TDiplomaticAction);
-begin
-  if Action <> FAction then
-  begin
-    if FAction <> nil then FAction.Release;
-    FAction := Action;
-    if FAction <> nil then FAction.AddRef;
-  end;
-end;
-
-procedure TRelWindow.FinishEvent;
-var
-  Done: TExecuteDoneEvent;
-  Pending, Event: TDiplomaticActionEventLog;
-begin
-  Pending := FEvent;
-  if Pending <> nil then
-  begin
-    Done := FDone; Event := Pending;
-    FDone := nil;
-    FEvent := nil;
-    if Assigned(Done) then Done(Event);
-    if Event <> nil then Event.Release;
-  end;
-end;
-
-procedure TRelWindow.FinishDialog;
-begin
-  SetAction(nil);
-  General.Manager.OverlayPriority := 0;
-  FinishEvent;
-  AoWHSMap.FTutorialControl.ShowMessage(71, True, True);
-end;
-
-procedure TRelWindow.ClearActions;
-begin
-  SetAction(nil);
-  RNewActionPnl.Visible := True;
-  RIncomingPnl.Visible := False;
-  RMsgEditPnl.Visible := False;
-  RSBribePnl.Visible := False;
-  RMsgRecPnl.Visible := False;
-  IncommingInfoPnl.Visible := False;
-  FActions.Clear;
-  ActionsLB.Items.Clear;
-  SMemo.Items.Clear;
-  MMemo.Items.Clear;
-  ActionsLBChange(Self);
-end;
-
-procedure TRelWindow.RelWindowCreate;
-begin
-  FActions := TDiplomaticActionList.Create(nil);
-  FRaces := TIntegerList.Create;
-  FPlayers := TIntegerList.Create;
-  FControls := TList.Create;
-  FControls.Add(P1I);
-  FControls.Add(P2I);
-  FControls.Add(P3I);
-  FControls.Add(P4I);
-  FControls.Add(P5I);
-  FControls.Add(P6I);
-  FControls.Add(P7I);
-  FControls.Add(P8I);
-  FControls.Add(P9I);
-  FControls.Add(P10I);
-  FControls.Add(P11I);
-  FControls.Add(P12I);
-  FControls.Add(R1I);
-  FControls.Add(R2I);
-  FControls.Add(R3I);
-  FControls.Add(R4I);
-  FControls.Add(R5I);
-  FControls.Add(R6I);
-  FControls.Add(R7I);
-  FControls.Add(R8I);
-  FControls.Add(R9I);
-  FControls.Add(R10I);
-  FControls.Add(R11I);
-  FControls.Add(R12I);
-  FControls.Add(P1CB);
-  FControls.Add(P2CB);
-  FControls.Add(P3CB);
-  FControls.Add(P4CB);
-  FControls.Add(P5CB);
-  FControls.Add(P6CB);
-  FControls.Add(P7CB);
-  FControls.Add(P8CB);
-  FControls.Add(P9CB);
-  FControls.Add(P10CB);
-  FControls.Add(P11CB);
-  FControls.Add(P12CB);
-  FControls.Add(R1CB);
-  FControls.Add(R2CB);
-  FControls.Add(R3CB);
-  FControls.Add(R4CB);
-  FControls.Add(R5CB);
-  FControls.Add(R6CB);
-  FControls.Add(R7CB);
-  FControls.Add(R8CB);
-  FControls.Add(R9CB);
-  FControls.Add(R10CB);
-  FControls.Add(R11CB);
-  FControls.Add(R12CB);
-end;
-
-procedure TRelWindow.RelWindowDestroy;
-begin
-  FActions.Free;
-  FControls.Free;
-  FPlayers.Free;
-  FRaces.Free;
 end;
 
 { The original unit was longer: the line number compiled into the Assert in ShowDiplomaticEvent (663) proves that 53 more lines preceded it. Their content is unknown; the blank lines below keep the Assert line number identical. }
@@ -634,27 +654,7 @@ end;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-procedure ShowDiplomaticEvent(Dialog: TRelWindow; Event: TDiplomaticActionEventLog; Done: TExecuteDoneEvent); { Tried typed event view and explicit action case; no exact match. }
+procedure ShowDiplomaticEvent(Dialog: TRelWindow; Event: TDiplomaticActionEventLog; Done: TExecuteDoneEvent);
 begin
   with Dialog do
   begin
@@ -662,7 +662,7 @@ begin
     ResetChecks;
     Assert(FEvent = nil);
     FDone := Done;
-    with Event do begin FEvent := Event; AddRef; end;
+    FEvent := Event; FEvent.AddRef;
     if AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FStatus = psPlaying then
     begin
       ShowRelations(Event.FAction.FTarget);
@@ -722,17 +722,21 @@ begin
             end;
           end;
         daDeclareWar, daBreakAlliance:
-          if AoWHSMap.FSeatedPlayer = FAction.FSource then
+        begin
+          if FAction.FSource = AoWHSMap.FSeatedPlayer then
           begin FinishEvent; ShowPlayerActions(FAction.FTarget); end
-          else if AoWHSMap.FSeatedPlayer = FAction.FTarget then
+          else if FAction.FTarget = AoWHSMap.FSeatedPlayer then
           begin
             HighlightPlayer(FAction.FSource); ShowPlayerInformation(FAction.FSource);
             RNewActionPnl.Visible := False; IncommingInfoPnl.Visible := True;
             IIMemo.Items.Text := FAction.FMessage.Text;
-            if FAction.FActionType = daDeclareWar then IIIcon.CurrentImage := 9
-            else if FAction.FActionType = daBreakAlliance then IIIcon.CurrentImage := 8;
+            case FAction.FActionType of
+              daDeclareWar: IIIcon.CurrentImage := 9;
+              daBreakAlliance: IIIcon.CurrentImage := 8;
+            end;
           end
           else begin FinishEvent; ShowPlayerActions(FAction.FSource); end;
+        end;
         daThreatenToAttack:
           begin
             HighlightPlayer(FAction.FSource); ShowPlayerInformation(FAction.FSource);
@@ -1071,6 +1075,5 @@ procedure TRelWindow.RelWinKeyDown(Sender: TObject; var Key: Word; Shift: TShift
 begin
   if Key = 27 then RelWin.Visible := False;
 end;
-
 
 end.

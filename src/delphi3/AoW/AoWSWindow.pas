@@ -46,7 +46,7 @@ var
 
 implementation
 
-uses HSEngine, AoWE, AoWWinMan, aowHelpWin, AOWMWindow;
+uses HSEngine, AoWE, AOWMWindow, aowHelpWin, AoWWinMan, AoWTCScanner;
 
 procedure TSWindow.ScannerTabChange;
 begin

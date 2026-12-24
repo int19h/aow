@@ -7,7 +7,7 @@ unit AOWControlWin;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  AoWUnitWindow, Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
 
 type
   TControlWin = class;
@@ -123,7 +123,7 @@ var
 
 implementation
 
-uses SysUtils, Engine, ImageLib, HSEngine, AoWE, AoWIntStr, AoWTBWindow, AoWUnitWindow, AoWWinMan, aowHelpWin, aowIntGfxMod, AoWUnitBanner;
+uses SysUtils, Engine, ImageLib, HSEngine, AoWE, AoWIntStr, AoWWinMan, AoWTBWindow, aowHelpWin, aowIntGfxMod, AoWUnitBanner;
 
 
 procedure TControlWin.UpdateArmy;
@@ -212,7 +212,7 @@ begin
     U1MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[0]));
     Unit1Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[0]).GetHits;
     Unit1Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[0]).GetHitPoints;
-    Unit1Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[0]));
+    Unit1Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[0]));
     Emp1Fr.Visible := False;
     Unit1Chk.Visible := not ReadOnly;
     Emp1Chk.Visible := ReadOnly;
@@ -222,7 +222,7 @@ begin
     U2MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[1]));
     Unit2Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[1]).GetHits;
     Unit2Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[1]).GetHitPoints;
-    Unit2Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[1]));
+    Unit2Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[1]));
     Emp2Fr.Visible := False;
     Unit2Chk.Visible := not ReadOnly;
     Emp2Chk.Visible := ReadOnly;
@@ -232,7 +232,7 @@ begin
     U3MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[2]));
     Unit3Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[2]).GetHits;
     Unit3Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[2]).GetHitPoints;
-    Unit3Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[2]));
+    Unit3Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[2]));
     Emp3Fr.Visible := False;
     Unit3Chk.Visible := not ReadOnly;
     Emp3Chk.Visible := ReadOnly;
@@ -242,7 +242,7 @@ begin
     U4MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[3]));
     Unit4Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[3]).GetHits;
     Unit4Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[3]).GetHitPoints;
-    Unit4Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[3]));
+    Unit4Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[3]));
     Emp4Fr.Visible := False;
     Unit4Chk.Visible := not ReadOnly;
     Emp4Chk.Visible := ReadOnly;
@@ -252,7 +252,7 @@ begin
     U5MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[4]));
     Unit5Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[4]).GetHits;
     Unit5Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[4]).GetHitPoints;
-    Unit5Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[4]));
+    Unit5Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[4]));
     Emp5Fr.Visible := False;
     Unit5Chk.Visible := not ReadOnly;
     Emp5Chk.Visible := ReadOnly;
@@ -262,7 +262,7 @@ begin
     U6MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[5]));
     Unit6Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[5]).GetHits;
     Unit6Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[5]).GetHitPoints;
-    Unit6Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[5]));
+    Unit6Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[5]));
     Emp6Fr.Visible := False;
     Unit6Chk.Visible := not ReadOnly;
     Emp6Chk.Visible := ReadOnly;
@@ -272,7 +272,7 @@ begin
     U7MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[6]));
     Unit7Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[6]).GetHits;
     Unit7Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[6]).GetHitPoints;
-    Unit7Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[6]));
+    Unit7Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[6]));
     Emp7Fr.Visible := False;
     Unit7Chk.Visible := not ReadOnly;
     Emp7Chk.Visible := ReadOnly;
@@ -282,7 +282,7 @@ begin
     U8MIcon.CurrentImage := General.MTtoInt(General.FUnitList.MoveTypes(1 shl General.FSelectedUnits[7]));
     Unit8Gge.Max := General.FUnitList.GetUnit(General.FSelectedUnits[7]).GetHits;
     Unit8Gge.Position := General.FUnitList.GetUnit(General.FSelectedUnits[7]).GetHitPoints;
-    Unit8Chk.Text := ' ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[7]));
+    Unit8Chk.Text := '   ' + IntToStr(General.FUnitList.MovePoints(1 shl General.FSelectedUnits[7]));
     Emp8Fr.Visible := False;
     Unit8Chk.Visible := not ReadOnly;
     Emp8Chk.Visible := ReadOnly;
@@ -412,10 +412,10 @@ begin
   end;
 end;
 
-type TCMap = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end;
+
 procedure TControlWin.CenterClick; begin
   General.PlayButtonSound(0);
-  TCMap(AoWHSMap).CenterViewTo(General.FUnitList.FX, General.FUnitList.FY, General.FUnitList.FL);
+  AoWHSMap.CenterViewTo(General.FUnitList.FX, General.FUnitList.FY, General.FUnitList.FL);
   AoWHSMap.PlayCenterAnimation(General.FUnitList.FX, General.FUnitList.FY, General.FUnitList.FL);
 end;
 

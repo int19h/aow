@@ -2,7 +2,7 @@ unit MDIForm;
 
 { MDIForm from AoWEd.exe. TMainForm is $6AC bytes; published controls occupy
   $1DC..$69C, $6A0 message lifetime, $6A4 static timing dirty, $6A5 initial display,
-  $6A8 reserved. Unrecovered methods retain draft declarations. }
+  $6A8 managed string. Unrecovered methods retain draft declarations. }
 
 {$R+,Q+}
 
@@ -328,7 +328,8 @@ type
     FMessageLifetime: Integer; { $6A0 }
     FStaticTimingDirty: Boolean; { $6A4 }
     FInitialDisplay: Boolean; { $6A5 }
-    F_MainForm_6A6: array[0..5] of Byte;
+    F_MainForm_6A6: array[0..1] of Byte;
+    F_MainForm_6A8: string;
     function LoadMap(const FileName: string): Boolean;
     procedure SetMapLevel(Level: Integer);
     procedure ClearSelectionButtons;
@@ -344,11 +345,11 @@ type
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     published procedure FormCreate(Sender: TObject); public
-    published procedure CutItemClick(Sender: TObject); public
-    published procedure PasteItemClick(Sender: TObject); public
     published procedure CopyItemClick(Sender: TObject); public
+    published procedure CutItemClick(Sender: TObject); public
     published procedure DeleteItemClick(Sender: TObject); public
-    published procedure HSMEditUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
+    published procedure PasteItemClick(Sender: TObject); public
+    published procedure OpenMapSetClick(Sender: TObject); public
     published procedure Brush1BtnClick(Sender: TObject); public
     published procedure Brush2BtnClick(Sender: TObject); public
     published procedure Brush3BtnClick(Sender: TObject); public
@@ -363,23 +364,23 @@ type
     published procedure LevelUpBtnClick(Sender: TObject); public
     published procedure HSMEditDeactivate(Sender: TObject); public
     published procedure HSMEditActivate(Sender: TObject); public
-    published procedure NewMapsetClick(Sender: TObject); public
     published procedure HSSEditActivate(Sender: TObject); public
     published procedure HSSEditDeactivate(Sender: TObject); public
     published procedure HSMEditUpdateCaption(Sender: TObject); public
-    published procedure HSMEditShowMessage(S: string); procedure LinkToMORList(Sender: TObject); public
+    published procedure LinkToMORList(Sender: TObject); procedure HSMEditShowMessage(S: string); public
     published procedure HSMEditStaticSceneUpdated(Sender: TObject); public
-    published procedure DebugModeClick(Sender: TObject); public
+    published procedure EraseBtnClick(Sender: TObject); public
+    published procedure SelectHSBtnClick(Sender: TObject); public
     published procedure About1Click(Sender: TObject); public
     published procedure RaceGridLinkToResourceList(Sender: TObject); public
-    published procedure MapSettingsClick(Sender: TObject); public
     published procedure UnitGFXGridLinkToResourceList(Sender: TObject); public
     published procedure UnitsGridLinkToResourceList(Sender: TObject); public
+    published procedure HSMEditUpdateFrame(Sender: TObject; DC: TAbstractDC; SurfaceType: Integer); public
     published procedure PreviewBtnClick(Sender: TObject); public
+    published procedure MapSettingsClick(Sender: TObject); public
     published procedure N640x480Click(Sender: TObject); public
     published procedure N800x600Click(Sender: TObject); public
     published procedure N1024x768Click(Sender: TObject); public
-    published procedure N1280x1024Click(Sender: TObject); public
     published procedure HSMEditMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
     published procedure HeroGridLinkToResourceList(Sender: TObject); public
     published procedure ItemResourceGridLinkToResourceList(Sender: TObject); public
@@ -390,15 +391,10 @@ type
     published procedure OpenHeroLibraryClick(Sender: TObject); public
     published procedure SortItemsNameClick(Sender: TObject); public
     published procedure SortTypeBtnClick(Sender: TObject); public
-    published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure DeleteHeroBtnClick(Sender: TObject); public  { draft }
-    published procedure RemoveFromMapClick(Sender: TObject); public  { draft }
     published procedure DeleteItemBtnClick(Sender: TObject); public
-    published procedure RemoveItemClick(Sender: TObject); public  { draft }
-    published procedure RemoveLeaderFromMapClick(Sender: TObject); public  { draft }
+    published procedure DeleteHeroBtnClick(Sender: TObject); public  { draft }
     published procedure OpenItemLibraryClick(Sender: TObject); public
     published procedure NewItemBtnClick(Sender: TObject); public
-    published procedure EditItemClick(Sender: TObject); public
     published procedure NewHeroBtnClick(Sender: TObject); public
     published procedure WaterBtnClick(Sender: TObject); public
     published procedure GrassBtnClick(Sender: TObject); public
@@ -407,10 +403,8 @@ type
     published procedure WastelandBtnClick(Sender: TObject); public
     published procedure SnowBtnClick(Sender: TObject); public
     published procedure IceBtnClick(Sender: TObject); public
-    published procedure RoadBtnClick(Sender: TObject); public
-    published procedure EraseBtnClick(Sender: TObject); public
-    published procedure SelectHSBtnClick(Sender: TObject); public
     published procedure HSMEditSelectPlaceHS(Sender: TObject); public
+    published procedure RoadBtnClick(Sender: TObject); public
     published procedure OverrideBtnClick(Sender: TObject); public
     published procedure ChangeTerrainBtnClick(Sender: TObject); public
     published procedure uWaterBtnClick(Sender: TObject); public
@@ -422,57 +416,64 @@ type
     published procedure ArmyBtnClick(Sender: TObject); public
     published procedure ItemBtnClick(Sender: TObject); public
     published procedure EditHeroClick(Sender: TObject); public
-    published procedure ItemControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
+    published procedure RemoveFromMapClick(Sender: TObject); public  { draft }
     published procedure HSMEditDeselectPlaceHS(Sender: TObject); public
-    published procedure OpenMapSetClick(Sender: TObject); public
+    published procedure NewMapsetClick(Sender: TObject); public
     published procedure ExportTextClick(Sender: TObject); public
     published procedure ImportTextClick(Sender: TObject); public
+    published procedure DebugModeClick(Sender: TObject); public
     published procedure MapSetSettingsClick(Sender: TObject); public
     published procedure LeaderSelectionGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure FogofWarClick(Sender: TObject); public
     published procedure PlayerInfoClick(Sender: TObject); public
-    published procedure RemoveMapLevelClick(Sender: TObject); public
-    published procedure AddMapLevelClick(Sender: TObject); public
     published procedure FormShow(Sender: TObject); public
-    published procedure SpellListBoxClick(Sender: TObject); public
     published procedure AbilityListBoxClick(Sender: TObject); public
-    published procedure AbilitySelectionCLBClickCheck(Sender: TObject); public
     published procedure AbilityLevelPointsChange(Sender: TObject); public
     published procedure AbilityDescriptionChange(Sender: TObject); public
-    published procedure EditAbilityTextClick(Sender: TObject); public
-    published procedure SpellDescriptionChange(Sender: TObject); public
-    published procedure EditSpellTextClick(Sender: TObject); public
-    published procedure SphereEditChange(Sender: TObject); public
-    published procedure SphereLevelEditChange(Sender: TObject); public
-    published procedure SpellManaChange(Sender: TObject); public
-    published procedure SpellResearchPointsChange(Sender: TObject); public
-    published procedure SpellUpkeepChange(Sender: TObject); public
     published procedure EditAbilitySFXBtnClick(Sender: TObject); public  { draft }
-    published procedure EditSpellSFXClick(Sender: TObject); public  { draft }
+    published procedure ItemControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
+    published procedure RemoveItemClick(Sender: TObject); public  { draft }
     published procedure GotoItemClick(Sender: TObject); public
+    published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure ItemControlGridUnselect(Sender: TObject); public
     published procedure HeroControlGridUnselect(Sender: TObject); public
     published procedure GoToHeroClick(Sender: TObject); public
-    published procedure GoToLeaderClick(Sender: TObject); public
     published procedure ValidateMapBtnClick(Sender: TObject); public
+    published procedure AddMapLevelClick(Sender: TObject); public
+    published procedure EditLeaderClick(Sender: TObject); public
+    published procedure GoToLeaderClick(Sender: TObject); public
+    published procedure RemoveLeaderFromMapClick(Sender: TObject); public  { draft }
     published procedure NewCombatMapClick(Sender: TObject); public
     published procedure LinkToCombatResources(Sender: TObject); public
     published procedure UnitPositionBtnClick(Sender: TObject); public
     published procedure BorderBtnClick(Sender: TObject); public
     published procedure EditAnimationsClick(Sender: TObject); public
     published procedure AbGFXEditClick(Sender: TObject); public
-    published procedure EditSpellGFXClick(Sender: TObject); public
     published procedure ScannerItemClick(Sender: TObject); public
+    published procedure SpellListBoxClick(Sender: TObject); public
+    published procedure SpellDescriptionChange(Sender: TObject); public
+    published procedure EditSpellGFXClick(Sender: TObject); public
+    published procedure EditSpellSFXClick(Sender: TObject); public  { draft }
+    published procedure SpellManaChange(Sender: TObject); public
+    published procedure SpellResearchPointsChange(Sender: TObject); public
+    published procedure SpellUpkeepChange(Sender: TObject); public
+    published procedure SphereLevelEditChange(Sender: TObject); public
+    published procedure SphereEditChange(Sender: TObject); public
+    published procedure EditSpellTextClick(Sender: TObject); public
+    published procedure EditAbilityTextClick(Sender: TObject); public
     published procedure EditTextBtnClick(Sender: TObject); public
-    published procedure EditLeaderClick(Sender: TObject); public
+    published procedure EditItemClick(Sender: TObject); public
     published procedure HeroPopupMenuPopup(Sender: TObject); public  { draft }
     published procedure ItemPopupMenuPopup(Sender: TObject); public  { draft }
     published procedure GameSettingsClick(Sender: TObject); public
     published procedure ExportAbilityInfoClick(Sender: TObject); public
     published procedure HSMEditActivateDC(Sender: TObject); public
+    published procedure N1280x1024Click(Sender: TObject); public
     published procedure RemoveLeadersMIClick(Sender: TObject); public  { draft }
+    published procedure RemoveMapLevelClick(Sender: TObject); public
     published procedure MapTextEditorMIClick(Sender: TObject); public
     published procedure ExportForMultilizerClick(Sender: TObject); public
+    published procedure AbilitySelectionCLBClickCheck(Sender: TObject); public
     published procedure HSMEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 
@@ -486,113 +487,6 @@ function GetEditorVersion: string;
 begin
   Result := AoWE.Format(TranslateRStr(VersionXRStr),
     [IntToStr(1) + '.' + IntToStr(36) + '.' + IntToStr(AoWEngine.GetBuildNumber)]);
-end;
-
-procedure TMainForm.ClearSelectionButtons;
-begin
-  if EraseBtn.Down then EraseBtn.Down := False;
-  if SelectBtn.Down then SelectBtn.Down := False;
-end;
-
-procedure TMainForm.ResetToolButtons;
-begin
-  ArmyBtn.AllowAllUp := True;
-  ArmyBtn.Down := False;
-  ItemBtn.Down := False;
-  RoadBtn.Down := False;
-  WaterBtn.Down := False;
-  GrassBtn.Down := False;
-  SteppeBtn.Down := False;
-  DesertBtn.Down := False;
-  WastelandBtn.Down := False;
-  SnowBtn.Down := False;
-  IceBtn.Down := False;
-  uArmyBtn.AllowAllUp := False;
-  uArmyBtn.Down := False;
-  uItemBtn.Down := False;
-  uBridgeBtn.Down := False;
-  uWaterBtn.Down := False;
-  DirtBtn.Down := False;
-  LavaBtn.Down := False;
-  uIceBtn.Down := False;
-  EarthBtn.Down := False;
-  RockBtn.Down := False;
-end;
-
-procedure TMainForm.SetMapLevel(Level: Integer);
-begin
-  if Level <> HSMEdit.SceneLevel then
-  begin
-    HSMEdit.SetSceneLevel(Level);
-    HSMEdit.SelectEditResource(nil);
-    EditStatusBar.Panels[1].Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(Level)]);
-    if Level > 0 then MORPageControl.ActivePage := UndergroundMORSheet
-    else MORPageControl.ActivePage := SurfaceSheet;
-    ScannerFloater.UpdateLevel;
-  end;
-end;
-
-procedure TMainForm.ClearMouseMessages;
-var
-  Msg: TMsg;
-begin
-  while PeekMessage(Msg, Handle, WM_MOUSEFIRST, WM_MOUSELAST, PM_REMOVE) do;
-end;
-
-function TMainForm.LoadMap(const FileName: string): Boolean;
-var
-  Cancel: Boolean;
-  Dlg: TPasswordDlg;
-begin
-  Cancel := False;
-  Result := HSMEdit.LoadHSM(FileName);
-  if (AoWHSMap = nil) or (AoWHSMap.FDay <> 0) or
-     (AoWHSMap.FGameType = gtCampaign) or AoWHSMap.FShowAllPlayers then Cancel := True;
-  if Result and not Cancel then
-    if (AoWHSMap <> nil) and (AoWHSMap.FAuthor <> '') then
-    begin
-      Dlg := TPasswordDlg.Create(Self);
-      if Dlg.ShowModal = mrOK then
-      begin
-        Cancel := Encode(Dlg.PasswordEdit.Text, 0) <> AoWHSMap.FAuthor;
-        if Cancel then
-        begin
-          ShowMessage(TranslateRStr(InvalidPasswordRStr));
-          Result := False;
-        end;
-      end
-      else Cancel := True;
-      Dlg.Free;
-    end;
-  if Cancel then
-  begin
-    HSMEdit.Close;
-    Result := False;
-  end;
-  if Result then
-  begin
-    HSMEdit.Activate;
-    HSSEdit.Activate(False);
-  end;
-end;
-type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
-procedure TMainForm.EditMapSettings(AllowCancel: Boolean);
-var
-  Dlg: TMapSettingsDlg;
-begin
-  if HSMEdit.Activated and (AoWHSMap <> nil) then
-  begin
-    TDisplayView(HSMEdit).PauseFrameUpdateLoop;
-    Dlg := TMapSettingsDlg.Create(Self);
-    try
-      Dlg.CancelBtn.Enabled := AllowCancel;
-      Dlg.ShowModal;
-    finally
-      Dlg.Destroy;
-    end;
-    UpdateDefaultPlayers;
-    TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
-  end;
 end;
 
 procedure TMainForm.ApplicationMessage(var Msg: TMsg; var Handled: Boolean);
@@ -609,6 +503,12 @@ begin
           Handled := True;
         end;
     end;
+end;
+
+constructor TMainForm.Create(AOwner: Classes.TComponent);
+begin
+  SetCurrentDir(ExtractFilePath(Application.ExeName));
+  inherited Create(AOwner);
 end;
 
 procedure TMainForm.ApplicationException(Sender: TObject; E: Exception);
@@ -667,43 +567,6 @@ begin Receiver := Self; with TMainForm(Integer(Receiver) shl 0) do begin
     else CanShow := False;
   end;
 end; end;
-
-procedure TMainForm.DefaultPlayerClick(Sender: TObject);
-begin
-  TMenuItem(Sender).Checked := True;
-  AoWHSMap.FEditorPlayer := TMenuItem(Sender).Tag;
-end;
-
-procedure TMainForm.UpdateDefaultPlayers;
-var I: Integer; Item: TMenuItem;
-begin
-  while DefaultPlayersMI.Count <> 0 do DefaultPlayersMI.Items[DefaultPlayersMI.Count - 1].Free;
-  if AoWHSMap <> nil then
-  begin
-    for I := 0 to AoWHSMap.FPlayers.Count - 1 do
-    begin
-      Item := TMenuItem.Create(DefaultPlayersMI);
-      if I > 0 then
-        Item.Caption := TranslateRStr(PlayerRStr) + ' ' + IntToStr(I) + ' (' +
-          TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(I).FPlayerRace]) + ')'
-      else Item.Caption := AoWHSMap.FPlayers.GetPlayers(I).GetName;
-      Item.RadioItem := True;
-      Item.GroupIndex := 99;
-      Item.Tag := I;
-      Item.OnClick := DefaultPlayerClick;
-      DefaultPlayersMI.Add(Item);
-    end;
-    if AoWHSMap.FEditorPlayer < DefaultPlayersMI.Count then
-      DefaultPlayersMI.Items[AoWHSMap.FEditorPlayer].Checked := True
-    else DefaultPlayersMI.Items[0].Checked := True;
-  end;
-end;
-
-constructor TMainForm.Create(AOwner: Classes.TComponent);
-begin
-  SetCurrentDir(ExtractFilePath(Application.ExeName));
-  inherited Create(AOwner);
-end;
 
 procedure TMainForm.FormCreate(Sender: TObject);
 var
@@ -769,6 +632,44 @@ end;
 destructor TMainForm.Destroy;
 begin
   inherited Destroy;
+end;
+
+procedure TMainForm.ClearMouseMessages;
+var
+  Msg: TMsg;
+begin
+  while PeekMessage(Msg, Handle, WM_MOUSEFIRST, WM_MOUSELAST, PM_REMOVE) do;
+end;
+
+procedure TMainForm.DefaultPlayerClick(Sender: TObject);
+begin
+  TMenuItem(Sender).Checked := True;
+  AoWHSMap.FEditorPlayer := TMenuItem(Sender).Tag;
+end;
+
+procedure TMainForm.UpdateDefaultPlayers;
+var I: Integer; Item: TMenuItem;
+begin
+  while DefaultPlayersMI.Count <> 0 do DefaultPlayersMI.Items[DefaultPlayersMI.Count - 1].Free;
+  if AoWHSMap <> nil then
+  begin
+    for I := 0 to AoWHSMap.FPlayers.Count - 1 do
+    begin
+      Item := TMenuItem.Create(DefaultPlayersMI);
+      if I > 0 then
+        Item.Caption := TranslateRStr(PlayerRStr) + ' ' + IntToStr(I) + ' (' +
+          TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(I).FPlayerRace]) + ')'
+      else Item.Caption := AoWHSMap.FPlayers.GetPlayers(I).GetName;
+      Item.RadioItem := True;
+      Item.GroupIndex := 99;
+      Item.Tag := I;
+      Item.OnClick := DefaultPlayerClick;
+      DefaultPlayersMI.Add(Item);
+    end;
+    if AoWHSMap.FEditorPlayer < DefaultPlayersMI.Count then
+      DefaultPlayersMI.Items[AoWHSMap.FEditorPlayer].Checked := True
+    else DefaultPlayersMI.Items[0].Checked := True;
+  end;
 end;
 
 procedure TMainForm.CutItemClick(Sender: TObject);
@@ -918,6 +819,43 @@ begin
   HSMEdit.BrushSize := 3;
 end;
 
+function TMainForm.LoadMap(const FileName: string): Boolean;
+var
+  Cancel: Boolean;
+  Dlg: TPasswordDlg;
+begin
+  Cancel := False;
+  Result := HSMEdit.LoadHSM(FileName);
+  if (AoWHSMap = nil) or (AoWHSMap.FDay <> 0) or
+     (AoWHSMap.FGameType = gtCampaign) or AoWHSMap.FShowAllPlayers then Cancel := True;
+  if Result and not Cancel then
+    if (AoWHSMap <> nil) and (AoWHSMap.FAuthor <> '') then
+    begin
+      Dlg := TPasswordDlg.Create(Self);
+      if Dlg.ShowModal = mrOK then
+      begin
+        Cancel := Encode(Dlg.PasswordEdit.Text, 0) <> AoWHSMap.FAuthor;
+        if Cancel then
+        begin
+          ShowMessage(TranslateRStr(InvalidPasswordRStr));
+          Result := False;
+        end;
+      end
+      else Cancel := True;
+      Dlg.Free;
+    end;
+  if Cancel then
+  begin
+    HSMEdit.Close;
+    Result := False;
+  end;
+  if Result then
+  begin
+    HSMEdit.Activate;
+    HSSEdit.Activate(False);
+  end;
+end;
+type TDisplayView=class(TCustomDisplay) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58:Byte; public procedure PauseFrameUpdateLoop; override; abstract; procedure ResumeFrameUpdateLoop; override; abstract; end; { K81: cast-only view, never instantiated; the overrides after 58 fields select the original register allocation }
 procedure TMainForm.OpenBtnClick(Sender: TObject);
 var
   Dlg: TOpenDialog;
@@ -1001,6 +939,19 @@ end;
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
   CanClose := HSMEdit.Close and HSSEdit.Close;
+end;
+
+procedure TMainForm.SetMapLevel(Level: Integer);
+begin
+  if Level <> HSMEdit.SceneLevel then
+  begin
+    HSMEdit.SetSceneLevel(Level);
+    HSMEdit.SelectEditResource(nil);
+    EditStatusBar.Panels[1].Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(Level)]);
+    if Level > 0 then MORPageControl.ActivePage := UndergroundMORSheet
+    else MORPageControl.ActivePage := SurfaceSheet;
+    ScannerFloater.UpdateLevel;
+  end;
 end;
 
 procedure TMainForm.LevelDownBtnClick(Sender: TObject);
@@ -1166,6 +1117,11 @@ begin
   else Caption := TranslateRStr(AoWEdRStr);
 end;
 
+procedure TMainForm.LinkToMORList(Sender: TObject);
+begin
+  TEResourceGrid(Sender).ResourceList := AoWEngine.FGameSet.MapObjectResourceList;
+end;
+
 procedure TMainForm.HSMEditShowMessage(S: string);
 begin
   EditStatusBar.Panels[4].Text := S;
@@ -1196,6 +1152,25 @@ end;
 procedure TMainForm.RaceGridLinkToResourceList(Sender: TObject);
 begin
   TEResourceGrid(Sender).ResourceList := AoWHSSet.FRaceResources;
+end;
+
+procedure TMainForm.EditMapSettings(AllowCancel: Boolean);
+var
+  Dlg: TMapSettingsDlg;
+begin
+  if HSMEdit.Activated and (AoWHSMap <> nil) then
+  begin
+    TDisplayView(HSMEdit).PauseFrameUpdateLoop;
+    Dlg := TMapSettingsDlg.Create(Self);
+    try
+      Dlg.CancelBtn.Enabled := AllowCancel;
+      Dlg.ShowModal;
+    finally
+      Dlg.Destroy;
+    end;
+    UpdateDefaultPlayers;
+    TDisplayView(HSMEdit).ResumeFrameUpdateLoop;
+  end;
 end;
 
 procedure TMainForm.MapSettingsClick(Sender: TObject);
@@ -1490,6 +1465,37 @@ procedure TMainForm.SelectHSBtnClick(Sender: TObject);
 begin
   HSMEdit.SelectEditResource(nil);
   ResetToolButtons;
+end;
+
+procedure TMainForm.ClearSelectionButtons;
+begin
+  if EraseBtn.Down then EraseBtn.Down := False;
+  if SelectBtn.Down then SelectBtn.Down := False;
+end;
+
+procedure TMainForm.ResetToolButtons;
+begin
+  ArmyBtn.AllowAllUp := True;
+  ArmyBtn.Down := False;
+  ItemBtn.Down := False;
+  RoadBtn.Down := False;
+  WaterBtn.Down := False;
+  GrassBtn.Down := False;
+  SteppeBtn.Down := False;
+  DesertBtn.Down := False;
+  WastelandBtn.Down := False;
+  SnowBtn.Down := False;
+  IceBtn.Down := False;
+  uArmyBtn.AllowAllUp := False;
+  uArmyBtn.Down := False;
+  uItemBtn.Down := False;
+  uBridgeBtn.Down := False;
+  uWaterBtn.Down := False;
+  DirtBtn.Down := False;
+  LavaBtn.Down := False;
+  uIceBtn.Down := False;
+  EarthBtn.Down := False;
+  RockBtn.Down := False;
 end;
 
 procedure TMainForm.HSMEditSelectPlaceHS(Sender: TObject);
@@ -2296,10 +2302,5 @@ begin
     end;
 end;
 
-
-procedure TMainForm.LinkToMORList(Sender: TObject);
-begin
-  TEResourceGrid(Sender).ResourceList := AoWEngine.FGameSet.MapObjectResourceList;
-end;
 
 end.

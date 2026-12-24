@@ -34,6 +34,8 @@ type
   end;
 
 
+procedure RegisterOverlayObjectResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   OverlayObject, RConstr;
@@ -43,6 +45,11 @@ begin Result := $2009D; end;
 
 class procedure TOverlayObjectResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TOverlayObjectResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done); end;
+
+procedure RegisterOverlayObjectResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TOverlayObjectResourceEditor);
+end;
 
 constructor TOverlayObjectResourceEditForm.CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent);
 begin

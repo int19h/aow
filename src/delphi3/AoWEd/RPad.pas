@@ -27,6 +27,8 @@ type
   end;
 
 
+procedure RegisterPadResourceEditor(AEngine: TEngine);
+
 implementation
 
 class function TPadResourceEditor.EditorClassID: Integer;
@@ -39,5 +41,10 @@ begin
   TPadEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
 end;
 
+
+procedure RegisterPadResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TPadResourceEditor);
+end;
 
 end.

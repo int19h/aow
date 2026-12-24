@@ -35,13 +35,23 @@ type
   end;
 
 
+procedure RegisterFireEditor(AEngine: TEngine);
+
 implementation
 uses EConstr;
+class function TFireEditor.EditorClassID: Integer;
+begin Result := $2077E; end;
+
 class procedure TFireEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin TFireEditForm.vmt90(Obj, Done); end;
 
 class procedure TFireEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterFireEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TFireEditor);
+end;
 
 procedure TFireEditForm.FormCreate(Sender: TObject);
 var
@@ -61,9 +71,5 @@ begin
     TFire(FMapObject).FTurnsLeft := 0;
   end;
 end;
-
-
-class function TFireEditor.EditorClassID: Integer;
-begin Result := $2077E; end;
 
 end.

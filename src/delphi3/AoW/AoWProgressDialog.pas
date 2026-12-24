@@ -7,7 +7,7 @@ unit AoWProgressDialog;
 interface
 
 uses
-  Forms, IvMulti, AOWGauge, AoWFrame, AoWImage, AoWLabel, AoWWindow;
+  AoWCampaignSettings, Forms, IvMulti, AOWGauge, AoWFrame, AoWImage, AoWLabel, AoWWindow, Classes;
 
 type
   TProgressDialog = class;
@@ -34,7 +34,7 @@ type
 var
   ProgressDialog: TProgressDialog;
 
-implementation uses Classes;
+implementation uses AOWChatWin;
 
 
 end.

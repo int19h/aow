@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, AoWTC, AoWWinMan, AoWPInfoWin, AOWWinManager;
+uses Windows, SysUtils, AoWTC, AOWWinManager, AoWPInfoWin, AoWWinMan;
 
 procedure TNewTurnDlg.FinishDialog;
 var

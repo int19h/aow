@@ -36,6 +36,8 @@ type
   end;
 
 
+procedure RegisterAoWTerrainResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   AoWTer, TerTSFrm;
@@ -48,6 +50,11 @@ end;
 class procedure TAoWTerrainResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TAoWTerrainResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterAoWTerrainResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TAoWTerrainResourceEditor);
 end;
 
 procedure TAoWTerrainResourceEditForm.FormCreate(Sender: TObject);

@@ -7,7 +7,7 @@ unit AoWUnitSelDlg;
 interface
 
 uses
-  Forms, GFXE, IvMulti, Classes, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow;
+  Forms, GFXE, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, Classes;
 
 type
   TUnitSelectionDlg = class;
@@ -50,8 +50,8 @@ type
     procedure ResetSelection;
     procedure Execute(Request: TUnitSelectorAAI);
     procedure ClearEvent;
-    published procedure CloseClick; public  { draft }
     published procedure SelectBtnClick; public  { draft }
+    published procedure CloseClick; public  { draft }
     published procedure U1Change(Sender: TObject); public
     published procedure U1PreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure SourceFacePreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
@@ -64,35 +64,29 @@ var
 
 implementation
 
-uses Windows, ImageLib, AoWWinMan, aowIntGfxMod;
+uses Windows, ImageLib, aowIntGfxMod, AoWWinMan;
 
-procedure TUnitSelectionDlg.DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
-var
-  SaveRect: TRect;
-  Info: TP2UnitShowInfo;
-  Img: TLibraryImage;
-  Alignment: TAlignment;
+procedure TUnitSelectionDlg.ResetSelection;
 begin
-  if Index < FEvent.FUnits.GetCount then
-  begin
-    SaveRect := SD.ClipRect;
-    SD.ClipRect := Rect(X + 5, Y + 4, X + 46, Y + 56);
-    Alignment := FEvent.FUnits.GetUnit(Index).GetAlignment;
-    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
-    begin
-      Img := IntGfxMod.UnitBGs[Ord(Alignment)]; { D3 masks the enum index after the original full-byte guard. }
-      Img.ShowClipped(X + 25 - Img.Width div 2, Y + 30 - Img.Height div 2, SD);
-    end;
-    FillChar(Info, SizeOf(Info), 0);
-    Info.Direction := 3; Info.Overlays := [uoHitPoints, uoRank];
-    FEvent.FUnits.GetUnit(Index).ShowEx(X - 8, Y - 5, SD, Info);
-    if ((FEvent.FSelectable shr Index) and 1) = 0 then
-    begin
-      Img := IntGfxMod.UnitBGs[7];
-      Img.ShowClipped(X + 25 - Img.Width div 2, Y + 30 - Img.Height div 2, SD);
-    end;
-    SD.ClipRect := SaveRect;
-  end;
+  if FEvent <> nil then begin FEvent.Release; FEvent := nil; end;
+  if FEventLog <> nil then begin FEventLog.Release; FEventLog := nil; end;
+  U1.Checked := False; U2.Checked := False; U3.Checked := False; U4.Checked := False;
+  U5.Checked := False; U6.Checked := False; U7.Checked := False; U8.Checked := False;
+  SelectionInfoLbl.Text := '';
+end;
+
+procedure TUnitSelectionDlg.Execute(Request: TUnitSelectorAAI);
+var U: TAbstractUnit;
+begin
+  ResetSelection;
+  FEventLog := Request; FEventLog.AddRef;
+  FEvent := Request.FUnitSelector; FEvent.AddRef;
+  U := AoWHSMap.FUnitControl.FindUnit(FEvent.FSourceUnitID);
+  if U <> nil then
+  begin SourcePnl.Visible := True; SourceNameLbl.Text := U.GetName; end
+  else SourcePnl.Visible := False;
+  SelectionLbl.Text := FEvent.FCaption;
+  Dlg.Visible := True;
 end;
 
 procedure TUnitSelectionDlg.ClearEvent;
@@ -118,6 +112,35 @@ begin
     Dlg.Visible := False;
   end
   else AoWHSMap.ShowWarning(Reason);
+end;
+
+procedure TUnitSelectionDlg.DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
+var
+  SaveRect: TRect;
+  Info: TP2UnitShowInfo;
+  Img: TLibraryImage;
+  Alignment: AoWE.TAlignment;
+begin
+  if Index < FEvent.FUnits.GetCount then
+  begin
+    SaveRect := SD.ClipRect;
+    SD.ClipRect := Rect(X + 5, Y + 4, X + 46, Y + 56);
+    Alignment := FEvent.FUnits.GetUnit(Index).GetAlignment;
+    if Ord(Alignment) < IntGfxMod.UnitBGs.Count then
+    begin
+      Img := IntGfxMod.UnitBGs[Ord(Alignment)]; { D3 masks the enum index after the original full-byte guard. }
+      Img.ShowClipped(X + 25 - Img.Width div 2, Y + 30 - Img.Height div 2, SD);
+    end;
+    FillChar(Info, SizeOf(Info), 0);
+    Info.Direction := 3; Info.Overlays := [uoHitPoints, uoRank];
+    FEvent.FUnits.GetUnit(Index).ShowEx(X - 8, Y - 5, SD, Info);
+    if ((FEvent.FSelectable shr Index) and 1) = 0 then
+    begin
+      Img := IntGfxMod.UnitBGs[7];
+      Img.ShowClipped(X + 25 - Img.Width div 2, Y + 30 - Img.Height div 2, SD);
+    end;
+    SD.ClipRect := SaveRect;
+  end;
 end;
 
 procedure TUnitSelectionDlg.U1Change(Sender: TObject);
@@ -176,28 +199,5 @@ begin
   ClearEvent;
 end;
 
-
-procedure TUnitSelectionDlg.ResetSelection;
-begin
-  if FEvent <> nil then begin FEvent.Release; FEvent := nil; end;
-  if FEventLog <> nil then begin FEventLog.Release; FEventLog := nil; end;
-  U1.Checked := False; U2.Checked := False; U3.Checked := False; U4.Checked := False;
-  U5.Checked := False; U6.Checked := False; U7.Checked := False; U8.Checked := False;
-  SelectionInfoLbl.Text := '';
-end;
-
-procedure TUnitSelectionDlg.Execute(Request: TUnitSelectorAAI);
-var U: TAbstractUnit;
-begin
-  ResetSelection;
-  FEventLog := Request; FEventLog.AddRef;
-  FEvent := Request.FUnitSelector; FEvent.AddRef;
-  U := AoWHSMap.FUnitControl.FindUnit(FEvent.FSourceUnitID);
-  if U <> nil then
-  begin SourcePnl.Visible := True; SourceNameLbl.Text := U.GetName; end
-  else SourcePnl.Visible := False;
-  SelectionLbl.Text := FEvent.FCaption;
-  Dlg.Visible := True;
-end;
 
 end.

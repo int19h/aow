@@ -56,6 +56,8 @@ type
   end;
 
 
+procedure RegisterConstructionResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   UnitTabC, UnitFlt;
@@ -68,6 +70,11 @@ end;
 class procedure TConstructionResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TConstructionResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterConstructionResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TConstructionResourceEditor);
 end;
 
 constructor TConstructionResourceEditForm.CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent);

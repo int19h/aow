@@ -61,7 +61,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, AoWE, AoWWinMan, AoWReg, AoWVideoDlg, agConst, agtypes, msCls, msaddred, msmsgcls, msutils, msmime, agwsock, agrasAPI, agRasCmp, agsocket, msconst, mspop3cl, msnwscls, msuucode, mspars, msmsg, msmb, mspop3, mssmtp;
+uses Windows, SysUtils, AoWE, AoWReg, AoWVideoDlg, AoWTitleScene, AOWTitleWindow, AoWSoundDlg, AoWPWindows, AOWPyreScrn, AoWWinMan, agConst, agtypes, msmime, msaddred, msutils, msCls, msmsgcls, agrasAPI, agRasCmp, agwsock, agsocket, msnwscls, msconst, msuucode, mspars, msmsg, msmb, mssmtp, mspop3cl, mspop3;
 
 
 procedure TPOP3Dlg.ResetSearch;

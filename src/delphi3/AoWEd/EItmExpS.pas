@@ -51,6 +51,8 @@ type
   end;
 
 
+procedure RegisterItemExplorationSiteEditor(AEngine: TEngine);
+
 implementation
 uses
   ItemCtrl, UnitFlt, EConstr, ItemFlt;
@@ -68,6 +70,11 @@ end;
 class procedure TItemExplorationSiteEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin
   Handled := Handled + [emEdit];
+end;
+
+procedure RegisterItemExplorationSiteEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TItemExplorationSiteEditor);
 end;
 
 procedure TItemExplorationSiteEditForm.FormCreate(Sender: TObject);

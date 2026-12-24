@@ -34,6 +34,8 @@ type
   end;
 
 
+procedure RegisterTutorialMessageEventEditor(AEngine: TEngine);
+
 implementation
 uses EItemHS;
 class function TTutorialMessageEventEditor.EditorClassID: Integer;
@@ -44,6 +46,11 @@ begin TTutorialMessageEventEditForm.vmt90(Obj, Done); end;
 
 class procedure TTutorialMessageEventEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;
+
+procedure RegisterTutorialMessageEventEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TTutorialMessageEventEditor);
+end;
 
 procedure TTutorialMessageEventEditForm.FormCreate(Sender: TObject);
 begin

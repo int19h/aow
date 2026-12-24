@@ -41,6 +41,8 @@ type
   end;
 
 
+procedure RegisterExplorationSiteResourceEditor(AEngine: TEngine);
+
 implementation
 uses
   ExploreS, AoWE, UnitTabC, UnitFlt, RPlayerStructure;
@@ -53,6 +55,11 @@ end;
 class procedure TExplorationSiteResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
   TExplorationSiteResourceEditForm.CreateForm(THSEngine(AEngine), TMapObjectResource(Obj), Done);
+end;
+
+procedure RegisterExplorationSiteResourceEditor(AEngine: TEngine);
+begin
+  AEngine.Editors.RegisterClass(TExplorationSiteResourceEditor);
 end;
 
 procedure TExplorationSiteResourceEditForm.FormCreate(Sender: TObject);
