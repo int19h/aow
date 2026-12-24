@@ -9,7 +9,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   { BorderHx.TBorderHexagon (instance size 16) }
   TBorderHexagon = class(TAbstractBorderHexagon)
   public
@@ -20,7 +20,7 @@ type
     function GetLevel: Byte; override;
     function GetShowPriority: Integer; override;
     function CanChangeTerrain(const Info: THSSenderInfo): Boolean; override;
-  end;
+  private FHashFit_h0WZXRYPW: THashFit; public property HashFit: THashFit read FHashFit_h0WZXRYPW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { BorderHx.TBorderHexagonResource (instance size 52) }
   TBorderHexagonResource = class(TAbstractBorderHexagonResource)

@@ -15,7 +15,7 @@ uses
 const
   DefPosX: array[0..47] of Integer = (32,30,34,32,28,36,30,34,34,36,32,38,30,36,32,34,36,34,38,32,36,30,34,32,32,34,30,32,36,28,34,30,30,28,32,26,34,28,32,30,28,30,26,32,28,34,30,32);
   DefPosY: array[0..47] of Integer = (26,27,27,28,28,28,29,29,27,28,26,29,27,30,28,29,30,31,29,32,28,31,29,30,32,31,31,30,30,30,29,29,31,30,32,29,31,28,30,29,28,27,29,26,30,27,29,28);
-type
+type THashFit = record end;
   TCombatMoveMode = set of (mmWallCrushing, mmMelee, mmMoveRanged, mmaiMove, mmaiWall, mmClimbing); { ot=1 }
   TFireStart = (fsNew, fsSpread);  { ot=1 }
   TTCDeathMethod = (dmNormal, dmExplode);  { ot=1 }
@@ -303,7 +303,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     function EvalBreath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X1, Y1, X2, Y2: Integer; U: TTacticalCombatUnit): Integer;
     procedure CheckUnit(X, Y, Hits, HitPoints: Integer; Settings: TCombatMoveControlSettings; U: TTacticalCombatUnit; Target: TCombatObject; Abilities: TList; Wall: TObject);
     procedure EvalBattle;
-  end;
+  private FHashFit_h4WPXYVOP: THashFit; public property HashFit: THashFit read FHashFit_h4WPXYVOP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWCombatMapField (instance size 28, VMT 00411C8C)
     Inherited world-map field layout; no additional fields. }
@@ -311,7 +311,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     class function ClassID: Integer; override;
     function GetDefenseValue: Shortint;
-  end;
+  private FHashFit_h3LUKNNOV: THashFit; public property HashFit: THashFit read FHashFit_h3LUKNNOV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWCombatMapLevel (instance size 128, VMT 00411D98)
     Inherited world-map level layout; no additional fields. }
@@ -319,7 +319,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     class function ClassID: Integer; override;
     function MapFieldClass: Engine.TEObjectClass; override;
-  end;
+  private FHashFit_h0UUMLRPP: THashFit; public property HashFit: THashFit read FHashFit_h0UUMLRPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRangedPathHS (instance size 32, VMT 00411EA8): $0C FMiscImages; $10 FTargetImages; $14 FFrame; $16 FFrameCount; $18 FSelection; $1C FRange. }
   TRangedPathHS = class(TFixedVisibleHS)
@@ -370,7 +370,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Activate; override;
     procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
-  end;
+  private FHashFit_h0QUTXKWL: THashFit; public property HashFit: THashFit read FHashFit_h0QUTXKWL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCItemHS (instance size 20, VMT 00412198) }
   TCItemHS = class(TItemHS)
@@ -398,7 +398,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Deactivate; override;
     function CanPlace(Map: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure UpdateImageIndex;
-  end;
+  private FHashFit_h7OWYPXYX: THashFit; public property HashFit: THashFit read FHashFit_h7OWYPXYX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCBloodHS (instance size 28, VMT 0041249C)
     $10 FFrame; $14 FOffsetX; $18 FOffsetY. }
@@ -414,7 +414,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
     procedure DeActivate; override;
-  end;
+  private FHashFit_h5QXZTPKO: THashFit; public property HashFit: THashFit read FHashFit_h5QXZTPKO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCCorpseHS (instance size 44, VMT 0041261C)
     $0C FUnit; $10 FUnitGFX; $18 FFrame; $1C FOffsetX; $20 FOffsetY; $24 FSequenceIndex; $28 FSequenceFrame. }
@@ -436,7 +436,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Activate; override;
     procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
-  end;
+  private FHashFit_h3WLMNPWV: THashFit; public property HashFit: THashFit read FHashFit_h3WLMNPWV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCOozeHS (instance size 12, VMT 0041279C)
     Inherited single-hexagon sprite layout; no additional fields. }
@@ -470,7 +470,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     FMoveFlags: TCombatMoveMode; { $1AC }
     F_CombatMoveControlSettings_1AD: array[0..2] of Byte;
-  end;
+  private FHashFit_h5QSMVMLO: THashFit; public property HashFit: THashFit read FHashFit_h5QSMVMLO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatMoveControl (instance size 488, VMT 00412AC4) }
   TCombatMoveControl = class(TMoveControl)
@@ -479,7 +479,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FMoveFlags: TCombatMoveMode; { $1E4; $405884 }
     F_CombatMoveControl_1E5: array[0..2] of Byte;
     procedure ProcessMove(A1: AoWE.TMoveControlSettings); override;
-  end;
+  private FHashFit_h6VVMVVLX: THashFit; public property HashFit: THashFit read FHashFit_h6VVMVVLX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombatUnit (instance size 104, VMT 00412B4C)
     $5C FMovePoints; $60 FUnitHS; $64 FPositionIndex; $65 FPositionGroup; $66 FCanFlee; $67 FDeathMethod. }
@@ -497,7 +497,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     function ExecuteDamage(A1: Integer): Integer; override;
     function GetPosValue: Integer;
     procedure MovedTo(OldField, NewField: TAoWMapField; MoveCost: Integer);
-  end;
+  private FHashFit_h2ZONOPSK: THashFit; public property HashFit: THashFit read FHashFit_h2ZONOPSK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombatUnitHS (instance size 72, VMT 00412D08): $1C FUnit;
     $20 FMoveIndicator; $22 FIndicatorStep; $24 FAction; $25 FActionDone; $26 FActionFrame; $2C FOffsetX; $30 FOffsetY; $34 FSelectedAbility;
@@ -584,7 +584,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure SetTCUnitHS(U: TTacticalCombatUnitHS);
     procedure Select(U: TTacticalCombatUnitHS);
     procedure DeactivateRangedPath;
-  end;
+  private FHashFit_h4ZTYULTS: THashFit; public property HashFit: THashFit read FHashFit_h4ZTYULTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombatPlayer (instance size 28, VMT 00412F78)
     $0C FAuto; $0D FEndTurn; $0E FIndex; $10 FLastX; $14 FLastY; $18 FLastUnit. }
@@ -595,7 +595,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FIndex: Shortint; { $0E }
     FReserved0F: Byte; FLastX, FLastY: Integer; FLastUnit: TTacticalCombatUnit; { $10, $14, $18 }
     procedure SetAuto(Value: Boolean);
-  end;
+  private FHashFit_h0FUOTZRT: THashFit; public property HashFit: THashFit read FHashFit_h0FUOTZRT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombatPlayerList (instance size 8, VMT 0041304C)
     $04 FPlayers. }
@@ -681,7 +681,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure SelectNextUnit(Forward: Boolean);
     procedure GetUnitLocation(U: TAbstractUnit; var X, Y, L: Shortint);
     procedure Surrender(Mode: Shortint);
-  end;
+  private FHashFit_h1PNMNXQR: THashFit; public property HashFit: THashFit read FHashFit_h1PNMNXQR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombat (instance size 80, VMT 00413314)
     Inherited combat layout; $4C FHostPlayer. }
@@ -697,7 +697,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Finalize; override;
     procedure Deactivate; override;
     function ValidateWallCombat: Boolean;
-  end;
+  private FHashFit_h2NMPWQOM: THashFit; public property HashFit: THashFit read FHashFit_h2NMPWQOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRndTacHsm (instance size 3708, VMT 0041340C)
     $04 FItems; $08 FRandomTerrain; $0C neighbor weights; $5C terrain weights;
@@ -721,7 +721,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure PlaceCombatUnits;
     procedure SetupUnit(Side: TCombatSideIndex; Index: Integer; var Direction: Integer);
     procedure InitTables;
-  end;
+  private FHashFit_h1LOXJSTU: THashFit; public property HashFit: THashFit read FHashFit_h1LOXJSTU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
   X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
 procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;

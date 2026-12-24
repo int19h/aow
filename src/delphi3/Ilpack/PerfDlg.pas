@@ -12,7 +12,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
   GFXE, ImageLib, Buttons;
 
-type
+type THashFit = record end;
   TPerformanceThread = class;
 
   { PerfDlg.TPerformanceDlg (instance size 564): +$1DC the components, +$224 FImage (the image
@@ -51,7 +51,7 @@ type
     constructor CreateDialog(AOwner: TComponent; AImage: TLibraryImage);
     destructor Destroy; override;
     property PixelFormatID: Integer read FPixelFormatID write SetPixelFormatID;
-  end;
+  private FHashFit_h2YKZSTOM: THashFit; public property HashFit: THashFit read FHashFit_h2YKZSTOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { PerfDlg.TPerformanceThread (instance size 100): +$28 FImage, +$2C FImageLibrary (copies of
     the image, up to 256 KB of them, drawn in turn when the dialog's "clear cache" box is

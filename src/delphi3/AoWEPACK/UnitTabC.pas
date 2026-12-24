@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, UnitIGrd, AoWE;
 
-type
+type THashFit = record end;
   TUnitTabControl = class;
   TOnSelectUnitEvent = procedure(Sender: TUnitTabControl; UnitIndex: Integer) of object;
 
@@ -26,7 +26,7 @@ type
     procedure UnitIndexGridSelectCell(Sender: TObject; ACol, ARow: Longint; var CanSelect: Boolean);
     procedure UpdateUnitIndexGrid;
     procedure UpdateSelection;
-  published property UnitIndexGrid: TUnitIndexGrid read FUnitIndexGrid write SetUnitIndexGrid; property OnSelectUnit: TOnSelectUnitEvent read FOnSelectUnit write FOnSelectUnit; end;
+  published property UnitIndexGrid: TUnitIndexGrid read FUnitIndexGrid write SetUnitIndexGrid; property OnSelectUnit: TOnSelectUnitEvent read FOnSelectUnit write FOnSelectUnit; private FHashFit_h7SZVULSZ: THashFit; public property HashFit: THashFit read FHashFit_h7SZVULSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

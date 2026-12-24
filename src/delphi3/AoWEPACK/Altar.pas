@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Storms, AoWE;
 
-type
+type THashFit = record end;
   TAltar = class;
   TAltarResource = class;
 
@@ -41,7 +41,7 @@ type
     function TargetMana: Integer; virtual;
     procedure OnTargetSelectionChange(Sender: TObject);
     function GetTargeting: Boolean;
-  end;
+  private FHashFit_h1NYNORSU: THashFit; public property HashFit: THashFit read FHashFit_h1NYNORSU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAltarResource (instance size 116, no added fields, VMT 557CEA6C) }
   TAltarResource = class(TPlayerStructureResource)

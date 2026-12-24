@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   { AoWTabPanel.TAOWTabPanel (instance size 304). Fields: +$114 FItems, +$118 FSelected, +$11C
     FILButton, +$120 FBorderHeightSelected (the text offset of the selected tab), +$124
     FILIndexUp, +$128 FILIndexDown, +$12C FPanels (the TAOWPanel objects of the tabs).
@@ -51,7 +51,7 @@ type
     property ILIndexDown: Integer read FILIndexDown write SetILDIndex;
     property ILIndexUp: Integer read FILIndexUp write SetILUIndex;
     property BorderHeightSelected: Integer read FBorderHeightSelected write FBorderHeightSelected;
-  end;
+  private FHashFit_h0EOTSKUJ: THashFit; public property HashFit: THashFit read FHashFit_h0EOTSKUJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

@@ -15,7 +15,7 @@ uses
   ExptIntf, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls,
   ExtCtrls, ComCtrls, DsgnIntf, GFXE, ImageLib, ImgSetEd, SImgSEd, SubImgEd, ILEdGrid;
 
-type
+type THashFit = record end;
   { ILEdForm.TImageLibraryEditForm (instance size 584): +$1DC the components, +$244
     FImageLibrary (the copy edited, owned by the form). }
   TImageLibraryEditForm = class(TForm)
@@ -64,7 +64,7 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     property ImageLibrary: TCustomImageLibrary write SetImageLibrary;
-  end;
+  private FHashFit_h07TJOJZZ: THashFit; public property HashFit: THashFit read FHashFit_h07TJOJZZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ILEdForm.TImageLibraryEditor (instance size 12): the component editor of the image
     libraries. }

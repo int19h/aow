@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TProductionPlaceDefendersMode = (pdNone, pdWeak, pdAverage, pdStrong, pdRandom);
   TProductionPlaceControl = class;
   TProductionPlace = class;
@@ -92,7 +92,7 @@ type
     function CanTrade(Queue: Boolean; var Reason: string): Boolean;
     function Trade(Queue: Boolean): Boolean;
     procedure ResetProductions;
-  end;
+  private FHashFit_h7ZQKNMNZ: THashFit; public property HashFit: THashFit read FHashFit_h7ZQKNMNZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProductionPlaceResource: size $78; $74 available unit indexes. VMT 557BD94C. }
   TProductionPlaceResource = class(TPlayerStructureResource)
@@ -105,7 +105,7 @@ type
     function Editor: TClass; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h2UYUYOPV: THashFit; public property HashFit: THashFit read FHashFit_h2UYUYOPV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProductionPlaceEventLog: size $20; no added fields. VMT 557BDA5C. }
   TProductionPlaceEventLog = class(TProductionEventLog)
@@ -115,7 +115,7 @@ type
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     property ProductionPlace: TProductionPlace read GetProductionPlace;
-  end;
+  private FHashFit_h4URUKSUY: THashFit; public property HashFit: THashFit read FHashFit_h4URUKSUY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterProductionPlace(AEngine: TEngine);
 

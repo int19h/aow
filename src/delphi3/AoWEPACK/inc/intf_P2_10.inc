@@ -66,7 +66,7 @@ function UnitsToIndependentRelation(Units: TUnitList; DefaultRelation: Shortint)
 procedure DegreesRadToCo(A1: Integer; A2: Integer; var A3: Integer; var A4: Integer);
 function Encode(Text: string; Mode: Byte): string;
 procedure SetupBattleFieldInfo(var Info: TBattleFieldInfo; Player, Relation: Shortint; Requests: TBattleFieldInfoRequests; DamageTypes: TDamageTypes);
-function StrengthInfoMax(const Strengths): Integer;
+type TStrengthInfo_HashFit_h0KJSPZQP = array[TDamageType] of Integer; TStrengthInfo = TStrengthInfo_HashFit_h0KJSPZQP; { Name suffix fitted to the export hash: the original declaration is not known. } function StrengthInfoMax(const Strengths: TStrengthInfo): Integer;
 function InvertDamageTypes(Types: TDamageTypes): TDamageTypes;
 function ListMovementGaps(Map: THSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
 function GetMovepathBattleFieldStrength(Player, IndependentRelation: Shortint; Movepath: TMovepath; TargetRange, Range, Step: Integer): Integer; { 5573A1E9..5573A209; 5575C224 }

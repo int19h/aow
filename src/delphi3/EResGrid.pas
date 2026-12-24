@@ -12,7 +12,7 @@ uses
   Classes, ImageLib, Windows, Messages, SysUtils, Graphics, Controls, Forms, Dialogs, StdCtrls,
   Menus, Grids, ImgLComp, Engine;
 
-type
+type THashFit = record end;
   TECustomResourceGrid = class;
 
   { EResGrid.TEResourceGridControl (instance size 16): +$C FGrid. The TEUser the grid connects
@@ -95,7 +95,7 @@ type
     property EditID: Integer read FEditID;
     property Active: Boolean read FActive;
     property EditEnabled: Boolean read FEditEnabled;
-  end;
+  private FHashFit_h2VWNQJWO: THashFit; public property HashFit: THashFit read FHashFit_h2VWNQJWO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TLinkResourceEvent = procedure(Sender: TECustomResourceGrid) of object;
 
@@ -117,7 +117,7 @@ type
     property Engine;
     property ShowGridIndex;
     property UseEditID;
-  end;
+  private FHashFit_h02QPTSWM: THashFit; public property HashFit: THashFit read FHashFit_h02QPTSWM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

@@ -65,7 +65,7 @@ const
   DDGFS_ISFLIPDONE = $00000002;
   DDSCL_NORMAL = $00000008;
 
-type
+type THashFit = record end;
   PWord = ^Word;
 
   { DirectDraw structures (ddraw.h layout) }
@@ -156,7 +156,7 @@ type
   IDirectDrawSurface = interface;
   IDirectDrawPalette = interface;
   IDirectDrawClipper = interface;
-
+  PSurfaceCallback_HashFit_h7QOPRPSZ = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectDraw = interface(IUnknown)
     function Compact: HResult; stdcall;
     function CreateClipper(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
@@ -164,7 +164,7 @@ type
     function CreateSurface(const lpDDSurfaceDesc: TDDSurfaceDesc; var lplpDDSurface: IDirectDrawSurface; pUnkOuter: IUnknown): HResult; stdcall;
     function DuplicateSurface(lpDDSurface: IDirectDrawSurface; out lplpDupDDSurface: IDirectDrawSurface): HResult; stdcall;
     function EnumDisplayModes(dwFlags: Cardinal; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
-    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
+    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: PSurfaceCallback_HashFit_h7QOPRPSZ): HResult; stdcall;
     function FlipToGDISurface: HResult; stdcall;
     function GetCaps(lpDDDriverCaps: Pointer; lpDDHELCaps: Pointer): HResult; stdcall;
     function GetDisplayMode(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
@@ -179,7 +179,7 @@ type
     function SetDisplayMode(dwWidth, dwHeight, dwBpp: Cardinal): HResult; stdcall;
     function WaitForVerticalBlank(dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
   end;
-
+  PSurfaceCallback_HashFit_h4ZNYZMMQ = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectDraw2 = interface(IUnknown)
     function Compact: HResult; stdcall;
     function CreateClipper(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
@@ -187,7 +187,7 @@ type
     function CreateSurface(const lpDDSurfaceDesc: TDDSurfaceDesc; var lplpDDSurface: IDirectDrawSurface; pUnkOuter: IUnknown): HResult; stdcall;
     function DuplicateSurface(lpDDSurface: IDirectDrawSurface; out lplpDupDDSurface: IDirectDrawSurface): HResult; stdcall;
     function EnumDisplayModes(dwFlags: Cardinal; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
-    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
+    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: PSurfaceCallback_HashFit_h4ZNYZMMQ): HResult; stdcall;
     function FlipToGDISurface: HResult; stdcall;
     function GetCaps(lpDDDriverCaps: Pointer; lpDDHELCaps: Pointer): HResult; stdcall;
     function GetDisplayMode(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
@@ -255,12 +255,12 @@ type
     function UpdateOverlayDisplay(dwFlags: Cardinal): HResult; stdcall;
     function UpdateOverlayZOrder(dwFlags: Cardinal; lpDDSReference: IDirectDrawSurface): HResult; stdcall;
   end;
-
+  PDDBltBatch_HashFit_h3MUZNKNO = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectDrawSurface2 = interface(IUnknown)
     function AddAttachedSurface(lpDDSAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
     function AddOverlayDirtyRect(const lpRect: TRect): HResult; stdcall;
     function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwFlags: Cardinal; lpDDBltFx: PDDBltFX): HResult; stdcall;
-    function BltBatch(lpDDBltBatch: Pointer; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
+    function BltBatch(lpDDBltBatch: PDDBltBatch_HashFit_h3MUZNKNO; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
     function BltFast(dwX, dwY: Cardinal; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwTrans: Cardinal): HResult; stdcall;
     function DeleteAttachedSurface(dwFlags: Cardinal; lpDDSAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
     function EnumAttachedSurfaces(lpContext: Pointer; lpEnumSurfacesCallback: Pointer): HResult; stdcall;
@@ -294,12 +294,12 @@ type
     function PageLock(dwFlags: Cardinal): HResult; stdcall;
     function PageUnlock(dwFlags: Cardinal): HResult; stdcall;
   end;
-
+  PDDBltBatch_HashFit_h9SLJTSJY = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectDrawSurface3 = interface(IUnknown)
     function AddAttachedSurface(lpDDSAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
     function AddOverlayDirtyRect(const lpRect: TRect): HResult; stdcall;
     function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwFlags: Cardinal; lpDDBltFx: PDDBltFX): HResult; stdcall;
-    function BltBatch(lpDDBltBatch: Pointer; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
+    function BltBatch(lpDDBltBatch: PDDBltBatch_HashFit_h9SLJTSJY; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
     function BltFast(dwX, dwY: Cardinal; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwTrans: Cardinal): HResult; stdcall;
     function DeleteAttachedSurface(dwFlags: Cardinal; lpDDSAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
     function EnumAttachedSurfaces(lpContext: Pointer; lpEnumSurfacesCallback: Pointer): HResult; stdcall;
@@ -334,15 +334,15 @@ type
     function PageUnlock(dwFlags: Cardinal): HResult; stdcall;
     function SetSurfaceDesc(const lpDDSD: TDDSurfaceDesc; dwFlags: Cardinal): HResult; stdcall;
   end;
-
-  IDirectDrawColorControl = interface(IUnknown)
-    function GetColorControls(lpColorControl: Pointer): HResult; stdcall;
+  PDDColorControl_HashFit_h4UPWOMNK = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
+  PDDEnumCallback_HashFit_h4LWJPKMM = ^Byte; IDirectDrawColorControl = interface(IUnknown)
+    function GetColorControls(lpColorControl: PDDColorControl_HashFit_h4UPWOMNK): HResult; stdcall;
     function SetColorControls(lpColorControl: Pointer): HResult; stdcall;
   end;
 
 var
   DirectDrawCreate: function(lpGUID: PGUID; out lplpDD: IDirectDraw; pUnkOuter: IUnknown): HResult; stdcall;
-  DirectDrawEnumerate: function(lpCallback: Pointer; lpContext: Pointer): HResult; stdcall;
+  DirectDrawEnumerate: function(lpCallback: PDDEnumCallback_HashFit_h4LWJPKMM; lpContext: Pointer): HResult; stdcall;
   DirectDrawCreateClipper: function(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
 
 type
@@ -367,12 +367,12 @@ type
     function Remap(NewPixelFormatID: Integer): HResult;
     function GetNearestColor(Color: TColor): Integer;
     function Compare(Palette: TGFXEPalette): Boolean;
-  end;
+  private FHashFit_h1XVVUKWR: THashFit; public property HashFit: THashFit read FHashFit_h1XVVUKWR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { The description of a locked surface (60 bytes): Width, Height, BitCount, Pitch, ClipRect,
     Data, Palette, PixelFormatID, RMask, GMask, BMask, AMask }
   PSurfaceDesc = ^TSurfaceDesc;
-  TSurfaceDesc = record
+  THashFit_h00UNRNJU = record end; TSurfaceDesc = record
     Width: Integer;
     Height: Integer;
     BitCount: Integer;
@@ -385,7 +385,7 @@ type
     GMask: Integer;
     BMask: Integer;
     AMask: Integer;
-  end;
+  HashFit: THashFit_h00UNRNJU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TSurface (instance size 4): the abstract surface; GetWidth and GetHeight are abstract.
     VMT: GetColor, GetPixelInfo, GetWidth, GetHeight, GetPixelFormatID, Blt, BltClipped,
@@ -414,7 +414,7 @@ type
     property Width: Integer read GetWidth;
     property Height: Integer read GetHeight;
     property PixelFormatID: Integer read GetPixelFormatID;
-  end;
+  private FHashFit_h5XVTPSWN: THashFit; public property HashFit: THashFit read FHashFit_h5XVTPSWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDataSurface (instance size 44): a surface in memory. +4 FWidth, +8 FHeight, +$C FMem,
     +$10 FData (FMem aligned to 8), +$14 FBitCount (Byte), +$18 FPitch, +$1C FPixelFormatID,
@@ -446,7 +446,7 @@ type
     property Data: Pointer read FData;
     property Pitch: Integer read FPitch;
     property Palette: TGFXEPalette read FPalette write SetPalette;
-  end;
+  private FHashFit_h3RLUPTYL: THashFit; public property HashFit: THashFit read FHashFit_h3RLUPTYL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDIBSurface (instance size 1100): a DIB section of any format (8, 16 or 24 bit). +4
     FHandle, +8 FWidth, +$C FHeight, +$10 FMem, +$14 FBits, +$18 FPitch, +$1C FPixelFormatID,
@@ -482,7 +482,7 @@ type
     property Bits: Pointer read FBits;
     property Pitch: Integer read FPitch;
     property Palette: TGFXEPalette read FPalette;
-  end;
+  private FHashFit_h2NWOOPOX: THashFit; public property HashFit: THashFit read FHashFit_h2NWOOPOX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDIB08Surface (instance size 1092): an 8 bit bitmap in memory (bottom-up: the pitch is
     negative). +4 FWidth, +8 FHeight, +$C FMem, +$10 FBits, +$14 FPitch, +$18 FInfo (header and
@@ -512,7 +512,7 @@ type
     function Cls(Color: TColor): HResult; override;
     procedure SetPalette(Palette: TGFXEPalette);
     property Palette: TGFXEPalette read FPalette write SetPalette;
-  end;
+  private FHashFit_h01KNYVLZ: THashFit; public property HashFit: THashFit read FHashFit_h01KNYVLZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDIB16Surface (instance size 80): a 16 bit DIB section (555 or 565). +4 FHandle, +8
     FWidth, +$C FHeight, +$10 FBits, +$14 FPitch, +$18 FPixelFormatID, +$1C FInfo, +$44 FMasks. }
@@ -541,7 +541,7 @@ type
     function Resize(AWidth, AHeight: Integer): HResult; override;
     property Handle: HBITMAP read FHandle;
     property PixelFormatID: Integer read FPixelFormatID write SetPixelFormatID;
-  end;
+  private FHashFit_h8UOKRTZR: THashFit; public property HashFit: THashFit read FHashFit_h8UOKRTZR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDIB24Surface (instance size 64): a 24 bit DIB section. +4 FHandle, +8 FWidth, +$C
     FHeight, +$10 FBits, +$14 FPitch, +$18 FInfo. }
@@ -566,7 +566,7 @@ type
     function Unlock: HResult; override;
     function Resize(AWidth, AHeight: Integer): HResult; override;
     property Handle: HBITMAP read FHandle;
-  end;
+  private FHashFit_h01JJLOZX: THashFit; public property HashFit: THashFit read FHashFit_h01JJLOZX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDIB32Surface (instance size 64): a 32 bit bitmap in memory (bottom-up). +4 FWidth, +8
     FHeight, +$C FMem, +$10 FBits, +$14 FPitch, +$18 FInfo. }
@@ -589,7 +589,7 @@ type
     function Unlock: HResult; override;
     function Cls(Color: TColor): HResult; override;
     function Resize(AWidth, AHeight: Integer): HResult; override;
-  end;
+  private FHashFit_h5SNQJYPV: THashFit; public property HashFit: THashFit read FHashFit_h5SNQJYPV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TGDISurface (instance size 8): a window drawn through GDI. +4 FHandle. Two more
     virtuals: GetHandle, SetHandle. }
@@ -607,7 +607,7 @@ type
     function Resize(AWidth, AHeight: Integer): HResult; override;
     function Cls(Color: TColor): HResult; override;
     property Handle: HWND read GetHandle write SetHandle;
-  end;
+  private FHashFit_h6PZQORXZ: THashFit; public property HashFit: THashFit read FHashFit_h6PZQORXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDDrawSurfaceStatus = set of (ssVideoMemory, ssLocked, ssPrimary, ssCreated, ssComplex);
   TDDSCreationFlags = set of (cfVideoMemory, cfSystemMemory);
@@ -648,7 +648,7 @@ type
     property Status: TDDrawSurfaceStatus read FStatus;
     property CreationFlags: TDDSCreationFlags read FCreationFlags;
     property OnSurfaceLost: TNotifyEvent read FOnSurfaceLost write FOnSurfaceLost;
-  end;
+  private FHashFit_h6QKQWJOK: THashFit; public property HashFit: THashFit read FHashFit_h6QKQWJOK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TRectangle (instance size 20): +4 Rect. }
   TRectangle = class(TObject)
@@ -656,7 +656,7 @@ type
     Rect: TRect;
     constructor Create(ALeft, ATop, ARight, ABottom: Integer);
     constructor CreateRect(const R: TRect);
-  end;
+  private FHashFit_h8YKVYURY: THashFit; public property HashFit: THashFit read FHashFit_h8YKVYURY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TRectangleList (instance size 16): a TList of TRectangle, owning them. }
   TRectangleList = class(TList)
@@ -686,7 +686,7 @@ type
     property Align;
     property OnDraw: TOnDrawRectEvent read FOnDraw write FOnDraw;
     property EraseBkgndEnabled: Boolean read FEraseBkgndEnabled write FEraseBkgndEnabled;
-  end;
+  private FHashFit_h6TTWMYLQ: THashFit; public property HashFit: THashFit read FHashFit_h6TTWMYLQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TImageFile (instance size 4): an image file format, all class functions. }
   TImageFile = class(TObject)
@@ -697,7 +697,7 @@ type
     class function GetPixelFormatID(const FileName: string): Integer; virtual; abstract;
     class function CreateSurface(const FileName: string): TSurface; virtual; abstract;
     class function LoadToSurfaceDesc(const FileName: string; var SD: TSurfaceDesc; X, Y: Integer): HResult; virtual; abstract;
-  end;
+  private FHashFit_h9UPVVZXT: THashFit; public property HashFit: THashFit read FHashFit_h9UPVVZXT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TImageFileClass = class of TImageFile;
 
   { GFXE.TOpenImageFileDialog (instance size 144): a TOpenDialog whose filter lists the
@@ -715,7 +715,7 @@ type
     PixelFormatID: Integer;
     Width: Integer;
     Height: Integer;
-  end;
+  private FHashFit_h5JPSNZQX: THashFit; public property HashFit: THashFit read FHashFit_h5JPSNZQX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TDisplayModeList (instance size 8): +4 FList. }
   TDisplayModeList = class(TObject)
@@ -744,7 +744,7 @@ type
     procedure Initialize(ABits: Integer; ATable: Pointer);
     property Bits: Integer read FBits;
     property Table: Pointer read FTable;
-  end;
+  private FHashFit_h2UJTKPQZ: THashFit; public property HashFit: THashFit read FHashFit_h2UJTKPQZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TBlendTable5Bit (instance size 1036): +$C Table (32 x 32 bytes). }
   TBlendTable5Bit = class(TBlendTable)
@@ -753,7 +753,7 @@ type
     constructor Create;
     procedure Assign(Source: TBlendTable); override;
     function Copy: TBlendTable; override;
-  end;
+  private FHashFit_h4ZVRTWUY: THashFit; public property HashFit: THashFit read FHashFit_h4ZVRTWUY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GFXE.TBlendTableList (instance size 8): +4 FList. }
   TBlendTableList = class(TObject)
@@ -787,9 +787,9 @@ type
     function GenerateLookupTables(Bits: Integer; Proc: TGenerateBlendTableProc; Count: Integer): Boolean;
     property Tables: TBlendTableList read FTables;
     property LookupTables[Index: Integer]: TBlendTable read GetLookupTables;
-  end;
+  private FHashFit_h2VWYWWQO: THashFit; public property HashFit: THashFit read FHashFit_h2VWYWWQO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
-  TBltRectProc = procedure(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
+  TBltRectProc_HashFit_h07NYYTPZ = procedure(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal; TBltRectProc = TBltRectProc_HashFit_h07NYYTPZ; PBlendTableBits_HashFit_h07RYZYLW = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 var
   AlphaBlendTable: TLookupBlendTableCollection100;
@@ -861,12 +861,12 @@ procedure GenerateAlphaBlendTable(Table: TBlendTable; Alpha: Single);
 procedure GenerateIntensityBlendTable(Table: TBlendTable; Intensity: Single);
 procedure GenerateShadowBlendTable(Table: TBlendTable; Shadow: Single);
 procedure GenerateBrightenBlendTable(Table: TBlendTable; Brighten: Single);
-procedure BlendSurface555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: Pointer); pascal;
-procedure BlendSurface565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: Pointer); pascal;
-procedure BlendColorKey555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: Pointer); pascal;
-procedure BlendColorKey565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: Pointer); pascal;
-procedure BlendStretched555(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: Pointer); pascal;
-procedure BlendStretched565(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: Pointer); pascal;
+procedure BlendSurface555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
+procedure BlendSurface565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
+procedure BlendColorKey555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
+procedure BlendColorKey565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
+procedure BlendStretched555(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
+procedure BlendStretched565(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 
 function GetErrorMsg(ErrorCode: HResult): string;
 procedure SaveGFXESettingsToStream(Stream: TStream);
@@ -8140,7 +8140,7 @@ end;
   565 loses its low bit) indexes the 32 x 32 table. Two pixels per step when the destination
   is dword aligned. }
 
-procedure BlendSurface555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: Pointer); pascal;
+procedure BlendSurface555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12: Integer;
 asm
@@ -8355,7 +8355,7 @@ asm
         pop     ebx
 end;
 
-procedure BlendSurface565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: Pointer); pascal;
+procedure BlendSurface565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12: Integer;
 asm
@@ -8573,7 +8573,7 @@ asm
         pop     ebx
 end;
 
-procedure BlendColorKey555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: Pointer); pascal;
+procedure BlendColorKey555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15: Integer;
 asm
@@ -8928,7 +8928,7 @@ asm
         pop     ebx
 end;
 
-procedure BlendColorKey565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: Pointer); pascal;
+procedure BlendColorKey565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; ColorKey: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14, L15: Integer;
 asm
@@ -9287,7 +9287,7 @@ asm
         pop     ebx
 end;
 
-procedure BlendStretched555(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: Pointer); pascal;
+procedure BlendStretched555(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5: Integer;
 asm
@@ -9364,7 +9364,7 @@ asm
         pop     ebx
 end;
 
-procedure BlendStretched565(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: Pointer); pascal;
+procedure BlendStretched565(RowTable, ColTable: Pointer; Dst: Pointer; DstPitch, Width, Height: Integer; Table: PBlendTableBits_HashFit_h07RYZYLW); pascal;
 var
   L1, L2, L3, L4, L5: Integer;
 asm

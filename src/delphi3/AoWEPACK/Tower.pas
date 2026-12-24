@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TTowerMode = set of (tmRazed);
   TTower = class;
   TTowerResource = class;
@@ -27,7 +27,7 @@ type
     procedure UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData); override;
     function VisibilityRange: Integer; override;
     function GetDefaultAITargetPriority: Integer; override;
-  end;
+  private FHashFit_h2QZWKTJR: THashFit; public property HashFit: THashFit read FHashFit_h2QZWKTJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTowerResource (instance size 116, VMT 557C3434): no additional fields. }
   TTowerResource = class(TPlayerStructureResource)

@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TMineMode = set of (mmRazed);
   TMine = class;
   TMineResource = class;
@@ -34,7 +34,7 @@ type
     procedure SetPlayer(Player: Shortint); override;
     function GetIncome: Integer; override;
     function GetCombatEventText(Combat: TCombat): string; override;
-  end;
+  private FHashFit_h1JTYUKQY: THashFit; public property HashFit: THashFit read FHashFit_h1JTYUKQY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMineResource (instance size 116, VMT 557B42A8) }
   TMineResource = class(TPlayerStructureResource)

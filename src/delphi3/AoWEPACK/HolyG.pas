@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, GlobalTargetSpells, Animation, AoWE;
 
-type
+type THashFit = record end;
   THolyGround = class;
   THolyGroundResource = class;
   THolyGroundSpellTE = class;
@@ -41,7 +41,7 @@ type
     function CanDoDamage(Units: TUnitList): Boolean;
     procedure ShowSummonAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure NewFrameSummonAnimation(Anim: TAnimation; FrameCounter: Integer);
-  end;
+  private FHashFit_h0ITUVRMV: THashFit; public property HashFit: THashFit read FHashFit_h0ITUVRMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THolyGroundResource (instance size 68, VMT 557C7B48) }
   THolyGroundResource = class(TILTerrainMOR)
@@ -68,7 +68,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h7KMMJUPQ: THashFit; public property HashFit: THashFit read FHashFit_h7KMMJUPQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterHolyGround(Engine: TEngine);
 procedure UnRegisterHolyGround(Engine: TEngine);

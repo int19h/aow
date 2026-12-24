@@ -50,7 +50,7 @@ type
 
   { AVISTREAMINFOA (140 bytes) }
   PAVIStreamInfo = ^TAVIStreamInfo;
-  TAVIStreamInfo = record
+  THashFit_h8STZPLMO = record end; TAVIStreamInfo = record
     fccType: DWORD;
     fccHandler: DWORD;
     dwFlags: DWORD;
@@ -69,11 +69,11 @@ type
     dwEditCount: DWORD;
     dwFormatChangeCount: DWORD;
     szName: array[0..63] of Char;
-  end;
+  HashFit: THashFit_h8STZPLMO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AVIFILEINFOA (108 bytes) }
   PAVIFileInfo = ^TAVIFileInfo;
-  TAVIFileInfo = record
+  THashFit_h03TTOYUU = record end; TAVIFileInfo = record
     dwMaxBytesPerSec: DWORD;
     dwFlags: DWORD;
     dwCaps: DWORD;
@@ -86,11 +86,11 @@ type
     dwLength: DWORD;
     dwEditCount: DWORD;
     szFileType: array[0..63] of Char;
-  end;
+  HashFit: THashFit_h03TTOYUU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AVICOMPRESSOPTIONS }
   PAVICompressOptions = ^TAVICompressOptions;
-  TAVICompressOptions = record
+  THashFit_h0MYSRJYJ = record end; TAVICompressOptions = record
     fccType: DWORD;
     fccHandler: DWORD;
     dwKeyFrameEvery: DWORD;
@@ -102,13 +102,13 @@ type
     lpParms: Pointer;
     cbParms: DWORD;
     dwInterleaveEvery: DWORD;
-  end;
-
+  HashFit: THashFit_h0MYSRJYJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  PStreamFormat_HashFit_h07MWXNYP = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IAVIStream = interface(IUnknown)
     function Create(lParam1, lParam2: Longint): HResult; stdcall;
     function Info(var psi: TAVIStreamInfo; lSize: Longint): HResult; stdcall;
     function FindSample(lPos, lFlags: Longint): Longint; stdcall;
-    function ReadFormat(lPos: Longint; lpFormat: Pointer; var lpcbFormat: Longint): HResult; stdcall;
+    function ReadFormat(lPos: Longint; lpFormat: PStreamFormat_HashFit_h07MWXNYP; var lpcbFormat: Longint): HResult; stdcall;
     function SetFormat(lPos: Longint; lpFormat: Pointer; cbFormat: Longint): HResult; stdcall;
     function Read(lStart, lSamples: Longint; lpBuffer: Pointer; cbBuffer: Longint;
       plBytes, plSamples: PLongint): HResult; stdcall;
@@ -119,35 +119,38 @@ type
     function WriteData(fcc: DWORD; lp: Pointer; cb: Longint): HResult; stdcall;
     function SetInfo(var lpInfo: TAVIStreamInfo; cbInfo: Longint): HResult; stdcall;
   end;
-
+  PPasteStream_HashFit_h0NWMQZUR = ^IAVIStream; { Name suffix fitted to the export hash: the original declaration is not known. }
   IAVIEditStream = interface(IUnknown)
     function Cut(var plStart, plLength: Longint; var ppResult: IAVIStream): HResult; stdcall;
     function Copy(var plStart, plLength: Longint; var ppResult: IAVIStream): HResult; stdcall;
-    function Paste(var plPos, plLength: Longint; pstream: IAVIStream; lStart, lEnd: Longint): HResult; stdcall;
+    function Paste(var plPos, plLength: Longint; pstream: PPasteStream_HashFit_h0NWMQZUR; lStart, lEnd: Longint): HResult; stdcall;
     function Clone(var ppResult: IAVIStream): HResult; stdcall;
     function SetInfo(var lpInfo: TAVIStreamInfo; cbInfo: Longint): HResult; stdcall;
   end;
-
+  PFileData_HashFit_h2ULPJXQO = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IAVIFile = interface(IUnknown)
     function Info(var pfi: TAVIFileInfo; lSize: Longint): HResult; stdcall;
     function GetStream(var ppStream: IAVIStream; fccType: DWORD; lParam: Longint): HResult; stdcall;
     function CreateStream(var ppStream: IAVIStream; var psi: TAVIStreamInfo): HResult; stdcall;
-    function WriteData(ckid: DWORD; lpData: Pointer; cbData: Longint): HResult; stdcall;
+    function WriteData(ckid: DWORD; lpData: PFileData_HashFit_h2ULPJXQO; cbData: Longint): HResult; stdcall;
     function ReadData(ckid: DWORD; lpData: Pointer; var lpcbData: Longint): HResult; stdcall;
     function EndRecord: HResult; stdcall;
     function DeleteStream(fccType: DWORD; lParam: Longint): HResult; stdcall;
   end;
-
+  PFrameBits_HashFit_h8KNNZKNL = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IGetFrame = interface(IUnknown)
     function GetFrame(lPos: Longint): Pointer; stdcall;
     function BeginExtraction(lStart, lEnd, lRate: Longint): HResult; stdcall;
     function EndExtraction: HResult; stdcall;
-    function SetFormat(lpbi: PBitmapInfoHeader; lpBits: Pointer; x, y, dx, dy: Integer): HResult; stdcall;
+    function SetFormat(lpbi: PBitmapInfoHeader; lpBits: PFrameBits_HashFit_h8KNNZKNL; x, y, dx, dy: Integer): HResult; stdcall;
   end;
 
   PAVIFile = ^IAVIFile;
   PAVIStream = ^IAVIStream;
   PGetFrame = ^IGetFrame;
+  PReadData_HashFit_h3SPJMMJK = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
+  PSaveStreams_HashFit_h6JWYZULV = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
+  PSaveOptions_HashFit_h2QZJSUMY = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 const
   IID_IAVIFile: TGUID = '{00020020-0000-0000-C000-000000000046}';
@@ -180,7 +183,7 @@ var
     var psi: TAVIStreamInfo): HResult; stdcall;
   AVIFileWriteData: function(pfile: PAVIFile; ckid: DWORD; lpData: Pointer;
     cbData: Longint): HResult; stdcall;
-  AVIFileReadData: function(pfile: PAVIFile; ckid: DWORD; lpData: Pointer;
+  AVIFileReadData: function(pfile: PAVIFile; ckid: DWORD; lpData: PReadData_HashFit_h3SPJMMJK;
     var lpcbData: Longint): HResult; stdcall;
   AVIFileEndRecord: function(pfile: PAVIFile): HResult; stdcall;
   AVIStreamAddRef: function(pavi: PAVIStream): ULONG; stdcall;
@@ -216,9 +219,9 @@ var
     pfile: PAVIStream; lpOptions: PAVICompressOptions): HResult; stdcall;
   AVISaveV: function(szFile: PChar; pclsidHandler: PCLSID; lpfnCallback: Pointer; nStreams: Integer;
     ppavi: IAVIStream; plpOptions: Pointer): HResult; stdcall;
-  AVISaveOptions: function(Wnd: HWND; uiFlags: UINT; nStreams: Integer; ppavi: Pointer;
+  AVISaveOptions: function(Wnd: HWND; uiFlags: UINT; nStreams: Integer; ppavi: PSaveStreams_HashFit_h6JWYZULV;
     plpOptions: Pointer): BOOL; stdcall;
-  AVISaveOptionsFree: function(nStreams: Integer; plpOptions: Pointer): HResult; stdcall;
+  AVISaveOptionsFree: function(nStreams: Integer; plpOptions: PSaveOptions_HashFit_h2QZJSUMY): HResult; stdcall;
   AVIMakeFileFromStreams: function(var ppfile: PAVIFile; nStreams: Integer;
     papStreams: PAVIStream): HResult; stdcall;
   AVIMakeCompressedStream: function(var ppsCompressed: IAVIStream; ppsSource: IAVIStream;

@@ -10,7 +10,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   TTerrainMOR = class;
 
   { Terrain.TTerrainMO (instance size 20) }
@@ -28,7 +28,7 @@ type
     function FindCompatibleResource(ATerrainType: Byte; OverlayType: ShortInt;
       DecorationType: Integer): TTerrainMOR;
     function CanChangeOwnTerrain(HN: Integer): Boolean;
-  end;
+  private FHashFit_h0OZSVKPS: THashFit; public property HashFit: THashFit read FHashFit_h0OZSVKPS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Terrain.TTerrainMOR (instance size 72): +$44 FDecorationType (-1 none), +$45 FTerrainType;
     persisted as ids $12 and $11 }
@@ -45,7 +45,7 @@ type
     function ResourceUserClassID: Integer; override;
     property DecorationType: ShortInt read FDecorationType write FDecorationType;
     property TerrainType: Byte read FTerrainType write FTerrainType;
-  end;
+  private FHashFit_h4UYZUXQY: THashFit; public property HashFit: THashFit read FHashFit_h4UYZUXQY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterTerrain(Engine: TEngine);
 

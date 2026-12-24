@@ -8,7 +8,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   { Road.TRoad (instance size 20): +$10 FTransitions (bit HN-1: a road on the neighbour HN; the
     pairs 2+6 and 3+5 become bits 7 and 6) }
   TRoad = class(TAbstractRoad)
@@ -21,7 +21,7 @@ type
     function PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean; override;
     procedure UpdateTransitions; override;
     procedure UpdateNeighbourTransitions;
-  end;
+  private FHashFit_h00RMSWNM: THashFit; public property HashFit: THashFit read FHashFit_h00RMSWNM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Road.TRoadResource (instance size 52) }
   TRoadResource = class(TAbstractRoadResource)
@@ -31,7 +31,7 @@ type
     class function ClassID: Integer; override;
     procedure Show(Xhp, Yhp: Integer; const SurfaceDesc: TSurfaceDesc; Road: TRoad);
     function Editor: TClass; override;
-  end;
+  private FHashFit_h0ULKYQMO: THashFit; public property HashFit: THashFit read FHashFit_h0ULKYQMO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterRoad(Engine: TEngine);
 

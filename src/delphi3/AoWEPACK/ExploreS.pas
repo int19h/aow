@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TDefendersArmy = class;
   TExplorationSite = class;
   TExplorationSiteResource = class;
@@ -49,7 +49,7 @@ type
     procedure RequestCombatTypeCallBack(A1: TEventLog);
     function CanSearch(A1: Shortint): Boolean;
     procedure GenerateDefenders;
-  end;
+  private FHashFit_h9VUTZXSP: THashFit; public property HashFit: THashFit read FHashFit_h9VUTZXSP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TExplorationSiteResource (instance size 104, VMT 557C16C4):
     $64 FDefenderCollections, the available defender army compositions. }
@@ -62,7 +62,7 @@ type
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h5UWNRVMK: THashFit; public property HashFit: THashFit read FHashFit_h5UWNRVMK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterExplorationSite(AEngine: TEngine);
 

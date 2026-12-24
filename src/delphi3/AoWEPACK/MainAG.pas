@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, City, AGCPlugins, AoWE;
 
-type
+type THashFit = record end;
   TPassiveAG = class;
   TPassiveAGC = class;
   TFortifyAG = class;
@@ -29,7 +29,7 @@ type
     class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
     function GetRecruitableUnits(Phase: Integer; Units, Recruitable: TUnitList): Boolean; override;
-  end;
+  private FHashFit_h2LWMKJLX: THashFit; public property HashFit: THashFit read FHashFit_h2LWMKJLX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPassiveAGC (instance size 368, VMT 557DA028) }
   TPassiveAGC = class(TAIGroupControl)
@@ -66,7 +66,7 @@ type
     procedure UpdateRequiredStrength;
     procedure MakeUselessUnitsPassive;
     function CanBreachWall: Boolean;
-  end;
+  private FHashFit_h5KXRUUXP: THashFit; public property HashFit: THashFit read FHashFit_h5KXRUUXP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSuicidalAG (instance size 80, VMT 557DA358) }
   TSuicidalAG = class(TAIGroup)

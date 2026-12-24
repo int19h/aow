@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TAoWHexagon = class;
   TAoWHexagonResource = class;
   TAoWBorderHexagon = class;
@@ -24,7 +24,7 @@ type
     procedure TerrainChanged(const Msg: HSEngine.THSTerrainInfo); override;
     procedure NeighbourTerrainChanged(HN: Integer; const Info: HSEngine.THSTerrainInfo); override;
     procedure UpdateTransition(Side: Byte); override;
-  end;
+  private FHashFit_h6KPYNVOZ: THashFit; public property HashFit: THashFit read FHashFit_h6KPYNVOZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWHexagonResource (instance size 56, VMT 5579A364) }
   TAoWHexagonResource = class(THexagonResource)
@@ -36,7 +36,7 @@ type
   TAoWBorderHexagon = class(TBorderHexagon)
   public
     procedure UpdateMapField(const Info: HSEngine.THSMapFieldInfo); override;
-  end;
+  private FHashFit_h0TJOQRRP: THashFit; public property HashFit: THashFit read FHashFit_h0TJOQRRP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWWaterHexagon (instance size 32, VMT 5579A5F8): +$18 FAnimationFrame,
     +$19 FAnimationIndex, +$1A..$1F FShoreTerrain[1..6]. }

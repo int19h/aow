@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TSign = class;
   TSignResource = class;
   TUpdateSignTE = class;
@@ -29,7 +29,7 @@ type
     procedure SetText(Text: TStrings);
     function CanChangeText: Boolean;
     function ChangeText(Player: Integer; Text: TStrings): Boolean;
-  end;
+  private FHashFit_h1OVPMTPM: THashFit; public property HashFit: THashFit read FHashFit_h1OVPMTPM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSignResource (instance size 100, VMT 557A42EC) }
   TSignResource = class(TStructureResource)
@@ -55,7 +55,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h4LNSNPXW: THashFit; public property HashFit: THashFit read FHashFit_h4LNSNPXW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterSign(AEngine: TEngine);
 

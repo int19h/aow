@@ -341,7 +341,7 @@
     procedure DestroyObject; override;
     function IDStr: string; override;
     procedure Setup(A1: Byte; A2: Byte; A3: Byte); { 55727CFE }
-  end;
+  private FHashFit_h1YQSXMXV: THashFit; public property HashFit: THashFit read FHashFit_h1YQSXMXV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCombatSide (instance size $1C, VMT 55715DE4):
     $0C FSideIndex; $10 FOpponent; $14 FStrength; $18 FConquerCount. }
   TCombatSide = class(TENode)

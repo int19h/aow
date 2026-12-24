@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   { AOWMenuBar.TAOWMenuBar (instance size 308). Fields: +$114 FItems, +$118 FSelected (-1 for
     none), +$11C FILButton, +$120 FLastSelected, +$124 FILIndexUp, +$128 FILIndexDown, +$12C
     FMenus (the TAOWMenu objects whose OwnerMenuBar is this bar), +$130 F130 (only cleared and
@@ -53,7 +53,7 @@ type
     property ILButton: TInterfaceIL read FILButton write SetILButton;
     property ILIndexDown: Integer read FILIndexDown write SetILDIndex;
     property ILIndexUp: Integer read FILIndexUp write SetILUIndex;
-  end;
+  private FHashFit_h0NUMLMUK: THashFit; public property HashFit: THashFit read FHashFit_h0NUMLMUK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

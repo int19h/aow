@@ -11,7 +11,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TCombatTerrainShadow = class;
   TCombatTerrain = class;
   TCombatTerrainResource = class;
@@ -49,7 +49,7 @@ type
     procedure CreateShadow;
     procedure SetHitPoints(Value: Integer);
     procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-  end;
+  private FHashFit_h6NMJQSZU: THashFit; public property HashFit: THashFit read FHashFit_h6NMJQSZU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatTerrainResource (instance size 76, VMT 0040FE54) }
   TCombatTerrainResource = class(TTerrainMOR)
@@ -62,7 +62,7 @@ type
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h1UMNPVOL: THashFit; public property HashFit: THashFit read FHashFit_h1UMNPVOL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterCombatTerrain(AEngine: TEngine);
 

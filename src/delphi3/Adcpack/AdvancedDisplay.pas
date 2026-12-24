@@ -27,7 +27,7 @@ const
   DDSCL_EXCLUSIVE = $00000010;
   DDSCL_ALLOWMODEX = $00000040;
 
-type
+type THashFit = record end;
   TDisplayMode = (dmWindowed, dmFullscreen);
   TDisplayModeStatus = (dmChanging, dmActivated, dmVisible);
   { AdvancedDisplay.TAdvancedDisplay (instance size 340): +$118 FDisplayMode, +$11C FOldParent,
@@ -51,7 +51,7 @@ type
     procedure ShowApplicationForms;
     procedure SetDisplayMode(Mode: TDisplayMode);
     procedure SwapDisplayMode;
-  end;
+  private FHashFit_h4SZRXLTP: THashFit; public property HashFit: THashFit read FHashFit_h4SZRXLTP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

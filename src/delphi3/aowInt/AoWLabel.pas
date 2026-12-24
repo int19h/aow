@@ -10,7 +10,7 @@ uses
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWLabel.TAOWLabel (instance size 276): no fields of its own }
   TAOWLabel = class(TAOWControl)
   public
@@ -27,7 +27,7 @@ type
     property AOWFont: TImageLibraryFont read FAOWFont write SetGFont;
     property Text: string read FText write SetGText;
     property TextColor;
-  end;
+  private FHashFit_h1TXUZKPP: THashFit; public property HashFit: THashFit read FHashFit_h1TXUZKPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

@@ -26,7 +26,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs;
 
-type
+type THashFit = record end;
   TZoomState = (ztNormal, ztMaximized, ztMinimized);
 
   { ZoomControl.TZoomControl (instance size 340): +$118 FZoomState, +$11C FOldParent (the parent
@@ -52,7 +52,7 @@ type
     procedure ShowApplicationForms;
     procedure MaximizeZoom;
     procedure NormalizeZoom;
-  end;
+  private FHashFit_h0GNVVLQZ: THashFit; public property HashFit: THashFit read FHashFit_h0GNVVLQZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

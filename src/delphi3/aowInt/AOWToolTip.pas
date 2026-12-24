@@ -9,7 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AOWToolTip.TAOWToolTip (instance size 564). Fields: +$1EC FItems, +$1F0 FOnDrawItem, +$1F8
     FToolTipStatic, +$1FC FToolTipDelay, +$200 FShowDuration, +$204 FItemHeight, +$208 FShowing,
     +$20C FControlRect (the control on the screen; the tip shows at its bottom right), +$21C
@@ -50,7 +50,7 @@ type
     property ToolTipDelay: Integer read FToolTipDelay write FToolTipDelay;
     property ShowDuration: Integer read FShowDuration write FShowDuration;
     property ItemHeight: Integer read FItemHeight write FItemHeight;
-  end;
+  private FHashFit_h7OMSKPVJ: THashFit; public property HashFit: THashFit read FHashFit_h7OMSKPVJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

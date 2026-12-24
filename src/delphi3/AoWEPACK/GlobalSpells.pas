@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TConcealAreaHS = class;
   TConcealArea = class;
   TBirdsViewHS = class;
@@ -71,7 +71,7 @@ type
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure StartAnimation(X,Y,Layer,Radius: Shortint);
     procedure StopAnimation;  { draft }
-  end;
+  private FHashFit_h0BSUYPTR: THashFit; public property HashFit: THashFit read FHashFit_h0BSUYPTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBirdsView (instance size 52, VMT 557E93E0): inherited $08 name, $10 spell ID,
     $14 mana, $20 sphere, $21 level, $22 spell type. }

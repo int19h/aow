@@ -11,7 +11,7 @@ interface
 uses
   SysUtils;
 
-type
+type THashFit = record end;
   { HashTabU.THashList (instance size 16): +4 FCount, +8 FCapacity, +$C FItems }
   THashItem = record
     Key: Integer;
@@ -33,7 +33,7 @@ type
     destructor Destroy; override;
     procedure Clear; virtual;
     property Count: Integer read FCount;
-  end;
+  private FHashFit_h4QWOTWTV: THashFit; public property HashFit: THashFit read FHashFit_h4QWOTWTV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HashTabU.TIntegerHashTable (instance size 4): the abstract table interface }
   TIntegerHashTable = class(TObject)

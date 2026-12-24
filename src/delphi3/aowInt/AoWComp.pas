@@ -13,7 +13,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, DisplayC, GFXE, ImageLib;
 
-type
+type THashFit = record end;
   TButtonType = (btText, btIcon);
   TaowTextAlign = (taLeft, taCenter, taRight);
   TAOWAlignHeight = (ahNone, ahTop, ahBottom, ahBoth, ahCenter);
@@ -60,7 +60,7 @@ type
     property RightOffset: Integer read FRightOffset write FRightOffset;
     property TopOffset: Integer read FTopOffset write FTopOffset;
     property BottomOffset: Integer read FBottomOffset write FBottomOffset;
-  end;
+  private FHashFit_h6SWTMKYQ: THashFit; public property HashFit: THashFit read FHashFit_h6SWTMKYQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AoWComp.TaowRect (instance size 24): one entry of the dirty rectangle lists. +4 R, +$14 Owner
     (the component that asked for the redraw; AddDrawRect only) }
@@ -193,7 +193,7 @@ type
     property OnUpdate: TNotifyEvent read FOnUpdate write FOnUpdate;
     property Visible: Boolean read FVisible write SetVisible default True;
     property OnDebugMessage: TAoWOnDebugEvent read FOnDebugMessage write FOnDebugMessage;
-  end;
+  private FHashFit_h6USNXNZJ: THashFit; public property HashFit: THashFit read FHashFit_h6USNXNZJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

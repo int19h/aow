@@ -21,7 +21,7 @@
     F_UnitProduction_0D: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h2YWYMPPT: THashFit; public property HashFit: THashFit read FHashFit_h2YWYMPPT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitProductionList: size $0C, no added fields. VMT 5570A194. }
   TUnitProductionList = class(TENode)
@@ -44,7 +44,7 @@
     class function ClassID: Integer; override;
     function GetName: string; virtual; { $4C }
     function GetNameProgressive: string;
-  end;
+  private FHashFit_h8PJRTKOV: THashFit; public property HashFit: THashFit read FHashFit_h8PJRTKOV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProductionQueue: size $10; $0C production control. VMT 5570A364. }
   TProductionQueue = class(TENode)
@@ -104,7 +104,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h5ULZMKPL: THashFit; public property HashFit: THashFit read FHashFit_h5ULZMKPL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProductionControl: size $28; $08 change event, $10 update count, $14 queue,
     $18 loop queue, $1C unit productions, $20 status, $24 settings. VMT 5570A784. }

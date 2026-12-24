@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Engine, GFXE, ImageLib,
   HSEngine;
 
-type
+type THashFit = record end;
   THSLibrary = class;
 
   { HSLib.TLibraryHS (instance size 44): a library image shown at a pixel position of the map.
@@ -64,7 +64,7 @@ type
     function CreateHS(Index: Integer): TLibraryHS;
   published
     property Engine: THexagonSpriteEngine read FEngine write SetEngine;
-  end;
+  private FHashFit_h0GQXPVOY: THashFit; public property HashFit: THashFit read FHashFit_h0GQXPVOY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

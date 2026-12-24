@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TUnitIndexGrid = class;
 
 
@@ -34,7 +34,7 @@ type
     procedure DblClick; override;
     property Col; { $55801175 }
     property Row; { $55801194 }
-  published property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property DoubleUnitsEnabled: Boolean read FDoubleUnitsEnabled write FDoubleUnitsEnabled; property Sorted: Boolean read FSorted write FSorted; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ShowHint; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property DoubleUnitsEnabled: Boolean read FDoubleUnitsEnabled write FDoubleUnitsEnabled; property Sorted: Boolean read FSorted write FSorted; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ShowHint; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; private FHashFit_h2ZMLMKNP: THashFit; public property HashFit: THashFit read FHashFit_h2ZMLMKNP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

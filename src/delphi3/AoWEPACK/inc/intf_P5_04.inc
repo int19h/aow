@@ -12,7 +12,7 @@
     FLastDay: Integer; { $1C }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h4YQUUPTY: THashFit; public property HashFit: THashFit read FHashFit_h4YQUUPTY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEmailGameList (instance size 12, VMT 55714C84) }
   TEmailGameList = class(TENode)
@@ -38,7 +38,7 @@
     function UpdateGame(Game: TEmailGame): Boolean;
     function CreateEmailGame(Name, EmailAddress: string): TEmailGame;
     procedure ValidateIncommingGame(const FileName: string; var Destination: string);
-  end;
+  private FHashFit_h6VJQLROV: THashFit; public property HashFit: THashFit read FHashFit_h6VJQLROV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRestartGameEventLog (instance size 40, VMT 55714E4C) }
   TRestartGameEventLog = class(TMessageEventLog)
@@ -47,7 +47,7 @@
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
   public
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h6MLNPMQQ: THashFit; public property HashFit: THashFit read FHashFit_h6MLNPMQQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSMTPEventLog (instance size $34, VMT 55714F58). $24 message. }
   TSMTPEventLog = class(TEventLog)
@@ -57,5 +57,5 @@
     FSuccess: Boolean; { $28 } FReserved29: array[0..2] of Byte; FFromAddress: string; { $2C } FError: string; { $30; 0044DD66 }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h05QPNWKO: THashFit; public property HashFit: THashFit read FHashFit_h05QPNWKO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

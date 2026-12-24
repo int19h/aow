@@ -15,7 +15,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls,
   ExtCtrls, ImageLib, {$IFNDEF RUNTIME_PACKAGES} DisplayC, {$ENDIF} Sound, GFXE, Engine, EList;
 
-type
+type THashFit = record end;
   PInteger = ^Integer;
 
   THSMID = array[0..3] of Char;
@@ -101,15 +101,15 @@ type
 
   { A map location: hexagon column X, row Y, map level L and a flag byte (LocationsConnected
     marks the locations it has reached with it); the items of TXYLList, made by PackXYL }
-  TXYL = packed record
+  THashFit_h4WMTKXMR = record end; TXYL = packed record
     case Integer of
       0: (X: Shortint;
           Y: Shortint;
           L: Shortint;
           Flag: Shortint);
       1: (XY: Word);
-      2: (XYL: Integer);
-  end;
+      2: (XYL: Integer; HashFit: THashFit_h4WMTKXMR);
+  end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { State of a walk around a centre hexagon (InitHNWalk, WalkToNextHN): the hexagon numbers
     ring after ring, 6 * Radius hexagons on ring Radius }
@@ -135,7 +135,7 @@ type
     MapContainerClassID: Integer;  { +18 }
     MapLevelClassID: Integer;      { +1C }
     constructor Create;
-  end;
+  private FHashFit_h8MLRQWPV: THashFit; public property HashFit: THashFit read FHashFit_h8MLRQWPV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TTerrainCompareMode = set of (cmSameOverlayType, cmSameTerrainType);
 
@@ -168,7 +168,7 @@ type
     property Overlay[Index: Integer]: Shortint read GetOverlay write SetOverlay;
     property TandO[Index: Integer]: Word read GetTandO write SetTandO;
     property Used[Index: Integer]: Boolean read GetUsed;
-  end;
+  private FHashFit_h7YRTURJR: THashFit; public property HashFit: THashFit read FHashFit_h7YRTURJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TMapFieldStatus = set of (msTerrainLocked, msVisible, msLoading, msComparing);
 
   { The sprites of a map field: FCapacity sprite pointers followed by FCapacity HN bytes (the
@@ -726,7 +726,7 @@ type
     property SceneHeight: Integer read FSceneHeight write SetSceneHeight;
   published
     property OnSceneChanged: TNotifyEvent read FOnSceneChanged write FOnSceneChanged;
-  end;
+  private FHashFit_h0YJWJXQQ: THashFit; public property HashFit: THashFit read FHashFit_h0YJWJXQQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { HSEngine.TMORTerrainControl (instance size 24): +8 FHSEngine, +$C FTries, +$10 FResources,
     +$14 FMOClass. The map object resources of one kind (THexagonControl: hexagons,
     TRoadControl: roads) sorted by terrain type: FResources holds one TList of resources per
@@ -755,7 +755,7 @@ type
     property Tries: Integer read FTries write FTries;
     property Resources: TList read FResources;
     property MOClass: TClass read FMOClass write FMOClass;
-  end;
+  private FHashFit_h5OTJRKWT: THashFit; public property HashFit: THashFit read FHashFit_h5OTJRKWT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.THexagonControl (instance size 24): the hexagon resources of a set }
   THexagonControl = class(TMORTerrainControl)
@@ -865,7 +865,7 @@ type
     property OnHSMClose: TEventList read FOnHSMClose;
     property OnHSSLoaded: TEventList read FOnHSSLoaded;
     property OnHSSClose: TEventList read FOnHSSClose;
-  end;
+  private FHashFit_h0QPTYXJS: THashFit; public property HashFit: THashFit read FHashFit_h0QPTYXJS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.THexagonSpriteEngine (instance size 60): +$38 FHSEngine. The component that creates
     the engine (CreateEngine) and keeps it as TEComponent.Engine; OnRegisterClasses and
@@ -884,7 +884,7 @@ type
   published
     property OnRegisterClasses;
     property OnUnRegisterClasses;
-  end;
+  private FHashFit_h1XTTRLVW: THashFit; public property HashFit: THashFit read FHashFit_h1XTTRLVW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TControlMode = set of (cmMultiSelect, cmShowSelectionSelf);
 
   { HSEngine.THexagonSprite (instance size 8): the base of everything placed on the map. Owner is
@@ -985,7 +985,7 @@ type
     function CanPlace(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; virtual;
     function PlaceHX(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; virtual;
     function Activated: Boolean;
-  end;
+  private FHashFit_h1MQNURMV: THashFit; public property HashFit: THashFit read FHashFit_h1MQNURMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TFixedVisibleHS (instance size 12): a sprite that is always in the visibility list
     (not on a field). +8 FStatus: bit 1 visible. }
@@ -1012,7 +1012,7 @@ type
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     property ShowPriority: Integer read GetShowPriority write FShowPriority;
     property OnShow: TOnShowHSEvent read FOnShow write FOnShow;
-  end;
+  private FHashFit_h0PXUWNUK: THashFit; public property HashFit: THashFit read FHashFit_h0PXUWNUK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TLibraryImageHSStatus = set of (lsVisible, lsEditMode, lsDestroyOnShow, lsMapIsOwner, lsPlacedOnMap);
 
@@ -1055,7 +1055,7 @@ type
     property MapIsOwner: Boolean read GetMapIsOwner write SetMapIsOwner;
     property DestroyOnShow: Boolean read GetDestroyOnShow write SetDestroyOnShow;
     property Level: Byte read GetLevel write SetLevel;
-  end;
+  private FHashFit_h6LWNTZTO: THashFit; public property HashFit: THashFit read FHashFit_h6LWNTZTO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.THPBasedHS (instance size 24): a sprite placed at a pixel position. +8 FVisible,
     +$C FXhp, +$10 FYhp, +$14 FLhx (HSLib.TLibraryHS reads FXhp and FYhp). Persisted: 4 FXhp,
@@ -1073,7 +1073,7 @@ type
     procedure SetVisible(Value: Boolean); override;
     function GetVisible: Boolean; override;
     function Place(Map: TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean; override;
-  end;
+  private FHashFit_h7QUYTYQO: THashFit; public property HashFit: THashFit read FHashFit_h7QUYTYQO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TMapObjectStatus = set of (moVisible, moResourceLinked, moEditMode, moPlacedOnMap, moSelected, moActivated);
 
   { HSEngine.EMapObjectResourceMissing (instance size 12): TMapObject.ReadWrite raises it when the
@@ -1138,7 +1138,7 @@ type
     property ResourceID: Integer read GetResourceID write SetResourceID;
     property ResourceLinked: Boolean read GetResourceLinked write SetResourceLinked;
     property Status: TMapObjectStatus read FStatus;
-  end;
+  private FHashFit_h6PWSURNZ: THashFit; public property HashFit: THashFit read FHashFit_h6PWSURNZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TMapObjectResource (instance size 52): the resource of map objects. +$18 FEngine (set
     by the engine activation message), +$1C FShowPriorityOffset (id 4), +$20 FImageLibrary (id 8),
@@ -1215,7 +1215,7 @@ type
     procedure UpdateTerrain(MapLevel: TMapLevel; Xhx, Yhx: Integer);
     procedure UpdateMapFields(MapLevel: TMapLevel; Xhx, Yhx: Integer);
     procedure OverrideTerrain;
-  end;
+  private FHashFit_h1UUVKJVV: THashFit; public property HashFit: THashFit read FHashFit_h1UUVKJVV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TMultiHexMOR (instance size 68): +$34 FdXImage, +$38 FdYImage (the image offset, ids 12
     and 13), +$3C FdXmainP, +$40 FdYmainP (the main point, ids 14 and 15, part of the show
@@ -1236,7 +1236,7 @@ type
     property dYImage: Integer read FdYImage write FdYImage;
     property dXmainP: Integer read FdXmainP write SetdXmainP;
     property dYmainP: Integer read FdYmainP write SetdYmainP;
-  end;
+  private FHashFit_h0NZTVXVV: THashFit; public property HashFit: THashFit read FHashFit_h0NZTVXVV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TAbstractHexagon (instance size 16): the base of the terrain hexagons }
   TAbstractHexagon = class(TMapObject)
@@ -1252,7 +1252,7 @@ type
     function CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure UpdateTransitions; virtual;
-  end;
+  private FHashFit_h8VYWSJYN: THashFit; public property HashFit: THashFit read FHashFit_h8VYWSJYN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TAbstractHexagonResource (instance size 52) }
   TAbstractHexagonResource = class(TMapObjectResource)
@@ -1260,7 +1260,7 @@ type
     constructor Create(AOwner: TECustomNode); override;
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
     function GetHexagonControl: THexagonControl; virtual;
-  end;
+  private FHashFit_h7JKTRJYU: THashFit; public property HashFit: THashFit read FHashFit_h7JKTRJYU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TAbstractBorderHexagon (instance size 16) }
   TAbstractBorderHexagon = class(TAbstractHexagon)
@@ -1283,7 +1283,7 @@ type
     procedure Activate; override;
     function CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure UpdateTransitions; virtual;
-  end;
+  private FHashFit_h4OZQLJQW: THashFit; public property HashFit: THashFit read FHashFit_h4OZQLJQW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.TAbstractRoadResource (instance size 52) }
   TAbstractRoadResource = class(TMapObjectResource)
@@ -1291,7 +1291,7 @@ type
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
     function PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): THexagonSprite; override;
     function GetRoadControl: TRoadControl; virtual;
-  end;
+  private FHashFit_h0GXUZZRL: THashFit; public property HashFit: THashFit read FHashFit_h0GXUZZRL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   PXYLArray = ^TXYLArray;
   TXYLArray = array[0..$1FFFFFF] of TXYL; { Original checked-index bound. }
   TXYLSortCompare = function(Item1, Item2: TXYL): Integer;
@@ -1340,7 +1340,7 @@ type
     property Default: TXYL read FDefault write FDefault;
     property Items[Index: Integer]: TXYL read Get write Put; default;
     property List: PXYLArray read FList;
-  end;
+  private FHashFit_h3RMKSWWX: THashFit; public property HashFit: THashFit read FHashFit_h3RMKSWWX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 { Hexagon coordinates (hx: column X, row Y; the odd columns are half a hexagon lower), hexagon
   numbers (HN: 0 the centre, then the rings, 6 * R numbers on ring R, clockwise from the top),

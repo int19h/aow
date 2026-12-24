@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TCombatILTerrainShadow = class;
   TCombatILTerrain = class;
   TCombatILTerrainResource = class;
@@ -42,7 +42,7 @@ type
     function GetBurnValue: ShortInt;
     procedure DestroyShadow;
     procedure CreateShadow;
-  end;
+  private FHashFit_h8TWSXRQW: THashFit; public property HashFit: THashFit read FHashFit_h8TWSXRQW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatILTerrainResource (instance size 72, VMT 00404538) }
   TCombatILTerrainResource = class(TILTerrainMOR)
@@ -54,7 +54,7 @@ type
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h3KWXTXRL: THashFit; public property HashFit: THashFit read FHashFit_h3KWXTXRL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatFixedILTerrain (instance size 32, VMT 00404644) }
   TCombatFixedILTerrain = class(TCombatILTerrain)
@@ -64,7 +64,7 @@ type
     procedure ChangeTerrain(const Info: HSEngine.THSTerrainInfo); override;
     procedure TerrainChanged(const Info: HSEngine.THSTerrainInfo); override;
     function ForceTerrainType(MapLevel: HSEngine.TMapLevel; Xhx, Yhx: ShortInt): ShortInt; override;
-  end;
+  private FHashFit_h4KWOMOYS: THashFit; public property HashFit: THashFit read FHashFit_h4KWOMOYS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatFixedILTerrainResource (instance size 72, VMT 0040480C) }
   TCombatFixedILTerrainResource = class(TCombatILTerrainResource)

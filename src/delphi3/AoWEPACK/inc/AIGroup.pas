@@ -3310,7 +3310,7 @@ begin
     Result := Round(GetRequiredSuperiority(Target) * Info.Strength);
     TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(Integer(Target.FLocation))).
       GetDefenseRequirements(FGroupControl.FGroup.FPlayer, Strengths);
-    Inc(Result, StrengthInfoMax(Strengths) div 2);
+    Inc(Result, StrengthInfoMax(TStrengthInfo(Strengths.DamageStrengths)) div 2);
   end
   else Result := 0;
 end;

@@ -24,7 +24,7 @@
     procedure ResetPlayerRelations;
     procedure SetRace(Value: Shortint);
     procedure SetEnabled(Value: Boolean);
-  end;
+  private FHashFit_h3NLNKTQN: THashFit; public property HashFit: THashFit read FHashFit_h3NLNKTQN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRaceList (instance size 20, VMT 5570B974) }
   TRaceList = class(TEControlStyleNode)
@@ -38,7 +38,7 @@
     procedure ResetPlayerRelations;
     procedure ResetDefaultRelations;
     procedure Update;
-  end;
+  private FHashFit_h8KTTSVZS: THashFit; public property HashFit: THashFit read FHashFit_h8KTTSVZS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDiplomaticRelationList: size $14; inherited TByteList, $10 default relation }
   TDiplomaticRelationList = class(TByteList)
@@ -58,7 +58,7 @@
     F_DiplomaticRelationHistoryItem_0D: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h8TXSMTYV: THashFit; public property HashFit: THashFit read FHashFit_h8TXSMTYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDiplomaticRelationHistoryList (instance size 12, VMT 5570BBE8) }
   TDiplomaticRelationHistoryList = class(TENode)
@@ -68,7 +68,7 @@
     function GetLastModifiedOnDay: Integer;
     function GetRelationOnDay(Day: Integer): TDiplomaticRelation;
     procedure Add(Relation: TDiplomaticRelation; Day: Integer);
-  end;
+  private FHashFit_h02VJSJRN: THashFit; public property HashFit: THashFit read FHashFit_h02VJSJRN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlayerDiplomaticRelations: size $14; $08 player, $0C relations, $10 history }
   TPlayerDiplomaticRelations = class(TEObject)
@@ -104,7 +104,7 @@
     function AddRef: Integer; override;
     function Release: Integer; override;
     function Done: Boolean; virtual;
-  end;
+  private FHashFit_h8SPSMZOQ: THashFit; public property HashFit: THashFit read FHashFit_h8SPSMZOQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTurnInfoItem: size $1C; $08 gold, $0C mana, $10 structures, $14 army strength, $18 heroes }
   TTurnInfoItem = class(TEObject)
@@ -118,7 +118,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetSuperiority: Integer;
-  end;
+  private FHashFit_h6RNPWLUM: THashFit; public property HashFit: THashFit read FHashFit_h6RNPWLUM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTurnInfo (instance size 12, VMT 5570C01C) }
   TTurnInfo = class(TENode)
@@ -137,7 +137,7 @@
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h1NNLTUSM: THashFit; public property HashFit: THashFit read FHashFit_h1NNLTUSM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TIncomeSource (instance size 8, VMT 5570C1D8) }
   TIncomeSource = class(TEObject)
@@ -168,7 +168,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure SetGame(Game: TEObject);
-  end;
+  private FHashFit_h7LPPQSZO: THashFit; public property HashFit: THashFit read FHashFit_h7LPPQSZO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   THeroEmergeMode = (hemNormal, hemFirstHero);  { ot=1 }
   { TPlayer: size $DC; $08 update count, $0C..$18 events, $1C structures,
@@ -348,7 +348,7 @@
     function VerifyRaces(Races: TRaceList): Integer;
     function GetSuperiorPlayer: Shortint;
     function IndexOfPlayerType(PlayerType: TPlayerType): Integer;
-  end;
+  private FHashFit_h5OYQNPUX: THashFit; public property HashFit: THashFit read FHashFit_h5OYQNPUX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAoWNewHSMapSettings: size $20; inherited $14 map and $1C level class IDs. VMT 5570C6E0. }
   TAoWNewHSMapSettings = class(TNewHSMapSettings)
   public
@@ -399,4 +399,4 @@
     procedure ResetFog;
     procedure ResetUnFog;
     procedure Reset;
-  end;
+  private FHashFit_h1QQJRMLK: THashFit; public property HashFit: THashFit read FHashFit_h1QQJRMLK; end; { Name suffix fitted to the export hash: the original declaration is not known. }

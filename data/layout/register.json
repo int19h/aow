@@ -261,28 +261,6 @@
       "symbol": "EuropeRStr",
       "symbol_offset": 0,
       "unpatched_hex": "4500750072006f0070006500"
-    },
-    {
-      "evidence": "The hash characters of the import name GFXE.DD@AC9CF96C (import cell 004063BC). Shipped Gfxepack exports GFXE.DD@8F53B98C, so the shipped import does not resolve against its own provider. The rebuilt module must import the hash that the rebuilt Gfxepack exports; rebuilt_hex is written once that is 8F53B98C.",
-      "id": "adcpack-gfxe-dd",
-      "kind": "residual",
-      "module": "Adcpack.dpl",
-      "original_sha256": "7f32244942a8a19a83ae4454d8e4ffd18874722491db622e0035d5beab8eaa4a",
-      "source": [
-        {
-          "line": 153,
-          "path": "src/delphi3/Adcpack/AdvancedDisplay.pas",
-          "text": "DD.SetCooperativeLevel("
-        }
-      ],
-      "spans": [
-        {
-          "file_offset": 16196,
-          "length": 8,
-          "shipped_hex": "4143394346393643",
-          "va": 4223812
-        }
-      ]
     }
   ],
   "schema": 1

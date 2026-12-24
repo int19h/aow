@@ -9,7 +9,7 @@ interface
 uses
   Windows, SysUtils, Classes;
 
-type
+type THashFit = record end;
   { FMemStr.TFastMemoryStream (instance size 20): +4 FMemory, +8 FSize, +$C FPosition, +$10 FCapacity }
   TFastMemoryStream = class(TStream)
   private
@@ -33,7 +33,7 @@ type
     property Memory: Pointer read FMemory;
     property Position: Longint read FPosition write FPosition;
     property Capacity: Longint read FCapacity write SetCapacity;
-  end;
+  private FHashFit_h5VKUTZUZ: THashFit; public property HashFit: THashFit read FHashFit_h5VKUTZUZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

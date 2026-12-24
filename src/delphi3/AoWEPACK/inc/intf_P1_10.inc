@@ -10,7 +10,7 @@
     procedure ShowFlagEx(X, Y, FrameOffset: Integer; FlagID: Byte; const SurfaceDesc: TSurfaceDesc; ShowBase: Boolean);
     procedure ShowStructureFlag(X, Y, FrameOffset: Integer; FlagID: Byte; const SurfaceDesc: TSurfaceDesc);
     procedure ShowStructureFlagEx(X, Y, FrameOffset: Integer; FlagID: Byte; const SurfaceDesc: TSurfaceDesc; ShowBase: Boolean);
-  end;
+  private FHashFit_h6WVLLRWZ: THashFit; public property HashFit: THashFit read FHashFit_h6WVLLRWZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWHSSet: instance size $A0, inherited $00..$47; fields $48..$9C
     listed below. VMT 55714AB8. Shared resources and controls for a game pack. }
@@ -46,5 +46,5 @@
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function GetFileCRC(const FileName: string; AtEnd: Boolean): Integer;
     function RetrieveHSSCRC: Integer;
-  end;
+  private FHashFit_h0PPXLQUT: THashFit; public property HashFit: THashFit read FHashFit_h0PPXLQUT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

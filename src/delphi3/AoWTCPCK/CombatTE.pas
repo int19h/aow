@@ -18,7 +18,7 @@ interface
 uses AoWTC,
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE, CityWall;
 
-type
+type THashFit = record end;
   TCEndTurnTE = class;
   TCEndCombatTE = class;
   TCombatMoveTE = class;
@@ -62,7 +62,7 @@ type
     function DefaultMove: AoWE.TMoveStatus; override;
     function Setup(UnitObject: TTacticalCombatUnit; Path: TMovepath): Boolean; virtual; { $70 }
     function ExecuteDefaultMove: TMoveStatus;
-  end;
+  private FHashFit_h2TPPUSQT: THashFit; public property HashFit: THashFit read FHashFit_h2TPPUSQT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCMeleeMoveTE (instance size 64, VMT 004077C0) }
   TCMeleeMoveTE = class(TCombatMoveTE)
@@ -73,7 +73,7 @@ type
     function LastMove: AoWE.TMoveStatus; override;
     procedure NextStrike;
     procedure ExecuteStrike;
-  end;
+  private FHashFit_h1VJXZQWQ: THashFit; public property HashFit: THashFit read FHashFit_h1VJXZQWQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCAbTouchMoveTE (instance size 108, VMT 004078AC) }
   TCAbTouchMoveTE = class(TCombatMoveTE)
@@ -96,7 +96,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function LastMove: AoWE.TMoveStatus; override;
-  end;
+  private FHashFit_h2KLRQTPP: THashFit; public property HashFit: THashFit read FHashFit_h2KLRQTPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCAbRangedTE (instance size 60, VMT 0040799C) }
   TCAbRangedTE = class(TTokenEvent)
@@ -119,7 +119,7 @@ type
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
     procedure NextStrike;
-  end;
+  private FHashFit_h4RUQYLVK: THashFit; public property HashFit: THashFit read FHashFit_h4RUQYLVK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTerminateCombatTE (instance size 16, VMT 00407A64) }
   TTerminateCombatTE = class(TTokenEvent)

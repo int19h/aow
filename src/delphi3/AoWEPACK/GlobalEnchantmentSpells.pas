@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, Animation, Terrain, AoWE;
 
-type
+type THashFit = record end;
   TGlobalEnchantmentSpellTE = class;
   TGlobalEnchantmentSpell = class;
   TEnchantedRoadsEnchantment = class;
@@ -67,7 +67,7 @@ type
     function CreateEnchantment: TGlobalEnchantment; virtual; { +0A0 }
     procedure SetupEnchantment(Source: TAbstractUnit; Enchantment: TGlobalEnchantment); virtual; { +0A4 }
     function AIUpkeepPriority: Integer;
-  end;
+  private FHashFit_h3UNMMSTY: THashFit; public property HashFit: THashFit read FHashFit_h3UNMMSTY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEnchantedRoadsEnchantment (instance size 36, VMT 557EDB5C) }
   TEnchantedRoadsEnchantment = class(TGlobalEnchantment)
@@ -78,7 +78,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h8SXWLPQJ: THashFit; public property HashFit: THashFit read FHashFit_h8SXWLPQJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEnchantedRoads (instance size 56, VMT 557EDC88) }
   TEnchantedRoads = class(TGlobalEnchantmentSpell)
@@ -99,7 +99,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h8JYJNLQQ: THashFit; public property HashFit: THashFit read FHashFit_h8JYJNLQQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAirMastery (instance size 56, VMT 557EDEE0) }
   TAirMastery = class(TGlobalEnchantmentSpell)
@@ -120,7 +120,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h4TXVWTMS: THashFit; public property HashFit: THashFit read FHashFit_h4TXVWTMS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWaterMastery (instance size 56, VMT 557EE138) }
   TWaterMastery = class(TGlobalEnchantmentSpell)
@@ -142,7 +142,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
     procedure NewDay;
-  end;
+  private FHashFit_h7RQSRJKY: THashFit; public property HashFit: THashFit read FHashFit_h7RQSRJKY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THatred (instance size 56, VMT 557EE384) }
   THatred = class(TGlobalEnchantmentSpell)
@@ -164,7 +164,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
     procedure NewDay;
-  end;
+  private FHashFit_h04ZVJQVX: THashFit; public property HashFit: THashFit read FHashFit_h04ZVJQVX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THarmony (instance size 56, VMT 557EE5C8) }
   THarmony = class(TGlobalEnchantmentSpell)
@@ -182,7 +182,7 @@ type
     function GetAIUpkeepPriority: Integer; override;
     function Deactivate(Player: Byte): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h1ROVRUSW: THashFit; public property HashFit: THashFit read FHashFit_h1ROVRUSW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPowerLeak (instance size 56, VMT 557EE814) }
   TPowerLeak = class(TGlobalEnchantmentSpell)
@@ -207,7 +207,7 @@ type
     procedure Setup;
     procedure Flood;
     procedure Restore;
-  end;
+  private FHashFit_h0WVZZTQM: THashFit; public property HashFit: THashFit read FHashFit_h0WVZZTQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFloodEnchantment (instance size 48, VMT 557EEA10): $24 FRemoved, $25 FRestoreDays, $26 FDispelPlayer, $28 FTurnsActive, $2C FFloodControl. }
   TFloodEnchantment = class(TGlobalEnchantment)
@@ -231,7 +231,7 @@ type
     function Activate(Player: Shortint): Boolean; override;
     function DaysBeforeActive: Integer;
     procedure NewTurn;
-  end;
+  private FHashFit_h2WWNMUOJ: THashFit; public property HashFit: THashFit read FHashFit_h2WWNMUOJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFlood (instance size 56, VMT 557EEB2C) }
   TFlood = class(TGlobalEnchantmentSpell)
@@ -240,7 +240,7 @@ type
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(A1: Integer; A2: Integer; A3: Integer; A4: Integer);  { draft }
-  end;
+  private FHashFit_h5WQNNYNR: THashFit; public property HashFit: THashFit read FHashFit_h5WQNNYNR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLifeMasteryEnchantment (instance size 36, VMT 557EEC4C) }
   TLifeMasteryEnchantment = class(TGlobalEnchantment)
@@ -251,7 +251,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h2MVNNVSW: THashFit; public property HashFit: THashFit read FHashFit_h2MVNNVSW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLifeMastery (instance size 56, VMT 557EED74) }
   TLifeMastery = class(TGlobalEnchantmentSpell)
@@ -272,7 +272,7 @@ type
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
     procedure NewTurn(Player: Shortint);
-  end;
+  private FHashFit_h3VTQRPSR: THashFit; public property HashFit: THashFit read FHashFit_h3VTQRPSR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDeathMastery (instance size 56, VMT 557EEFD0) }
   TDeathMastery = class(TGlobalEnchantmentSpell)
@@ -281,7 +281,7 @@ type
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-  end;
+  private FHashFit_h6XPMYJPJ: THashFit; public property HashFit: THashFit read FHashFit_h6XPMYJPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireMasteryEnchantment (instance size 36, VMT 557EF100) }
   TFireMasteryEnchantment = class(TGlobalEnchantment)
@@ -294,7 +294,7 @@ type
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
     procedure UpdateFire(Factor: Integer; Explosions: Boolean);
-  end;
+  private FHashFit_h6WWMPLMK: THashFit; public property HashFit: THashFit read FHashFit_h6WWMPLMK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireMastery (instance size 56, VMT 557EF228) }
   TFireMastery = class(TGlobalEnchantmentSpell)
@@ -303,7 +303,7 @@ type
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-  end;
+  private FHashFit_h4PXUQYON: THashFit; public property HashFit: THashFit read FHashFit_h4PXUQYON; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEarthMasteryEnchantment (instance size 36, VMT 557EF358) }
   TEarthMasteryEnchantment = class(TGlobalEnchantment)
@@ -314,7 +314,7 @@ type
     function Deactivate(Player: Byte): Boolean; override;
     function CanActivate(Player: Shortint; var Reason: string): Boolean; override;
     function Activate(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h9WVMJQPS: THashFit; public property HashFit: THashFit read FHashFit_h9WVMJQPS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEarthMastery (instance size 56, VMT 557EF484) }
   TEarthMastery = class(TGlobalEnchantmentSpell)

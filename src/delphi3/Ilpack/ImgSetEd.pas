@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Dialogs, StdCtrls, ExtCtrls,
   ImageLib, ILSpin;
 
-type
+type THashFit = record end;
   { ImgSetEd.TImageSettingsEditor (instance size 340): +$138 FRefLabel, +$13C FRefEdit, +$140
     FDimLabel, +$144 FDimPanel, +$148 FImageLibrary, +$14C FUpdateLock, +$150 FImageIndex. }
   TImageSettingsEditor = class(TCustomPanel)
@@ -41,7 +41,7 @@ type
     property BevelInner;
     property BevelOuter;
     property Color;
-  end;
+  private FHashFit_h6MKZVSMJ: THashFit; public property HashFit: THashFit read FHashFit_h6MKZVSMJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

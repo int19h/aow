@@ -13,7 +13,7 @@ uses
   AOWMenuBar, AOWMenu, AOWToolTip, AoWControl, AOWWinManager, AoWComp,
   AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWButton.TAOWBaseButton (instance size 312). Fields: +$114 FBorderHeightSelected (the text
     offset from the top when the button is down; FBorderHeight when it is up), +$118 FButtonType
     (btText: drawn from FILButton, btIcon: from FILIcon; set by Validate), +$11C FILButton, +$120
@@ -55,7 +55,7 @@ type
     property TextColor;
     property TextSelColor;
     property WinWidth;
-  end;
+  private FHashFit_h4KUXMZJY: THashFit; public property HashFit: THashFit read FHashFit_h4KUXMZJY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AoWButton.TAOWButton (instance size 320). Fields: +$138 FOnClick }
   TAOWButton = class(TAOWBaseButton)

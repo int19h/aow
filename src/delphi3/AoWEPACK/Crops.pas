@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TPlayerCropStructure = class;
   TPlayerCropStructureResource = class;
   TCrop = class;
@@ -48,7 +48,7 @@ type
     function GetCropCount: Integer;
     procedure SetCropCount(A1: Integer);
     procedure LinkToCrops;  { draft }
-  end;
+  private FHashFit_h5KZQKNQM: THashFit; public property HashFit: THashFit read FHashFit_h5KZQKNQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlayerCropStructureResource (instance size 120, VMT 557A58FC): +$74 FCropLocations. }
   TPlayerCropStructureResource = class(TPlayerStructureResource)
@@ -58,7 +58,7 @@ type
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h4OLQXWTV: THashFit; public property HashFit: THashFit read FHashFit_h4OLQXWTV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCrop (instance size 32, VMT 557A5A10): +$1C FCropOwner. }
   TCrop = class(TILTerrainMO)
@@ -79,7 +79,7 @@ type
     procedure UpdateSettings;  { draft }
     procedure EndTurn(Player: Shortint);
     procedure LinkToCropOwner;  { draft }
-  end;
+  private FHashFit_h2YWUWSWZ: THashFit; public property HashFit: THashFit read FHashFit_h2YWUWSWZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCropResource (instance size 68, VMT 557A5BB0) }
   TCropResource = class(TILTerrainMOR)

@@ -12,5 +12,5 @@
     procedure UnregisterPadResource(Resource: TMapObjectResource; Size: Integer);
     function CanPlacePad(X, Y, L: Shortint; Size: Integer): Boolean;
     function PlacePad(X, Y, L: Shortint; Size: Integer): TILTerrainMO;
-  end;
+  private FHashFit_h02PLTQMQ: THashFit; public property HashFit: THashFit read FHashFit_h02PLTQMQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

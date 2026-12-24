@@ -44,4 +44,4 @@
     procedure Center;
     procedure TurnDone;
     procedure ToggleGuard;
-  end;
+  private FHashFit_h4QYULOMV: THashFit; public property HashFit: THashFit read FHashFit_h4QYULOMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }

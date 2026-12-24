@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TRaceBox = class;
 
 
@@ -28,7 +28,7 @@ type
     procedure SetRace(Value: Shortint);
     procedure Change; override;
     procedure SetRaces(Value: TRaceList);
-  published property OnlyEnabledRaces: Boolean read FSelectableOnly write FSelectableOnly; property AllowRandomRace: Boolean read FAllowRandom write FAllowRandom; property AllowNoRace: Boolean read FAllowNone write FAllowNone; property OnGenerateItems: TNotifyEvent read FOnGenerateItems write FOnGenerateItems; end;
+  published property OnlyEnabledRaces: Boolean read FSelectableOnly write FSelectableOnly; property AllowRandomRace: Boolean read FAllowRandom write FAllowRandom; property AllowNoRace: Boolean read FAllowNone write FAllowNone; property OnGenerateItems: TNotifyEvent read FOnGenerateItems write FOnGenerateItems; private FHashFit_h9TYMOLKY: THashFit; public property HashFit: THashFit read FHashFit_h9TYMOLKY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

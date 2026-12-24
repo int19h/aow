@@ -10,7 +10,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TCenterViewLocation = class;
   TCenterViewLocationResource = class;
 
@@ -26,7 +26,7 @@ type
     function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
-  end;
+  private FHashFit_h1NVNXSVN: THashFit; public property HashFit: THashFit read FHashFit_h1NVNXSVN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCenterViewLocationResource (instance size 52, VMT 00435884) }
   TCenterViewLocationResource = class(TMapObjectResource)

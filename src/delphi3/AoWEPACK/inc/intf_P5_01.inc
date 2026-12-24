@@ -10,7 +10,7 @@
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure AddMovePointLine(Direction, Count: Integer);
-  end;
+  private FHashFit_h7JRTPUKZ: THashFit; public property HashFit: THashFit read FHashFit_h7JRTPUKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TSubMoveList (instance size 12, VMT 5570CAF8) }
   TSubMoveList = class(TENode)
   private
@@ -143,7 +143,7 @@
     destructor Destroy; override;
     function SetupMove: Boolean; virtual; { +000 }
     procedure ProcessMove(A1: TMoveControlSettings); virtual;  { +004 }
-  end;
+  private FHashFit_h7SLJSLLQ: THashFit; public property HashFit: THashFit read FHashFit_h7SLJSLLQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAoWTokenManager (instance size 28, VMT 5570CE24) }
   TAoWTokenManager = class(TTokenManager)
   public

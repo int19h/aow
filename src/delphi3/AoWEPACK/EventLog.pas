@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, Sound, HSEngine;
 
-type
+type THashFit = record end;
   TEventLog = class;
   TTextEventLog = class;
   TLocationTextEventLog = class;
@@ -49,7 +49,7 @@ type
     function GetItem(Index: Integer): PExecuteEventLogInfo;
     procedure Add(const Info: TExecuteEventLogInfo);
     procedure Delete(Index: Integer);
-  end;
+  private FHashFit_h6VMSKKNO: THashFit; public property HashFit: THashFit read FHashFit_h6VMSKKNO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEventLog: size $18; $08 day, $0C unique ID, $10 player,
     $14 reference count. VMT 557FC1C8. }
@@ -77,7 +77,7 @@ type
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; virtual;
     procedure ViewLocation; virtual; { +074 }
     procedure CenterViewTo(X, Y, L: Shortint);
-  end;
+  private FHashFit_h6YKRMWSM: THashFit; public property HashFit: THashFit read FHashFit_h6YKRMWSM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEventLogList: size $18; $0C update count, $10 changed callback. VMT 557FC2B0. }
   TEventLogList = class(TENode)
@@ -128,7 +128,7 @@ type
   TUserEventLog = class(TEventLog)
   public
     FData: TObject; FReserved1C: array[0..3] of Byte; { $18; 55749C0D }
-  end;
+  private FHashFit_h3VZZTSJX: THashFit; public property HashFit: THashFit read FHashFit_h3VZZTSJX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTextEventLog: size $1C; $18 text. VMT 557FC564. }
   TTextEventLog = class(TEventLog)
@@ -141,7 +141,7 @@ type
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     property Text: string read FText write FText;
-  end;
+  private FHashFit_h5MWMZNXR: THashFit; public property HashFit: THashFit read FHashFit_h5MWMZNXR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLocationTextEventLog: size $20; $1C/$1D/$1E location. VMT 557FC664. }
   TLocationTextEventLog = class(TTextEventLog)
@@ -156,7 +156,7 @@ type
     procedure GetLocation(var X, Y, L: Shortint); override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure SetLocation(X, Y, L: Shortint);
-  end;
+  private FHashFit_h8WXQTNYM: THashFit; public property HashFit: THashFit read FHashFit_h8WXQTNYM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEndTurnEventLog: size $18; no additional fields. VMT 557FC764. }
   TEndTurnEventLog = class(TEventLog)
@@ -165,7 +165,7 @@ type
   public
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-  end;
+  private FHashFit_h1MOPTPTO: THashFit; public property HashFit: THashFit read FHashFit_h1MOPTPTO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TShowMessageEventLog: size $1C; $18 message. VMT 557FC85C. }
   TShowMessageEventLog = class(TEventLog)
@@ -175,7 +175,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h2OTTQQSK: THashFit; public property HashFit: THashFit read FHashFit_h2OTTQQSK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TGameOverEventLog: size $20; $18 message, inherited $10 player. VMT 557FC95C. }
   TGameOverEventLog = class(TEventLog)
@@ -190,7 +190,7 @@ type
     function GetText: string; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure Handled;
-  end;
+  private FHashFit_h1WRXZQJU: THashFit; public property HashFit: THashFit read FHashFit_h1WRXZQJU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TNewDayEventLog: size $1C; inherited $18 text. VMT 557FCA54. }
   TNewDayEventLog = class(TTextEventLog)
@@ -229,7 +229,7 @@ type
     function Cancel: Boolean; virtual; { $07C; 557FE1B0 }
     function Yes: Boolean; virtual;
     function No: Boolean; virtual;
-  end;
+  private FHashFit_h9TMXPPSO: THashFit; public property HashFit: THashFit read FHashFit_h9TMXPPSO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { THelpMessageEventLog: size $24; $18 message, $1C help title, $20 mode. VMT 557FCE44. }
   THelpMessageEventLog = class(TEventLog)
   public
@@ -239,7 +239,7 @@ type
     F_HelpMessageEventLog_21: array[0..2] of Byte;
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h5QQPKQZK: THashFit; public property HashFit: THashFit read FHashFit_h5QQPKQZK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TTutorialMessageEventLog: size $24; inherited $18 message and $1C title. VMT 557FCF54. }
   TTutorialMessageEventLog = class(THelpMessageEventLog)
   public
@@ -256,7 +256,7 @@ type
     FFileName: string; { $24 }
     FTitle: string; { $28 }
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h5RUUSPWM: THashFit; public property HashFit: THashFit read FHashFit_h5RUUSPWM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TPasswordEventLog: size $28; $18 password, $1C title, $20 prompt, $24 button. VMT 557FD1C4. }
   TPasswordEventLog = class(TEventLog)
   public
@@ -266,7 +266,7 @@ type
     FPressedButton: TPressedEventLogButton; { $24; 557563EA }
     F_PasswordEventLog_25: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h6JKTSLXW: THashFit; public property HashFit: THashFit read FHashFit_h6JKTSLXW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 procedure RegisterEventLog(AEngine: TEngine);
 procedure DistributeEventLog(Log: TEventLog; Execute: Boolean);
 procedure DistributeLocationEventLog(Log: TEventLog; Player: Shortint; X, Y, L: Shortint; Execute: Boolean);

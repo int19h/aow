@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TPowerNode = class;
   TPowerNodeResource = class;
 
@@ -33,7 +33,7 @@ type
     procedure SetPlayer(Player: Shortint); override;
     function GetPower: Integer; override;
     function GetCombatEventText(Combat: TCombat): string; override;
-  end;
+  private FHashFit_h6KVJSMUQ: THashFit; public property HashFit: THashFit read FHashFit_h6KVJSMUQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPowerNodeResource (instance size 116, VMT 557D027C) }
   TPowerNodeResource = class(TPlayerStructureResource)

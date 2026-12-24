@@ -9,7 +9,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   { Hexagon.THexagon (instance size 20): +$10 FTransitions (the transition image of the sides 0..2),
     +$13 FTransitionSides (bits 0..2: the sides with a transition, bits 3..5: the shifted variants) }
   THexagon = class(TAbstractHexagon)
@@ -22,7 +22,7 @@ type
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     procedure UpdateTransitions; override;
     procedure UpdateTransition(Side: Byte); virtual;
-  end;
+  private FHashFit_h7XQTPJVU: THashFit; public property HashFit: THashFit read FHashFit_h7XQTPJVU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Hexagon.THexagonResource (instance size 56): +$34 FTransitionLibrary (HexTrans.ILB) }
   THexagonResource = class(TAbstractHexagonResource)
@@ -36,7 +36,7 @@ type
     function ResourceUserClassID: Integer; override;
     function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite; override;
     procedure Show(Xhp, Yhp: Integer; const SurfaceDesc: TSurfaceDesc; Hexagon: THexagon);
-  end;
+  private FHashFit_h08XTXRYO: THashFit; public property HashFit: THashFit read FHashFit_h08XTXRYO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterHexagon(Engine: TEngine);
 

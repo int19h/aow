@@ -5,7 +5,7 @@
     FNext: TAbilityData;  { $08 }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     function GetAbilityID: Integer; virtual;
-  end;
+  private FHashFit_h2PJUSPQY: THashFit; public property HashFit: THashFit read FHashFit_h2PJUSPQY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TActivateAbilityInfo (instance size 28, VMT 5570F120) }
   TActivateAbilityInfo = class(TEObject)
@@ -17,7 +17,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-  end;
+  private FHashFit_h7QJZWVXN: THashFit; public property HashFit: THashFit read FHashFit_h7QJZWVXN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAbilityInfoMode = set of (aimID, aimDescription, aimStatistics, aimStrength); { ot=1 }
   { TAbility: size $24; $08 name, $0C ID, $10 description, $14 cost,
@@ -86,7 +86,7 @@
     class function AbilityDataClass: TEObjectClass; virtual; { class receiver at 5576FE79 }
     procedure ShowInfo(Owner: TAbilityOwner; Font: TImageLibraryFont; X, Y: Integer; const Surface: TSurfaceDesc);
     procedure SetAb(Owner: TAbilityOwner; Index: Integer; Value: Byte);
-  end;
+  private FHashFit_h0BWJNMYU: THashFit; public property HashFit: THashFit read FHashFit_h0BWJNMYU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCustomAbilityList: size $10; $08 ability-bit buffer, $0C bit count. }
   TCustomAbilityList = class(TEObject)
@@ -106,12 +106,12 @@
     function ComposeAb(Source: TCustomAbilityList): Boolean;
     function GetItemString: string;
     procedure SetItemString(S: string);
-  end;
+  private FHashFit_h4UKXQQYW: THashFit; public property HashFit: THashFit read FHashFit_h4UKXQQYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAbilityList (instance size 16, VMT 5570F4B8) }
   TAbilityList = class(TCustomAbilityList)
   public
-  end;
+  private FHashFit_h5VOYSNTS: THashFit; public property HashFit: THashFit read FHashFit_h5VOYSNTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAbilityOwner (instance size $14, +$10 FAbilityData, VMT 5570F588) }
   TAbilityOwner = class(TCustomAbilityList)
@@ -187,4 +187,4 @@
     procedure UnregisterAbilityID(ID: Integer);
     procedure ListAbilities(Text: TStrings; Types: TAbilitySelectionTypes);
     procedure ListAbilityInfo(Text: TStrings; SortByName: Boolean; Mode: TAbilityInfoMode);
-  end;
+  private FHashFit_h0LKVZOQQ: THashFit; public property HashFit: THashFit read FHashFit_h0LKVZOQQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }

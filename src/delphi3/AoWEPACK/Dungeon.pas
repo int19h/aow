@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, ExploreS, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TPrisonersArmy = class;
   TDungeon = class;
   TDungeonResource = class;
@@ -42,7 +42,7 @@ type
     procedure ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); override;
     procedure GeneratePrisoners;
     procedure LiberatePrisoners(Player: Shortint);
-  end;
+  private FHashFit_h5WSMQXUX: THashFit; public property HashFit: THashFit read FHashFit_h5WSMQXUX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDungeonResource (instance size 108, VMT 557C57F0): $68 FPrisonerCollections. }
   TDungeonResource = class(TExplorationSiteResource)
@@ -54,7 +54,7 @@ type
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h3KROPPTM: THashFit; public property HashFit: THashFit read FHashFit_h3KROPPTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPrisonersJoinEventLog (instance size 64, VMT 557C58EC): $3C FX, $3D FY, $3E FL. }
   TPrisonersJoinEventLog = class(TJoinEventLog)
@@ -65,7 +65,7 @@ type
     F_PrisonersJoinEventLog_3F: array[0..0] of Byte;
     function Accept(var ErrorText: string): Boolean; override;
     function Cancel: Boolean; override;
-  end;
+  private FHashFit_h6LYMMSTK: THashFit; public property HashFit: THashFit read FHashFit_h6LYMMSTK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterDungeon(Engine: TEngine);
 

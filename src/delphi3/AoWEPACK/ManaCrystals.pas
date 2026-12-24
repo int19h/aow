@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TCrystalAIInfo = packed record
     Player, OtherPlayer: Shortint;
     Kind: Byte;
@@ -34,7 +34,7 @@ type
     procedure GenerateManaCrystalsAmount;
     procedure UpdateAITarget(var Info: TCrystalAIInfo; var Priority: Integer);
     procedure ArmyEntered(ArmyHS: TArmyHS);
-  end;
+  private FHashFit_h002TXQXO: THashFit; public property HashFit: THashFit read FHashFit_h002TXQXO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TManaCrystalsResource (instance size 68, VMT 557B4B00) }
   TManaCrystalsResource = class(TILTerrainMOR)

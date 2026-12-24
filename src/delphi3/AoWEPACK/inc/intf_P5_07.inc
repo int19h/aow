@@ -89,7 +89,7 @@
     procedure Activate;
     procedure Deactivate;
     procedure SetPlayer(Player: Shortint);
-  end;
+  private FHashFit_h7NQPOXPK: THashFit; public property HashFit: THashFit read FHashFit_h7NQPOXPK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAIGroupManager (instance size $14, VMT 5571A104). $0C next ID, $10 classes. }
   TAIGroupManager = class(TAIGroupList)
@@ -310,7 +310,7 @@
     procedure Reset; virtual;
     function Setup(Control: TAIGroupControl): Boolean; virtual;
     procedure TargetFoundEvent(Target: TMoveTarget; var SearchDone: Boolean);
-  end;
+  private FHashFit_h1KVVWLYW: THashFit; public property HashFit: THashFit read FHashFit_h1KVVWLYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDamageStrengths is shared with TDefenseRequirements in intf_P1_01.inc. }
 
@@ -328,7 +328,7 @@
     function UsefullUnit(AUnit: TAbstractUnit; var Strengths: TDamageStrengths): Boolean;
     procedure UpdateDefenseLocation(MapF: TAoWMapField);
     function Execute(Group: TAIGroup; X, Y, L: Shortint; Units: TUnitList): Boolean;
-  end;
+  private FHashFit_h2YOYQXLP: THashFit; public property HashFit: THashFit read FHashFit_h2YOYQXLP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TGroupDefendMode = (gdmSplit, gdmWait, gdmCustom);  { ot=1 }
   TGroupDefenseControlMode = set of (gdmProduce, gdmRecruit, gdmOptimizeLocation); { ot=1 }
@@ -346,7 +346,7 @@
     function GetBusy: Boolean; override;
     function Activate(Control: TAIGroupControl): Boolean; override;
     function Process: Boolean; override;
-  end;
+  private FHashFit_h0ISMKTNZ: THashFit; public property HashFit: THashFit read FHashFit_h0ISMKTNZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIRecruitmentGroupFinderMode = set of (rfmCalculateMovepathBFS); { ot=1 }
   { TAIRecruitmentGroupFinder (instance size 52, VMT 5571AE1C).
@@ -368,7 +368,7 @@
     function Setup(Control: TAIGroupControl): Boolean; virtual;
     procedure RecruitGroupFoundEvent(Target: TMoveTarget; var SearchDone: Boolean);
     procedure Reset;
-  end;
+  private FHashFit_h6RNKZYYT: THashFit; public property HashFit: THashFit read FHashFit_h6RNKZYYT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupRecruitControlMode = (rcmNone, rcmAutoRecruit, rcmCompleteRecruitOnly, rcmForceRecruit);  { ot=1 }
   { TAIGroupRecruitControl: instance size $98, VMT 5571AF78.
@@ -413,7 +413,7 @@
     function ValidRecruitmentGroup(Group: TAIRecruitmentGroup): Boolean;
     function RecruitFromGroup(Group: TAIRecruitmentGroup): Boolean;
     procedure Reset;
-  end;
+  private FHashFit_h1UMLVWOJ: THashFit; public property HashFit: THashFit read FHashFit_h1UMLVWOJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupCooperateControlMode = (ccmNone, ccmAutoCooperate, ccmCompleteCooperateOnly);  { ot=1 }
   { TAIGroupCooperationControl: instance size $94, VMT 5571B0C8.
@@ -452,7 +452,7 @@
     procedure AddCooperationGroup(Group: TAIRecruitmentGroup);
     function ValidCooperationGroup(Group: TAIRecruitmentGroup): Boolean;
     procedure ExecuteCooperation;
-  end;
+  private FHashFit_h3RNOUTNN: THashFit; public property HashFit: THashFit read FHashFit_h3RNOUTNN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIProductionLocationFinderMode = set of (pfmCalculateMovepathBFS); { ot=1 }
   { TAIProductionLocationFinder: instance size $34, VMT 5571B218.
@@ -474,7 +474,7 @@
     function Setup(Control: TAIGroupControl): Boolean; virtual; { $60 }
     procedure ProductionLocationFoundEvent(Target: TMoveTarget; var SearchDone: Boolean);
     procedure Reset;
-  end;
+  private FHashFit_h6NPUNRPS: THashFit; public property HashFit: THashFit read FHashFit_h6NPUNRPS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupProductionControlMode = (pcmNone, pcmAutoProduce, pcmCompleteProduceOnly);  { ot=1 }
   { TAIGroupUnitProduction: instance size $30, VMT 5571B36C.
@@ -499,7 +499,7 @@
     function Release: Integer; override;
     procedure SetU(U: TUnit);
     procedure SetProductionLocation(Location: TAIGroupProductionLocation);
-  end;
+  private FHashFit_h2JORSXOX: THashFit; public property HashFit: THashFit read FHashFit_h2JORSXOX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAIGroupUnitProductionList: instance size $0C, VMT 5571B440; $08 children. }
   TAIGroupUnitProductionList = class(TEReferenceNode)
@@ -567,7 +567,7 @@
     function ListProduceableUnits(Location: TAIGroupProductionLocation): Boolean;
     function ValidProductionLocation(Location: TAIGroupProductionLocation): Boolean;
     procedure UpdateProduceableUnits;
-  end;
+  private FHashFit_h0SMOWTWR: THashFit; public property HashFit: THashFit read FHashFit_h0SMOWTWR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupTargetSelectorMode = set of (tsmMultiTargets, tsmCooperate, tsmRecruit, tsmProduce); { ot=1 }
   TAIGroupTargetSelectorStatus = (tssIdle, tssBusy, tssSettingupTarget, tssExecutingTarget, tssNoTargetsFound, tssTargetConquered, tssFailed);  { ot=1 }
@@ -664,7 +664,7 @@
     procedure ShowTargetInfo;
     procedure NoTargetsFound;
     function AllowMultiTargets(Target: TAIGroupControlTarget): Boolean;
-  end;
+  private FHashFit_h8LTYLZNV: THashFit; public property HashFit: THashFit read FHashFit_h8LTYLZNV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THuntAG (instance size 84, VMT 5571B8D0) }
   { THuntAG (instance size $54). $50 hunted unit IDs. }
@@ -678,7 +678,7 @@
     class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
     function HuntingPlayer(Player: Shortint): Boolean;
-  end;
+  private FHashFit_h05PJOZQO: THashFit; public property HashFit: THashFit read FHashFit_h05PJOZQO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THuntAGC (instance size 368, VMT 5571BA18) }
   THuntAGC = class(TAIGroupControl)
@@ -794,7 +794,7 @@
     function DefaultMove: TMoveStatus; virtual;  { +06C draft }
     function GetDirection(Index: Integer): Integer;
     function GetHT(Index: Integer): Integer;
-  end;
+  private FHashFit_h8PLTYOKN: THashFit; public property HashFit: THashFit read FHashFit_h8PLTYOKN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TMultiMoveTE (instance size 24, VMT 5571C408) }
   { TMultiMoveTE: $10 events, $14 simultaneous; size $18. }
   TMultiMoveTE = class(TTokenEvent)
@@ -807,7 +807,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h1LTOMYWL: THashFit; public property HashFit: THashFit read FHashFit_h1LTOMYWL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TMoveArmyTE (instance size 56, VMT 5571C52C) }
   TArmyMoveMode = set of (mmSelectEndLocation, mmBuildRoads, mmDontNegotiate); { ot=1 }
   { TMoveArmyTE: $1C mode, $20 unit IDs, $24 selection, $28 army sprite,
@@ -847,7 +847,7 @@
     function GetNoneMovingArmyHS(Field: TMapField): TArmyHS;
     function ObserveMove(Index: Integer): Boolean;
     function MoveVisible(Index: Integer): Boolean;
-  end;
+  private FHashFit_h1XXYSYJZ: THashFit; public property HashFit: THashFit read FHashFit_h1XXYSYJZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TArmyDefaultMoveTE (instance size 56, VMT 5571C624) }
   TArmyDefaultMoveTE = class(TMoveArmyTE)
   public
@@ -897,7 +897,7 @@
     procedure CombatExecuted(Combat: TCombat);
     procedure ExecuteCombat;
     function ExecuteLastMove: TMoveStatus;
-  end;
+  private FHashFit_h3VXXZOSM: THashFit; public property HashFit: THashFit read FHashFit_h3VXXZOSM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCombatRestoreHotseatEventLog (instance size 28, VMT 5571CAD8) }
   { TCombatRestoreHotseatEventLog: $18 combat-move token; size $1C. }
   TCombatRestoreHotseatEventLog = class(TEventLog)
@@ -905,7 +905,7 @@
     FCombatMove: TArmyCombatMoveTE; { $18 }
   public
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-  end;
+  private FHashFit_h0TVXZJKW: THashFit; public property HashFit: THashFit read FHashFit_h0TVXZJKW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TNegotiateOffer = (noOfferBribe, noForceOffer);  { ot=1 }
   TNegotiateObject = (noHero, noCity, noArmy);  { ot=1 }
   TNegotiateMode = set of (nmAttackOnReject, nmMoveOnAccept, nmPrisonerJoin); { ot=1 }
@@ -1029,7 +1029,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h6YQJWUXK: THashFit; public property HashFit: THashFit read FHashFit_h6YQJWUXK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TTerminatePlayerTE (instance size 32, VMT 5571D37C) }
   TTerminatePlayerTE = class(TTokenEvent)
   public
@@ -1041,7 +1041,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h8NQMPQPX: THashFit; public property HashFit: THashFit read FHashFit_h8NQMPQPX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TFastCombatUnitState = set of (fsOutsideWall, fsWallSiegeObjectRegistered, fsVulnerable); { ot=1 }
   { TFastCombatUnit (instance size $64, VMT 5571D4BC). $5C round distance, $60 state. }
   TFastCombatUnit = class(TCombatUnit)
@@ -1072,7 +1072,7 @@
     procedure KillUnit; override;
     function CanCastWallSiegeSpell: Boolean;
     procedure UpdateWallSiegeObjectRegistration;
-  end;
+  private FHashFit_h2NXKWMPY: THashFit; public property HashFit: THashFit read FHashFit_h2NXKWMPY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TFastCombatParty (instance size 28, VMT 5571D670) }
   TFastCombatParty = class(TCombatParty)
   public
@@ -1108,4 +1108,4 @@
     function GetDefenderBalisticCV: Integer;
     function ValidateWallBreaching: Boolean;
     procedure ExecuteCombatRound;
-  end;
+  private FHashFit_h4JTYYPVJ: THashFit; public property HashFit: THashFit read FHashFit_h4JTYYPVJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }

@@ -32,7 +32,7 @@
     function GetFaceImage: TLibraryImage;
     procedure Show(Direction,X,Y: Integer; const SD: TSurfaceDesc);
     function GetIndex: Integer;
-  end;
+  private FHashFit_h5PLXJNLK: THashFit; public property HashFit: THashFit read FHashFit_h5PLXJNLK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitGFXResourceList (instance size 20, VMT 5570EB68) }
   TUnitGFXResourceList = class(TEResourceList)
@@ -122,4 +122,4 @@
     function Moving: Boolean;
     procedure PauseMove;
     procedure CancelMove;
-  end;
+  private FHashFit_h05VKKMVS: THashFit; public property HashFit: THashFit read FHashFit_h05VKKMVS; end; { Name suffix fitted to the export hash: the original declaration is not known. }

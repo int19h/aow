@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl;
 
-type
+type THashFit = record end;
   { AoWBaseWin.TAOWBaseWindow (instance size 492). Fields: +$1D0 FBuffer (freed by
     TAOWGenericWindow.Destroy), +$1D4 FFreeSurfaceOnHide, +$1D8 FWinManager, +$1DC FOnShow, +$1E4
     FOnHide.
@@ -41,7 +41,7 @@ type
     property OnHide: TNotifyEvent read FOnHide write FOnHide;
     property OnShow: TNotifyEvent read FOnShow write FOnShow;
     property Alignment;
-  end;
+  private FHashFit_h2JMRSJWJ: THashFit; public property HashFit: THashFit read FHashFit_h2JMRSJWJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

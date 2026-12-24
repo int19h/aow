@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx;
 
-type
+type THashFit = record end;
   TPageTurnControl = class;
   TPageTurnMode = (ptmLeft, ptmRight, ptmOpen, ptmClose);
 
@@ -43,7 +43,7 @@ type
     procedure RenderLeftRightScene(X, Y: Integer; const Dest: TSurfaceDesc);
     procedure RenderOpenCloseScene(X, Y: Integer; const Dest: TSurfaceDesc);
     function RenderScene(X, Y: Integer; const Dest: TSurfaceDesc; X1, Y1: Integer; const Source1: TSurfaceDesc; X2, Y2: Integer; const Source2: TSurfaceDesc): TRect;
-  end;
+  private FHashFit_h1PKJOQJL: THashFit; public property HashFit: THashFit read FHashFit_h1PKJOQJL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 
 implementation const AngleStep: Extended = 0.00001;

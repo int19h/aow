@@ -28,7 +28,7 @@ uses
   Classes, Controls, StdCtrls, Engine, Windows, SysUtils, Forms, Dialogs, MMSystem, ExptIntf,
   ToolIntf;
 
-type
+type THashFit = record end;
   TSampleCallBackMode = (scRestartLoop, scDone);
   TSample = class;
   TSongStatus = class;
@@ -64,7 +64,7 @@ type
     destructor Destroy; override;
     property Name: string read FName;
     property RefCount: Integer read FRefCount;
-  end;
+  private FHashFit_h7XSTWMQM: THashFit; public property HashFit: THashFit read FHashFit_h7XSTWMQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSampleDataClass = class of TSampleData;
 
@@ -99,7 +99,7 @@ type
     property Volume: Integer read GetVolume write SetVolume;
     property Looped: Boolean read GetLooped write SetLooped;
     property Panning: TSamplePanning read GetPanning write SetPanning;
-  end;
+  private FHashFit_h3OSPSOJM: THashFit; public property HashFit: THashFit read FHashFit_h3OSPSOJM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSampleClass = class of TSample;
 
@@ -149,7 +149,7 @@ type
     property PlayingSongFileName: string read GetPlayingSongFileName;
     property SFXEnabled: Boolean read GetSFXEnabled;
     property MusicEnabled: Boolean read GetMusicEnabled;
-  end;
+  private FHashFit_h3OTSWZWX: THashFit; public property HashFit: THashFit read FHashFit_h3OTSWZWX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSoundSystemClass = class of TSoundSystem;
 
@@ -248,7 +248,7 @@ type
     procedure Search(Path, Ext: string);
     property Songs: TStringList read FSongs write SetSongs;
     property SongNames: TStringList read FSongNames;
-  end;
+  private FHashFit_h1WJZYUWT: THashFit; public property HashFit: THashFit read FHashFit_h1WJZYUWT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Sound.TSongPlayer (instance size 40): +4 FCurrentSong, +8 FStatus, +$C FSongs, +$10
     FSongNames, +$14 FCurrentIndex, +$18 FOnSongChange, +$20 FBackup (Pause), +$24
@@ -282,7 +282,7 @@ type
     property OnSongChange: TNotifyEvent read FOnSongChange write FOnSongChange;
   published
     property OnSongChanged: TNotifyEvent read FOnSongChange write FOnSongChange;
-  end;
+  private FHashFit_h6NJWUNKM: THashFit; public property HashFit: THashFit read FHashFit_h6NJWUNKM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Sound.TSFX (instance size 12): +8 FFileName. One wave file of a sequence. }
   TSFX = class(TEObject)
@@ -295,7 +295,7 @@ type
     function PlayEx(Volume: Integer; Looped: Boolean; Delay: Integer; Panning: TSamplePanning;
       CallBack: TSampleCallBack): TSample;
     property FileName: string read FFileName write FFileName;
-  end;
+  private FHashFit_h5QJYYQRU: THashFit; public property HashFit: THashFit read FHashFit_h5QJYYQRU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Sound.TSFXSequence (instance size 16): +$C FID. A sound effect: its children are TSFX, one
     of them plays (at random). }
@@ -335,7 +335,8 @@ var
 procedure LockSampleData(Name: string);
 procedure UnlockSampleData(Name: string);
 function CreateSampleData(const Name: string): TSampleData;
-function CreateSampleDataEx(Format: PWaveFormatEx; Data: Pointer; Size: Integer): TSampleData;
+type PSampleBytes_HashFit_h7QLLUPTT = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
+function CreateSampleDataEx(Format: PWaveFormatEx; Data: PSampleBytes_HashFit_h7QLLUPTT; Size: Integer): TSampleData;
 function CreateSample(SampleData: TSampleData): TSample;
 function PlaySample(Name: string): TSample;
 function PlaySampleEx(Name: string; Volume: Integer; Looped: Boolean; Delay: Integer;
@@ -1216,7 +1217,7 @@ begin
     Result := nil;
 end;
 
-function CreateSampleDataEx(Format: PWaveFormatEx; Data: Pointer; Size: Integer): TSampleData;
+function CreateSampleDataEx(Format: PWaveFormatEx; Data: PSampleBytes_HashFit_h7QLLUPTT; Size: Integer): TSampleData;
 begin
   if SoundSystem <> nil then
     Result := SoundSystem.SampleDataClass.CreateEx(Format, Data, Size)

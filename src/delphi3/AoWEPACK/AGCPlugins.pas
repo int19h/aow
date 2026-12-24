@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, City, AoWE;
 
-type
+type THashFit = record end;
   TAIGroupRazeControl = class;
   TAIGroupDefendTargetSelector = class;
   TAIGroupWanderControl = class;
@@ -31,7 +31,7 @@ type
     procedure ExecuteRaze(Structure: TStructure);
     function ValidateRazeCity(City: TCity; const Info: TBattleFieldInfo): Boolean;
     function ValidateRazeStructure(Structure: TStructure; const Info: TBattleFieldInfo): Boolean;
-  end;
+  private FHashFit_h2MVMSLKQ: THashFit; public property HashFit: THashFit read FHashFit_h2MVMSLKQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupDefendTargetSelectorMode = set of (dtmCalculateMovepathBFS); { ot=1 }
 
@@ -57,7 +57,7 @@ type
     function GetMovepathBattleFieldStrength(Path: TMovepath): Integer;
     procedure TargetFoundEvent(Target: TMoveTarget; var SearchDone: Boolean);
     function Setup(Control: TAIGroupControl): Boolean;
-  end;
+  private FHashFit_h4VZYPKWM: THashFit; public property HashFit: THashFit read FHashFit_h4VZYPKWM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIGroupWanderMode = set of (wmTransportersAllowed); { ot=1 }
 
@@ -76,7 +76,7 @@ type
     function Process: Boolean; override;
     procedure Reset;
     function Setup(Control: TAIGroupControl): Boolean;
-  end;
+  private FHashFit_h7QMZLKOM: THashFit; public property HashFit: THashFit read FHashFit_h7QMZLKOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 
 implementation

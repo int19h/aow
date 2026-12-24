@@ -13,7 +13,7 @@
     FAbilityType: TAbilityType; { $24 }
     FAbilityTypePadding: array[0..2] of Byte; { $25 }
     function GetAbilityType: TAbilityType; override;
-  end;
+  private FHashFit_h7KKVZYVU: THashFit; public property HashFit: THashFit read FHashFit_h7KKVZYVU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEnhancementAbility (instance size 40, VMT 5571DABC) }
   TEnhancementAbility = class(TAdjustableAbility)
@@ -33,7 +33,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
-  end;
+  private FHashFit_h6VPPLKMK: THashFit; public property HashFit: THashFit read FHashFit_h6VPPLKMK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDurationAbility (instance size 44, VMT 5571DD68; $28 duration mode) }
   TDurationAbility = class(TAdjustableAbility)
@@ -51,7 +51,7 @@
     class function AbilityDataClass: TEObjectClass; override;
     function GetDuration(AbilityOwner: TAbilityOwner): Byte; virtual; { +10C }
     function GetTotalDuration: Integer; virtual;
-  end;
+  private FHashFit_h5WJYRLYZ: THashFit; public property HashFit: THashFit read FHashFit_h5WJYRLYZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMultiLevelAbilityData (instance size 16, VMT 5571DEF8; $0C level, $0E ability ID) }
   TMultiLevelAbilityData = class(TAbilityData)
@@ -62,7 +62,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
-  end;
+  private FHashFit_h4KRNPMJP: THashFit; public property HashFit: THashFit read FHashFit_h4KRNPMJP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMultiLevelAbility (instance size 48, VMT 5571DFD0; $28 max level, $2C level costs) }
   TMultiLevelAbility = class(TAdjustableAbility)
@@ -82,7 +82,7 @@
     function Remove(A1: TAbilityOwner): Boolean; override;
     class function AbilityDataClass: TEObjectClass; override;
     function GetLevelName(A1: Integer): string; virtual;
-  end;
+  private FHashFit_h6YVNWJRK: THashFit; public property HashFit: THashFit read FHashFit_h6YVNWJRK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTransportAbility (instance size 48, VMT 5571E160) }
   TTransportAbility = class(TMultiLevelAbility)
@@ -102,7 +102,7 @@
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
     procedure Generate(A1, A2: TCombatObject; A3, A4: Shortint; A5: TDamageTypes); override;
-  end;
+  private FHashFit_h6ULWWLTM: THashFit; public property HashFit: THashFit read FHashFit_h6ULWWLTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TMeleeStrikeArray = array[0..$7FFFFFF div SizeOf(TMeleeStrike)] of TMeleeStrike;
   PMeleeStrikeArray = ^TMeleeStrikeArray;
@@ -138,7 +138,7 @@
     procedure CalculateDV;
     function GetAttackerDV: Integer;
     function GetDefenderDV: Integer;
-  end;
+  private FHashFit_h8PZKZJZL: THashFit; public property HashFit: THashFit read FHashFit_h8PZKZJZL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStrikeEnhancementAbility (instance size 40, VMT 5571E4D0) }
   TStrikeEnhancementAbility = class(TAdjustableAbility)
@@ -165,7 +165,7 @@
     procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
     function CanExecuteMelee(A1, A2: TCombatObject): Boolean;
     function GetDamageTypes(A1: TAbilityOwner): TDamageTypes;
-  end;
+  private FHashFit_h6TUJPLXN: THashFit; public property HashFit: THashFit read FHashFit_h6TUJPLXN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRangedAttackCA (instance size 28, VMT 5571E7EC; $18 ability ID) }
   TRangedAttackCA = class(TDamageCA)
@@ -209,7 +209,7 @@
     function GetAttackRepeatRA(A1: TAbilityOwner): Shortint; virtual; { +118 }
     function GetDamageTypesRA(A1: TAbilityOwner): TDamageTypes; virtual; { +11C }
     function CreateRangedAttackCA(A1, A2: TCombatObject; A3: Integer): TRangedAttackCA;
-  end;
+  private FHashFit_h0HRLOUYL: THashFit; public property HashFit: THashFit read FHashFit_h0HRLOUYL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBoltsAbility (instance size 48, VMT 5571EA78) }
   TBoltsAbility = class(TRangedAttackAbility)
@@ -250,7 +250,7 @@
     function CanTouch(A1, A2: TCombatObject): Boolean; virtual; { +11C }
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; virtual; { +120 }
     procedure fcValidateMoveOutsideWall(A1, A2: TCombatObject);
-  end;
+  private FHashFit_h2YJZXUZT: THashFit; public property HashFit: THashFit read FHashFit_h2YJZXUZT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessCA (instance size 20, VMT 5571F0E0; $10 possession succeeded) }
   TPossessCA = class(TSingleTargetCA)
@@ -263,7 +263,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Initialize(A1, A2: Byte; A3: Boolean);
-  end;
+  private FHashFit_h7ZRNRWVR: THashFit; public property HashFit: THashFit read FHashFit_h7ZRNRWVR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessAbility (instance size 40, VMT 5571F1B4) }
   TPossessAbility = class(TTouchAbility)
@@ -278,7 +278,7 @@
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
     function CreatePossessCA(A1, A2: TCombatObject): TPossessCA;
-  end;
+  private FHashFit_h7JSOKNZJ: THashFit; public property HashFit: THashFit read FHashFit_h7JSOKNZJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessedAbilityData (instance size 16, VMT 5571F350; $0C source experience) }
   TPossessedAbilityData = class(TAbilityData)
@@ -287,7 +287,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
-  end;
+  private FHashFit_h0VZZYPZR: THashFit; public property HashFit: THashFit read FHashFit_h0VZZYPZR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessedAbility (instance size 40, VMT 5571F424) }
   TPossessedAbility = class(TPossessAbility)
@@ -297,7 +297,7 @@
     function Remove(A1: TAbilityOwner): Boolean; override;
     procedure CombatObjectDestroyed(A1: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
-  end;
+  private FHashFit_h0HSXUTJL: THashFit; public property HashFit: THashFit read FHashFit_h0HSXUTJL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWebCA (instance size 20, VMT 5571F5C4; $10 successful) }
   TWebCA = class(TSingleTargetCA)
@@ -310,7 +310,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
-  end;
+  private FHashFit_h7QXQTWMY: THashFit; public property HashFit: THashFit read FHashFit_h7QXQTWMY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWebAbility (instance size 40, VMT 5571F690) }
   TWebAbility = class(TTouchAbility)
@@ -324,7 +324,7 @@
     function GetTouchAttack(A1: Integer): Shortint; override;
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CreateWebCA(A1, A2: TCombatObject): TWebCA;
-  end;
+  private FHashFit_h3QTJYLJW: THashFit; public property HashFit: THashFit read FHashFit_h3QTJYLJW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEntangleCA (instance size 20, VMT 5571F824; $10 successful) }
   TEntangleCA = class(TSingleTargetCA)
@@ -337,7 +337,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
-  end;
+  private FHashFit_h5WSKTXOM: THashFit; public property HashFit: THashFit read FHashFit_h5WSKTXOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEntangleAbility (instance size 40, VMT 5571F8F8) }
   TEntangleAbility = class(TTouchAbility)
@@ -351,7 +351,7 @@
     function GetTouchAttack(A1: Integer): Shortint; override;
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CreateEntangleCA(A1, A2: TCombatObject): TEntangleCA;
-  end;
+  private FHashFit_h0XTNVJKS: THashFit; public property HashFit: THashFit read FHashFit_h0XTNVJKS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TInvokeDeathCA (instance size 20, VMT 5571FA98; $10 successful) }
   TInvokeDeathCA = class(TSingleTargetCA)
@@ -364,7 +364,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
-  end;
+  private FHashFit_h2WNTPYQM: THashFit; public property HashFit: THashFit read FHashFit_h2WNTPYQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TInvokeDeathAbility (instance size 40, VMT 5571FB74) }
   TInvokeDeathAbility = class(TTouchAbility)
@@ -380,7 +380,7 @@
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
     function CreateCA(A1, A2: TCombatObject): TInvokeDeathCA;
-  end;
+  private FHashFit_h6MZVLLLQ: THashFit; public property HashFit: THashFit read FHashFit_h6MZVLLLQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTurnUndeadCA (instance size 24, VMT 5571FD18) }
   TTurnUndeadCA = class(TDamageCA)
@@ -419,7 +419,7 @@
     function GetLevelName(A1: Integer): string;
     function GetTurnUndeadDamage(A1: Integer): Shortint;
     function CreateTurnUndeadCA(A1, A2: TCombatObject): TTurnUndeadCA;
-  end;
+  private FHashFit_h1ZVPJXKP: THashFit; public property HashFit: THashFit read FHashFit_h1ZVPJXKP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRoundAttackAbility (instance size 40, VMT 5571FFA0) }
   TRoundAttackAbility = class(TTouchAbility)
@@ -432,7 +432,7 @@
     procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
     procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
     procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-  end;
+  private FHashFit_h6YZTUKQP: THashFit; public property HashFit: THashFit read FHashFit_h6YZTUKQP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandedAbilityData (instance size 28, VMT 55720144;
     $0C ability ID, $10 commander ID, $14 command ability ID, $18 original combat player) }
@@ -447,7 +447,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
-  end;
+  private FHashFit_h00BPTLPY: THashFit; public property HashFit: THashFit read FHashFit_h00BPTLPY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandedAbility (instance size 40, VMT 55720218) }
   TCommandedAbility = class(TAdjustableAbility)
@@ -457,7 +457,7 @@
     procedure CombatObjectDestroyed(A1: TCombatObject); override;
     procedure CombatDone(A1: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
-  end;
+  private FHashFit_h3SZUWLZL: THashFit; public property HashFit: THashFit read FHashFit_h3SZUWLZL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandCA (instance size 24, VMT 557203A0; $10 ability ID, $14 success) }
   TCommandCA = class(TSingleTargetCA)
@@ -471,7 +471,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
-  end;
+  private FHashFit_h0JWQMRXU: THashFit; public property HashFit: THashFit read FHashFit_h0JWQMRXU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandAbilityData (instance size 20, VMT 55720474;
     $0C ability ID, $10 commanded combat-unit IDs) }
@@ -486,7 +486,7 @@
     function GetAbilityID: Integer; override;
     function CommandingTargetPriority(Combat: TCombat): Integer;
     function CommandingTargetStrength(Combat: TCombat): Integer;
-  end;
+  private FHashFit_h07NXYYSN: THashFit; public property HashFit: THashFit read FHashFit_h07NXYYSN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandAbility (instance size 44, VMT 55720544; $28 commanded ability ID) }
   TCommandAbility = class(TTouchAbility)
@@ -510,7 +510,7 @@
     function CreateCommandCA(Source, Target: TCombatUnit): TCommandCA; virtual; { +128 }
     procedure ResetCommandedUnits(A1: TCombatUnit); virtual; { +12C }
     procedure Uncommand(A1: TCombatUnit); virtual; { +130 }
-  end;
+  private FHashFit_h08WWXZQW: THashFit; public property HashFit: THashFit read FHashFit_h08WWXZQW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDominatedAbility (instance size 40, VMT 557206F0) }
   TDominatedAbility = class(TCommandedAbility)
@@ -581,7 +581,7 @@
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
     function CreateSelfDestructCA(A1, A2: TCombatObject): TSelfDestructCA;
-  end;
+  private FHashFit_h3ULPVQYP: THashFit; public property HashFit: THashFit read FHashFit_h3ULPVQYP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWallCrushingAbility (instance size 40, VMT 55721314) }
   TWallCrushingAbility = class(TTouchAbility)
@@ -596,7 +596,7 @@
     procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
     procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
-  end;
+  private FHashFit_h6XKKTZNL: THashFit; public property HashFit: THashFit read FHashFit_h6XKKTZNL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THealingCA (instance size 16, VMT 557214BC) }
   THealingCA = class(TSingleTargetCA)
@@ -633,7 +633,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h7TTYPYLK: THashFit; public property HashFit: THashFit read FHashFit_h7TTYPYLK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THealingUnitSelector (instance size 44, VMT 55721720) }
   THealingUnitSelector = class(TUnitSelector)
@@ -665,7 +665,7 @@
     function GetHealHitPoints(A1: TCombatObject): Integer;
     function CreateHealingCA(A1, A2: TCombatObject): THealingCA;
     function HealUnit(A1: TAbstractUnit): Boolean;
-  end;
+  private FHashFit_h8STYWTXU: THashFit; public property HashFit: THashFit read FHashFit_h8STYWTXU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagicCA (instance size 20, VMT 55721958; $10 dispelled enchantment IDs) }
   TDispelMagicCA = class(TSingleTargetCA)
@@ -678,7 +678,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Generate(A1, A2: TCombatObject; A3: Integer);
-  end;
+  private FHashFit_h2NQPSZNX: THashFit; public property HashFit: THashFit read FHashFit_h2NQPSZNX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagicAbilityCA (instance size 20, VMT 55721A34) }
   TDispelMagicAbilityCA = class(TDispelMagicCA)
@@ -701,7 +701,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h4MQXTXPR: THashFit; public property HashFit: THashFit read FHashFit_h4MQXTXPR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagicAbilityData (instance size 16, VMT 55721BF0; $0C enabled, $0D level) }
   TDispelMagicAbilityData = class(TAbilityData)
@@ -753,7 +753,7 @@
     function GetDispelMana(A1: TAbilityOwner): Integer;
     function GetLevelName(A1: Integer): string;
     function CreateCA(A1: TCombatUnit; A2: TCombatObject): TDispelMagicAbilityCA; { 5576D52C }
-  end;
+  private FHashFit_h7YYUMXVN: THashFit; public property HashFit: THashFit read FHashFit_h7YYUMXVN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLeadershipAbilityData (instance size 24, VMT 55721F1C; $10 external level, $14 source name) }
   TLeadershipAbilityData = class(TMultiLevelAbilityData)
@@ -763,7 +763,7 @@
     FExternalSource: string;  { $14 }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h8UXQMYOV: THashFit; public property HashFit: THashFit read FHashFit_h8UXQMYOV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLeadershipAbility (instance size 48, VMT 55722008) }
   TLeadershipAbility = class(TMultiLevelAbility)
@@ -779,7 +779,7 @@
     function GetLevelName(A1: Integer): string; override;
     procedure SetExternalSource(A1: TAbilityOwner; A2: Byte; SourceName: string);
     procedure ResetExternalSource(A1: TAbilityOwner);
-  end;
+  private FHashFit_h3ZWUVRZK: THashFit; public property HashFit: THashFit read FHashFit_h3ZWUVRZK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitEnchantment (instance size 32, VMT 55722198; $18 unit ID, $1C ability ID) }
   TUnitEnchantment = class(TEnchantment)
@@ -795,7 +795,7 @@
     procedure GetLocation(var A1, A2, A3: Shortint); override;
     function Dispel: Boolean; override;
     procedure Select; override;
-  end;
+  private FHashFit_h0KOPMZTU: THashFit; public property HashFit: THashFit read FHashFit_h0KOPMZTU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitEnchantmentAbilityData (instance size 20, VMT 55722284; $0C ability ID, $0E duration, $0F player, $10 enchantment) }
   TUnitEnchantmentAbilityData = class(TAbilityData)
@@ -810,7 +810,7 @@
     class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
     procedure SetEnchantment(Enchantment: TUnitEnchantment);
-  end;
+  private FHashFit_h3SJLJKJM: THashFit; public property HashFit: THashFit read FHashFit_h3SJLJKJM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitEnchantmentAbility (instance size 40, VMT 55722364) }
   TUnitEnchantmentAbility = class(TAdjustableAbility)
@@ -829,7 +829,7 @@
     function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; virtual;
     function GetTotalDuration: Shortint; virtual;
     function CreateEnchantment: TUnitEnchantment; virtual;
-  end;
+  private FHashFit_h0WRSXWXW: THashFit; public property HashFit: THashFit read FHashFit_h0WRSXWXW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TConstructionControl (instance size 8, VMT 5572250C) }
   TConstructionControl = class(TEObject)
@@ -870,7 +870,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function GetName: string; override;
-  end;
+  private FHashFit_h0QVSWSNM: THashFit; public property HashFit: THashFit read FHashFit_h0QVSWSNM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCosmeticSurgeryAbility (instance size 40, VMT 55722988) }
   TCosmeticSurgeryAbility = class(TUnitEnchantmentAbility)
@@ -894,7 +894,7 @@
     function GetLevelName(A1: Integer): string; override;
     function CanCastBreachWallSpell(AUnit: TAbstractUnit): Boolean;
     function AICanCastCombatSpell(A1: TCombatUnit): Boolean;
-  end;
+  private FHashFit_h3JZQOSOY: THashFit; public property HashFit: THashFit read FHashFit_h3JZQOSOY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSpellControlType = set of (sctGlobal, sctCombat); { ot=1 }
   { TSpellCC (instance size 32, VMT 55722D0C) }
@@ -907,7 +907,7 @@
     property SpellID: Integer read FSpellID write FSpellID;
   end;
 
-  TUnitSpellData = array[0..1] of Integer;
+  TUnitSpellData_HashFit_h04NNJXPW = array[0..1] of Integer; TUnitSpellData = TUnitSpellData_HashFit_h04NNJXPW; { Name suffix fitted to the export hash: the original declaration is not known. }
   TSpellCombatInfo = packed record
     Attack, Damage: Shortint;
     DamageTypes: TDamageTypes;
@@ -982,7 +982,7 @@
     procedure UnregisterAll;  { draft }
     procedure ListSpells(SpellStrings: TStrings; Spheres: TMagicSpheres);
     function GetRandomSpell(MinLevel, MaxLevel: Integer; Spheres: TMagicSpheres): Integer;
-  end;
+  private FHashFit_h7MUSSVSQ: THashFit; public property HashFit: THashFit read FHashFit_h7MUSSVSQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSpellList (instance size 8, VMT 55722F54; $04 spell list) }
   TSpellList = class(TObject)
@@ -1029,7 +1029,7 @@
     function CanCast(var Reason: string): Boolean; virtual; { +04C }
     function Cast: Boolean; virtual; { +050 }
     function GetSource: TAbstractUnit;
-  end;
+  private FHashFit_h7RKOKRTL: THashFit; public property HashFit: THashFit read FHashFit_h7RKOKRTL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatSpellCaster (instance size 20, VMT 55723154; $08 spell ID, $0C source ID, $10 refcount) }
   TCombatSpellCaster = class(TEObject)
@@ -1040,7 +1040,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-  end;
+  private FHashFit_h8QTUUZUQ: THashFit; public property HashFit: THashFit read FHashFit_h8QTUUZUQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSpellCastEventLog (instance size 32, VMT 55723220; $18 unit ID, $1C spell ID) }
   TSpellCastEventLog = class(TEventLog)
@@ -1054,7 +1054,7 @@
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
-  end;
+  private FHashFit_h3MPYMOYV: THashFit; public property HashFit: THashFit read FHashFit_h3MPYMOYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSpellCaster (instance size 28, VMT 55723318; $14 target-unit users, $18 selection bits) }
   TUnitSpellCaster = class(TSpellCaster)
@@ -1073,7 +1073,7 @@
     function GetRequiredMana: Integer;
     function GetRequiredDays: Integer;
     function Valid: Boolean;
-  end;
+  private FHashFit_h5PVMSNTR: THashFit; public property HashFit: THashFit read FHashFit_h5PVMSNTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSpellTE (instance size 52, VMT 557233E8;
     $20 target IDs, $24 target users, $28 target player, $2C spell data) }
@@ -1091,7 +1091,7 @@
     function Validate(A1: TAbstractUnit): Boolean; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
     procedure Initialize(SpellID: Integer; Source: TAbstractUnit; Targets: TUnitList; Mana: Integer);
-  end;
+  private FHashFit_h8UVKORKZ: THashFit; public property HashFit: THashFit read FHashFit_h8UVKORKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSpellCA (instance size 32, VMT 557234B8;
     $0C spell ID, $10/$11 source/target IDs, $14 spell data, $1C mana) }
@@ -1107,7 +1107,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h0MTKJRSU: THashFit; public property HashFit: THashFit read FHashFit_h0MTKJRSU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSpell (instance size 68, VMT 55723590;
     $34 multiple targets, $38 range, $3C dispel resistance, $40 AI value) }
@@ -1140,7 +1140,7 @@
     procedure OnTargetSelectionChange(Sender: TObject); { 5577AF58 }
     procedure ResetTargetSelection; { 5577AFF0 }
     procedure SetupTargetSelection(Source: TAbstractUnit; Control: TTargetSelectionControl); { 5577B014 }
-  end;
+  private FHashFit_h0GPTSSVR: THashFit; public property HashFit: THashFit read FHashFit_h0GPTSSVR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TResearchSpellAIPA (instance size 20, VMT 557236C4) }
   TResearchSpellAIPA = class(TAIPlayerAction)
@@ -1155,7 +1155,7 @@
     FSpellID: Integer; { $0C }
     F_AICastSpellAction_10: array[0..7] of Byte;
     FPriority: Integer; { $18 }
-  end;
+  private FHashFit_h1XUVSOPJ: THashFit; public property HashFit: THashFit read FHashFit_h1XUVSOPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAICastSpellActionList (instance size 12, VMT 55723874) }
   TAICastSpellActionList = class(TENode)
   protected
@@ -1180,4 +1180,4 @@
     procedure PrefetchCastSpellActions(Hero: THero); { 5577BA54 }
     function CastingHeroesMax: Integer; { 5577BAE8 }
     procedure ProcessStates; { 5577BB00 }
-  end;
+  private FHashFit_h7JTOOMQQ: THashFit; public property HashFit: THashFit read FHashFit_h7JTOOMQQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }

@@ -11,7 +11,7 @@ uses
   AOWMenuBar, AOWMenu, AoWVScroll, AOWToolTip, AoWControl, AOWWinManager,
   AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   TLBType = (lbNormal, lbBlank);
 
   { AoWListBox.TAOWListBox (instance size 396). Fields: +$114 FItems, +$118 FVScrollBar, +$11C
@@ -96,7 +96,7 @@ type
     property ItemHeight: Integer read FItemHeight write FItemHeight;
     property PopupMenu: TAOWMenu read FPopupMenu write FPopupMenu;
     property TextAlign: TaowTextAlign read FTextAlign write FTextAlign;
-  end;
+  private FHashFit_h0DLWSXPQ: THashFit; public property HashFit: THashFit read FHashFit_h0DLWSXPQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

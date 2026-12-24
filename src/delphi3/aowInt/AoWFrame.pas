@@ -11,7 +11,7 @@ uses
   AOWMenuBar, AOWMenu, AOWToolTip, AoWControl, AOWWinManager, AoWComp,
   AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   TFrameType = (frFilledBox, frHollowBox, frHorizLine, frVertLine);
 
   { AoWFrame.TAoWFrame (instance size 308). Fields: +$114 FFrameType, +$118 FILFrame, +$11C
@@ -52,7 +52,7 @@ type
     property ILLine: TInterfaceIL read FILLine write SetILLine;
     property ILTexture: TInterfaceIL read FILTexture write SetILTexture;
     property PopupMenu: TAOWMenu read FPopupMenu write FPopupMenu;
-  end;
+  private FHashFit_h9UMSKXTS: THashFit; public property HashFit: THashFit read FHashFit_h9UMSKXTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

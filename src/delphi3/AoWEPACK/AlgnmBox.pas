@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, AoWE, HSEngine, ILTer, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, IsoHex, Terrain, Hexagon, Road, BorderHx;
 
-type
+type THashFit = record end;
   TAlignmentBox = class;
 
 
@@ -26,7 +26,7 @@ type
     procedure SetAlignments(Value: TAlignments);
     procedure SetAlignment(Value: TAlignment);
     procedure Change; override;
-  published property UseSets: Boolean read FSetMode write FSetMode; end;
+  published property UseSets: Boolean read FSetMode write FSetMode; private FHashFit_h7NPVOZYV: THashFit; public property HashFit: THashFit read FHashFit_h7NPVOZYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

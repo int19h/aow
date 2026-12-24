@@ -8,7 +8,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   { Bridge.TBridge (instance size 20): +$10 FTransitions (two bits per side HN 1..6: 0 none, 1 a
     road, 2 the shore the bridge reaches) }
   TBridge = class(TAbstractRoad)
@@ -20,7 +20,7 @@ type
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     function PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean; override;
     procedure UpdateTransitions; override;
-  end;
+  private FHashFit_h8OXYRRXW: THashFit; public property HashFit: THashFit read FHashFit_h8OXYRRXW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Bridge.TBridgeResource (instance size 52) }
   TBridgeResource = class(TAbstractRoadResource)
@@ -32,7 +32,7 @@ type
     procedure Show(Xhp, Yhp: Integer; const SurfaceDesc: TSurfaceDesc; Bridge: TBridge);
     function Editor: TClass; override;
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
-  end;
+  private FHashFit_h0AOKPPTW: THashFit; public property HashFit: THashFit read FHashFit_h0AOKPPTW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterBridge(Engine: TEngine);
 

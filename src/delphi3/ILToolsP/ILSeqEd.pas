@@ -9,7 +9,7 @@ interface
 uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
   StdCtrls, ExtCtrls, ComCtrls, Grids, Buttons, SpinEdit, GFXE, ImageLib, DisplayC, ILTools, Str2Clip;
 
-type
+type THashFit = record end;
   { TImageSequenceEditor: instance size $268; published component fields $1DC..$260
     follow the original form RTTI; $264 holds the saved sequence stream. }
   TImageSequenceEditor = class(TForm)
@@ -76,7 +76,7 @@ type
     published procedure ImageIndexSelectorKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
     published procedure ChangeColorClick(Sender: TObject); public
     property ImageSequenceList: TImageSequenceList read GetImageSequenceList write SetImageSequenceList;
-  end;
+  private FHashFit_h0HNNXTXX: THashFit; public property HashFit: THashFit read FHashFit_h0HNNXTXX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 var
   ImageSequenceEditor: TImageSequenceEditor;

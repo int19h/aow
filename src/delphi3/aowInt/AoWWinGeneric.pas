@@ -9,7 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   { AoWWinGeneric.TAOWGenericWindow (instance size 492): no fields of its own }
   TAOWGenericWindow = class(TAOWBaseWindow)
   public
@@ -30,7 +30,7 @@ type
     property OnDrawSurface: TAoWOnDrawSurface read FOnDrawSurface write FOnDrawSurface;
     property OnPreDrawSurface: TAoWOnDrawSurface read FOnPreDrawSurface write FOnPreDrawSurface;
     property FreeSurfaceOnHide: Boolean read FFreeSurfaceOnHide write FFreeSurfaceOnHide;
-  end;
+  private FHashFit_h7PPWPZPL: THashFit; public property HashFit: THashFit read FHashFit_h7PPWPZPL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

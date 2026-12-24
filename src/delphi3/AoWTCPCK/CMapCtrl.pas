@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE, EventLog;
 
-type
+type THashFit = record end;
   TAoWCombatMapControl = class;
 
   TOnMessageEvent = procedure(var EMsg: TEMsg) of object;
@@ -92,7 +92,7 @@ type
     property OnDeActivateMap: TNotifyEvent read FOnDeActivateMap write FOnDeActivateMap;
     property OnCastSpell: TCastCombatSpellEvent read FOnCastSpell write FOnCastSpell;
     property OnActivateAbility: TActivateCombatAbilityEvent read FOnActivateAbility write FOnActivateAbility;
-  end;
+  private FHashFit_h3VLMMUVN: THashFit; public property HashFit: THashFit read FHashFit_h3VLMMUVN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

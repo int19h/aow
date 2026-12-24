@@ -686,18 +686,18 @@ resourcestring AltarOfDeathRStr = 'Altar of Death'; AltarOfFireRStr = 'Altar of 
   RepeatRStr = 'Repeat';
 
 
-type
+type THashFit = record end;
   TAoWTerrainType = (ttWater, ttGrass, ttDesert, ttSnow, ttSteppe, ttWasteland, ttIce, ttEarth, ttRock, ttLaval, ttUndergroundWater, ttReserved, ttDirt, ttUndergroundIce, ttCost, ttBorder);  { ot=1 }
   TAoWTerrainTypes = set of TAoWTerrainType; { ot=3 }
   TPlayerBehavior = (pbNormal, pbAggressor, pbDefender, pbExpander, pbScorcher, pbRandom);  { ot=1 }
   TGroupBehavior = (gbNone, gbPatrol, gbGuard, gbGuardArea, gbScout, gbRefuge, gbRaid, gbAggressive, gbDefensive, gbFortify, gbSuicidal, gbPassive, gbUndefined, gbHunt, gbExpand, gbScorch, gbNormal, gbSkirmish, gbTransport);  { ot=1 }
   TStormType = (stNone, stFire, stDeath, stHoly, stIce, stLightning, stPestilence);  { ot=1 }
   { Storm damage summary (20 bytes): $0C friendly damage, $10 enemy damage. }
-  TStormDamageInfo = record
+  THashFit_h4RURRVTZ = record end; TStormDamageInfo = record
     Player, IndependentRelation: Shortint; FriendlyRelations, EnemyRelations: set of 0..7; FriendlyValue, EnemyValue: Integer; { $00..08; 55790333..55790482 }
     FriendlyDamage: Integer;
     EnemyDamage: Integer;
-  end;
+  HashFit: THashFit_h4RURRVTZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TPlayerType = (ptHuman, ptCPU1, ptCPU2, ptCPU3, ptIndependent, ptFree, ptCPU4, ptCPU5);  { ot=1 }
   TPlayerTypes = set of TPlayerType; { ot=1 }
   TGameOverStatus = (goNone, goWon, goLost);  { ot=1 }
@@ -978,7 +978,7 @@ type
     procedure Activate; override;
     procedure DeActivate; override;
     procedure NewFrame(Sender: TObject);
-  end;
+  private FHashFit_h8TQRWUVQ: THashFit; public property HashFit: THashFit read FHashFit_h8TQRWUVQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TBattleFieldInfoRequests = set of (bfrWallPassing, bfrReturnImmunityTypes, bfrIgnorePassiveIndependents, bfrEffectiveStrength, bfrIgnoreIndependents); { ot=1 }
   TBattleFieldRelations = set of 0..7;

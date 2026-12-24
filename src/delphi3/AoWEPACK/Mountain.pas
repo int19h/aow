@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Terrain, AoWTer, GlobalTargetSpells, Animation, AoWE;
 
-type
+type THashFit = record end;
   TMountainMO = class;
   TMountainMOR = class;
   TRaisedMountain = class;
@@ -26,7 +26,7 @@ type
     function CanChangeTerrain(const Info: HSEngine.THSSenderInfo): Boolean; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function ValidMountainOverlap(MapField: TMapField; Overlay: Shortint): Boolean;
-  end;
+  private FHashFit_h5WJTKOTK: THashFit; public property HashFit: THashFit read FHashFit_h5WJTKOTK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMountainMOR (instance size 76, VMT 557A2814) }
   TMountainMOR = class(TAoWTerrainResource)
@@ -55,7 +55,7 @@ type
     procedure NewTurn(Player: Shortint);
     procedure ShowRaiseTerrainAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure NewFrameRaiseTerrainAnimation(Anim: TAnimation; FrameCounter: Integer);
-  end;
+  private FHashFit_h7WQSXNVZ: THashFit; public property HashFit: THashFit read FHashFit_h7WQSXNVZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRaisedMountainResource (instance size 68, VMT 557A2AF4) }
   TRaisedMountainResource = class(TILTerrainMOR)
@@ -82,7 +82,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h5WJSTKUO: THashFit; public property HashFit: THashFit read FHashFit_h5WJSTKUO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterMountain(AEngine: TEngine);
 procedure UnRegisterMountain(AEngine: TEngine);

@@ -10,7 +10,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, Animation, AoWE;
 
-type
+type THashFit = record end;
   TGlobalTargetSpellTE = class;
   TGlobalTargetSpell = class;
   TFreezeWaterTE = class;
@@ -43,7 +43,7 @@ type
     class function ClassID: Integer; override;
     procedure SetLocation(X, Y, Layer: Shortint);
     procedure PlayDefaultEffects(X, Y, Layer: Shortint);
-  end;
+  private FHashFit_h8MOKORRQ: THashFit; public property HashFit: THashFit read FHashFit_h8MOKORRQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TGlobalTargetSpell (instance size 60, VMT 5579CC9C).
     $34 FCasterID, $38 FCasterPlayer, $39 FAboveGroundOnly, $3A padding.
@@ -69,7 +69,7 @@ type
     function ValidTargetSelection(A1: TTargetSelectionControl): Boolean; virtual;  { +0AC; 557A1808 }
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; virtual;  { +0B0  }
     function ValidTargetMapF(A1: TMapField): Boolean; virtual;  { +0B4  }
-  end;
+  private FHashFit_h1OPZVZSL: THashFit; public property HashFit: THashFit read FHashFit_h1OPZVZSL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFreezeWaterTE (instance size 36, VMT 5579CDE0) }
   TFreezeWaterTE = class(TGlobalTargetSpellTE)
@@ -90,7 +90,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h4LYLRRJM: THashFit; public property HashFit: THashFit read FHashFit_h4LYLRRJM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireBarrierTE (instance size 36, VMT 5579CFFC) }
   TFireBarrierTE = class(TGlobalTargetSpellTE)
@@ -109,7 +109,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h03YJRYMZ: THashFit; public property HashFit: THashFit read FHashFit_h03YJRYMZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLevelTerrainTE (instance size 36, VMT 5579D218) }
   TLevelTerrainTE = class(TGlobalTargetSpellTE)
@@ -128,7 +128,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h2JJSLVSZ: THashFit; public property HashFit: THashFit read FHashFit_h2JJSLVSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRejuvenateTE (instance size 36, VMT 5579D434) }
   TRejuvenateTE = class(TGlobalTargetSpellTE)
@@ -147,7 +147,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h2QXPWJSY: THashFit; public property HashFit: THashFit read FHashFit_h2QXPWJSY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWatcherEnchantment (instance size 40, VMT 5579D648): $24 FWatcher. }
   TWatcherEnchantment = class(TGlobalEnchantment)
@@ -157,7 +157,7 @@ type
     function GetName: string; override;
     function GetLocation: TXYL; override;
     function Deactivate(Player: Byte): Boolean; override;
-  end;
+  private FHashFit_h3TLUWXJM: THashFit; public property HashFit: THashFit read FHashFit_h3TLUWXJM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TWatcherStatus = set of (wsActivated);
 
@@ -293,7 +293,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h0ZMXRTVM: THashFit; public property HashFit: THashFit read FHashFit_h0ZMXRTVM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSmokeCloudSpell (instance size 60, VMT 5579E16C) }
   TSmokeCloudSpell = class(TGlobalTargetSpell)
@@ -304,7 +304,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h5PXSMZLO: THashFit; public property HashFit: THashFit read FHashFit_h5PXSMZLO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterGlobalTargetSpells(A1: TAoWEngine);
 procedure UnregisterGlobalTargetSpells(A1: TAoWEngine);  { draft }

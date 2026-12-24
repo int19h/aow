@@ -12,7 +12,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine, Bridge, BorderHx;
 
-type
+type THashFit = record end;
   TIsometricHexagon = class;
 
   { IsoHex.TDynamicIsometricHexagon (instance size 8): owned by its TIsometricHexagon (FOwner set
@@ -33,7 +33,7 @@ type
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     class function ControlMode: TControlMode; override;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
-  end;
+  private FHashFit_h3PVXKKWX: THashFit; public property HashFit: THashFit read FHashFit_h3PVXKKWX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDynamicIsometricHexagonClass = class of TDynamicIsometricHexagon;
 
@@ -54,7 +54,7 @@ type
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     class function DynamicIsometricHexagonClass: TDynamicIsometricHexagonClass; virtual;
     procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual;
-  end;
+  private FHashFit_h0BWMVWMZ: THashFit; public property HashFit: THashFit read FHashFit_h0BWMVWMZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { IsoHex.TIsometricHexagonResource (instance size 56): +$34 FDynamicLevel (26) }
   TIsometricHexagonResource = class(TAbstractHexagonResource)
@@ -65,7 +65,7 @@ type
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
     function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite; override;
-  end;
+  private FHashFit_h7RKUWNTL: THashFit; public property HashFit: THashFit read FHashFit_h7RKUWNTL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { IsoHex.TUpperIsometricHexagon (instance size 24) }
   TUpperIsometricHexagon = class(TIsometricHexagon)

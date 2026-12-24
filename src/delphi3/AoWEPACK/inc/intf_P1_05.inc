@@ -46,7 +46,7 @@
     procedure Deactivate;
     procedure UnitChanged(AUnit: TObject);
     { TNotifyEvent target passed directly at 55774D17. }
-  end;
+  private FHashFit_h5JTSOTKL: THashFit; public property HashFit: THashFit read FHashFit_h5JTSOTKL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAoWHSMapKeyboardMode = (kmDefault, kmCheat);  { ot=1 }
   { TAoWHSMapKeyboard: size $14; $08 cheat text, $0C mode, $10 lock count. VMT 5570E11C. }
@@ -78,7 +78,7 @@
     procedure StartRectangleSelection(A1: Integer; A2: Integer);
     procedure UpdateRectangleSelection(A1: Integer; A2: Integer);
     procedure StopRectangleSelection(A1: Integer; A2: Integer);
-  end;
+  private FHashFit_h6TNSNOKR: THashFit; public property HashFit: THashFit read FHashFit_h6TNSNOKR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAoWHSMapMouse: size $50; no additional fields. VMT 5570E2DC. }
   TAoWHSMapMouse = class(TAbstractAoWHSMapMouse)
   public
@@ -179,7 +179,7 @@
     FAbilityActivatedEvents: TEventList; { $DC; 5574F004 }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h5YPTYOYS: THashFit; public property HashFit: THashFit read FHashFit_h5YPTYOYS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TTutorialControl (instance size 12, VMT 5570E6E4) }
   { TTutorialControl: size $0C; +$08 list of shown message IDs. }
   TTutorialControl = class(TEObject)
@@ -189,7 +189,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure ShowMessage(ID: Integer; Immediate, OnceOnly: Boolean);
-  end;
+  private FHashFit_h1WSKPOYT: THashFit; public property HashFit: THashFit read FHashFit_h1WSKPOYT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TStartupSongList: instance size $10; inherited $08 Songs, $0C SongNames. VMT 5570E7AC. }
   TStartupSongList = class(TSonglist)
   protected
@@ -452,4 +452,4 @@
     procedure PlaceTerrain(X, Y, L, TerrainType, OverlayType: Shortint);
     procedure UpdateEffects;  { draft }
     function AddEffect(EffectType: TworldFXType): TWorldFXHS; { 557ED3A5 }
-  end;
+  private FHashFit_h7JKUVNWZ: THashFit; public property HashFit: THashFit read FHashFit_h7JKUVNWZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }

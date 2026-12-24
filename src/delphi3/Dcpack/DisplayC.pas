@@ -46,7 +46,7 @@ const
   DDWAITVB_BLOCKBEGIN = $00000001;
   DDGFS_CANFLIP = $00000001;
 
-type
+type THashFit = record end;
   { DisplayC.TMatrix (instance size 12): a byte matrix (the invalidated blocks of a surface).
     +4 FData, +8 FWidth, +9 FHeight. }
   TMatrix = class(TObject)
@@ -61,7 +61,7 @@ type
     procedure SetVal(X, Y: Byte; Value: Byte);
     property Width: Byte read FWidth;
     property Height: Byte read FHeight;
-  end;
+  private FHashFit_h1ZJQZJOS: THashFit; public property HashFit: THashFit read FHashFit_h1ZJQZJOS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDisplayCtrlStatus = set of (dsVisible, dsActivated, dsWindowed);
 
@@ -106,7 +106,7 @@ type
     procedure InitInvMatrix(AWidth, AHeight: Byte); virtual; abstract;
     procedure Invalidate(X, Y, W, H: Integer); virtual; abstract;
     procedure InvalidateAll; virtual; abstract;
-  end;
+  private FHashFit_h2JOKTVYT: THashFit; public property HashFit: THashFit read FHashFit_h2JOKTVYT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TDisplayCtrl (instance size 76): the common part of the display controllers. +$24
     FLastFrameTime, +$28 FFrameCount (Word), +$2A FStatus, +$2C FDisplay, +$30
@@ -161,7 +161,7 @@ type
     function GetCurrentFrameRate: Integer;
     procedure NewFrame; override;
     procedure ShowFrameRate; override;
-  end;
+  private FHashFit_h6TVTMRYX: THashFit; public property HashFit: THashFit read FHashFit_h6TVTMRYX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TDDrawFSWinControl (instance size 284): the full screen window of the DirectDraw
     controllers; passes the mouse and key events on to its display. +$118 FDisplay. }
@@ -366,7 +366,7 @@ type
   public
     constructor Create(AControl: TWinControl);
     function GetHandle: HWND; override;
-  end;
+  private FHashFit_h8WOJLNMT: THashFit; public property HashFit: THashFit read FHashFit_h8WOJLNMT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TWindowsDC (instance size 88): the windowed controllers (GDI). +$4C FDC, +$50 FWnd,
     +$54 FGDISurface (the window, surface 0). }
@@ -385,7 +385,7 @@ type
     function FlipSurface(Index: Integer): HResult; override;
     function GetInvBlockSize(X, Y: Integer; Matrix: TMatrix; var BW, BH: Integer): Integer; override;
     procedure ShowFrameRate; override;
-  end;
+  private FHashFit_h2ZMYUYOY: THashFit; public property HashFit: THashFit read FHashFit_h2ZMYUYOY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TWindows08DC (instance size 1172): 8 bit back surfaces drawn with StretchDIBits
     through a palette. +$58 FBack1, +$5C FBack2 (TWindows08DIBSurface, declared in the
@@ -412,7 +412,7 @@ type
     procedure ReleaseHPalette;
     procedure WindowRecreated; override;
     procedure UpdatePalette;
-  end;
+  private FHashFit_h0RZUOUNY: THashFit; public property HashFit: THashFit read FHashFit_h0RZUOUNY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TWin16DCPixelFormat = (pfAuto, pf555, pf565);
 
@@ -431,7 +431,7 @@ type
     function Activate(ADisplay: TCustomDisplay): HResult; override;
   published
     property PixelFormat: TWin16DCPixelFormat read FPixelFormat write SetPixelFormat;
-  end;
+  private FHashFit_h6NKJNOJV: THashFit; public property HashFit: THashFit read FHashFit_h6NKJNOJV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TWindows24DC (instance size 96): 24 bit DIB back surfaces. +$58 FBack1, +$5C
     FBack2. }
@@ -463,7 +463,7 @@ type
   TDDrawDCSurface = class(TDDrawSurface)
   public
     function SetDDSurface(ASurface: IDirectDrawSurface; AStatus: TDDrawSurfaceStatus): HResult;
-  end;
+  private FHashFit_h5XXQUKPK: THashFit; public property HashFit: THashFit read FHashFit_h5XXQUKPK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TDDrawDC (instance size 92): the DirectDraw controllers. +$4C FPrimary, +$50
     FBack1, +$54 FBack2, +$58 FUseVideoMemory, +$59 FUseVerticalBlank, +$5A FDebugMode. }
@@ -488,7 +488,7 @@ type
     property UseVideoMemory: Boolean read FUseVideoMemory write FUseVideoMemory;
     property UseVerticalBlank: Boolean read FUseVerticalBlank write FUseVerticalBlank;
     property DebugMode: Boolean read FDebugMode write FDebugMode;
-  end;
+  private FHashFit_h7KVRTRJS: THashFit; public property HashFit: THashFit read FHashFit_h7KVRTRJS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TDDrawFullScrDC (instance size 112): full screen through DirectDraw, in the window
     of the display's TDDrawFSWinControl. +$5C FHooked (the main window hook), +$60
@@ -526,7 +526,7 @@ type
     property DisplayWidth: Integer read FDisplayWidth write FDisplayWidth;
     property DisplayHeight: Integer read FDisplayHeight write FDisplayHeight;
     property Enable3D: Boolean read FEnable3D write FEnable3D;
-  end;
+  private FHashFit_h4LXXOUWV: THashFit; public property HashFit: THashFit read FHashFit_h4LXXOUWV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { DisplayC.TDDrawFullScr16DC (instance size 112): 16 bit full screen. }
   TDDrawFullScr16DC = class(TDDrawFullScrDC)

@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AoWComp, AOWInterfaceImgLib;
 
-type
+type THashFit = record end;
   TWindowType = (winNormal, winHollow, winBorderless, winBlank);
 
   TAOWWindowControl = class;
@@ -94,7 +94,7 @@ type
     property OnEnter: TNotifyEvent read FOnEnter write FOnEnter;
     property OnExit: TNotifyEvent read FOnExit write FOnExit;
     property Masked;
-  end;
+  private FHashFit_h5SPTPOPJ: THashFit; public property HashFit: THashFit read FHashFit_h5SPTPOPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

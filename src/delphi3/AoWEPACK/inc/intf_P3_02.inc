@@ -61,7 +61,7 @@
     procedure ShowFightingObjects(A1: TCombatViewer; A2: Integer; A3: Integer; A4: Integer; const A5: TSurfaceDesc); override;
     function GetDefensive: Boolean;  { draft }
     procedure SetDefensive(A1: Boolean); { 557299E4; 557666F6 }
-  end;
+  private FHashFit_h1SPJXWLY: THashFit; public property HashFit: THashFit read FHashFit_h1SPJXWLY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDamageCombatActionMode = set of (dmShowInverted); { ot=1 }
   { TDamageCA (instance size $18, VMT 557162F4):
@@ -83,7 +83,7 @@
     procedure Setup(A1: Byte; A2: Byte; A3: Byte; A4: TDamageTypes; A5: TDamageTypes; A6: Boolean); virtual;  { +064 draft }
     procedure Generate(A1, A2: TCombatObject; A3, A4: Shortint; A5: TDamageTypes); virtual;
     procedure GenerateEx(A1, A2: TCombatObject; A3, A4: Shortint; A5: TDamageTypes; A6: Byte); virtual; { +06C }
-  end;
+  private FHashFit_h5NMTLWZN: THashFit; public property HashFit: THashFit read FHashFit_h5NMTLWZN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDamageEffectCA: instance size $14, VMT 557163D0; $10 FDamageType. }
   TDamageEffectCA = class(TSingleTargetCA)
@@ -108,7 +108,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h2SMYRYQZ: THashFit; public property HashFit: THashFit read FHashFit_h2SMYRYQZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TNewCombatTurnCA (instance size 16, VMT 5571659C) }
   TNewCombatTurnCA = class(TCombatAction)
@@ -119,7 +119,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h6JQURJRN: THashFit; public property HashFit: THashFit read FHashFit_h6JQURJRN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TNewCombatRoundCA (instance size 12, VMT 5571667C) }
   TNewCombatRoundCA = class(TCombatAction)
@@ -139,7 +139,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h1SOZKNOT: THashFit; public property HashFit: THashFit read FHashFit_h1SOZKNOT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TMoveWallMode = (mwmOutside, mwmInside);  { ot=1 }
   { TMoveWallCA (instance size 16, VMT 55716880) }
@@ -152,7 +152,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h8KZQKJTY: THashFit; public property HashFit: THashFit read FHashFit_h8KZQKJTY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFleeCA (instance size 16, VMT 55716954) }
   TFleeCA = class(TCombatAction)
@@ -163,7 +163,7 @@
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-  end;
+  private FHashFit_h5OKORJUS: THashFit; public property HashFit: THashFit read FHashFit_h5OKORJUS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatActionList (instance size 12, VMT 55716A20) }
   TCombatActionList = class(TEReferenceNode)
@@ -210,7 +210,7 @@
     F_CombatPlayer_0B: array[0..0] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h3PUNYRMZ: THashFit; public property HashFit: THashFit read FHashFit_h3PUNYRMZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCombatPlayerList (instance size 12, VMT 55716DA8) }
   TCombatPlayerList = class(TENode)
   public
@@ -220,7 +220,7 @@
     function IndexOfPlayer(A1: Byte): Integer;
     function IndexOf(A1: Byte; A2: Byte): Integer;  { draft }
     procedure Delete(A1: Integer);  { draft }
-  end;
+  private FHashFit_h7QNNKNVV: THashFit; public property HashFit: THashFit read FHashFit_h7QNNKNVV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCombatData (instance size $54, VMT 55716EAC):
     $22 damage set; $28/$2C/$40 byte lists; $34 objects; $38 players;
     $3C parties; $44 round; $48 header string; $4D Boolean; $50 combat wall. }
@@ -375,7 +375,7 @@
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
     procedure SetCombatLogbook(Logbook: TCombatLogbook);
-  end;
+  private FHashFit_h6JKQUSPU: THashFit; public property HashFit: THashFit read FHashFit_h6JKQUSPU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCombatTypeRequestEventLog (instance size $2C, VMT 557172EC):
     $18 selection; $1B/$1C/$1D location; $20 FTokenEvent; $28 owned object. }
   TCombatTypeRequestEventLog = class(TEventLog)
@@ -396,4 +396,4 @@
     procedure SetTokenEvent(A1: TTokenEvent);
     procedure Select(A1: TCombatType);
     procedure SetCenterLocation(A1: Byte; A2: Byte; A3: Byte);     { draft }
-  end;
+  private FHashFit_h7TUNKLLV: THashFit; public property HashFit: THashFit read FHashFit_h7TUNKLLV; end; { Name suffix fitted to the export hash: the original declaration is not known. }

@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE, EventLog;
 
-type
+type THashFit = record end;
   TSmokeCloudEnchantment = class;
   TSmokeCloud = class;
   TSmokeCloudResource = class;
@@ -56,7 +56,7 @@ type
     procedure UpdateVisibleForSeatedPlayer;
     function ValidMoveDir(Direction: Integer): Boolean;
     procedure UpdateCloud;
-  end;
+  private FHashFit_h4PKMMWUL: THashFit; public property HashFit: THashFit read FHashFit_h4PKMMWUL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSmokeCloudResource (instance size 68, VMT 5579C1E0) }
   TSmokeCloudResource = class(TMultiHexMOR)

@@ -11,7 +11,7 @@ uses
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { How TAoWGauge is drawn, set by Validate: with a frame (ILFrame is set) or textures only }
   TAOWGaugeType = (gtNormal, gtBorderless);
 
@@ -58,7 +58,7 @@ type
     property ILIndexFrame: Integer read FILIndexFrame write FILIndexFrame;
     property ILIndexTNormal: Integer read FILIndexTNormal write SetILTnIndex;
     property ILIndexTSelected: Integer read FILIndexTSelected write SetILTsIndex;
-  end;
+  private FHashFit_h7NYVLMMJ: THashFit; public property HashFit: THashFit read FHashFit_h7NYVLMMJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

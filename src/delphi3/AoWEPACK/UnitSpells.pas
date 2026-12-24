@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TDispelMagicSpellCA = class;
   TDispelMagic = class;
   THaste = class;
@@ -41,7 +41,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
-  end;
+  private FHashFit_h05WKMLVL: THashFit; public property HashFit: THashFit read FHashFit_h05WKMLVL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagic (instance size 68, VMT 557E53F4): inherited $34 multiple targets,
     $38 target range, $3C dispel resistance, $40 AI value. }
@@ -54,7 +54,7 @@ type
     function ValidTargetParty(Source: TAbstractUnit; Party: TArmyHS): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
     function GetDispelMana(Source: TAbstractUnit): Integer;
-  end;
+  private FHashFit_h1ULZTXST: THashFit; public property HashFit: THashFit read FHashFit_h1ULZTXST; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THaste (instance size 68, VMT 557E5534) }
   THaste = class(TUnitSpell)
@@ -211,7 +211,7 @@ type
     FTargetUnitID: Integer; { $18 }
     function CanCast(var Reason: string): Boolean; override;
     function Cast: Boolean; override;
-  end;
+  private FHashFit_h7KVXXZNY: THashFit; public property HashFit: THashFit read FHashFit_h7KVXXZNY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCosmeticSurgery (instance size 68, VMT 557E69BC) }
   TCosmeticSurgery = class(TUnitSpell)
@@ -221,7 +221,7 @@ type
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function CastSpell(Source: TAbstractUnit; Targets: TUnitList): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
-  end;
+  private FHashFit_h8VRJSZWT: THashFit; public property HashFit: THashFit read FHashFit_h8VRJSZWT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterUnitSpells(Engine: TAoWEngine);
 procedure UnregisterUnitSpells(Engine: TAoWEngine);

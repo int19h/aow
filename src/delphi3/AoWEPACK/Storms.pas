@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, PoisonC, Animation, AoWE;
 
-type
+type THashFit = record end;
   TStorm = class;
   TBlastStorm = class;
   TIceStorm = class;
@@ -39,7 +39,7 @@ type
     class function Name: string; virtual; abstract;
     procedure ShowTargetSelection(Selection: TTargetSelectionControl; HN, Xs, Ys: Integer; const SurfaceDesc: TSurfaceDesc);
     function GetBestTarget(Player: Shortint; X, Y, L, Range: Integer; var Target: TXYL; var Info: TStormDamageInfo): Boolean;
-  end;
+  private FHashFit_h4TTZWLPV: THashFit; public property HashFit: THashFit read FHashFit_h4TTZWLPV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBlastStorm (instance size 68, VMT 557CB260): $40 storm image library. }
   TBlastStorm = class(TStorm)
@@ -55,7 +55,7 @@ type
     procedure StormTerrainChanged(MapF: TMapField; OriginalTerrainType, OriginalOverlayType: Shortint); virtual;  { +140 }
     function StormFileName: string; virtual;  { +144 }
     function StormType: TStormType; virtual;  { +148 }
-  end;
+  private FHashFit_h8VWKPTVT: THashFit; public property HashFit: THashFit read FHashFit_h8VWKPTVT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TIceStorm (instance size 68, VMT 557CB41C) }
   TIceStorm = class(TBlastStorm)
@@ -103,7 +103,7 @@ type
     function UpdateStorm: Boolean; override;
     procedure FinalizeStorm; override;
     class function Name: string; override;
-  end;
+  private FHashFit_h9SOXWKSN: THashFit; public property HashFit: THashFit read FHashFit_h9SOXWKSN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireStorm (instance size 64, VMT 557CBB0C) }
   TFireStorm = class(TStorm)
@@ -117,7 +117,7 @@ type
     procedure FinalizeStorm; override;
     class function Name: string; override;
     procedure ChangeStormTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
-  end;
+  private FHashFit_h6JXYTLNK: THashFit; public property HashFit: THashFit read FHashFit_h6JXYTLNK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPestilenceStorm (instance size 68, VMT 557CBCB8): $40 poison cloud resource. }
   TPestilenceStorm = class(TStorm)
@@ -131,7 +131,7 @@ type
     function UpdateStorm: Boolean; override;
     procedure FinalizeStorm; override;
     class function Name: string; override;
-  end;
+  private FHashFit_h2RPVQUJX: THashFit; public property HashFit: THashFit read FHashFit_h2RPVQUJX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStormSpellTE (instance size 40, VMT 557CBE74): $20 storm, $24 X, $25 Y, $26 layer. }
   TStormSpellTE = class(TSpellTE)
@@ -161,7 +161,7 @@ type
     function ExecuteStormSpell(Source: TAbstractUnit; X, Y, L: Shortint): Boolean; virtual; { +0A0 }
     function AICastSpellPriority(Source: TAbstractUnit): Integer; virtual; { +0A4 }
     procedure OnTargetSelectionChange(Sender: TObject);
-  end;
+  private FHashFit_h07TPSMYL: THashFit; public property HashFit: THashFit read FHashFit_h07TPSMYL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireStormSpell (instance size 60, VMT 557CC060) }
   TFireStormSpell = class(TStormSpell)

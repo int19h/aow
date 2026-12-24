@@ -29,7 +29,7 @@
     procedure ReleaseIL;
     procedure SetImageLibraryName(Value: string);
     function GetItemImage: TLibraryImage;
-  end;
+  private FHashFit_h1XQNXSMR: THashFit; public property HashFit: THashFit read FHashFit_h1XQNXSMR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TItemGFXList (instance size $14): inherited $08 children, $0C engine, $10 control style. }
   TItemGFXList = class(TEResourceList)
@@ -52,7 +52,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h3SJSPKSK: THashFit; public property HashFit: THashFit read FHashFit_h3SJSPKSK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TItemStatus = set of (isActivated, isRegistered, isReadonly); { ot=1 }
   { TItem (instance size $4C): $14 ID, $18 owner name, $1C status, $20 references,
@@ -149,7 +149,7 @@
     function CreateItem: TItem;
     procedure LoadFromFile(const FileName: string);
     procedure SaveToFile(const FileName: string);
-  end;
+  private FHashFit_h4SYZLZZW: THashFit; public property HashFit: THashFit read FHashFit_h4SYZLZZW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TItemLibraryManager (instance size $10): $08 system library, $0C libraries. }
   TItemLibraryManager = class(TEObject)
@@ -168,7 +168,7 @@
     function FindItem(const LibraryName: string; LibraryID: Integer): TItem;
     function CreateLibrary(const Name: string): TItemLibrary;
     procedure DeleteLibrary(Index: Integer);
-  end;
+  private FHashFit_h00FTKKKZ: THashFit; public property HashFit: THashFit read FHashFit_h00FTKKKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TItemControlStatus = set of (icsActivated); { ot=1 }
   { TItemControl (instance size $20): $08 items, $0C change events,
     $10 update lock, $14 item change events, $18 last ID, $1C status. }
@@ -200,7 +200,7 @@
     function GenerateItems(Types: TItemTypes; Owner: TECustomNode; Value: Integer): Integer;
     procedure Activate;
     procedure Deactivate;
-  end;
+  private FHashFit_h02OUTMMK: THashFit; public property HashFit: THashFit read FHashFit_h02OUTMMK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TItemHSList (instance size $18): inherited $08 children, $0C update lock, $10 change event. }
   TItemHSList = class(TItemList)
   public
@@ -229,4 +229,4 @@
     function CanPlace(Map: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure ItemsChanged(Sender: TObject);
     procedure GenerateItems;
-  end;
+  private FHashFit_h1LJKXXJN: THashFit; public property HashFit: THashFit read FHashFit_h1LJKXXJN; end; { Name suffix fitted to the export hash: the original declaration is not known. }

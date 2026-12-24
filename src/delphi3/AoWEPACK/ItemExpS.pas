@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, ExploreS, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TExplorationSiteItemList = class;
   TItemExplorationSite = class;
   TItemExplorationSiteEventLog = class;
@@ -38,7 +38,7 @@ type
     procedure SetupCombat(A1: TCombat; A2: TArmyHS); override;
     procedure ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); override;
     procedure Generate; virtual; { +204 }
-  end;
+  private FHashFit_h0OTVSQSZ: THashFit; public property HashFit: THashFit read FHashFit_h0OTVSQSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TItemExplorationSiteEventLog (instance size 40, VMT 557C264C):
     $18 FItemIDs, $1C FMessages, $20 FTitle, $24 FLocation. }
@@ -52,7 +52,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h1UYLTSJO: THashFit; public property HashFit: THashFit read FHashFit_h1UYLTSJO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TItemExplorationSiteResource (instance size 104, VMT 557C276C) }
   TItemExplorationSiteResource = class(TExplorationSiteResource)

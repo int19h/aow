@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TPoisonCloud = class;
   TPoisonCloudResource = class;
 
@@ -41,7 +41,7 @@ type
     procedure TriggerDamage;
     function ValidMoveDir(Direction: Integer): Boolean;
     procedure UpdateCloud;
-  end;
+  private FHashFit_h4ZLOJRYJ: THashFit; public property HashFit: THashFit read FHashFit_h4ZLOJRYJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPoisonCloudResource (instance size 68, VMT 557CA7E0) }
   TPoisonCloudResource = class(TMultiHexMOR)

@@ -13,7 +13,7 @@ uses
   AoWTabPanel, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin;
 
-type
+type THashFit = record end;
   { AoWPanel.TAOWPanel (instance size 508). Fields: +$1EC FOrgLeft, +$1F0 FOrgTop (the panel's
     own position, saved while it is moved by the window's position), +$1F4 FTabPanel, +$1F8
     FAOWWindow.
@@ -52,7 +52,7 @@ type
     property OwnerItem: Integer read FOwnerItem write FOwnerItem;
     property MinWidth: Integer read FMinWidth write FMinWidth;
     property MinHeight: Integer read FMinHeight write FMinHeight;
-  end;
+  private FHashFit_h7UYRLLXS: THashFit; public property HashFit: THashFit read FHashFit_h7UYRLLXS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

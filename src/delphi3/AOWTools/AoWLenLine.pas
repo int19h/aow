@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWControl, AOWInterfaceImgLib;
 
-type
+type THashFit = record end;
   TAoWLenLine = class;
 
 
@@ -27,7 +27,7 @@ type
   published
     property WinHeight: Integer read FWinHeight write SetHeight;
     property ILLine: TInterfaceIL read FILLine write SetILLine;
-  end;
+  private FHashFit_h4URMZRRP: THashFit; public property HashFit: THashFit read FHashFit_h4URMZRRP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

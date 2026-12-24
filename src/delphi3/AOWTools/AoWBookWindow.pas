@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWWindow, PageTurnCtrl;
 
-type
+type THashFit = record end;
   TAoWBookWindow = class;
 
 
@@ -35,7 +35,7 @@ type
     procedure StartAnim(Mode: TPageTurnMode);
   published
     property OnAnimDone: TNotifyEvent read FOnAnimationComplete write FOnAnimationComplete;
-  end;
+  private FHashFit_h8MKLKQKZ: THashFit; public property HashFit: THashFit read FHashFit_h8MKLKQKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

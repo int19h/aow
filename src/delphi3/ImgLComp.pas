@@ -11,7 +11,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Grids, ExtCtrls, ImageLib;
 
-type
+type THashFit = record end;
 
   { the edit events return False to veto the operation }
   TGridEditEvent = function(Sender: TObject): Boolean of object;
@@ -101,7 +101,7 @@ type
     property GrowDirection: TGrowDirection read FGrowDirection write FGrowDirection;
     property ShowGridIndex: Boolean read FShowGridIndex write SetShowGridIndex;
     property BkColor: TColor read FBkColor write FBkColor;
-  end;
+  private FHashFit_h6PSYKLKO: THashFit; public property HashFit: THashFit read FHashFit_h6PSYKLKO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImgLComp.TImageListGrid (instance size 576): +$230 FCellImageList, +$234 FCellImageListSize,
     +$238 FSkipEmptyImages, +$23C FGridList. The cells show the entries of a TList; with
@@ -125,7 +125,7 @@ type
     property GridList: TList read FGridList write SetGridList;
   published
     property SkipEmptyImages: Boolean read FSkipEmptyImages write FSkipEmptyImages;
-  end;
+  private FHashFit_h6XXQLYSZ: THashFit; public property HashFit: THashFit read FHashFit_h6XXQLYSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImgLComp.TImageLibGrid (instance size 580): +$240 FImageLibrary. The cells show the images
     of an image library; cut/copy/paste go through a temporary TImageLibrary and its clipboard
@@ -145,7 +145,7 @@ type
     function DeleteCell: Boolean; override;
   published
     property ImageLibrary: TImageLibrary read FImageLibrary write SetImageLibrary;
-  end;
+  private FHashFit_h9VYVJTUS: THashFit; public property HashFit: THashFit read FHashFit_h9VYVJTUS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDrawImageEvent = procedure(ARect: TRect) of object;
   { ImgLComp.TDrawImagePanel (instance size 372): +$138 FOnDrawImage, +$140 FEditBeep,
@@ -205,7 +205,7 @@ type
     property OnCopyImage: TGridEditEvent read FOnCopyImage write FOnCopyImage;
     property OnPasteImage: TGridEditEvent read FOnPasteImage write FOnPasteImage;
     property OnDeleteImage: TGridEditEvent read FOnDeleteImage write FOnDeleteImage;
-  end;
+  private FHashFit_h4RVSVLJU: THashFit; public property HashFit: THashFit read FHashFit_h4RVSVLJU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImgLComp.TLibraryImagePanel (instance size 376): +$174 FLibraryImage, an image the panel
     owns and shows; cut/copy/paste through a temporary TImageLibrary. }

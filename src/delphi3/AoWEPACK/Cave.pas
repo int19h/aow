@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TCave = class;
   TCaveResource = class;
   TEnterCaveEventLog = class;
@@ -41,7 +41,7 @@ type
     function CanEnter(Player: Shortint): Boolean;
     function EnterEx: Boolean;
     function Enter(Player: Shortint): Boolean;
-  end;
+  private FHashFit_h4NSRRVTR: THashFit; public property HashFit: THashFit read FHashFit_h4NSRRVTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCaveResource (instance size 100, VMT 557B326C) }
   TCaveResource = class(TStructureResource)

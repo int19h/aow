@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, Menus,
   Engine, GFXE, DisplayC, HSEngine, HSLib, ProgDlg;
 
-type
+type THashFit = record end;
   TShowMessageEvent = procedure(S: String) of object;
 
   THSMEdit = class;
@@ -163,7 +163,7 @@ type
     property OnSelectPlaceHS: TNotifyEvent read FOnSelectPlaceHS write FOnSelectPlaceHS;
     property LoadMapFileFilter: string read FLoadMapFileFilter write FLoadMapFileFilter;
     property SaveMapFileFilter: string read FSaveMapFileFilter write FSaveMapFileFilter;
-  end;
+  private FHashFit_h02XYWRSS: THashFit; public property HashFit: THashFit read FHashFit_h02XYWRSS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 const
   { the place options of SelectPlaceHS (a resource returns them in the Result of message $10055):

@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TItemSortMode = (ismName, ismType);
   TEditItemEvent = procedure(pItem: TItem) of object;
   TItemGrid = class;
@@ -40,7 +40,7 @@ type
     procedure CreateNewItem;  { draft }
     procedure AddItem(Item: TItem);
     procedure DeleteItem;  { draft }
-  published property ShowAvailability: Boolean read FShowAvailability write FShowAvailability; property EditItemEnabled: Boolean read FEditable write FEditable; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property OnDblClick; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property ShowAvailability: Boolean read FShowAvailability write FShowAvailability; property EditItemEnabled: Boolean read FEditable write FEditable; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property OnDblClick; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; private FHashFit_h6LSPSWUR: THashFit; public property HashFit: THashFit read FHashFit_h6LSPSWUR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

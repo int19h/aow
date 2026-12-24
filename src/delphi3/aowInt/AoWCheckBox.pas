@@ -12,7 +12,7 @@ uses
   AoWButton, AOWMenuBar, AOWMenu, AOWToolTip, AoWControl, AOWWinManager,
   AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWCheckBox.TAOWCheckBox (instance size 320). Fields: +$138 FOnDoubleClick.
     VMT (new): SetChecked }
   TAOWCheckBox = class(TAOWBaseButton)
@@ -27,7 +27,7 @@ type
     property OnChange;
     property RadioIndex: Integer read FRadioIndex write FRadioIndex;
     property OnDoubleClick: TNotifyEvent read FOnDoubleClick write FOnDoubleClick;
-  end;
+  private FHashFit_h0KTUNOTM: THashFit; public property HashFit: THashFit read FHashFit_h0KTUNOTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

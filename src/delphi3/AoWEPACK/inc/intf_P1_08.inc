@@ -40,7 +40,7 @@
     procedure Reset;
     procedure DisableAllCategories;
     procedure UpdateSelection;
-  end;
+  private FHashFit_h2PLZTWJR: THashFit; public property HashFit: THashFit read FHashFit_h2PLZTWJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSelector (instance size 44, VMT 557113B8) }
   TUnitSelector = class(TObject)
@@ -68,7 +68,7 @@
     function AddRef: Integer;
     function Release: Integer;
     function GetSelectionCount: Integer;
-  end;
+  private FHashFit_h00ESTVMS: THashFit; public property HashFit: THashFit read FHashFit_h00ESTVMS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSelectorAAI (instance size 32, VMT 55711454) }
   TUnitSelectorAAI = class(TActivateAbilityInfo)

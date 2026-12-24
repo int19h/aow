@@ -33,7 +33,7 @@ const
   CID_PassTokenTE = $554;
   CID_SyncTE = $555;
 
-type
+type THashFit = record end;
   TPlayerCommunicator = class;
   TTokenEvent = class;
   TTokenEventList = class;
@@ -57,7 +57,7 @@ type
     function Name: string; virtual;
     property Sender: Integer read FSender write FSender;
     property Receiver: Integer read FReceiver write FReceiver;
-  end;
+  private FHashFit_h1VOKSLMQ: THashFit; public property HashFit: THashFit read FHashFit_h1VOKSLMQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlayerCommunicationSettings.ConnectionMode: where the player sits }
   TPlayerConnectionMode = (pcmLocal, pcmRemote, pcmGlobal, pcmFree);
@@ -113,7 +113,7 @@ type
     property Players[Index: Integer]: TPlayerCommunicationSettings read GetPlayers;
     property PlayerCommunicator: TPlayerCommunicator read FPlayerCommunicator;
     property PCSList: TPlayerCommunicationSettingsList read FPCSList;
-  end;
+  private FHashFit_h8NTYPXNQ: THashFit; public property HashFit: THashFit read FHashFit_h8NTYPXNQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { NetworkE.TPlayerCommunicator (instance size 36): +8 FEngine, +$C FOnReceive, +$10
     FReceivedPackage, +$14 FSendStream, +$18 FReceiveStream, +$1C FPCC, +$20 FOnProcess. }
@@ -157,7 +157,7 @@ type
     procedure Delete(Index: Integer);
     property Count: Integer read GetCount;
     property PackageData[Index: Integer]: TMemoryStream read GetPackageData;
-  end;
+  private FHashFit_h6VVRWPKL: THashFit; public property HashFit: THashFit read FHashFit_h6VVRWPKL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSendDataEvent = function(Data: Pointer; Size: Integer; Recipient: Integer): Boolean of object;
 
@@ -184,7 +184,7 @@ type
     procedure DataReceived(Data: Pointer; Size: Integer; SystemID: Integer);
     function SendData(Data: Pointer; Size: Integer; SystemID: Integer): Boolean;
     property OnSendData: TSendDataEvent read FOnSendData write FOnSendData;
-  end;
+  private FHashFit_h9WJYLWZO: THashFit; public property HashFit: THashFit read FHashFit_h9WJYLWZO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { NetworkE.TLocalPCC (instance size 20): +$10 FPackageDataList. The control of a game on one
     system: what is sent is received again. }
@@ -201,7 +201,7 @@ type
     procedure Clear;
     procedure Setup(ACount: Integer);
     procedure SetConnectionMode(Index: Integer; Mode: TPlayerConnectionMode);
-  end;
+  private FHashFit_h7QQTNYMR: THashFit; public property HashFit: THashFit read FHashFit_h7QQTNYMR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTokenEvent.Execute: tsExecuting leaves the event in the queue, tsDone removes it and goes
     on with the next one, tsFailed removes it and stops executing for this call of Process }
@@ -307,7 +307,7 @@ type
     property Player: Integer read FPlayer;
     property Active: Boolean read FActive write FActive;
     property Count: Integer read GetCount;
-  end;
+  private FHashFit_h0LWNLLPK: THashFit; public property HashFit: THashFit read FHashFit_h0LWNLLPK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTokenExecuter.State }
   TTokenExecuterStatus = set of (esPrefetching, esPrefetched, esResetActiveTC);

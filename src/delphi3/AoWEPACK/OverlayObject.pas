@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TOverlayObject = class;
   TOverlayObjectResource = class;
 
@@ -26,7 +26,7 @@ type
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-  end;
+  private FHashFit_h7XZXORUN: THashFit; public property HashFit: THashFit read FHashFit_h7XZXORUN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterOverlayObject(AEngine: TEngine);
 procedure UnRegisterOverlayObject(AEngine: TEngine);

@@ -1,0 +1,3006 @@
+{
+ "fits": {
+  "AGCPlugins.TAIGroupDefendTargetSelector": {
+   "name": "FHashFit_h4VZYPKWM",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 4604007
+  },
+  "AGCPlugins.TAIGroupRazeControl": {
+   "name": "FHashFit_h2MVMSLKQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AGCPlugins.TAIGroupWanderControl": {
+   "name": "FHashFit_h7QMZLKOM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AOWGauge.TAoWGauge": {
+   "name": "FHashFit_h7NYVLMMJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 971397215
+  },
+  "AOWMenu.TAOWMenu": {
+   "name": "FHashFit_h0APZVMMX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2830880993
+  },
+  "AOWMenuBar.TAOWMenuBar": {
+   "name": "FHashFit_h0NUMLMUK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 191986689
+  },
+  "AOWToolTip.TAOWToolTip": {
+   "name": "FHashFit_h7OMSKPVJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 53156388
+  },
+  "AOWWinManager.TAOWWinManager": {
+   "name": "FHashFit_h3WOLLONN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1574503944
+  },
+  "AdvancedDisplay.TAdvancedDisplay": {
+   "name": "FHashFit_h4SZRXLTP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AlgnmBox.TAlignmentBox": {
+   "name": "FHashFit_h7NPVOZYV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Altar.TAltar": {
+   "name": "FHashFit_h1NYNORSU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 216177933
+  },
+  "Animation.TAnimation": {
+   "group": [
+    "TAnimation",
+    "TAnimationTE",
+    "TNewFrameAnimationEvent",
+    "TShowAnimationEvent"
+   ],
+   "name": "FHashFit_h0NSYSUJR",
+   "reason": "recursive group: one equation for 4 types"
+  },
+  "Animation.TImageSequenceAnimation": {
+   "name": "FHashFit_h7WUSMNRQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 276753805
+  },
+  "AoWArnoLine.TAoWArnoLine": {
+   "name": "FHashFit_h0A4JWQNM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWBaseWin.TAOWBaseWindow": {
+   "name": "FHashFit_h2JMRSJWJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 342415880
+  },
+  "AoWBookWindow.TAoWBookWindow": {
+   "name": "FHashFit_h8MKLKQKZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWButton.TAOWBaseButton": {
+   "name": "FHashFit_h4KUXMZJY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 139422291
+  },
+  "AoWCheckBox.TAOWCheckBox": {
+   "name": "FHashFit_h0KTUNOTM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWComboBox.TAOWComboBox": {
+   "name": "FHashFit_h4MMMKWMV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 3100207751
+  },
+  "AoWComp.TAOWAlignment": {
+   "name": "FHashFit_h6SWTMKYQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWComp.TAoWComponent": {
+   "group": [
+    "TAoWComponent",
+    "TAoWOnDrawEvent"
+   ],
+   "name": "FHashFit_h6USNXNZJ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWControl.TAOWControl": {
+   "name": "FHashFit_h4USTVLQY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAIBudget": {
+   "name": "FHashFit_h2PLWXJRR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAIBudgetManager": {
+   "group": [
+    "TAIBudgetManager",
+    "TAIPlayerAction",
+    "TAIPlayerActionList",
+    "TAIPlayerControl",
+    "TArmyList",
+    "TExternalPowerSource",
+    "TPlayer",
+    "TPlayerDiplomaticRelations",
+    "TPlayerMagicControl",
+    "TPlayerStructureList"
+   ],
+   "name": "FHashFit_h7PTSQKYJ",
+   "reason": "recursive group: one equation for 10 types"
+  },
+  "AoWE.TAICastSpellAction": {
+   "name": "FHashFit_h1XUVSOPJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAIExecuter": {
+   "name": "FHashFit_h1LLPQOVP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 3368978
+  },
+  "AoWE.TAIGroup": {
+   "group": [
+    "TAIGroup",
+    "TAIGroupControl",
+    "TAIGroupControlClass",
+    "TAIGroupControlPlugin",
+    "TAIGroupControlTarget",
+    "TAIGroupControlTargetList",
+    "TAIGroupProduction",
+    "TAIGroupProductionList",
+    "TAIGroupProductionLocation",
+    "TAIGroupProductionLocationList",
+    "TAIMoveControl",
+    "TAIMoveControlSettings",
+    "TAIMoveExecuter",
+    "TAIMoveExecuterArmy",
+    "TAIMoveExecuterArmyList",
+    "TAIMoveExecuterControl",
+    "TAIMoveExecuterControlClass",
+    "TAIMoveExecuterMove",
+    "TAIMoveExecuterMoveQueue",
+    "TAIMoveExecuterUnit",
+    "TAIMoveExecuterUnitList",
+    "TAIRecruitmentGroup",
+    "TAIRecruitmentGroupList",
+    "TAbilityOwner",
+    "TAbstractAoWHSMap",
+    "TAbstractUnit",
+    "TAoWMapField",
+    "TArmy",
+    "TArmyHS",
+    "TArmyHSList",
+    "TArmyID",
+    "TBattleFieldInfo",
+    "TCombat",
+    "TCombatAction",
+    "TCombatActionList",
+    "TCombatData",
+    "TCombatExecutedEvent",
+    "TCombatLogbook",
+    "TCombatObject",
+    "TCombatParty",
+    "TCombatPartyList",
+    "TCombatPredictor",
+    "TCombatPredictorUnit",
+    "TCombatPredictorUnitList",
+    "TCombatSide",
+    "TCombatUnit",
+    "TCombatViewer",
+    "TFastCombatCommand",
+    "TFastCombatCommandList",
+    "THero",
+    "THeroInventory",
+    "THeroItems",
+    "THeroPowerSource",
+    "THeroResource",
+    "TItem",
+    "TItemList",
+    "TMoveControlSettings",
+    "TNegotiateRequestEventLog",
+    "TNegotiateTE",
+    "TProductionControl",
+    "TProductionQueue",
+    "TProductionSettings",
+    "TSpell",
+    "TSpellList",
+    "TSpellTE",
+    "TUnitList",
+    "TUnitUserList"
+   ],
+   "name": "FHashFit_h7NQPOXPK",
+   "reason": "recursive group: one equation for 67 types"
+  },
+  "AoWE.TAIGroupCooperationControl": {
+   "name": "FHashFit_h3RNOUTNN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 254665791
+  },
+  "AoWE.TAIGroupDefenseControl": {
+   "name": "FHashFit_h0ISMKTNZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAIGroupProductionControl": {
+   "name": "FHashFit_h0SMOWTWR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 131302195
+  },
+  "AoWE.TAIGroupRecruitControl": {
+   "name": "FHashFit_h1UMLVWOJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 155452840
+  },
+  "AoWE.TAIGroupTargetFinder": {
+   "name": "FHashFit_h1KVVWLYW",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 6663300
+  },
+  "AoWE.TAIGroupTargetSelector": {
+   "name": "FHashFit_h8LTYLZNV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 237673600
+  },
+  "AoWE.TAIGroupUnitProduction": {
+   "name": "FHashFit_h2JORSXOX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 14381795
+  },
+  "AoWE.TAIMoveTargetSelector": {
+   "name": "FHashFit_h8WQVUKSY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 12098625
+  },
+  "AoWE.TAIProductionLocationFinder": {
+   "name": "FHashFit_h6NPUNRPS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 6755572
+  },
+  "AoWE.TAIRecruitmentGroupFinder": {
+   "name": "FHashFit_h6RNKZYYT",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 6755572
+  },
+  "AoWE.TAbility": {
+   "name": "FHashFit_h0BWJNMYU",
+   "reason": "too many declarations fit the evidence"
+  },
+  "AoWE.TAbilityControl": {
+   "name": "FHashFit_h0LKVZOQQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 13031457
+  },
+  "AoWE.TAbilityData": {
+   "name": "FHashFit_h2PJUSPQY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAbilityList": {
+   "name": "FHashFit_h5VOYSNTS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAbstractAoWCombatMap": {
+   "name": "FHashFit_h5YPTYOYS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAbstractAoWHSMapMouse": {
+   "name": "FHashFit_h6TNSNOKR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAbstractUnitResource": {
+   "name": "FHashFit_h3LJOTUMJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 40142240
+  },
+  "AoWE.TActivateAbilityInfo": {
+   "name": "FHashFit_h7QJZWVXN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAdjacentArmy": {
+   "name": "FHashFit_h0JZSWYOQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAdjacentMEC": {
+   "name": "FHashFit_h1LTYMXKZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAdjustableAbility": {
+   "name": "FHashFit_h7KKVZYVU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAdjustableUnit": {
+   "name": "FHashFit_h0BPZLSOY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 41005381
+  },
+  "AoWE.TAgeOfWondersEngine": {
+   "name": "FHashFit_h2JNQKTQN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAoWCampaign": {
+   "name": "FHashFit_h5TZWRJRU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 23325839
+  },
+  "AoWE.TAoWCampaignScenario": {
+   "name": "FHashFit_h7TVMOMSJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAoWCampaignTransferSettings": {
+   "name": "FHashFit_h4LTSJRWJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 24633970
+  },
+  "AoWE.TAoWEngine": {
+   "name": "FHashFit_h4PNXSSVR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 55605369
+  },
+  "AoWE.TAoWHSMap": {
+   "name": "FHashFit_h7JKUVNWZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 452404902
+  },
+  "AoWE.TAoWHSSet": {
+   "name": "FHashFit_h0PPXLQUT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 108037103
+  },
+  "AoWE.TAoWMapCampaignSettings": {
+   "name": "FHashFit_h7ZSUZLQN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TAoWMapLevel": {
+   "name": "FHashFit_h1QQJRMLK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TArmyCombatMoveTE": {
+   "name": "FHashFit_h3VXXZOSM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 181701057
+  },
+  "AoWE.TArmyEventLog": {
+   "name": "FHashFit_h0BZKJWMU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 120721635
+  },
+  "AoWE.TArmyInfoEventLog": {
+   "name": "FHashFit_h0CPOKXRX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 43470657
+  },
+  "AoWE.TArmyView": {
+   "name": "FHashFit_h5TORKJXT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 529779694
+  },
+  "AoWE.TAutoProduceAIPA": {
+   "name": "FHashFit_h7OKKYWRR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCastSpellAIPA": {
+   "name": "FHashFit_h7JTOOMQQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TChangeGlobalMagicTE": {
+   "name": "FHashFit_h7SMZMURQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TChangePlayerMagicTE": {
+   "name": "FHashFit_h3VRPLJJW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatEventLog": {
+   "name": "FHashFit_h6JKQUSPU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 547399239
+  },
+  "AoWE.TCombatFlowControlTE": {
+   "name": "FHashFit_h6YQJWUXK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatObjectTurnDoneCA": {
+   "name": "FHashFit_h1SOZKNOT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatPlayer": {
+   "name": "FHashFit_h3PUNYRMZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatPlayerList": {
+   "name": "FHashFit_h7QNNKNVV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatRestoreHotseatEventLog": {
+   "name": "FHashFit_h0TVXZJKW",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 2
+  },
+  "AoWE.TCombatSpellCaster": {
+   "name": "FHashFit_h8QTUUZUQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCombatTypeRequestEventLog": {
+   "name": "FHashFit_h7TUNKLLV",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 1935602
+  },
+  "AoWE.TCombatWall": {
+   "name": "FHashFit_h1YQSXMXV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 6146059066
+  },
+  "AoWE.TCommandAbility": {
+   "name": "FHashFit_h08WWXZQW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 6893738030
+  },
+  "AoWE.TCommandAbilityData": {
+   "name": "FHashFit_h07NXYYSN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCommandCA": {
+   "name": "FHashFit_h0JWQMRXU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCommandedAbility": {
+   "name": "FHashFit_h3SZUWLZL",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 8143848
+  },
+  "AoWE.TCommandedAbilityData": {
+   "name": "FHashFit_h00BPTLPY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCosmeticSurgeryEnchantment": {
+   "name": "FHashFit_h0QVSWSNM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TCustomAbilityList": {
+   "name": "FHashFit_h4UKXQQYW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 153032098
+  },
+  "AoWE.TDamageCA": {
+   "name": "FHashFit_h5NMTLWZN",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 19730914
+  },
+  "AoWE.TDiplomacyAIPA": {
+   "name": "FHashFit_h02WYXSYS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TDiplomaticAction": {
+   "group": [
+    "TDiplomaticAction",
+    "TDiplomaticActionEventLog",
+    "TDiplomaticActionTE"
+   ],
+   "name": "FHashFit_h2RQRNTYL",
+   "reason": "recursive group: one equation for 3 types"
+  },
+  "AoWE.TDiplomaticRelationHistoryItem": {
+   "name": "FHashFit_h8TXSMTYV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TDiplomaticRelationHistoryList": {
+   "name": "FHashFit_h02VJSJRN",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 18567269
+  },
+  "AoWE.TDispelMagicAbility": {
+   "name": "FHashFit_h7YYUMXVN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 29589085184
+  },
+  "AoWE.TDispelMagicAbilityTE": {
+   "name": "FHashFit_h4MQXTXPR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TDispelMagicCA": {
+   "name": "FHashFit_h2NQPSZNX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TDurationAbility": {
+   "name": "FHashFit_h5WJYRLYZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1305174222
+  },
+  "AoWE.TDurationAbilityData": {
+   "name": "FHashFit_h6VPPLKMK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TEmailGame": {
+   "name": "FHashFit_h4YQUUPTY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TEmailGameControl": {
+   "name": "FHashFit_h6VJQLROV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TEnchantment": {
+   "name": "FHashFit_h7WLQKRLR",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 11827667
+  },
+  "AoWE.TEntangleAbility": {
+   "name": "FHashFit_h0XTNVJKS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 419467656
+  },
+  "AoWE.TEntangleCA": {
+   "name": "FHashFit_h5WSKTXOM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TFaceResource": {
+   "name": "FHashFit_h0JKVPKUO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 211275555
+  },
+  "AoWE.TFastCombat": {
+   "name": "FHashFit_h4JTYYPVJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 709116692
+  },
+  "AoWE.TFastCombatUnit": {
+   "name": "FHashFit_h2NXKWMPY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1339078527
+  },
+  "AoWE.TFire": {
+   "name": "FHashFit_h5NMTSUST",
+   "reason": "too many declarations fit the evidence",
+   "tried": 135522104
+  },
+  "AoWE.TFlagControl": {
+   "name": "FHashFit_h6WVLLRWZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TFleeCA": {
+   "name": "FHashFit_h5OKORJUS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TFrozenWaterHS": {
+   "name": "FHashFit_h6STOSSOM",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 1081795
+  },
+  "AoWE.TGlobalEnchantment": {
+   "name": "FHashFit_h6UWNJSLJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 24434398
+  },
+  "AoWE.TGlobalEnchantmentEventLog": {
+   "name": "FHashFit_h0ZVZNKNO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TGlobalMagicControl": {
+   "name": "FHashFit_h0XKVKOXV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 88372446
+  },
+  "AoWE.TGroupDefenseSelector": {
+   "name": "FHashFit_h2YOYQXLP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THealingAbility": {
+   "name": "FHashFit_h8STYWTXU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2771090112
+  },
+  "AoWE.THealingTE": {
+   "name": "FHashFit_h7TTYPYLK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THeroControl": {
+   "name": "FHashFit_h1KPRPQZO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 106165284
+  },
+  "AoWE.THeroEmergeEventLog": {
+   "name": "FHashFit_h9SVXYTRQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 4348914
+  },
+  "AoWE.THeroJoinEventLog": {
+   "name": "FHashFit_h1MOPPYVL",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 876
+  },
+  "AoWE.THeroLibrary": {
+   "name": "FHashFit_h7VTOYYJQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THeroLibraryManager": {
+   "name": "FHashFit_h1VVUUZPV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THeroUpdateTE": {
+   "name": "FHashFit_h1LRXMRTY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THeroUpgradeEventLog": {
+   "name": "FHashFit_h3TLSVMSN",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 4150366
+  },
+  "AoWE.THeroUpgradeTE": {
+   "name": "FHashFit_h1LNYNVQM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.THuntAG": {
+   "name": "FHashFit_h05PJOZQO",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 3732215
+  },
+  "AoWE.TInvokeDeathAbility": {
+   "name": "FHashFit_h6MZVLLLQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1189347856
+  },
+  "AoWE.TInvokeDeathCA": {
+   "name": "FHashFit_h2WNTPYQM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TItemControl": {
+   "name": "FHashFit_h02OUTMMK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 14693059
+  },
+  "AoWE.TItemGFX": {
+   "name": "FHashFit_h1XQNXSMR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 142049917
+  },
+  "AoWE.TItemHS": {
+   "name": "FHashFit_h1LJKXXJN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 8301469
+  },
+  "AoWE.TItemLibrary": {
+   "name": "FHashFit_h4SYZLZZW",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 2352268
+  },
+  "AoWE.TItemLibraryManager": {
+   "name": "FHashFit_h00FTKKKZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TItemTE": {
+   "name": "FHashFit_h3SJSPKSK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TJoinEventLog": {
+   "name": "FHashFit_h5LNKOLYK",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 4122289
+  },
+  "AoWE.TLeader": {
+   "name": "FHashFit_h7VVQTLVL",
+   "reason": "search not finished",
+   "tried": 4680843264
+  },
+  "AoWE.TLeaderSetupControl": {
+   "name": "FHashFit_h8SPSMZOQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TLeadershipAbility": {
+   "name": "FHashFit_h3ZWUVRZK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2010125760
+  },
+  "AoWE.TLeadershipAbilityData": {
+   "name": "FHashFit_h8UXQMYOV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TMeleeRound": {
+   "name": "FHashFit_h8PZKZJZL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 128775845
+  },
+  "AoWE.TMoveArmyTE": {
+   "name": "FHashFit_h1XXYSYJZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 138398022
+  },
+  "AoWE.TMoveControl": {
+   "name": "FHashFit_h7SLJSLLQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 22038162
+  },
+  "AoWE.TMoveSelector": {
+   "name": "FHashFit_h7LUPUMTV",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 55258223
+  },
+  "AoWE.TMoveSettings": {
+   "name": "FHashFit_h7NSOSMTW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 4898936
+  },
+  "AoWE.TMoveSettingsList": {
+   "group": [
+    "TMoveSettingsList",
+    "TValidateMovePositionProc"
+   ],
+   "name": "FHashFit_h7WRZMOLS",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWE.TMoveTE": {
+   "name": "FHashFit_h8PLTYOKN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 551150570
+  },
+  "AoWE.TMoveTarget": {
+   "name": "FHashFit_h0QZOVWPJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TMoveTargetList": {
+   "name": "FHashFit_h3ZRVZTMU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TMoveWallCA": {
+   "name": "FHashFit_h8KZQKJTY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TMultiLevelAbility": {
+   "name": "FHashFit_h6YVNWJRK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 408037328
+  },
+  "AoWE.TMultiLevelAbilityData": {
+   "name": "FHashFit_h4KRNPMJP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TMultiMoveTE": {
+   "name": "FHashFit_h1LTOMYWL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TNewCombatTurnCA": {
+   "name": "FHashFit_h6JQURJRN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TNewTurnEventLog": {
+   "name": "FHashFit_h4VZJQWVO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TPBEMPlayerControl": {
+   "name": "FHashFit_h2RUUVYNS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 474999781
+  },
+  "AoWE.TPBEMPlayerSettings": {
+   "name": "FHashFit_h7LPPQSZO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TPadControl": {
+   "name": "FHashFit_h02PLTQMQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 20469704
+  },
+  "AoWE.TPlayerConnectionEventLog": {
+   "name": "FHashFit_h7YXKQMSL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TPlayerControl": {
+   "name": "FHashFit_h8YKUYKOZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 34244316
+  },
+  "AoWE.TPlayerList": {
+   "name": "FHashFit_h5OYQNPUX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 171850048
+  },
+  "AoWE.TPlayerMagicEventLog": {
+   "name": "FHashFit_h7OMSYVYY",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 11320024
+  },
+  "AoWE.TPlayerStatistics": {
+   "name": "FHashFit_h1NNLTUSM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TPlayerStructure": {
+   "name": "FHashFit_h6RWXUXSV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 9658670344
+  },
+  "AoWE.TPlayerStructureResource": {
+   "name": "FHashFit_h5LKJJWPX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 16821410
+  },
+  "AoWE.TPossessAbility": {
+   "name": "FHashFit_h7JSOKNZJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 281339912
+  },
+  "AoWE.TPossessCA": {
+   "name": "FHashFit_h7ZRNRWVR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TPossessedAbility": {
+   "name": "FHashFit_h0HSXUTJL",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 4971491
+  },
+  "AoWE.TPossessedAbilityData": {
+   "name": "FHashFit_h0VZZYPZR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TProductionItem": {
+   "name": "FHashFit_h8PJRTKOV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TProductionTE": {
+   "name": "FHashFit_h5ULZMKPL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TRace": {
+   "name": "FHashFit_h3NLNKTQN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 340330416
+  },
+  "AoWE.TRaceList": {
+   "name": "FHashFit_h8KTTSVZS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 27364071
+  },
+  "AoWE.TRaceResource": {
+   "name": "FHashFit_h4JYWMMMS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 278003423
+  },
+  "AoWE.TRangedAttackAbility": {
+   "name": "FHashFit_h0HRLOUYL",
+   "reason": "search not finished",
+   "tried": 8667136000
+  },
+  "AoWE.TRestartGameEventLog": {
+   "name": "FHashFit_h6MLNPMQQ",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 72
+  },
+  "AoWE.TRoundAttackAbility": {
+   "name": "FHashFit_h6YZTUKQP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 20988448
+  },
+  "AoWE.TSMTPEventLog": {
+   "name": "FHashFit_h05QPNWKO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TSelectedArmy": {
+   "name": "FHashFit_h4QYULOMV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 574480680
+  },
+  "AoWE.TSelfDestructAbility": {
+   "name": "FHashFit_h3ULPVQYP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1189393760
+  },
+  "AoWE.TSendEmailGameEventLog": {
+   "name": "FHashFit_h9TMJVYRN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TSimultaniousPlayerControl": {
+   "name": "FHashFit_h9YNUUOUL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 513058838
+  },
+  "AoWE.TSingleTargetCA": {
+   "name": "FHashFit_h1SPJXWLY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TSpellCastEventLog": {
+   "name": "FHashFit_h3MPYMOYV",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 208
+  },
+  "AoWE.TSpellCaster": {
+   "name": "FHashFit_h7RKOKRTL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TSpellCastingAbility": {
+   "name": "FHashFit_h3JZQOSOY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 123062436
+  },
+  "AoWE.TSpellControl": {
+   "name": "FHashFit_h7MUSSVSQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 42304762
+  },
+  "AoWE.TStrikeAbility": {
+   "name": "FHashFit_h6TUJPLXN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 802320896
+  },
+  "AoWE.TStrikeCA": {
+   "name": "FHashFit_h6ULWWLTM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TStructure": {
+   "group": [
+    "TStructure",
+    "TStructureShadow"
+   ],
+   "name": "FHashFit_h5JLRRXSV",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWE.TStructureControl": {
+   "name": "FHashFit_h5ULMZXYP",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 9153273
+  },
+  "AoWE.TStructureResource": {
+   "name": "FHashFit_h6ONKYXRN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TStructureTE": {
+   "name": "FHashFit_h0BTZXOVP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TSubMove": {
+   "name": "FHashFit_h7JRTPUKZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TTargetSelectionControl": {
+   "group": [
+    "TShowTargetSelectionEvent",
+    "TTargetSelectionControl",
+    "TValidateTargetEvent"
+   ],
+   "name": "FHashFit_h5JTSOTKL",
+   "reason": "recursive group: one equation for 3 types"
+  },
+  "AoWE.TTerminatePlayerTE": {
+   "name": "FHashFit_h8NQMPQPX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TTextControlItem": {
+   "name": "FHashFit_h6TUZXUNV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TTouchAbility": {
+   "name": "FHashFit_h2YJZXUZT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 409820656
+  },
+  "AoWE.TTransportMEC": {
+   "name": "FHashFit_h7YVXNOPM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TTurnInfoItem": {
+   "name": "FHashFit_h6RNPWLUM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TTurnPlayerControl": {
+   "name": "FHashFit_h9TPNVKXV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 922264443
+  },
+  "AoWE.TTurnUndeadAbility": {
+   "name": "FHashFit_h1ZVPJXKP",
+   "reason": "search not finished",
+   "tried": 10582228992
+  },
+  "AoWE.TTutorialControl": {
+   "name": "FHashFit_h1WSKPOYT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUnit": {
+   "name": "FHashFit_h0UVWQMLO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 540000018
+  },
+  "AoWE.TUnitControl": {
+   "name": "FHashFit_h0DTPYUOX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 8778763
+  },
+  "AoWE.TUnitEnchantment": {
+   "name": "FHashFit_h0KOPMZTU",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 25630551
+  },
+  "AoWE.TUnitEnchantmentAbility": {
+   "name": "FHashFit_h0WRSXWXW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1496106896
+  },
+  "AoWE.TUnitEnchantmentAbilityData": {
+   "name": "FHashFit_h3SJLJKJM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUnitGFXResource": {
+   "name": "FHashFit_h5PLXJNLK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 179448448
+  },
+  "AoWE.TUnitHS": {
+   "group": [
+    "TUnitHS",
+    "TUnitShadowHS"
+   ],
+   "name": "FHashFit_h05VKKMVS",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWE.TUnitIndexListCollection": {
+   "name": "FHashFit_h3YWMNKZJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUnitProduction": {
+   "name": "FHashFit_h2YWYMPPT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUnitResource": {
+   "name": "FHashFit_h9UUXNVLV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 115023799
+  },
+  "AoWE.TUnitSelectionControl": {
+   "name": "FHashFit_h2PLZTWJR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 175159963
+  },
+  "AoWE.TUnitSelector": {
+   "name": "FHashFit_h00ESTVMS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 1926576
+  },
+  "AoWE.TUnitSpell": {
+   "name": "FHashFit_h0GPTSSVR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 71124894
+  },
+  "AoWE.TUnitSpellCA": {
+   "name": "FHashFit_h0MTKJRSU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUnitSpellCaster": {
+   "name": "FHashFit_h5PVMSNTR",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 9074468
+  },
+  "AoWE.TUnitSpellTE": {
+   "name": "FHashFit_h8UVKORKZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TUpdateHeaderCA": {
+   "name": "FHashFit_h2SMYRYQZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TWallCrushingAbility": {
+   "name": "FHashFit_h6XKKTZNL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1139650576
+  },
+  "AoWE.TWallUnit": {
+   "name": "FHashFit_h5TRQMZRQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1402446174
+  },
+  "AoWE.TWebAbility": {
+   "name": "FHashFit_h3QTJYLJW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 149320856
+  },
+  "AoWE.TWebCA": {
+   "name": "FHashFit_h7QXQTWMY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWE.TWorldFXHS": {
+   "name": "FHashFit_h8TQRWUVQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 21309930
+  },
+  "AoWEdit.TAOWEdit": {
+   "name": "FHashFit_h4LOPSZUP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1487292612
+  },
+  "AoWFrame.TAoWFrame": {
+   "name": "FHashFit_h9UMSKXTS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 865876542
+  },
+  "AoWHTMLMemo.TChangeInfo": {
+   "name": "FHashFit_h5TXWQTYQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWHTMLMemo.TaowHTMLMemo": {
+   "name": "FHashFit_h2QJNPLOJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 486335904
+  },
+  "AoWHex.TAoWBorderHexagon": {
+   "name": "FHashFit_h0TJOQRRP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWHex.TAoWHexagon": {
+   "name": "FHashFit_h6KPYNVOZ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 42471457
+  },
+  "AoWImage.TAOWImage": {
+   "name": "FHashFit_h09TLKVYU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 779140288
+  },
+  "AoWLabel.TAOWLabel": {
+   "name": "FHashFit_h1TXUZKPP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWLenLine.TAoWLenLine": {
+   "name": "FHashFit_h4URMZRRP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWListBox.TAOWListBox": {
+   "name": "FHashFit_h0DLWSXPQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 708131747
+  },
+  "AoWMemo.TAOWMemo": {
+   "name": "FHashFit_h0BUWJUTM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 622161215
+  },
+  "AoWPanel.TAOWPanel": {
+   "name": "FHashFit_h7UYRLLXS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1039113586
+  },
+  "AoWReg.TAoWRegistry": {
+   "name": "FHashFit_h7JYWXLNU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7200000240
+  },
+  "AoWSetup.TCustomizeLeaderControl": {
+   "group": [
+    "TCustomizeLeaderControl",
+    "TCustomizeLeaderEvent",
+    "TEjectPlayerEvent",
+    "TIncompatibleVersionEvent",
+    "TLoadMapEvent",
+    "TSendMapEvent",
+    "TSetupControl",
+    "TSetupControlEvent"
+   ],
+   "name": "FHashFit_h3JYNLOPP",
+   "reason": "recursive group: one equation for 8 types"
+  },
+  "AoWSetup.TPlayerSetupSettings": {
+   "name": "FHashFit_h1VZSNPXY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWSetup.TRemotePlayer": {
+   "name": "FHashFit_h8WNWWXXU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWSetup.TSetupPackage": {
+   "name": "FHashFit_h8JUWJSZP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWSetup.TSetupSettings": {
+   "name": "FHashFit_h9VOXKZMP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 16238040
+  },
+  "AoWTC.TAoWCombatMap": {
+   "name": "FHashFit_h1PNMNXQR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7236065232
+  },
+  "AoWTC.TAoWCombatMapField": {
+   "name": "FHashFit_h3LUKNNOV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TAoWCombatMapLevel": {
+   "name": "FHashFit_h0UUMLRPP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TCAI": {
+   "name": "FHashFit_h4WPXYVOP",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 22771012
+  },
+  "AoWTC.TCBloodHS": {
+   "name": "FHashFit_h5QXZTPKO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 15654176
+  },
+  "AoWTC.TCCorpseHS": {
+   "name": "FHashFit_h3WLMNPWV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 4486347
+  },
+  "AoWTC.TCombatMoveControl": {
+   "name": "FHashFit_h6VVMVVLX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TCombatMoveControlSettings": {
+   "name": "FHashFit_h5QSMVMLO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TCombatUnitSelectionControl": {
+   "group": [
+    "TCombatUnitSelectionControl",
+    "TRangedPathHS"
+   ],
+   "name": "FHashFit_h4ZTYULTS",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWTC.TRndTacHsm": {
+   "name": "FHashFit_h1LOXJSTU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TTacticalCombat": {
+   "name": "FHashFit_h2NMPWQOM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TTacticalCombatPlayer": {
+   "name": "FHashFit_h0FUOTZRT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWTC.TTacticalCombatUnit": {
+   "group": [
+    "TTacticalCombatUnit",
+    "TTacticalCombatUnitHS"
+   ],
+   "name": "FHashFit_h2ZONOPSK",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWTC.TUnitPositionHS": {
+   "name": "FHashFit_h7OWYPXYX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 23330229
+  },
+  "AoWTC.TfxHS": {
+   "name": "FHashFit_h0QUTXKWL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 31416918
+  },
+  "AoWTabPanel.TAOWTabPanel": {
+   "name": "FHashFit_h0EOTSKUJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 241688353
+  },
+  "AoWTer.TAoWTerrain": {
+   "name": "FHashFit_h3MNVOLVU",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 11301557
+  },
+  "AoWTer.TAoWTerrainResource": {
+   "name": "FHashFit_h04PUNLPN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWVScroll.TAOWScrollBar": {
+   "name": "FHashFit_h5XJJKMYV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 935208831
+  },
+  "AoWWinControl.TAOWWindowControl": {
+   "group": [
+    "TAOWWindowControl",
+    "TAoWOnDrawSurface"
+   ],
+   "name": "FHashFit_h5SPTPOPJ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "AoWWinGeneric.TAOWGenericWindow": {
+   "name": "FHashFit_h7PPWPZPL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "AoWWindow.TAOWWindow": {
+   "name": "FHashFit_h9YPKOWSZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Arena.TArena": {
+   "name": "FHashFit_h3OXMYQOZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 165405665
+  },
+  "Arena.TEnterArenaEventLog": {
+   "name": "FHashFit_h5WQJXQXM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 98408439
+  },
+  "BloodShrine.TBloodShrine": {
+   "name": "FHashFit_h6PPQTUUM",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 39830133
+  },
+  "BorderHx.TBorderHexagon": {
+   "name": "FHashFit_h0WZXRYPW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 308654250
+  },
+  "Bridge.TBridge": {
+   "name": "FHashFit_h8OXYRRXW",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 9426801
+  },
+  "Bridge.TBridgeResource": {
+   "name": "FHashFit_h0AOKPPTW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CMapCtrl.TAoWCombatMapControl": {
+   "name": "FHashFit_h3VLMMUVN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 12255740
+  },
+  "Cave.TCave": {
+   "name": "FHashFit_h4NSRRVTR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 42277470
+  },
+  "CenterViewLoc.TCenterViewLocation": {
+   "name": "FHashFit_h1NVNXSVN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 117703576
+  },
+  "City.TCity": {
+   "group": [
+    "TCity",
+    "TCityEnchantment",
+    "TCityOverlayHS",
+    "TCityProductionControl"
+   ],
+   "name": "FHashFit_h0VNVQVNW",
+   "reason": "recursive group: one equation for 4 types"
+  },
+  "City.TCityAIPA": {
+   "name": "FHashFit_h0JSSQMKS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "City.TCityProductionEventLog": {
+   "name": "FHashFit_h0MPQRSJW",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 4
+  },
+  "City.TCityRebellionEventLog": {
+   "name": "FHashFit_h8KSPZVNX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "City.TCityResource": {
+   "name": "FHashFit_h2KWONJMS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "City.TMigrationItem": {
+   "name": "FHashFit_h8WXVWOPR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CitySpells.TCityEnchantmentSpell": {
+   "name": "FHashFit_h2NNTNJQJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CitySpells.TCityTargetSpellTE": {
+   "name": "FHashFit_h07UQXLJO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CityWall.TCityWall": {
+   "name": "FHashFit_h0IXVZYXL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 39509081
+  },
+  "CityWall.TCityWallDoor": {
+   "name": "FHashFit_h2LSULSXQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 10297636
+  },
+  "CombatFire.TCombatFire": {
+   "name": "FHashFit_h5YUVXYMW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7081197
+  },
+  "CombatHex.TCombatHexagon": {
+   "name": "FHashFit_h7RJNLMWO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 237158521
+  },
+  "CombatHex.TCombatHexagonResource": {
+   "name": "FHashFit_h8VWWULJL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatILTer.TCombatFixedILTerrain": {
+   "name": "FHashFit_h4KWOMOYS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 2168095
+  },
+  "CombatILTer.TCombatILTerrain": {
+   "group": [
+    "TCombatILTerrain",
+    "TCombatILTerrainShadow"
+   ],
+   "name": "FHashFit_h8TWSXRQW",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "CombatILTer.TCombatILTerrainResource": {
+   "name": "FHashFit_h3KWXTXRL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatObstacle.TCombatObstacle": {
+   "group": [
+    "TCombatObstacle",
+    "TCombatObstacleOverlay",
+    "TCombatObstacleShadow"
+   ],
+   "name": "FHashFit_h5ZQJZYUK",
+   "reason": "recursive group: one equation for 3 types"
+  },
+  "CombatRoad.TCombatRoad": {
+   "name": "FHashFit_h0KSVQZZO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 331190825
+  },
+  "CombatSpells.TCombatSpell": {
+   "name": "FHashFit_h3MSNWZXJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 85372062
+  },
+  "CombatSpells.TCombatSpellCA": {
+   "name": "FHashFit_h7SUKVXKK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatSpells.TExclusiveCombatSpellCA": {
+   "name": "FHashFit_h6NTTNJLN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatSpells.TMultiTargetCombatSpellCA": {
+   "name": "FHashFit_h4PPZTSYT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatSpells.TTacticalCombatTerrorCA": {
+   "name": "FHashFit_h3PMXUJJU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatSpells.TTerror": {
+   "name": "FHashFit_h7LNXTZMT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatStructure.TCombatStructure": {
+   "name": "FHashFit_h2KVKXPPJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 94075923
+  },
+  "CombatTE.TCAbRangedTE": {
+   "name": "FHashFit_h4RUQYLVK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatTE.TCAbTouchMoveTE": {
+   "name": "FHashFit_h2KLRQTPP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatTE.TCMeleeMoveTE": {
+   "name": "FHashFit_h1VJXZQWQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "CombatTE.TCombatMoveTE": {
+   "name": "FHashFit_h2TPPUSQT",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 3666840
+  },
+  "CombatTerrain.TCombatTerrain": {
+   "group": [
+    "TCombatTerrain",
+    "TCombatTerrainShadow"
+   ],
+   "name": "FHashFit_h6NMJQSZU",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "CombatTerrain.TCombatTerrainResource": {
+   "name": "FHashFit_h1UMNPVOL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Crops.TCrop": {
+   "name": "FHashFit_h2YWUWSWZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 169802389
+  },
+  "Crops.TPlayerCropStructure": {
+   "name": "FHashFit_h5KZQKNQM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 881715050
+  },
+  "Crops.TPlayerCropStructureResource": {
+   "name": "FHashFit_h4OLQXWTV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "DebMDlg.TDebugMessageDlg": {
+   "name": "FHashFit_h4LWPULJR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "DisplayC.TAbstractDC": {
+   "group": [
+    "TAbstractDC",
+    "TCustomDisplay",
+    "TDCNotifyEvent",
+    "TDDrawFSWinControl",
+    "TResizeBackSurfaceEvent",
+    "TSurfaceDataLostEvent",
+    "TSwapDCEvent",
+    "TUpdateFrameEvent",
+    "TUpdateFrameThread"
+   ],
+   "name": "FHashFit_h2JOKTVYT",
+   "reason": "recursive group: one equation for 9 types"
+  },
+  "DisplayC.TDDrawDC": {
+   "name": "FHashFit_h7KVRTRJS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 146378781
+  },
+  "DisplayC.TDDrawDCSurface": {
+   "name": "FHashFit_h5XXQUKPK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "DisplayC.TDDrawFullScrDC": {
+   "name": "FHashFit_h4LXXOUWV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 224951436
+  },
+  "DisplayC.TDisplayCtrl": {
+   "name": "FHashFit_h6TVTMRYX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 8640000288
+  },
+  "DisplayC.TDisplayGDISurface": {
+   "name": "FHashFit_h8WOJLNMT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "DisplayC.TMatrix": {
+   "name": "FHashFit_h1ZJQZJOS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "DisplayC.TWindows08DC": {
+   "name": "FHashFit_h0RZUOUNY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 169157774
+  },
+  "DisplayC.TWindows16DC": {
+   "name": "FHashFit_h6NKJNOJV",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 25420787
+  },
+  "DisplayC.TWindowsDC": {
+   "name": "FHashFit_h2ZMYUYOY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 275411761
+  },
+  "Dungeon.TDungeon": {
+   "name": "FHashFit_h5WSMQXUX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 105608211
+  },
+  "Dungeon.TDungeonResource": {
+   "name": "FHashFit_h3KROPPTM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Dungeon.TPrisonersJoinEventLog": {
+   "name": "FHashFit_h6LYMMSTK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EResGrid.TECustomResourceGrid": {
+   "group": [
+    "TECustomResourceGrid",
+    "TEResourceGridControl"
+   ],
+   "name": "FHashFit_h2VWNQJWO",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "EResGrid.TEResourceGrid": {
+   "name": "FHashFit_h02QPTSWM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TBitList": {
+   "name": "FHashFit_h7WYWZWXZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1537559699
+  },
+  "Engine.TByteList": {
+   "name": "FHashFit_h9TXSSPSZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1043775500
+  },
+  "Engine.TCallBackEventList": {
+   "name": "FHashFit_h3KZNVNOS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TCompareStorageStream": {
+   "name": "FHashFit_h0MRLTOVT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 390000013
+  },
+  "Engine.TDebugWriteStream": {
+   "name": "FHashFit_h7WPWKWQX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 90000003
+  },
+  "Engine.TDoubleItemList": {
+   "name": "FHashFit_h1TTTUWYW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2220170916
+  },
+  "Engine.TEChangeNotifyEventList": {
+   "name": "FHashFit_h1VQPQZYQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TEChangeNotifyNode": {
+   "name": "FHashFit_h04XXVQYV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 550659038
+  },
+  "Engine.TEComponent": {
+   "group": [
+    "TEComponent",
+    "TEControlStyleNode",
+    "TECustomNode",
+    "TEMsg",
+    "TEObject",
+    "TEObjectClass",
+    "TEObjectClassList",
+    "TEObjectEditor",
+    "TEObjectEditorClass",
+    "TEObjectEditorList",
+    "TEObjectList",
+    "TEStorageStream",
+    "TEditDoneEvent",
+    "TEngine",
+    "TProgressEvent",
+    "TStorageStreamError"
+   ],
+   "name": "FHashFit_h7RZNJXLO",
+   "reason": "recursive group: one equation for 16 types"
+  },
+  "Engine.TEControlStyleInverseSortNode": {
+   "name": "FHashFit_h0KTVUJSZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TEControlStyleObject": {
+   "name": "FHashFit_h1RYNZVPZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TEControlStyleSortNode": {
+   "name": "FHashFit_h4ZWTTQLS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TECopyComponent": {
+   "name": "FHashFit_h4TWOUURU",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 80341162
+  },
+  "Engine.TECustomOwner": {
+   "name": "FHashFit_h6VVNSOQZ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 6589827
+  },
+  "Engine.TENode": {
+   "name": "FHashFit_h1PKYMOTS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 115069800
+  },
+  "Engine.TEReadStorageStream": {
+   "name": "FHashFit_h4XRTTUZQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 549005050
+  },
+  "Engine.TEReadTextStorageStream": {
+   "name": "FHashFit_h4TUWJMVS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 177953416
+  },
+  "Engine.TEResource": {
+   "name": "FHashFit_h0JLKJOTX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TEResourceEditSettings": {
+   "name": "FHashFit_h7SOQXNQJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TEResourceList": {
+   "name": "FHashFit_h5KYQYNYQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TESortNode": {
+   "name": "FHashFit_h8TXPUXJV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 122555441
+  },
+  "Engine.TETimerNode": {
+   "name": "FHashFit_h1UVXMSXO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 109315639
+  },
+  "Engine.TEWriteStorageStream": {
+   "name": "FHashFit_h5PQVNXUO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 501659153
+  },
+  "Engine.TEWriteTextStorageStream": {
+   "name": "FHashFit_h7VOZRJJT",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 110830723
+  },
+  "Engine.TEventList": {
+   "name": "FHashFit_h3PLYQWMX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 711964083
+  },
+  "Engine.THashList": {
+   "name": "FHashFit_h4QWKYMOP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TIntegerList": {
+   "name": "FHashFit_h03TSOVOU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1104456153
+  },
+  "Engine.TPlugInControl": {
+   "name": "FHashFit_h0EJMPUPQ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 91893018
+  },
+  "Engine.TPropertyTable": {
+   "name": "FHashFit_h5JOOYNMM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Engine.TQuadItemList": {
+   "name": "FHashFit_h6LQVYZTM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1711984469
+  },
+  "Engine.TShortIntList": {
+   "name": "FHashFit_h6UQJSOPL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2148312235
+  },
+  "Engine.TTranslateStorageStream": {
+   "name": "FHashFit_h8JKJKVTT",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 90000003
+  },
+  "Engine.TWordList": {
+   "name": "FHashFit_h1JLLXTYO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2016279791
+  },
+  "EventLog.TEndTurnEventLog": {
+   "name": "FHashFit_h1MOPTPTO",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 38
+  },
+  "EventLog.TEventLog": {
+   "group": [
+    "TEventLog",
+    "TEventLogList",
+    "TEventLogbook",
+    "TExecuteDoneEvent"
+   ],
+   "name": "FHashFit_h6YKRMWSM",
+   "reason": "recursive group: one equation for 4 types"
+  },
+  "EventLog.TExecuteEventLogCallBackList": {
+   "name": "FHashFit_h6VMSKKNO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.TGameOverEventLog": {
+   "name": "FHashFit_h1WRXZQJU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.THelpMessageEventLog": {
+   "name": "FHashFit_h5QQPKQZK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.TLocationTextEventLog": {
+   "name": "FHashFit_h8WXQTNYM",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 8114194
+  },
+  "EventLog.TMessageEventLog": {
+   "name": "FHashFit_h9TMXPPSO",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 6871152
+  },
+  "EventLog.TPasswordEventLog": {
+   "name": "FHashFit_h6JKTSLXW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.TSaveGameEventLog": {
+   "name": "FHashFit_h5RUUSPWM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.TShowMessageEventLog": {
+   "name": "FHashFit_h2OTTQQSK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "EventLog.TTextEventLog": {
+   "name": "FHashFit_h5MWMZNXR",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 1200
+  },
+  "EventLog.TUserEventLog": {
+   "name": "FHashFit_h3VZZTSJX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ExploreS.TExplorationSite": {
+   "name": "FHashFit_h9VUTZXSP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 40227112
+  },
+  "ExploreS.TExplorationSiteResource": {
+   "name": "FHashFit_h5UWNRVMK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "FMemStr.TFastMemoryStream": {
+   "name": "FHashFit_h5VKUTZUZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Farm.TFarm": {
+   "name": "FHashFit_h2SJOJUYP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 596557871
+  },
+  "FlagEvents.TFlagEvent": {
+   "name": "FHashFit_h2WNRZSTS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 236290297
+  },
+  "FlagEvents.TFlagMessageEvent": {
+   "name": "FHashFit_h0CWQRRPK",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 11242041
+  },
+  "FlagEvents.TTutorialMessageEvent": {
+   "name": "FHashFit_h7VURTQOK",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 10583264
+  },
+  "FleeLoc.TFleeLocation": {
+   "name": "FHashFit_h2NLVQMXL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 97240985
+  },
+  "FleeLoc.TMovementHS": {
+   "name": "FHashFit_h0ANWTJYY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TBlendTable": {
+   "name": "FHashFit_h2UJTKPQZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TBlendTable5Bit": {
+   "name": "FHashFit_h4ZVRTWUY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TDDrawSurface": {
+   "name": "FHashFit_h6QKQWJOK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2099217252
+  },
+  "GFXE.TDIB08Surface": {
+   "name": "FHashFit_h01KNYVLZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 579544828
+  },
+  "GFXE.TDIB16Surface": {
+   "name": "FHashFit_h8UOKRTZR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 115802514
+  },
+  "GFXE.TDIB24Surface": {
+   "name": "FHashFit_h01JJLOZX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 30206618
+  },
+  "GFXE.TDIB32Surface": {
+   "name": "FHashFit_h5SNQJYPV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 359000390
+  },
+  "GFXE.TDIBSurface": {
+   "name": "FHashFit_h2NWOOPOX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1234846116
+  },
+  "GFXE.TDataSurface": {
+   "name": "FHashFit_h3RLUPTYL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 18778750
+  },
+  "GFXE.TDisplayModeItem": {
+   "name": "FHashFit_h5JPSNZQX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TDrawPanel": {
+   "name": "FHashFit_h6TTWMYLQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TGDISurface": {
+   "name": "FHashFit_h6PZQORXZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TGFXEPalette": {
+   "name": "FHashFit_h1XVVUKWR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TImageFile": {
+   "name": "FHashFit_h9UPVVZXT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TLookupBlendTableCollection100": {
+   "name": "FHashFit_h2VWYWWQO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TRectangle": {
+   "name": "FHashFit_h8YKVYURY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GFXE.TSurface": {
+   "name": "FHashFit_h5XVTPSWN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GalSndS.TGalaxySample": {
+   "name": "FHashFit_h6XQKROYW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 804050516
+  },
+  "GalSndS.TGalaxySampleData": {
+   "name": "FHashFit_h0EWKZYVL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GalSndS.TGalaxySoundSystem": {
+   "name": "FHashFit_h1PRXPRKT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 5278329063
+  },
+  "Gems.TGems": {
+   "name": "FHashFit_h1YXQXRJY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 63766261
+  },
+  "GlobalEnchantmentSpells.TAirMasteryEnchantment": {
+   "name": "FHashFit_h8JYJNLQQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TDeathMastery": {
+   "name": "FHashFit_h6XPMYJPJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TDeathMasteryEnchantment": {
+   "name": "FHashFit_h3VTQRPSR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TEarthMasteryEnchantment": {
+   "name": "FHashFit_h9WVMJQPS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TEnchantedRoadsEnchantment": {
+   "name": "FHashFit_h8SXWLPQJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TFireMastery": {
+   "name": "FHashFit_h4PXUQYON",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TFireMasteryEnchantment": {
+   "name": "FHashFit_h6WWMPLMK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TFlood": {
+   "name": "FHashFit_h5WQNNYNR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TFloodControl": {
+   "name": "FHashFit_h0WVZZTQM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TFloodEnchantment": {
+   "name": "FHashFit_h2WWNMUOJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7937569
+  },
+  "GlobalEnchantmentSpells.TGlobalEnchantmentSpell": {
+   "name": "FHashFit_h3UNMMSTY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.THarmonyEnchantment": {
+   "name": "FHashFit_h04ZVJQVX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.THatredEnchantment": {
+   "name": "FHashFit_h7RQSRJKY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TLifeMasteryEnchantment": {
+   "name": "FHashFit_h2MVNNVSW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TPowerLeakEnchantment": {
+   "name": "FHashFit_h1ROVRUSW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalEnchantmentSpells.TWaterMasteryEnchantment": {
+   "name": "FHashFit_h4TXVWTMS",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalSpells.TBirdsViewHS": {
+   "name": "FHashFit_h0BSUYPTR",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 3572414
+  },
+  "GlobalTargetSpells.TFireBarrier": {
+   "name": "FHashFit_h03YJRYMZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TFreezeWater": {
+   "name": "FHashFit_h4LYLRRJM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TGlobalTargetSpell": {
+   "name": "FHashFit_h1OPZVZSL",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 14256623
+  },
+  "GlobalTargetSpells.TGlobalTargetSpellTE": {
+   "name": "FHashFit_h8MOKORRQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.THealingShowers": {
+   "name": "FHashFit_h0ZMXRTVM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TLevelTerrain": {
+   "name": "FHashFit_h2JJSLVSZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TRejuvenate": {
+   "name": "FHashFit_h2QXPWJSY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TSmokeCloudSpell": {
+   "name": "FHashFit_h5PXSMZLO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "GlobalTargetSpells.TWatcherEnchantment": {
+   "group": [
+    "TWatcherEnchantment",
+    "TWatcherHS"
+   ],
+   "name": "FHashFit_h3TLUWXJM",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "HSEdMod.THSEditModule": {
+   "name": "FHashFit_h05YWXNXZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TAbstractHexagon": {
+   "name": "FHashFit_h8VYWSJYN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 985302603
+  },
+  "HSEngine.TAbstractHexagonResource": {
+   "name": "FHashFit_h7JKTRJYU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TAbstractRoad": {
+   "name": "FHashFit_h4OZQLJQW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 386687273
+  },
+  "HSEngine.TAbstractRoadResource": {
+   "name": "FHashFit_h0GXUZZRL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TCustomFixedVisibleHS": {
+   "name": "FHashFit_h0PXUWNUK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.THPBasedHS": {
+   "name": "FHashFit_h7QUYTYQO",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 3904757
+  },
+  "HSEngine.THSEngine": {
+   "group": [
+    "PHSList",
+    "TChangeTerrainProc",
+    "THSEngine",
+    "THSList",
+    "THSMap",
+    "THSMapFieldInfo",
+    "THSMapMouse",
+    "THSMoveOnInfo",
+    "THSSenderInfo",
+    "THSSet",
+    "THSTerrainInfo",
+    "THexagonSprite",
+    "THexagonSpriteSelection",
+    "TMapContainer",
+    "TMapField",
+    "TMapFieldMsg",
+    "TMapLevel",
+    "TMapObjectResource",
+    "TMapObjectResourceList",
+    "TTerrainChangedProc"
+   ],
+   "name": "FHashFit_h0QPTYXJS",
+   "reason": "recursive group: one equation for 20 types"
+  },
+  "HSEngine.THSMapViewer": {
+   "name": "FHashFit_h0YJWJXQQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 63700834
+  },
+  "HSEngine.THexagonSpriteEngine": {
+   "name": "FHashFit_h1XTTRLVW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TLibraryImageHS": {
+   "name": "FHashFit_h6LWNTZTO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1454080797
+  },
+  "HSEngine.TMORTerrainControl": {
+   "name": "FHashFit_h5OTJRKWT",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 114891615
+  },
+  "HSEngine.TMapObject": {
+   "name": "FHashFit_h6PWSURNZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1020000034
+  },
+  "HSEngine.TMultiHexMO": {
+   "name": "FHashFit_h1UUVKJVV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 6217794159
+  },
+  "HSEngine.TMultiHexMOR": {
+   "name": "FHashFit_h0NZTVXVV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TNewHSMapSettings": {
+   "name": "FHashFit_h8MLRQWPV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HSEngine.TSingleHS": {
+   "name": "FHashFit_h1MQNURMV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 903064465
+  },
+  "HSEngine.TTerrainList": {
+   "name": "FHashFit_h7YRTURJR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7800172545
+  },
+  "HSEngine.TXYLList": {
+   "name": "FHashFit_h3RMKSWWX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2467912520
+  },
+  "HSLib.THSLibrary": {
+   "group": [
+    "THSLibrary",
+    "TLibraryHS"
+   ],
+   "name": "FHashFit_h0GQXPVOY",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "HSMEdit.THSMEdit": {
+   "group": [
+    "THSMEdit",
+    "THSMEditControl",
+    "THSMPlaceControl"
+   ],
+   "name": "FHashFit_h02XYWRSS",
+   "reason": "recursive group: one equation for 3 types"
+  },
+  "HSSEdit.THSSEdit": {
+   "group": [
+    "THSSEdit",
+    "THSSEditControl"
+   ],
+   "name": "FHashFit_h5TMLWYPL",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "HashTabU.THashList": {
+   "name": "FHashFit_h4QWOTWTV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HeroCtrl.THeroControlGrid": {
+   "name": "FHashFit_h3RYMUNSM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 26072674
+  },
+  "HeroGrid.THeroGrid": {
+   "name": "FHashFit_h2XNXQTWU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 168114269
+  },
+  "Hexagon.THexagon": {
+   "name": "FHashFit_h7XQTPJVU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 27185315
+  },
+  "Hexagon.THexagonResource": {
+   "name": "FHashFit_h08XTXRYO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HolyG.THolyGround": {
+   "name": "FHashFit_h0ITUVRMV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 25596267
+  },
+  "HolyG.THolyGroundSpell": {
+   "name": "FHashFit_h7KMMJUPQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "HxBridge.THexagonBridge": {
+   "name": "FHashFit_h7VXTUUQM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 130327976
+  },
+  "ILEdForm.TImageLibraryEditForm": {
+   "name": "FHashFit_h07TJOJZZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ILEdGrid.TImageLibraryEditGrid": {
+   "name": "FHashFit_h6YUJTZUP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 948941885
+  },
+  "ILSeqEd.TImageSequenceEditor": {
+   "name": "FHashFit_h0HNNXTXX",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ILSpin.TILSpinEdit": {
+   "name": "FHashFit_h7VLMUWPQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 692721881
+  },
+  "ILTer.TFixedILTerrainMO": {
+   "name": "FHashFit_h2JYOYYQJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 3358974
+  },
+  "ILTer.TILTerrainMO": {
+   "name": "FHashFit_h8WKRWOOX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 162943673
+  },
+  "ILTools.TImageSequencer": {
+   "group": [
+    "TImageSequencer",
+    "TOnCreateImageSequenceEvent",
+    "TSequenceDisplayEditor",
+    "TSequenceLayerSelector"
+   ],
+   "name": "FHashFit_h0NJRNSRO",
+   "reason": "recursive group: one equation for 4 types"
+  },
+  "ImageLib.TBitMask": {
+   "name": "FHashFit_h0SXLZROS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1251233626
+  },
+  "ImageLib.TBitMaskGrabInfo": {
+   "name": "FHashFit_h6YXOPRTJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TCustomImageDrawGrid": {
+   "name": "FHashFit_h6LTZOPSV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 6018789377
+  },
+  "ImageLib.TCustomImageLibrary": {
+   "group": [
+    "PImageItemArray",
+    "TCustomImageLibrary",
+    "TImageItem",
+    "TImageItemArray",
+    "TImagesGrabbedEvent",
+    "TLibraryImage"
+   ],
+   "name": "FHashFit_h7JXSKULT",
+   "reason": "recursive group: one equation for 6 types"
+  },
+  "ImageLib.TCustomImageLibraryGrid": {
+   "name": "FHashFit_h3QWNROTJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TCustomImageLibraryPanel": {
+   "name": "FHashFit_h9SONMTSJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TFrameTableList": {
+   "name": "FHashFit_h4JKRNSUL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1158921322
+  },
+  "ImageLib.TGrabInfo": {
+   "group": [
+    "TGrabInfo",
+    "TGrabInfoClass"
+   ],
+   "name": "FHashFit_h9VZNQTTO",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "ImageLib.TILManagerList": {
+   "group": [
+    "TILManagerList",
+    "TImageLibraryManager"
+   ],
+   "name": "FHashFit_h2NZQZKZZ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "ImageLib.TILManagerObject": {
+   "name": "FHashFit_h5TMWSNLZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TImage08": {
+   "name": "FHashFit_h1LYLVNWN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TImage16": {
+   "name": "FHashFit_h3RNXSJWP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TImageLibraryFont": {
+   "name": "FHashFit_h2ZQKXQSM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 167292504
+  },
+  "ImageLib.TImageNode": {
+   "name": "FHashFit_h2MWPKSXP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 893630176
+  },
+  "ImageLib.TImageSequence": {
+   "group": [
+    "TImageSequence",
+    "TImageSequenceList"
+   ],
+   "name": "FHashFit_h3MJRQJNY",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "ImageLib.TLibraryImagePalette": {
+   "name": "FHashFit_h7OZORTRO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TPaletteManager": {
+   "name": "FHashFit_h9YKZKNYM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImageLib.TPicture08": {
+   "name": "FHashFit_h3YLUTQWO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 678715712
+  },
+  "ImageLib.TPicture16": {
+   "name": "FHashFit_h07VRPJYW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1223354598
+  },
+  "ImageLib.TRLESprite08": {
+   "name": "FHashFit_h7XJPWNPR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1532205397
+  },
+  "ImageLib.TRLESprite16": {
+   "name": "FHashFit_h6LYOUTXK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1587514618
+  },
+  "ImageLib.TSprite16": {
+   "name": "FHashFit_h1YTYPZWS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 2136776795
+  },
+  "ImgLComp.TDrawImageGrid": {
+   "name": "FHashFit_h6PSYKLKO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 905205269
+  },
+  "ImgLComp.TDrawImagePanel": {
+   "name": "FHashFit_h4RVSVLJU",
+   "reason": "too many declarations fit the evidence",
+   "tried": 762358970
+  },
+  "ImgLComp.TImageLibGrid": {
+   "name": "FHashFit_h9VYVJTUS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 16353316
+  },
+  "ImgLComp.TImageListGrid": {
+   "name": "FHashFit_h6XXQLYSZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ImgSetEd.TImageSettingsEditor": {
+   "name": "FHashFit_h6MKZVSMJ",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 14794752
+  },
+  "IndependentAG.TGuardAreaAG": {
+   "name": "FHashFit_h2JJRLVTT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "IndependentAG.TPatrolAG": {
+   "name": "FHashFit_h8MQNQYJQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "IsoHex.TDynamicIsometricHexagon": {
+   "name": "FHashFit_h3PVXKKWX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 612848890
+  },
+  "IsoHex.TIsometricHexagon": {
+   "name": "FHashFit_h0BWMVWMZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 25343087
+  },
+  "IsoHex.TIsometricHexagonResource": {
+   "name": "FHashFit_h7RKUWNTL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ItemCtrl.TItemControlGrid": {
+   "name": "FHashFit_h6QTKJUUZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 70743403
+  },
+  "ItemExpS.TItemExplorationSite": {
+   "name": "FHashFit_h0OTVSQSZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 5358943
+  },
+  "ItemExpS.TItemExplorationSiteEventLog": {
+   "name": "FHashFit_h1UYLTSJO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ItemGrid.TItemGrid": {
+   "name": "FHashFit_h6LSPSWUR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 39526595
+  },
+  "LeadrGrd.TLeaderGrid": {
+   "name": "FHashFit_h0AZJWJUN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 70996045
+  },
+  "MagicSanctuary.TMagicSanctuary": {
+   "group": [
+    "TMagicSanctuary",
+    "TMagicSanctuaryOverlayHS"
+   ],
+   "name": "FHashFit_h6VRRMPOJ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "MainAG.TFortifyAGC": {
+   "name": "FHashFit_h5KXRUUXP",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 12628868
+  },
+  "MainAG.TPassiveAG": {
+   "name": "FHashFit_h2LWMKJLX",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 1161030
+  },
+  "ManaCrystals.TManaCrystals": {
+   "name": "FHashFit_h002TXQXO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 63766261
+  },
+  "MapCtrl.TAoWMapControl": {
+   "name": "FHashFit_h09VKUNZO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 114186557
+  },
+  "Mine.TMine": {
+   "name": "FHashFit_h1JTYUKQY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 700505340
+  },
+  "Mountain.TMountainMO": {
+   "name": "FHashFit_h5WJTKOTK",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 157614
+  },
+  "Mountain.TRaiseTerrain": {
+   "name": "FHashFit_h5WJSTKUO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Mountain.TRaisedMountain": {
+   "name": "FHashFit_h7WQSXNVZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 82791053
+  },
+  "MoveOnEvents.TChangeSongMoveOnEvent": {
+   "name": "FHashFit_h2MORSKKJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "MoveOnEvents.TMoveOnEvent": {
+   "name": "FHashFit_h3ZPNZMRT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1243673948
+  },
+  "MoveOnEvents.TPlaySampleMoveOnEvent": {
+   "name": "FHashFit_h0GVQPWRT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "MoveOnEvents.TShowMessageMoveOnEvent": {
+   "name": "FHashFit_h0GMZQSXN",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 8603354
+  },
+  "NetworkE.TDataPackage": {
+   "name": "FHashFit_h1VOKSLMQ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "NetworkE.TLocalPCC": {
+   "name": "FHashFit_h7QQTNYMR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "NetworkE.TPackageDataList": {
+   "name": "FHashFit_h6VVRWPKL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "NetworkE.TPlayerCommunicationControl": {
+   "group": [
+    "TPlayerCommunicationControl",
+    "TPlayerCommunicator"
+   ],
+   "name": "FHashFit_h8NTYPXNQ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "NetworkE.TRemotePCC": {
+   "name": "FHashFit_h9WJYLWZO",
+   "reason": "too many declarations fit the evidence",
+   "tried": 109817999
+  },
+  "NetworkE.TTokenControl": {
+   "group": [
+    "TMessageEvent",
+    "TTokenControl",
+    "TTokenEvent",
+    "TTokenEventList",
+    "TTokenExecuter",
+    "TTokenManager",
+    "TTokenPackage",
+    "TTokenPackageDistributer"
+   ],
+   "name": "FHashFit_h0LWNLLPK",
+   "reason": "recursive group: one equation for 8 types"
+  },
+  "OverlayObject.TOverlayObjectResource": {
+   "name": "FHashFit_h7XZXORUN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "OverviewUnit.TOverviewUnitHS": {
+   "name": "FHashFit_h04PTWRJT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Pad.TPad": {
+   "name": "FHashFit_h0PLUWOKT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 18116507
+  },
+  "Pad.TPadResource": {
+   "name": "FHashFit_h7OXQYRKJ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "PageTurnCtrl.TPageTurnControl": {
+   "name": "FHashFit_h1PKJOQJL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 45481948
+  },
+  "PassiveAb.TBlessedEnchantment": {
+   "name": "FHashFit_h0HZPMTSJ",
+   "reason": "too many declarations fit the evidence"
+  },
+  "PassiveAb.TBurningAbility": {
+   "name": "FHashFit_h8QUUVQMV",
+   "reason": "right only with GetTotalDuration as a class method, which the callers rule out",
+   "tried": 10943143
+  },
+  "PassiveAb.TCrusaderAbility": {
+   "name": "FHashFit_h0EUOSPPU",
+   "reason": "right only with GetTotalDuration as a class method, which the callers rule out",
+   "tried": 8279130
+  },
+  "PassiveAb.TCursedAbility": {
+   "name": "FHashFit_h7KXRLUJT",
+   "reason": "too many declarations fit the evidence"
+  },
+  "PassiveAb.TEnchantedWeaponAbility": {
+   "name": "FHashFit_h3OMSYSRZ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 10389640
+  },
+  "PassiveAb.TFuryAbility": {
+   "name": "FHashFit_h3SSZYPTR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 5275124
+  },
+  "PassiveAb.THolyFear": {
+   "name": "FHashFit_h0OXKKKKX",
+   "reason": "right only with GetTotalDuration as a class method, which the callers rule out",
+   "tried": 196005
+  },
+  "PassiveAb.TImmunityAbility": {
+   "name": "FHashFit_h4NRSOUWL",
+   "reason": "too many declarations fit the evidence"
+  },
+  "PassiveAb.TMovementAbility": {
+   "name": "FHashFit_h2UXZLWYW",
+   "reason": "too many declarations fit the evidence"
+  },
+  "PassiveAb.TNaturesBlessingAbility": {
+   "name": "FHashFit_h0RPUWTQM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 5874494
+  },
+  "PassiveAb.TStunnedAbility": {
+   "name": "FHashFit_h2ZWSZYZV",
+   "reason": "right only with GetTotalDuration as a class method, which the callers rule out",
+   "tried": 101316
+  },
+  "PassiveAb.TSummonedAbility": {
+   "name": "FHashFit_h4QQKLRKK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7711232
+  },
+  "PassiveAb.TVertigoAbility": {
+   "name": "FHashFit_h8NUWRNYV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 31402697
+  },
+  "PassiveAb.TWebbedAbility": {
+   "name": "FHashFit_h6PNTRUPP",
+   "reason": "too many declarations fit the evidence"
+  },
+  "PerfDlg.TPerformanceDlg": {
+   "group": [
+    "TPerformanceDlg",
+    "TPerformanceThread"
+   ],
+   "name": "FHashFit_h2YKZSTOM",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "PlayerBox.TPlayerComboBox": {
+   "name": "FHashFit_h3QJKXTLV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "PoisonC.TPoisonCloud": {
+   "name": "FHashFit_h4ZLOJRYJ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 108872952
+  },
+  "PoisonP.TPoisonPlant": {
+   "name": "FHashFit_h0OXRMSUS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 41437870
+  },
+  "PoisonP.TPoisonPlantSpell": {
+   "name": "FHashFit_h4KPPPQNN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "PowerNode.TPowerNode": {
+   "name": "FHashFit_h6KVJSMUQ",
+   "reason": "too many declarations fit the evidence",
+   "tried": 616748734
+  },
+  "PrdPlace.TProductionPlace": {
+   "group": [
+    "TProductionPlace",
+    "TProductionPlaceControl"
+   ],
+   "name": "FHashFit_h7ZQKNMNZ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "PrdPlace.TProductionPlaceEventLog": {
+   "name": "FHashFit_h4URUKSUY",
+   "reason": "members recovered; the type of the last parameter of Execute is not known",
+   "tried": 4
+  },
+  "PrdPlace.TProductionPlaceResource": {
+   "name": "FHashFit_h2UYUYOPV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "RaceBox.TRaceBox": {
+   "name": "FHashFit_h9TYMOLKY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "ReflectingPool.TReflectingPool": {
+   "name": "FHashFit_h7YLLOQZL",
+   "reason": "too many declarations fit the evidence",
+   "tried": 112191482
+  },
+  "Road.TRoad": {
+   "name": "FHashFit_h00RMSWNM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 9373440
+  },
+  "Road.TRoadResource": {
+   "name": "FHashFit_h0ULKYQMO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "SFXEdDlg.TSFXLibraryEditDlg": {
+   "name": "FHashFit_h4KZUVPLR",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "SImgSEd.TSubImageSettingsEditor": {
+   "name": "FHashFit_h1KLZKMYW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1439712556
+  },
+  "Scanner.TScanner": {
+   "name": "FHashFit_h9TWYUNPM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 7199998896
+  },
+  "Shipyard.TShipyard": {
+   "name": "FHashFit_h7QLVOPTK",
+   "reason": "too many declarations fit the evidence"
+  },
+  "Sign.TSign": {
+   "name": "FHashFit_h1OVPMTPM",
+   "reason": "too many declarations fit the evidence",
+   "tried": 130458202
+  },
+  "Sign.TUpdateSignTE": {
+   "name": "FHashFit_h4LNSNPXW",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "SmokeCloud.TSmokeCloud": {
+   "group": [
+    "TSmokeCloud",
+    "TSmokeCloudEnchantment"
+   ],
+   "name": "FHashFit_h4PKMMWUL",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "Sound.TSFX": {
+   "name": "FHashFit_h5QJYYQRU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Sound.TSample": {
+   "group": [
+    "TSample",
+    "TSampleCallBack"
+   ],
+   "name": "FHashFit_h3OSPSOJM",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "Sound.TSampleData": {
+   "name": "FHashFit_h7XSTWMQM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Sound.TSongPlayer": {
+   "name": "FHashFit_h6NJWUNKM",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Sound.TSonglist": {
+   "name": "FHashFit_h1WJZYUWT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Sound.TSoundSystem": {
+   "name": "FHashFit_h3OTSWZWX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 70105706
+  },
+  "Spring.TSpringOfLife": {
+   "name": "FHashFit_h1KKWQYOS",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 39830133
+  },
+  "StartMenu.TStartMenu": {
+   "name": "FHashFit_h8LLQPWKK",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Storms.TBlastStorm": {
+   "name": "FHashFit_h8VWKPTVT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 570208118
+  },
+  "Storms.TFireStorm": {
+   "name": "FHashFit_h6JXYTLNK",
+   "reason": "too many declarations fit the evidence",
+   "tried": 188746411
+  },
+  "Storms.TLightningStorm": {
+   "name": "FHashFit_h9SOXWKSN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 315651968
+  },
+  "Storms.TPestilenceStorm": {
+   "name": "FHashFit_h2RPVQUJX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 315649447
+  },
+  "Storms.TStorm": {
+   "name": "FHashFit_h4TTZWLPV",
+   "reason": "too many declarations fit the evidence",
+   "tried": 5012231
+  },
+  "Storms.TStormSpell": {
+   "name": "FHashFit_h07TPSMYL",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 19175390
+  },
+  "SubImgEd.TSubImageEditor": {
+   "name": "FHashFit_h5KYMPTSW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 299068995
+  },
+  "SubImgEd.TSubImageList": {
+   "name": "FHashFit_h2YRQRXVO",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "SummonSpells.TSummonSpellTE": {
+   "name": "FHashFit_h03OVVYWN",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Teleport.TTeleport": {
+   "name": "FHashFit_h6ZLWWVTX",
+   "reason": "too many declarations fit the evidence",
+   "tried": 165312555
+  },
+  "Terrain.TTerrainMO": {
+   "name": "FHashFit_h0OZSVKPS",
+   "reason": "too many declarations fit the evidence",
+   "tried": 315729263
+  },
+  "Terrain.TTerrainMOR": {
+   "name": "FHashFit_h4UYZUXQY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "Tower.TTower": {
+   "name": "FHashFit_h2QZWKTJR",
+   "reason": "too many declarations fit the evidence",
+   "tried": 221838070
+  },
+  "TurnButton.TAOWTurnButton": {
+   "name": "FHashFit_h5ZVXRYKL",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 43667214
+  },
+  "UnHolyG.TUnHolyGround": {
+   "name": "FHashFit_h8JKLNRMW",
+   "reason": "too many declarations fit the evidence",
+   "tried": 25596267
+  },
+  "UnHolyG.TUnholyGroundSpell": {
+   "name": "FHashFit_h1PMNUNLY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "UnitGrid.TUnitGrid": {
+   "name": "FHashFit_h3TWSRRNT",
+   "reason": "too many declarations fit the evidence",
+   "tried": 351334375
+  },
+  "UnitIDlg.TUnitInfoDlg": {
+   "name": "FHashFit_h5KOOYPOU",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "UnitIGrd.TUnitIndexGrid": {
+   "name": "FHashFit_h2ZMLMKNP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 203880919
+  },
+  "UnitSpells.TCosmeticSurgery": {
+   "name": "FHashFit_h8VRJSZWT",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "UnitSpells.TCosmeticSurgerySpellCaster": {
+   "name": "FHashFit_h7KVXXZNY",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "UnitSpells.TDispelMagic": {
+   "name": "FHashFit_h1ULZTXST",
+   "reason": "no declaration of the usual forms has this hash",
+   "tried": 9081171
+  },
+  "UnitSpells.TDispelMagicSpellCA": {
+   "name": "FHashFit_h05WKMLVL",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "UnitTabC.TUnitTabControl": {
+   "group": [
+    "TOnSelectUnitEvent",
+    "TUnitTabControl"
+   ],
+   "name": "FHashFit_h7SZVULSZ",
+   "reason": "recursive group: one equation for 2 types"
+  },
+  "Video.TVideoPlayer": {
+   "name": "FHashFit_h5SZLZOUY",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1913807401
+  },
+  "WizardsTower.TEnterWizardsTowerEventLog": {
+   "name": "FHashFit_h3WJUXOXZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "WizardsTower.TWizardsTower": {
+   "name": "FHashFit_h01VWYWTP",
+   "reason": "too many declarations fit the evidence",
+   "tried": 108310876
+  },
+  "ZoomControl.TZoomControl": {
+   "name": "FHashFit_h0GNVVLQZ",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "aowDPlayComp.TGDPlay": {
+   "name": "FHashFit_h8PKSNYPN",
+   "reason": "too many declarations fit the evidence",
+   "tried": 1904533250
+  },
+  "aowFX.TfxParticleObject": {
+   "name": "FHashFit_h6NMPVNMP",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "aowFX.TfxParticleSystem": {
+   "name": "FHashFit_h7RRTNZOV",
+   "reason": "no declaration of the usual forms has this hash"
+  },
+  "aowUserDrawBox.TaowUserDrawBox": {
+   "name": "FHashFit_h5RZKKVPW",
+   "reason": "no declaration of the usual forms has this hash"
+  }
+ },
+ "open": [],
+ "types": {
+  "AoWE.TAbilityDamageValues": {
+   "evidence": "3 routines agree",
+   "hash": "865AFC92"
+  },
+  "AoWE.TStormDamageInfo": {
+   "evidence": "RetrieveStormDamageInfo only",
+   "hash": "3A1ABCCA"
+  },
+  "AoWE.TUnitSpellData": {
+   "evidence": "16 spell classes in two independent forms",
+   "hash": "6C2224E3"
+  },
+  "Engine.TCallBackEvent": {
+   "evidence": "MapCtrl.TCombatEvent only",
+   "hash": "28B1B191"
+  },
+  "GFXE.TBltRectProc": {
+   "evidence": "RegisterBltProc only",
+   "hash": "3276ED59"
+  },
+  "GFXE.TSurfaceDesc": {
+   "evidence": "17 routines agree",
+   "hash": "F5E84230"
+  },
+  "Galaxy.TglxSample": {
+   "evidence": "through PglxSample: glxUnloadSample, glxLoadSample and glxStartSample agree",
+   "hash": "1704D48A"
+  },
+  "Galaxy.TglxVoice": {
+   "evidence": "through PglxVoice: 6 routines agree",
+   "hash": "B9A1AA9A"
+  },
+  "HSEngine.TXYL": {
+   "evidence": "PackXYL, and TAdjacentArmyList becomes right",
+   "hash": "7CBF5BB0"
+  },
+  "ImageLib.TShowInfo": {
+   "evidence": "3 routines agree",
+   "hash": "5E8EBAB5"
+  },
+  "VFW.TAVICompressOptions": {
+   "evidence": "AVIMakeCompressedStream and AVISave agree",
+   "hash": "85EE84FE"
+  },
+  "VFW.TAVIFileInfo": {
+   "evidence": "AVIFileInfo only",
+   "hash": "324A9161"
+  },
+  "VFW.TAVIStreamInfo": {
+   "evidence": "AVIStreamInfo and AVIFileCreateStream agree",
+   "hash": "FA9874A8"
+  }
+ }
+}

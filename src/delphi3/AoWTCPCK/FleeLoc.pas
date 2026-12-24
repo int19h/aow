@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
   GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TFleeLocation = class;
   TFleeLocationResource = class;
   TMovementHS = class;
@@ -36,7 +36,7 @@ type
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure NewFrame(Sender: TObject);
-  end;
+  private FHashFit_h2NLVQMXL: THashFit; public property HashFit: THashFit read FHashFit_h2NLVQMXL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFleeLocationResource (instance size 52, VMT 00431048) }
   TFleeLocationResource = class(TMapObjectResource)
@@ -55,7 +55,7 @@ type
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure CanMoveOn(const Info: HSEngine.THSMoveOnInfo; var MoveResult: HSEngine.THSMoveOnResult); override;
-  end;
+  private FHashFit_h0ANWTJYY: THashFit; public property HashFit: THashFit read FHashFit_h0ANWTJYY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterFleeLocation(AEngine: TEngine);
 

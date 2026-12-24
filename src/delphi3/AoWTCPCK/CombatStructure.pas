@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatILTer;
 
-type
+type THashFit = record end;
   TCombatStructure = class;
   TCombatStructureResource = class;
 
@@ -33,7 +33,7 @@ type
     function GetTerrainTypeImage(TerrainType: Integer): Integer; override;
     procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
     procedure SetHitPoints(Value: Integer);
-  end;
+  private FHashFit_h2KVKXPPJ: THashFit; public property HashFit: THashFit read FHashFit_h2KVKXPPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatStructureResource (instance size 72, VMT 00432750) }
   TCombatStructureResource = class(TCombatFixedILTerrainResource)

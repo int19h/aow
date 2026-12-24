@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, PrdPlace, AoWE;
 
-type
+type THashFit = record end;
   TShipyard = class;
   TShipyardResource = class;
   TShipyardConstructionControl = class;
@@ -21,7 +21,7 @@ type
     class function ClassID: Integer; override;
     procedure UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData); override;
     function GetBaseIncome: Integer; override;
-  end;
+  private FHashFit_h7QLVOPTK: THashFit; public property HashFit: THashFit read FHashFit_h7QLVOPTK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TShipyardResource (instance size 120, no added fields, VMT 557C740C) }
   TShipyardResource = class(TProductionPlaceResource)

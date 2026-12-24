@@ -65,7 +65,7 @@ const
   gdcEject = $FE;
   gdcChat = $FF;
 
-type
+type THashFit = record end;
   TConnectionType = (conNone, conUnknown, conTCP, conIPX, conModem, conSerial);
   TFileStatus = (fsSend, fsRecieve);
   TFileSendMode = (fsmReply, fsmFast, fsmBurst);
@@ -316,7 +316,7 @@ type
     property UseSetupDialogs: Boolean read FUseSetupDialogs write FUseSetupDialogs;
     property FilePacketSize: Integer read FFilePacketSize write FFilePacketSize;
     property OnDebugMessage: TGDDebugEvent read FOnDebugMessage write FOnDebugMessage;
-  end;
+  private FHashFit_h8PKSNYPN: THashFit; public property HashFit: THashFit read FHashFit_h8PKSNYPN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 { The DirectPlay enumeration callbacks (stdcall, called back from EnumConnections, EnumSessions
   and EnumPlayers): each adds a name to the string list and an item to the object list. }

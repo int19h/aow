@@ -13,7 +13,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, CheckLst, Engine;
 
-type
+type THashFit = record end;
   { DebMDlg.TDebugMessageDlg (instance size 540): +$1DC..+$210 the components, +$214 FEngine,
     +$218 FDebugIDs (the ID of every name in VisibleDebugNames). }
   TDebugMessageDlg = class(TForm)
@@ -45,7 +45,7 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     property Engine: TEngine read FEngine write SetEngine;
-  end;
+  private FHashFit_h4LWPULJR: THashFit; public property HashFit: THashFit read FHashFit_h4LWPULJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 
 

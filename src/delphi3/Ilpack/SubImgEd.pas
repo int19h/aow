@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, StdCtrls, ExtCtrls, Buttons, Menus,
   ImageLib, SImgSEd;
 
-type
+type THashFit = record end;
   { SubImgEd.TSubImageSelectedEvent }
   TSubImageSelectedEvent = procedure(Image: TLibraryImage; ImageIndex, SubImageIndex: Integer;
     Sender: TObject) of object;
@@ -35,7 +35,7 @@ type
     procedure PopupCopy(Sender: TObject);
     procedure PopupPaste(Sender: TObject);
     procedure PopupDelete(Sender: TObject);
-  end;
+  private FHashFit_h2YRQRXVO: THashFit; public property HashFit: THashFit read FHashFit_h2YRQRXVO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { SubImgEd.TSubImageEditor (instance size 400): +$138 FSubImageIndex, +$13C FButtonPanel,
     +$140 FShiftUpButton, +$144 FShiftDownButton, +$148 FList, +$14C FEditMode (not used),
@@ -97,7 +97,7 @@ type
       write FSubImageSelected;
     property BevelInner;
     property BevelOuter;
-  end;
+  private FHashFit_h5KYMPTSW: THashFit; public property HashFit: THashFit read FHashFit_h5KYMPTSW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

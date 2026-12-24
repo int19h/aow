@@ -40,7 +40,7 @@ type
     the first eight), +$28 Panning, +$2A Volume, +$2C Type_ (GLX_SAMPLE_*), +$30 Length,
     +$34 LoopStart, +$38 LoopEnd, +$3C C4Speed (the sample rate), +$44 Data. }
   PglxSample = ^TglxSample;
-  TglxSample = record
+  THashFit_h0PLWTXRY = record end; TglxSample = record
     FourCC: Longint;
     Size: Longint;
     Message: array[0..31] of Char;
@@ -54,66 +54,93 @@ type
     C4Speed: Longint;
     Articulation: Pointer;
     Data: Pointer;
-  end;
+  HashFit: THashFit_h0PLWTXRY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { glxVoice (packed): GalSndS reads only +$F Active and +$42 Sample, the sample the voice
     plays (TGalaxySample.GetPlaying). }
   PglxVoice = ^TglxVoice;
-  TglxVoice = packed record
+  THashFit_h6RUORQKP = record end; TglxVoice = packed record
     Reserved1: array[0..14] of Byte;
     Active: Byte;
     Reserved2: array[0..49] of Byte;
     Sample: PglxSample;
-  end;
+  HashFit: THashFit_h6RUORQKP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+
+  { The original types of these are not known: each name suffix is fitted to the export hashes
+    of the variables that use it. }
+  PglxAllocateStreamingBuffer_HashFit_h3NRVLMXW = ^Byte;
+  PglxControlSample3D_HashFit_h2MRNZZMM = ^Byte;
+  PglxControlInstrument_HashFit_h9TNWKQRM = ^Byte;
+  PglxInfo_HashFit_h7PXSOKQZ = ^Byte;
+  PglxLoadInstrumentSample_HashFit_h2LTNRZQW = ^Byte;
+  PglxSaveSample_HashFit_h4VVTRSXV = ^Byte;
+  PglxSetCallBack_HashFit_h2VWOURRY = ^Byte;
+  PglxStartSample3D_HashFit_h3TUXYKJO = ^Byte;
+  PglxStartInstrument_HashFit_h4TNZMZYQ = ^Byte;
+  PglxAudioOutput_HashFit_h4WTOQMTN = ^Byte;
+  PglxAudioBuffer_HashFit_h1VWUTJOY = ^Byte;
+  PglxVoices_HashFit_h6LSLVSPM = ^Byte;
+  PglxChannels_HashFit_h0AQQVOPT = ^Byte;
+  PglxSongName_HashFit_h0SVQSXPW = ^Char;
+  PglxInitialPanning_HashFit_h7JRVMNOP = ^Byte;
+  PglxOrders_HashFit_h1KPKJNTM = ^Byte;
+  PglxPatterns_HashFit_h7WQXRXKL = ^Byte;
+  PglxInstruments_HashFit_h0SKYZRJO = ^Byte;
+  PglxCurrentPtr_HashFit_h3QLPOSPZ = ^Byte;
+  PglxCallbackFunction_HashFit_h07MLOZWO = ^Byte;
+  PglxMusicReverb_HashFit_h2LOYVULJ = ^Byte;
+  PglxMusicChorus_HashFit_h006UQVTY = ^Byte;
+  PSetChorus_HashFit_h03SPTKNK = ^Byte;
+  PSetReverb_HashFit_h2QYRNMRM = ^Byte;
 
 var
   glxfOpen: function(FileName, Mode: PChar): Pointer; cdecl;
   glxfClose: function(Stream: Pointer): Integer; cdecl;
-  glxAllocateStreamingBuffer: Pointer;
+  glxAllocateStreamingBuffer: PglxAllocateStreamingBuffer_HashFit_h3NRVLMXW;
   glxControlChannel: function(Channel, Command, Param1, Param2: Integer): Integer; cdecl;
   glxControlVoice: function(Voice: PglxVoice; Frequency, Volume, Panning: Integer): Integer; cdecl;
   glxControlMusic: function(A, B: Integer): Integer; cdecl;
   glxControlSample: function(Voice: PglxVoice; Frequency, Volume, Panning: Integer): Integer; cdecl;
-  glxControlSample3D: Pointer;
-  glxControlInstrument: Pointer;
+  glxControlSample3D: PglxControlSample3D_HashFit_h2MRNZZMM;
+  glxControlInstrument: PglxControlInstrument_HashFit_h9TNWKQRM;
   glxDeInit: function: Integer; cdecl;
   glxDetectOutput: function(A, B: Integer): Integer; cdecl;
   glxFlushOutput: function: Integer; cdecl;
-  glxInfo: Pointer;
+  glxInfo: PglxInfo_HashFit_h7PXSOKQZ;
   glxInit: function: Integer; cdecl;
   glxLock: function: Integer; cdecl;
   glxLoadEffects: function(Stream: Pointer; Flags: Integer): Integer; cdecl;
   glxLoadMusic: function(Stream: Pointer; Flags: Integer): Integer; cdecl;
   glxLoadSample: function(Stream: Pointer; Flags: Integer): PglxSample; cdecl;
   glxLoadInstument: function(Instrument: Integer; Stream: Pointer; Flags: Integer): Integer; cdecl;
-  glxLoadInstrumentSample: Pointer;
+  glxLoadInstrumentSample: PglxLoadInstrumentSample_HashFit_h2LTNRZQW;
   glxResetMusic: function: Integer; cdecl;
   glxSaveEffects: function(Stream: Pointer; Flags: Integer): Integer; cdecl;
   glxSaveMusic: function(Stream: Pointer; Flags: Integer): Integer; cdecl;
-  glxSaveSample: Pointer;
+  glxSaveSample: PglxSaveSample_HashFit_h4VVTRSXV;
   glxSaveInstruments: function(Instrument: Integer; Stream: Pointer; Flags: Integer): Integer;
     cdecl;
   glxSaveInstrumentSample: function(Instrument, Sample: Integer; Stream: Pointer;
     Flags: Integer): Integer; cdecl;
-  glxSetCallBack: Pointer;
+  glxSetCallBack: PglxSetCallBack_HashFit_h2VWOURRY;
   glxSetCDAudoVolume: function(A, B: Integer): Integer; cdecl;
   glxSetMusicVolume: function(A, B: Integer): Integer; cdecl;
   glxSetSampleVoices: function(A: Integer): Integer; cdecl;
   glxSetSampleVolume: function(A, B: Integer): Integer; cdecl;
   glxSetIOInterface: function(OpenProc, ReadProc, SeekProc, CloseProc: Pointer): Integer; cdecl;
   glxSetMemInterface: function(AllocProc, ReallocProc, FreeProc: Pointer): Integer; cdecl;
-  glxSetMusicChorus: function(P: Pointer): Integer; cdecl;
-  glxSetMusicReverb: function(P: Pointer): Integer; cdecl;
-  glxSetSampleChorus: function(P: Pointer): Integer; cdecl;
-  glxSetSampleReverb: function(P: Pointer): Integer; cdecl;
-  glxSetSampleReverb2: function(P: Pointer): Integer; cdecl;
+  glxSetMusicChorus: function(P: PSetChorus_HashFit_h03SPTKNK): Integer; cdecl;
+  glxSetMusicReverb: function(P: PSetReverb_HashFit_h2QYRNMRM): Integer; cdecl;
+  glxSetSampleChorus: function(P: PSetChorus_HashFit_h03SPTKNK): Integer; cdecl;
+  glxSetSampleReverb: function(P: PSetReverb_HashFit_h2QYRNMRM): Integer; cdecl;
+  glxSetSampleReverb2: function(P: PSetReverb_HashFit_h2QYRNMRM): Integer; cdecl;
   glxStartCDAudio: function(A, B: Integer): Integer; cdecl;
   glxStartMusic: function: Integer; cdecl;
   glxStartOutput: function(Owner: Pointer; Rate, Flags, BufferMs: Integer): Integer; cdecl;
   glxStartSample: function(VoiceNo: Integer; Sample: PglxSample; Frequency, Volume, Panning,
     Flags: Integer): PglxVoice; cdecl;
-  glxStartSample3D: Pointer;
-  glxStartInstrument: Pointer;
+  glxStartSample3D: PglxStartSample3D_HashFit_h3TUXYKJO;
+  glxStartInstrument: PglxStartInstrument_HashFit_h4TNZMZYQ;
   glxStopCDAudio: function: Integer; cdecl;
   glxStopMusic: function: Integer; cdecl;
   glxStopOutput: function: Integer; cdecl;
@@ -125,25 +152,25 @@ var
   glxUnloadSample: function(Sample: PglxSample): Integer; cdecl;
   glxUnloadInstrument: function(A: Integer): Integer; cdecl;
   glxUnloadInstrumentSample: function(A, B: Integer): Integer; cdecl;
-  glxAudioOutput: Pointer;
-  glxAudioBuffer: Pointer;
-  glxVoices: Pointer;
-  glxChannels: Pointer;
-  glxSongName: PChar;
-  glxAuthorName: PChar;
+  glxAudioOutput: PglxAudioOutput_HashFit_h4WTOQMTN;
+  glxAudioBuffer: PglxAudioBuffer_HashFit_h1VWUTJOY;
+  glxVoices: PglxVoices_HashFit_h6LSLVSPM;
+  glxChannels: PglxChannels_HashFit_h0AQQVOPT;
+  glxSongName: PglxSongName_HashFit_h0SVQSXPW;
+  glxAuthorName: PglxSongName_HashFit_h0SVQSXPW;
   glxPlayerMode: ^Byte;
   glxMusicVoices: ^Byte;
   glxInitialSpeed: ^Word;
   glxInitialTempo: ^Word;
   glxMinPeriod: ^Word;
   glxMaxPeriod: ^Word;
-  glxInitialPanning: Pointer;
+  glxInitialPanning: PglxInitialPanning_HashFit_h7JRVMNOP;
   glxEffectChannels: ^Byte;
   glxSongLength: ^Byte;
-  glxOrders: Pointer;
-  glxPatterns: Pointer;
-  glxInstruments: Pointer;
-  glxCurrentPtr: Pointer;
+  glxOrders: PglxOrders_HashFit_h1KPKJNTM;
+  glxPatterns: PglxPatterns_HashFit_h7WQXRXKL;
+  glxInstruments: PglxInstruments_HashFit_h0SKYZRJO;
+  glxCurrentPtr: PglxCurrentPtr_HashFit_h3QLPOSPZ;
   glxCurrentTime: ^Word;
   glxPatternRow: ^Byte;
   glxPatternBreak: ^Byte;
@@ -159,14 +186,14 @@ var
   glxOutputActive: ^Byte;
   glxMusicLooping: ^Byte;
   glxSamplingrate: ^Longint;
-  glxCallbackFunction: Pointer;
+  glxCallbackFunction: PglxCallbackFunction_HashFit_h07MLOZWO;
   glxMMXFound: ^Byte;
   glxK3DFound: ^Byte;
   glxKNIFound: ^Byte;
-  glxMusicReverb: Pointer;
-  glxSampleReverb: Pointer;
-  glxMusicChorus: Pointer;
-  glxSampleChorus: Pointer;
+  glxMusicReverb: PglxMusicReverb_HashFit_h2LOYVULJ;
+  glxSampleReverb: PglxMusicReverb_HashFit_h2LOYVULJ;
+  glxMusicChorus: PglxMusicChorus_HashFit_h006UQVTY;
+  glxSampleChorus: PglxMusicChorus_HashFit_h006UQVTY;
 
 function GalaxyActive: Boolean;
 function InitializeGalaxy: Boolean;

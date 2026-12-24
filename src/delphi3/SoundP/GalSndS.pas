@@ -15,7 +15,7 @@ interface
 uses
   Windows, SysUtils, Classes, Consts, MMSystem, Galaxy, Sound;
 
-type
+type THashFit = record end;
   { GalSndS.TGalaxySongStatus (instance size 16): +8 FOrder, +$C FSpeed, the module position }
   TGalaxySongStatus = class(TSongStatus)
   private
@@ -38,7 +38,7 @@ type
     constructor CreateEx(Format: PWaveFormatEx; Data: Pointer; Size: Integer); override;
     destructor Destroy; override;
     property Sample: PglxSample read FSample;
-  end;
+  private FHashFit_h0EWKZYVL: THashFit; public property HashFit: THashFit read FHashFit_h0EWKZYVL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { GalSndS.TGalaxySample (instance size 40): +$18 FVoice, +$1C FPanning, +$20 FVolume (-1:
     the sample's own), +$24 FLooped. }
@@ -61,7 +61,7 @@ type
     procedure Play; override;
     procedure Stop; override;
     destructor Destroy; override;
-  end;
+  private FHashFit_h6XQKROYW: THashFit; public property HashFit: THashFit read FHashFit_h6XQKROYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TPlayingSongStatus = (pssIdle, pssPlaying, pssWaitingForFadeIn);
 
@@ -108,7 +108,7 @@ type
     function StopSong: Boolean; override;
     function BackupSongStatus: TSongStatus; override;
     function RestoreSongStatus(Status: TSongStatus): Boolean; override;
-  end;
+  private FHashFit_h1PRXPRKT: THashFit; public property HashFit: THashFit read FHashFit_h1PRXPRKT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

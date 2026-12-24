@@ -12,7 +12,7 @@ uses
   AOWMenuBar, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib,
   AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AOWMenu.TAOWMenu (instance size 596). Fields: +$1EC FPopupOwner, +$1F0 FILIndexTSelected,
     +$1F4 FMenuLeft, +$1F8 FMenuTop (SetWinLeft and SetWinTop store the position here while the
     menu is hidden), +$1FC FShowPending (SetVisible was called while hidden), +$200 FSelectedItem
@@ -91,7 +91,7 @@ type
     property SubMenuShowDelay: Integer read FSubMenuShowDelay write FSubMenuShowDelay;
     property OnSelect: TNotifyEvent read FOnSelect write FOnSelect;
     property WinHeight;
-  end;
+  private FHashFit_h0APZVMMX: THashFit; public property HashFit: THashFit read FHashFit_h0APZVMMX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

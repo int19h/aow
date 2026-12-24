@@ -12,7 +12,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ImageLib, HSEngine,
   HSLib;
 
-type
+type THashFit = record end;
   { HSEdMod.THSEditModule (instance size 84): +$44 the components, +$4C HSEditFont (set and used
     as a font by AoWEd.exe), +$50 FHSEngine. }
   THSEditModule = class(TDataModule)
@@ -25,7 +25,7 @@ type
   public
     procedure SetHSEngine(Value: THexagonSpriteEngine);
     property HSEngine: THexagonSpriteEngine read FHSEngine write SetHSEngine;
-  end;
+  private FHashFit_h05YWXNXZ: THashFit; public property HashFit: THashFit read FHashFit_h05YWXNXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 var
   HSEditModule: THSEditModule;

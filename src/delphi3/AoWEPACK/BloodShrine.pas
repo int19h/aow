@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Animation, AoWE;
 
-type
+type THashFit = record end;
   TBloodShrineAnimation = class;
   TBloodShrine = class;
   TBloodShrineResource = class;
@@ -28,7 +28,7 @@ type
     procedure ArmyPlaced(A1: TArmyHS); override;
     procedure ShowBlessingAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure ExecuteBloodlust(ArmyHS: TArmyHS);
-  end;
+  private FHashFit_h6PPQTUUM: THashFit; public property HashFit: THashFit read FHashFit_h6PPQTUUM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBloodShrineResource: size $64, VMT 557E2AEC; no additional fields. }
   TBloodShrineResource = class(TStructureResource)

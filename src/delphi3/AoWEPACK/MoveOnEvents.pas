@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TMoveOnEvent = class;
   TMoveOnEventResource = class;
   TChangeSongMoveOnEvent = class;
@@ -40,7 +40,7 @@ type
     function GetTriggerPlayer(Player: Shortint): Boolean;
     procedure SetTriggerPlayer(Player: Shortint; Value: Boolean);
     procedure SetRadius(Value: Byte);
-  end;
+  private FHashFit_h3ZPNZMRT: THashFit; public property HashFit: THashFit read FHashFit_h3ZPNZMRT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMoveOnEventResource (instance size 52, VMT 557D2BD4) }
   TMoveOnEventResource = class(TMapObjectResource)
@@ -57,7 +57,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     procedure MovedOnTrigger(Player: Shortint); override;
-  end;
+  private FHashFit_h2MORSKKJ: THashFit; public property HashFit: THashFit read FHashFit_h2MORSKKJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TChangeSongMoveOnEventResource (instance size 52, VMT 557D2E98) }
   TChangeSongMoveOnEventResource = class(TMoveOnEventResource)
@@ -74,7 +74,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     procedure MovedOnTrigger(Player: Shortint); override;
-  end;
+  private FHashFit_h0GVQPWRT: THashFit; public property HashFit: THashFit read FHashFit_h0GVQPWRT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlaySampleMoveOnEventResource (instance size 52, VMT 557D3170) }
   TPlaySampleMoveOnEventResource = class(TMoveOnEventResource)
@@ -93,7 +93,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     procedure MovedOnTrigger(Player: Shortint); override;
-  end;
+  private FHashFit_h0GMZQSXN: THashFit; public property HashFit: THashFit read FHashFit_h0GMZQSXN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TShowMessageMoveOnEventResource (instance size 52, VMT 557D3434) }
   TShowMessageMoveOnEventResource = class(TMoveOnEventResource)

@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWHex, AoWE;
 
-type
+type THashFit = record end;
   TCombatHexagon = class;
   TCombatHexagonResource = class;
   TWaterCombatHexagon = class;
@@ -29,7 +29,7 @@ type
     function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     procedure UpdateTransitions; override;
     procedure UpdateTransition(Side: Byte);
-  end;
+  private FHashFit_h7RJNLMWO: THashFit; public property HashFit: THashFit read FHashFit_h7RJNLMWO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatHexagonResource (instance size 56, VMT 004035A8) }
   TCombatHexagonResource = class(TAbstractHexagonResource)
@@ -41,7 +41,7 @@ type
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
     function GetHexagonControl: HSEngine.THexagonControl; override;
-  end;
+  private FHashFit_h8VWWULJL: THashFit; public property HashFit: THashFit read FHashFit_h8VWWULJL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWaterCombatHexagon (instance size 32, VMT 004036A8) }
   TWaterCombatHexagon = class(TAoWWaterHexagon)

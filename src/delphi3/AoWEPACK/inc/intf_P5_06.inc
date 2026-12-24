@@ -127,7 +127,7 @@
     procedure CaptureTokenCycles(Cycles: Integer);
     procedure TokenCyclesCaptured;
     procedure Process;
-  end;
+  private FHashFit_h1LLPQOVP: THashFit; public property HashFit: THashFit read FHashFit_h1LLPQOVP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIMoveControlStatus = (amsIdle, amsProcessing, amsDone, amsCanceled);  { ot=1 }
   { TAIMoveControlSettings: instance size $168, VMT 55717A78.
@@ -215,7 +215,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-  end;
+  private FHashFit_h0QZOVWPJ: THashFit; public property HashFit: THashFit read FHashFit_h0QZOVWPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMoveTargetList: instance size $0C; $08 reference children. }
   TMoveTargetList = class(TEReferenceNode)
@@ -224,7 +224,7 @@
     function IndexOfXYL(Location: Integer): Integer;
     procedure AddTargetEx(Location: Integer; MovePoints, TransporterID: Integer; const Data: TAITargetData);
     procedure SortOnMovePoints;
-  end;
+  private FHashFit_h3ZRVZTMU: THashFit; public property HashFit: THashFit read FHashFit_h3ZRVZTMU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TMoveTargetFoundEvent = procedure(Target: TMoveTarget; var SearchDone: Boolean) of object;
   TAIMoveTargetSelectorStatus = (atsIdle, atsSearching, atsDone, atsFailed, atsInvalidated);  { ot=1 }
@@ -265,7 +265,7 @@
     function ProcessStates: Boolean;
     function Process: Boolean;
     function Search(Control: TAIGroupControl): Boolean;
-  end;
+  private FHashFit_h8WQVUKSY: THashFit; public property HashFit: THashFit read FHashFit_h8WQVUKSY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAIMoveResult = (mrNone, mrSuccessfull, mrDone, mrFailed);  { ot=1 }
   TAIMoveExecuterMode = set of (memAdjacent, memSimultaneous, memAttack); { ot=1 }
@@ -414,7 +414,7 @@
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetMovementDays: Single;
-  end;
+  private FHashFit_h0JZSWYOQ: THashFit; public property HashFit: THashFit read FHashFit_h0JZSWYOQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAdjacentArmyList: instance size $0C; $08 adjacent armies. }
   TAdjacentArmyList = class(TENode)
@@ -439,7 +439,7 @@
     function ExecuteSurroundMove: Boolean;
     function CalculateMeetingPoint: Integer;
     function ExecuteMeetingPointMove: Boolean;
-  end;
+  private FHashFit_h1LTYMXKZ: THashFit; public property HashFit: THashFit read FHashFit_h1LTYMXKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TTransportMEC (instance size $18, VMT 55718CD0). $14 meeting point. }
   TTransportMEC = class(TAIMoveExecuterControl)
   public
@@ -451,7 +451,7 @@
     procedure DumpTransportUnits(Army: TAIMoveExecuterArmy);
     procedure UpdateTransportMeetingPoint;
     procedure CalculateTransportPathCallBack(Sender: TObject);
-  end;
+  private FHashFit_h7YVXNOPM: THashFit; public property HashFit: THashFit read FHashFit_h7YVXNOPM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TAIMoveExecuterControlClass = class of TAIMoveExecuterControl;
   TAIMoveExecuterStatus = (mesIdle, mesBusy, mesFailed, mesDone, mesOutOfMovePoints, mesInvalidated);  { ot=1 }
   { TAIMoveExecuter (instance size $3C, VMT 55718E18).
@@ -567,7 +567,7 @@
     procedure OutputDebugInfo; virtual; { $50 }
     procedure Done; virtual; { $54 }
     procedure UpdateDayRequirements; virtual; { $58 }
-  end;
+  private FHashFit_h2PLWXJRR: THashFit; public property HashFit: THashFit read FHashFit_h2PLWXJRR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAISavingsBudget (instance size $38, VMT 55719320). Uses TAIBudget fields. }
   TAISavingsBudget = class(TAIBudget)
   public
@@ -637,7 +637,7 @@
     function RequestExpense(Gold, Mana: Integer): Boolean;
     function ExpenseMade(Gold, Mana: Integer): Boolean;
     function ReturnExpense(Gold, Mana: Integer): Boolean;
-  end;
+  private FHashFit_h7PTSQKYJ: THashFit; public property HashFit: THashFit read FHashFit_h7PTSQKYJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TBudgetManagerAIPA (instance size $14, VMT 557196F0). No new fields. }
   TBudgetManagerAIPA = class(TAIPlayerAction)
   public
@@ -669,7 +669,7 @@
     function TransporterProductionControlExists: Boolean;
     function ProducingTransporter: Boolean;
     function ResearchingTransporter: Boolean;
-  end;
+  private FHashFit_h7OKKYWRR: THashFit; public property HashFit: THashFit read FHashFit_h7OKKYWRR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TProcessEventlogAIPA (instance size $18, VMT 557198B4). $14 log index. }
   TProcessEventlogAIPA = class(TAIPlayerAction)
   private

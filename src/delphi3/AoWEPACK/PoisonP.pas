@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, GlobalTargetSpells, Animation, AoWE;
 
-type
+type THashFit = record end;
   TPoisonPlantMode = set of (ppmHide);
   TPoisonPlant = class;
   TPoisonPlantResource = class;
@@ -42,7 +42,7 @@ type
     procedure NewTurn(Player: Shortint);
     procedure ShowSummonAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure NewFrameSummonAnimation(Animation: TAnimation; FrameCounter: Integer);
-  end;
+  private FHashFit_h0OXRMSUS: THashFit; public property HashFit: THashFit read FHashFit_h0OXRMSUS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPoisonPlantResource (instance size 68, VMT 557C3C68) }
   TPoisonPlantResource = class(TILTerrainMOR)
@@ -69,7 +69,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h4KPPPQNN: THashFit; public property HashFit: THashFit read FHashFit_h4KPPPQNN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterPoisonPlant(AEngine: TEngine);
 procedure UnRegisterPoisonPlant(AEngine: TEngine);

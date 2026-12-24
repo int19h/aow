@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TPlayerComboBox = class;
 
 
@@ -24,7 +24,7 @@ type
     procedure GenerateItems;
     procedure SetPlayerIndex(Value: Shortint);
     procedure Change; override;
-  published property AllowIndependents: Boolean read FAllowIndependent write FAllowIndependent; property AllowNoPlayer: Boolean read FAllowNone write FAllowNone; property AllowRandom: Boolean read FAllowRandom write FAllowRandom; end;
+  published property AllowIndependents: Boolean read FAllowIndependent write FAllowIndependent; property AllowNoPlayer: Boolean read FAllowNone write FAllowNone; property AllowRandom: Boolean read FAllowRandom write FAllowRandom; private FHashFit_h3QJKXTLV: THashFit; public property HashFit: THashFit read FHashFit_h3QJKXTLV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

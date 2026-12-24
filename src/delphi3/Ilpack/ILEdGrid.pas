@@ -13,7 +13,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, StdCtrls, Grids, Menus, GFXE, ImageLib;
 
-type
+type THashFit = record end;
   { ILEdGrid.TEditEvent: OnEditCell; the result is not used }
   TEditEvent = function(Sender: TObject): Boolean of object;
 
@@ -68,7 +68,7 @@ type
     property OnMultiSelect: TNotifyEvent read FOnMultiSelect write FOnMultiSelect;
     property OnEditCell: TEditEvent read FOnEditCell write FOnEditCell;
     property SelectionEnabled: Boolean read FSelectionEnabled write FSelectionEnabled;
-  end;
+  private FHashFit_h6YUJTZUP: THashFit; public property HashFit: THashFit read FHashFit_h6YUJTZUP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

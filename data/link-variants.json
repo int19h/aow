@@ -1,0 +1,13 @@
+{
+ "modules": {
+  "Adcpack": {
+   "file": "Gfxepack/GFXE.pas",
+   "hash": "AC9CF96C",
+   "new": "PSurfaceCallback_HashFit_h3RSMYOXU",
+   "old": "PSurfaceCallback_HashFit_h4ZNYZMMQ",
+   "package": "Gfxepack",
+   "reason": "The original Adcpack.dpl imports GFXE.DD@AC9CF96C, but the original Gfxepack.dpl exports GFXE.DD@8F53B98C: it was linked against an older GFXE with another declaration of IDirectDraw2, the type of DD. The older declaration is not known.",
+   "symbol": "GFXE.DD"
+  }
+ }
+}

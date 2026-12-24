@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TFlagEvent = class;
   TFlagEventResource = class;
   TFlagMessageEventLog = class;
@@ -38,7 +38,7 @@ type
     procedure SetTriggerPlayer(Player: Shortint; Value: Boolean);
     procedure UpdateInstantTrigger;
     procedure UpdateNewTurnTrigger(Player: Shortint);
-  end;
+  private FHashFit_h2WNRZSTS: THashFit; public property HashFit: THashFit read FHashFit_h2WNRZSTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFlagEventResource (instance size 52, VMT 557D09F0): no additional fields. }
   TFlagEventResource = class(TMapObjectResource)
@@ -63,7 +63,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function Trigger(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h0CWQRRPK: THashFit; public property HashFit: THashFit read FHashFit_h0CWQRRPK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFlagMessageEventResource (instance size 52, VMT 557D0D9C): no additional fields. }
   TFlagMessageEventResource = class(TFlagEventResource)
@@ -82,7 +82,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function Trigger(Player: Shortint): Boolean; override;
-  end;
+  private FHashFit_h7VURTQOK: THashFit; public property HashFit: THashFit read FHashFit_h7VURTQOK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTutorialMessageEventResource (instance size 52, VMT 557D104C): no additional fields. }
   TTutorialMessageEventResource = class(TFlagEventResource)

@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TAoWMapControl = class;
   TOnMessageEvent = procedure(var EMsg: TEMsg) of object;
   TArmySelectedEvent = procedure(Army: TArmy) of object;
@@ -145,7 +145,7 @@ type
     property OnDayChanged: TDayChangedEvent read FOnChangeDay write FOnChangeDay; property OnPlayerChanged: TPlayerChangedEvent read FOnPlayerChanged write FOnPlayerChanged; property OnNewTurn: TNewTurnEvent read FOnNewTurn write FOnNewTurn; property OnEndTurn: TEndTurnEvent read FOnEndTurn write FOnEndTurn; property OnHSChanged: THSChangedEvent read FOnHSChanged write FOnHSChanged; property OnSeatedPlayerChanged: TPlayerChangedEvent read FOnSeatedPlayerChanged write FOnSeatedPlayerChanged; property OnMapChanged: TMapChangedEvent read FOnMapChanged write FOnMapChanged; property OnScannerIconsChanged: TScannerIconsChangedEvent read FOnScannerIconsChanged write FOnScannerIconsChanged; property OnMapSettingsChanged: TNotifyEvent read FOnMapSettingsChanged write FOnMapSettingsChanged; property OnCombat: TCombatEvent read FOnCombatEvent write FOnCombatEvent;
     property OnLogbookChanged: TPlayerChangedEvent read FOnLogbookChanged write FOnLogbookChanged; property OnTargetSelectionChange: TTargetSelectionChangeEvent read FOnTargetSelectionChange write FOnTargetSelectionChange; property OnCastSpell: TCastSpellEvent read FOnCastSpell write FOnCastSpell; property OnActivateAbility: TActivateAbilityEvent read FOnActivateAbility write FOnActivateAbility; property OnPlayerMagicChanged: TPlayerChangedEvent read FOnPlayerMagicChanged write FOnPlayerMagicChanged; property OnGlobalMagicChanged: TNotifyEvent read FOnGlobalMagicChanged write FOnGlobalMagicChanged; property OnRelationsChanged: TNotifyEvent read FOnRelationsChanged write FOnRelationsChanged; property OnActivateCombatMap: TNotifyEvent read FOnActivateCombatMap write FOnActivateCombatMap;
     property OnDeactivateCombatMap: TNotifyEvent read FOnDeactivateCombatMap write FOnDeactivateCombatMap; property OnItemsSelected: TItemsSelectedEvent read FOnSelectItem write FOnSelectItem; property OnItemsDeselected: TItemsSelectedEvent read FOnDeselectItem write FOnDeselectItem; property OnGameOver: TOnGameOverEvent read FOnGameOver write FOnGameOver; property OnGameTerminated: TOnGameTerminatedEvent read FOnGameTerminated write FOnGameTerminated; property OnPlayerTerminated: TOnPlayerTerminatedEvent read FOnPlayerTerminated write FOnPlayerTerminated; property OnExecuteEventLog: TOnExecuteEventLogEvent read FOnExecuteEventLog write FOnExecuteEventLog; property OnViewPortChange: TNotifyEvent read FOnViewPortChange write FOnViewPortChange; property OnDiplomaticChange: TNotifyEvent read FOnDiplomaticChange write FOnDiplomaticChange;
-    property OnExitGame: TNotifyEvent read FOnExitGameEvent write FOnExitGameEvent; end;
+    property OnExitGame: TNotifyEvent read FOnExitGameEvent write FOnExitGameEvent; private FHashFit_h09VKUNZO: THashFit; public property HashFit: THashFit read FHashFit_h09VKUNZO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

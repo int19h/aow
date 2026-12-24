@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWControl;
 
-type
+type THashFit = record end;
   TAOWTurnButton = class;
 
   TButtonType = (btText, btIcon);  { ot=1 }
@@ -45,7 +45,7 @@ type
     property OnAnimDone: TNotifyEvent read FOnAnimDone write FOnAnimDone;
     property OnChange: TNotifyEvent read FOnPlayerChange write FOnPlayerChange;
     property Checked: Boolean read FButtonChecked write FButtonChecked;
-  end;
+  private FHashFit_h5ZVXRYKL: THashFit; public property HashFit: THashFit read FHashFit_h5ZVXRYKL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

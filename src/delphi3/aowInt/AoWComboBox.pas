@@ -11,7 +11,7 @@ uses
   AoWVScroll, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin;
 
-type
+type THashFit = record end;
   { AoWComboBox.TAOWComboBox (instance size 416). Fields: +$114 F114 (the mouse button went down
     on the field), +$118 FOpen (the list is shown), +$11C FItems, +$120 FVScrollBar, +$124 F124
     (the rows the open list shows), +$128 FNumberVisible, +$12C F12C (the first item shown),
@@ -103,7 +103,7 @@ type
     property ItemHeight: Integer read FItemHeight write FItemHeight;
     property OnOpen: TNotifyEvent read FOnOpen write FOnOpen;
     property OnClose: TNotifyEvent read FOnClose write FOnClose;
-  end;
+  private FHashFit_h4MMMKWMV: THashFit; public property HashFit: THashFit read FHashFit_h4MMMKWMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

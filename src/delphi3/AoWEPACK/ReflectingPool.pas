@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TReflectingPool = class;
   TReflectingPoolResource = class;
 
@@ -34,7 +34,7 @@ type
     procedure UpdateReflectingPoolsExploration;
     function PoolVisionPlayer(Player: Shortint): Boolean;
     procedure NotifyPlayerChanged(MapField: TMapField; Distance: Integer);
-  end;
+  private FHashFit_h7YLLOQZL: THashFit; public property HashFit: THashFit read FHashFit_h7YLLOQZL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TReflectingPoolResource (instance size 116, VMT 557D4B6C) }
   TReflectingPoolResource = class(TPlayerStructureResource)

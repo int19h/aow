@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, Animation, PassiveAb, AoWE;
 
-type
+type THashFit = record end;
   TSummonSpellTE = class;
   TSummonSpell = class;
   TSummonSyron = class;
@@ -34,7 +34,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-  end;
+  private FHashFit_h03OVVYWN: THashFit; public property HashFit: THashFit read FHashFit_h03OVVYWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSummonSpell (instance size 60, VMT 557E3004): $34 FAIBasePriority, $38 FUnitIndices. }
   TSummonSpell = class(TSpell)

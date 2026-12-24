@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatILTer, AoWE, City, Tower;
 
-type
+type THashFit = record end;
   TCityWall = class;
   TCityWallResource = class;
   TCityWallDoor = class;
@@ -39,7 +39,7 @@ type
     function GetDirection: Byte;
     function GetDefense: Integer;
     procedure SetHitPoints(Value: Integer);
-  end;
+  private FHashFit_h0IXVZYXL: THashFit; public property HashFit: THashFit read FHashFit_h0IXVZYXL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityWallResource (instance size 76, VMT 004051B4) }
   TCityWallResource = class(TCombatILTerrainResource)
@@ -62,7 +62,7 @@ type
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure CanMoveOn(const Info: HSEngine.THSMoveOnInfo; var MoveResult: HSEngine.THSMoveOnResult); override;
     function CanMoveOver(const Info: HSEngine.THSSenderInfo): Integer; override;
-  end;
+  private FHashFit_h2LSULSXQ: THashFit; public property HashFit: THashFit read FHashFit_h2LSULSXQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityWallDoorResource (instance size 76, VMT 00405460) }
   TCityWallDoorResource = class(TCityWallResource)

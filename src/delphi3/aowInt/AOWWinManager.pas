@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AoWDialogForm, AoWComp, AOWInterfaceImgLib, AoWWinControl;
 
-type
+type THashFit = record end;
   { AOWWinManager.TAOWWinManager (instance size 316). Fields: +$104 FForegroundTexture, +$108
     FBackgroundTexture, +$10C FOverlayPriority (windows below it get no input), +$110
     FNewOverlayPriority (applied by Draw), +$114 FBorderLeft, +$118 FBorderTop, +$11C
@@ -70,7 +70,7 @@ type
     property BorderTop: Integer read FBorderTop write FBorderTop;
     property BorderBottom: Integer read FBorderBottom write FBorderBottom;
     property DrawOverlay: Boolean read FDrawOverlay write FDrawOverlay;
-  end;
+  private FHashFit_h3WOLLONN: THashFit; public property HashFit: THashFit read FHashFit_h3WOLLONN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

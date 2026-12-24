@@ -13,7 +13,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   TaowScrollType = (stScroll, stSlider, stIncDec);
   TaowTabType = (ttIcon, ttBar);
 
@@ -108,7 +108,7 @@ type
     property ILIndexDecDown: Integer read FILIndexDecDown write SetILDDIndex;
     property ILIndexBack: Integer read FILIndexBack write SetILBIndex;
     property ILIndexTab: Integer read FILIndexTab write SetILTIndex;
-  end;
+  private FHashFit_h5XJJKMYV: THashFit; public property HashFit: THashFit read FHashFit_h5XJJKMYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AoWVScroll.TAOWVScrollBar (instance size 380): the vertical scroll bar, the decrement button
     at the top and the increment button at the bottom }

@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TVisionAbility = class;
   THolyChampionAbility = class;
   TUnholyChampionAbility = class;
@@ -91,7 +91,7 @@ type
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetResistance(A1: TAbilityOwner): Shortint; override;
     function Expand(A1: TAbilityOwner): Boolean; override;
-  end;
+  private FHashFit_h0RPUWTQM: THashFit; public property HashFit: THashFit read FHashFit_h0RPUWTQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THighPrayerBlessingAbility (instance size 44; $08 name, $0C ID, $20 selection types, $24 ability type, $28 duration mode; VMT 557B5684) }
   THighPrayerBlessingAbility = class(TDurationAbility)
@@ -110,7 +110,7 @@ type
     procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
     function Remove(A1: TAbilityOwner): Boolean; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h0EUOSPPU: THashFit; public property HashFit: THashFit read FHashFit_h0EUOSPPU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBloodlustAbility (instance size 44, VMT 557B59C0):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type; $28 duration mode. }
@@ -150,7 +150,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h6PNTRUPP: THashFit; public property HashFit: THashFit read FHashFit_h6PNTRUPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStunnedAbility (instance size 44, VMT 557B600C):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -159,7 +159,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h2ZWSZYZV: THashFit; public property HashFit: THashFit read FHashFit_h2ZWSZYZV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBurningAbility (instance size 44, VMT 557B619C):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -168,7 +168,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h8QUUVQMV: THashFit; public property HashFit: THashFit read FHashFit_h8QUUVQMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TVertigoAbility (instance size 44, VMT 557B632C):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -178,7 +178,7 @@ type
     function GetAttack(A1: TAbilityOwner): Shortint; override;
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h8NUWRNYV: THashFit; public property HashFit: THashFit read FHashFit_h8NUWRNYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCursedAbility (instance size 44, VMT 557B64BC):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -189,7 +189,7 @@ type
     function GetResistance(A1: TAbilityOwner): Shortint; override;
     function GetSourceName(A1: TAbilityOwner): string; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h7KXRLUJT: THashFit; public property HashFit: THashFit read FHashFit_h7KXRLUJT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THolyFear (instance size 44, VMT 557B664C):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -198,7 +198,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetSourceName(A1: TAbilityOwner): string; override;
     function GetTotalDuration: Integer; override;
-  end;
+  private FHashFit_h0OXKKKKX: THashFit; public property HashFit: THashFit read FHashFit_h0OXKKKKX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPanickedAbility (instance size 44, VMT 557B67D4):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
@@ -264,7 +264,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetMoveTypes(A1: TAbilityOwner): TMoveTypes; override;
     function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
-  end;
+  private FHashFit_h2UXZLWYW: THashFit; public property HashFit: THashFit read FHashFit_h2UXZLWYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TImmunityAbility (instance size 44; $28 FImmunityTypes; VMT 557B7468) }
   TImmunityAbility = class(TEnhancementAbility)
@@ -274,7 +274,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetMoveTypes(A1: TAbilityOwner): TMoveTypes; override;
     function GetImmunityTypes(A1: TAbilityOwner): TDamageTypes; override;
-  end;
+  private FHashFit_h4NRSOUWL: THashFit; public property HashFit: THashFit read FHashFit_h4NRSOUWL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProtectionAbility (instance size 44; $28 FProtectionTypes; VMT 557B75F4) }
   TProtectionAbility = class(TEnhancementAbility)
@@ -346,7 +346,7 @@ type
     function GetAttack(A1: TAbilityOwner): Shortint; override;
     function GetDamage(A1: TAbilityOwner): Shortint; override;
     function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
-  end;
+  private FHashFit_h3OMSYSRZ: THashFit; public property HashFit: THashFit read FHashFit_h3OMSYSRZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSummonedAbility (instance size 40, VMT 557B8158):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
@@ -358,7 +358,7 @@ type
     function GetDefaultManaUpkeep(AUnit: TAbstractUnit): Integer;
     function GetDefaultDispelResistance(AUnit: TAbstractUnit): Integer;
     function UnitIndexToAIUpkeepPriority(A1: Integer): Integer;
-  end;
+  private FHashFit_h4QQKLRKK: THashFit; public property HashFit: THashFit read FHashFit_h4QQKLRKK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFuryAbility (instance size 40, VMT 557B82F8):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
@@ -368,7 +368,7 @@ type
     function GetAttack(A1: TAbilityOwner): Shortint; override;
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
-  end;
+  private FHashFit_h3SSZYPTR: THashFit; public property HashFit: THashFit read FHashFit_h3SSZYPTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFreeMovementAbility (instance size 40, VMT 557B8490):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
@@ -439,7 +439,7 @@ type
     function GetResistance(A1: TAbilityOwner): Shortint; override;
     function GetSourceName(A1: TAbilityOwner): string; override;
     function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
-  end;
+  private FHashFit_h0HZPMTSJ: THashFit; public property HashFit: THashFit read FHashFit_h0HZPMTSJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDarkGiftEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B939C) }
   TDarkGiftEnchantment = class(TUnitEnchantmentAbility)

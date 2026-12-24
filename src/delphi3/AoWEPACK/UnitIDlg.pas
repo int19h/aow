@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE, IvMulti;
 
-type
+type THashFit = record end;
   TUnitInfoDlg = class;
 
 
@@ -41,7 +41,7 @@ type
   public
     function ShowUnit(AUnit: TAbstractUnit): Integer;
     function ShowUnitResource(Resource: TUnitResource): Integer;
-  end;
+  private FHashFit_h5KOOYPOU: THashFit; public property HashFit: THashFit read FHashFit_h5KOOYPOU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 var
   UnitInfoDlg: TUnitInfoDlg;

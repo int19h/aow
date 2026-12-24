@@ -7,7 +7,7 @@
     class function ClassID: Integer; override;
     function Accept(var ErrorText: string): Boolean; override;
     function ExecuteAI: Boolean;
-  end;
+  private FHashFit_h1MOPPYVL: THashFit; public property HashFit: THashFit read FHashFit_h1MOPPYVL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   THeroJoinMode = (hjmEmerged, hjmResurrected);  { ot=1 }
   { THeroEmergeEventLog (instance size 44, VMT 55711ED8): +18 FUnitID; +1C FDay;
@@ -28,7 +28,7 @@
     procedure Setup(Hero: THero; Player: Shortint; Mode: THeroJoinMode);
     function CreateHeroJoinEventLog: THeroJoinEventLog;
     function ExecuteAI: Boolean;
-  end;
+  private FHashFit_h9SVXYTRQ: THashFit; public property HashFit: THashFit read FHashFit_h9SVXYTRQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THero (instance size 156, VMT 55711FEC): +54 FUpgradePending;
     +40 FHeroResource; +44 FHeroResourceIndex; +48 FExperience; +50 FUsedSkillPoints;
@@ -247,7 +247,7 @@
     function DeleteSphereIndex(Index: Integer): Boolean;
     function DeleteSphere(Sphere: TMagicSphere): Boolean;
     procedure ClearSpheres;
-  end;
+  private FHashFit_h7VVQTLVL: THashFit; public property HashFit: THashFit read FHashFit_h7VVQTLVL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   THeroSortMode = (smName, smLevel);  { ot=1 }
   THeroesUpdatedEvent = procedure(HeroList: THeroList) of object;
@@ -290,7 +290,7 @@
     function GetAverageFreeHeroLevel: Integer;
     function GetMinFreeHeroLevel: Integer;
     procedure ListDeadHeroes(List: THeroList);
-  end;
+  private FHashFit_h1KPRPQZO: THashFit; public property HashFit: THashFit read FHashFit_h1KPRPQZO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THeroLibrary (instance size 20, VMT 5571267C): +0C FLibraryName; +10 FNextLibraryID. }
   THeroLibrary = class(THeroList)
@@ -305,7 +305,7 @@
     function FindLibraryID(ID: Integer): THero;
     procedure LoadFromFile(const FileName: string);
     procedure SaveToFile(const FileName: string);
-  end;
+  private FHashFit_h7VTOYYJQ: THashFit; public property HashFit: THashFit read FHashFit_h7VTOYYJQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THeroLibraryManager (instance size 16, VMT 55712788): +08 FSystemLibrary; +0C FLibraries. }
   THeroLibraryManager = class(TEObject)
@@ -324,7 +324,7 @@
     function FindHero(const LibraryName: string; LibraryID: Integer): THero;
     function CreateLibrary(const Name: string): THeroLibrary;
     procedure DeleteLibrary(Index: Integer);
-  end;
+  private FHashFit_h1VVUUZPV: THashFit; public property HashFit: THashFit read FHashFit_h1VVUUZPV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THeroResource (instance size 52, VMT 55712854): +20 FRace; +21 FHeroType;
     +1C FName; +22 FAlignment; +23 FHidden; +24..29 base statistics; +2C FAbilities; +30 FFaceIndex. }
@@ -388,7 +388,7 @@
     function GetImmunityTypes: TDamageTypes; override;
     function GetProtectionTypes: TDamageTypes; override;
     procedure MakeDefaultLevelUnit(Level: Shortint);
-  end;
+  private FHashFit_h0BPZLSOY: THashFit; public property HashFit: THashFit read FHashFit_h0BPZLSOY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWallUnit (instance size 64, VMT 55712C84): +3C FWallType; +3D FHitPoints; +3E FHits. }
   TWallUnit = class(TAbstractUnit)
@@ -404,7 +404,7 @@
     function GetName: string; override;
     function GetUnitType: TUnitType; override;
     procedure SetWallType(Value: TWallType);
-  end;
+  private FHashFit_h5TRQMZRQ: THashFit; public property HashFit: THashFit read FHashFit_h5TRQMZRQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TArmyStatus = set of (asActivated, asUnfogEnabled, asSelected, asConcealed, asFullyConcealed, asShowCrown); { ot=1 }
   TAddUnitsResult = (arOK, arInvalidMoveType, arTooManyUnits, arMultipleTransporters);  { ot=1 }
   TArmyMode = set of (amFixedBehavior, amAIMoveDone, amMoving, amDisableTerrainValidation); { ot=1 }
@@ -580,7 +580,7 @@
     procedure Setup(Army: TArmy; Selection: Byte); virtual;  { +0C0 }
     procedure SetConcealedForPlayer(Player: Shortint; Value: Boolean);
     procedure SetUnitConcealedForPlayer(Index: Integer; Player: Shortint; Value: Boolean);
-  end;
+  private FHashFit_h5TORKJXT: THashFit; public property HashFit: THashFit read FHashFit_h5TORKJXT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TArmyPlaceMode = set of (apSafe, apScanArea, apEnableOwnPlayerLocation); { ot=1 }
   { TArmyHS (instance size $24, VMT 557133A0): $1C FArmy; $20 FUnitIndex;
     $21 FUnitYOffset; $22 FMoveSteps. }
@@ -657,7 +657,7 @@
     function LeaderKilled: Boolean;
     function PartyDestroyed: Boolean;
     procedure ValidateGameOver;
-  end;
+  private FHashFit_h0BZKJWMU: THashFit; public property HashFit: THashFit read FHashFit_h0BZKJWMU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TArmyInfoEventLog (instance size 52, VMT 55713724): +18 FArmyView; +1C FSelection;
     +20 FMessages; +24 FTitle; +28 FText; +2C FDescription; +30 FTriggers. }
   TArmyInfoEventLog = class(TEventLog)
@@ -679,4 +679,4 @@
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
     procedure SetArmyView(Value: TArmyView);
-  end;
+  private FHashFit_h0CPOKXRX: THashFit; public property HashFit: THashFit read FHashFit_h0CPOKXRX; end; { Name suffix fitted to the export hash: the original declaration is not known. }

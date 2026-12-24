@@ -49,7 +49,7 @@ type
     dwParity: DWORD;
     dwFlowControl: DWORD;
   end;
-
+  PLobbyData_HashFit_h2UOXZPKU = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectPlayLobby = interface(IUnknown)
     function Connect(dwFlags: DWORD; var lplpDP: IDirectPlay2; pUnk: Pointer): HResult; stdcall;
     function CreateAddress(const guidSP, guidDataType: TGUID; lpData: Pointer; dwDataSize: DWORD;
@@ -66,7 +66,7 @@ type
       lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
     function RunApplication(dwFlags: DWORD; var lpdwAppID: DWORD; lpConn: PDPLConnection;
       hReceiveEvent: THandle): HResult; stdcall;
-    function SendLobbyMessage(dwFlags: DWORD; dwAppID: DWORD; lpData: Pointer;
+    function SendLobbyMessage(dwFlags: DWORD; dwAppID: DWORD; lpData: PLobbyData_HashFit_h2UOXZPKU;
       dwDataSize: DWORD): HResult; stdcall;
     function SetConnectionSettings(dwFlags: DWORD; dwAppID: DWORD; lpConn: PDPLConnection): HResult; stdcall;
     function SetLobbyMessageEvent(dwFlags: DWORD; dwAppID: DWORD; hReceiveEvent: THandle): HResult; stdcall;
@@ -86,11 +86,11 @@ type
   end;
 
   IDirectPlayLobby2A = IDirectPlayLobby2;
-
+  PAppDesc_HashFit_h6XOYLLVM = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectPlayLobby3 = interface(IDirectPlayLobby2)
     function ConnectEx(dwFlags: DWORD; const riid: TGUID; var lplpDP: Pointer;
       pUnk: Pointer): HResult; stdcall;
-    function RegisterApplication(dwFlags: DWORD; lpAppDesc: Pointer): HResult; stdcall;
+    function RegisterApplication(dwFlags: DWORD; lpAppDesc: PAppDesc_HashFit_h6XOYLLVM): HResult; stdcall;
     function UnregisterApplication(dwFlags: DWORD; const guidApplication: TGUID): HResult; stdcall;
     function WaitForConnectionSettings(dwFlags: DWORD): HResult; stdcall;
   end;

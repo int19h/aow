@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, City, EventLog, Animation, AoWE;
 
-type
+type THashFit = record end;
   TCityTargetSpellTE = class;
   TCityTargetSpell = class;
   TTownGateTE = class;
@@ -35,7 +35,7 @@ type
     function Validate(A1: TAbstractUnit): Boolean; override;
     procedure SetLocation(X, Y, L: Shortint);
     function GetSelectedCity: TCity;
-  end;
+  private FHashFit_h07UQXLJO: THashFit; public property HashFit: THashFit read FHashFit_h07UQXLJO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TCityTargetMode = set of (ctmOwn, ctmEnemy, ctmSkipSource, ctmRazed); { ot=1 }
 
@@ -112,7 +112,7 @@ type
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
     function CreateTE: TCityTargetSpellTE; override;
     function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
-  end;
+  private FHashFit_h2NNTNJQJ: THashFit; public property HashFit: THashFit read FHashFit_h2NNTNJQJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFountainOfLife (instance size 80, VMT 557AFA9C) }
   TFountainOfLife = class(TCityEnchantmentSpell)

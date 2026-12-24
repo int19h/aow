@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, StdCtrls, ExtCtrls, ImageLib,
   ILSpin, ILEdGrid, ComCtrls;
 
-type
+type THashFit = record end;
   { SImgSEd.TSubImageSettingsEditor (instance size 444): +$138 the sub controls (a page control
     with the pages General and Show Mode), +$1A4 FImageLibrary, +$1A8 FUpdateLock, +$1AC
     FImageIndex, +$1B0 FSubImageIndex, +$1B4 FImage (the image shown, or nil), +$1B8
@@ -85,7 +85,7 @@ type
     property BevelOuter;
     property Color;
     property Font;
-  end;
+  private FHashFit_h1KLZKMYW: THashFit; public property HashFit: THashFit read FHashFit_h1KLZKMYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

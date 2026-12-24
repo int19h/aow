@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, GlobalTargetSpells, Animation, AoWE;
 
-type
+type THashFit = record end;
   TUnHolyGround = class;
   TUnHolyGroundResource = class;
   TUnholyGroundSpellTE = class;
@@ -40,7 +40,7 @@ type
     function CanDoDamage(Units: TUnitList): Boolean;
     procedure ShowSummonAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure NewFrameSummonAnimation(Anim: TAnimation; FrameCounter: Integer);
-  end;
+  private FHashFit_h8JKLNRMW: THashFit; public property HashFit: THashFit read FHashFit_h8JKLNRMW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnHolyGroundResource (instance size 68, VMT 557C8CC0) }
   TUnHolyGroundResource = class(TILTerrainMOR)
@@ -67,7 +67,7 @@ type
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
     function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
     function ValidTargetMapF(A1: TMapField): Boolean; override;
-  end;
+  private FHashFit_h1PMNUNLY: THashFit; public property HashFit: THashFit read FHashFit_h1PMNUNLY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterUnHolyGround(AEngine: TEngine);
 procedure UnRegisterUnholyGround(AEngine: TEngine);

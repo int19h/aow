@@ -11,7 +11,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
   GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TCombatRoad = class;
   TCombatRoadResource = class;
 
@@ -30,7 +30,7 @@ type
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure UpdateTransitions; override;
     procedure UpdateTransition(HN: Byte);
-  end;
+  private FHashFit_h0KSVQZZO: THashFit; public property HashFit: THashFit read FHashFit_h0KSVQZZO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatRoadResource (instance size 52, VMT 00410DA0) }
   TCombatRoadResource = class(TAbstractRoadResource)

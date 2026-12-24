@@ -19,7 +19,7 @@
     procedure ReleaseIL;
     procedure SetImageLibraryName(Value: string);
     function GetFaceImage: TLibraryImage;
-  end;
+  private FHashFit_h0JKVPKUO: THashFit; public property HashFit: THashFit read FHashFit_h0JKVPKUO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFaceResourceList (instance size 20, VMT 557103D8) }
   TFaceResourceList = class(TEResourceList)

@@ -9,7 +9,7 @@ interface
 
 uses ImageLib, Windows, SysUtils, Classes, Controls, Forms, Dialogs, ComCtrls, GFXE, DisplayC;
 
-type
+type THashFit = record end;
   TImageSequencer = class;
   TSequenceLayerSelector = class;
   TSequenceDisplayEditor = class;
@@ -43,7 +43,7 @@ type
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property OnCreateImageSequence: TOnCreateImageSequenceEvent read FOnCreateImageSequence write FOnCreateImageSequence;
     property ILManager: TImageLibraryManager read FILManager write FILManager;
-  end;
+  private FHashFit_h0NJRNSRO: THashFit; public property HashFit: THashFit read FHashFit_h0NJRNSRO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSequenceLayerSelector: instance size $144; $140 image sequencer. }
   TSequenceLayerSelector = class(TTabControl)

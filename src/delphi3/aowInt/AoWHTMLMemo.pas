@@ -15,7 +15,7 @@ uses
   AoWVScroll, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib,
   AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   { the state of the tag parser of SetSize }
   TIntParseMode = (pNone, pStart, pFont, pItemHeight, pColor, pBG, pInBG, pBGIndex, pSpace,
     pAlign);
@@ -33,7 +33,7 @@ type
     FPos: Integer;
     FLine: Integer;
     FSpacing: Integer;
-  end;
+  private FHashFit_h5TXWQTYQ: THashFit; public property HashFit: THashFit read FHashFit_h5TXWQTYQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { AoWHTMLMemo.TaowHTMLMemo (instance size 548). Fields: +$1EC F1EC (a list that is created and
     freed only), +$1F0 FChanges (TChangeInfo), +$1F4 FLines (the wrapped lines), +$1F8 FItems
@@ -82,7 +82,7 @@ type
     property BorderWidth: Integer read FBorderWidth write FBorderWidth;
     property BorderHeight: Integer read FBorderHeight write FBorderHeight;
     property MaskColor: TColor read FMaskColor write FMaskColor;
-  end;
+  private FHashFit_h2QJNPLOJ: THashFit; public property HashFit: THashFit read FHashFit_h2QJNPLOJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

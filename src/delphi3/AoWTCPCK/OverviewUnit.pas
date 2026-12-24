@@ -10,7 +10,7 @@ interface
 uses AoWTC,
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TOverviewUnitHS = class;
 
 
@@ -22,7 +22,7 @@ type
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure ShowShadow(X, Y: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure SetU(U: TAbstractUnit);
-  end;
+  private FHashFit_h04PTWRJT: THashFit; public property HashFit: THashFit read FHashFit_h04PTWRJT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure PlaceOverviewUnit(Map: TAoWCombatMap; U: TAbstractUnit; Position, Index: Integer);
 

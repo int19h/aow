@@ -36,7 +36,7 @@
     procedure SetImageLibraryName(Value: string);
     function GetCityImage(Size, Terrain, Level: Integer): TLibraryImage;
     function GetAlignment: TAlignment;
-  end;
+  private FHashFit_h4JYWMMMS: THashFit; public property HashFit: THashFit read FHashFit_h4JYWMMMS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRaceResourceList: size $14, no added fields. VMT 55713938. }
   TRaceResourceList = class(TEResourceList)
@@ -157,7 +157,7 @@
     function ShowBorderImage(SurfaceDesc: TSurfaceDesc; R: TRect): Boolean;
     function ShowBorderImageDC(DC: HDC; R: TRect): Boolean;
     procedure ShowRazeAnimation(Animation: TAnimation; X, Y: Integer; const SurfaceDesc: TSurfaceDesc);
-  end;
+  private FHashFit_h5JLRRXSV: THashFit; public property HashFit: THashFit read FHashFit_h5JLRRXSV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStructureControl (instance size 20, VMT 55713E78) }
   TStructureControl = class(TEObject)
@@ -176,7 +176,7 @@
     procedure Register(Structure: TStructure);
     procedure Unregister(Structure: TStructure);
     procedure Activate;
-  end;
+  private FHashFit_h5ULMZXYP: THashFit; public property HashFit: THashFit read FHashFit_h5ULMZXYP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStructureResource: size $64; $48 selection SFX, $50 description,
     $54 scanner icon. VMT 55713F40; other recovered resource fields below. }
@@ -207,7 +207,7 @@
     function ResourceUserClassID: Integer; override;
     procedure Show(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; Structure: TStructure); virtual;
     procedure CalculatePadIndex;
-  end;
+  private FHashFit_h6ONKYXRN: THashFit; public property HashFit: THashFit read FHashFit_h6ONKYXRN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRazeStructureEventLog: size $2C; $28 structure. VMT 55714050. }
   TRazeStructureEventLog = class(TMessageEventLog)
@@ -292,7 +292,7 @@
     procedure UnregisterVictoryLocations;
     function TrueVisionRange: Integer;
     procedure UpdatePlayerSeen;
-  end;
+  private FHashFit_h6RWXUXSV: THashFit; public property HashFit: THashFit read FHashFit_h6RWXUXSV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlayerStructureResource (instance size 116, VMT 557145E0) }
   TPlayerStructureResource = class(TStructureResource)
@@ -311,7 +311,7 @@
     function PlaceResourceUser(HSMap: HSEngine.THSMap; Xhx, Yhx, Lhx: Shortint): HSEngine.THexagonSprite; override;
     procedure GenerateFlagPositions; virtual; { $7C }
     procedure ActivateMsg;
-  end;
+  private FHashFit_h5LKJJWPX: THashFit; public property HashFit: THashFit read FHashFit_h5LKJJWPX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStructureTE (instance size 40, VMT 557146EC) }
   TStructureTE = class(TTokenEvent)
@@ -331,7 +331,7 @@
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
     function Validate: Boolean; virtual; { $50; 55761D9B }
     procedure Initialize(AClassID: Integer; X, Y, L: Shortint);
-  end;
+  private FHashFit_h0BTZXOVP: THashFit; public property HashFit: THashFit read FHashFit_h0BTZXOVP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFrozenWaterHS (instance size 16, VMT 557147B4) }
   { TFrozenWaterHS: size $10; +$0C signed days remaining, +$0D caster player. }
@@ -348,4 +348,4 @@
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure MeltIce;
     procedure NewTurn(Player: Shortint);
-  end;
+  private FHashFit_h6STOSSOM: THashFit; public property HashFit: THashFit read FHashFit_h6STOSSOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }

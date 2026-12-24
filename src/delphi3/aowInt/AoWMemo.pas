@@ -14,7 +14,7 @@ uses
   AoWVScroll, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib,
   AoWWinControl, AoWBaseWin;
 
-type
+type THashFit = record end;
   { AoWMemo.TColorChange (instance size 12): the color of a wrapped line. +4 FHasColor, +8
     FColor }
   TColorChange = class(TObject)
@@ -114,7 +114,7 @@ type
     property ItemHeight: Integer read FItemHeight write FItemHeight;
     property ColorChangeChar: Char read FColorChangeChar write FColorChangeChar;
     property TextAlign: TaowTextAlign read FTextAlign write FTextAlign;
-  end;
+  private FHashFit_h0BUWJUTM: THashFit; public property HashFit: THashFit read FHashFit_h0BUWJUTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

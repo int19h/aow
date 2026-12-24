@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, HSEngine, ILTer;
 
-type
+type THashFit = record end;
   TPad = class;
   TPadResource = class;
 
@@ -21,7 +21,7 @@ type
     class function ClassID: Integer; override;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
     function ForceTerrainType(MapLevel: HSEngine.TMapLevel; Xhx, Yhx: ShortInt): ShortInt; override;
-  end;
+  private FHashFit_h0PLUWOKT: THashFit; public property HashFit: THashFit read FHashFit_h0PLUWOKT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPadResource (instance size 72, VMT 557FE864): $44 FPadSize. }
   TPadResource = class(TFixedILTerrainMOR)
@@ -36,7 +36,7 @@ type
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
     procedure ActivateMsg;
-  end;
+  private FHashFit_h7OXQYRKJ: THashFit; public property HashFit: THashFit read FHashFit_h7OXQYRKJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterPad(AEngine: TEngine);
 

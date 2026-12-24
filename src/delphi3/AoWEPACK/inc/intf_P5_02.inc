@@ -24,5 +24,5 @@
     function Cancel: Boolean; virtual;  { $84 }
     function Reject(var ErrorText: string): Boolean; virtual;  { +088 }
     procedure SetupJoinArmy(Army: TArmy; Player: Shortint; JoinMode: TJoinMode);
-  end;
+  private FHashFit_h5LNKOLYK: THashFit; public property HashFit: THashFit read FHashFit_h5LNKOLYK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

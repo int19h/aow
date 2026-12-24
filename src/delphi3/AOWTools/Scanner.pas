@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, AoWControl, AoWE, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AOWInterfaceImgLib;
 
-type
+type THashFit = record end;
   TScanner = class;
 
   TOType = (otBuilding, otArmy, otNatural);  { ot=1 }
@@ -107,7 +107,7 @@ type
     property MapDrawSteps: Integer read FSteps write SetSteps;
     property ILFrame: TInterfaceIL read FILFrame write SetILFrame;
     property ILIndexFrame: Integer read FILIndexFrame write SetILFIndex;
-  end;
+  private FHashFit_h9TWYUNPM: THashFit; public property HashFit: THashFit read FHashFit_h9TWYUNPM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

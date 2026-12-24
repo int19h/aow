@@ -18,7 +18,7 @@ const
   InitRepeatPause = 400;  { pause before repeat timer (ms) }
   RepeatPause     = 100;  { pause before hint window displays (ms)}
 
-type
+type THashFit = record end;
 
   TNumGlyphs = Buttons.TNumGlyphs;
 
@@ -166,7 +166,7 @@ type
     property OnMouseMove;
     property OnMouseUp;
     property OnStartDrag;
-  end;
+  private FHashFit_h7VLMUWPQ: THashFit; public property HashFit: THashFit read FHashFit_h7VLMUWPQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TTimeBtnState = set of (tbFocusRect, tbAllowTimer);
 

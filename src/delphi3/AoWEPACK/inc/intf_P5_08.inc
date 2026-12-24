@@ -11,7 +11,7 @@
     FHeroLevelMax: Integer; { $18; 55787651 }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h7ZSUZLQN: THashFit; public property HashFit: THashFit read FHashFit_h7ZSUZLQN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWCampaignTransferSettings (instance size $50, VMT 55723B34).
     $08 leader; $0C heroes; $10 items; $14 units; $18 research percentage;
@@ -57,7 +57,7 @@
     procedure SetupSelection(const FileName: string);
     procedure AutoSelect;
     procedure ExecuteSelection;
-  end;
+  private FHashFit_h4LTSJRWJ: THashFit; public property HashFit: THashFit read FHashFit_h4LTSJRWJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWCampaignScenario (instance size $14, VMT 55723C14).
     $08 ID; $0C name; $10 map file name. }
@@ -70,7 +70,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h7TVMOMSJ: THashFit; public property HashFit: THashFit read FHashFit_h7TVMOMSJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWCampaignScenarioList (instance size 12, VMT 55723CFC) }
   TAoWCampaignScenarioList = class(TENode)
@@ -119,7 +119,7 @@
     procedure RestartScenario; virtual; { $068 }
     function AddScenario: TAoWCampaignScenario; virtual; { $6C }
     function GetContainsMap: Boolean;
-  end;
+  private FHashFit_h5TZWRJRU: THashFit; public property HashFit: THashFit read FHashFit_h5TZWRJRU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDiplomaticAction (instance size $30, VMT 55723F48).
     $08 RefCount, $0C Day, $10 Source, $11 Target, $12 OtherPlayer,
@@ -162,7 +162,7 @@
     function GetRelationModifier(Player, Race: Shortint): Integer;
     function CreateEventLog: TDiplomaticActionEventLog;
     procedure UpdateAIDiplomaticActionsLog(Player: Shortint);
-  end;
+  private FHashFit_h2RQRNTYL: THashFit; public property HashFit: THashFit read FHashFit_h2RQRNTYL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDiplomaticActionList (instance size 12, VMT 55724038) }
   TDiplomaticActionList = class(TEReferenceNode)
@@ -218,7 +218,7 @@
     function CreateDA(Action: TDiplomaticActionType; Target, Other: Shortint; MinDays: Integer): TDiplomaticAction;
     function ExecuteDiplomacy(Player: Shortint): Boolean;
     procedure ListDebugInfo;
-  end;
+  private FHashFit_h02WYXSYS: THashFit; public property HashFit: THashFit read FHashFit_h02WYXSYS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWDictionary (instance size 152, VMT 557243F4) }
   TAoWDictionary = class(TIvBinaryDictionary)

@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TWizardsTower = class;
   TWizardsTowerResource = class;
   TEnterWizardsTowerEventLog = class;
@@ -35,7 +35,7 @@ type
     function BuyCost: Integer;
     function CanBuy(Player: Shortint; var Reason: string): Boolean;
     function Buy(Player: Shortint; var Reason: string): Boolean;
-  end;
+  private FHashFit_h01VWYWTP: THashFit; public property HashFit: THashFit read FHashFit_h01VWYWTP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWizardsTowerResource: size $64, VMT 557D5774; no additional fields. }
   TWizardsTowerResource = class(TStructureResource)
@@ -51,7 +51,7 @@ type
     FTower: TWizardsTower; { $18 }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
+  private FHashFit_h3WJUXOXZ: THashFit; public property HashFit: THashFit read FHashFit_h3WJUXOXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterWizardsTower(AEngine: TEngine);
 

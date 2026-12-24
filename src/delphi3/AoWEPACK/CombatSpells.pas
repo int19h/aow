@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TCombatSpellCA = class;
   TExclusiveCombatSpellCA = class;
   TMultiTargetCombatSpellCA = class;
@@ -68,7 +68,7 @@ type
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-  end;
+  private FHashFit_h7SUKVXKK: THashFit; public property HashFit: THashFit read FHashFit_h7SUKVXKK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TExclusiveCombatSpellCA (instance size 28, VMT 557F3DB8):
     $0C source ID, $0D target ID, $10 casting mana, $14 success, $18 spell ID. }
@@ -86,7 +86,7 @@ type
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-  end;
+  private FHashFit_h6NTTNJLN: THashFit; public property HashFit: THashFit read FHashFit_h6NTTNJLN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMultiTargetCombatSpellCA (instance size 32, VMT 557F3EAC):
     $0C source ID, $10 target byte list, $14 casting mana, $18 success, $1C spell ID. }
@@ -107,7 +107,7 @@ type
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure ShowFightingObjects(A1: TCombatViewer; A2: Integer; A3: Integer; A4: Integer; const A5: TSurfaceDesc); override;
-  end;
+  private FHashFit_h4PPZTSYT: THashFit; public property HashFit: THashFit read FHashFit_h4PPZTSYT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatSpell (instance size 64, VMT 557F3FA4):
     $34 combat statistics (attack, damage, types, repeats, range, radius, targets);
@@ -125,7 +125,7 @@ type
     procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
     function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
     procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-  end;
+  private FHashFit_h3MSNWZXJ: THashFit; public property HashFit: THashFit read FHashFit_h3MSNWZXJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSolarFlare (instance size 64, VMT 557F40BC):
     inherited $34 combat statistics, $3C damage mode. }
@@ -383,7 +383,7 @@ type
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
     procedure Generate(A1, A2: TCombatObject);
-  end;
+  private FHashFit_h3PMXUJJU: THashFit; public property HashFit: THashFit read FHashFit_h3PMXUJJU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTerror (instance size 64, VMT 557F61D4):
     inherited $34 combat statistics, $3C damage mode. }
@@ -395,7 +395,7 @@ type
     procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
     function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
     procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-  end;
+  private FHashFit_h7LNXTZMT: THashFit; public property HashFit: THashFit read FHashFit_h7LNXTZMT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWindsOfFury (instance size 64, VMT 557F62E0): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TWindsOfFury = class(TCombatSpell)

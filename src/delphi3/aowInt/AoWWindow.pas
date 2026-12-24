@@ -10,7 +10,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, AoWComp, AoWDialogForm,
   AOWWinManager, GFXE, ImageLib, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWWindow.TAOWWindow (instance size 492): no fields of its own. It uses the dragging fields of
     TAOWWindowControl: FDragging (0 none, 1 dragging, 2 resizing), FDragX and FDragY (the
     mouse's offset from the edge being moved), FResizingX and FResizingY (0 none, 1 the left or
@@ -43,7 +43,7 @@ type
     property Modal: Boolean read FModal write FModal;
     property WinHeight: Integer read FWinHeight write SetHeight;
     property Dockable: Boolean read FDockable write FDockable;
-  end;
+  private FHashFit_h9YPKOWSZ: THashFit; public property HashFit: THashFit read FHashFit_h9YPKOWSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

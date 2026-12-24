@@ -67,7 +67,7 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
     procedure Setup(Hero: THero);
-  end;
+  private FHashFit_h1LNYNVQM: THashFit; public property HashFit: THashFit read FHashFit_h1LNYNVQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { THeroUpdateTE (instance size 32, VMT 557119E8): +10 FUnitID;
     +14 FMode; +18 FItemID (also spell ID); +1C FParameter. }
   THeroUpdateTE = class(TTokenEvent)
@@ -80,7 +80,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h1LRXMRTY: THashFit; public property HashFit: THashFit read FHashFit_h1LRXMRTY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { THeroPowerSource (instance size 12, VMT 55711AAC): +08 FHero. }
   THeroPowerSource = class(TPowerSource)
   public
@@ -104,4 +104,4 @@
     function GetText: string; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
-  end;
+  private FHashFit_h3TLSVMSN: THashFit; public property HashFit: THashFit read FHashFit_h3TLSVMSN; end; { Name suffix fitted to the export hash: the original declaration is not known. }

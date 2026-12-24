@@ -5,7 +5,7 @@ unit AoWSetup;
 interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
-type TPlayerSetupID = record
+type THashFit = record end; TPlayerSetupID = record
     PlayerType: TPlayerType;
     Flags: Integer;
   end;
@@ -39,7 +39,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h8JUWJSZP: THashFit; public property HashFit: THashFit read FHashFit_h8JUWJSZP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TMapValidationInfo = (mviUnknown, mviInvalid, mviInvalidMap, mviValid);  { ot=1 }
   TRemotePlayer = class(TEObject) { TRemotePlayer (instance size 24, VMT 557DE92C) }
   public
@@ -51,7 +51,7 @@ type
     FVersion: Integer; { +$14 }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h8WNWWXXU: THashFit; public property HashFit: THashFit read FHashFit_h8WNWWXXU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TRemotePlayerList (instance size 12, VMT 557DEA00) }
   TRemotePlayerList = class(TENode)
   protected
@@ -78,7 +78,7 @@ type
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h1VZSNPXY: THashFit; public property HashFit: THashFit read FHashFit_h1VZSNPXY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TSetupSettings (instance size 68, VMT 557DEC54); $18/$1C CRCs, $20 day, $24 play mode, $28 victory, $29 independent AI, $2C seed, $30/$34 limits, $38 players, $3C connection, $3D tactical combat, $40 email game name. }
   TSetupSettings = class(TENode)
   public
@@ -114,14 +114,14 @@ type
     function IndexOfPlayer(Player: Byte): Integer;
     function IndexOfRemoteID(RemoteID: Integer): Integer;
     function IndexOfRace(Race: Byte): Integer;
-  end;
+  private FHashFit_h9VOXKZMP: THashFit; public property HashFit: THashFit read FHashFit_h9VOXKZMP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TCustomizeLeaderControl (instance size 48, VMT 557DED7C) }
   TCustomizeLeaderControl = class(TLeaderSetupControl)
   public
     FSetupControl: TSetupControl; { +$28 }
     FPlayerIndex: Integer; { +$2C }
     function Done: Boolean; override;
-  end;
+  private FHashFit_h3JYNLOPP: THashFit; public property HashFit: THashFit read FHashFit_h3JYNLOPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TSetupControlEvent = procedure(SetupControl: TSetupControl) of object;
   TCustomizeLeaderEvent = procedure(SetupControl: TSetupControl; CLC: TCustomizeLeaderControl) of object;
   TLoadMapEvent = procedure(SetupControl: TSetupControl; const Filename: String) of object;

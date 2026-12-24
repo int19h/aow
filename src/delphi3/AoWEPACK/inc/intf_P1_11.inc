@@ -38,7 +38,7 @@
     procedure NewTurn;
     procedure NewTurnDone;
     procedure WaterMasteryCast;
-  end;
+  private FHashFit_h5NMTSUST: THashFit; public property HashFit: THashFit read FHashFit_h5NMTSUST; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireResource (instance size 72, VMT 55715274) }
   TFireType = (ftSmall, ftLarge);  { ot=1 }

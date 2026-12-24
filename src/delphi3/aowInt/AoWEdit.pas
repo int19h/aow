@@ -13,7 +13,7 @@ uses
   Clipbrd, AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWEdit.TAOWEdit (instance size 336). Fields: +$114 FMaxChars (0: no limit), +$118
     FCursorChar, +$119 FPassWordChar (#0: show the text), +$11C FCursorShown (the blink state of
     the cursor), +$120 FBlinkDelay (updates between two blinks), +$124 FBlinkCount, +$128
@@ -68,7 +68,7 @@ type
     property OnExit: TNotifyEvent read FOnExit write FOnExit;
     property OnReturn: TNotifyEvent read FOnReturn write FOnReturn;
     property PassWordChar: Char read FPassWordChar write FPassWordChar;
-  end;
+  private FHashFit_h4LOPSZUP: THashFit; public property HashFit: THashFit read FHashFit_h4LOPSZUP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, NetworkE, HSEngine;
 
-type
+type THashFit = record end;
   TAnimation = class;
   TAnimationTE = class;
   TImageSequenceAnimation = class;
@@ -70,7 +70,7 @@ type
     procedure DestroyEvent(Sender: TObject);
     procedure NewFrameEvent(Sender: TObject);
     procedure SetDimensions(R: TRect);
-  end;
+  private FHashFit_h0NSYSUJR: THashFit; public property HashFit: THashFit read FHashFit_h0NSYSUJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAnimationTEState = (atIdle, atPlaying, atDone);  { ot=1 }
 
@@ -102,7 +102,7 @@ type
     procedure SetImageSequence(Sequence: TImageSequence);
     procedure SetXhpOffset(Value: Integer);
     procedure SetYhpOffset(Value: Integer);
-  end;
+  private FHashFit_h7WUSMNRQ: THashFit; public property HashFit: THashFit read FHashFit_h7WUSMNRQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TTwinkleMode = set of (tmRotate, tmExpand, tmExplode, tmImplode); { ot=1 }
 

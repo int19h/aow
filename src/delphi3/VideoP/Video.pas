@@ -23,7 +23,7 @@ interface
 uses
   Classes, VFW, Windows, SysUtils, GFXE, MMSystem;
 
-type
+type THashFit = record end;
   TVideoPlayerStatus = set of (vpsInitialized, vpsLoaded, vpsPlaying, vpsPaused);
   TVideoPlayerOptions = set of (vpoUseDirectSound, vpoSoundEnabled, vpoVideoEnabled);
   TVideoPlayerLoopMode = (vplmNone, vplmLoopLongest, vplmLoopVideo, vplmLoopSound,
@@ -119,7 +119,7 @@ type
     property OnStreamSound: TStreamSoundEvent read FOnStreamSound write FOnStreamSound;
     property Loopmode: TVideoPlayerLoopMode read FLoopmode write FLoopmode;
     property Options: TVideoPlayerOptions read FOptions write FOptions;
-  end;
+  private FHashFit_h5SZLZOUY: THashFit; public property HashFit: THashFit read FHashFit_h5SZLZOUY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

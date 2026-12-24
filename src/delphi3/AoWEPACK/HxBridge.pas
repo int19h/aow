@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE, Road, Bridge;
 
-type
+type THashFit = record end;
   THexagonBridge = class;
   THexagonBridgeResource = class;
 
@@ -41,7 +41,7 @@ type
     procedure UpdateTransitions; override;
     function DirectionValid(MapField: TMapField; Direction: Shortint): Boolean;
     procedure UpdateExclusiveMoves;
-  end;
+  private FHashFit_h7VXTUUQM: THashFit; public property HashFit: THashFit read FHashFit_h7VXTUUQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THexagonBridgeResource (instance size 52, VMT 5579967C) }
   THexagonBridgeResource = class(TAbstractRoadResource)

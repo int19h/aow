@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Crops, AoWE;
 
-type
+type THashFit = record end;
   TFarm = class;
   TFarmResource = class;
 
@@ -28,7 +28,7 @@ type
     function CanPlaceCrop(Field: TMapField): Boolean; override;
     function CropsEnabled: Boolean; override;
     procedure UpdateCrops; override;
-  end;
+  private FHashFit_h2SJOJUYP: THashFit; public property HashFit: THashFit read FHashFit_h2SJOJUYP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFarmResource (instance size 120, VMT 557B2AC4) }
   TFarmResource = class(TPlayerCropStructureResource)

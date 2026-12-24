@@ -13,7 +13,7 @@ const
   CityUpgradeCost: array[1..4] of Byte = (250, 250, 250, 250);
   CityUpgradeStoneWallCost: array[1..4] of Byte = (20, 40, 60, 80);
   CityUpgradeWoodenWallCost: array[1..4] of Byte = (20, 40, 60, 80);
-type
+type THashFit = record end;
   TCivilStatus = (csUnruly, csUnrest, csStable, csContent, csCheerful, csOppressed, csSlavery);  { ot=1 }
   TCityEnchantmentID = (ceiFountainOfLife, ceiGoldRush, ceiAntiMagicShell, ceiWarmonger);  { ot=1 }
   TCityEnchantmentIDs = set of TCityEnchantmentID; { ot=1 }
@@ -83,7 +83,7 @@ type
     FTime: Integer; { $0C }
     FRelation: TStatus; { $10 }
     FReserved11: array[0..2] of Byte;
-  end;
+  private FHashFit_h8WXVWOPR: THashFit; public property HashFit: THashFit read FHashFit_h8WXVWOPR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMigrationList (instance size 12, VMT 557A7148) }
   TMigrationList = class(TENode)
@@ -259,7 +259,7 @@ type
     function GetTopCityActionImage(Action: TCityAction): TLibraryImage;
     function GetMiddleCityActionImage(Action: TCityAction): TLibraryImage;
     function GetBottomCityActionImage(Action: TCityAction): TLibraryImage;
-  end;
+  private FHashFit_h0VNVQVNW: THashFit; public property HashFit: THashFit read FHashFit_h0VNVQVNW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityResource (instance size 124, VMT 557A76AC): $78 FSize. }
   TCityResource = class(TPlayerCropStructureResource)
@@ -273,7 +273,7 @@ type
     function ResourceUserClassID: Integer; override;
     procedure ShowCity(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; City: TCity);
     procedure ActivateMsg;
-  end;
+  private FHashFit_h2KWONJMS: THashFit; public property HashFit: THashFit read FHashFit_h2KWONJMS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityRebellionEventLog (instance size 40, VMT 557A77A0): $18 FXhx, $1C FYhx,
     $20 FLhx, $24 FCityName. }
@@ -288,7 +288,7 @@ type
     function GetText: string; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
-  end;
+  private FHashFit_h8KSPZVNX: THashFit; public property HashFit: THashFit read FHashFit_h8KSPZVNX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAICityUpgradeBudget (instance size 56, VMT 557A78B4) }
   TAICityUpgradeBudget = class(TAIBudget)
@@ -332,7 +332,7 @@ type
     procedure ValidateFortifyBudget(Budget: TAIBudget);
     function UpgradeableCities: Integer;
     procedure UpdateStatistics;
-  end;
+  private FHashFit_h0JSSQMKS: THashFit; public property HashFit: THashFit read FHashFit_h0JSSQMKS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityProductionEventLog (instance size 32, VMT 557A7C24) }
   TCityProductionEventLog = class(TProductionEventLog)
@@ -342,7 +342,7 @@ type
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     property City: TCity read GetCity;
-  end;
+  private FHashFit_h0MPQRSJW: THashFit; public property HashFit: THashFit read FHashFit_h0MPQRSJW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 function ProductionIDToCityAction(ID: Integer): TCityAction;
 function CityActionToProductionID(Action: TCityAction): Integer;

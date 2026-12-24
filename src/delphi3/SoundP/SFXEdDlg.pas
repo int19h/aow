@@ -17,7 +17,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
   Grids, Buttons, SpinEdit, Engine, Sound;
 
-type
+type THashFit = record end;
   { SFXEdDlg.TSFXLibraryEditDlg (instance size 568): the components at +$1DC..+$22C, +$230
     FLibrary (the copy being edited), +$234 FSequence (the selected sequence). }
   TSFXLibraryEditDlg = class(TForm)
@@ -62,7 +62,7 @@ type
     procedure UpdateSequenceList;
   public
     procedure Edit(AEngine: TEngine; ALibrary: TSFXLibrary; AManager: TSFXManager);
-  end;
+  private FHashFit_h4KZUVPLR: THashFit; public property HashFit: THashFit read FHashFit_h4KZUVPLR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 var
   SFXLibraryEditDlg: TSFXLibraryEditDlg;

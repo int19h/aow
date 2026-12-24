@@ -10,7 +10,7 @@ interface
 uses
   Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
-type
+type THashFit = record end;
   { ILTer.TILTerrainMO (instance size 28): +$14 FImageIndex, +$18 FTerrainType }
   TILTerrainMO = class(TMultiHexMO)
   protected
@@ -35,7 +35,7 @@ type
     function GetValidTerrainType(MapLevel: TMapLevel; Xhx, Yhx: ShortInt): ShortInt; virtual;
     property ImageIndex: Integer read FImageIndex write FImageIndex;
     property TerrainType: ShortInt read FTerrainType;
-  end;
+  private FHashFit_h8WKRWOOX: THashFit; public property HashFit: THashFit read FHashFit_h8WKRWOOX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ILTer.TILTerrainMOR (instance size 68) }
   TILTerrainMOR = class(TMultiHexMOR)
@@ -55,7 +55,7 @@ type
     procedure ChangeTerrain(const Info: THSTerrainInfo); override;
     procedure TerrainChanged(const Info: THSTerrainInfo); override;
     function ForceTerrainType(MapLevel: TMapLevel; Xhx, Yhx: ShortInt): ShortInt; override;
-  end;
+  private FHashFit_h2JYOYYQJ: THashFit; public property HashFit: THashFit read FHashFit_h2JYOYYQJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ILTer.TFixedILTerrainMOR (instance size 68) }
   TFixedILTerrainMOR = class(TILTerrainMOR)

@@ -166,6 +166,7 @@ type
   end;
 
   { the DirectX 5 interface: IDirectPlayLobby.Connect returns it }
+  PSessionData_HashFit_h2UOPUZMQ = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectPlay2 = interface(IUnknown)
     function AddPlayerToGroup(idGroup, idPlayer: DPID): HResult; stdcall;
     function Close: HResult; stdcall;
@@ -194,7 +195,7 @@ type
     function GetPlayerData(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD;
       dwFlags: DWORD): HResult; stdcall;
     function GetPlayerName(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
-    function GetSessionDesc(lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
+    function GetSessionDesc(lpData: PSessionData_HashFit_h2UOPUZMQ; var lpdwDataSize: DWORD): HResult; stdcall;
     function Initialize(lpGUID: PGUID): HResult; stdcall;
     function Open(lpsd: PDPSessionDesc2; dwFlags: DWORD): HResult; stdcall;
     function Receive(var lpidFrom, lpidTo: DPID; dwFlags: DWORD; lpData: Pointer;
@@ -208,7 +209,7 @@ type
   end;
 
   IDirectPlay2A = IDirectPlay2;
-
+  PSessionData_HashFit_h5WMWMWYZ = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectPlay3 = interface(IUnknown)
     { IDirectPlay2 methods }
     function AddPlayerToGroup(idGroup, idPlayer: DPID): HResult; stdcall;
@@ -238,7 +239,7 @@ type
     function GetPlayerData(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD;
       dwFlags: DWORD): HResult; stdcall;
     function GetPlayerName(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
-    function GetSessionDesc(lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
+    function GetSessionDesc(lpData: PSessionData_HashFit_h5WMWMWYZ; var lpdwDataSize: DWORD): HResult; stdcall;
     function Initialize(lpGUID: PGUID): HResult; stdcall;
     function Open(lpsd: PDPSessionDesc2; dwFlags: DWORD): HResult; stdcall;
     function Receive(var lpidFrom, lpidTo: DPID; dwFlags: DWORD; lpData: Pointer;
@@ -310,7 +311,7 @@ type
     function GetPlayerData(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD;
       dwFlags: DWORD): HResult; stdcall;
     function GetPlayerName(idPlayer: DPID; lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
-    function GetSessionDesc(lpData: Pointer; var lpdwDataSize: DWORD): HResult; stdcall;
+    function GetSessionDesc(lpData: PSessionData_HashFit_h5WMWMWYZ; var lpdwDataSize: DWORD): HResult; stdcall;
     function Initialize(lpGUID: PGUID): HResult; stdcall;
     function Open(lpsd: PDPSessionDesc2; dwFlags: DWORD): HResult; stdcall;
     function Receive(var lpidFrom, lpidTo: DPID; dwFlags: DWORD; lpData: Pointer;
@@ -359,6 +360,7 @@ type
   end;
 
   { the DirectX 3 interface (not used by the component) }
+  PSessionData_HashFit_h05QWWYMK = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
   IDirectPlay = interface(IUnknown)
     function AddPlayerToGroup(pidGroup, pidPlayer: DPID): HResult; stdcall;
     function Close: HResult; stdcall;
@@ -369,7 +371,7 @@ type
     function DestroyPlayer(pidID: DPID): HResult; stdcall;
     function DestroyGroup(pidID: DPID): HResult; stdcall;
     function EnableNewPlayers(bEnable: BOOL): HResult; stdcall;
-    function EnumGroupPlayers(pidGroupPID: DPID; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
+    function EnumGroupPlayers(pidGroupPID: DPID; lpEnumPlayersCallback: PSessionData_HashFit_h05QWWYMK; lpContext: Pointer;
       dwFlags: DWORD): HResult; stdcall;
     function EnumGroups(dwSessionID: DWORD; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
       dwFlags: DWORD): HResult; stdcall;

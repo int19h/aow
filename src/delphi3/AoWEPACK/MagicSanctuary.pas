@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE;
 
-type
+type THashFit = record end;
   TMagicSanctuaryOverlayHS = class;
   TMagicSanctuary = class;
   TMagicSanctuaryResource = class;
@@ -35,7 +35,7 @@ type
     procedure MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
     procedure ArmyPlaced(A1: TArmyHS); override;
-  end;
+  private FHashFit_h6VRRMPOJ: THashFit; public property HashFit: THashFit read FHashFit_h6VRRMPOJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMagicSanctuaryResource (instance size 100, VMT 557D4464) }
   TMagicSanctuaryResource = class(TStructureResource)

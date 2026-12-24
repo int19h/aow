@@ -29,7 +29,7 @@
     function GetFreeID: Integer;
     procedure RegisterUnit(AUnit: TAbstractUnit);
     procedure UnRegisterUnit(AUnit: TAbstractUnit);
-  end;
+  private FHashFit_h0DTPYUOX: THashFit; public property HashFit: THashFit read FHashFit_h0DTPYUOX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TUnitStatus = set of (usRegistered, usActivated, usMoving, usMoveDone, usKilled, usEnchanted); { ot=1 }
   TJoinMode = (jmDefault);  { ot=1 }
@@ -212,7 +212,7 @@
     function GetObtainValue: Integer; virtual;
     procedure SetUnitGFXResourceIndex(Value: Integer);
     procedure EditDropMsg(var Msg: TEMsg);
-  end;
+  private FHashFit_h3LJOTUMJ: THashFit; public property HashFit: THashFit read FHashFit_h3LJOTUMJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitResource (instance size 84, VMT 55710A64): +1C FName; +20 FRace;
     +21 FChampion; +24 FNickname; +28..31 unit statistics; +38 FAbilities[rank];
@@ -257,7 +257,7 @@
     procedure SetDescription(Value: TStrings);
     function UnitResourceIndex: Integer;
     function GetUnitName: string;
-  end;
+  private FHashFit_h9UUXNVLV: THashFit; public property HashFit: THashFit read FHashFit_h9UUXNVLV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitResourceList (instance size 20, VMT 55710B64) }
   TUnitResourceList = class(TEResourceList)
@@ -323,7 +323,7 @@
     function GetRank: TUnitRank;
     procedure SetRank(Value: TUnitRank);
     procedure SetUnitResource(Resource: TUnitResource);
-  end;
+  private FHashFit_h0UVWQMLO: THashFit; public property HashFit: THashFit read FHashFit_h0UVWQMLO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TUnitList (instance size 16, VMT 55710EC8): inherited +08 FChildren,
     +0C UpdateCount. }
   TUnitList = class(TEChangeNotifyNode)
@@ -388,4 +388,4 @@
     function AddUnit(Collection, UnitIndex: Integer): Boolean;
     procedure DeleteUnit(Collection, Index: Integer);
     function GetRndCollection: Integer;
-  end;
+  private FHashFit_h3YWMNKZJ: THashFit; public property HashFit: THashFit read FHashFit_h3YWMNKZJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }

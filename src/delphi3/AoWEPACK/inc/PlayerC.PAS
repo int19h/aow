@@ -2609,13 +2609,13 @@ begin
   Info.FriendlyRelations := [2];
   Info.EnemyRelations := [1, 3];
 end;
-function StrengthInfoMax(const Strengths): Integer;
-type TStrengthInfo = array[TDamageType] of Integer;
+function StrengthInfoMax(const Strengths: TStrengthInfo): Integer;
+
 var DamageType: TDamageType;
 begin
   Result := 0;
   for DamageType := Low(TDamageType) to High(TDamageType) do
-    if TStrengthInfo(Strengths)[DamageType] > Result then Result := TStrengthInfo(Strengths)[DamageType];
+    if Strengths[DamageType] > Result then Result := Strengths[DamageType];
 end;
 function InvertDamageTypes(Types: TDamageTypes): TDamageTypes;
 var DamageType: TDamageType;

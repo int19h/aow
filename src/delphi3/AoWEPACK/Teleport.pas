@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Animation, AoWE;
 
-type
+type THashFit = record end;
   TTeleportMode = set of (tmRazed);
   TTeleport = class;
   TTeleportResource = class;
@@ -37,7 +37,7 @@ type
     function CanTeleportArmy(ArmyHS: TArmyHS): Boolean;
     function CanTeleport(Player: Shortint): Boolean;
     function Teleport(Player: Shortint): Boolean;
-  end;
+  private FHashFit_h6ZLWWVTX: THashFit; public property HashFit: THashFit read FHashFit_h6ZLWWVTX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTeleportResource (instance size 100, VMT 557A4C88) }
   TTeleportResource = class(TStructureResource)

@@ -10,7 +10,7 @@
     function No: Boolean; override;
     procedure Setup(Player: Shortint; Reason: Byte);
     procedure ExitSaveGameCallBack(Log: TEventLog);
-  end;
+  private FHashFit_h7YXKQMSL: THashFit; public property HashFit: THashFit read FHashFit_h7YXKQMSL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TExitGameCallBack = procedure(Mode: TExitGameMode; Exited: Boolean) of object;
   { TPlayerControl: size $20; $08 exit callback, $10 exit mode, $14 password,
@@ -55,7 +55,7 @@
     procedure ValidatePasswordCallBack(Log: TEventLog);
     procedure ValidatePassword(const Password: string);
     procedure PlayerDisconnected(Player: Shortint);
-  end;
+  private FHashFit_h8YKUYKOZ: THashFit; public property HashFit: THashFit read FHashFit_h8YKUYKOZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTextControlItem (instance size 20, VMT 5570D198) }
   { TTextControlItem: instance size $14; +$08 ID, +$0C Text, +$10 Name. }
@@ -68,7 +68,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-  end;
+  private FHashFit_h6TUZXUNV: THashFit; public property HashFit: THashFit read FHashFit_h6TUZXUNV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTextControl (instance size 12, VMT 5570D270) }
   { TTextControl: instance size $0C; inherits the children list at +$08. }
@@ -96,7 +96,7 @@
     FText: string; { $1C }
     FMode: TNewTurnEventLogMode; { $20 }
     FDialogStyle: TNewTurnEventLogDialogStyle; { $21 }
-  end;
+  private FHashFit_h4VZJQWVO: THashFit; public property HashFit: THashFit read FHashFit_h4VZJQWVO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTurnPlayerControl: size $20, no added fields. VMT 5570D54C. }
   TTurnPlayerControl = class(TPlayerControl)
@@ -119,7 +119,7 @@
     procedure ShowNewTurnCallBack(Log: TEventLog);
     procedure StartGameCallBack(Log: TEventLog);
     procedure DefaultStartMap;
-  end;
+  private FHashFit_h9TPNVKXV: THashFit; public property HashFit: THashFit read FHashFit_h9TPNVKXV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TEmailSendMode = (esmAutomated, esmManual, esmCancel);  { ot=1 }
   { TSendEmailGameEventLog: size $1C; $18 mode, $19 player. VMT 5570D6AC. }
@@ -127,7 +127,7 @@
   public
     FMode: Byte; { $18 }
     FSendPlayer: Shortint; { $19 }
-  end;
+  private FHashFit_h9TMJVYRN: THashFit; public property HashFit: THashFit read FHashFit_h9TMJVYRN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPBEMPlayerControl: size $24; $20 local player. VMT 5570D7AC. }
   TPBEMPlayerControl = class(TTurnPlayerControl)
@@ -153,7 +153,7 @@
     procedure ContinueTurnDoneGameCallBack(Log: TEventLog);
     procedure ValidateLoadedMap;
     procedure ExitGameSaveAsCallBack(Log: TEventLog);
-  end;
+  private FHashFit_h2RUUVYNS: THashFit; public property HashFit: THashFit read FHashFit_h2RUUVYNS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TSimultaniousPlayerControl: size $20, no added fields. VMT 5570D8C8. }
   TSimultaniousPlayerControl = class(TPlayerControl)
   public
@@ -170,7 +170,7 @@
     procedure EndTurn(Player: Shortint); override;
     procedure StartGameCallBack(Log: TEventLog);
     procedure StartLoadedMapEx;
-  end;
+  private FHashFit_h9YNUUOUL: THashFit; public property HashFit: THashFit read FHashFit_h9YNUUOUL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TMovepath (instance size 20, VMT 5570D9F0) }
   { TMovepath (instance size 20): inherited $04 locations and $08 count;
     the signed Flag byte of each location is its movement cost. }
@@ -204,7 +204,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetMoveLoc: TXYL;
     function GetMovePrio: Integer;
-  end;
+  private FHashFit_h7NSOSMTW: THashFit; public property HashFit: THashFit read FHashFit_h7NSOSMTW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TValidateMovePositionProc = function(Moves: TMoveSettingsList; Index: Integer): Boolean;
   { TMoveSettingsList (instance size 12): inherited $08 FChildren. }
   TMoveSettingsList = class(TENode)
@@ -214,7 +214,7 @@
     function IndexOfMoveObject(MoveObject: TObject): Integer;
     { conflict: function IndexOfMoveObject(Obj: THexagonSprite): Integer; }
     procedure CalculateMovePositions(Validate: TValidateMovePositionProc);
-  end;
+  private FHashFit_h7WRZMOLS: THashFit; public property HashFit: THashFit read FHashFit_h7WRZMOLS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TMoveSelectorStatus = set of (mssActivated, mssShowSelector); { ot=1 }
   { TMoveSelector (instance size 24, VMT 5570DC88) }
   TMoveSelector = class(TObject)
@@ -244,4 +244,4 @@
     function AddMoveObject(Obj: THexagonSprite): Integer;
     procedure DeleteMoveObject(A1: Integer);
     procedure DeleteMoves;
-  end;
+  private FHashFit_h7LUPUMTV: THashFit; public property HashFit: THashFit read FHashFit_h7LUPUMTV; end; { Name suffix fitted to the export hash: the original declaration is not known. }

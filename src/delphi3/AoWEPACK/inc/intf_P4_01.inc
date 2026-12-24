@@ -1,8 +1,8 @@
 { Interface declaration run owned by P4. }
-  TAbilityDamageValues = record
+  THashFit_h8JPQNTTX = record end; TAbilityDamageValues = record
     SourceDamage, SourceCost, TargetDamage, TargetCost: Integer;
     DamageTypes: TDamageTypes;
-  end;
+  HashFit: THashFit_h8JPQNTTX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TAbilityCombatInfo = packed record
     TargetTypes: TCombatTargetType; { $00; AoWTCPCK 00420A02 }
     Attack, Damage: Shortint;
@@ -36,7 +36,7 @@
     function Dispel: Boolean; virtual;
     procedure Select; virtual; { +06C; 5577C0B4 }
     function DispelChance(A1: Integer): Integer;
-  end;
+  private FHashFit_h7WLQKRLR: THashFit; public property HashFit: THashFit read FHashFit_h7WLQKRLR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEnchantmentList (instance size 12, VMT 5570AA70) }
   TEnchantmentList = class(TENode)
@@ -60,7 +60,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h3VRPLJJW: THashFit; public property HashFit: THashFit read FHashFit_h3VRPLJJW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TPlayerMagicEventMode = (pmemSpellResearched, pmemOutOfMana, pmemStartResearch);  { ot=1 }
   { TPlayerMagicEventLog (instance size 44, VMT 5570AD0C; $18 mode,
@@ -79,7 +79,7 @@
     function GetText: string; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
-  end;
+  private FHashFit_h7OMSYVYY: THashFit; public property HashFit: THashFit read FHashFit_h7OMSYVYY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPowerSource (instance size 8, VMT 5570AE18) }
   TPowerSource = class(TEObject)
@@ -219,7 +219,7 @@
     function VisibleForPlayer(Player: Shortint): Boolean; virtual;  { +084 }
     procedure CenterToLocation; virtual; { +088; 5577D970 }
     procedure Setup(Kind: TGlobalEnchantmentType; Name: string; Upkeep: Integer); { 5577DA8C }
-  end;
+  private FHashFit_h6UWNJSLJ: THashFit; public property HashFit: THashFit read FHashFit_h6UWNJSLJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TGlobalEnchantmentEventLog (instance size 36, VMT 5570B4B8; $20 enchantment player) }
   TGlobalEnchantmentEventLog = class(TLocationTextEventLog)
   public
@@ -228,7 +228,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function GetLeftIcon: Integer; override;
-  end;
+  private FHashFit_h0ZVZNKNO: THashFit; public property HashFit: THashFit read FHashFit_h0ZVZNKNO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TGlobalEnchantmentList (instance size 12, VMT 5570B5C0) }
   TGlobalEnchantmentList = class(TENode)
   private
@@ -249,7 +249,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-  end;
+  private FHashFit_h7SMZMURQ: THashFit; public property HashFit: THashFit read FHashFit_h7SMZMURQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TGlobalMagicControl: size $40, VMT 5570B7F8; $08 next ID, $0C update count, $10 active types, $14 enchantments, $18..38 double-mana counters, $3C changed events. }
   TGlobalMagicControl = class(TEObject)
   public
@@ -282,4 +282,4 @@
     function DispelEnchantment(Player: Shortint; Enchantment: TGlobalEnchantment): Boolean;
     function ExecuteRemoveEnchantment(Player: Shortint; EnchantmentID: Integer): Boolean;
     function RemoveEnchantment(Player: Shortint; Enchantment: TGlobalEnchantment): Boolean;
-  end;
+  private FHashFit_h0XKVKOXV: THashFit; public property HashFit: THashFit read FHashFit_h0XKVKOXV; end; { Name suffix fitted to the export hash: the original declaration is not known. }

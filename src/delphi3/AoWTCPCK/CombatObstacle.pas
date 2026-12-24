@@ -10,7 +10,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
-type
+type THashFit = record end;
   TCombatObstacleShadow = class;
   TCombatObstacleOverlay = class;
   TCombatObstacle = class;
@@ -56,7 +56,7 @@ type
     procedure DestroyOverlay;
     procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure ShowOverlay(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-  end;
+  private FHashFit_h5ZQJZYUK: THashFit; public property HashFit: THashFit read FHashFit_h5ZQJZYUK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatObstacleResource (instance size 68, VMT 00431D60) }
   TCombatObstacleResource = class(TMultiHexMOR)

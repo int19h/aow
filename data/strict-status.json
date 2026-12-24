@@ -1,0 +1,58 @@
+{
+ "modules": {
+  "AOWTools.dpl": {
+   "status": "identical"
+  },
+  "Adcpack.dpl": {
+   "status": "identical"
+  },
+  "AoW.exe": {
+   "status": "identical"
+  },
+  "AoWEPACK.dpl": {
+   "status": "identical"
+  },
+  "AoWEd.exe": {
+   "status": "identical"
+  },
+  "AoWTCPCK.dpl": {
+   "status": "identical"
+  },
+  "Dcpack.dpl": {
+   "status": "identical"
+  },
+  "Enginep.dpl": {
+   "status": "identical"
+  },
+  "Gfxepack.dpl": {
+   "status": "identical"
+  },
+  "HSEPack.dpl": {
+   "status": "identical"
+  },
+  "ILToolsP.dpl": {
+   "status": "identical"
+  },
+  "Ilpack.dpl": {
+   "status": "identical"
+  },
+  "Network.dpl": {
+   "status": "identical"
+  },
+  "SoundP.dpl": {
+   "status": "identical"
+  },
+  "VideoP.dpl": {
+   "status": "identical"
+  },
+  "aowDPlay.dpl": {
+   "status": "identical"
+  },
+  "aowFXpck.dpl": {
+   "status": "identical"
+  },
+  "aowInt.dpl": {
+   "status": "identical"
+  }
+ }
+}

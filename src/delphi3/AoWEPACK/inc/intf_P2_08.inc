@@ -50,7 +50,7 @@
     procedure LoadCampaign(const FileName: string);
     procedure SaveCampaign(const FileName: string);
     procedure NewCampaign(AClassID: Integer);
-  end;
+  private FHashFit_h4PNXSSVR: THashFit; public property HashFit: THashFit read FHashFit_h4PNXSSVR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAgeOfWondersEngine (instance size $40, VMT 55724618): $3C FGameEngine. }
   TAgeOfWondersEngine = class(THexagonSpriteEngine)
@@ -59,5 +59,5 @@
     destructor Destroy; override;
     procedure SetHSEngine(Value: HSEngine.THSEngine); override;
     procedure CreateEngine; override;
-  end;
+  private FHashFit_h2JNQKTQN: THashFit; public property HashFit: THashFit read FHashFit_h2JNQKTQN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

@@ -14,7 +14,7 @@ uses
 const
   MaxListSize = Maxint div 16;
 
-type
+type THashFit = record end;
 
   { TEObject.GetControlStyle }
   TEControlStyle = set of (csSaveLoad, csFixedChild, csVerifyFixedChildren, csArrayMode);
@@ -69,7 +69,7 @@ resourcestring
     property Items[Index: Integer]: Integer read Get write Put; default;
     property ItemString: string read GetItemString write SetItemString;
     property List: PIntegerArray read FList;
-  end;
+  private FHashFit_h03TSOVOU: THashFit; public property HashFit: THashFit read FHashFit_h03TSOVOU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   PByteArray = ^TByteArray;
   TByteArray = array[0..MaxListSize - 1] of Byte;
@@ -116,7 +116,7 @@ resourcestring
     property Items[Index: Integer]: Byte read Get write Put; default;
     property ItemString: string read GetItemString write SetItemString;
     property List: PByteArray read FList;
-  end;
+  private FHashFit_h9TXSSPSZ: THashFit; public property HashFit: THashFit read FHashFit_h9TXSSPSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   PShortIntArray = ^TShortIntArray;
   TShortIntArray = array[0..MaxListSize - 1] of ShortInt;
@@ -160,7 +160,7 @@ resourcestring
     property Default: ShortInt read FDefault write FDefault;
     property Items[Index: Integer]: ShortInt read Get write Put; default;
     property List: PShortIntArray read FList;
-  end;
+  private FHashFit_h6UQJSOPL: THashFit; public property HashFit: THashFit read FHashFit_h6UQJSOPL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   PWordArray = ^TWordArray;
   TWordArray = array[0..MaxListSize - 1] of Word;
@@ -204,7 +204,7 @@ resourcestring
     property Default: Word read FDefault write FDefault;
     property Items[Index: Integer]: Word read Get write Put; default;
     property List: PWordArray read FList;
-  end;
+  private FHashFit_h1JLLXTYO: THashFit; public property HashFit: THashFit read FHashFit_h1JLLXTYO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TBitList = class(TPersistent)
   private
@@ -248,7 +248,7 @@ resourcestring
     property ItemString: string read GetItemString write SetItemString;
     property BitsSet: Integer read GetBitsSet;
     property BitsCleared: Integer read GetBitsCleared;
-  end;
+  private FHashFit_h7WYWZWXZ: THashFit; public property HashFit: THashFit read FHashFit_h7WYWZWXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   PNotifyEventArray = ^TNotifyEventArray;
   TNotifyEventArray = array[0..MaxListSize div 2 - 1] of TNotifyEvent;
@@ -288,7 +288,7 @@ resourcestring
     property Default: TNotifyEvent read FDefault write FDefault;
     property Items[Index: Integer]: TNotifyEvent read Get write Put; default;
     property List: PNotifyEventArray read FList;
-  end;
+  private FHashFit_h3PLYQWMX: THashFit; public property HashFit: THashFit read FHashFit_h3PLYQWMX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TDoubleItem = record
     A: Integer;
@@ -344,7 +344,7 @@ resourcestring
     property Default: TDoubleItem read FDefault write FDefault;
     property Items[Index: Integer]: TDoubleItem read Get write Put; default;
     property List: PDoubleItemArray read FList;
-  end;
+  private FHashFit_h1TTTUWYW: THashFit; public property HashFit: THashFit read FHashFit_h1TTTUWYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TQuadInteger = record
     A: Integer;
@@ -407,14 +407,14 @@ resourcestring
     property Default: TQuadItem read FDefault write FDefault;
     property Items[Index: Integer]: TQuadItem read Get write Put; default;
     property List: PQuadItemArray read FList;
-  end;
+  private FHashFit_h6LQVYZTM: THashFit; public property HashFit: THashFit read FHashFit_h6LQVYZTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TCallBackEventList (instance size 8): +4 FList of 12-byte records on the heap }
   PCallBackEvent = ^TCallBackEvent;
-  TCallBackEvent = record
+  THashFit_h0CKTNKQV = record end; TCallBackEvent = record
     Event: TNotifyEvent;
     Data: Integer;
-  end;
+  HashFit: THashFit_h0CKTNKQV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TCallBackEventList = class(TObject)
   private
@@ -429,7 +429,7 @@ resourcestring
     procedure Delete(Index: Integer);
     property Count: Integer read GetCount;
     property Items[Index: Integer]: PCallBackEvent read GetItem; default;
-  end;
+  private FHashFit_h3KZNVNOS: THashFit; public property HashFit: THashFit read FHashFit_h3KZNVNOS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.THashList (instance size 16): +4 FCount, +8 FCapacity, +$C FItems. The hash classes
     come from an include file of the original, D:\GEngine\Engine\inc\HashTab.PAS, whose name the
@@ -454,7 +454,7 @@ resourcestring
     destructor Destroy; override;
     procedure Clear; virtual;
     property Count: Integer read FCount;
-  end;
+  private FHashFit_h4QWKYMOP: THashFit; public property HashFit: THashFit read FHashFit_h4QWKYMOP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TIntegerHashTable (instance size 4): the abstract table interface }
   TIntegerHashTable = class(TObject)
@@ -682,7 +682,7 @@ resourcestring
     function FindChildIndex(Child: TEObject): Integer; override;
     destructor Destroy; override;
     procedure DestroyEObjects(AClassID: Integer);
-  end;
+  private FHashFit_h1PKYMOTS: THashFit; public property HashFit: THashFit read FHashFit_h1PKYMOTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEReferenceNode (instance size 12): a TENode that holds references to objects owned
     elsewhere (AddRef on AddChild, Release on removal) }
@@ -724,7 +724,7 @@ resourcestring
     function FindChild(AClassID: Integer): TEObject; override;
     function FindChildIndex(Child: TEObject): Integer; override;
     property UpdateCount: Integer read FUpdateCount;
-  end;
+  private FHashFit_h04XXVQYV: THashFit; public property HashFit: THashFit read FHashFit_h04XXVQYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEChangeNotifyEventList (instance size 20): +$10 FEvents, notified by Changed }
   TEChangeNotifyEventList = class(TEChangeNotifyNode)
@@ -735,7 +735,7 @@ resourcestring
     destructor Destroy; override;
     procedure Changed; override;
     property Events: TEventList read FEvents;
-  end;
+  private FHashFit_h1VQPQZYQ: THashFit; public property HashFit: THashFit read FHashFit_h1VQPQZYQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEControlStyleNode (instance size 16): +$C FControlStyle }
   TEControlStyleNode = class(TENode)
@@ -785,7 +785,7 @@ resourcestring
     procedure Sort; virtual;
     property SortValue[Index: Integer]: Integer read GetSortValue write SetSortValue;
     property Sorted: Boolean read FSorted;
-  end;
+  private FHashFit_h8TXPUXJV: THashFit; public property HashFit: THashFit read FHashFit_h8TXPUXJV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEInverseSortNode: the same, sorted the other way }
   TEInverseSortNode = class(TESortNode)
@@ -804,7 +804,7 @@ resourcestring
     class function ClassID: Integer; override;
     function GetControlStyle: TEControlStyles; override;
     procedure SetControlStyle(Value: TEControlStyles);
-  end;
+  private FHashFit_h4ZWTTQLS: THashFit; public property HashFit: THashFit read FHashFit_h4ZWTTQLS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEControlStyleInverseSortNode (instance size 28): +$18 FControlStyle }
   TEControlStyleInverseSortNode = class(TEInverseSortNode)
@@ -815,7 +815,7 @@ resourcestring
     class function ClassID: Integer; override;
     function GetControlStyle: TEControlStyles; override;
     procedure SetControlStyle(Value: TEControlStyles);
-  end;
+  private FHashFit_h0KTVUJSZ: THashFit; public property HashFit: THashFit read FHashFit_h0KTVUJSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEControlStyleObject (instance size 12): +8 FControlStyle }
   TEControlStyleObject = class(TEObject)
@@ -827,7 +827,7 @@ resourcestring
     function GetControlStyle: TEControlStyles; override;
     procedure SetControlStyle(Value: TEControlStyles);
     procedure ReadWrite(Stream: TEStorageStream); override;
-  end;
+  private FHashFit_h1RYNZVPZ: THashFit; public property HashFit: THashFit read FHashFit_h1RYNZVPZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TETimerNode (instance size 56): +8 FTick, +$C FCount, +$10 FTimerLists[1..10]. Children
     sit in one of ten lists and get TimerEvent every tick, every second tick, ... every tenth. }
@@ -853,7 +853,7 @@ resourcestring
     procedure TriggerTimerListEvent(Timer: Integer);
     procedure TriggerTimerEvent;
     property Tick: Integer read FTick;
-  end;
+  private FHashFit_h1UVXMSXO: THashFit; public property HashFit: THashFit read FHashFit_h1UVXMSXO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEUser (instance size 12): +8 FNode, the node the user is connected to }
   TEUser = class(TEObject)
@@ -880,7 +880,7 @@ resourcestring
     procedure SetControlStyle(Value: TEControlStyles);
     procedure ReadWrite(Stream: TEStorageStream); override;
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
-  end;
+  private FHashFit_h6VVNSOQZ: THashFit; public property HashFit: THashFit read FHashFit_h6VVNSOQZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TECopyComponent (instance size 44): +$24 FName, +$28 FEObjects. Carries objects through
     the VCL clipboard as a streamed component; CopyEngine is the engine that reads them back. }
@@ -902,7 +902,7 @@ resourcestring
     property EObjects[Index: Integer]: TEObject read GetEObject write SetEObject;
     property Count: Integer read GetCount;
     property EObjectList: TEObjectList read FEObjects;
-  end;
+  private FHashFit_h4TWOUURU: THashFit; public property HashFit: THashFit read FHashFit_h4TWOUURU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TEngineUser = set of (euProgrammer, euDesigner, euUser);
   TEngineMode = set of (emVerifyEObjects);
@@ -996,7 +996,7 @@ resourcestring
   public
     destructor Destroy; override;
     property Engine: TEngine read FEngine write FEngine;
-  end;
+  private FHashFit_h7RZNJXLO: THashFit; public property HashFit: THashFit read FHashFit_h7RZNJXLO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEResource (instance size 24): +8 FResourceList, +$C FResourceID, +$10 FEditID (the
     edit id of the resource grid that placed it), +$14 FEditIndex (its cell in that grid); all three
@@ -1024,7 +1024,7 @@ resourcestring
     property EditIndex: Integer read FEditIndex write FEditIndex;
     property ResourceID: Integer read FResourceID write FResourceID;
     property CellImage: TLibraryImage read GetCellImage write SetCellImage;
-  end;
+  private FHashFit_h0JLKJOTX: THashFit; public property HashFit: THashFit read FHashFit_h0JLKJOTX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEResourceList (instance size 20): resources with unique ids }
   TEResourceList = class(TECustomOwner)
@@ -1036,7 +1036,7 @@ resourcestring
     function FindResource(ID: Integer): TEResource;
     procedure ValidateResourceID(Index: Integer);
     property Resources[Index: Integer]: TEResource read GetResource;
-  end;
+  private FHashFit_h5KYQYNYQ: THashFit; public property HashFit: THashFit read FHashFit_h5KYQYNYQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEResourceEditSettings (instance size 16): +$C FEditors, editor names with ids }
   TEResourceEditSettings = class(TEControlStyleObject)
@@ -1052,7 +1052,7 @@ resourcestring
     function RemoveEditor(Name: string): Integer;
     procedure ReadWrite(Stream: TEStorageStream); override;
     property Editors: TStringList read FEditors;
-  end;
+  private FHashFit_h7SOQXNQJ: THashFit; public property HashFit: THashFit read FHashFit_h7SOQXNQJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TPlugIn (instance size 16): +4 FRefCount, +8 FEngines, +$C FCounts. A plug-in registers
     itself in PlugIns on creation and counts the engines it is initialized for. }
@@ -1091,7 +1091,7 @@ resourcestring
     procedure ReadWrite(Stream: TEStorageStream); override;
     property Engine: TEngine read FEngine write FEngine;
     property UsedPlugIns: TStrings read GetUsedPlugIns write SetUsedPlugIns;
-  end;
+  private FHashFit_h0EJMPUPQ: THashFit; public property HashFit: THashFit read FHashFit_h0EJMPUPQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   EPlugInMissing = class(Exception);
 
@@ -1139,7 +1139,7 @@ resourcestring
     property Items: PPropertyItemArray read FItems;
     property Count: Integer read FCount;
     property First: Integer read FFirst;
-  end;
+  private FHashFit_h5JOOYNMM: THashFit; public property HashFit: THashFit read FHashFit_h5JOOYNMM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TStorageMode = set of (smRead, smWrite, smTextOnly, smPreview, smTranslate, smSetupCompare, smCompare);
   TStorageModes = TStorageMode;
@@ -1224,7 +1224,7 @@ resourcestring
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
     property DataBase: Integer read FDataBase;
-  end;
+  private FHashFit_h4XRTTUZQ: THashFit; public property HashFit: THashFit read FHashFit_h4XRTTUZQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEWriteStorageStream (instance size 44): +$24 FPartial, +$28 FBuffer. Values go into the
     buffer; the property table records (id, buffer position). A nested object gets its own buffer,
@@ -1258,7 +1258,7 @@ resourcestring
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
-  end;
+  private FHashFit_h5PQVNXUO: THashFit; public property HashFit: THashFit read FHashFit_h5PQVNXUO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEWriteTextStorageStream (instance size 44): +$24 FPath, +$28 FBuffer. Each object's
     properties are collected in FBuffer and written behind the "[:path:]" line. }
@@ -1278,7 +1278,7 @@ resourcestring
     procedure rwStrings(Strings: TStrings; ID: Integer); override;
     procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
-  end;
+  private FHashFit_h7VOZRJJT: THashFit; public property HashFit: THashFit read FHashFit_h7VOZRJJT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TEReadTextStorageStream (instance size 56): +$24 FPath, +$28 FSize, +$2C FSections,
     +$30 FText, +$34 FValues. The text form of the storage: "[:path:]" lines open the section of
@@ -1304,7 +1304,7 @@ resourcestring
     procedure rwStrings(Strings: TStrings; ID: Integer); override;
     procedure rwStringsEx(Strings: TStrings; ID: Integer); override;
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
-  end;
+  private FHashFit_h4TUWJMVS: THashFit; public property HashFit: THashFit read FHashFit_h4TUWJMVS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { Engine.TTranslateStorageStream (instance size 36): visits every string of an object tree
     through TranslateString and TranslateStrings; nothing is read or written. }
   TTranslateStorageStream = class(TEStorageStream)
@@ -1321,7 +1321,7 @@ resourcestring
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure TranslateStrings(var Strings: TStrings); virtual;
     procedure TranslateString(var S: string); virtual;
-  end;
+  private FHashFit_h8JKJKVTT: THashFit; public property HashFit: THashFit read FHashFit_h8JKJKVTT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TSetupCompareStorageStream (instance size 44): a read stream that announces a
     comparison to come (smSetupCompare) }
@@ -1355,7 +1355,7 @@ resourcestring
     procedure rwByteEx(var B: Byte; Default: Byte; ID: Integer); override;
     procedure rwWordEx(var W: Word; Default: Word; ID: Integer); override;
     procedure rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer); override;
-  end;
+  private FHashFit_h0MRLTOVT: THashFit; public property HashFit: THashFit read FHashFit_h0MRLTOVT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TDebugWriteStream (instance size 44): a write storage stream that writes every
     object's data straight into the stream (FBuffer is the stream itself) }
@@ -1367,7 +1367,7 @@ resourcestring
     procedure rwChildren(Node: TECustomNode; ID: Integer); override;
     procedure rwEObject(Obj: TEObject; ID: Integer); override;
     procedure rwEObjectStream(Obj: TEObject; ID: Integer); override;
-  end;
+  private FHashFit_h7WPWKWQX: THashFit; public property HashFit: THashFit read FHashFit_h7WPWKWQX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { Engine.TCompressStream (instance size 20): a TMemoryStream whose SaveToStream writes the
     "CFS" header, the compression level and the zlib-compressed bytes }

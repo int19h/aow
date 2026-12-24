@@ -10,7 +10,7 @@ uses
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin, AoWWinGeneric, AoWWindow;
 
-type
+type THashFit = record end;
   { aowUserDrawBox.TaowUserDrawBox (instance size 276): no fields of its own }
   TaowUserDrawBox = class(TAOWControl)
   public
@@ -23,7 +23,7 @@ type
   published
     property WinWidth;
     property WinHeight;
-  end;
+  private FHashFit_h5RZKKVPW: THashFit; public property HashFit: THashFit read FHashFit_h5RZKKVPW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

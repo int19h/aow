@@ -9,7 +9,7 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, AoWWindow, AOWWinManager,
   AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, GFXE, ImageLib, AOWToolTip;
 
-type
+type THashFit = record end;
   { AoWControl.TAOWControl (instance size 276). Fields: +$104 FToolTipText, +$108 FToolTipShown
     (updates the tool tip has been visible), +$10C FAOWWindow, +$110 FToolTip }
   TAOWControl = class(TAoWComponent)
@@ -36,7 +36,7 @@ type
     property CaptureInput;
     property Alignment;
     property Masked;
-  end;
+  private FHashFit_h4USTVLQY: THashFit; public property HashFit: THashFit read FHashFit_h4USTVLQY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 implementation
 

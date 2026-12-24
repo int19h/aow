@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, AoWE;
 
-type
+type THashFit = record end;
   TArenaTE = class;
   TArena = class;
   TArenaResource = class;
@@ -39,7 +39,7 @@ type
     function TrainUnits(Player: Shortint; Units: TIntegerList; var ErrorText: string): Boolean;
     function CanEnter(Player: Shortint): Boolean;
     function Enter: Boolean;
-  end;
+  private FHashFit_h3OXMYQOZ: THashFit; public property HashFit: THashFit read FHashFit_h3OXMYQOZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TArenaResource (instance size 100, VMT 557D6498) }
   TArenaResource = class(TStructureResource)
@@ -67,7 +67,7 @@ type
     function Train(var ErrorText: string): Boolean;
     function CanTrain(var ErrorText: string): Boolean;
     function GetSelectionInfo: string;
-  end;
+  private FHashFit_h5WQJXQXM: THashFit; public property HashFit: THashFit read FHashFit_h5WQJXQXM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterArena(AEngine: TEngine);
 

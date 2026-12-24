@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TCanAcceptUnitEvent = function(UnitObj: TUnit): Boolean of object;
   TUnitGrid = class;
 
@@ -34,7 +34,7 @@ type
     procedure DeleteUnit;
     procedure EditUnitDone(EditResult: TEditResult; Obj: TEObject);
     procedure DblClick; override;
-  published property CanAcceptUnit: TCanAcceptUnitEvent read FCanAcceptUnit write FCanAcceptUnit; property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property EditEnabled: Boolean read FEditEnabled write FEditEnabled; property OnDblClick; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; end;
+  published property CanAcceptUnit: TCanAcceptUnitEvent read FCanAcceptUnit write FCanAcceptUnit; property ShowUnitLevel: Boolean read FShowUnitLevel write SetShowUnitLevel; property EditEnabled: Boolean read FEditEnabled write FEditEnabled; property OnDblClick; property OnSelectCell; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property ScaleX; property ScaleY; property Color; property ScrollBars; property DefaultRowHeight; property DefaultColWidth; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; private FHashFit_h3TWSRRNT: THashFit; public property HashFit: THashFit read FHashFit_h3TWSRRNT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

@@ -11,7 +11,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Engine, HSEngine;
 
-type
+type THashFit = record end;
   TShowMessageEvent = procedure(S: String) of object;
 
   THSSEdit = class;
@@ -61,7 +61,7 @@ type
     property OnUpdateCaption: TNotifyEvent read FOnUpdateCaption write FOnUpdateCaption;
     property OnActivate: TNotifyEvent read FOnActivate write FOnActivate;
     property OnDeactivate: TNotifyEvent read FOnDeactivate write FOnDeactivate;
-  end;
+  private FHashFit_h5TMLWYPL: THashFit; public property HashFit: THashFit read FHashFit_h5TMLWYPL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

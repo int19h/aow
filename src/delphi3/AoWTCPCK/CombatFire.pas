@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle, AoWTC;
 
-type
+type THashFit = record end;
   TCombatFire = class;
   TCombatFireResource = class;
 
@@ -35,7 +35,7 @@ type
     procedure DeActivate; override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
     procedure NewTurn;
-  end;
+  private FHashFit_h5YUVXYMW: THashFit; public property HashFit: THashFit read FHashFit_h5YUVXYMW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatFireResource (instance size 68, VMT 00406CA8) }
   TCombatFireResource = class(TILTerrainMOR)

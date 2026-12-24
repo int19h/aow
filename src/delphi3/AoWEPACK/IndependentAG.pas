@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 
-type
+type THashFit = record end;
   TGuardAG = class;
   TGuardAGC = class;
   TGuardAreaAG = class;
@@ -47,7 +47,7 @@ type
     class function ClassID: Integer; override;
     class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
-  end;
+  private FHashFit_h2JJRLVTT: THashFit; public property HashFit: THashFit read FHashFit_h2JJRLVTT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TGuardAreaAGC (instance size 368, VMT 557D8204) }
   TGuardAreaAGC = class(TAIGroupControl)
@@ -71,7 +71,7 @@ type
     class function ClassID: Integer; override;
     class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
-  end;
+  private FHashFit_h8MQNQYJQ: THashFit; public property HashFit: THashFit read FHashFit_h8MQNQYJQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPatrolAGC (instance size 368, VMT 557D845C) }
   TPatrolAGC = class(TAIGroupControl)

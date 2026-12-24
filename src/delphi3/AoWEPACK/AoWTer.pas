@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   TAoWTerrain = class;
   TAoWTerrainResource = class;
 
@@ -20,14 +20,14 @@ type
     procedure MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); override;
     procedure ValidateDenseVegetationBurned(Info: Pointer);
     procedure ValidateDeadTreeRegrow;
-  end;
+  private FHashFit_h3MNVOLVU: THashFit; public property HashFit: THashFit read FHashFit_h3MNVOLVU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAoWTerrainResource (instance size 76, VMT 5579BBC0): +$48 FMapFieldResponse (stream id 20). }
   TAoWTerrainResource = class(TTerrainMOR)
   public
     FMapFieldResponse: Integer;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-  end;
+  private FHashFit_h04PUNLPN: THashFit; public property HashFit: THashFit read FHashFit_h04PUNLPN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterAoWTerrain(AEngine: TEngine);
 

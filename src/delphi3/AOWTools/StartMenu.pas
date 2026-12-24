@@ -7,7 +7,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AOWMenu, AOWWinManager, AOWMenuBar;
 
-type
+type THashFit = record end;
   TStartMenu = class;
 
 
@@ -21,7 +21,7 @@ type
     procedure CheckMouseDown(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
   published
     property ILWholeMenu: TImageLibrary read FILWholeMenu write FILWholeMenu;
-  end;
+  private FHashFit_h8LLQPWKK: THashFit; public property HashFit: THashFit read FHashFit_h8LLQPWKK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

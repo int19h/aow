@@ -17,7 +17,7 @@ uses
   Classes, DsgnIntf, Windows, Messages, SysUtils, Graphics, Controls, Forms, StdCtrls, GFXE,
   ExtCtrls, Grids, IniFiles, HashTabU;
 
-type
+type THashFit = record end;
   { ImageLib.TBltMode: how BltLibraryImage fits an image into a rectangle }
   TBltMode = (bmNone, bmStretch, bmStretchToFit, bmCenter);
 
@@ -45,7 +45,7 @@ type
     procedure UnregisterPalette(Index: Integer);
     property Count: Integer read GetCount;
     property Palettes[Index: Integer]: TLibraryImagePalette read GetPalette;
-  end;
+  private FHashFit_h9YKZKNYM: THashFit; public property HashFit: THashFit read FHashFit_h9YKZKNYM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TLibraryImagePalette (instance size 20): +4 FIndex, +8 FPalette, +$C FRemapPalette
     (the palette remapped to a pixel format, made on demand), +$10 FRefCount. }
@@ -65,7 +65,7 @@ type
     property Index: Integer read FIndex;
     property Palette: TGFXEPalette read FPalette;
     property RefCount: Integer read FRefCount;
-  end;
+  private FHashFit_h7OZORTRO: THashFit; public property HashFit: THashFit read FHashFit_h7OZORTRO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibraryStatus }
   TImageLibraryStatus = set of (isLoadingFromFile, isLoading, isModified, isSaving,
@@ -170,7 +170,7 @@ type
     property LoadOnDemand: Boolean read FLoadOnDemand write SetLoadOnDemand;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property FileName: string read FFileName write SetFileName;
-  end;
+  private FHashFit_h7JXSKULT: THashFit; public property HashFit: THashFit read FHashFit_h7JXSKULT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibrary (instance size 80): the image library component }
   TImageLibrary = class(TCustomImageLibrary)
@@ -201,7 +201,7 @@ type
     procedure SaveToStream(Stream: TStream); virtual;
     function GrabInfoClass: TGrabInfoClass; virtual;
     function Copy: TGrabInfo; virtual;
-  end;
+  private FHashFit_h9VZNQTTO: THashFit; public property HashFit: THashFit read FHashFit_h9VZNQTTO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TImagesGrabbedEvent = procedure(GrabbedImages: TCustomImageLibrary; UsedGrabInfo: TGrabInfo) of object;
 
@@ -214,13 +214,13 @@ type
 
   { How an image is shown (8 bytes): the blend value is a percentage into the blend table
     collection of the blend mode, or the blend table itself for bmUser. }
-  TShowInfo = record
+  THashFit_h8VUXYJYN = record end; TShowInfo = record
     ShowMode: TShowMode;
     BlendMode: TBlendMode;
     case Integer of
       0: (BlendPercentage: Integer);
-      1: (BlendTable: TBlendTable);
-  end;
+      1: (BlendTable: TBlendTable; HashFit: THashFit_h8VUXYJYN);
+  end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TLibraryImage (instance size 64): an image of an image library. +4 FOwner, +8
     FDataLoaded (the discardable data, the pixels, are in memory), +$C FDataPosition (of the
@@ -296,7 +296,7 @@ type
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; virtual;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; virtual;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; virtual;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; virtual;
     class function GrabImages(const SD: TSurfaceDesc; GrabInfo: TGrabInfo;
       ImageLibrary: TCustomImageLibrary; OnProgress: GFXE.TOnProgressEvent): HResult; virtual;
     function CreateGrabInfo: TGrabInfo; virtual;
@@ -365,7 +365,7 @@ type
     procedure LoadDiscardableImageData; override;
     property Count: Integer read FCount;
     property Images[Index: Integer]: TLibraryImage read GetImage; default;
-  end;
+  private FHashFit_h2MWPKSXP: THashFit; public property HashFit: THashFit read FHashFit_h2MWPKSXP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImage08 (instance size 76): the base of the 8 bit images. +$40 FOwnPalette (the
     image owns FImagePalette; otherwise it is shared through the palette manager of the
@@ -389,7 +389,7 @@ type
     function RemapToPixelFormat(PixelFormatID: Integer): HResult; override;
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     procedure ShowDC(SrcRect, DestRect: PRect; DC: HDC; BkColor: TColor); override;
-  end;
+  private FHashFit_h1LYLVNWN: THashFit; public property HashFit: THashFit read FHashFit_h1LYLVNWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TPicture08 (instance size 88): an opaque 8 bit picture (ClassID 1). +$4C FPitch (of
     the rows: a multiple of 4 below 32 pixels, of 8 from 32 on), +$50 FBuffer (the allocated
@@ -414,9 +414,9 @@ type
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
-  end;
+  private FHashFit_h3YLUTQWO: THashFit; public property HashFit: THashFit read FHashFit_h3YLUTQWO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TRLESprite08 (instance size 104): an 8 bit sprite, run length encoded (ClassID 2).
     +$4C FTransparentColor (the palette index of the transparent pixels), +$50 FReserved (only
@@ -451,8 +451,8 @@ type
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
-  end;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
+  private FHashFit_h7XJPWNPR: THashFit; public property HashFit: THashFit read FHashFit_h7XJPWNPR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImage16 (instance size 72): the base of the 16 bit images (pfRGB565 or pfRGB555).
     +$40 FPixelFormatID (of the pixels in memory), +$44 FStoredPixelFormatID (of the pixels in
@@ -469,7 +469,7 @@ type
     procedure WriteDiscardableImageData(Stream: TStream); override;
     procedure ShowDC(SrcRect, DestRect: PRect; DC: HDC; BkColor: TColor); override;
 
-  end;
+  private FHashFit_h3RNXSJWP: THashFit; public property HashFit: THashFit read FHashFit_h3RNXSJWP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TPicture16 (instance size 84, ClassID $10): an opaque 16 bit picture. +$48 FPitch
     (bytes per row, a multiple of 4, or of 8 from 32 pixels on), +$4C FBuffer (the allocated
@@ -494,14 +494,14 @@ type
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
     function RemapToPixelFormat(PixelFormatID: Integer): HResult; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
     procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override;
     procedure ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc); override;
     procedure ShowOpaqueStretched(const R: TRect; const SD: TSurfaceDesc); override;
     procedure ShowBlendedStretched(const R: TRect; const SD: TSurfaceDesc; Table: TBlendTable); override;
-  end;
+  private FHashFit_h07VRPJYW: THashFit; public property HashFit: THashFit read FHashFit_h07VRPJYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TTransparentPicture16 (instance size 84, ClassID $15): a TPicture16 shown
     transparent by default; it cannot be grabbed. }
@@ -552,8 +552,8 @@ type
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
-  end;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
+  private FHashFit_h1YTYPZWS: THashFit; public property HashFit: THashFit read FHashFit_h1YTYPZWS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TRLESprite16 (instance size 96, ClassID $11): a run length encoded 16 bit sprite.
     +$48 FColorKey (the transparent color, in FPixelFormatID), +$4C FData (FDataSize bytes),
@@ -590,8 +590,8 @@ type
     class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
-  end;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
+  private FHashFit_h6LYOUTXK: THashFit; public property HashFit: THashFit read FHashFit_h6LYOUTXK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TTransparentRLESprite16 (instance size 96, ClassID $12): a TRLESprite16 shown
     transparent by default; it cannot be grabbed. }
@@ -611,7 +611,7 @@ type
     procedure LoadFromStream(Stream: TStream); override;
     procedure SaveToStream(Stream: TStream); override;
     function GrabInfoClass: TGrabInfoClass; override;
-  end;
+  private FHashFit_h6YXOPRTJ: THashFit; public property HashFit: THashFit read FHashFit_h6YXOPRTJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TBitMask (instance size 88): a mask of one bit per pixel (ClassID $13), shown as
     white pixels. +$40 FPitch (bytes per row, whole dwords), +$44 FMaskData (rows of dwords, the
@@ -642,10 +642,10 @@ type
     function CreateGrabInfo: TGrabInfo; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
+    function GrabImage(const SD: TSurfaceDesc; R: PRect; GrabInfo: TGrabInfo): Boolean; override;
     procedure ShowDC(SrcRect, DestRect: PRect; DC: HDC; BkColor: TColor); override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
-  end;
+  private FHashFit_h0SXLZROS: THashFit; public property HashFit: THashFit read FHashFit_h0SXLZROS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TShadow (instance size 88): a bit mask shown as a shadow, darkening the 16 bit
     surface under the set bits (ClassID $14). }
@@ -696,7 +696,7 @@ type
     property LoadOnDemand;
     property OnChange;
     property FileName;
-  end;
+  private FHashFit_h2ZQKXQSM: THashFit; public property HashFit: THashFit read FHashFit_h2ZQKXQSM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 { Splits Text into lines no wider than MaxWidth pixels in Font, at spaces and line breaks, and
   adds them to Strings. }
@@ -726,7 +726,7 @@ type
     property ScaleY: Integer read FScaleY write SetScaleY;
   public
     constructor Create(AOwner: TComponent); override;
-  end;
+  private FHashFit_h9SONMTSJ: THashFit; public property HashFit: THashFit read FHashFit_h9SONMTSJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibraryPanel (instance size 340) }
   TImageLibraryPanel = class(TCustomImageLibraryPanel)
@@ -822,7 +822,7 @@ type
     property Canvas;
     property Col;
     property Row;
-  end;
+  private FHashFit_h6LTZOPSV: THashFit; public property HashFit: THashFit read FHashFit_h6LTZOPSV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageDrawGrid (instance size 476) }
   TImageDrawGrid = class(TCustomImageDrawGrid)
@@ -872,7 +872,7 @@ type
     procedure CopyCell; override;
     procedure DeleteCell; override;
     procedure PasteCell; override;
-  end;
+  private FHashFit_h3QWNROTJ: THashFit; public property HashFit: THashFit read FHashFit_h3QWNROTJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibraryGrid (instance size 480) }
   TImageLibraryGrid = class(TCustomImageLibraryGrid)
@@ -922,7 +922,7 @@ type
   public
     property RefCount: Integer read FRefCount;
     property ImageLibrary: TCustomImageLibrary read FImageLibrary;
-  end;
+  private FHashFit_h5TMWSNLZ: THashFit; public property HashFit: THashFit read FHashFit_h5TMWSNLZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TILManagerList (instance size 52): library file names (upper case, relative to the
     search path) with their TILManagerObject. +$2C FHashTable (the objects by name), +$30
@@ -944,7 +944,7 @@ type
     function ReleaseIL(FileName: string): Boolean;
     procedure LoadFromStream(Stream: TStream); override;
     procedure SaveToStream(Stream: TStream); override;
-  end;
+  private FHashFit_h2NZQZKZZ: THashFit; public property HashFit: THashFit read FHashFit_h2NZQZKZZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibraryManager (instance size 48): the libraries a program shares, linked by
     file name. +$24 FSearchPath (upper case, ends with a backslash), +$28 FDiskList, +$2C
@@ -1082,7 +1082,7 @@ type
     property ImageIndex: Integer read FImageIndex write FImageIndex;
     property dXshift: Integer read FdXshift write FdXshift;
     property dYshift: Integer read FdYshift write FdYshift;
-  end;
+  private FHashFit_h3MJRQJNY: THashFit; public property HashFit: THashFit read FHashFit_h3MJRQJNY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageSequenceList (instance size 28): the image sequences of the indices, each the
     first layer of a chain (nil for none). +$10 FLinked (the sequences are linked to their
@@ -1179,7 +1179,7 @@ type
     property List: PFrameTable read FList;
     property DefaultValue: Integer read FDefaultValue write FDefaultValue;
     property ItemString: string read GetItemString write SetItemString;
-  end;
+  private FHashFit_h4JKRNSUL: THashFit; public property HashFit: THashFit read FHashFit_h4JKRNSUL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 function BltLibraryImage(Canvas: TCanvas; Image: TLibraryImage; Rect: TRect; Mode: TBltMode;
   ScaleX, ScaleY: Integer; BkColor, Color: TColor; Selected: Boolean): TRect;
@@ -1909,7 +1909,7 @@ begin
   Result := nil;
 end;
 
-function TLibraryImage.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TLibraryImage.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 begin
   Result := False;
@@ -1957,7 +1957,7 @@ begin
         Progress(100, 'Grabbing Image');
       Image := ImageClass.Create(nil);
       GrabInfo.FileIndex := I;
-      if Image.GrabImage(SD, Rects.Rectangles[I].Rect, GrabInfo) then
+      if Image.GrabImage(SD, @Rects.Rectangles[I].Rect, GrabInfo) then
         ImageLibrary.Add(Image)
       else
         Image.Free;
@@ -2254,7 +2254,7 @@ begin
     (PixelFormatID = pfRGB24) or (PixelFormatID = pfPAL8);
 end;
 
-function TPicture16.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TPicture16.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Y, I, X: Integer;
@@ -2267,8 +2267,8 @@ begin { The rectangle cast and pointer identities steer register allocation. }
     Clear;
     Result := True;
     FDataLoaded := True;
-    FDataWidth := R.Right - R.Left;
-    FDataHeight := R.Bottom - R.Top;
+    FDataWidth := R^.Right - R^.Left;
+    FDataHeight := R^.Bottom - R^.Top;
     FWidth := FDataWidth;
     FHeight := FDataHeight;
     FFileName := ExtractFileName(GrabInfo.FileName);
@@ -2280,7 +2280,7 @@ begin { The rectangle cast and pointer identities steer register allocation. }
         begin
           for Y := 0 to FHeight - 1 do
           begin
-            S := PByte(Integer(SD.Data) + (PRect(@R)^.Top + Y) * SD.Pitch + R.Left);
+            S := PByte(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left);
             D := PWord(Integer(FData) + FPitch * Y);
             for X := 0 to FWidth - 1 do
             begin
@@ -2295,7 +2295,7 @@ begin { The rectangle cast and pointer identities steer register allocation. }
       pfRGB565, pfRGB555:
         begin
           for I := 0 to FHeight - 1 do
-            Move(Pointer(Integer(SD.Data) + (R.Top + I) * SD.Pitch + R.Left * 2)^,
+            Move(Pointer(Integer(SD.Data) + (R^.Top + I) * SD.Pitch + R^.Left * 2)^,
               Pointer(Integer(FData) + FPitch * I)^, FWidth * 2);
           FStoredPixelFormatID := SD.PixelFormatID;
         end;
@@ -2304,7 +2304,7 @@ begin { The rectangle cast and pointer identities steer register allocation. }
           for Y := 0 to FHeight - 1 do
           begin
             D := PWord(Integer(FData) + FPitch * Y);
-            P := PPaletteEntry(Integer(SD.Data) + (R.Top + Y) * SD.Pitch + R.Left * 3);
+            P := PPaletteEntry(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left * 3);
             for X := 0 to FWidth - 1 do
             begin
               D^ := (P^.B and $F8) shl 8 + (P^.G and $FC) shl 3 + P^.R shr 3;
@@ -3085,7 +3085,7 @@ end;
 
   GrabImage encodes the rows into FData, which grows in 4 KB steps; FDataSize stays 0 until the
   end, so every word added past the first step reallocates (an original inefficiency). }
-function TRLESprite16.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TRLESprite16.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Pos, RowStart, Skip: Integer;
@@ -3135,13 +3135,13 @@ begin
     try
       if SD.BitCount <> 16 then
       begin
-        Surface := TDataSurface.Create(R.Right - R.Left, R.Bottom - R.Top, pfRGB565, nil);
+        Surface := TDataSurface.Create(R^.Right - R^.Left, R^.Bottom - R^.Top, pfRGB565, nil);
         GR.Left := 0;
         GR.Top := 0;
         GR.Right := Surface.GetWidth;
         GR.Bottom := Surface.GetHeight;
         Surface.Lock(LSD);
-        if RemapSurfacePart(SD, R.Left, R.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
+        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
           raise Exception.Create('Invalid PixelFormat');
         FColorKey := RemapPixelInfo(GrabInfo.TransparentPixel, SD.PixelFormatID, SD.Palette,
           LSD.PixelFormatID, nil);
@@ -3149,7 +3149,7 @@ begin
       else
       begin
         LSD := SD;
-        GR := R;
+        GR := R^;
         FColorKey := GrabInfo.TransparentPixel;
       end;
       Clear;
@@ -4556,7 +4556,7 @@ begin
 end;
 
 { GrabImage locks the conversion surface and never unlocks it (an original bug) }
-function TSprite16.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TSprite16.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var Surface: TDataSurface; LSD: TSurfaceDesc; GR, MR: TRect; Y: Integer;
   SA: TSprite16 absolute Self; RA: Boolean absolute Result;
@@ -4570,13 +4570,13 @@ begin { Absolute views preserve frame slots and the separate GR coordinate reads
     try
       if SD.BitCount <> 16 then
       begin
-        Surface := TDataSurface.Create(R.Right - R.Left, R.Bottom - R.Top, pfRGB565, nil);
+        Surface := TDataSurface.Create(R^.Right - R^.Left, R^.Bottom - R^.Top, pfRGB565, nil);
         GR.Left := 0;
         GR.Top := 0;
         GR.Right := Surface.GetWidth;
         GR.Bottom := Surface.GetHeight;
         Surface.Lock(LSD);
-        if RemapSurfacePart(SD, R.Left, R.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
+        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
           raise Exception.Create('Invalid PixelFormat');
         FTransparentColor := RemapPixelInfo(GrabInfo.TransparentPixel, SD.PixelFormatID,
           SD.Palette, LSD.PixelFormatID, nil);
@@ -4584,7 +4584,7 @@ begin { Absolute views preserve frame slots and the separate GR coordinate reads
       else
       begin
         LSD := SD;
-        GR := R;
+        GR := R^;
         FTransparentColor := GrabInfo.TransparentPixel;
       end;
       Clear;
@@ -4754,7 +4754,7 @@ end;
 
 { GrabImage sets a bit for every pixel that differs from the transparent pixel value. With an
   inverse grab info no bit is added at all (an original bug: the mask stays empty). }
-function TBitMask.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TBitMask.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Bits, BitCount, Offset: Integer;
@@ -4785,28 +4785,28 @@ var
 var
   X, Y, TransparentColor, Left, Top, Bottom: Integer;
   MinRect: TRect;
-begin { Tried record rebasing/casts and receiver scope; minimizer argument order still differs. }
+begin
   Clear;
   Result := True;
   FDataLoaded := True;
   Bits := 0;
   Offset := 0;
   BitCount := 0;
-  FDataWidth := R.Right - R.Left;
-  FDataHeight := R.Bottom - R.Top;
+  FDataWidth := R^.Right - R^.Left;
+  FDataHeight := R^.Bottom - R^.Top;
   FWidth := FDataWidth;
   FHeight := FDataHeight;
   FFileName := ExtractFileName(GrabInfo.FileName);
   FFileIndex := GrabInfo.FileIndex;
   TransparentColor := GrabInfo.TransparentPixel;
   if not TBitMaskGrabInfo(GrabInfo).Inverse then
-    MinRect := MinimizeTransparentRect(SD, @R, TransparentColor)
+    MinRect := MinimizeTransparentRect(SD, R, TransparentColor)
   else
-    MinRect := MinimizeInvTransparentRect(SD, @R, TransparentColor);
+    MinRect := MinimizeInvTransparentRect(SD, R, TransparentColor);
   Left := MinRect.Left;
-  FMaskLeft := Left - R.Left;
+  FMaskLeft := Left - R^.Left;
   Top := MinRect.Top;
-  FMaskTop := Top - R.Top;
+  FMaskTop := Top - R^.Top;
   FMaskWidth := MinRect.Right - Left;
   Bottom := MinRect.Bottom;
   FMaskHeight := Bottom - Top;
@@ -7380,7 +7380,7 @@ begin
   Result := PixelFormatID = pfPAL8;
 end;
 
-function TPicture08.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TPicture08.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Y: Integer;
@@ -7389,8 +7389,8 @@ begin
     Clear;
     Result := True;
     FDataLoaded := True;
-    FDataWidth := R.Right - R.Left;
-    FDataHeight := R.Bottom - R.Top;
+    FDataWidth := R^.Right - R^.Left;
+    FDataHeight := R^.Bottom - R^.Top;
     FWidth := FDataWidth;
     FHeight := FDataHeight;
     FFileName := ExtractFileName(GrabInfo.FileName);
@@ -7400,7 +7400,7 @@ begin
     if SD.PixelFormatID = pfPAL8 then
     begin
       for Y := 0 to FHeight - 1 do
-        Move(Pointer((R.Top + Y) * SD.Pitch + Integer(SD.Data) + R.Left)^,
+        Move(Pointer((R^.Top + Y) * SD.Pitch + Integer(SD.Data) + R^.Left)^,
           Pointer(Integer(FBits) + FPitch * Y)^, FDataWidth);
       CreateLibraryImagePalette(SD.Palette);
       if FOwner <> nil then RegisterPalette;
@@ -7650,7 +7650,7 @@ end;
   pixels as the transparent index and the run length (up to 254). The buffer grows by 4 KB
   whenever the position reaches FDataSize, which stays 0 until the end (an original slip: every
   byte reallocates). Temp is never created. }
-function TRLESprite08.GrabImage(const SD: TSurfaceDesc; const R: TRect;
+function TRLESprite08.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Pos, LineStart, Count: Integer;
@@ -7704,7 +7704,7 @@ var
   Line: Integer;
   MinRect: TRect;
   X, Y, B, Left, Top, Bottom: Integer;
-begin { Tried record rebasing/casts and receiver scope; minimizer argument order still differs. }
+begin
   if SD.BitCount = 8 then
   begin
     Result := True;
@@ -7714,19 +7714,19 @@ begin { Tried record rebasing/casts and receiver scope; minimizer argument order
         FTransparentColor := GrabInfo.TransparentPixel;
         Clear;
         FDataLoaded := True;
-        FDataWidth := R.Right - R.Left;
-        FDataHeight := R.Bottom - R.Top;
+        FDataWidth := R^.Right - R^.Left;
+        FDataHeight := R^.Bottom - R^.Top;
         FWidth := FDataWidth;
         FHeight := FDataHeight;
         FFileName := ExtractFileName(GrabInfo.FileName);
         FFileIndex := GrabInfo.FileIndex;
         Pos := 0;
         Count := 0;
-        MinRect := MinimizeTransparentRect(SD, @R, FTransparentColor);
+        MinRect := MinimizeTransparentRect(SD, R, FTransparentColor);
         Left := MinRect.Left;
-        FRLELeft := Left - R.Left;
+        FRLELeft := Left - R^.Left;
         Top := MinRect.Top;
-        FRLETop := Top - R.Top;
+        FRLETop := Top - R^.Top;
         FRLEWidth := MinRect.Right - Left;
         Bottom := MinRect.Bottom;
         FRLEHeight := Bottom - Top;

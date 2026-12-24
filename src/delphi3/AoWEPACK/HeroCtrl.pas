@@ -9,7 +9,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
 
-type
+type THashFit = record end;
   THeroSortMode = (hsmName, hsmLevel);
   THeroControlGrid = class;
 
@@ -43,7 +43,7 @@ type
     procedure SortOnLevel;
     procedure DeleteHero;
     procedure RemoveFromMap;
-  published property EditHeroEnabled: Boolean read FReservedDisplay write FReservedDisplay; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnlyFreeHeroes: Boolean read FUnplacedOnly write FUnplacedOnly; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnDblClick; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowHeroLevel: Boolean read FShowLevel write FShowLevel; property Font; end;
+  published property EditHeroEnabled: Boolean read FReservedDisplay write FReservedDisplay; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnlyFreeHeroes: Boolean read FUnplacedOnly write FUnplacedOnly; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnDblClick; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property ShowHeroLevel: Boolean read FShowLevel write FShowLevel; property Font; private FHashFit_h3RYMUNSM: THashFit; public property HashFit: THashFit read FHashFit_h3RYMUNSM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 

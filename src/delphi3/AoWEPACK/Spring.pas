@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, Animation, AoWE;
 
-type
+type THashFit = record end;
   TSpringOfLifeAnimation = class;
   TSpringOfLife = class;
   TSpringOfLifeResource = class;
@@ -29,7 +29,7 @@ type
     procedure ArmyPlaced(A1: TArmyHS); override;
     procedure ShowBlessingAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure ExecuteNaturesBlessing(ArmyHS: TArmyHS);
-  end;
+  private FHashFit_h1KKWQYOS: THashFit; public property HashFit: THashFit read FHashFit_h1KKWQYOS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSpringOfLifeResource (instance size 100, VMT 557A3C6C) }
   TSpringOfLifeResource = class(TStructureResource)

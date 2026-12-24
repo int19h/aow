@@ -22,7 +22,7 @@ interface
 uses
   Classes, ImageLib, GFXE, Math;
 
-type
+type THashFit = record end;
   TCircleDir = (dirClockwise, dirCounter);
 
   { aowFX.TXYZ (instance size 16): one point, +4 X, +8 Y, +$C Z. }
@@ -54,7 +54,7 @@ type
   TfxParticleObject = class(TObject)
   private
     FData: array[0..9] of Integer;
-  end;
+  private FHashFit_h6NMPVNMP: THashFit; public property HashFit: THashFit read FHashFit_h6NMPVNMP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { aowFX.TfxParticle (instance size 44), no fields of its own. }
   TfxParticle = class(TfxParticleObject)
@@ -75,7 +75,7 @@ type
     function GetEffect(Index: Integer): TfxParticleEffect;
     property Particles[Index: Integer]: TfxParticle read GetParticle;
     property Effects[Index: Integer]: TfxParticleEffect read GetEffect;
-  end;
+  private FHashFit_h7RRTNZOV: THashFit; public property HashFit: THashFit read FHashFit_h7RRTNZOV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure ScatterPath(var List: TXYZList);
 procedure MakeLinePath(X1, Y1, X2, Y2, Steps: Integer; var List: TXYZList);

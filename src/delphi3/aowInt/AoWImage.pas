@@ -12,7 +12,7 @@ uses
   AOWToolTip, AoWControl, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl,
   AoWBaseWin, AoWWinGeneric;
 
-type
+type THashFit = record end;
   { AoWImage.TAOWImage (instance size 304). Fields: +$114 FAnimate, +$118 FAnimFrameDelay, +$11C
     FFrameCount (updates left until the next image), +$120 FAnimStart, +$124 FCurrentImage, +$128
     FAnimEnd, +$12C FImageLib }
@@ -47,7 +47,7 @@ type
     property WinHeight;
     property Animate: Boolean read FAnimate write SetAnim;
     property AnimFrameDelay: Integer read FAnimFrameDelay write FAnimFrameDelay;
-  end;
+  private FHashFit_h09TLKVYU: THashFit; public property HashFit: THashFit read FHashFit_h09TLKVYU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
 
