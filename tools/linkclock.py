@@ -34,8 +34,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import original_paths as op
-
-DCC32 = Path(r'C:\Tools\Delphi3\BIN\DCC32.EXE')
+from config import DCC32
 
 _k = ctypes.WinDLL('kernel32', use_last_error=True)
 for _name, _restype, _argtypes in [
@@ -244,10 +243,7 @@ def run(holder, command, cwd, clock=None, aliases='dcc32', functions=(b'FileTime
         process = int(proc._handle)
         if not op._kernel32.AssignProcessToJobObject(holder.job, process):
             raise ctypes.WinError(ctypes.get_last_error(), 'AssignProcessToJobObject (pid %d)' % proc.pid)
-        duplicate = op._HANDLE()
-        op._check(op._kernel32.DuplicateHandle(op._kernel32.GetCurrentProcess(), holder.handle, process,
-                                               ctypes.byref(duplicate), 0, False, op.DUPLICATE_SAME_ACCESS),
-                  'DuplicateHandle')
+        holder.share(process)
         if Path(str(command[0])).resolve() != DCC32.resolve():
             raise RuntimeError('the clock and aliases are fixed only for dcc32')
         if clock is not None:

@@ -116,7 +116,7 @@ class CommandLineOverlapTests(unittest.TestCase):
 
         def reached(*args):
             raise Reached()
-        with mock.patch.object(buildgame, 'build_game', reached), \
+        with mock.patch.object(buildgame, 'build_game', reached), mock.patch.object(buildgame.config, 'require_game'), \
                 mock.patch.object(buildgame, 'install_game', reached):
             for out in self.overlapping():
                 for argv in (['build', str(out)], ['install', str(separate), str(out)]):

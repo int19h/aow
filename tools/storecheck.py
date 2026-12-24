@@ -39,6 +39,7 @@ import sys
 from pathlib import Path
 
 import layout_register
+import config
 import modules
 import peraw
 import stamps
@@ -680,6 +681,12 @@ def main(argv=None):
     if unknown:
         print('unknown module: ' + ', '.join(unknown), file=sys.stderr)
         return 2
+    if args.original is None:
+        try:
+            config.require_game()
+        except config.ConfigError as error:
+            print(error, file=sys.stderr)
+            return 2
     if args.command == 'status':
         return status(args.build, names, args.list, args.update, args.original)
     try:

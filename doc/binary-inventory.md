@@ -1,6 +1,6 @@
 # Age of Wonders 1.36: binary inventory
 
-Date: 2026-10-19. Source: the GOG installation in `D:\Games\GOG\Age of Wonders`.
+Date: 2026-10-19. Source: the installation from GOG.com.
 The scripts in `tools/` produced the symbol tables in `data/symbols/`.
 
 ## Compiler
@@ -106,7 +106,7 @@ must come from the decompiled code, mostly from their `LoadFromStream` and `Save
 
 ## Ghidra
 
-Project: `C:\Tools\ghidra-projects\aow`. Import options: `-processor x86:LE:32:default -cspec borlanddelphi`.
+Project: `aow`, in the directory that `AOW_GHIDRA_PROJECTS` names (see the README). Import options: `-processor x86:LE:32:default -cspec borlanddelphi`.
 The PE loader applies the export names, so package functions appear under their Delphi names.
 
 Delphi compiles the end of a `try/finally` block as `push <continue>; <finally body>; ret`.

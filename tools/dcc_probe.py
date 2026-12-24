@@ -15,13 +15,14 @@ import sys
 
 sys.dont_write_bytecode = True
 import match
+from config import DCC32
 from match_flow import graph
 
 # DCC3's numeric CLI Z1 corrupts enum size; Z- matches valid source {$Z1}.
 DEFAULTS = 'O+ W- B- G+ A+ R- Q- Z- L+'.split()
 
 
-def build(source, out, switches=(), compiler=r'C:\Tools\Delphi3\BIN\DCC32.EXE'):
+def build(source, out, switches=(), compiler=DCC32):
     source, out = Path(source).resolve(), Path(out).resolve()
     if source.parent == out:
         raise ValueError('keep the input outside the generated output directory')
@@ -103,7 +104,7 @@ def main():
     ap.add_argument('source', type=Path)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--switch', action='append', default=[], help='e.g. O-, Q+, R+ (repeatable)')
-    ap.add_argument('--compiler', default=r'C:\Tools\Delphi3\BIN\DCC32.EXE')
+    ap.add_argument('--compiler', type=Path, default=DCC32, help='default: the one that config.py names')
     ap.add_argument('names', nargs='+', help='map symbols, including Nested<Owner')
     args = ap.parse_args()
     try:

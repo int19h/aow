@@ -4,8 +4,9 @@ Recovered Delphi source of Age of Wonders (1999, version 1.36), with the tools a
 of the recovery. The goal is a source port.
 
 This repository holds no game files. To build or check anything you need your own installed copy of
-the game. The tools only read that copy, and the build takes the pictures, icons and version records
-from it.
+the game and the original compiler. The tools only read the game, and the build takes the pictures, icons and
+version records from it. [What you need and how to set it up](#what-you-need-and-how-to-set-it-up) starts from
+nothing.
 
 ## State
 
@@ -40,6 +41,94 @@ only their interfaces, and the rebuilt game uses the original files.
 
 `doc/modules.md` describes the modules, and `doc/open-items.md` the work that is known to be open.
 
+## What you need and how to set it up
+
+You need 64-bit Windows (we use Windows 11), the compiler of 1997, the game, and Python. The tools only read
+the game and the compiler; they change nothing in them.
+
+**1. Delphi 3.02 Professional.** The game was built with it. It is a commercial product, and this repository
+does not have it. Delphi 3.02 is Delphi 3.01 Professional with Borland's update `dpro302.exe` (Maintenance
+Release 2; its `readme302.txt` says how to apply it). You need the
+directory that holds `BIN` and `LIB`; a copy of it is enough, wherever it is. A build reads 28 of its files,
+and [data/original-files.json](data/original-files.json) lists them with their SHA-256: `DCC32.EXE`,
+`CONVERT.EXE` and `RLINK32.DLL` in `BIN`, and 25 units and packages in `LIB`. For example:
+
+| File | SHA-256 |
+| --- | --- |
+| `BIN\DCC32.EXE` | `2eefe2c33c88e0bd466000c57f6b198088343d8e37dba5042f0c3f2f824e8cef` |
+| `LIB\VCL30.DCP` | `67442695d6e2946514b4d227ab6033a5676c950ad79da046107a9e1790d6b932` |
+
+The update changes `LIB` but not `DCC32.EXE`. So a right compiler with a wrong `VCL30.DCP` is Delphi 3.01
+without the update.
+
+The compiler finds its library through `BIN\DCC32.CFG`. If you copied or moved Delphi, write the new place
+into that file, for example:
+
+```
+-U"C:\Delphi3\LIB"
+-R"C:\Delphi3\LIB"
+-O"C:\Delphi3\LIB"
+```
+
+A few tools for the analysis also read `SOURCE`, which has Borland's sources. A build does not need it.
+
+**2. The game.** Age of Wonders 1.36, as GOG.com sells it. The 18 files that we rebuild, and
+five packages of Borland and others that they use, must have the SHA-256 that `data/original-files.json` lists.
+A copy with a patch or a mod in one of these files is refused; use a second, clean installation for this.
+
+**3. Python 3.13** with two packages:
+
+```bash
+python -m pip install pefile capstone
+```
+
+**4. A drive `D:`** with the NTFS file system. The shipped files contain the names of the developers' source
+files, such as `D:\AoWDev\AoWE\inc\Unit.PAS`. The compiler takes these names from the place where it finds the
+source. So for the time of a build, the tools create the directories `D:\AoWDev` and `D:\GEngine`, and point
+them at the source with junctions. This place cannot be changed: with another drive letter, the letter differs
+in 75 places of the built files. The build refuses to start when somebody's files are in these directories. If
+you have no drive `D:`, give the letter to an empty directory of an NTFS drive, until you log off:
+
+```bash
+mkdir C:\aow-drive
+subst D: C:\aow-drive
+```
+
+**5. The settings.** The tools find Delphi and the game by themselves if their installers wrote the registry.
+If not, or to choose another copy, set environment variables, or copy `aow.local.ini.example` to
+`aow.local.ini` and change the paths there. Git ignores that file. An environment variable wins over the file,
+and the file over the registry. A git worktree without its own file uses the one of the main checkout.
+
+| Variable | In `aow.local.ini` | What it is | Without it |
+| --- | --- | --- | --- |
+| `AOW_DELPHI` | `delphi` | the directory that holds `BIN` and `LIB` | registry |
+| `AOW_GAME` | `game` | the directory of the installed game | registry (GOG.com) |
+| `AOW_WORK` | `work` | where the builds compile; a build needs less than 100 MB there | `D:\AoWBuild` |
+| `AOW_CDB` | `cdb` | the 32-bit `cdb.exe`, only for `tools/playtest.py` | not set |
+| `AOW_GHIDRA`, `AOW_GHIDRA_PROJECTS` | `ghidra`, `ghidra_projects` | only for `tools/ghidra/ghidra.ps1` | not set |
+
+The paths of Delphi and of the work directory must consist of ASCII characters and be at most 100 characters
+long, because the old compiler gets them. The path of the game can be anything. None of the three changes a
+byte of the result.
+
+**6. Check the setup.** This shows each setting and where it comes from, and compares the files:
+
+```bash
+python tools/config.py
+```
+
+It must say `OK` four times. Otherwise it says what is wrong and what to set. Every build makes the same
+checks before it starts.
+
+**7. Build and compare.** The directory of a build must be new or empty, and outside this repository:
+
+```bash
+python -B tools/buildgame.py build D:\aow-build-1
+python -B tools/storecheck.py status D:\aow-build-1
+```
+
+The second command must end with `18 of 18 files identical, 0 bytes differ`.
+
 ## Repository layout
 
 - `doc/`: documentation of the effort as a whole. `doc/match.md` is the byte-matching workflow and
@@ -60,7 +149,7 @@ only their interfaces, and the rebuilt game uses the original files.
 - `data/persisted-fields.md`, `data/field-names.md`, `data/field-overrides.md`: field tables per class
   (generated, generated, hand-written). `doc/engine-classes.md` merges them with the RTTI sizes.
 - `data/classes.json`: the class database (2,189 classes, those of the Delphi packages included) that the Ghidra typing script consumes.
-- `tools/ghidra/`: headless Ghidra scripts; `ghidra.ps1` wraps `analyzeHeadless` with the local paths.
+- `tools/ghidra/`: headless Ghidra scripts; `ghidra.ps1` wraps `analyzeHeadless` with the paths of `tools/config.py`.
 
 ## Workflow
 
@@ -81,17 +170,6 @@ only their interfaces, and the rebuilt game uses the original files.
    `fpc -Mdelphi -Sh -Fu src\skeleton -FU <tmp> src\skeleton\AoWEPACK.pas`.
 8. `python tools/asg_dump.py <save.asg> data/classes.json data/decomp/AoWEPACK-typed` walks a save or map
    file with the recovered schema and reports what it cannot explain.
-
-## Original toolchain
-
-Delphi 3.02 Professional (the compiler the game was built with) is unpacked at `C:\Tools\Delphi3`:
-`BIN\DCC32.EXE` with `DCC32.CFG` pointing at `LIB`, the RTL and VCL sources under `SOURCE`, and the runtime
-packages under `WINDOWS\SYSTEM`. After the 3.02 patch, `vcl30.dpl`, `vcldb30.dpl` and `vclx30.dpl` there are
-byte-identical to the game's copies. Recovered units can therefore be compiled with the original compiler and
-compared with the original code byte for byte.
-
-The Python tools import `pefile` and `capstone`. Install them, or put the directory that holds them on
-`PYTHONPATH`.
 
 ## Byte-matching
 
@@ -116,14 +194,11 @@ The tests of the tools:
 python -B -m unittest discover -s tools/tests -t tools
 ```
 
+They need the compiler and the game too.
+
 ## Building the game files
 
-You need Windows, Delphi 3.02 (see [Original toolchain](#original-toolchain)), the installed game in
-version 1.36, and Python 3 (3.13 is what we use) with `pefile` and `capstone`. The paths of the game
-and of the compiler are constants at the top of `tools/buildgame.py`; `tools/original_paths.py` has the
-path of the lock file.
-For the time of a build it creates the directories `D:\AoWDev` and `D:\GEngine`, because the shipped
-files contain these paths.
+[What you need and how to set it up](#what-you-need-and-how-to-set-it-up) has the requirements.
 
 ```bash
 python -B tools/buildgame.py build <new build dir>
@@ -133,6 +208,9 @@ This takes about a minute. The compiler's clock is set to the time that each shi
 `AoW.exe` is linked in a second pass ([doc/unit-order.md](doc/unit-order.md)). dcc32 compiles two
 routines of AoWEPACK and one of SoundP in two ways from the same input, so the build repeats these
 packages until the routines are right.
+
+Only one build at a time can use `D:\AoWDev` and `D:\GEngine`. A second one, also from another checkout, waits
+until the first is done.
 
 ## Checking the result
 
@@ -170,10 +248,11 @@ Byte equality is the measure: after any change, the build must pass `tools/store
 
 `src/recovered/` holds hand-translated units, as opposed to the generated skeletons. `Engine.pas` is the
 persistence part of the original `Engine` unit (property tables, the storage streams, the compressed
-container). `tests/asgread.pas` reads a save with it and prints what `tools/asg_dump.py` prints:
+container). `tests/asgread.pas` reads a save with it and prints what `tools/asg_dump.py` prints. `fpc` is
+Free Pascal 3.2.2 for 64-bit Windows:
 
 ```bash
-C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -Mdelphi -Fusrc\recovered -FU%TEMP% -FE%TEMP% tests\asgread.pas
+fpc -Mdelphi -Fusrc\recovered -FU%TEMP% -FE%TEMP% tests\asgread.pas
 ```
 
 ## Generated object model and the round trip
@@ -186,7 +265,7 @@ listed in `AoWModel.pas.report.txt`). Hand-written classes go in `src/model/hand
 back with `TEWriteStorageStream`, and compares the bytes:
 
 ```bash
-C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -Mdelphi -Fusrc\recovered -Fusrc\model -Fisrc\model -FU%TEMP% -FE%TEMP% tests\roundtrip.pas
+fpc -Mdelphi -Fusrc\recovered -Fusrc\model -Fisrc\model -FU%TEMP% -FE%TEMP% tests\roundtrip.pas
 ```
 
 Decompiler output goes to `data/decomp/`, which is ignored by git.

@@ -5,13 +5,14 @@ import json, os, sys, struct, re
 import pefile, capstone
 def strip(n):
     return re.sub(r'@[0-9A-F]{8}$', '', n)
-G = 'D:/Games/GOG/Age of Wonders/'
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from config import GAME
 mod = 'HSEPack.dpl'
 args = []
 for a in sys.argv[1:]:
     if a.startswith('--module='): mod = a.split('=', 1)[1]
     else: args.append(a)
-pe = pefile.PE(G + mod)
+pe = pefile.PE(str(GAME / mod))
 base = pe.OPTIONAL_HEADER.ImageBase
 data = pe.get_memory_mapped_image()
 sigs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'signatures', '%s.json' % mod)))

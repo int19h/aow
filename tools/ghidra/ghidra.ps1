@@ -1,8 +1,8 @@
 # Wrapper for Ghidra headless runs against the aow project.
 # Examples:
 #   .\ghidra.ps1 -Process AoWEPACK.dpl -Script DecompileFunctions.java -ScriptArgs @('..\..\data\decomp\x', 'name:AoWE.TUnit.')
-#   .\ghidra.ps1 -Import 'D:\Games\GOG\Age of Wonders\Ilpack.dpl'
-# Paths for Ghidra, the JDK, and the project directory follow the machine setup from 2026-10-19.
+#   .\ghidra.ps1 -Import '<game dir>\Ilpack.dpl'
+# The directories of Ghidra and of its projects default to the ones that tools\config.py names, and the JDK to JAVA_HOME.
 # ($Args is reserved in PowerShell, hence the name ScriptArgs.)
 param(
     [string]$Import,
@@ -12,13 +12,24 @@ param(
     [string]$PreScript,
     [switch]$Analyze,
     [string]$Project = 'aow',
-    [string]$ProjectDir = 'C:\Tools\ghidra-projects',
-    [string]$Ghidra = 'C:\Tools\ghidra_12.1.4_PUBLIC',
-    [string]$Jdk = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
+    [string]$ProjectDir = '',
+    [string]$Ghidra = '',
+    [string]$Jdk = $env:JAVA_HOME
 )
-$env:JAVA_HOME = $Jdk
-$env:PATH = "$Jdk\bin;$env:PATH"
 $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
+$config = Join-Path (Split-Path -Parent $scriptPath) 'config.py'
+if (-not $Ghidra) {
+    $Ghidra = python $config ghidra
+    if ($LASTEXITCODE) { throw 'the Ghidra directory is not set' }
+}
+if (-not $ProjectDir) {
+    $ProjectDir = python $config ghidra_projects
+    if ($LASTEXITCODE) { throw 'the directory of the Ghidra projects is not set' }
+}
+if ($Jdk) {
+    $env:JAVA_HOME = $Jdk
+    $env:PATH = "$Jdk\bin;$env:PATH"
+}
 $cmd = @($ProjectDir, $Project)
 if ($Import) {
     $cmd += @('-import', $Import, '-processor', 'x86:LE:32:default', '-cspec', 'borlanddelphi')

@@ -41,11 +41,12 @@ import zlib
 
 sys.dont_write_bytecode = True
 import buildgame
+import config
 import owned
 import regguard
 
 REPO = Path(__file__).resolve().parents[1]
-CDB = Path(r'C:\Tools\cdb_x86\cdb.exe')
+CDB = config.CDB
 GAME_KEY = r'Software\Triumph Studios\Age of Wonders'
 DP_KEY = (r'Software\Classes\VirtualStore\MACHINE\SOFTWARE\WOW6432Node'
           r'\Microsoft\DirectPlay\Applications\Age Of Wonders')
@@ -259,6 +260,8 @@ class Debugger:
         info = PI()
         security = SA(ctypes.sizeof(SA), None, True)
         try:
+            if not CDB.is_file():
+                raise config.ConfigError('%s: no 32-bit cdb.exe. %s' % (CDB, config.how_to_set('cdb')))
             if not kernel.CreatePipe(ctypes.byref(read), ctypes.byref(self.input), ctypes.byref(security), 0):
                 raise ctypes.WinError(ctypes.get_last_error())
             if not kernel.SetHandleInformation(self.input, 1, 0):
@@ -1137,6 +1140,8 @@ def main():
     build = args.build.resolve()
     if build.is_relative_to(REPO) or build == buildgame.GAME.resolve() or build.is_relative_to(buildgame.GAME.resolve()):
         parser.error('build directory must be outside the repository and original installation')
+    if args.command in ('prepare', 'check'):
+        config.require_game()
     if args.command == 'inventory':
         inventory(build)
     elif args.command == 'prepare':

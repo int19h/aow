@@ -13,11 +13,11 @@ from types import SimpleNamespace
 import subprocess
 import tempfile
 
+import config
 import linkclock
 import original_paths as op
 from . import PARAM_MODES, type_name
 
-DCC_SHA256 = '2eefe2c33c88e0bd466000c57f6b198088343d8e37dba5042f0c3f2f824e8cef'
 UNIT_PASS = 0x42df00
 kernel = c.WinDLL('kernel32', use_last_error=True)
 
@@ -63,7 +63,7 @@ def debug(process, visit):
 
 def compile_unit(holder, command, cwd, visit):
     if Path(command[0]).resolve() != linkclock.DCC32.resolve() or (
-            hashlib.sha256(linkclock.DCC32.read_bytes()).hexdigest() != DCC_SHA256):
+            hashlib.sha256(linkclock.DCC32.read_bytes()).hexdigest() != config.expected('delphi')['BIN/DCC32.EXE']):
         raise ValueError('expected the supported Delphi 3.02 compiler')
     # As in Holder.run, keep the lock until the child exits. Spool the
     # output so that a full pipe cannot block the debug event loop.
@@ -73,10 +73,7 @@ def compile_unit(holder, command, cwd, visit):
         process = int(child._handle)
         try:
             check(op._kernel32.AssignProcessToJobObject(holder.job, process))
-            duplicate = op._HANDLE()
-            check(op._kernel32.DuplicateHandle(op._kernel32.GetCurrentProcess(), holder.handle,
-                                              process, c.byref(duplicate), 0, False,
-                                              op.DUPLICATE_SAME_ACCESS))
+            holder.share(process)
             op._resume(child.pid)
             debug(process, visit)
         except BaseException:
@@ -237,6 +234,9 @@ def packages(destination):
 
     destination = destination.resolve()
     op.refuse_overlap(destination)
+    config.require_delphi()
+    config.require_game()
+    op.require_roots()
     destination.mkdir(parents=True, exist_ok=False)
     with op.workspace(game.SOURCE, avoid=(destination,)) as (holder, stage, out):
         limits = op._ExtendedLimits()

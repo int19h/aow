@@ -1,0 +1,21 @@
+; Copy this file to aow.local.ini, which git ignores, and change the paths.
+; tools/config.py describes the settings. An environment variable (AOW_DELPHI, AOW_GAME, ...) wins over
+; this file. Without a value for delphi or game, the tools ask the registry entries of the installers.
+; "python tools/config.py" shows and checks the result.
+
+[paths]
+; Delphi 3.02 Professional: the directory that holds BIN and LIB.
+;delphi = C:\Program Files (x86)\Borland\Delphi 3
+
+; The installed game, version 1.36. It is only read.
+;game = C:\GOG Games\Age of Wonders
+
+; Where builds compile. The directory is created. All checkouts can use the same one.
+;work = D:\AoWBuild
+
+; Only for tools/playtest.py: the 32-bit cdb.exe of the Debugging Tools for Windows.
+;cdb = C:\Program Files (x86)\Windows Kits\10\Debuggers\x86\cdb.exe
+
+; Only for tools/ghidra/ghidra.ps1.
+;ghidra = C:\ghidra
+;ghidra_projects = C:\ghidra-projects

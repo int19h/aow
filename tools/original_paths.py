@@ -19,19 +19,27 @@ that compiles a project in one of those directories takes the lock, points
 a junction at that path to the directory of the tree being built, starts
 dcc32 there and removes the junction afterwards.
 
-D:\\AoWDev and D:\\GEngine are single places on this machine, so builds from
-different worktrees take turns under a lock: the file LOCK, opened with no
-sharing. Windows closes the handle when the holder exits, so a
-crashed build does not leave a stale lock.
+These paths are bytes of the shipped files, so they cannot be configured: a
+build needs a drive D:, on which it may create D:\\AoWDev and D:\\GEngine.
+require_roots checks that before anything is compiled. The workspace is the one
+place that a user chooses (config.WORK).
+
+D:\\AoWDev and D:\\GEngine are single places on the machine, so builds from
+different worktrees take turns. The lock has two parts, because two checkouts
+may use different workspaces. The file LOCK, opened with no sharing, guards the
+workspace beside it. The kernel object ROOTS_LOCK guards the two roots: it
+exists as long as one process has a handle to it, and only the process that
+created it holds the lock. Windows closes both handles when the holder exits,
+so a crashed build does not leave a stale lock.
 
 A compiler started under the lock reads and writes through the junctions, so
 it must not outlive the lock, or it would read another tree's files once the
 next holder repoints them. Holder.run starts each process suspended, puts it in a
 job object that kills its processes when its last handle closes
 (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE; only the holder has a handle), gives it a
-duplicate of the lock handle and only then lets it run. If the holder dies,
-Windows closes the job handle and kills the process; the file stays locked
-until the last handle, the child's included, is closed, so the next holder
+duplicate of each lock handle and only then lets it run. If the holder dies,
+Windows closes the job handle and kills the process; the lock stays held
+until the last handles, the child's included, are closed, so the next holder
 cannot start before the child is gone. When the lock is left normally, by an
 exception or by Ctrl-C, the job's processes are killed and waited for before
 the junctions go and the lock is released. A process is assigned to the job
@@ -47,22 +55,25 @@ import contextlib
 import ctypes
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
 from ctypes import wintypes
 from pathlib import Path
 
+import config
 import modules
 from owned import is_reparse as _is_reparse, overlaps as _overlaps, plain_tree as _plain_tree
 
-LOCK = Path(r'D:\Build\locks\original-paths.lock')
+LOCK = config.WORK / 'original-paths.lock'
+ROOTS_LOCK = 'Global\\aow-original-paths'
 # Directories this module owns. Staging deletes their junctions and empty
 # directories, and refuses to touch them if anything else is inside.
 ROOTS = [Path(r'D:\AoWDev'), Path(r'D:\GEngine')]
-# The one compiler workspace of this machine, next to the lock. checkall.py
-# copies its source snapshot here under the lock and compiles into its `out`,
-# so dcc32 sees the same cwd, -U, -O, -E and -N text whatever --out is.
+# The one compiler workspace, next to the lock. buildgame.py copies its source
+# snapshot here under the lock and compiles into its `out`, so dcc32 sees the
+# same cwd, -U, -O, -E and -N text whatever the build directory is.
 WORKSPACE = LOCK.parent / 'original-paths-workspace'
 # The only entries the workspace may hold. Anything else stops the build
 # before a file is written or removed.
@@ -106,6 +117,7 @@ for _name, _restype, _argtypes in [
         ('CreateFileW', _HANDLE, [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
                                   wintypes.DWORD, wintypes.DWORD, _HANDLE]),
         ('CloseHandle', wintypes.BOOL, [_HANDLE]),
+        ('CreateMutexW', _HANDLE, [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]),
         ('CreateJobObjectW', _HANDLE, [ctypes.c_void_p, wintypes.LPCWSTR]),
         ('SetInformationJobObject', wintypes.BOOL, [_HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]),
         ('QueryInformationJobObject', wintypes.BOOL, [_HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
@@ -126,7 +138,7 @@ for _name, _restype, _argtypes in [
 
 GENERIC_READ, GENERIC_WRITE = 0x80000000, 0x40000000
 OPEN_ALWAYS = 4
-ERROR_SHARING_VIOLATION = 32
+ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_ALREADY_EXISTS = 5, 32, 183
 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 JOB_EXTENDED_LIMITS, JOB_ACCOUNTING = 9, 1
 CREATE_SUSPENDED = 0x4
@@ -170,10 +182,10 @@ def _resume(pid):
 
 
 class Holder:
-    """The held lock: its file handle and the job of the processes run under it."""
+    """The held lock: its handles and the job of the processes run under it."""
 
-    def __init__(self, handle):
-        self.handle = handle
+    def __init__(self, *handles):
+        self.handles = handles
         self.job = _check(_kernel32.CreateJobObjectW(None, None), 'CreateJobObjectW')
         limits = _ExtendedLimits()
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
@@ -183,11 +195,19 @@ class Holder:
             _kernel32.CloseHandle(self.job)
             raise ctypes.WinError(error, 'SetInformationJobObject')
 
+    def share(self, process):
+        """Give a suspended process of the job duplicates of the lock handles, so that the lock outlasts it."""
+        for handle in self.handles:
+            duplicate = _HANDLE()
+            _check(_kernel32.DuplicateHandle(_kernel32.GetCurrentProcess(), handle, process,
+                                             ctypes.byref(duplicate), 0, False, DUPLICATE_SAME_ACCESS),
+                   'DuplicateHandle')
+
     def run(self, command, cwd):
         """Run command in cwd as a process of the job; (returncode, stdout and stderr bytes).
 
         The process is created suspended, assigned to the job and given a
-        duplicate of the lock handle before its first instruction runs.
+        duplicate of each lock handle before its first instruction runs.
         """
         proc = None
         try:
@@ -197,10 +217,7 @@ class Holder:
             process = int(proc._handle)
             if not _kernel32.AssignProcessToJobObject(self.job, process):
                 raise ctypes.WinError(ctypes.get_last_error(), 'AssignProcessToJobObject (pid %d)' % proc.pid)
-            duplicate = _HANDLE()
-            _check(_kernel32.DuplicateHandle(_kernel32.GetCurrentProcess(), self.handle, process,
-                                             ctypes.byref(duplicate), 0, False, DUPLICATE_SAME_ACCESS),
-                   'DuplicateHandle')
+            self.share(process)
             _resume(proc.pid)
             while True:
                 # Short waits, so that Ctrl-C is seen while the process runs.
@@ -245,34 +262,70 @@ class Holder:
             try:
                 _kernel32.CloseHandle(self.job)
             finally:
-                _kernel32.CloseHandle(self.handle)
+                for handle in self.handles:
+                    _kernel32.CloseHandle(handle)
+
+
+def _try_workspace():
+    """The handle of the workspace's lock file, or None while another process has it."""
+    handle = _kernel32.CreateFileW(str(LOCK), GENERIC_READ | GENERIC_WRITE, 0, None, OPEN_ALWAYS, 0, None)
+    if handle != _INVALID:
+        return handle
+    error = ctypes.get_last_error()
+    if error != ERROR_SHARING_VIOLATION:
+        raise ctypes.WinError(error, str(LOCK))
+    return None
+
+
+def _try_roots():
+    """The handle of the roots' kernel object, or None while another process has it.
+
+    The mutex is never waited for: that it exists is the lock. A process that finds it gives its handle back.
+    """
+    ctypes.set_last_error(0)
+    handle = _kernel32.CreateMutexW(None, False, ROOTS_LOCK)
+    error = ctypes.get_last_error()
+    if handle and error != ERROR_ALREADY_EXISTS:
+        return handle
+    if handle:
+        _kernel32.CloseHandle(handle)
+    elif error != ERROR_ACCESS_DENIED:      # access is denied when another user's build has it
+        raise ctypes.WinError(error, ROOTS_LOCK)
+    return None
+
+
+def _wait_for(attempt, what, report):
+    handle = attempt()
+    if handle is None:
+        report('waiting for ' + what())
+    while handle is None:
+        time.sleep(WAIT)
+        handle = attempt()
+    return handle
 
 
 @contextlib.contextmanager
 def lock(report=print):
-    """Hold the original-paths lock for the duration of the block; yields a Holder."""
+    """Hold the original-paths lock for the duration of the block; yields a Holder.
+
+    Every process takes the workspace first and the roots second, so two of them never wait for each other.
+    """
     LOCK.parent.mkdir(parents=True, exist_ok=True)
     owner = LOCK.with_suffix('.owner')
-    waited = False
-    while True:
-        handle = _kernel32.CreateFileW(str(LOCK), GENERIC_READ | GENERIC_WRITE, 0, None, OPEN_ALWAYS, 0, None)
-        if handle != _INVALID:
-            break
-        error = ctypes.get_last_error()
-        if error != ERROR_SHARING_VIOLATION:
-            raise ctypes.WinError(error, str(LOCK))
-        if not waited:
-            try:
-                holder = owner.read_text(encoding='utf-8').strip()
-            except OSError:
-                holder = 'unknown'
-            report('waiting for %s (held by %s)' % (LOCK, holder))
-            waited = True
-        time.sleep(WAIT)
+
+    def workspace_holder():
+        try:
+            return '%s (held by %s)' % (LOCK, owner.read_text(encoding='utf-8').strip())
+        except OSError:
+            return '%s (held by unknown)' % LOCK
+    handles = []
     try:
-        holder = Holder(handle)
+        handles.append(_wait_for(_try_workspace, workspace_holder, report))
+        handles.append(_wait_for(_try_roots, lambda: 'a build in another workspace, which uses ' + _roots_text(), report))
+        holder = Holder(*handles)
     except BaseException:
-        _kernel32.CloseHandle(handle)
+        for handle in handles:
+            _kernel32.CloseHandle(handle)
         raise
     try:
         owner.write_text('pid %d, %s, since %s\n' % (os.getpid(), os.getcwd(),
@@ -316,7 +369,43 @@ def _junction(link, target):
     # In process: no process is started under the lock except through Holder.run.
     import _winapi
     link.parent.mkdir(parents=True, exist_ok=True)
-    _winapi.CreateJunction(str(target), str(link))
+    try:
+        _winapi.CreateJunction(str(target), str(link))
+    except OSError as error:
+        raise RuntimeError('cannot create the junction %s (%s); drive %s must have the NTFS file system' % (
+            link, error, link.drive)) from error
+
+
+def _roots_text():
+    return ' and '.join(map(str, ROOTS))
+
+
+def _check_staging(path):
+    """Raise when path is or holds anything but directories and junctions. Nothing is changed.
+
+    It runs outside the lock, so another build may remove what it looks at. What is gone is no obstacle.
+    """
+    try:
+        info = os.lstat(path)
+        children = [] if _is_reparse(path) or not stat.S_ISDIR(info.st_mode) else list(path.iterdir())
+    except OSError:
+        return
+    if not stat.S_ISDIR(info.st_mode) and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise RuntimeError('a build creates and removes the directories %s, but there is a file: %s' % (
+            _roots_text(), path))
+    for child in children:
+        _check_staging(child)
+
+
+def require_roots():
+    """Raise when this machine cannot give the sources the paths that the shipped files record. Nothing is changed."""
+    for root in ROOTS:
+        if not Path(root.anchor).is_dir():
+            raise RuntimeError(
+                'drive %s is missing or not ready. The shipped files contain source paths below %s, so a build must '
+                'create these directories. Give the letter to a directory of an NTFS drive, for example: subst %s %s' % (
+                    root.drive, _roots_text(), root.drive, r'C:\aow-drive'))
+        _check_staging(root)
 
 
 def original(source_dir):

@@ -1,7 +1,7 @@
 # Byte-matching the original compiler
 
 The game modules were built with Delphi 3.02 (`doc/binary-inventory.md`). With the same compiler
-installed (`C:\Tools\Delphi3`, see the README), a recovered method can be compiled and its machine
+installed (the README says how to set it up), a recovered method can be compiled and its machine
 code compared with the code in the game's module. When the instruction streams are identical, the
 source is right in every detail the compiler can see: field layout, VMT order, evaluation order,
 local variable order, loop shape.
@@ -591,8 +591,10 @@ refuses its build directory and game copy the same way (`tools/owned.py`).
 
 dcc32 3.02 can compile a routine differently when only the path text of a dependency changes (Assert
 embeds it; `GetSongName` and `Format<FmtTurnsStr` changed their `try` epilogue). So `buildgame.py`
-compiles under the original-paths lock, in one fixed workspace next to the lock file, whatever the build
-directory is. From the repository root the tests of the tools are
+compiles under the original-paths lock, in one workspace next to the lock file, whatever the build
+directory is. The place of that workspace (`AOW_WORK`) did not matter when it was tried: 15 other
+places with paths of 4 to 100 characters gave 18 identical files each, and so did other places of the compiler
+and of the game. From the repository root the tests of the tools are
 `python -m unittest discover -s tools/tests -t tools`. The tests import the checkers
 from `tools` and use package-relative imports, so `python -m unittest discover tools/tests`
 does not discover them.
@@ -779,14 +781,16 @@ dcc_probe.py, compile as before. An `in '..\Dir\Unit.pas'` clause cannot be used
 that builds from an original path.
 
 `D:\AoWDev` and `D:\GEngine` are single places on the machine, so builds take turns: staging,
-compiling and removing the junction happen under an exclusive lock: the build opens
-`D:\Build\locks\original-paths.lock` with no sharing, and Windows closes the handle when the
-build exits, so a killed build leaves no stale lock. dcc32 must not outlive the lock, or it would
+compiling and removing the junction happen under an exclusive lock. It has two parts, because two
+checkouts can have different work directories (`AOW_WORK`, see the README). The build opens
+`original-paths.lock` in the work directory with no sharing, which guards the workspace there, and
+creates a kernel object that exists once on the machine, which guards the two directories. Windows closes
+both handles when the build exits, so a killed build leaves no stale lock. dcc32 must not outlive the lock, or it would
 read and write another tree once the next build repoints the junction. So each process started
 under the lock is created suspended, put in a job object that kills its processes when its one
 handle closes (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, held only by the build), given a duplicate of
-the lock handle, and only then resumed: if the build dies, Windows kills dcc32, and the lock file
-stays open until dcc32 is gone. Leaving the lock normally, by an error or by Ctrl-C kills and
+the lock handles, and only then resumed: if the build dies, Windows kills dcc32, and the lock is
+held until dcc32 is gone. Leaving the lock normally, by an error or by Ctrl-C kills and
 waits for those processes before the junction is removed and the lock is closed. A waiting build
 prints the holder that `original-paths.lock.owner` names (pid, directory, start time). Staging
 empties both roots first and refuses to delete anything there that is not a directory or a junction.

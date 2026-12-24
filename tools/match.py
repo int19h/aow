@@ -5,7 +5,7 @@ Usage: match.py [--show Method] [--alias aliases.json] [--quiet] <compiled.exe> 
 
 Example:
   match.py --alias src/delphi3/match-aliases.json BUILD/Enginep.dpl BUILD/Enginep.map \
-           "D:\\Games\\GOG\\Age of Wonders\\Enginep.dpl" data/signatures/Enginep.dpl.json TPropertyTable TIntegerList
+           "<game dir>\\Enginep.dpl" data/signatures/Enginep.dpl.json TPropertyTable TIntegerList
 
 For every method of each class found in the .map file, the original function with the same short name is
 looked up in the Ghidra signature export, both byte ranges are disassembled with capstone, and the

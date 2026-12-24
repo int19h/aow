@@ -15,13 +15,13 @@ from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
+from config import DELPHI, GAME
+
 ROOT = Path(__file__).resolve().parents[1]
 # Checkers are separate processes. checkall.py points them at the source
 # snapshot of the build, so alias files and intf_*.inc come from that tree
 # rather than from a later worktree edit.
 SOURCE = Path(os.environ['AOW_COVERAGE_SOURCE']) if os.environ.get('AOW_COVERAGE_SOURCE') else ROOT / 'src' / 'delphi3'
-GAME = Path(r'D:\Games\GOG\Age of Wonders')
-DELPHI = Path(r'C:\Tools\Delphi3')
 
 # Game-build order. buildgame.py compile behavior depends on this order and
 # on these names, not on the coverage groups below.

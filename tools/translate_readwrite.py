@@ -223,8 +223,8 @@ class Translator:
             table = {}
             try:
                 import pefile
-                game = os.environ.get('AOW_GAME_DIR', r'D:\Games\GOG\Age of Wonders')
-                pe = pefile.PE(os.path.join(game, module), fast_load=True)
+                from config import GAME
+                pe = pefile.PE(str(GAME / module), fast_load=True)
                 pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
                 base = pe.OPTIONAL_HEADER.ImageBase
                 data = pe.get_memory_mapped_image()

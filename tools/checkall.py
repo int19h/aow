@@ -23,6 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import config
 import modules
 import original_paths
 import owned
@@ -152,6 +153,7 @@ def main(argv=None):
         return 1
     built = set(manifest['build'])
     try:
+        config.require_game()
         for item in selected:
             if item['module'] not in built:
                 summary['groups'].append({'name': item['name'], 'module': item['module'], 'binary': item['binary'],

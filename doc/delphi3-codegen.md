@@ -81,7 +81,7 @@
 
 ## Setup and how to reproduce
 
-Experiments run on 2026-10-23 with `C:\Tools\Delphi3\BIN\DCC32.EXE`, SHA256
+Experiments run on 2026-10-23 with `BIN\DCC32.EXE` of Delphi 3.02, SHA256
 `2EEFE2C33C88E0BD466000C57F6B198088343D8E37DBA5042F0C3F2F824E8CEF`.
 The compiler identifies itself as Delphi for Win32 Version 10.0. Nothing was executed.
 

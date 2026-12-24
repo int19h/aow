@@ -4,7 +4,7 @@ Usage: python make_init_order.py [output.json]
 
 Reads only: the game directory (read only), tools/buildgame.py (imported for
 package_info / initialization_table / export_names), data/signatures/*.json and the
-Delphi 3 RTL/VCL sources under C:\\Tools\\Delphi3\\SOURCE (external declarations and
+Delphi 3 RTL/VCL sources, the SOURCE directory of Delphi (external declarations and
 uses clauses, used to name weak-packaged units linked into each client).
 """
 import json
@@ -21,7 +21,7 @@ import pefile  # noqa: E402
 
 GAME = bg.GAME
 SIGS = REPO / 'data' / 'signatures'
-D3SRC = Path(r'C:\Tools\Delphi3\SOURCE')
+D3SRC = bg.DELPHI / 'SOURCE'
 ROOTS = ['AoW.exe', 'AoWEd.exe']
 STUB_LEN = 0x38  # inc-guarded finalization (0x30) + 'sub [cnt],1; ret' (8)
 

@@ -40,11 +40,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / 'tools'))
 sys.dont_write_bytecode = True
 import buildgame  # noqa: E402
+import config  # noqa: E402
 import unitsim  # noqa: E402
 
 CORPORA = ('corpus', 'corpus_named', 'corpus_pkg', 'corpus_s01', 'corpus_pkg_named', 'corpus_imported', 'corpus_loaded')
 
-DCC32 = r'C:\Tools\Delphi3\BIN\DCC32.EXE'
+DCC32 = str(config.DCC32)
 
 
 def write_units(directory, spec):

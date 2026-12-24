@@ -13,7 +13,7 @@ bin/
 __pycache__/
 *.pyc
 
-# Local tool installs must stay outside the repo (C:\Tools, C:\lazarus)
+# Local tool installs must stay outside the repo
 ghidra_*/
 lazarus/
 jdk*/
@@ -28,6 +28,9 @@ jdk*/
 *.HSM
 *.asg
 *.pfs
+
+# The paths of this machine (aow.local.ini.example)
+aow.local.ini
 
 # Editors and OS
 .vs/

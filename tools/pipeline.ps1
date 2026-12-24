@@ -1,17 +1,22 @@
 # One iteration of the naming loop for one package (default AoWEPACK.dpl):
 #   build classes.json -> apply structs in Ghidra -> dump the package -> snapshot classes.json next to the dump
 #   -> rebuild the field tables from the dump -> rebuild classes.json and engine-classes.md.
+# GameDir defaults to the directory that tools\config.py names.
 # Usage: .\tools\pipeline.ps1 [-Module AoWEPACK.dpl] [-Rtti data\rtti\AoWEPACK.dpl.txt] [-SkipGhidra]
 param(
     [string]$Module = 'AoWEPACK.dpl',
     [string]$Rtti = '',
-    [string]$GameDir = 'D:\Games\GOG\Age of Wonders',
+    [string]$GameDir = '',
     [switch]$SkipGhidra
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $data = Join-Path $repo 'data'
 $tools = Join-Path $repo 'tools'
+if (-not $GameDir) {
+    $GameDir = python (Join-Path $tools 'config.py') game
+    if ($LASTEXITCODE) { throw 'the game directory is not set' }
+}
 if (-not $Rtti) { $Rtti = Join-Path $data "rtti\$Module.txt" }
 $dump = Join-Path $data "decomp\$($Module -replace '\.dpl$|\.exe$','')-typed"
 $tables = @((Join-Path $data 'persisted-fields.md'), (Join-Path $data 'persisted-fields-base.md'), (Join-Path $data 'field-names.md'), (Join-Path $data 'field-overrides.md'))

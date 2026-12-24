@@ -1,7 +1,8 @@
 """Build the recovered Delphi 3 runtime, install a separate game copy, and smoke test it.
 
 All compiler products and extracted resources go beneath the supplied build directory.
-The installed GOG game is read only. Third party import DPLs are never installed.
+The installed game is read only. Third party import DPLs are never installed.
+tools/config.py says where the compiler, the game and the build workspace are.
 A module whose source directory has an original path (modules.ORIGINAL) compiles from
 that path, so its Asserts name the original files; see tools/original_paths.py.
 """
@@ -24,10 +25,10 @@ import pefile
 
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / 'src' / 'delphi3'
-GAME = Path(r'D:\Games\GOG\Age of Wonders')
 DIRECTPLAY_KEY = (r'Software\Classes\VirtualStore\MACHINE\SOFTWARE\WOW6432Node'
                   r'\Microsoft\DirectPlay\Applications\Age Of Wonders')
-DELPHI = Path(r'C:\Tools\Delphi3')
+import config
+from config import DELPHI, GAME
 from modules import PACKAGES, IMPORTS, PROGRAMS
 import layout_register
 import original_paths
@@ -1114,6 +1115,10 @@ def build_game(build, stamps='none', aliases='ide'):
     if aliases not in ALIAS_MODES:
         raise ValueError('alias mode must be one of ' + ', '.join(ALIAS_MODES))
     check_output(build)
+    config.require_delphi()
+    config.require_game()
+    config.require_work()
+    original_paths.require_roots()
     build.mkdir(parents=True, exist_ok=True)
     manifest_path = build / 'build.json'
     manifest = {'schema': 2, 'complete': False, 'modules': {}, 'original_modules': {},
@@ -1122,7 +1127,7 @@ def build_game(build, stamps='none', aliases='ide'):
                 'python': sys.version.split()[0], 'pefile': getattr(pefile, '__version__', None),
                 'register_sha256': digest(layout_register.DEFAULT),
                 'tools': {name: digest(REPO / 'tools' / name) for name in
-                          ('buildgame.py', 'original_paths.py', 'owned.py', 'modules.py', 'linkclock.py',
+                          ('buildgame.py', 'config.py', 'original_paths.py', 'owned.py', 'modules.py', 'linkclock.py',
                            'layout_register.py', 'reloc_index.py', 'stamps.py', 'peraw.py')
                           if (REPO / 'tools' / name).is_file()},
                 'toolchain': toolchain_digests(), 'build': {}, 'imports': {}}
@@ -1966,6 +1971,8 @@ def main(argv=None):
     except RuntimeError as error:
         parser.exit(2, str(error) + '\n')
     try:
+        if args.command != 'build':
+            config.require_game()
         if args.command == 'build':
             try:
                 check_output(args.directory)

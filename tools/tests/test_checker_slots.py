@@ -6,13 +6,14 @@ local label in that slot; anything else stays an unresolved indirect jump.
 import os
 import unittest
 
+import config
 import match
 from .support import Image, p32
 
 MD = match.capstone.Cs(match.capstone.CS_ARCH_X86, match.capstone.CS_MODE_32)
 MD.detail = True
 BASE = 0x401000
-GFX = os.path.join(os.environ.get('AOW_GAME', 'D:/Games/GOG/Age of Wonders'), 'Gfxepack.dpl')
+GFX = str(config.GAME / 'Gfxepack.dpl')
 
 
 def asm(parts):
