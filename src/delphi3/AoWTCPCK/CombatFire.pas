@@ -7,7 +7,7 @@ unit CombatFire;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle, AoWTC;
 
 type
   TCombatFire = class;
@@ -45,14 +45,14 @@ type
     function ResourceUserClassID: Integer; override;
   end;
 
-procedure CreateFire(Spread: Boolean; Chance, Xhx, Yhx: Integer);
+procedure CreateFire(Start: TFireStart; Chance, Xhx, Yhx: Integer);
 procedure RegisterCombatFire(AEngine: TEngine);
 
 implementation
 
-uses AoWE, CombatILTer, CityWall, AoWTC;
+uses AoWE, CombatILTer, CityWall;
 
-procedure CreateFire(Spread: Boolean; Chance, Xhx, Yhx: Integer);
+procedure CreateFire(Start: TFireStart; Chance, Xhx, Yhx: Integer);
 var
   Fire: TCombatFire;
   CanBurn: Boolean;
@@ -145,7 +145,7 @@ begin
     for I := 1 to 6 do
     begin
       CenterHNtoHX(GetXhx, GetYhx, I, Xhx, Yhx);
-      if (Xhx > 0) and (Yhx > 0) then CreateFire(True, 50, Xhx, Yhx);
+      if (Xhx > 0) and (Yhx > 0) then CreateFire(fsSpread, 50, Xhx, Yhx);
     end;
     Free;
   end;

@@ -25,7 +25,7 @@ type
     procedure NeighbourTerrainChanged(HN: Integer; const Msg: HSEngine.THSTerrainInfo); override;
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure UpdateTransitions; override;
@@ -34,13 +34,14 @@ type
 
   { TCombatRoadResource (instance size 52, VMT 00410DA0) }
   TCombatRoadResource = class(TAbstractRoadResource)
-  public
-    class function ClassID: Integer; override;
+  protected
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function GetCellImage: ImageLib.TLibraryImage; override;
+    function GetRoadControl: HSEngine.TRoadControl; override;
+  public
+    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    function GetRoadControl: HSEngine.TRoadControl; override;
   end;
 
 procedure RegisterCombatRoad(AEngine: TEngine);
@@ -51,7 +52,7 @@ implementation
 class function TCombatRoad.ClassID: Integer;
 begin Result := $220502; end;
 
-function TCombatRoad.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TCombatRoad.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 function TCombatRoad.CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;

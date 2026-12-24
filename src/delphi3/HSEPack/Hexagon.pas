@@ -34,7 +34,7 @@ type
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): TMapObject; override;
+    function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite; override;
     procedure Show(Xhp, Yhp: Integer; const SurfaceDesc: TSurfaceDesc; Hexagon: THexagon);
   end;
 
@@ -109,7 +109,7 @@ begin
   Result := HexagonStr;
 end;
 
-function THexagonResource.PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): TMapObject;
+function THexagonResource.PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite;
 var
   MapField: TMapField;
 begin
@@ -119,18 +119,18 @@ begin
   begin
     if Result.GetTerrain(0) <> FTerrainList.GetTerrain(0) then
     begin
-      Result.SetResource(Self);
+      TMapObject(Result).SetResource(Self);
       MapField.UpdateTerrainType;
       TAbstractHexagon(Result).UpdateTransitions;
     end
     else
-      Result.SetResource(Self);
+      TMapObject(Result).SetResource(Self);
     Map.InvalidateStaticScene(Xhx, Yhx, Lhx);
   end
   else
   begin
     Result := TMapObject(CreateResourceUser);
-    if not Result.PlaceHX(Map.MapContainer, Xhx, Yhx, Lhx) then
+    if not TMapObject(Result).PlaceHX(Map.MapContainer, Xhx, Yhx, Lhx) then
     begin
       Result.Free;
       Result := nil;

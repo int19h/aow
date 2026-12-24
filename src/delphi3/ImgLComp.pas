@@ -215,11 +215,11 @@ type
     procedure SetLibraryImage(Value: TLibraryImage);
   protected
     procedure DrawImage(Rect: TRect); override;
-  public
     function CutImage: Boolean; override;
     function CopyImage: Boolean; override;
     function PasteImage: Boolean; override;
     function DeleteImage: Boolean; override;
+  public
     property LibraryImage: TLibraryImage read FLibraryImage write SetLibraryImage;
   end;
 
@@ -448,10 +448,8 @@ begin
 end;
 
 procedure TDrawImageGrid.DrawCellImage(Image: TLibraryImage; Rect: TRect; State: TGridDrawState);
-var
-  R: TRect;
 begin
-  BltLibraryImage(Canvas, Image, Rect, FBltMode, FScaleX, FScaleY, FBkColor, Color, False, R);
+  BltLibraryImage(Canvas, Image, Rect, FBltMode, FScaleX, FScaleY, FBkColor, Color, False);
   DrawCellFocus(Rect, State);
 end;
 
@@ -765,13 +763,9 @@ begin
 end;
 
 procedure TDrawImagePanel.DrawLibraryImage(Image: TLibraryImage; Rect: TRect; Selected: Boolean);
-var
-  R: TRect;
 begin
-  { The repeat keeps Image live in ESI across the call, as the original saves it. }
-    { Selected is unused; callers pass False. }
-  BltLibraryImage(Canvas, Image, Rect, FBltMode, FScaleX, FScaleY, 0, Color, False, R);
-  Rect := R; repeat Image := Image; Self := Self; Self := Self; until True;
+  { Selected is unused; callers pass False. }
+  Rect := BltLibraryImage(Canvas, Image, Rect, FBltMode, FScaleX, FScaleY, 0, Color, False);
   if Focused and FShowFocus then DrawFocus(Rect);
 end;
 

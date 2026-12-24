@@ -16,19 +16,21 @@ type
 
   { TIsometricCombatHexagon (instance size 24, VMT 0043386C) }
   TIsometricCombatHexagon = class(TUpperIsometricHexagon)
+  protected
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
+    procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
   public
     class function ClassID: Integer; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
-    procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
   end;
 
   { TIsometricCombatHexagonResource (instance size 56, VMT 00433A24) }
   TIsometricCombatHexagonResource = class(TUpperIsometricHexagonResource)
+  protected
+    function GetHexagonControl: HSEngine.THexagonControl; override;
   public
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    function GetHexagonControl: HSEngine.THexagonControl; override;
   end;
 
 procedure RegisterIsometricCombatHexagon(AEngine: TEngine);
@@ -40,7 +42,7 @@ uses AoWE;
 class function TIsometricCombatHexagon.ClassID: Integer;
 begin Result := $22050A; end;
 
-function TIsometricCombatHexagon.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TIsometricCombatHexagon.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 procedure TIsometricCombatHexagon.ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);

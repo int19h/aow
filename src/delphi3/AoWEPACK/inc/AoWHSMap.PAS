@@ -1516,7 +1516,7 @@ begin
   FPlayerControl.ConnectionLost;
 end;
 
-procedure TAoWHSMap.OnTokenManagerMessage(Sender: TObject; const Msg: string);
+procedure TAoWHSMap.OnTokenManagerMessage(Manager: TTokenManager; const Msg: string);
 begin
   {$I-} if FTokenEventLogging then WriteLn(FTokenEventLog, Msg); {$I+}
   AoWEngine.OutputDebugStr(Msg);

@@ -59,33 +59,36 @@ type
 
   { TIceStorm (instance size 68, VMT 557CB41C) }
   TIceStorm = class(TBlastStorm)
-  public
-    class function ClassID: Integer; override;
-    class function Name: string; override;
+  protected
     procedure ChangeStormTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint); override;
     procedure StormTerrainChanged(MapF: TMapField; OriginalTerrainType, OriginalOverlayType: Shortint); override;
     function StormFileName: string; override;
     function StormType: TStormType; override;
+  public
+    class function ClassID: Integer; override;
+    class function Name: string; override;
   end;
 
   { TDeathStorm (instance size 68, VMT 557CB5D8) }
   TDeathStorm = class(TBlastStorm)
-  public
-    class function ClassID: Integer; override;
-    class function Name: string; override;
+  protected
     procedure ChangeStormTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint); override;
     function StormFileName: string; override;
     function StormType: TStormType; override;
+  public
+    class function ClassID: Integer; override;
+    class function Name: string; override;
   end;
 
   { TDivineStorm (instance size 68, VMT 557CB794) }
   TDivineStorm = class(TBlastStorm)
-  public
-    class function ClassID: Integer; override;
-    class function Name: string; override;
+  protected
     procedure ChangeStormTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint); override;
     function StormFileName: string; override;
     function StormType: TStormType; override;
+  public
+    class function ClassID: Integer; override;
+    class function Name: string; override;
   end;
 
   { TLightningStorm (instance size 68, VMT 557CB958): $40 storm image library. }
@@ -132,13 +135,14 @@ type
 
   { TStormSpellTE (instance size 40, VMT 557CBE74): $20 storm, $24 X, $25 Y, $26 layer. }
   TStormSpellTE = class(TSpellTE)
-  public
+  private
     FStorm: TStorm; { $20 }
     FX: Shortint; { $24 }
     FY: Shortint; { $25 }
     FL: Shortint; { $26 }
-    F_StormSpellTE_27: array[0..0] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   end;
@@ -161,48 +165,54 @@ type
 
   { TFireStormSpell (instance size 60, VMT 557CC060) }
   TFireStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TDivineStormSpell (instance size 60, VMT 557CC180) }
   TDivineStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TDeathStormSpell (instance size 60, VMT 557CC2A8) }
   TDeathStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TIceStormSpell (instance size 60, VMT 557CC3D0) }
   TIceStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TLightningStormSpell (instance size 60, VMT 557CC4F0) }
   TLightningStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TPestilenceStormSpell (instance size 60, VMT 557CC620) }
   TPestilenceStormSpell = class(TStormSpell)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateStorm: TStorm; override;
   end;
 
-procedure RegisterStorms(AEngine: TEngine);
-procedure UnRegisterStorms(AEngine: TEngine);
+procedure RegisterStorms(AEngine: TAoWEngine);
+procedure UnRegisterStorms(AEngine: TAoWEngine);
 
 implementation
 
@@ -1026,7 +1036,7 @@ begin
   Result := TLightningStorm.Create(nil);
 end;
 
-procedure RegisterStorms(AEngine: TEngine);
+procedure RegisterStorms(AEngine: TAoWEngine);
 var
   Spells: TSpellControl;
 begin
@@ -1041,7 +1051,7 @@ begin
   Spells.RegisterSpell(TPestilenceStormSpell.Create(nil));
 end;
 
-procedure UnRegisterStorms(AEngine: TEngine);
+procedure UnRegisterStorms(AEngine: TAoWEngine);
 var
   Spells: TSpellControl;
 begin

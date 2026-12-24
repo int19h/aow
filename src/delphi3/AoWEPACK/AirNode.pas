@@ -16,17 +16,18 @@ type
 
   { TAirNode (instance size 76, no added fields, VMT 557C0DF4) }
   TAirNode = class(TProductionPlace)
+  protected
+    function GetMagicSphere: TMagicSphere; override;
   public
     class function ClassID: Integer; override;
-    function GetMagicSphere: TMagicSphere; override;
   end;
 
   { TAirNodeResource (instance size 120, no added fields, VMT 557C10A4) }
   TAirNodeResource = class(TProductionPlaceResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

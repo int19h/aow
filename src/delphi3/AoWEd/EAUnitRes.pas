@@ -54,12 +54,11 @@ end;
 procedure TAbstractUnitResourceEditForm.PreviewImagePanelDraw(Sender: TObject; const R: TRect);
 var
   Image: TLibraryImage;
-  DrawRect: TRect;
 begin
   Image := FUnitResource.GetCellImage;
   if Image <> nil then
     BltLibraryImage(PreviewImagePanel.Canvas, Image, R, bmCenter, 100, 100,
-      0, Color, False, DrawRect);
+      0, Color, False);
 end;
 
 

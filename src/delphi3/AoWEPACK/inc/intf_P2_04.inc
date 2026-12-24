@@ -33,10 +33,12 @@
 
   { TItemGFXList (instance size $14): inherited $08 children, $0C engine, $10 control style. }
   TItemGFXList = class(TEResourceList)
+  protected
+    function GetItemGFX(Index: Integer): TItemGFX;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetItemGFX(Index: Integer): TItemGFX;
     function FindItemTypeGFX(ItemType: TItemType): Integer;
+    property ItemGFX[Index: Integer]: TItemGFX read GetItemGFX; default;
   end;
 
   TItemTokenEventMode = (itmUse);  { ot=1 }

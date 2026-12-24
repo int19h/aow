@@ -73,14 +73,16 @@
   { TTextControl (instance size 12, VMT 5570D270) }
   { TTextControl: instance size $0C; inherits the children list at +$08. }
   TTextControl = class(TENode)
-  public
+  private
     function GetItem(Index: Integer): TTextControlItem;
+  public
     procedure Delete(Index: Integer);
     function New: TTextControlItem;
     function FindID(ID: Integer): TTextControlItem;
-    procedure Sort;
     function IndexOf(Item: TTextControlItem): Integer;
+    procedure Sort;
     procedure RetrieveText(ID: Integer; Text: TStrings);
+    property Item[Index: Integer]: TTextControlItem read GetItem; default;
   end;
 
   THotSeatMode = (hmWaiting, hmShowNextLog, hmShowingLog, hmIdle);  { ot=1 }
@@ -173,11 +175,13 @@
   { TMovepath (instance size 20): inherited $04 locations and $08 count;
     the signed Flag byte of each location is its movement cost. }
   TMovepath = class(TXYLList)
+  protected
+    { conflict: function PosToMovePoints(Index: Integer): Integer; }
+    function GetMovePoints: Integer;
   public
     function MovePointsToPos(MovePoints: Integer): Integer;
     function PosToMovePoints(Pos: Integer): Integer;
-    { conflict: function PosToMovePoints(Index: Integer): Integer; }
-    function GetMovePoints: Integer;
+    property MovePoints: Integer read GetMovePoints;
   end;
   { TMoveSettings (instance size 44): $08 FPath, $0C FPathMovePoints,
     $10 FMoveObject, $14 FMovePoints, $1C FPriority, $20 FSelection,

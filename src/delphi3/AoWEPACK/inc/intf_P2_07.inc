@@ -1,9 +1,10 @@
 { Interface declaration run owned by P2. }
   { THeroJoinEventLog (instance size 60, VMT 55711D94) }
   THeroJoinEventLog = class(TJoinEventLog)
+  protected
+    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     function Accept(var ErrorText: string): Boolean; override;
     function ExecuteAI: Boolean;
   end;
@@ -153,7 +154,7 @@
     function GetLibraryHero: Boolean;
     function UsedSkillPoints: Integer;
     function EmergedToPlayer: Shortint;
-    procedure DropItemsOnMap(Map: TAoWHSMap; X, Y, L: Shortint);
+    procedure DropItemsOnMap(Map: TAbstractAoWHSMap; X, Y, L: Shortint);
     function CompatibleHero(Hero: THero): Boolean;
     function GetSkillPoints: Integer;
     function GetSkillPointsMax: Integer;
@@ -252,9 +253,11 @@
   THeroesUpdatedEvent = procedure(HeroList: THeroList) of object;
   { THeroList (instance size 12, VMT 557124C8) }
   THeroList = class(TEReferenceNode)
+  private
+    function GetHero(Index: Integer): THero;
   public
     function FindHero(ID: Integer): THero;
-    function GetHero(Index: Integer): THero;
+    property Hero[Index: Integer]: THero read GetHero; default;
   end;
 
   { THeroControl (instance size 24, VMT 557125BC): +08 FOnChanged; +0C FUpdateCount;
@@ -352,11 +355,13 @@
 
   { THeroResourceList (instance size 20, VMT 5571294C) }
   THeroResourceList = class(TEResourceList)
+  protected
+    function GetHeroResource(Index: Integer): THeroResource;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetHeroResource(Index: Integer): THeroResource;
-    function CreateHeroResourceStrings(HeroTypes: THeroTypes): TStringList;
     function Find(Race: Integer; HeroType: THeroType): Integer;
+    function CreateHeroResourceStrings(HeroTypes: THeroTypes): TStringList;
+    property HeroResource[Index: Integer]: THeroResource read GetHeroResource; default;
   end;
 
   { TAdjustableUnit (instance size 72, VMT 55712A54): +3C attack; +3D defense; +3E resistance;

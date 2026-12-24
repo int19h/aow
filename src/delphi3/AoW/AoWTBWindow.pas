@@ -213,7 +213,7 @@ var
   I, Count: Integer;
 begin
   Count := 0;
-  for I := 0 to AoWCombatMap.FPlayers.GetCount - 1 do
+  for I := 0 to AoWCombatMap.FPlayers.Count - 1 do
     Inc(Count);
   TCPInd.WinWidth := Count * 5 + 4;
   TCPInd.FAligned := False;
@@ -277,8 +277,8 @@ begin
   Position := 0;
   for I := 0 to AoWCombatMap.FCombat.FCombatData.FTurnOrder.Count - 1 do
   begin
-    Race := AoWHSMap.FPlayers.GetPlayers(AoWCombatMap.FPlayers.GetPlayers(
-      AoWCombatMap.FCombat.FCombatData.FTurnOrder[I]).FPlayer).FPlayerRace;
+    Race := AoWHSMap.FPlayers.GetPlayers(AoWCombatMap.FPlayers.Players[
+      AoWCombatMap.FCombat.FCombatData.FTurnOrder[I]].FPlayer).FPlayerRace;
     if Race = -1 then Race := 12;
     IntGfxMod.TBWin[Race + 32].ShowClipped(TCPInd.WinLeft + 3 + Position * 5, TCPInd.WinTop + 2, Surface);
     if AoWCombatMap.FCombat.FCombatData.FTurnOrder[I] = AoWCombatMap.FCurrentCombatPlayer then
@@ -406,7 +406,7 @@ end;
 procedure TTBWindow.AutoBtn2Click;
 begin
   if AoWCombatMap.FSeatedCombatPlayer > -1 then
-    AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedCombatPlayer).SetAuto(AutoBtn.Checked);
+    AoWCombatMap.FPlayers.Players[AoWCombatMap.FSeatedCombatPlayer].SetAuto(AutoBtn.Checked);
 end;
 
 end.

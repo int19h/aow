@@ -335,7 +335,7 @@ begin
         AoWCombatMap.TriggerMapChangedEvent(Rect(FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx,
           FUnit.FUnitHS.Xhx + 1, FUnit.FUnitHS.Yhx + 1), 0);
       if (AoWHSMap.FPlayers.GetPlayers(FUnit.GetPlayer).FPlayerType <> ptHuman) or
-        AoWCombatMap.FPlayers.GetPlayers(FUnit.FCombatPlayer).FAuto then FUnit.FMovePoints := 0;
+        AoWCombatMap.FPlayers.Players[FUnit.FCombatPlayer].FAuto then FUnit.FMovePoints := 0;
     end;
   end
   else
@@ -491,8 +491,8 @@ begin
     if Result = msDone then
       if FUnit.GetEnabled and (FUnit.FCombatPlayer = AoWCombatMap.FCurrentCombatPlayer) then
       begin
-        AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastX := FUnit.FUnitHS.Xhx;
-        AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastY := FUnit.FUnitHS.Yhx;
+        AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastX := FUnit.FUnitHS.Xhx;
+        AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastY := FUnit.FUnitHS.Yhx;
       end;
   except MessageBox(0, 'Error during Token', 'Error - TCMoveToken', 0); end;
 end;
@@ -615,8 +615,8 @@ begin
         FUnit.FUnitHS.Unselect;
         if FUnit.FCombatPlayer = AoWCombatMap.FCurrentCombatPlayer then
         begin
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastX := FUnit.FUnitHS.Xhx;
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastY := FUnit.FUnitHS.Yhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastX := FUnit.FUnitHS.Xhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastY := FUnit.FUnitHS.Yhx;
         end;
       end;
     end;
@@ -865,7 +865,7 @@ begin
                   begin
                     RandSeed := AoWHSMap.Random($FFFFFF);
                     FTurnUndeadAction := TTurnUndeadAbility(AoWHSSet.FAbilityControl.GetAbility(FAbilityID)).CreateTurnUndeadCA(FUnit, FPreviousUnit);
-                    FSuccessful := FTurnUndeadAction.GetSuccessfull;
+                    FSuccessful := FTurnUndeadAction.Successfull;
                     AoWCombatMap.FCombat.ExecuteCombatAction(FTurnUndeadAction);
                     FTurnUndeadAction.Release;
                   end;
@@ -937,7 +937,7 @@ begin
                   begin
                     CenterHNtoHX(FPath[1].X, FPath[1].Y, I, X, Y);
                     AoWCombatMap.MapContainer.MapLevels[0].GetField(X, Y).SendMapFieldMsg(Msg);
-                    CreateFire(False, 50, X, Y);
+                    CreateFire(fsNew, 50, X, Y);
                   end;
                   FUnit.FDeathMethod := dmExplode;
                 end;
@@ -981,8 +981,8 @@ begin
         FUnit.FUnitHS.Unselect;
         if FUnit.FCombatPlayer = AoWCombatMap.FCurrentCombatPlayer then
         begin
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastX := FUnit.FUnitHS.Xhx;
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastY := FUnit.FUnitHS.Yhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastX := FUnit.FUnitHS.Xhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastY := FUnit.FUnitHS.Yhx;
         end;
       end;
   except MessageBox(0, 'Error during Token', Pointer('Error - TCTouchToken ' + IntToStr(FAbilityID)), 0); end;
@@ -1111,7 +1111,7 @@ begin
                 begin
                   CenterHNtoHX(EndX, EndY, I, X, Y);
                   AoWCombatMap.MapContainer.MapLevels[0].GetField(X, Y).SendMapFieldMsg(Msg);
-                  CreateFire(False, 50, X, Y);
+                  CreateFire(fsNew, 50, X, Y);
                 end;
               end;
               end;
@@ -1232,7 +1232,7 @@ begin
             begin
               case Effect.FFrame of
                 100: begin
-                CreateFire(False, 50, FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx);
+                CreateFire(fsNew, 50, FUnit.FUnitHS.Xhx, FUnit.FUnitHS.Yhx);
                 Msg.MsgID := $3100E;
                 Msg.Param[0] := Integer(FUnit);
                 Msg.Result := -1;
@@ -1246,7 +1246,7 @@ begin
                 begin
                   CenterHNtoHX(FTargetX, FTargetY, I, X, Y);
                   AoWCombatMap.MapContainer.MapLevels[0].GetField(X, Y).SendMapFieldMsg(Msg);
-                  CreateFire(False, 50, X, Y);
+                  CreateFire(fsNew, 50, X, Y);
                 end;
               end;
               end;
@@ -1371,7 +1371,7 @@ begin
                       begin
                         Msg.MsgID := $3100A; Msg.Param[0] := Integer(FUnit); Msg.Result := -1;
                         AoWCombatMap.MapContainer.MapLevels[0].GetField(EndX, EndY).SendMapFieldMsg(Msg);
-                        CreateFire(False, 100, EndX, EndY);
+                        CreateFire(fsNew, 100, EndX, EndY);
                       end;
                     52:
                       case Effect.FEffectType of
@@ -1408,7 +1408,7 @@ begin
                               begin
                                 Msg.MsgID := $3100B; Msg.Param[0] := Integer(FUnit); Msg.Result := -1;
                                 AoWCombatMap.MapContainer.MapLevels[0].GetField(EndX, EndY).SendMapFieldMsg(Msg);
-                                CreateFire(False, 100, EndX, EndY);
+                                CreateFire(fsNew, 100, EndX, EndY);
                               end;
                           end;
                       end;
@@ -1444,8 +1444,8 @@ begin
         FUnit.FUnitHS.Unselect;
         if FUnit.FCombatPlayer = AoWCombatMap.FCurrentCombatPlayer then
         begin
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastX := FUnit.FUnitHS.Xhx;
-          AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FCurrentCombatPlayer).FLastY := FUnit.FUnitHS.Yhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastX := FUnit.FUnitHS.Xhx;
+          AoWCombatMap.FPlayers.Players[AoWCombatMap.FCurrentCombatPlayer].FLastY := FUnit.FUnitHS.Yhx;
         end;
       end;
     end;

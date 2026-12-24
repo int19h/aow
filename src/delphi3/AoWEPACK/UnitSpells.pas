@@ -58,133 +58,149 @@ type
 
   { THaste (instance size 68, VMT 557E5534) }
   THaste = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TStoneSkin (instance size 68, VMT 557E5664) }
   TStoneSkin = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TEnchantWeapon (instance size 68, VMT 557E579C) }
   TEnchantWeapon = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TFreeMovement (instance size 68, VMT 557E58DC) }
   TFreeMovement = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TFury (instance size 68, VMT 557E5A1C) }
   TFury = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TRemedy (instance size 68, VMT 557E5B4C) }
   TRemedy = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { THealingWater (instance size 68, VMT 557E5C7C) }
   THealingWater = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { THolyChampion (instance size 68, VMT 557E5DBC) }
   THolyChampion = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TUnholyChampion (instance size 68, VMT 557E5EFC) }
   TUnholyChampion = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TConcealment (instance size 68, VMT 557E603C) }
   TConcealment = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TFireAura (instance size 68, VMT 557E617C) }
   TFireAura = class(TUnitSpell)
+  protected
+    function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
+    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
+    function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
-    function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
-    function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
   end;
 
   { TWaterWalking (instance size 68, VMT 557E62B4) }
   TWaterWalking = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TWindWalking (instance size 68, VMT 557E63F4) }
   TWindWalking = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TLiquidForm (instance size 68, VMT 557E6534) }
   TLiquidForm = class(TUnitSpell)
+  protected
+    function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
+    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
+    function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); override;
-    function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
-    function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
   end;
 
   { TBless (instance size 68, VMT 557E666C) }
   TBless = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TDarkGift (instance size 68, VMT 557E679C) }
   TDarkGift = class(TUnitSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ExecuteSpell(Source, Target: TAbstractUnit; Mana: Integer; var Data: TUnitSpellData): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TCosmeticSurgerySpellCaster (instance size 28, VMT 557E68D4):
@@ -1046,11 +1062,11 @@ begin
     Target.ListEnchantments(Enchantments);
     for I := Enchantments.GetCount - 1 downto 0 do
     begin
-      Chance := Enchantments.GetEnchantments(I).DispelChance(GetDispelMana(Source));
+      Chance := Enchantments.Enchantments[I].DispelChance(GetDispelMana(Source));
       if Chance > AoWHSMap.Random(100) then
       begin
         Inc(Count);
-        Enchantments.GetEnchantments(I).Dispel;
+        Enchantments.Enchantments[I].Dispel;
       end;
     end;
     if Source.FPlayer = AoWHSMap.FSeatedPlayer then

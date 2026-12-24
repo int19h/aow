@@ -1,13 +1,15 @@
 { Interface declaration run owned by P1. }
   { TStructureAIPA (instance size 28, VMT 5571999C) }
   TStructureAIPA = class(TAIPlayerAction)
-  public
+  private
     FPhase: Integer; { $14; 557626E3 }
     FStructureIDs: TIntegerList; { $18 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate: Boolean; override;
     function Process: Boolean; override;
+  protected
+    function Activate: Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
   end;
   { TStructurePhase1AIPA (instance size 28, VMT 55719A78) }
   TStructurePhase1AIPA = class(TStructureAIPA)

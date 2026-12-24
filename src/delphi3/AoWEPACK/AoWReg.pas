@@ -117,8 +117,8 @@ resourcestring AgeOfWondersMapStr = 'Age Of Wonders Map'; const ID_AOWAPP: TGUID
   end;
 
 function ValidAoWCD(Drive: Char): Boolean;
-function AoWCDInserted: Boolean;
-function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Boolean;
+function AoWCDInserted: Char;
+function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Char;
 
 
 
@@ -821,39 +821,39 @@ begin
   else Result := False;
 end;
 
-function AoWCDInserted: Boolean;
-{ Reconstructed retail drive scan (A:..Z:); the shipped binary overwrites the
-  56-byte loop body after linking with MOV BL, 1 and 54 NOPs. }
+function AoWCDInserted: Char;
+{ The drive letter of the CD, or #0. Reconstructed retail drive scan (A:..Z:); the shipped
+  binary overwrites the 56-byte loop body after linking with MOV BL, 1 and 54 NOPs. }
 var
   Drives: DWORD;
   I: Integer;
   Drive: Char;
 begin
-  Result := False;
-  Drives := GetLogicalDrives;
-  for I := 0 to 25 do
+  Result := #0;
+  Drives := GetLogicalDrives; I := 0;
+  while (Result = #0) and (I < 26) do
   begin
-    if (Drives and 1) <> 0 then
+    if Drives and (1 shl I) <> 0 then
     begin
       Drive := Char(Ord('A') + I);
-      Result := Result or ValidAoWCD(Drive);
+      if ValidAoWCD(Drive) then Result := Drive;
     end;
-    Drives := Drives shr 1;
+    Inc(I);
   end;
 end;
 
-function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Boolean;
+function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Char;
 var
   Msg: string;
   Cancel: Boolean;
 begin
   Msg := FirstMessage;
-  Result := False;
+  Result := #0;
   Cancel := False;
-  while not Result and not Cancel do
+  while (Result = #0) and not Cancel do
   begin
     Result := AoWCDInserted;
-    if not Result then
+    if Result = #0 then
     begin
       Cancel := MessageDlg(Msg, mtInformation, [mbOK, mbCancel], 0) = mrCancel;
       Msg := RetryMessage;

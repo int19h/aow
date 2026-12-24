@@ -74,7 +74,7 @@ begin
   for I := 0 to FUnits.Count - 1 do
   begin
     Resource := FEvent.FArmyView.GetUnit(FUnits[I]).GetUnitGFXResourceIndex;
-    if Resource <> -1 then AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Resource).Release;
+    if Resource <> -1 then AoWHSSet.FUnitGFXResources.UnitGFXResource[Resource].Release;
   end;
   Notify := FOnClose; Event := FEvent;
   FOnClose := nil; FEvent := nil;
@@ -103,7 +103,7 @@ begin
       begin
         FUnits.Add(I);
         Image := Log.FArmyView.GetUnit(I).GetUnitGFXResourceIndex;
-        if Image <> -1 then AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Image).AddRef;
+        if Image <> -1 then AoWHSSet.FUnitGFXResources.UnitGFXResource[Image].AddRef;
       end;
     ArmyEventWin.Visible := True;
     FFrame := 0;
@@ -132,9 +132,9 @@ begin
     Event.FArmyView.GetUnit(FUnits[Index]).ShowEx(X, Y, SD, Info);
     if Frame = 5 then
       if Event.FArmyView.GetUnit(FUnits[Index]).GetHitPoints <> 0 then
-        AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Event.FArmyView.GetUnit(FUnits[Index]).GetUnitGFXResourceIndex).FSFXLibraries[3].Play(0)
+        AoWHSSet.FUnitGFXResources.UnitGFXResource[Event.FArmyView.GetUnit(FUnits[Index]).GetUnitGFXResourceIndex].FSFXLibraries[3].Play(0)
       else
-        AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Event.FArmyView.GetUnit(FUnits[Index]).GetUnitGFXResourceIndex).FSFXLibraries[4].Play(0);
+        AoWHSSet.FUnitGFXResources.UnitGFXResource[Event.FArmyView.GetUnit(FUnits[Index]).GetUnitGFXResourceIndex].FSFXLibraries[4].Play(0);
     if Frame > 5 then
     begin
       ShowDamageIcon(X, Y + 8, SD, Event.FDamageValues[FUnits[Index]], TDamageType(Event.FDamageTypes[FUnits[Index]]));

@@ -255,7 +255,7 @@ begin
   C := AoWEngine.FCampaign;
   ResetSelection;
   C.FTransferSettings.SetupSelection(AoWEngine.StartupDirectory + 'Scenario\Campaign\' +
-    C.FScenarios.GetScenario(C.FNextScenarioID).FFileName);
+    C.FScenarios.Scenario[C.FNextScenarioID].FFileName);
   if C.FTransferSettings.FTransferPointsMax > 0 then
   begin
     GoldSlider.Max := C.FTransferSettings.FTransferGoldMax;
@@ -389,7 +389,7 @@ var
   R: TRect;
 begin
   S := AoWEngine.FCampaign.FTransferSettings;
-  Obj := S.FHeroes.GetHero(FLeftHero + Sender.Tag);
+  Obj := S.FHeroes.Hero[FLeftHero + Sender.Tag];
   if Obj <> nil then
   begin
     with TAOWCheckBox(Sender) do
@@ -419,7 +419,7 @@ begin
   S := AoWEngine.FCampaign.FTransferSettings;
   if FRightHero + Sender.Tag < S.FSelectedHeroes.Count then
   begin
-  Obj := S.FHeroes.GetHero(S.FSelectedHeroes[FRightHero + Sender.Tag]);
+  Obj := S.FHeroes.Hero[S.FSelectedHeroes[FRightHero + Sender.Tag]];
   if Obj <> nil then
   begin
     with TAOWCheckBox(Sender) do

@@ -919,8 +919,8 @@ var
 begin
   for I := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetCount - 1 do
     for J := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetCount - 1 do
-      AoWHSSet.FUnitGFXResources.GetUnitGFXResource(
-        AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetUnit(J).GetUnitGFXResourceIndex).AddRef;
+      AoWHSSet.FUnitGFXResources.UnitGFXResource[
+        AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetUnit(J).GetUnitGFXResourceIndex].AddRef;
 end;
 
 procedure TRealmWin.T4PnlHide(Sender: TObject);
@@ -929,8 +929,8 @@ var
 begin
   for I := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetCount - 1 do
     for J := 0 to AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetCount - 1 do
-      AoWHSSet.FUnitGFXResources.GetUnitGFXResource(
-        AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetUnit(J).GetUnitGFXResourceIndex).Release;
+      AoWHSSet.FUnitGFXResources.UnitGFXResource[
+        AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FArmies.GetArmy(I).GetUnit(J).GetUnitGFXResourceIndex].Release;
 end;
 
 procedure TRealmWin.OverWindowShow;

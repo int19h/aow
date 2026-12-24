@@ -353,15 +353,15 @@ procedure TCombatPredictor.SetupCombat(A1: Byte);
 var I: Integer; U: TCombatPredictorUnit;
 begin
   TList(FActiveUnits).Clear;
-  if TCombatPredictorSide(FSides[0]).F_CombatPredictorSide_10[0] <> 0 then
+  if TCombatPredictorSide(FSides[0]).FStrengthChanged then
   begin
     for I := TList(FSides[1]).Count - 1 downto 0 do TCombatPredictorUnit(TList(FSides[1]).List^[I]).InvalidateTargets;
-    TCombatPredictorSide(FSides[0]).F_CombatPredictorSide_10[0] := 0;
+    TCombatPredictorSide(FSides[0]).FStrengthChanged := False;
   end;
-  if TCombatPredictorSide(FSides[1]).F_CombatPredictorSide_10[0] <> 0 then
+  if TCombatPredictorSide(FSides[1]).FStrengthChanged then
   begin
     for I := TList(FSides[0]).Count - 1 downto 0 do TCombatPredictorUnit(TList(FSides[0]).List^[I]).InvalidateTargets;
-    TCombatPredictorSide(FSides[1]).F_CombatPredictorSide_10[0] := 0;
+    TCombatPredictorSide(FSides[1]).FStrengthChanged := False;
   end;
   for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).ResetRoundTargets;
   for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).SetupRoundTargets(Byte(A1));
@@ -475,7 +475,7 @@ begin
     begin
       if TCombatPredictorUnitList(FSides[U.FSide]).GetUnits(J) = FWall then FWall := nil;
       TList(FSides[U.FSide]).Delete(J);
-      TCombatPredictorSide(FSides[U.FSide]).F_CombatPredictorSide_10[0] := 1;
+      TCombatPredictorSide(FSides[U.FSide]).FStrengthChanged := True;
       { Original adds strength when deleting a unit. }
       for D := Low(TDamageType) to High(TDamageType) do
         Inc(TCombatPredictorSide(FSides[U.FSide]).FStrength[D], TAbstractUnit(A1).GetStrength(D));
@@ -494,7 +494,7 @@ begin
   U.FBehindWall := A3;
   TList(FAllUnits).Add(U);
   TList(FSides[A2]).Add(U);
-  TCombatPredictorSide(FSides[A2]).F_CombatPredictorSide_10[0] := 1;
+  TCombatPredictorSide(FSides[A2]).FStrengthChanged := True;
   for D := Low(TDamageType) to High(TDamageType) do
     Inc(TCombatPredictorSide(FSides[A2]).FStrength[D], TAbstractUnit(A1).GetStrength(D));
   FInvalid := 1;

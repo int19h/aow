@@ -25,7 +25,7 @@ type
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function GetLoc: Integer; override;
+    function GetLoc: TXYL; override;
     class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
     function GetRecruitableUnits(Phase: Integer; Units, Recruitable: TUnitList): Boolean; override;
@@ -33,17 +33,18 @@ type
 
   { TPassiveAGC (instance size 368, VMT 557DA028) }
   TPassiveAGC = class(TAIGroupControl)
-  public
-    procedure ProcessStates; override;
+  protected
     procedure CombinePassiveGroups;
+    procedure ProcessStates; override;
   end;
 
   { TFortifyAG (instance size 80, VMT 557DA118) }
   TFortifyAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -57,7 +58,7 @@ type
     FTargetSelector: TAIGroupTargetSelector; { $17C }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
     procedure ProcessStates; override;
     function Split: Boolean; override;
     function FortifyCity: TCity;
@@ -69,38 +70,42 @@ type
 
   { TSuicidalAG (instance size 80, VMT 557DA358) }
   TSuicidalAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
   { TSuicidalAGC (instance size 368, VMT 557DA4A8) }
   TSuicidalAGC = class(TAIGroupControl)
-  public
+  protected
     procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+  public
     procedure ProcessStates; override;
   end;
 
   { TTransportAG (instance size 80, VMT 557DA5A0) }
   TTransportAG = class(TAIGroup)
-  public
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
+  protected
     class function GroupControlClass: TAIGroupControlClass; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
   { TTransportAGC (instance size 368, VMT 557DA6F8) }
   TTransportAGC = class(TAIGroupControl)
-  public
+  protected
     procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
-    procedure ProcessStates; override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
     procedure SetupME; override;
+  public
+    procedure ProcessStates; override;
   end;
 
 
@@ -122,14 +127,14 @@ begin Result := gbPassive; end;
 class function TPassiveAG.GroupControlClass: TAIGroupControlClass;
 begin Result := TPassiveAGC; end;
 
-function TPassiveAG.GetLoc: Integer;
-var
-  Location: TXYL;
+function TPassiveAG.GetLoc: TXYL;
 begin
-  if FTargetMode = Byte(gdmCustom) then Location := FTargetXYL
-  else Location.XYL := inherited GetLoc;
-  Result := Location.XYL;
+  if FTargetMode = Byte(gdmCustom) then Result := FTargetXYL
+  else Result := inherited GetLoc;
 end;
+
+
+
 
 function TPassiveAG.GetRecruitableUnits(Phase: Integer; Units, Recruitable: TUnitList): Boolean;
 var
@@ -138,7 +143,7 @@ var
   I: Integer;
   AUnit: TAbstractUnit;
 begin
-  Location.XYL := GetLoc;
+  Location := GetLoc;
   Result := False;
   Selector := TGroupDefenseSelector.Create;
   Selector.Execute(Self, Location.X, Location.Y, Location.L, Units);
@@ -168,14 +173,14 @@ var
   Group: TAIGroup;
 begin
   Player := AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer);
-  Location.XYL := FGroup.GetLoc;
+  Location := FGroup.GetLoc;
   for I := Player.FAIGroups.Count - 1 downto 0 do
   begin
     Group := Player.FAIGroups.GetGroups(I);
     if (FGroup.FGroupID <> Group.FGroupID) and
       (Group.ClassID = $21458) and (FGroup.FIndependentRelation = Group.FIndependentRelation) then
     begin
-      OtherLocation.XYL := Group.GetLoc;
+      OtherLocation := Group.GetLoc;
       if (Location.L = OtherLocation.L) and
         (dHXtoRad(Location.X, Location.Y, OtherLocation.X, OtherLocation.Y) <= 1) then
         FGroup.AddUnits(Group);
@@ -195,7 +200,7 @@ begin
     0:
       begin
         CombinePassiveGroups;
-        Location.XYL := FGroup.GetLoc;
+        Location := FGroup.GetLoc;
         Selector := TGroupDefenseSelector.Create;
         Selector.Execute(FGroup, Location.X, Location.Y, Location.L, nil);
         if (Selector.FDefenders.Count <> FGroup.Count) and (FGroup.FPlayer <> 0) then
@@ -262,7 +267,7 @@ end;
 function TFortifyAGC.Split: Boolean;
 begin Result := False; end;
 
-procedure TFortifyAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TFortifyAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   case TAIGroupTargetFinder(Sender).FSelector.FTargetInfo.Mode of
     tmFortify: inherited TargetFoundEvent(Sender, Target, SearchDone);
@@ -318,9 +323,9 @@ begin
   Statistics := AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer).FStatistics;
   if Statistics.FTurnInfo.Count > 0 then
   begin
-    Half := Statistics.FTurnInfo.GetTurnInfo(Statistics.FTurnInfo.Count - 1).FArmyStrength shr 1;
+    Half := Statistics.FTurnInfo.TurnInfo[Statistics.FTurnInfo.Count - 1].FArmyStrength shr 1;
     if Half < FRequiredStrength then FRequiredStrength := Half;
-    Strength := Round(Statistics.FTurnInfo.GetTurnInfo(Statistics.FTurnInfo.Count - 1).FArmyStrength * 0.1);
+    Strength := Round(Statistics.FTurnInfo.TurnInfo[Statistics.FTurnInfo.Count - 1].FArmyStrength * 0.1);
     if Strength > 50000 then Strength := 50000;
     if AoWHSMap.FDay < 10 then Strength := Round(Strength * AoWHSMap.FDay * 0.1);
     if Strength > FRequiredStrength then FRequiredStrength := Strength;
@@ -724,7 +729,7 @@ begin Result := gbSuicidal; end;
 class function TSuicidalAG.GroupControlClass: TAIGroupControlClass;
 begin Result := TSuicidalAGC; end;
 
-procedure TSuicidalAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TSuicidalAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   SetupCP(Target);
   if FCombatPredictor.Execute in [crVictory, crDefeat, crNoDefenders] then
@@ -796,7 +801,7 @@ begin Result := gbTransport; end;
 class function TTransportAG.GroupControlClass: TAIGroupControlClass;
 begin Result := TTransportAGC; end;
 
-procedure TTransportAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TTransportAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   SetupCP(Target);
   if FCombatPredictor.Execute in [crVictory, crDefeat, crNoDefenders] then

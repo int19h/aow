@@ -47,15 +47,16 @@ type
   TCaveResource = class(TStructureResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
   { TEnterCaveEventLog (instance size 44, VMT 557B335C): +$28 FCave. }
   TEnterCaveEventLog = class(TMessageEventLog)
-  public
+  private
     FCave: TCave;
+  public
     function Yes: Boolean; override;
     function No: Boolean; override;
   end;

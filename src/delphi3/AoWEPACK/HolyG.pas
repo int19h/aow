@@ -53,10 +53,11 @@ type
 
   { THolyGroundSpellTE (instance size 36, VMT 557C7C40) }
   THolyGroundSpellTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure CreateHolyGround(Caster: TAbstractUnit);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure CreateHolyGround(Caster: TAbstractUnit);
   end;
 
   { THolyGroundSpell (instance size 60, VMT 557C7D1C) }

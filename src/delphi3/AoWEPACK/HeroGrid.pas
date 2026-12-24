@@ -111,7 +111,7 @@ end;
 function THeroGrid.GetHero(Index: Integer): THero;
 begin
   { Original checks only the upper bound. }
-  if Index < FIndices.Count then Result := FHeroes.GetHero(FIndices[Index])
+  if Index < FIndices.Count then Result := FHeroes.Hero[FIndices[Index]]
   else Result := nil;
 end;
 
@@ -120,7 +120,7 @@ var
   Index: Integer;
 begin
   Index := ImageIndex(Col, Row);
-  if Index < FIndices.Count then Result := FHeroes.GetHero(FIndices[Index])
+  if Index < FIndices.Count then Result := FHeroes.Hero[FIndices[Index]]
   else Result := nil;
 end;
 
@@ -139,15 +139,15 @@ end;
 procedure THeroGrid.SortHeroes(Mode: THeroSortMode);
 function HeroGridCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PHeroView(SortHeroList.GetHero(A))^.Name, PHeroView(SortHeroList.GetHero(B))^.Name);
+  Result := CompareText(PHeroView(SortHeroList.Hero[A])^.Name, PHeroView(SortHeroList.Hero[B])^.Name);
   { Original uses object addresses to break ties. }
-  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
+  if Result = 0 then Result := Integer(SortHeroList.Hero[A]) - Integer(SortHeroList.Hero[B]);
 end;
 
 function HeroGridCompareLevel(A, B: Integer): Integer;
 begin
-  Result := (SortHeroList.GetHero(A)).GetLevel - (SortHeroList.GetHero(B)).GetLevel;
-  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
+  Result := (SortHeroList.Hero[A]).GetLevel - (SortHeroList.Hero[B]).GetLevel;
+  if Result = 0 then Result := Integer(SortHeroList.Hero[A]) - Integer(SortHeroList.Hero[B]);
 end;
 
 begin
@@ -170,8 +170,8 @@ begin
   if List <> nil then
   begin
     for I := 0 to List.Count - 1 do
-      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(FHeroes.GetHero(I))^.Hidden then
-        if not FUnplacedOnly or (FHeroes.GetHero(I).Owner = nil) then FIndices.Add(I);
+      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(FHeroes.Hero[I])^.Hidden then
+        if not FUnplacedOnly or (FHeroes.Hero[I].Owner = nil) then FIndices.Add(I);
     Count := FIndices.Count;
   end;
   SortHeroes(FSort);
@@ -207,7 +207,7 @@ procedure THeroGrid.DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; AState: 
 var
   Index, H: Integer;
   Text: string;
-  ClipR, R, SourceR, DrawR: TRect;
+  ClipR, R, SourceR: TRect;
   Hero: THero;
   Image: TLibraryImage;
   Region: HRGN;
@@ -218,12 +218,12 @@ begin
     Index := ImageIndex(ACol, ARow);
     if Index < FIndices.Count then
     begin
-      Hero := FHeroes.GetHero(FIndices[Index]);
+      Hero := FHeroes.Hero[FIndices[Index]];
       R := ARect;
       R.Left := R.Left; R.Top := R.Top;
       R.Right := R.Left + H - 6; R.Bottom := R.Bottom;
       if Hero.GetFace <> nil then
-        BltLibraryImage(Canvas, Hero.GetFace, R, bmStretch, 100, 100, 0, Color, False, DrawR);
+        BltLibraryImage(Canvas, Hero.GetFace, R, bmStretch, 100, 100, 0, Color, False);
       R := ARect;
       R.Left := R.Left + H - 6;
       Canvas.Brush.Color := clBtnFace;
@@ -242,7 +242,7 @@ begin
         SourceR.Top := 0;
         SourceR.Bottom := Image.Height;
         SourceR.Right := Image.Width;
-        BltLibraryImage(Canvas, Image, R, bmCenter, 100, 100, clBtnFace, clBtnFace, False, DrawR);
+        BltLibraryImage(Canvas, Image, R, bmCenter, 100, 100, clBtnFace, clBtnFace, False);
         Region := CreateRectRgnIndirect(ClipR);
         SelectObject(Canvas.Handle, Region);
         if not DeleteObject(Region) then raise Exception.Create('Ooohps');

@@ -109,15 +109,17 @@ type
   { TTwinkleAnimation: size $54; $3C sequence, $40 particle count, $44 radius,
     $48 lifetime, $4C random start delay, $50 mode. VMT 557FB340. }
   TTwinkleAnimation = class(TAnimation)
-  public
+  private
     FImageSequence: TImageSequence; { $3C }
     FCount: Integer; { $40 }
     FRadius: Integer; { $44 }
     FDuration: Integer; { $48 }
     FStartDelay: Integer; { $4C }
     FMode: TTwinkleMode; { $50 }
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
     procedure Setup(Sequence: TImageSequence; Mode: TTwinkleMode; Count, Radius, Duration, StartDelay: Integer);
   end;
 

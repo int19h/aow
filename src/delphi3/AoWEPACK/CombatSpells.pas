@@ -136,9 +136,10 @@ type
 
   { TTurnUndeadSpellCA (instance size 32, VMT 557F41D0) }
   TTurnUndeadSpellCA = class(TCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TTurnUndead (instance size 64, VMT 557F42C8):
@@ -152,17 +153,19 @@ type
 
   { TFastCombatHighPrayerCA (instance size 32, VMT 557F43DC) }
   TFastCombatHighPrayerCA = class(TMultiTargetCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
     procedure Generate(A1: TCombatObject);
   end;
 
   { TTacticalCombatHighPrayerCA (instance size 28, VMT 557F44D0) }
   TTacticalCombatHighPrayerCA = class(TExclusiveCombatSpellCA)
+  private
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { THighPrayer (instance size 64, VMT 557F45CC):
@@ -171,10 +174,10 @@ type
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
     procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
     function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
     procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
   end;
 
   { TDeathRay (instance size 64, VMT 557F46E0):
@@ -193,9 +196,10 @@ type
 
   { TMindDecayCA (instance size 28, VMT 557F4908) }
   TMindDecayCA = class(TExclusiveCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TMindDecay (instance size 64, VMT 557F49E8):
@@ -222,9 +226,10 @@ type
 
   { TSlowCA (instance size 28, VMT 557F4D2C) }
   TSlowCA = class(TExclusiveCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TSlow (instance size 64, VMT 557F4E00):
@@ -238,18 +243,20 @@ type
 
   { TEntangleSpellCA (instance size 28, VMT 557F4F08) }
   TEntangleSpellCA = class(TExclusiveCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TEntangle (instance size 64, VMT 557F4FF0):
     inherited $34 combat statistics, $3C damage mode. }
   TEntangle = class(TCombatSpell)
+  protected
+    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
   end;
 
   { TTremors (instance size 64, VMT 557F5100):
@@ -354,9 +361,10 @@ type
 
   { TFastCombatTerrorCA (instance size 32, VMT 557F5FF4) }
   TFastCombatTerrorCA = class(TMultiTargetCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
     procedure Generate(A1: TCombatObject);
   end;
 
@@ -410,32 +418,36 @@ type
 
   { TRecallSpiritCA (instance size 28, VMT 557F662C): inherited $0C source ID, $0D target ID, $10 mana, $14 success, $18 spell ID. }
   TRecallSpiritCA = class(TExclusiveCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TRecallSpirit (instance size 64, VMT 557F6710): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TRecallSpirit = class(TCombatSpell)
+  protected
+    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
   end;
 
   { TAnimateDeadCA (instance size 28, VMT 557F6828): inherited $0C source ID, $0D target ID, $10 mana, $14 success, $18 spell ID. }
   TAnimateDeadCA = class(TExclusiveCombatSpellCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TAnimateDead (instance size 64, VMT 557F690C): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TAnimateDead = class(TCombatSpell)
+  protected
+    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
   end;
 
 procedure RegisterCombatSpells(Engine: TAoWEngine);
@@ -764,7 +776,7 @@ begin
   Hero := TCombatUnit(A1.FSource).FUnit;
   if (Hero is THero) and THero(Hero).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
   begin
-    Distance := A1.FCombat.GetRoundDistance;
+    Distance := TFastCombat(A1.FCombat).GetRoundDistance;
     if FCombatInfo.Range = -1 then Inc(Distance, 8)
     else if FCombatInfo.Range >= 12 then Inc(Distance, 4)
     else if FCombatInfo.Range >= 8 then Inc(Distance, 2);
@@ -780,7 +792,7 @@ begin
           Command := TSpellCC.Create(52);
           Command.FTarget := A1.FTargetSide.GetObjects(I);
           Command.FMoveCost := 1;
-          Command.FSpellID := FSpellID;
+          Command.SpellID := FSpellID;
           Command.FExpectedDV := DVtoDEV(Values.SourceDamage, Values.TargetDamage, A1.FSource, Target);
           A1.Add(Command);
         end;
@@ -1045,7 +1057,7 @@ begin
     Command := TSpellCC.Create(52);
     Command.FTarget := nil;
     Command.FMoveCost := 1;
-    Command.FSpellID := FSpellID;
+    Command.SpellID := FSpellID;
     Command.FExpectedDV := Value;
     A1.Add(Command);
   end;
@@ -1806,7 +1818,7 @@ begin
     Command := TSpellCC.Create(52);
     Command.FTarget := nil;
     Command.FMoveCost := 1;
-    Command.FSpellID := FSpellID;
+    Command.SpellID := FSpellID;
     Command.FExpectedDV := Value;
     A1.Add(Command);
   end;
@@ -1962,7 +1974,7 @@ begin
     Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
     Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
     NewUnit := TUnit.Create(nil);
-    NewUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(130));
+    NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[130]);
     NewUnit.SetPlayer(Source.FUnit.FPlayer);
     NewUnit.ExpandAbility(130);
     NewUnit.Activate;
@@ -2033,7 +2045,7 @@ begin
     Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
     Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
     NewUnit := TUnit.Create(nil);
-    NewUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(201));
+    NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[201]);
     NewUnit.SetPlayer(Source.FUnit.FPlayer);
     NewUnit.ExpandAbility(130);
     NewUnit.Activate;

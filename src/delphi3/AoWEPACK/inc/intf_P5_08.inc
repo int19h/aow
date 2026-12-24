@@ -74,11 +74,13 @@
 
   { TAoWCampaignScenarioList (instance size 12, VMT 55723CFC) }
   TAoWCampaignScenarioList = class(TENode)
-  public
+  protected
     function GetScenario(Index: Integer): TAoWCampaignScenario;
+  public
     function CreateUniqueID: Integer;
     function IndexOfID(ID: Integer): Integer;
     function FindID(ID: Integer): TAoWCampaignScenario;
+    property Scenario[Index: Integer]: TAoWCampaignScenario read GetScenario; default;
   end;
 
   TCampaignAutoSaveType = (casScenarioFinished);  { ot=1 }
@@ -164,9 +166,11 @@
 
   { TDiplomaticActionList (instance size 12, VMT 55724038) }
   TDiplomaticActionList = class(TEReferenceNode)
-  public
+  private
     function GetDiplomaticActions(Index: Integer): TDiplomaticAction;
+  public
     function FindLastAction(Action: TDiplomaticActionType; Reaction: TDiplomaticActionReaction; Source, Target, Other: Shortint): TDiplomaticAction;
+    property DiplomaticActions[Index: Integer]: TDiplomaticAction read GetDiplomaticActions; default;
   end;
 
   { TDiplomaticActionTE (instance size $18, VMT 55724144): $10 Operation, $14 Action. }

@@ -43,13 +43,15 @@ type
 
   { TCityWallResource (instance size 76, VMT 004051B4) }
   TCityWallResource = class(TCombatILTerrainResource)
-  public
+  private
     FDirection: Byte; { $48 }
-    F_CityWallResource_49: array[0..2] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    property Direction: Byte read FDirection write FDirection;
   end;
 
   { TCityWallDoor (instance size 48, VMT 004052AC) }

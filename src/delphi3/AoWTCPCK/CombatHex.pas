@@ -26,7 +26,7 @@ type
     procedure NeighbourTerrainChanged(HN: Integer; const Info: HSEngine.THSTerrainInfo); override;
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     procedure UpdateTransitions; override;
     procedure UpdateTransition(Side: Byte);
   end;
@@ -45,18 +45,20 @@ type
 
   { TWaterCombatHexagon (instance size 32, VMT 004036A8) }
   TWaterCombatHexagon = class(TAoWWaterHexagon)
+  protected
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
   public
     class function ClassID: Integer; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
   end;
 
   { TWaterCombatHexagonResource (instance size 56, VMT 00403854) }
   TWaterCombatHexagonResource = class(TAoWWaterHexagonResource)
+  protected
+    function GetHexagonControl: HSEngine.THexagonControl; override;
   public
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    function GetHexagonControl: HSEngine.THexagonControl; override;
   end;
 
 procedure RegisterCombatHexagon(AEngine: TEngine);
@@ -70,7 +72,7 @@ const
 class function TCombatHexagon.ClassID: Integer;
 begin Result := $220500; end;
 
-function TCombatHexagon.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TCombatHexagon.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 procedure TCombatHexagon.UpdateTransition(Side: Byte);
@@ -213,7 +215,7 @@ begin
   if Result = nil then Result := inherited GetCellImage;
 end;
 
-function TWaterCombatHexagon.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TWaterCombatHexagon.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 class function TWaterCombatHexagon.ClassID: Integer;

@@ -424,7 +424,7 @@ end;
 
 procedure ShowCityInfo(Dialog: TIWindow; Structure: TCity);
 var
-  UnitObject: TUnit;
+  UnitObject: TAbstractUnit;
   Reason: string;
 begin
   ResetStructureInfo(Dialog); SetStructureHeader(Dialog, Structure);
@@ -481,7 +481,7 @@ end;
 
 procedure ShowProductionInfo(Dialog: TIWindow; Structure: TProductionPlace);
 var
-  UnitObject: TUnit;
+  UnitObject: TAbstractUnit;
   Reason: string;
 begin
   ResetStructureInfo(Dialog); SetStructureHeader(Dialog, Structure);

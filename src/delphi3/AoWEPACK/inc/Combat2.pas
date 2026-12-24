@@ -864,12 +864,12 @@ begin
   end;
 end;
 
-function CreateDamageCA(Source, Target: TCombatObject; Damage: Integer; Defensive: Boolean; DamageTypes: TDamageTypes): TDamageCA;
+function CreateDamageCA(Source, Target: TCombatObject; Attack, Damage: Integer; DamageTypes: TDamageTypes): TDamageCA;
 var
   Action: TDamageCA;
 begin
   Action := TDamageCA.Create(nil);
-  Action.Generate(Source, Target, Shortint(Damage), Shortint(Defensive), DamageTypes);
+  Action.Generate(Source, Target, Shortint(Attack), Shortint(Damage), DamageTypes);
   Result := Action;
 end;
 
@@ -879,11 +879,11 @@ begin Result := $202B2; end;
 procedure TDamageEffectCA.ReadWrite(Stream: Engine.TEStorageStream);
 begin inherited ReadWrite(Stream); Stream.rwData(FDamageType, 1, $0F); end;
 
-procedure TDamageEffectCA.Initialize(A1: Byte; A2: Byte; A3: Byte; A4: Boolean);
+procedure TDamageEffectCA.Initialize(A1: Byte; A2: Byte; A3: TDamageType; A4: Boolean);
 begin
   FSourceID := A1;
   FTargetID := A2;
-  FDamageType := TDamageType(A3);
+  FDamageType := A3;
   if A4 then FMode := FMode + [smDefensive];
 end;
 

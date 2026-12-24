@@ -107,11 +107,11 @@ begin
   if (FUnits <> nil) and (Index < FUnits.Count) and (FUnits.GetUnit(Index) <> nil) then
   begin
     GFXIndex := FUnits.GetUnit(Index).GetUnitGFXResourceIndex;
-    AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
-    Sequence := AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
+    AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].AddRef;
+    Sequence := AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].FSequences.GetImageSequence(2);
     if Sequence <> nil then
       BltImageSequence(Sequence, Canvas.Handle, 8, 16, ARect, 0, $610000);
-    AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
+    AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].Release;
     if FShowUnitLevel then
     begin
       Level := IntToStr(FUnits.GetUnit(Index).GetUnitLevel);
@@ -144,7 +144,7 @@ begin
       if FSelectionControl.FSelectedUnitIndex <> -1 then
       begin
         AUnit := TUnit.Create(nil);
-        AUnit.SetUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FSelectionControl.FSelectedUnitIndex));
+        AUnit.SetUnitResource(AoWE.AoWHSSet.FUnitResources.UnitResource[FSelectionControl.FSelectedUnitIndex]);
         if FUnits.CanAddUnit(AUnit) then
         begin
           FUnits.AddUnit(AUnit);

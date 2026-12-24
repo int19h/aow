@@ -36,10 +36,12 @@
 
   { TUnitGFXResourceList (instance size 20, VMT 5570EB68) }
   TUnitGFXResourceList = class(TEResourceList)
+  private
+    function GetUnitGFXResource(Index: Integer): TUnitGFXResource;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetUnitGFXResource(Index: Integer): TUnitGFXResource;
     procedure CreateUnitGFXSelectionList(List: TStrings);
+    property UnitGFXResource[Index: Integer]: TUnitGFXResource read GetUnitGFXResource; default;
   end;
 
   { TAoWMapObjectEditor (instance size 8, VMT 5570EC78) }

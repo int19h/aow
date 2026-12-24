@@ -165,12 +165,12 @@ begin
     if FMaxTurns < Stats.FTurnInfo.GetCount then FMaxTurns := Stats.FTurnInfo.GetCount;
     for J := 0 to Stats.FTurnInfo.GetCount - 1 do
     begin
-      if FMaxArmies < Stats.FTurnInfo.GetTurnInfo(J).FArmyStrength then FMaxArmies := Stats.FTurnInfo.GetTurnInfo(J).FArmyStrength;
-      if FMaxGold < Stats.FTurnInfo.GetTurnInfo(J).FGold then FMaxGold := Stats.FTurnInfo.GetTurnInfo(J).FGold;
-      if FMaxMana < Stats.FTurnInfo.GetTurnInfo(J).FMana then FMaxMana := Stats.FTurnInfo.GetTurnInfo(J).FMana;
-      if FMaxHeroes < Stats.FTurnInfo.GetTurnInfo(J).FHeroes then FMaxHeroes := Stats.FTurnInfo.GetTurnInfo(J).FHeroes;
-      if FMaxStructures < Stats.FTurnInfo.GetTurnInfo(J).FStructures then FMaxStructures := Stats.FTurnInfo.GetTurnInfo(J).FStructures;
-      if FMaxStrength < Stats.FTurnInfo.GetTurnInfo(J).GetSuperiority then FMaxStrength := Stats.FTurnInfo.GetTurnInfo(J).GetSuperiority;
+      if FMaxArmies < Stats.FTurnInfo.TurnInfo[J].FArmyStrength then FMaxArmies := Stats.FTurnInfo.TurnInfo[J].FArmyStrength;
+      if FMaxGold < Stats.FTurnInfo.TurnInfo[J].FGold then FMaxGold := Stats.FTurnInfo.TurnInfo[J].FGold;
+      if FMaxMana < Stats.FTurnInfo.TurnInfo[J].FMana then FMaxMana := Stats.FTurnInfo.TurnInfo[J].FMana;
+      if FMaxHeroes < Stats.FTurnInfo.TurnInfo[J].FHeroes then FMaxHeroes := Stats.FTurnInfo.TurnInfo[J].FHeroes;
+      if FMaxStructures < Stats.FTurnInfo.TurnInfo[J].FStructures then FMaxStructures := Stats.FTurnInfo.TurnInfo[J].FStructures;
+      if FMaxStrength < Stats.FTurnInfo.TurnInfo[J].GetSuperiority then FMaxStrength := Stats.FTurnInfo.TurnInfo[J].GetSuperiority;
     end;
   end;
   TurnLbl.Text := TranslateRStr(TurnRStr) + ' ' + IntToStr(FMaxTurns);
@@ -221,7 +221,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).FGold);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].FGold);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxGold, R, Surface);
   Values.Free;
@@ -236,7 +236,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).FMana);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].FMana);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxMana, R, Surface);
   Values.Free;
@@ -251,7 +251,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).FHeroes);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].FHeroes);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxHeroes, R, Surface);
   Values.Free;
@@ -266,7 +266,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).FArmyStrength);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].FArmyStrength);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxArmies, R, Surface);
   Values.Free;
@@ -281,7 +281,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).FStructures);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].FStructures);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxStructures, R, Surface);
   Values.Free;
@@ -296,7 +296,7 @@ var
 begin
   Values := TIntegerList.Create;
   Info := AoWHSMap.FPlayers.GetPlayers(Player).FStatistics.FTurnInfo;
-  for I := 0 to Info.GetCount - 1 do Values.Add(Info.GetTurnInfo(I).GetSuperiority);
+  for I := 0 to Info.GetCount - 1 do Values.Add(Info.TurnInfo[I].GetSuperiority);
   DrawGraph(IntGfxMod.EndScene[AoWHSMap.FPlayers.GetPlayers(Player).FPlayerRace + 13],
     Values, FMaxTurns, FMaxStrength, R, Surface);
   Values.Free;

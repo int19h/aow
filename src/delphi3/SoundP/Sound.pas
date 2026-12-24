@@ -181,8 +181,9 @@ type
     FSubDirectory: string;
     FSkipDirectories: string;
     FEmptySFXName: string;
-    procedure SetSFXManager(Value: TSFXManager);
+  protected
     procedure SetSubDirectory(Value: string);
+    procedure SetSFXManager(Value: TSFXManager);
     function GetSFXName: string;
     procedure SetSFXName(Value: string);
   public
@@ -204,8 +205,9 @@ type
     FSubDirectory: string;
     FSkipDirectories: string;
     FEmptySFXName: string;
-    procedure SetSFXManager(Value: TSFXManager);
+  protected
     procedure SetSubDirectory(Value: string);
+    procedure SetSFXManager(Value: TSFXManager);
     function GetSFXName: string;
     procedure SetSFXName(Value: string);
   public
@@ -300,28 +302,30 @@ type
   TSFXSequence = class(TENode)
   private
     FID: Integer;
-  public
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    class function ClassID: Integer; override;
     function GetSFX(Index: Integer): TSFX;
-    function Play: TSample;
+  protected
+    procedure ReadWrite(Stream: TEStorageStream); override;
+  public
+    class function ClassID: Integer; override;
     function PlayEx(Volume: Integer; Looped: Boolean; Delay: Integer; Panning: TSamplePanning;
       CallBack: TSampleCallBack): TSample;
+    function Play: TSample;
     property ID: Integer read FID write FID;
     property SFX[Index: Integer]: TSFX read GetSFX;
   end;
 
   { Sound.TSFXLibrary (instance size 12): the sound effects (TSFXSequence children) by ID. }
   TSFXLibrary = class(TENode)
+  private
+    function GetSFXSequence(Index: Integer): TSFXSequence;
   public
     class function ClassID: Integer; override;
-    function GetSFXSequence(Index: Integer): TSFXSequence;
-    function Play(ID: Integer): TSample;
     function PlayEx(ID, Volume: Integer; Looped: Boolean; Delay: Integer;
       Panning: TSamplePanning; CallBack: TSampleCallBack): TSample;
+    function Play(ID: Integer): TSample;
     function Find(ID: Integer): TSFXSequence;
     function DoubleID: Integer;
-    property SFXSequences[Index: Integer]: TSFXSequence read GetSFXSequence;
+    property SFXSequences[Index: Integer]: TSFXSequence read GetSFXSequence; default;
   end;
 
 var

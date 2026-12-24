@@ -76,11 +76,11 @@ begin
   if (Index >= 0) and (Index < FLibrary.Count) then
   begin
     SFXList.Items.Clear;
-    FSequence := FLibrary.GetSFXSequence(Index);
+    FSequence := FLibrary.SFXSequences[Index];
     with FSequence do
     begin
       for I := 0 to Count - 1 do
-        SFXList.Items.Add(GetSFX(I).FileName);
+        SFXList.Items.Add(SFX[I].FileName);
       SFXIDEdit.Value := ID;
     end;
     SFXIDEdit.Enabled := True;
@@ -106,7 +106,7 @@ begin
     SequenceList.RowCount := FLibrary.Count + 1;
   for I := 0 to SequenceList.RowCount - 2 do
     if I < FLibrary.Count then
-      SequenceList.Cells[0, I + 1] := IntToStr(FLibrary.GetSFXSequence(I).ID)
+      SequenceList.Cells[0, I + 1] := IntToStr(FLibrary.SFXSequences[I].ID)
     else
       SequenceList.Cells[0, I + 1] := '';
   SelectSequence(SequenceList.Row - 1);
@@ -143,7 +143,7 @@ end;
 procedure TSFXLibraryEditDlg.PlaySeqClick(Sender: TObject);
 begin
   if (SequenceList.Row > 0) and (SequenceList.Row < FLibrary.Count) then
-    FLibrary.GetSFXSequence(SequenceList.Row).Play;
+    FLibrary.SFXSequences[SequenceList.Row].Play;
 end;
 
 procedure TSFXLibraryEditDlg.AddSeqClick(Sender: TObject);
@@ -180,7 +180,7 @@ begin
     with FSequence do
       if (SFXList.ItemIndex >= 0) and (Count > SFXList.ItemIndex) then
       begin
-        GetSFX(SFXList.ItemIndex).Free;
+        SFX[SFXList.ItemIndex].Free;
         SelectSequence(SequenceList.Row - 1);
       end;
 end;
@@ -223,8 +223,8 @@ begin
     Stream := TMemoryStream.Create;
     Lib := TSFXLibrary.Create(nil);
     for I := SequenceList.Selection.Top to SequenceList.Selection.Bottom do
-      if FLibrary.GetSFXSequence(I - 1) <> nil then
-        FLibrary.GetSFXSequence(I - 1).Copy(GetEngine(0)).Owner := Lib;
+      if FLibrary.SFXSequences[I - 1] <> nil then
+        FLibrary.SFXSequences[I - 1].Copy(GetEngine(0)).Owner := Lib;
     GetEngine(0).StoreEObject(Stream, Lib, nil);
     CopyStreamToClipboard(Stream, 'SFXLIBRARY');
     Lib.Free;
@@ -233,8 +233,8 @@ begin
   if ((Key = Ord('X')) or (Key = VK_DELETE)) and (ssCtrl in Shift) then
   begin
     for I := SequenceList.Selection.Bottom downto SequenceList.Selection.Top do
-      if FLibrary.GetSFXSequence(I - 1) <> nil then
-        FLibrary.GetSFXSequence(I - 1).Free;
+      if FLibrary.SFXSequences[I - 1] <> nil then
+        FLibrary.SFXSequences[I - 1].Free;
     UpdateSequenceList;
   end;
   if (Key = Ord('V')) and (ssCtrl in Shift) then
@@ -246,7 +246,7 @@ begin
       if Lib <> nil then
       begin
         for I := Lib.Count - 1 downto 0 do
-          Lib.GetSFXSequence(I).Owner := FLibrary;
+          Lib.SFXSequences[I].Owner := FLibrary;
         UpdateSequenceList;
         Lib.Free;
       end;

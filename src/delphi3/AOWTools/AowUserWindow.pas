@@ -15,8 +15,9 @@ type
 
   { TAoWUserWindow: instance size $1F4; $1EC extended drawing event. }
   TAoWUserWindow = class(TAOWWindow)
-  public
+  private
     FOnDrawSurfaceEx: TDrawSurfaceExEvent; { $1EC }
+  protected
     procedure DrawSurface(Surface: GFXE.TSurface); override;
   published
     property OnDrawSurfaceEx: TDrawSurfaceExEvent read FOnDrawSurfaceEx write FOnDrawSurfaceEx;

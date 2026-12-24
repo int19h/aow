@@ -18,6 +18,6 @@ end;
 
 function CanStartGame: Boolean;
 begin
-  Result := AoWEngine.FDemo or GuaranteeAoWCD(
-    TranslateRStr(PleaseInsertTheAoWCDRStr), TranslateRStr(PleaseInsertTheAoWCDRetryRStr));
+  Result := AoWEngine.FDemo or (GuaranteeAoWCD(
+    TranslateRStr(PleaseInsertTheAoWCDRStr), TranslateRStr(PleaseInsertTheAoWCDRetryRStr)) <> #0);
 end;

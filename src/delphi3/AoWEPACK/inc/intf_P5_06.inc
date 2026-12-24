@@ -28,23 +28,28 @@
 
   { TAIPlayerActionManager (instance size $0C, VMT 5571763C). $08 registered classes. }
   TAIPlayerActionManager = class(TEObject)
-  public
+  private
     FRegisteredClasses: TList; { $08 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
     function GetCount: Integer;
     function GetRegisteredClasses(Index: Integer): TAIPlayerActionClass;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     procedure RegisterClasses(Classes: array of TAIPlayerActionClass);
     procedure UnRegisterClasses(Classes: array of TAIPlayerActionClass);
+    property RegisteredClasses[Index: Integer]: TAIPlayerActionClass read GetRegisteredClasses; default;
+    property Count: Integer read GetCount;
   end;
 
   { TAIGroupList (instance size $0C, VMT 55717710). $08 children. }
   TAIGroupList = class(TENode)
+  private
+    function FindID(ID: Integer): TAIGroup;
   public
     function GetGroups(Index: Integer): TAIGroup;
     function IndexOfID(ID: Integer): Integer;
-    function FindID(ID: Integer): TAIGroup;
     procedure SortOnProcessPriority;
+    property Groups[Index: Integer]: TAIGroup read GetGroups; default;
   end;
 
   { TAIPlayerControl (instance size $28, VMT 5571780C).
@@ -413,11 +418,15 @@
 
   { TAdjacentArmyList: instance size $0C; $08 adjacent armies. }
   TAdjacentArmyList = class(TENode)
-  public
+  protected
     function GetAdjacentArmies(Index: Integer): TAdjacentArmy;
-    function IndexOfLoc(Location: TXYL): Integer;
     function GetSlowestArmy: Integer;
     function GetAdjacent: Boolean;
+  public
+    function IndexOfLoc(Location: TXYL): Integer;
+    property AdjacentArmies[Index: Integer]: TAdjacentArmy read GetAdjacentArmies; default;
+    property SlowestArmy: Integer read GetSlowestArmy;
+    property Adjacent: Boolean read GetAdjacent;
   end;
   { TAdjacentMEC: instance size $1C; $14 meeting point, $18 adjacent armies. }
   TAdjacentMEC = class(TAIMoveExecuterControl)
@@ -506,29 +515,33 @@
   end;
   { TGroupControlAIPA (instance size $1C). $14 group cycles, $18 group control. }
   TGroupControlAIPA = class(TAIPlayerAction)
-  public
+  private
     FGroupProcessCycles: Integer; { $14 }
     FGroupControl: TAIGroupControl; { $18 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function Priority: Integer; override;
-    function Process: Boolean; override;
+  protected
     procedure ActivateGroupControl(Group: TAIGroup);
     procedure DeactivateGroupControl;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    class function Priority: Integer; override;
+    function Process: Boolean; override;
   end;
   { TGroupControlLoopAIPA (instance size $1C). $14 group cycles, $18 group control. }
   TGroupControlLoopAIPA = class(TAIPlayerAction)
-  public
+  private
     FGroupProcessCycles: Integer; { $14 }
     FGroupControl: TAIGroupControl; { $18 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function Priority: Integer; override;
-    class function SupportedPhases: TAIPlayerProcessPhases; override;
-    function Activate: Boolean; override;
-    function Process: Boolean; override;
+  protected
     procedure ActivateGroupControl(Group: TAIGroup);
     procedure DeactivateGroupControl;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    function Activate: Boolean; override;
+    class function Priority: Integer; override;
+    class function SupportedPhases: TAIPlayerProcessPhases; override;
+    function Process: Boolean; override;
   end;
   { TAIBudget (instance size $38, VMT 55719258).
     $08 priority, $0C/$10 required gold/mana, $14/$18 upkeep, $1C days,
@@ -558,19 +571,21 @@
   { TAISavingsBudget (instance size $38, VMT 55719320). Uses TAIBudget fields. }
   TAISavingsBudget = class(TAIBudget)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
   { TAITransporterBudget (instance size $38, VMT 557193F8). Uses TAIBudget fields. }
   TAITransporterBudget = class(TAIBudget)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
   { TAIBudgetList (instance size 12, VMT 557194D8) }
   TAIBudgetList = class(TENode)
-  public
+  private
     function GetBudgets(Index: Integer): TAIBudget;
+  public
+    property Budgets[Index: Integer]: TAIBudget read GetBudgets; default;
   end;
   TBudgetExpenseMode = (bemBudget, bemBudgetThenPool, bemPoolThenBudget);  { ot=1 }
   { TAIBudgetManager (instance size $3C, VMT 55719628). $08 player, $0C budgets,
@@ -626,8 +641,8 @@
   { TBudgetManagerAIPA (instance size $14, VMT 557196F0). No new fields. }
   TBudgetManagerAIPA = class(TAIPlayerAction)
   public
-    destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;
@@ -657,10 +672,11 @@
   end;
   { TProcessEventlogAIPA (instance size $18, VMT 557198B4). $14 log index. }
   TProcessEventlogAIPA = class(TAIPlayerAction)
-  public
+  private
     FLogIndex: Integer; { $14 }
-    destructor Destroy; override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;

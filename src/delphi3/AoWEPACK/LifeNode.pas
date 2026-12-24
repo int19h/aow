@@ -16,17 +16,18 @@ type
 
   { TLifeNode (instance size 76, no added fields, VMT 557C046C) }
   TLifeNode = class(TProductionPlace)
+  protected
+    function GetMagicSphere: TMagicSphere; override;
   public
     class function ClassID: Integer; override;
-    function GetMagicSphere: TMagicSphere; override;
   end;
 
   { TLifeNodeResource (instance size 120, no added fields, VMT 557C071C) }
   TLifeNodeResource = class(TProductionPlaceResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

@@ -51,13 +51,13 @@
   TAoWHSMapKeyboardMode = (kmDefault, kmCheat);  { ot=1 }
   { TAoWHSMapKeyboard: size $14; $08 cheat text, $0C mode, $10 lock count. VMT 5570E11C. }
   TAoWHSMapKeyboard = class(TEObject)
-  public
+  private
     FCheatText: string; { $08 }
     FMode: TAoWHSMapKeyboardMode; { $0C }
-    F_AoWHSMapKeyboard_0D: array[0..2] of Byte;
     FLockCount: Integer; { $10 }
-    procedure KeyDown(var Key: Word; Shift: TShiftState); virtual; { $4C }
+  public
     procedure Lock;
+    procedure KeyDown(var Key: Word; Shift: TShiftState); virtual; { $4C }
     procedure Unlock;
     procedure RunDefaultTest;
   end;
@@ -192,9 +192,10 @@
   end;
   { TStartupSongList: instance size $10; inherited $08 Songs, $0C SongNames. VMT 5570E7AC. }
   TStartupSongList = class(TSonglist)
+  protected
+    procedure OriginalSongsChanged(Sender: TObject);
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure OriginalSongsChanged(Sender: TObject);
   end;
   { TAoWHSMap: size $41C; $E4 map name, $F8 heroes, $139 game mode, $13A stream mode,
     $148 fixed leaders, $14B allied victory, $158 day limit, $16C turn order,
@@ -362,7 +363,7 @@
     procedure OnExecuteTokenEvent(Event: TTokenEvent);
     procedure PlayerDisconnected(Player: Shortint);
     procedure PlayerConnectionLost;
-    procedure OnTokenManagerMessage(Sender: TObject; const Msg: string);
+    procedure OnTokenManagerMessage(Manager: TTokenManager; const Msg: string);
     function GetIndependentAIMode: TIndependentAIMode;
     function SaveGame(FileName: string): Boolean;
     function TerrainVisible(X, Y, L: Shortint; Radius: Integer): Boolean;

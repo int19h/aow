@@ -248,10 +248,8 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   TaiMove = class(TObject)
   public
     MoveType: TaiMoveType; { $04 }
-    F_aiMove_05: Byte;
     Ability: Smallint; { $06 }
     Spell: Smallint; { $08 }
-    F_aiMove_0A: array[0..1] of Byte;
     Value: Integer; { $0C }
     GroupValue: Integer; { $10 }
     UnitHS: TTacticalCombatUnitHS; { $14 }
@@ -446,23 +444,25 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     class function ClassID: Integer; override;
     function GetOverlay(HN: Integer): Shortint; override;
+    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     function GetLevel: Byte; override;
     function GetShowPriority: Integer; override;
-    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     function PlaceOnMap: Boolean; override;
   end;
 
   { TUnitPositionControl (instance size 12, VMT 00412918)
     $08 FPositions: packed XYL entries, eight per army position. }
   TUnitPositionControl = class(TEObject)
-  public
+  private
     FPositions: TXYLList; { $08 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function GetUnitPosition(Position, Index: Integer): TXYL;
     procedure SetUnitPosition(Position, Index: Integer; Value: TXYL);
+  public
+    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     function ValidatePosition(var Position, Index: Shortint): Boolean;
+    property UnitPosition[Position: Integer; Index: Integer]: TXYL read GetUnitPosition write SetUnitPosition; default;
   end;
 
   { TCombatMoveControlSettings (instance size 432, VMT 004129E8): $1AC FMoveFlags. }
@@ -600,10 +600,13 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   { TTacticalCombatPlayerList (instance size 8, VMT 0041304C)
     $04 FPlayers. }
   TTacticalCombatPlayerList = class(TObject)
-  public
+  private
     FPlayers: TCombatPlayerList; { $04 }
     function GetCount: Integer;
     function GetPlayers(Index: Shortint): TTacticalCombatPlayer;
+  public
+    property Players[Index: Shortint]: TTacticalCombatPlayer read GetPlayers; default;
+    property Count: Integer read GetCount;
     { conflict: function GetPlayers(Player: Shortint): TTacticalCombatPlayer; }
   end;
 
@@ -719,7 +722,6 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure SetupUnit(Side: TCombatSideIndex; Index: Integer; var Direction: Integer);
     procedure InitTables;
   end;
-
 procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
   X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
 procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;
@@ -731,10 +733,8 @@ procedure RegisterAoWTCClasses(AEngine: TEngine);
 function GetMeleeDirIndex(A1: Integer; A2: Integer; A3: Integer): Word;
 function GetRangedDirIndex(A1: Integer; A2: Integer): Word;
 { conflict: function GetRangedDirIndex(A1: Integer; A2: Integer): Integer; }
-
 var
   AoWCombatMap: TAoWCombatMap;
-
 implementation
 uses CombatHex, CombatTE, AoWReg, CombatTerrain, HxBridge, City, CombatRoad, CityWall, CombatFire;
 
@@ -2619,7 +2619,7 @@ procedure TTacticalCombatUnit.MovedTo(OldField, NewField: TAoWMapField; MoveCost
 begin
   FMovePoints := FMovePoints - MoveCost;
   if FMovePoints < 0 then FMovePoints := 0;
-  if GetAbilityEnabled($2B) then CreateFire(False, 50, FUnitHS.GetXhx, FUnitHS.GetYhx);
+  if GetAbilityEnabled($2B) then CreateFire(fsNew, 50, FUnitHS.GetXhx, FUnitHS.GetYhx);
   AoWCombatMap.FUnitChangedEvents.TriggerNotifyEvents(FUnitHS);
 end;
 

@@ -28,27 +28,29 @@ type
   { TConcealAreaHS (instance size 24, VMT 557E8FBC): $0C/$0D/$0E
     X/Y/layer, $0F padding, $10 explored hexagons, $14 animation frame. }
   TConcealAreaHS = class(TFixedVisibleHS)
-  public
+  private
     FX: Shortint;
     FY: Shortint;
     FLayer: Shortint;
-    F_ConcealAreaHS_0F: array[0..0] of Byte;
     FHexagons: TIntegerList;
     FFrame: Integer;
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetShowPriority: Integer; override;
-    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
+  protected
     procedure StartAnimation(X,Y,Layer,Radius: Shortint);
-    procedure StopAnimation;  { draft }
+    procedure StopAnimation; { draft }
+    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    function GetShowPriority: Integer; override;
   end;
 
   { TConcealArea (instance size 52, VMT 557E9144): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type. }
   TConcealArea = class(TSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function GetEnabled: Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
     function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
   end;
@@ -74,88 +76,103 @@ type
   { TBirdsView (instance size 52, VMT 557E93E0): inherited $08 name, $10 spell ID,
     $14 mana, $20 sphere, $21 level, $22 spell type. }
   TBirdsView = class(TSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function GetEnabled: Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
     function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
   end;
 
   { TWarpPartyTE (instance size 40, VMT 557E94F4): $20 army ID, $24 packed destination. }
   TWarpPartyTE = class(TSpellTE)
-  public
+  private
     FArmyID: TArmyID; { $20 }
     FWarpLocation: TXYL; { $24 }
-    destructor Destroy; override;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Validate(A1: TAbstractUnit): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
   end;
 
   { TWarpParty (instance size 52, VMT 557E95CC): inherited $08 name, $10 ID,
     $14 mana, $20 sphere, $21 level, $22 spell type. }
   TWarpParty = class(TSpell)
+  protected
+    function ValidTarget(Army: TArmyHS; X, Y, Layer: Shortint): Boolean;
+    function CalculateWarpLocation(Army: TArmyHS): Integer;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function Activate(A1: TAbstractUnit): Boolean; override;
-    function ValidTarget(Army: TArmyHS; X, Y, Layer: Shortint): Boolean;
-    function CalculateWarpLocation(Army: TArmyHS): Integer;
   end;
 
   { TResurrectHero (instance size 52, VMT 557E96E0): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TResurrectHero = class(TSpell)
+  protected
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
   end;
 
   { TAnimateHero (instance size 52, VMT 557E97FC): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TAnimateHero = class(TSpell)
+  protected
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
   end;
 
   { TCallHero (instance size 52, VMT 557E9914): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TCallHero = class(TSpell)
+  protected
+    function FindCallHero(Source: TAbstractUnit): THero;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
-    function FindCallHero(Source: TAbstractUnit): THero;
   end;
 
   { TDisjunctionTE (instance size 40, VMT 557E9A24): $20 dispel chance, $24 enchantment ID. }
   TDisjunctionTE = class(TSpellTE)
-  public
+  private
     FDispelChance: Integer; { $20 }
     FEnchantmentID: Integer; { $24 }
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
+  protected
+    function Validate(A1: TAbstractUnit): Boolean; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { TDisjunctionSpellCaster (instance size 28, VMT 557E9B00): $14 enchantment ID,
     $18 dispel chance; inherited $08 spell ID, $0C source unit ID, $10 references. }
   TDisjunctionSpellCaster = class(TSpellCaster)
-  public
+  private
     FEnchantmentID: Integer; { $14 }
     FDispelChance: Integer; { $18 }
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanCast(var Reason: string): Boolean; override;
-    function Cast: Boolean; override;
     procedure SetEnchantmentID(A1: Integer);
-    function SelectedEnchantment: TGlobalEnchantment;
     function GetMana: Integer;
     procedure SetDispelChance(A1: Integer);
-    function GetDispelChanceMax: Integer;
     function GetEnoughMana: Boolean;
+    function GetDispelChanceMax: Integer;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    function SelectedEnchantment: TGlobalEnchantment;
+    function CanCast(var Reason: string): Boolean; override;
+    function Cast: Boolean; override;
+    property EnchantmentID: Integer read FEnchantmentID write SetEnchantmentID;
+    property DispelChanceMax: Integer read GetDispelChanceMax;
+    property DispelChance: Integer read FDispelChance write SetDispelChance;
+    property Mana: Integer read GetMana;
+    property EnoughMana: Boolean read GetEnoughMana;
   end;
 
   { TDisjunction (instance size 52, VMT 557E9BE4): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
@@ -168,11 +185,12 @@ type
 
   { TCrusade (instance size 52, VMT 557E9CFC): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TCrusade = class(TSpell)
+  protected
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function PlaceParty(Source: TAbstractUnit; Party: TArmyHS): Boolean;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function Activate(A1: TAbstractUnit): Boolean; override;
-    function PlaceParty(Source: TAbstractUnit; Party: TArmyHS): Boolean;
   end;
 
 procedure RegisterGlobalSpells(Engine: TAoWEngine);
@@ -337,7 +355,7 @@ begin
               Log.FYhx := Walk.Y;
               Log.FLhx := Layer;
               Log.FPlayer := A2.FPlayer;
-              Log.FText :=
+              Log.Text :=
                 SysUtils.Format(AoWE.TranslateRStr(XCastRStr),
                   [AoWE.TranslateRStr(ConcealAreaRStr)]);
               TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FEventLogbook).AddEvent(Log);
@@ -355,7 +373,7 @@ begin
       Log.FYhx := Y;
       Log.FLhx := Layer;
       Log.FPlayer := A2.FPlayer;
-      Log.FText :=
+      Log.Text :=
         SysUtils.Format(AoWE.TranslateRStr(XCastRStr),
           [AoWE.TranslateRStr(ConcealAreaRStr)]);
       TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FEventLogbook).AddEvent(Log);
@@ -573,7 +591,7 @@ begin
   Stream.rwCreateEObject(TEObject(FArmyID), nil, 31);
 end;
 
-function TWarpPartyTE.Validate(A1: THero): Boolean;
+function TWarpPartyTE.Validate(A1: TAbstractUnit): Boolean;
 var
   Selection: Byte;
   Army: TArmyHS;
@@ -754,7 +772,7 @@ begin
   Stream.rwInteger(FDispelChance, 21);
 end;
 
-function TDisjunctionTE.Validate(A1: THero): Boolean;
+function TDisjunctionTE.Validate(A1: TAbstractUnit): Boolean;
 var
   Index: Integer; Mana, RequiredMana: Integer;
 begin
@@ -763,8 +781,8 @@ begin
   Result := Result and (Index <> -1);
   if Result then
   begin
-    with AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(Index) do
-    begin Mana := AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FMagicControl.FMana + A1.FCastingProgress; RequiredMana :=
+    with AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[Index] do
+    begin Mana := AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FMagicControl.FMana + THero(A1).FCastingProgress; RequiredMana :=
         Round(FDispelMana * 0.02 * FDispelChance) + FEventMana; Result := RequiredMana <= Mana; end;
   end;
 end;
@@ -779,7 +797,7 @@ var
 begin
   inherited Process(A1, A2);
   Index := AoWHSMap.FGlobalMagicControl.IndexOfID(FEnchantmentID);
-  Enchantment := AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(Index);
+  Enchantment := AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[Index];
   A1.GetLocation(X, Y, Layer);
   AoWHSMap.ValidateObservation(A1.FPlayer, X, Y, Layer, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
@@ -820,7 +838,7 @@ var
 begin
   Index := AoWHSMap.FGlobalMagicControl.IndexOfID(FEnchantmentID);
   if Index <> -1 then
-    Result := AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(Index)
+    Result := AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[Index]
   else
     Result := nil;
 end;
@@ -946,9 +964,9 @@ var
 begin
   Count := 0;
   for I := 0 to AoWHSMap.FGlobalMagicControl.FEnchantments.Count - 1 do
-    if (AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(I).FPlayerIndex <> A1.FPlayer) and
-      AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(I).VisibleForPlayer(A1.FPlayer) and
-      AoWHSMap.FGlobalMagicControl.FEnchantments.GetEnchantments(I).CanDispel(A1.FPlayer, Reason) then
+    if (AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].FPlayerIndex <> A1.FPlayer) and
+      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].VisibleForPlayer(A1.FPlayer) and
+      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].CanDispel(A1.FPlayer, Reason) then
       Inc(Count);
   if Count = 0 then
   begin
@@ -1015,18 +1033,18 @@ begin
     Heroes := THeroList.Create(nil);
     AoWHSMap.FHeroControl.ListDeadHeroes(Heroes);
     for I := Heroes.Count - 1 downto 0 do
-      if (Heroes.GetHero(I) is TLeader) or
-        (Heroes.GetHero(I).GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
-        Heroes.RemoveChild(Heroes.GetHero(I));
+      if (Heroes.Hero[I] is TLeader) or
+        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
+        Heroes.RemoveChild(Heroes.Hero[I]);
     if Heroes.Count <> 0 then
     begin
       A2.GetLocation(X, Y, Layer);
-      Hero := Heroes.GetHero(AoWHSMap.Random(Heroes.Count));
+      Hero := Heroes.Hero[AoWHSMap.Random(Heroes.Count)];
       Hero.Resurrect;
       Army := Hero.Place(X, Y, Layer, 0, [pmScanArea, pmCreateNewArmy]);
       Log := TLocationTextEventLog.Create(nil);
       Log.FPlayer := A2.FPlayer;
-      Log.FText := SysUtils.Format(TranslateRStr(XResurrectedRStr), [Hero.FHeroName]);
+      Log.Text := SysUtils.Format(TranslateRStr(XResurrectedRStr), [Hero.FHeroName]);
       Log.SetLocation(Army.GetXhx, Army.GetYhx, Army.GetLhx);
       DistributeLocationEventLog(Log, A2.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
       Log.Release;
@@ -1115,18 +1133,18 @@ begin
     Heroes := THeroList.Create(nil);
     AoWHSMap.FHeroControl.ListDeadHeroes(Heroes);
     for I := Heroes.Count - 1 downto 0 do
-      if (Heroes.GetHero(I) is TLeader) or
-        (Heroes.GetHero(I).GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
-        Heroes.RemoveChild(Heroes.GetHero(I));
+      if (Heroes.Hero[I] is TLeader) or
+        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
+        Heroes.RemoveChild(Heroes.Hero[I]);
     if Heroes.Count <> 0 then
     begin
       A2.GetLocation(X, Y, Layer);
-      Hero := Heroes.GetHero(AoWHSMap.Random(Heroes.Count));
+      Hero := Heroes.Hero[AoWHSMap.Random(Heroes.Count)];
       Hero.Animate;
       Army := Hero.Place(X, Y, Layer, 0, [pmScanArea, pmCreateNewArmy]);
       Log := TLocationTextEventLog.Create(nil);
       Log.FPlayer := A2.FPlayer;
-      Log.FText := SysUtils.Format(TranslateRStr(XAnimatedRStr), [Hero.FHeroName]);
+      Log.Text := SysUtils.Format(TranslateRStr(XAnimatedRStr), [Hero.FHeroName]);
       Log.SetLocation(Army.GetXhx, Army.GetYhx, Army.GetLhx);
       DistributeLocationEventLog(Log, A2.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
       Log.Release;
@@ -1368,7 +1386,7 @@ begin
       for J := 0 to Count - 1 do
       begin
         NewUnit := TUnit.Create(nil);
-        NewUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(LargeUnits[UnitIndex]));
+        NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[LargeUnits[UnitIndex]]);
         NewUnit.ExpandAbility(101);
         Party.FArmy.AddUnit(NewUnit);
         NewUnit.Release;
@@ -1386,7 +1404,7 @@ begin
         begin
           NewUnit := TUnit.Create(nil);
           UnitIndex := AoWHSMap.Random(2);
-          NewUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(FootUnits[UnitIndex]));
+          NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[FootUnits[UnitIndex]]);
           NewUnit.ExpandAbility(101);
           Party.FArmy.AddUnit(NewUnit);
           NewUnit.Release;
@@ -1401,7 +1419,7 @@ begin
       for J := 0 to Count - 1 do
       begin
         NewUnit := TUnit.Create(nil);
-        NewUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(MountedUnits[UnitIndex]));
+        NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[MountedUnits[UnitIndex]]);
         NewUnit.ExpandAbility(101);
         Party.FArmy.AddUnit(NewUnit);
         NewUnit.Release;

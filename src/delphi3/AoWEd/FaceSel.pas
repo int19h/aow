@@ -53,13 +53,13 @@ end;
 
 
 procedure TFaceSelectionDlg.FacesGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
-var Index: Integer; DrawRect: TRect;
+var Index: Integer;
 begin
   Index := FacesGrid.ImageIndex(ACol, ARow);
   with FacesGrid do
     if Index < FFaceIndexes.Count then
-      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.GetFaceResource(FFaceIndexes[Index]).GetCellImage,
-        R, bmStretch, 50, 50, 0, Color, False, DrawRect)
+      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.FaceResource[FFaceIndexes[Index]].GetCellImage,
+        R, bmStretch, 50, 50, 0, Color, False)
     else begin Canvas.Brush.Color := clBtnFace; Canvas.FillRect(R); end;
 end;
 
@@ -71,8 +71,8 @@ begin
   FFaceIndexes.Default := -1;
   with AoWHSSet.FFaceResources do
     for I := 0 to GetCount - 1 do
-      if (GetFaceResource(I) <> nil) and
-        (not GetFaceResource(I).FDeveloperOnly or AoWEngine.FRegistry.GetDeveloper) then
+      if (FaceResource[I] <> nil) and
+        (not FaceResource[I].FDeveloperOnly or AoWEngine.FRegistry.GetDeveloper) then
         FFaceIndexes.Add(I);
   FacesGrid.Count := FFaceIndexes.Count;
 end;

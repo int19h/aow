@@ -15,18 +15,19 @@ type
 
   { TAltarOfFire (instance size 68, no added fields, VMT 557CF5F8) }
   TAltarOfFire = class(TAltar)
+  protected
+    function CreateStorm: TStorm; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TAltarOfFireResource (instance size 116, no added fields, VMT 557CF8B0) }
   TAltarOfFireResource = class(TAltarResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

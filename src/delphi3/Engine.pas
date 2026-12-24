@@ -687,10 +687,11 @@ resourcestring
   { Engine.TEReferenceNode (instance size 12): a TENode that holds references to objects owned
     elsewhere (AddRef on AddChild, Release on removal) }
   TEReferenceNode = class(TENode)
+  protected
+    procedure DestroyAllChildren; override;
+    procedure ReadWriteChildren(Stream: TEStorageStream); override;
   public
     procedure Clear; override;
-    procedure ReadWriteChildren(Stream: TEStorageStream); override;
-    procedure DestroyAllChildren; override;
     function RemoveChild(Child: TEObject): Integer; override;
     function AddChild(Child: TEObject): Integer; override;
   end;
@@ -862,7 +863,6 @@ resourcestring
     destructor Destroy; override;
     procedure Connect(Node: TECustomNode);
     procedure Disconnect;
-    property Node: TECustomNode read FNode;
   end;
 
   { Engine.TECustomOwner (instance size 20): +$C FEngine, +$10 FControlStyle. A node that knows
@@ -1069,7 +1069,6 @@ resourcestring
     function Name: string; virtual;
     function Initialize(AEngine: TEngine): Boolean; virtual;
     function Finalize(AEngine: TEngine): Boolean; virtual;
-    property RefCount: Integer read FRefCount;
   end;
 
   { Engine.TPlugInControl (instance size 16): +8 FEngine, +$C FUsedPlugIns; the names of the
@@ -1439,6 +1438,7 @@ procedure StringsFromStream(Strings: TStrings; Stream: TStream);
 
 var
   VerifyEObjectEnabled: Boolean;
+
 
 implementation uses Forms, Clipbrd, Consts, zlib;
 
@@ -10158,10 +10158,10 @@ end;
 
 procedure TEResource.Draw(Canvas: TCanvas; Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer;
   BkColor, Color: TColor);
-var
-  R: TRect;
+
+
 begin
-  BltLibraryImage(Canvas, GetCellImage, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False, R);
+  BltLibraryImage(Canvas, GetCellImage, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False);
 end;
 
 function TEResource.GetCellImage: TLibraryImage;

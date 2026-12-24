@@ -80,7 +80,7 @@ var U: TAbstractUnit;
 begin
   ResetSelection;
   FEventLog := Request; FEventLog.AddRef;
-  FEvent := Request.FUnitSelector; FEvent.AddRef;
+  FEvent := Request.UnitSelector; FEvent.AddRef;
   U := AoWHSMap.FUnitControl.FindUnit(FEvent.FSourceUnitID);
   if U <> nil then
   begin SourcePnl.Visible := True; SourceNameLbl.Text := U.GetName; end

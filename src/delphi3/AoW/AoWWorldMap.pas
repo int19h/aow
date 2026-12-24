@@ -857,7 +857,7 @@ begin
     InfoPnl.WinLeft + Ally1Pnl.WinLeft + Ally1Pnl.WinWidth,
     InfoPnl.WinTop + Ally1Pnl.WinTop + Ally1Pnl.WinHeight);
   if GetCampaign.FRaceHistory.Count > 0 then
-    AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[0]).GetFace.ShowStretched(R, Surface);
+    AoWHSSet.FRaceResources.RaceResource[GetCampaign.FRaceHistory[0]].GetFace.ShowStretched(R, Surface);
 end;
 
 procedure TWorldMap.Ally2PnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);
@@ -868,7 +868,7 @@ begin
     InfoPnl.WinLeft + Ally2Pnl.WinLeft + Ally2Pnl.WinWidth,
     InfoPnl.WinTop + Ally2Pnl.WinTop + Ally2Pnl.WinHeight);
   if GetCampaign.FRaceHistory.Count > 1 then
-    AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[1]).GetFace.ShowStretched(R, Surface);
+    AoWHSSet.FRaceResources.RaceResource[GetCampaign.FRaceHistory[1]].GetFace.ShowStretched(R, Surface);
 end;
 
 procedure TWorldMap.Ally3PnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);
@@ -879,7 +879,7 @@ begin
     InfoPnl.WinLeft + Ally3Pnl.WinLeft + Ally3Pnl.WinWidth,
     InfoPnl.WinTop + Ally3Pnl.WinTop + Ally3Pnl.WinHeight);
   if GetCampaign.FRaceHistory.Count > 2 then
-    AoWHSSet.FRaceResources.GetRaceResource(GetCampaign.FRaceHistory[2]).GetFace.ShowStretched(R, Surface);
+    AoWHSSet.FRaceResources.RaceResource[GetCampaign.FRaceHistory[2]].GetFace.ShowStretched(R, Surface);
 end;
 
 procedure TWorldMap.HeroPnlPreDraw(Sender: TObject; Surface: TSurfaceDesc);

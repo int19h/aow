@@ -73,11 +73,13 @@ type
 
   { TFreezeWaterTE (instance size 36, VMT 5579CDE0) }
   TFreezeWaterTE = class(TGlobalTargetSpellTE)
-  public
-    class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  private
     procedure ChangeTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
     procedure TerrainChanged(MapF: TMapField; OriginalTerrainType, OriginalOverlayType: Shortint);
+  protected
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { TFreezeWater (instance size 60, VMT 5579CEC0) }
@@ -92,10 +94,11 @@ type
 
   { TFireBarrierTE (instance size 36, VMT 5579CFFC) }
   TFireBarrierTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure CreateFireBarrier; { draft }
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure CreateFireBarrier;  { draft }
   end;
 
   { TFireBarrier (instance size 60, VMT 5579D0DC) }
@@ -110,10 +113,11 @@ type
 
   { TLevelTerrainTE (instance size 36, VMT 5579D218) }
   TLevelTerrainTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure LevelTerrain; { draft }
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure LevelTerrain;  { draft }
   end;
 
   { TLevelTerrain (instance size 60, VMT 5579D2F8) }
@@ -128,10 +132,11 @@ type
 
   { TRejuvenateTE (instance size 36, VMT 5579D434) }
   TRejuvenateTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure RejuvenateTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure RejuvenateTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
   end;
 
   { TRejuvenate (instance size 60, VMT 5579D514) }
@@ -192,82 +197,92 @@ type
 
   { TWatcherTE (instance size 36, VMT 5579D92C) }
   TWatcherTE = class(TGlobalTargetSpellTE)
+  protected
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   end;
 
   { TWatcher (instance size 60, VMT 5579DA04) }
   TWatcher = class(TGlobalTargetSpell)
+  protected
+    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
+    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
   end;
 
   { TTornadoTE (instance size 48, VMT 5579DB38): $24 angle,
     $28 animation, $2C selected army identity. }
   TTornadoTE = class(TGlobalTargetSpellTE)
-  public
+  private
     FAngle: Integer;
     FAnimation: TAnimation;
     FArmyID: TArmyID;
-    destructor Destroy; override;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  protected
+    function Validate(A1: TAbstractUnit): Boolean; override;
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
   end;
 
   { TTornado (instance size 60, VMT 5579DC10) }
   TTornado = class(TGlobalTargetSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
+  protected
     function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
+    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
     function ValidWarpLocation(Army: TArmyHS; X, Y, Layer: Shortint): Boolean;
     function CalculateWarpLocation(Army: TArmyHS; Selection: Byte): Integer;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TVortexTE (instance size 48, VMT 5579DD44): $24 angle,
     $28 animation, $2C selected army identity. }
   TVortexTE = class(TGlobalTargetSpellTE)
-  public
+  private
     FAngle: Integer;
     FAnimation: TAnimation;
     FArmyID: TArmyID;
-    destructor Destroy; override;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  protected
+    function Validate(A1: TAbstractUnit): Boolean; override;
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
   end;
 
   { TVortex (instance size 60, VMT 5579DE1C) }
   TVortex = class(TGlobalTargetSpell)
+  protected
+    procedure ValidateTargetEvent(Target: TTargetSelectionControl; X,Y,Layer: Shortint; var Valid: Boolean);
+    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
+    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
+    function ValidTargetSelection(A1: TTargetSelectionControl): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelection(A1: TTargetSelectionControl): Boolean; override;
-    procedure ValidateTargetEvent(Target: TTargetSelectionControl; X,Y,Layer: Shortint; var Valid: Boolean);
   end;
 
   { THealingShowersTE (instance size 40, VMT 5579DF48): $24 animation. }
   THealingShowersTE = class(TGlobalTargetSpellTE)
-  public
+  private
     FAnimation: TAnimation;
-    class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  protected
+    procedure ChangeTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
-    procedure ChangeTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { THealingShowers (instance size 60, VMT 5579E030) }
@@ -292,7 +307,7 @@ type
   end;
 
 procedure RegisterGlobalTargetSpells(A1: TAoWEngine);
-procedure UnregisterGlobalTargetSpells(A1: Integer);  { draft }
+procedure UnregisterGlobalTargetSpells(A1: TAoWEngine);  { draft }
 
 implementation
 
@@ -1549,7 +1564,7 @@ end;
 class function TTornadoTE.ClassID: Integer;
 begin Result := $21324; end;
 
-function TTornadoTE.Validate(A1: THero): Boolean;
+function TTornadoTE.Validate(A1: TAbstractUnit): Boolean;
 asm
   { needs: Boolean result on the shared TSpellTE.Validate virtual. }
   PUSH EBX
@@ -1878,7 +1893,7 @@ end;
 class function TVortexTE.ClassID: Integer;
 begin Result := $21325; end;
 
-function TVortexTE.Validate(A1: THero): Boolean;
+function TVortexTE.Validate(A1: TAbstractUnit): Boolean;
 asm
   { needs: Boolean result on the shared TSpellTE.Validate virtual. }
   PUSH EBX
@@ -2389,7 +2404,7 @@ begin
   Control.RegisterSpell(TSmokeCloudSpell.Create(nil));
 end;
 
-procedure UnregisterGlobalTargetSpells(A1: Integer);
+procedure UnregisterGlobalTargetSpells(A1: TAoWEngine);
 var Control: TSpellControl;
 begin
   Control := TSpellControl(TSpellEngineSetFields(Pointer(A1)^).HSSet.FSpellControl);

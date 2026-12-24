@@ -70,71 +70,71 @@ type
 
   { DirectDraw structures (ddraw.h layout) }
   PDDColorKey = ^TDDColorKey;
-  TDDColorKey = record
-    dwColorSpaceLowValue: DWORD;
-    dwColorSpaceHighValue: DWORD;
-  end;
+  DDCOLORKEY = record
+    dwColorSpaceLowValue: Cardinal;
+    dwColorSpaceHighValue: Cardinal;
+  end; TDDColorKey = DDCOLORKEY;
 
   PDDPixelFormat = ^TDDPixelFormat;
-  TDDPixelFormat = record
-    dwSize: DWORD;
-    dwFlags: DWORD;
-    dwFourCC: DWORD;
-    dwRGBBitCount: DWORD;
-    dwRBitMask: DWORD;
-    dwGBitMask: DWORD;
-    dwBBitMask: DWORD;
-    dwRGBAlphaBitMask: DWORD;
+  DDPIXELFORMAT = record
+    dwSize, dwFlags: Cardinal;
+    dwFourCC: Cardinal;
+    case Integer of
+      0: (dwRGBBitCount, dwRBitMask, dwGBitMask, dwBBitMask, dwRGBAlphaBitMask: Cardinal);
+      1: (dwYUVBitCount, dwYBitMask, dwUBitMask, dwVBitMask, dwYUVAlphaBitMask: Cardinal);
+      2: (dwZBufferBitDepth: Cardinal);
+      3: (dwAlphaBitDepth: Cardinal);
   end;
+  TDDPixelFormat = DDPIXELFORMAT;
 
   PDDSCaps = ^TDDSCaps;
-  TDDSCaps = record
-    dwCaps: DWORD;
-  end;
+  DDSCAPS = record
+    dwCaps: Cardinal;
+  end; TDDSCaps = DDSCAPS;
 
   PDDSurfaceDesc = ^TDDSurfaceDesc;
-  TDDSurfaceDesc = record
-    dwSize: DWORD;
-    dwFlags: DWORD;
-    dwHeight: DWORD;
-    dwWidth: DWORD;
+  DDSURFACEDESC = record
+    dwSize, dwFlags: Cardinal;
+    dwHeight: Cardinal;
+    dwWidth: Cardinal;
     lPitch: Longint;
-    dwBackBufferCount: DWORD;
-    dwMipMapCount: DWORD;
-    dwAlphaBitDepth: DWORD;
-    dwReserved: DWORD;
-    lpSurface: Pointer;
-    ddckCKDestOverlay: TDDColorKey;
-    ddckCKDestBlt: TDDColorKey;
-    ddckCKSrcOverlay: TDDColorKey;
-    ddckCKSrcBlt: TDDColorKey;
-    ddpfPixelFormat: TDDPixelFormat;
-    ddsCaps: TDDSCaps;
+    dwBackBufferCount: Cardinal;
+    case Integer of
+      0: (dwMipMapCount: Cardinal;
+        dwAlphaBitDepth, dwReserved: Cardinal;
+        lpSurface: Pointer;
+        ddckCKDestOverlay, ddckCKDestBlt, ddckCKSrcOverlay, ddckCKSrcBlt: DDCOLORKEY;
+        ddpfPixelFormat: DDPIXELFORMAT;
+        ddsCaps: DDSCAPS);
+      1: (dwZBufferBitDepth: Cardinal);
+      2: (dwRefreshRate: Cardinal);
   end;
+  TDDSurfaceDesc = DDSURFACEDESC;
+
 
   PDDBltFX = ^TDDBltFX;
   TDDBltFX = record
-    dwSize: DWORD;
-    dwDDFX: DWORD;
-    dwROP: DWORD;
-    dwDDROP: DWORD;
-    dwRotationAngle: DWORD;
-    dwZBufferOpCode: DWORD;
-    dwZBufferLow: DWORD;
-    dwZBufferHigh: DWORD;
-    dwZBufferBaseDest: DWORD;
-    dwZDestConstBitDepth: DWORD;
-    dwZDestConst: DWORD;
-    dwZSrcConstBitDepth: DWORD;
-    dwZSrcConst: DWORD;
-    dwAlphaEdgeBlendBitDepth: DWORD;
-    dwAlphaEdgeBlend: DWORD;
-    dwReserved: DWORD;
-    dwAlphaDestConstBitDepth: DWORD;
-    dwAlphaDestConst: DWORD;
-    dwAlphaSrcConstBitDepth: DWORD;
-    dwAlphaSrcConst: DWORD;
-    dwFillColor: DWORD;
+    dwSize: Cardinal;
+    dwDDFX: Cardinal;
+    dwROP: Cardinal;
+    dwDDROP: Cardinal;
+    dwRotationAngle: Cardinal;
+    dwZBufferOpCode: Cardinal;
+    dwZBufferLow: Cardinal;
+    dwZBufferHigh: Cardinal;
+    dwZBufferBaseDest: Cardinal;
+    dwZDestConstBitDepth: Cardinal;
+    dwZDestConst: Cardinal;
+    dwZSrcConstBitDepth: Cardinal;
+    dwZSrcConst: Cardinal;
+    dwAlphaEdgeBlendBitDepth: Cardinal;
+    dwAlphaEdgeBlend: Cardinal;
+    dwReserved: Cardinal;
+    dwAlphaDestConstBitDepth: Cardinal;
+    dwAlphaDestConst: Cardinal;
+    dwAlphaSrcConstBitDepth: Cardinal;
+    dwAlphaSrcConst: Cardinal;
+    dwFillColor: Cardinal;
     ddckDestColorkey: TDDColorKey;
     ddckSrcColorkey: TDDColorKey;
   end;
@@ -159,180 +159,180 @@ type
 
   IDirectDraw = interface(IUnknown)
     function Compact: HResult; stdcall;
-    function CreateClipper(dwFlags: DWORD; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
-    function CreatePalette(dwFlags: DWORD; lpColorTable: Pointer; out lplpDDPalette: IDirectDrawPalette; pUnkOuter: IUnknown): HResult; stdcall;
+    function CreateClipper(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
+    function CreatePalette(dwFlags: Cardinal; lpColorTable: Pointer; out lplpDDPalette: IDirectDrawPalette; pUnkOuter: IUnknown): HResult; stdcall;
     function CreateSurface(const lpDDSurfaceDesc: TDDSurfaceDesc; var lplpDDSurface: IDirectDrawSurface; pUnkOuter: IUnknown): HResult; stdcall;
     function DuplicateSurface(lpDDSurface: IDirectDrawSurface; out lplpDupDDSurface: IDirectDrawSurface): HResult; stdcall;
-    function EnumDisplayModes(dwFlags: DWORD; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
-    function EnumSurfaces(dwFlags: DWORD; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
+    function EnumDisplayModes(dwFlags: Cardinal; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
+    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
     function FlipToGDISurface: HResult; stdcall;
     function GetCaps(lpDDDriverCaps: Pointer; lpDDHELCaps: Pointer): HResult; stdcall;
     function GetDisplayMode(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
-    function GetFourCCCodes(var lpNumCodes: DWORD; lpCodes: PDWORD): HResult; stdcall;
+    function GetFourCCCodes(var lpNumCodes: Cardinal; lpCodes: PDWORD): HResult; stdcall;
     function GetGDISurface(out lplpGDIDDSSurface: IDirectDrawSurface): HResult; stdcall;
-    function GetMonitorFrequency(var lpdwFrequency: DWORD): HResult; stdcall;
-    function GetScanLine(var lpdwScanLine: DWORD): HResult; stdcall;
+    function GetMonitorFrequency(var lpdwFrequency: Cardinal): HResult; stdcall;
+    function GetScanLine(var lpdwScanLine: Cardinal): HResult; stdcall;
     function GetVerticalBlankStatus(var lpbIsInVB: BOOL): HResult; stdcall;
     function Initialize(lpGUID: PGUID): HResult; stdcall;
     function RestoreDisplayMode: HResult; stdcall;
-    function SetCooperativeLevel(hWnd: HWND; dwFlags: DWORD): HResult; stdcall;
-    function SetDisplayMode(dwWidth, dwHeight, dwBpp: DWORD): HResult; stdcall;
-    function WaitForVerticalBlank(dwFlags: DWORD; hEvent: THandle): HResult; stdcall;
+    function SetCooperativeLevel(hWnd: HWND; dwFlags: Cardinal): HResult; stdcall;
+    function SetDisplayMode(dwWidth, dwHeight, dwBpp: Cardinal): HResult; stdcall;
+    function WaitForVerticalBlank(dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
   end;
 
   IDirectDraw2 = interface(IUnknown)
     function Compact: HResult; stdcall;
-    function CreateClipper(dwFlags: DWORD; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
-    function CreatePalette(dwFlags: DWORD; lpColorTable: Pointer; out lplpDDPalette: IDirectDrawPalette; pUnkOuter: IUnknown): HResult; stdcall;
+    function CreateClipper(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
+    function CreatePalette(dwFlags: Cardinal; lpColorTable: Pointer; out lplpDDPalette: IDirectDrawPalette; pUnkOuter: IUnknown): HResult; stdcall;
     function CreateSurface(const lpDDSurfaceDesc: TDDSurfaceDesc; var lplpDDSurface: IDirectDrawSurface; pUnkOuter: IUnknown): HResult; stdcall;
     function DuplicateSurface(lpDDSurface: IDirectDrawSurface; out lplpDupDDSurface: IDirectDrawSurface): HResult; stdcall;
-    function EnumDisplayModes(dwFlags: DWORD; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
-    function EnumSurfaces(dwFlags: DWORD; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
+    function EnumDisplayModes(dwFlags: Cardinal; lpDDSurfaceDesc: PDDSurfaceDesc; lpContext: Pointer; lpEnumModesCallback: TDDEnumModesCallback): HResult; stdcall;
+    function EnumSurfaces(dwFlags: Cardinal; lpDDSD: PDDSurfaceDesc; lpContext: Pointer; lpEnumCallback: Pointer): HResult; stdcall;
     function FlipToGDISurface: HResult; stdcall;
     function GetCaps(lpDDDriverCaps: Pointer; lpDDHELCaps: Pointer): HResult; stdcall;
     function GetDisplayMode(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
-    function GetFourCCCodes(var lpNumCodes: DWORD; lpCodes: PDWORD): HResult; stdcall;
+    function GetFourCCCodes(var lpNumCodes: Cardinal; lpCodes: PDWORD): HResult; stdcall;
     function GetGDISurface(out lplpGDIDDSSurface: IDirectDrawSurface): HResult; stdcall;
-    function GetMonitorFrequency(var lpdwFrequency: DWORD): HResult; stdcall;
-    function GetScanLine(var lpdwScanLine: DWORD): HResult; stdcall;
+    function GetMonitorFrequency(var lpdwFrequency: Cardinal): HResult; stdcall;
+    function GetScanLine(var lpdwScanLine: Cardinal): HResult; stdcall;
     function GetVerticalBlankStatus(var lpbIsInVB: BOOL): HResult; stdcall;
     function Initialize(lpGUID: PGUID): HResult; stdcall;
     function RestoreDisplayMode: HResult; stdcall;
-    function SetCooperativeLevel(hWnd: HWND; dwFlags: DWORD): HResult; stdcall;
-    function SetDisplayMode(dwWidth, dwHeight, dwBpp, dwRefreshRate, dwFlags: DWORD): HResult; stdcall;
-    function WaitForVerticalBlank(dwFlags: DWORD; hEvent: THandle): HResult; stdcall;
-    function GetAvailableVidMem(lpDDSCaps: PDDSCaps; var lpdwTotal, lpdwFree: DWORD): HResult; stdcall;
+    function SetCooperativeLevel(hWnd: HWND; dwFlags: Cardinal): HResult; stdcall;
+    function SetDisplayMode(dwWidth, dwHeight, dwBpp, dwRefreshRate, dwFlags: Cardinal): HResult; stdcall;
+    function WaitForVerticalBlank(dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
+    function GetAvailableVidMem(lpDDSCaps: PDDSCaps; var lpdwTotal, lpdwFree: Cardinal): HResult; stdcall;
   end;
 
   IDirectDrawPalette = interface(IUnknown)
-    function GetCaps(var lpdwCaps: DWORD): HResult; stdcall;
-    function GetEntries(dwFlags, dwBase, dwNumEntries: DWORD; lpEntries: Pointer): HResult; stdcall;
-    function Initialize(lpDD: IDirectDraw; dwFlags: DWORD; lpDDColorTable: Pointer): HResult; stdcall;
-    function SetEntries(dwFlags, dwStartingEntry, dwCount: DWORD; lpEntries: Pointer): HResult; stdcall;
+    function GetCaps(var lpdwCaps: Cardinal): HResult; stdcall;
+    function GetEntries(dwFlags, dwBase, dwNumEntries: Cardinal; lpEntries: Pointer): HResult; stdcall;
+    function Initialize(lpDD: IDirectDraw; dwFlags: Cardinal; lpDDColorTable: Pointer): HResult; stdcall;
+    function SetEntries(dwFlags, dwStartingEntry, dwCount: Cardinal; lpEntries: Pointer): HResult; stdcall;
   end;
 
   IDirectDrawClipper = interface(IUnknown)
-    function GetClipList(lpRect: PRect; lpClipList: Pointer; var lpdwSize: DWORD): HResult; stdcall;
+    function GetClipList(lpRect: PRect; lpClipList: Pointer; var lpdwSize: Cardinal): HResult; stdcall;
     function GetHWnd(var lphWnd: HWND): HResult; stdcall;
-    function Initialize(lpDD: IDirectDraw; dwFlags: DWORD): HResult; stdcall;
+    function Initialize(lpDD: IDirectDraw; dwFlags: Cardinal): HResult; stdcall;
     function IsClipListChanged(var lpbChanged: BOOL): HResult; stdcall;
-    function SetClipList(lpClipList: Pointer; dwFlags: DWORD): HResult; stdcall;
-    function SetHWnd(dwFlags: DWORD; hWnd: HWND): HResult; stdcall;
+    function SetClipList(lpClipList: Pointer; dwFlags: Cardinal): HResult; stdcall;
+    function SetHWnd(dwFlags: Cardinal; hWnd: HWND): HResult; stdcall;
   end;
 
   IDirectDrawSurface = interface(IUnknown)
     function AddAttachedSurface(lpDDSAttachedSurface: IDirectDrawSurface): HResult; stdcall;
     function AddOverlayDirtyRect(const lpRect: TRect): HResult; stdcall;
-    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface; lpSrcRect: PRect; dwFlags: DWORD; lpDDBltFx: PDDBltFX): HResult; stdcall;
-    function BltBatch(lpDDBltBatch: Pointer; dwCount: DWORD; dwFlags: DWORD): HResult; stdcall;
-    function BltFast(dwX, dwY: DWORD; lpDDSrcSurface: IDirectDrawSurface; lpSrcRect: PRect; dwTrans: DWORD): HResult; stdcall;
-    function DeleteAttachedSurface(dwFlags: DWORD; lpDDSAttachedSurface: IDirectDrawSurface): HResult; stdcall;
+    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface; lpSrcRect: PRect; dwFlags: Cardinal; lpDDBltFx: PDDBltFX): HResult; stdcall;
+    function BltBatch(lpDDBltBatch: Pointer; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
+    function BltFast(dwX, dwY: Cardinal; lpDDSrcSurface: IDirectDrawSurface; lpSrcRect: PRect; dwTrans: Cardinal): HResult; stdcall;
+    function DeleteAttachedSurface(dwFlags: Cardinal; lpDDSAttachedSurface: IDirectDrawSurface): HResult; stdcall;
     function EnumAttachedSurfaces(lpContext: Pointer; lpEnumSurfacesCallback: Pointer): HResult; stdcall;
-    function EnumOverlayZOrders(dwFlags: DWORD; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
-    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface; dwFlags: DWORD): HResult; stdcall;
+    function EnumOverlayZOrders(dwFlags: Cardinal; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
+    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface; dwFlags: Cardinal): HResult; stdcall;
     function GetAttachedSurface(var lpDDSCaps: TDDSCaps; var lplpDDAttachedSurface: IDirectDrawSurface): HResult; stdcall;
-    function GetBltStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetBltStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetCaps(var lpDDSCaps: TDDSCaps): HResult; stdcall;
     function GetClipper(out lplpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function GetColorKey(dwFlags: DWORD; var lpDDColorKey: TDDColorKey): HResult; stdcall;
+    function GetColorKey(dwFlags: Cardinal; var lpDDColorKey: TDDColorKey): HResult; stdcall;
     function GetDC(var lphDC: HDC): HResult; stdcall;
-    function GetFlipStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetFlipStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetOverlayPosition(var lplX, lplY: Longint): HResult; stdcall;
     function GetPalette(out lplpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function GetPixelFormat(var lpDDPixelFormat: TDDPixelFormat): HResult; stdcall;
     function GetSurfaceDesc(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function Initialize(lpDD: IDirectDraw; var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function IsLost: HResult; stdcall;
-    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: DWORD; hEvent: THandle): HResult; stdcall;
+    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
     function ReleaseDC(hDC: HDC): HResult; stdcall;
     function Restore: HResult; stdcall;
     function SetClipper(lpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function SetColorKey(dwFlags: DWORD; lpDDColorKey: PDDColorKey): HResult; stdcall;
+    function SetColorKey(dwFlags: Cardinal; lpDDColorKey: PDDColorKey): HResult; stdcall;
     function SetOverlayPosition(lX, lY: Longint): HResult; stdcall;
     function SetPalette(lpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function Unlock(lpSurfaceData: Pointer): HResult; stdcall;
-    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface; lpDestRect: PRect; dwFlags: DWORD; lpDDOverlayFx: Pointer): HResult; stdcall;
-    function UpdateOverlayDisplay(dwFlags: DWORD): HResult; stdcall;
-    function UpdateOverlayZOrder(dwFlags: DWORD; lpDDSReference: IDirectDrawSurface): HResult; stdcall;
+    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface; lpDestRect: PRect; dwFlags: Cardinal; lpDDOverlayFx: Pointer): HResult; stdcall;
+    function UpdateOverlayDisplay(dwFlags: Cardinal): HResult; stdcall;
+    function UpdateOverlayZOrder(dwFlags: Cardinal; lpDDSReference: IDirectDrawSurface): HResult; stdcall;
   end;
 
   IDirectDrawSurface2 = interface(IUnknown)
     function AddAttachedSurface(lpDDSAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
     function AddOverlayDirtyRect(const lpRect: TRect): HResult; stdcall;
-    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwFlags: DWORD; lpDDBltFx: PDDBltFX): HResult; stdcall;
-    function BltBatch(lpDDBltBatch: Pointer; dwCount: DWORD; dwFlags: DWORD): HResult; stdcall;
-    function BltFast(dwX, dwY: DWORD; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwTrans: DWORD): HResult; stdcall;
-    function DeleteAttachedSurface(dwFlags: DWORD; lpDDSAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
+    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwFlags: Cardinal; lpDDBltFx: PDDBltFX): HResult; stdcall;
+    function BltBatch(lpDDBltBatch: Pointer; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
+    function BltFast(dwX, dwY: Cardinal; lpDDSrcSurface: IDirectDrawSurface2; lpSrcRect: PRect; dwTrans: Cardinal): HResult; stdcall;
+    function DeleteAttachedSurface(dwFlags: Cardinal; lpDDSAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
     function EnumAttachedSurfaces(lpContext: Pointer; lpEnumSurfacesCallback: Pointer): HResult; stdcall;
-    function EnumOverlayZOrders(dwFlags: DWORD; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
-    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface2; dwFlags: DWORD): HResult; stdcall;
+    function EnumOverlayZOrders(dwFlags: Cardinal; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
+    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface2; dwFlags: Cardinal): HResult; stdcall;
     function GetAttachedSurface(var lpDDSCaps: TDDSCaps; var lplpDDAttachedSurface: IDirectDrawSurface2): HResult; stdcall;
-    function GetBltStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetBltStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetCaps(var lpDDSCaps: TDDSCaps): HResult; stdcall;
     function GetClipper(out lplpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function GetColorKey(dwFlags: DWORD; var lpDDColorKey: TDDColorKey): HResult; stdcall;
+    function GetColorKey(dwFlags: Cardinal; var lpDDColorKey: TDDColorKey): HResult; stdcall;
     function GetDC(var lphDC: HDC): HResult; stdcall;
-    function GetFlipStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetFlipStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetOverlayPosition(var lplX, lplY: Longint): HResult; stdcall;
     function GetPalette(out lplpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function GetPixelFormat(var lpDDPixelFormat: TDDPixelFormat): HResult; stdcall;
     function GetSurfaceDesc(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function Initialize(lpDD: IDirectDraw; var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function IsLost: HResult; stdcall;
-    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: DWORD; hEvent: THandle): HResult; stdcall;
+    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
     function ReleaseDC(hDC: HDC): HResult; stdcall;
     function Restore: HResult; stdcall;
     function SetClipper(lpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function SetColorKey(dwFlags: DWORD; lpDDColorKey: PDDColorKey): HResult; stdcall;
+    function SetColorKey(dwFlags: Cardinal; lpDDColorKey: PDDColorKey): HResult; stdcall;
     function SetOverlayPosition(lX, lY: Longint): HResult; stdcall;
     function SetPalette(lpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function Unlock(lpSurfaceData: Pointer): HResult; stdcall;
-    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface2; lpDestRect: PRect; dwFlags: DWORD; lpDDOverlayFx: Pointer): HResult; stdcall;
-    function UpdateOverlayDisplay(dwFlags: DWORD): HResult; stdcall;
-    function UpdateOverlayZOrder(dwFlags: DWORD; lpDDSReference: IDirectDrawSurface2): HResult; stdcall;
+    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface2; lpDestRect: PRect; dwFlags: Cardinal; lpDDOverlayFx: Pointer): HResult; stdcall;
+    function UpdateOverlayDisplay(dwFlags: Cardinal): HResult; stdcall;
+    function UpdateOverlayZOrder(dwFlags: Cardinal; lpDDSReference: IDirectDrawSurface2): HResult; stdcall;
     function GetDDInterface(out lplpDD: IUnknown): HResult; stdcall;
-    function PageLock(dwFlags: DWORD): HResult; stdcall;
-    function PageUnlock(dwFlags: DWORD): HResult; stdcall;
+    function PageLock(dwFlags: Cardinal): HResult; stdcall;
+    function PageUnlock(dwFlags: Cardinal): HResult; stdcall;
   end;
 
   IDirectDrawSurface3 = interface(IUnknown)
     function AddAttachedSurface(lpDDSAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
     function AddOverlayDirtyRect(const lpRect: TRect): HResult; stdcall;
-    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwFlags: DWORD; lpDDBltFx: PDDBltFX): HResult; stdcall;
-    function BltBatch(lpDDBltBatch: Pointer; dwCount: DWORD; dwFlags: DWORD): HResult; stdcall;
-    function BltFast(dwX, dwY: DWORD; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwTrans: DWORD): HResult; stdcall;
-    function DeleteAttachedSurface(dwFlags: DWORD; lpDDSAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
+    function Blt(lpDestRect: PRect; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwFlags: Cardinal; lpDDBltFx: PDDBltFX): HResult; stdcall;
+    function BltBatch(lpDDBltBatch: Pointer; dwCount: Cardinal; dwFlags: Cardinal): HResult; stdcall;
+    function BltFast(dwX, dwY: Cardinal; lpDDSrcSurface: IDirectDrawSurface3; lpSrcRect: PRect; dwTrans: Cardinal): HResult; stdcall;
+    function DeleteAttachedSurface(dwFlags: Cardinal; lpDDSAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
     function EnumAttachedSurfaces(lpContext: Pointer; lpEnumSurfacesCallback: Pointer): HResult; stdcall;
-    function EnumOverlayZOrders(dwFlags: DWORD; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
-    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface3; dwFlags: DWORD): HResult; stdcall;
+    function EnumOverlayZOrders(dwFlags: Cardinal; lpContext: Pointer; lpfnCallback: Pointer): HResult; stdcall;
+    function Flip(lpDDSurfaceTargetOverride: IDirectDrawSurface3; dwFlags: Cardinal): HResult; stdcall;
     function GetAttachedSurface(var lpDDSCaps: TDDSCaps; var lplpDDAttachedSurface: IDirectDrawSurface3): HResult; stdcall;
-    function GetBltStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetBltStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetCaps(var lpDDSCaps: TDDSCaps): HResult; stdcall;
     function GetClipper(out lplpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function GetColorKey(dwFlags: DWORD; var lpDDColorKey: TDDColorKey): HResult; stdcall;
+    function GetColorKey(dwFlags: Cardinal; var lpDDColorKey: TDDColorKey): HResult; stdcall;
     function GetDC(var lphDC: HDC): HResult; stdcall;
-    function GetFlipStatus(dwFlags: DWORD): HResult; stdcall;
+    function GetFlipStatus(dwFlags: Cardinal): HResult; stdcall;
     function GetOverlayPosition(var lplX, lplY: Longint): HResult; stdcall;
     function GetPalette(out lplpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function GetPixelFormat(var lpDDPixelFormat: TDDPixelFormat): HResult; stdcall;
     function GetSurfaceDesc(var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function Initialize(lpDD: IDirectDraw; var lpDDSurfaceDesc: TDDSurfaceDesc): HResult; stdcall;
     function IsLost: HResult; stdcall;
-    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: DWORD; hEvent: THandle): HResult; stdcall;
+    function Lock(lpDestRect: PRect; var lpDDSurfaceDesc: TDDSurfaceDesc; dwFlags: Cardinal; hEvent: THandle): HResult; stdcall;
     function ReleaseDC(hDC: HDC): HResult; stdcall;
     function Restore: HResult; stdcall;
     function SetClipper(lpDDClipper: IDirectDrawClipper): HResult; stdcall;
-    function SetColorKey(dwFlags: DWORD; lpDDColorKey: PDDColorKey): HResult; stdcall;
+    function SetColorKey(dwFlags: Cardinal; lpDDColorKey: PDDColorKey): HResult; stdcall;
     function SetOverlayPosition(lX, lY: Longint): HResult; stdcall;
     function SetPalette(lpDDPalette: IDirectDrawPalette): HResult; stdcall;
     function Unlock(lpSurfaceData: Pointer): HResult; stdcall;
-    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface3; lpDestRect: PRect; dwFlags: DWORD; lpDDOverlayFx: Pointer): HResult; stdcall;
-    function UpdateOverlayDisplay(dwFlags: DWORD): HResult; stdcall;
-    function UpdateOverlayZOrder(dwFlags: DWORD; lpDDSReference: IDirectDrawSurface3): HResult; stdcall;
+    function UpdateOverlay(lpSrcRect: PRect; lpDDDestSurface: IDirectDrawSurface3; lpDestRect: PRect; dwFlags: Cardinal; lpDDOverlayFx: Pointer): HResult; stdcall;
+    function UpdateOverlayDisplay(dwFlags: Cardinal): HResult; stdcall;
+    function UpdateOverlayZOrder(dwFlags: Cardinal; lpDDSReference: IDirectDrawSurface3): HResult; stdcall;
     function GetDDInterface(out lplpDD: IUnknown): HResult; stdcall;
-    function PageLock(dwFlags: DWORD): HResult; stdcall;
-    function PageUnlock(dwFlags: DWORD): HResult; stdcall;
-    function SetSurfaceDesc(const lpDDSD: TDDSurfaceDesc; dwFlags: DWORD): HResult; stdcall;
+    function PageLock(dwFlags: Cardinal): HResult; stdcall;
+    function PageUnlock(dwFlags: Cardinal): HResult; stdcall;
+    function SetSurfaceDesc(const lpDDSD: TDDSurfaceDesc; dwFlags: Cardinal): HResult; stdcall;
   end;
 
   IDirectDrawColorControl = interface(IUnknown)
@@ -664,7 +664,7 @@ type
     function GetRectangle(Index: Integer): TRectangle;
   public
     destructor Destroy; override;
-    property Rectangles[Index: Integer]: TRectangle read GetRectangle;
+    property Rectangles[Index: Integer]: TRectangle read GetRectangle; default;
   end;
 
   TOnProgressEvent = procedure(Sender: TObject; Progress: Integer; const ProgressMessage: string) of object;
@@ -729,7 +729,7 @@ type
     procedure Clear;
     procedure Add(AWidth, AHeight, APixelFormatID: Integer);
     procedure Delete(Index: Integer);
-    property Items[Index: Integer]: TDisplayModeItem read GetItems;
+    property Items[Index: Integer]: TDisplayModeItem read GetItems; default;
     property Count: Integer read GetCount;
   end;
 
@@ -759,16 +759,16 @@ type
   TBlendTableList = class(TObject)
   private
     FList: TList;
-    function GetCount: Integer;
     function GetTables(Index: Integer): TBlendTable;
+    function GetCount: Integer;
   public
     constructor Create;
     destructor Destroy; override;
     procedure Clear;
     procedure Add(Table: TBlendTable);
     procedure Delete(Index: Integer);
+    property Tables[Index: Integer]: TBlendTable read GetTables; default;
     property Count: Integer read GetCount;
-    property Tables[Index: Integer]: TBlendTable read GetTables;
   end;
 
   TGenerateBlendTableProc = procedure(Table: TBlendTable; Value: Single);
@@ -825,12 +825,12 @@ procedure FillTrippleByte(var Dest; Count, Value: Integer);
 procedure FillWord(var Dest; Count, Value: Integer);
 function GetPixelInfo(const SD: TSurfaceDesc; X, Y: Integer): Integer;
 function MASKtoPFID(BitCount: Integer; RMask, GMask, BMask, AMask: Integer): Integer;
-function PFIDtoMASK(PixelFormatID: Integer; var RMask, GMask, BMask, AMask: Integer): Integer;
+function PFIDtoMASK(PixelFormatID: Integer; var RMask, GMask, BMask, AMask: Cardinal): Integer;
 procedure CreateSDfromSD(const Src: TSurfaceDesc; const R: TRect; var Dest: TSurfaceDesc);
 function GetSurfaceRectangles(SD: TSurfaceDesc; TransparentColor: Integer; OnProgress: TOnProgressEvent): TRectangleList;
-procedure MinimizeTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
-procedure MinimizeInvTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
-procedure DrawLine16(X1, Y1, X2, Y2, Skip: Integer; Color: Word; const SD: TSurfaceDesc);
+function MinimizeTransparentRect(const SD: TSurfaceDesc; R: PRect; TransparentColor: Integer): TRect;
+function MinimizeInvTransparentRect(const SD: TSurfaceDesc; R: PRect; TransparentColor: Integer): TRect;
+procedure DrawLine16(X1, Y1, X2, Y2, Skip, Color: Integer; const SD: TSurfaceDesc);
 procedure DrawLine(X1, Y1, X2, Y2, Skip: Integer; Color: TColor; const SD: TSurfaceDesc);
 
 procedure RemapSurface16to16(Src, Dst: Pointer; Table: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
@@ -2379,7 +2379,7 @@ begin
   end;
 end;
 
-function PFIDtoMASK(PixelFormatID: Integer; var RMask, GMask, BMask, AMask: Integer): Integer;
+function PFIDtoMASK(PixelFormatID: Integer; var RMask, GMask, BMask, AMask: Cardinal): Integer;
 var
   BitCount: Integer;
   Order: array[0..3] of Byte;
@@ -2544,7 +2544,7 @@ end;
 
 { Shrinks R to the part of the surface that is not TransparentColor (MinimizeTransparentRect)
   or that is TransparentColor (MinimizeInvTransparentRect). }
-procedure MinimizeTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
+function MinimizeTransparentRect(const SD: TSurfaceDesc; R: PRect; TransparentColor: Integer): TRect;
 var
   Found: Boolean;
   X, Y: Integer;
@@ -2563,7 +2563,7 @@ var
   end;
 
 begin
-  Rect := R;
+  Rect := R^;
   Found := False;
   while not Found and (Rect.Top < Rect.Bottom) do
   begin
@@ -2611,7 +2611,7 @@ begin
   Result := Rect;
 end;
 
-procedure MinimizeInvTransparentRect(const SD: TSurfaceDesc; const R: TRect; TransparentColor: Integer; var Result: TRect);
+function MinimizeInvTransparentRect(const SD: TSurfaceDesc; R: PRect; TransparentColor: Integer): TRect;
 var
   Found: Boolean;
   X, Y: Integer;
@@ -2630,7 +2630,7 @@ var
   end;
 
 begin
-  Rect := R;
+  Rect := R^;
   Found := False;
   while not Found and (Rect.Top < Rect.Bottom) do
   begin
@@ -2680,7 +2680,7 @@ end;
 
 { Bresenham line on a 16 bit surface, every Skip-th pixel left out; the clip test is only made
   when an end point lies outside the clip rectangle. }
-procedure DrawLine16(X1, Y1, X2, Y2, Skip: Integer; Color: Word; const SD: TSurfaceDesc);
+procedure DrawLine16(X1, Y1, X2, Y2, Skip, Color: Integer; const SD: TSurfaceDesc);
 var
   X, Y: Integer;
   DX, DY, D2, DX2, DY2, E: Integer;
@@ -11002,8 +11002,8 @@ begin
     EnumDDSD.ddpfPixelFormat.dwSize := SizeOf(TDDPixelFormat);
     EnumDDSD.ddpfPixelFormat.dwFlags := DDPF_RGB;
     EnumDDSD.ddpfPixelFormat.dwRGBBitCount := PFIDtoMASK(PixelFormatID,
-      Integer(EnumDDSD.ddpfPixelFormat.dwRBitMask), Integer(EnumDDSD.ddpfPixelFormat.dwGBitMask),
-      Integer(EnumDDSD.ddpfPixelFormat.dwBBitMask), Integer(EnumDDSD.ddpfPixelFormat.dwRGBAlphaBitMask));
+      EnumDDSD.ddpfPixelFormat.dwRBitMask, EnumDDSD.ddpfPixelFormat.dwGBitMask,
+      EnumDDSD.ddpfPixelFormat.dwBBitMask, EnumDDSD.ddpfPixelFormat.dwRGBAlphaBitMask);
     ModeCount := 0;
     DD.EnumDisplayModes(0, @EnumDDSD, nil, @DisplayModeSupportedCallback);
     Result := ModeCount <> 0;
@@ -11093,8 +11093,8 @@ begin
       EnumDDSD.ddpfPixelFormat.dwSize := SizeOf(TDDPixelFormat);
       EnumDDSD.ddpfPixelFormat.dwFlags := DDPF_RGB;
       EnumDDSD.ddpfPixelFormat.dwRGBBitCount := PFIDtoMASK(PixelFormatID,
-        Integer(EnumDDSD.ddpfPixelFormat.dwRBitMask), Integer(EnumDDSD.ddpfPixelFormat.dwGBitMask),
-        Integer(EnumDDSD.ddpfPixelFormat.dwBBitMask), Integer(EnumDDSD.ddpfPixelFormat.dwRGBAlphaBitMask));
+        EnumDDSD.ddpfPixelFormat.dwRBitMask, EnumDDSD.ddpfPixelFormat.dwGBitMask,
+        EnumDDSD.ddpfPixelFormat.dwBBitMask, EnumDDSD.ddpfPixelFormat.dwRGBAlphaBitMask);
     end;
     DD.EnumDisplayModes(0, @EnumDDSD, List, @ListDisplayModesCallback);
   end;

@@ -64,16 +64,17 @@ type
     constructor Create(AOwner: TECustomNode); override;
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
-    function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): TMapObject; override;
+    function PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite; override;
   end;
 
   { IsoHex.TUpperIsometricHexagon (instance size 24) }
   TUpperIsometricHexagon = class(TIsometricHexagon)
+  protected
+    procedure UpdateTransitions; override;
+    procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
+    procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
   public
     class function ClassID: Integer; override;
-    procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
-    procedure UpdateTransitions; override;
-    procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
   end;
 
   { IsoHex.TUpperIsometricHexagonResource (instance size 56) }
@@ -86,10 +87,11 @@ type
 
   { IsoHex.TLowerIsometricHexagon (instance size 24) }
   TLowerIsometricHexagon = class(TIsometricHexagon)
-  public
-    class function ClassID: Integer; override;
+  protected
     procedure UpdateTransitions; override;
     procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { IsoHex.TLowerIsometricHexagonResource (instance size 56) }
@@ -264,7 +266,7 @@ begin
   Result := $2016E;
 end;
 
-function TIsometricHexagonResource.PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): TMapObject;
+function TIsometricHexagonResource.PlaceResourceUser(Map: THSMap; Xhx, Yhx, Lhx: ShortInt): THexagonSprite;
 var
   MapField: TMapField;
 begin
@@ -274,12 +276,12 @@ begin
   begin
     if Result.GetTerrain(0) <> FTerrainList.GetTerrain(0) then
     begin
-      Result.SetResource(Self);
+      TMapObject(Result).SetResource(Self);
       MapField.UpdateTerrainType;
       TIsometricHexagon(Result).UpdateTransitions;
     end
     else
-      Result.SetResource(Self);
+      TMapObject(Result).SetResource(Self);
     Map.InvalidateStaticScene(Xhx, Yhx, Lhx);
   end
   else

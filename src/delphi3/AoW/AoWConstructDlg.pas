@@ -87,9 +87,9 @@ begin
   ConstructionCostList.Items.Clear;
   ConstructionTurnsList.Items.Clear;
   Ability := TConstructAbility(AoWHSSet.FAbilityControl.GetAbility(125));
-  for I := 0 to Ability.FConstructionControls.Count - 1 do
+  for I := 0 to Ability.ConstructionControls.Count - 1 do
   begin
-    Control := Ability.FConstructionControls.GetConstructionControl(I);
+    Control := Ability.ConstructionControls.ConstructionControl[I];
     Control.GetInfo(U, Name, Gold, Days);
     ConstructionList.Items.AddObject(Name, Control);
     if Gold <> 0 then ConstructionCostList.Items.Add(IntToStr(Gold))

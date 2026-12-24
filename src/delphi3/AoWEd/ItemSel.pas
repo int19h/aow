@@ -66,13 +66,12 @@ end;
 procedure TItemSelectionDlg.ItemGridCellUpdated(Sender: TObject; ACol, ARow: Integer; R: TRect; State: TGridDrawState);
 var
   Index: Integer;
-  DrawRect: TRect;
 begin
   Index := ItemGrid.ImageIndex(ACol, ARow);
   if Index < FItemIndexes.Count then
     with ItemGrid do
-      BltLibraryImage(Canvas, AoWHSSet.FItemGFXResources.GetItemGFX(FItemIndexes[Index]).GetCellImage,
-        R, bmStretch, 50, 50, 0, Color, False, DrawRect)
+      BltLibraryImage(Canvas, AoWHSSet.FItemGFXResources.ItemGFX[FItemIndexes[Index]].GetCellImage,
+        R, bmStretch, 50, 50, 0, Color, False)
   else with ItemGrid do
   begin
     Canvas.Brush.Color := clBtnFace;
@@ -88,8 +87,8 @@ begin
   FItemIndexes.Default := -1;
   with AoWHSSet.FItemGFXResources do
     for I := 0 to GetCount - 1 do
-      if (GetItemGFX(I) <> nil) and (GetItemGFX(I).FItemType = FItemType) and
-         (not GetItemGFX(I).FHidden or (euDesigner in AoWEngine.FUser)) then
+      if (ItemGFX[I] <> nil) and (ItemGFX[I].FItemType = FItemType) and
+         (not ItemGFX[I].FHidden or (euDesigner in AoWEngine.FUser)) then
         FItemIndexes.Add(I);
   ItemGrid.Count := FItemIndexes.Count;
 end;

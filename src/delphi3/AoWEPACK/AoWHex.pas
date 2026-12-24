@@ -41,14 +41,16 @@ type
   { TAoWWaterHexagon (instance size 32, VMT 5579A5F8): +$18 FAnimationFrame,
     +$19 FAnimationIndex, +$1A..$1F FShoreTerrain[1..6]. }
   TAoWWaterHexagon = class(TLowerIsometricHexagon)
-  public
+  private
     FAnimationFrame: Shortint;
     FAnimationIndex: Byte;
     FShoreTerrain: array[1..6] of Byte;
+  protected
+    procedure UpdateTransitions; override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
-    procedure UpdateTransitions; override;
     procedure ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
   end;
 
@@ -57,8 +59,8 @@ type
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
   end;
 
 procedure RegisterAoWHexagon(AEngine: TEngine);

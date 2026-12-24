@@ -205,7 +205,7 @@ begin
   AOWMWindow.MWindow.MapWindow.Visible := AoWCombatMap.FPlaySounds;
   AoWTCScanner.TCScanner.TCScannerWin.Visible := AoWCombatMap.FPlaySounds;
   if AoWCombatMap.FSeatedCombatPlayer = -1 then AoWTBWindow.TBWindow.AutoBtn.Checked := False
-  else AoWTBWindow.TBWindow.AutoBtn.Checked := AoWCombatMap.FPlayers.GetPlayers(AoWCombatMap.FSeatedCombatPlayer).FAuto;
+  else AoWTBWindow.TBWindow.AutoBtn.Checked := AoWCombatMap.FPlayers.Players[AoWCombatMap.FSeatedCombatPlayer].FAuto;
   MapEvents.TheMapGemsChanged(Player);
   MapEvents.TheMapIncomeChanged(Player);
   MapEvents.TheMapPlayerMagicChanged(Player);

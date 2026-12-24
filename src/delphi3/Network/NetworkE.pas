@@ -69,19 +69,21 @@ type
   private
     FConnectionMode: TPlayerConnectionMode;
     FSystemID: Integer;
-  public
+  protected
     procedure ReadWrite(Stream: TEStorageStream); override;
+  public
     constructor Create(AOwner: TECustomNode); override;
-    property ConnectionMode: TPlayerConnectionMode read FConnectionMode write FConnectionMode;
-    property SystemID: Integer read FSystemID write FSystemID;
+    property ConnectionMode: TPlayerConnectionMode read FConnectionMode;
+    property SystemID: Integer read FSystemID;
   end;
 
   { NetworkE.TPlayerCommunicationSettingsList (instance size 12): the node that owns the players'
     settings }
   TPlayerCommunicationSettingsList = class(TENode)
-  public
+  private
     function GetPlayers(Index: Integer): TPlayerCommunicationSettings;
-    property Players[Index: Integer]: TPlayerCommunicationSettings read GetPlayers;
+  public
+    property Players[Index: Integer]: TPlayerCommunicationSettings read GetPlayers; default;
   end;
 
   { NetworkE.TPlayerCommunicationControl (instance size 16): +4 FRefCount, +8 FPlayerCommunicator,
@@ -390,7 +392,7 @@ type
     FOwner: TObject;
     FTokenControls: TList;
   public
-    OnMessage: procedure(Sender: TObject; const Msg: string) of object;
+    OnMessage: TMessageEvent;
   public
     function CreateTokenExecuter: TTokenExecuter; virtual;
     function CreateTokenPackageDistributer: TTokenPackageDistributer; virtual;
@@ -425,11 +427,11 @@ type
   TSyncTE = class(TTokenEvent)
   private
     FSyncValue: Integer;
-  public
+  protected
     procedure ReadWrite(Stream: TEStorageStream); override;
-    class function ClassID: Integer; override;
     function Execute(TE: TTokenExecuter): TTokenEventStatus; override;
-    property SyncValue: Integer read FSyncValue write FSyncValue;
+  public
+    class function ClassID: Integer; override;
   end;
 
 const

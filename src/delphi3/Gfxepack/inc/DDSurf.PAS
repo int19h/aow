@@ -20,8 +20,8 @@ begin
   DDSD.ddpfPixelFormat.dwSize := SizeOf(TDDPixelFormat);
   DDSD.ddpfPixelFormat.dwFlags := DDPF_RGB;
   DDSD.ddpfPixelFormat.dwRGBBitCount := PFIDtoMASK(APixelFormatID,
-    Integer(DDSD.ddpfPixelFormat.dwRBitMask), Integer(DDSD.ddpfPixelFormat.dwGBitMask),
-    Integer(DDSD.ddpfPixelFormat.dwBBitMask), Integer(DDSD.ddpfPixelFormat.dwRGBAlphaBitMask));
+    DDSD.ddpfPixelFormat.dwRBitMask, DDSD.ddpfPixelFormat.dwGBitMask,
+    DDSD.ddpfPixelFormat.dwBBitMask, DDSD.ddpfPixelFormat.dwRGBAlphaBitMask);
   if cfVideoMemory in AFlags then
   begin
     DDSD.ddsCaps.dwCaps := DDSCAPS_VIDEOMEMORY or DDSCAPS_OFFSCREENPLAIN;

@@ -61,7 +61,7 @@ begin
     for I := 0 to FRaces.Count - 1 do
       if FRaces.GetRace(I) <> nil then
         if not FSelectableOnly or PRaceView(FRaces.GetRace(I))^.Selectable then
-          Items.AddObject(PNameView(ResourceList.GetRaceResource(I))^.Name, TObject(I));
+          Items.AddObject(PNameView(ResourceList.RaceResource[I])^.Name, TObject(I));
   end;
 end;
 

@@ -42,9 +42,10 @@ type
 
   { TFlagEventResource (instance size 52, VMT 557D09F0): no additional fields. }
   TFlagEventResource = class(TMapObjectResource)
+  protected
+    procedure SetLevel(Value: Byte); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetLevel(Value: Byte); override;
   end;
 
   { TFlagMessageEventLog (instance size 36, VMT 557D0AE4): no additional fields. }

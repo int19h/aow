@@ -178,15 +178,14 @@ end;
 procedure TImageLibraryEditForm.ImageTrackerPanelDraw(Sender: TObject; const R: TRect);
 var
   Image: TLibraryImage;
-  DrawRect: TRect;
 begin
   Image := FImageLibrary.GetSafe(ImageSettingsEditor.ImageIndex);
   if Image <> nil then
     BltLibraryImage(TDrawPanelAccess(ImageTrackerPanel).Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
-      100, 100, clBlack, clBtnFace, True, DrawRect)
+      100, 100, clBlack, clBtnFace, True)
   else
     BltLibraryImage(TDrawPanelAccess(ImageTrackerPanel).Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
-      100, 100, ImageTrackerPanel.Color, ImageTrackerPanel.Color, False, DrawRect);
+      100, 100, ImageTrackerPanel.Color, ImageTrackerPanel.Color, False);
 end;
 
 procedure TImageLibraryEditForm.ToolButton1Click(Sender: TObject);

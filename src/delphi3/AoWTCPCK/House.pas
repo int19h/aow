@@ -16,12 +16,13 @@ type
 
   { THouse (instance size 48, VMT 00434584) }
   THouse = class(TCombatStructure)
-  public
+  private
     FRace: Integer; { $28 }
     FFlagID: Integer; { $2C }
+  public
     class function ClassID: Integer; override;
-    procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Activate; override;
+    procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); override;
   end;
 

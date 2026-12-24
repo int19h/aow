@@ -233,7 +233,7 @@ begin with TAOWPanel(Sender) do begin
   I := Tag + PlayerSB.Position;
   if I < FEmailAddresses.Count then
   begin
-    R := AoWHSSet.FRaceResources.GetRaceResource(Integer(FEmailAddresses.Objects[I]));
+    R := AoWHSSet.FRaceResources.RaceResource[Integer(FEmailAddresses.Objects[I])];
     R.AddRef;
     R.FImageLibrary[38].Show(WinLeft, WinTop, SD);
     R.Release;

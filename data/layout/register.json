@@ -149,7 +149,7 @@
           "line": 824,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "AoWCDInserted",
-          "text": "function AoWCDInserted: Boolean;"
+          "text": "function AoWCDInserted: Char;"
         },
         {
           "line": 843,

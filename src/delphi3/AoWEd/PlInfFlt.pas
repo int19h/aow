@@ -127,10 +127,10 @@ begin
   NodePower := 0;
   with Player.FMagicControl do
     for I := 0 to FPowerSources.Count - 1 do
-      if FPowerSources.GetItems(I) is TPlayerStructurePowerSource then
-        Inc(NodePower, FPowerSources.GetItems(I).Power)
-      else if FPowerSources.GetItems(I) is THeroPowerSource then
-        Inc(HeroPower, FPowerSources.GetItems(I).Power);
+      if FPowerSources.Items[I] is TPlayerStructurePowerSource then
+        Inc(NodePower, FPowerSources.Items[I].Power)
+      else if FPowerSources.Items[I] is THeroPowerSource then
+        Inc(HeroPower, FPowerSources.Items[I].Power);
   PowerNodePowerEdit.Caption := IntToStr(NodePower);
   HeroPowerEdit.Caption := IntToStr(HeroPower);
   ExternalPowerEdit.Caption := IntToStr(Player.FMagicControl.FExternalPower);

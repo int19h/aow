@@ -118,7 +118,7 @@ begin
     Dlg.WinTop + TAoWComponent(Sender).WinTop + TAoWComponent(Sender).WinHeight - 2);
   if Face <> -1 then
   begin
-    Resource := AoWHSSet.FFaceResources.GetFaceResource(Face);
+    Resource := AoWHSSet.FFaceResources.FaceResource[Face];
     Resource.AddRef;
     Resource.GetFaceImage.ShowStretched(R, SD);
     Resource.Release;

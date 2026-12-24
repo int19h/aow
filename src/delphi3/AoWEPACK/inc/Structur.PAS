@@ -561,7 +561,7 @@ end;
 function TProductionControl.UnitProduced: Boolean;
 begin Result := False; end;
 
-function TProductionControl.CreateUnitProduction(Index: Integer): TUnit;
+function TProductionControl.CreateUnitProduction(Index: Integer): TAbstractUnit;
 var
   AUnit: TUnit;
 begin
@@ -1417,8 +1417,8 @@ var
 begin
   Log := TLocationTextEventLog.Create(nil);
   Log.FPlayer := FBuildingPlayer;
-  if GetRazed then Log.FText := Format(TranslateRStr(StructureRebuiltRStr), [EditName])
-  else Log.FText := Format(TranslateRStr(StructureBuiltRStr), [EditName]);
+  if GetRazed then Log.Text := Format(TranslateRStr(StructureRebuiltRStr), [EditName])
+  else Log.Text := Format(TranslateRStr(StructureBuiltRStr), [EditName]);
   Log.SetLocation(GetXhx, GetYhx, GetLhx);
   DistributeLocationEventLog(Log, FBuildingPlayer, GetXhx, GetYhx, GetLhx, False);
   Log.Release;
@@ -1809,7 +1809,7 @@ begin
     BeginUpdate;
     Log := TLocationTextEventLog.Create(nil);
     Log.FPlayer := Player;
-    Log.FText := Format(TranslateRStr(StructureRazedRStr), [EditName]);
+    Log.Text := Format(TranslateRStr(StructureRazedRStr), [EditName]);
     Log.SetLocation(GetXhx, GetYhx, GetLhx);
     DistributeLocationEventLog(Log, Player, GetXhx, GetYhx, GetLhx, False);
     Log.Release;
@@ -2102,7 +2102,7 @@ begin
   begin
     Log := TLocationTextEventLog.Create(nil);
     Log.FPlayer := NewPlayer;
-    Log.FText := Format(TranslateRStr(StructureCapturedRStr), [EditName]);
+    Log.Text := Format(TranslateRStr(StructureCapturedRStr), [EditName]);
 
     Log.FXhx := GetXhx;
     Log.FYhx := GetYhx;
@@ -2470,7 +2470,7 @@ begin
   if Msg.MsgID = $20000008 then ActivateMsg;
 end;
 
-function TPlayerStructureResource.PlaceResourceUser(HSMap: HSEngine.THSMap; Xhx, Yhx, Lhx: Shortint): HSEngine.TMapObject;
+function TPlayerStructureResource.PlaceResourceUser(HSMap: HSEngine.THSMap; Xhx, Yhx, Lhx: Shortint): HSEngine.THexagonSprite;
 begin
   Result := inherited PlaceResourceUser(HSMap, Xhx, Yhx, Lhx);
   if (Result <> nil) and (msEditting in AoWHSMap.Status) then

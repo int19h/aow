@@ -32,7 +32,7 @@ type
     procedure Activate; override;
     procedure DeActivate; override;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure NewFrame(Sender: TObject);
@@ -70,7 +70,7 @@ end;
 class function TFleeLocation.ClassID: Integer;
 begin Result := $220528; end;
 
-function TFleeLocation.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TFleeLocation.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 function TFleeLocation.GetShowPriority: Integer;

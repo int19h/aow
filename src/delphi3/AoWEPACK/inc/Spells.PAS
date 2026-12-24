@@ -248,7 +248,7 @@ asm
   XCHG EDX, EAX
   CALL TUnitControl.FindUnit
 end;
-function TSpellTE.Validate(A1: THero): Boolean;
+function TSpellTE.Validate(A1: TAbstractUnit): Boolean;
 { AL is Boolean. The original assumes the source supports THero's instant-cast API. }
 asm
   PUSH EBP
@@ -1218,7 +1218,7 @@ begin
   end
   else FTargetPlayer := $FF;
 end;
-function TUnitSpellTE.Validate(A1: THero): Boolean; { Tried receiver/parameter casts, Boolean staging and operand order; still differs. }
+function TUnitSpellTE.Validate(A1: TAbstractUnit): Boolean; { Tried receiver/parameter casts, Boolean staging and operand order; still differs. }
 var OK: Boolean;
   I: Integer;
   Target: TAbstractUnit;
@@ -2650,7 +2650,7 @@ begin
       Log := TGlobalEnchantmentEventLog.Create(nil);
       Log.FEnchantmentPlayer := Player;
       Log.FPlayer := Player;
-      Log.FText := Format(TranslateRStr(XCastRStr), [FName]);
+      Log.Text := Format(TranslateRStr(XCastRStr), [FName]);
       DistributeEventLog(Log, False);
       Log.Release;
     end;
@@ -2677,7 +2677,7 @@ begin
         Log.FPlayer := Shortint(Player);
         Log.FEnchantmentPlayer := FPlayerIndex;
         Log.SetLocation(Location.X, Location.Y, Location.L);
-        Log.FText := Format(TranslateRStr(XDispelledRStr), [GetName]);
+        Log.Text := Format(TranslateRStr(XDispelledRStr), [GetName]);
         AoWHSMap.FPlayers.GetPlayers(I).FEventLogbook.AddEvent(Log);
         Log.Release;
       end;
@@ -2709,7 +2709,7 @@ begin
         Log.FPlayer := FPlayerIndex;
         Log.FEnchantmentPlayer := FPlayerIndex;
         Log.SetLocation(Location.X, Location.Y, Location.L);
-        Log.FText := Format(TranslateRStr(XRemovedRStr), [GetName]);
+        Log.Text := Format(TranslateRStr(XRemovedRStr), [GetName]);
         AoWHSMap.FPlayers.GetPlayers(I).FEventLogbook.AddEvent(Log);
         Log.Release;
       end;

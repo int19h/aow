@@ -198,16 +198,16 @@ begin
     Window.EnchantmentList.Items.Clear; Window.BindingList.Items.Clear; Window.UpkeepList.Items.Clear;
     for I := 0 to Control.FEnchantments.Count - 1 do
     begin
-      Window.EnchantmentList.Items.AddObject(Control.FEnchantments.GetEnchantments(I).GetName, Control.FEnchantments.GetEnchantments(I));
-      Window.BindingList.Items.Add(Control.FEnchantments.GetEnchantments(I).GetBinding);
-      Window.UpkeepList.Items.Add(IntToStr(Control.FEnchantments.GetEnchantments(I).FUpkeep));
+      Window.EnchantmentList.Items.AddObject(Control.FEnchantments.Enchantments[I].GetName, Control.FEnchantments.Enchantments[I]);
+      Window.BindingList.Items.Add(Control.FEnchantments.Enchantments[I].GetBinding);
+      Window.UpkeepList.Items.Add(IntToStr(Control.FEnchantments.Enchantments[I].FUpkeep));
     end;
     Window.PowerSourceList.Items.Clear; Window.PowerValueList.Items.Clear;
     for I := 0 to Control.FPowerSources.Count - 1 do
-      if Control.FPowerSources.GetItems(I).Power > 0 then
+      if Control.FPowerSources.Items[I].Power > 0 then
       begin
-        Window.PowerSourceList.Items.AddObject(Control.FPowerSources.GetItems(I).Name, Control.FPowerSources.GetItems(I));
-        Window.PowerValueList.Items.Add(IntToStr(Control.FPowerSources.GetItems(I).Power));
+        Window.PowerSourceList.Items.AddObject(Control.FPowerSources.Items[I].Name, Control.FPowerSources.Items[I]);
+        Window.PowerValueList.Items.Add(IntToStr(Control.FPowerSources.Items[I].Power));
       end;
     Window.Power.Text := IntToStr(Control.GetPower);
     Window.NetMana.Text := IntToStr(Control.GetManaIncome) + '-' + IntToStr(Control.GetManaUpkeep) + '=' +
@@ -238,11 +238,11 @@ begin
   Control := AoWHSMap.FGlobalMagicControl;
   Window.GlobalEnchantmentList.Items.Clear; Window.GlobalNameList.Items.Clear; Window.GlobalUpkeepList.Items.Clear;
   for I := 0 to Control.FEnchantments.Count - 1 do
-    if Control.FEnchantments.GetEnchantments(I).VisibleForPlayer(AoWHSMap.FSeatedPlayer) then
+    if Control.FEnchantments.Enchantments[I].VisibleForPlayer(AoWHSMap.FSeatedPlayer) then
     begin
-      Window.GlobalEnchantmentList.Items.AddObject(Control.FEnchantments.GetEnchantments(I).GetName, Control.FEnchantments.GetEnchantments(I));
-      Window.GlobalNameList.Items.Add(AoWHSMap.FPlayers.GetPlayers(Control.FEnchantments.GetEnchantments(I).FPlayerIndex).FLeader.FHeroName);
-      Window.GlobalUpkeepList.Items.Add(IntToStr(Control.FEnchantments.GetEnchantments(I).GetUpkeep));
+      Window.GlobalEnchantmentList.Items.AddObject(Control.FEnchantments.Enchantments[I].GetName, Control.FEnchantments.Enchantments[I]);
+      Window.GlobalNameList.Items.Add(AoWHSMap.FPlayers.GetPlayers(Control.FEnchantments.Enchantments[I].FPlayerIndex).FLeader.FHeroName);
+      Window.GlobalUpkeepList.Items.Add(IntToStr(Control.FEnchantments.Enchantments[I].GetUpkeep));
     end;
   Window.SortGlobalEnchantments;
   Window.SelectGlobalEnchantment(Window.GlobalEnchantmentList.Selected);

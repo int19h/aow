@@ -38,17 +38,20 @@ type
 
   { TSummonSpell (instance size 60, VMT 557E3004): $34 FAIBasePriority, $38 FUnitIndices. }
   TSummonSpell = class(TSpell)
-  public
+  private
     FAIBasePriority: Integer; { $34 }
     FUnitIndices: TUnitIndexList; { $38 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
-    procedure SetupSummonSpellTE(Event: TSummonSpellTE); virtual; { +09C }
+  protected
     function GetDispelResistance(AUnit: TAbstractUnit): Integer;
     function GetAIUpkeepPriority: Integer;
+    procedure SetupSummonSpellTE(Event: TSummonSpellTE); virtual; { +09C }
+    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    function Activate(A1: TAbstractUnit): Boolean; override;
+    property DispelResistance[AUnit: TAbstractUnit]: Integer read GetDispelResistance;
   end;
 
   { TSummonSyron (instance size 60, VMT 557E3120) }
@@ -119,9 +122,10 @@ type
 
   { TSummonBlackSpider (instance size 60, VMT 557E3DAC) }
   TSummonBlackSpider = class(TSummonSpell)
+  protected
+    procedure SetupSummonSpellTE(Event: TSummonSpellTE); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupSummonSpellTE(Event: TSummonSpellTE); override;
   end;
 
   { TSummonMermaid (instance size 60, VMT 557E3ED4) }
@@ -182,7 +186,7 @@ begin
   for I := 0 to FUnitIndices.Count - 1 do
   begin
     U := TUnit.Create(nil);
-    U.SetUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndices[I]));
+    U.SetUnitResource(AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitIndices[I]]);
     Army := U.Place(X, Y, L, A1.FPlayer, [pmScanArea]);
     if Army <> nil then
       if dHXtoRad(X, Y, Army.GetXhx, Army.GetYhx) <= 2 then

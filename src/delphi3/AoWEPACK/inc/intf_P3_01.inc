@@ -67,12 +67,15 @@
   { TCombatPredictorSide (instance size $3C, VMT 55715794):
     $10 dirty flag; $14 FStrength (ten Integers indexed by TDamageType). }
   TCombatPredictorSide = class(TCombatPredictorUnitList)
-  public
-    F_CombatPredictorSide_10: array[0..3] of Byte;
+  private
+    FStrengthChanged: Boolean; { $10 }
     FStrength: array[TDamageType] of Integer;
-    procedure Reset;  { draft }
-    function GetStrength(A1: TDamageType): Integer;  { draft }
-    function GetStrengthMax(A1: TDamageTypes): Integer;  { draft }
+    function GetStrength(A1: TDamageType): Integer; { draft }
+    function GetStrengthMax(A1: TDamageTypes): Integer; { draft }
+  public
+    procedure Reset; { draft }
+    property Strength[Index: TDamageType]: Integer read GetStrength;
+    property StrengthMax[Index: TDamageTypes]: Integer read GetStrengthMax;
   end;
   { TCombatPredictor (instance size $34, VMT 55715820):
     $04 FAllUnits; $08 FActiveUnits; $0C/$10 FSides; $14 FResult;

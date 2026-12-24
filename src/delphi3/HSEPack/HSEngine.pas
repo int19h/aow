@@ -414,10 +414,10 @@ type
   { HSEngine.TVisibilityList (instance size 28): the sorted list of the visible sprites of a
     scene (THSMap); a sprite removed from it is made invisible. }
   TVisibilityList = class(TEControlStyleInverseSortNode)
-  public
+  protected
+    procedure Grow; override;
     procedure QuickClear; override;
     function RemoveChild(Child: TEObject): Integer; override;
-    procedure Grow; override;
   end;
   { HSEngine.THexagonSpriteSelection (instance size 32): the selected sprites of a map. The
     children (TENode.FChildren, +8) are every selected sprite; +$10 FLocationHS the sprites
@@ -616,7 +616,7 @@ type
     function GetMaxYhp: Integer;
     procedure SetHSSFileName(FileName: string);
     procedure ClearTerrain(X, Y, L, Radius, TerrainType: Integer);
-    function CanChangeTerrain(MO: TMapObject; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
+    function CanChangeTerrain(MO: THexagonSprite; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
     function PlaceHX(HS: THexagonSprite; Xhx, Yhx, L: Integer): Boolean;
     function Place(HS: THexagonSprite; Xhp, Yhp, L: Integer): Boolean;
     procedure Remove(HS: THexagonSprite);
@@ -990,14 +990,13 @@ type
   { HSEngine.TFixedVisibleHS (instance size 12): a sprite that is always in the visibility list
     (not on a field). +8 FStatus: bit 1 visible. }
   TFixedVisibleHS = class(THexagonSprite)
-  private
+  protected
     FStatus: Byte;
-  public
     procedure SetVisible(Value: Boolean); override;
     function GetVisible: Boolean; override;
+    procedure MakeVisible(VisibilityList: TVisibilityList); override;
     function GetShowPriority: Integer; override;
     procedure MainRemove; override;
-    procedure MakeVisible(VisibilityList: TVisibilityList); override;
   end;
 
   TOnShowHSEvent = procedure(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc) of object;
@@ -1130,7 +1129,7 @@ type
     procedure Select; override;
     procedure Unselect; override;
     function EditName: string; override;
-    function GetResourceList(AEngine: TEngine): TMapObjectResourceList; virtual;
+    function GetResourceList(AEngine: THSEngine): TMapObjectResourceList; virtual;
     function LinkToResource(AEngine: TEngine): Boolean; virtual;
     procedure SetResource(Value: TMapObjectResource); virtual;
     function CanPlace(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; virtual;
@@ -1168,7 +1167,7 @@ type
     function CreateResourceUser: TEObject; override;
     procedure Draw(Canvas: TCanvas; Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor, Color: TColor); override;
     procedure SetLevel(Value: Byte); virtual;
-    function PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject; virtual;
+    function PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): THexagonSprite; virtual;
     procedure CalcShowPriorityOffset(dX, dY, Level: Integer); virtual;
     procedure ShowComplexImage(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; Index: Integer; Offset: Cardinal);
     procedure ClearTerrain(X, Y, Lhx: Integer);
@@ -1290,7 +1289,7 @@ type
   TAbstractRoadResource = class(TMapObjectResource)
   public
     procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
-    function PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject; override;
+    function PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): THexagonSprite; override;
     function GetRoadControl: TRoadControl; virtual;
   end;
   PXYLArray = ^TXYLArray;
@@ -1382,6 +1381,7 @@ var
   HSEngineDID: Integer;
 
 procedure Register;
+
 
 implementation
 

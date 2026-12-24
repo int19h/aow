@@ -86,9 +86,9 @@ begin
   for I := 1 to AoWHSMap.FPlayers.Count - 1 do
   begin
     Log := TNewDayEventLog.Create(nil);
-    Log.FText := Format(TranslateRStr(NewDayRStr), [AoWHSMap.FDay]);
+    Log.Text := Format(TranslateRStr(NewDayRStr), [AoWHSMap.FDay]);
     if (AoWHSMap.FDayLimit <> 0) and (AoWHSMap.FDayLimit - AoWHSMap.FDay <= 10) then
-      Log.FText := Log.FText + ' (' + FmtDaysLeftStr(AoWHSMap.FDayLimit - AoWHSMap.FDay) + ')';
+      Log.Text := Log.Text + ' (' + FmtDaysLeftStr(AoWHSMap.FDayLimit - AoWHSMap.FDay) + ')';
     Log.FPlayer := I;
     AoWHSMap.FPlayers.GetPlayers(I).FEventLogbook.AddEvent(Log);
     Log.Release;
@@ -2115,14 +2115,14 @@ begin
     end;
 end;
 
-function MoraleToMoraleValue(Value: Integer): Integer;
+function MoraleToMoraleValue(Value: TMorale): Integer;
 begin
-  case Value and $7F of
-    0: Result := 10;
-    1: Result := 30;
-    2: Result := 50;
-    3: Result := 70;
-    4: Result := 90;
+  case Value of
+    mTerrible: Result := 10;
+    mPoor: Result := 30;
+    mOK: Result := 50;
+    mGood: Result := 70;
+    mHigh: Result := 90;
   else
     Result := 50;
     Exception.Create('Invalid TMoral Value'); { Original leaks the exception without raising it. }
@@ -2260,7 +2260,7 @@ begin
     end;
 end;
 
-function FillWithRandomUnits(Indexes: TIntegerList; Units: TUnitList; Level, Value: Integer; Types: TUnitTypes): Integer;
+function FillWithRandomUnits(Indexes: TUnitIndexList; Units: TUnitList; Level, Value: Integer; Types: TUnitTypes): Integer;
 var TestUnit: TUnit; Index, Tries, I, Difference, BestIndex, Delta: Integer; Unit_: TUnit;
   function CanUse(Unit_: TUnit): Boolean;
   begin
@@ -2311,7 +2311,7 @@ begin
   TestUnit.Release;
 end;
 
-function FillWithRandomUnitIndexes(Indexes, Units: TIntegerList; Level, Value: Integer; Types: TUnitTypes): Integer;
+function FillWithRandomUnitIndexes(Indexes, Units: TUnitIndexList; Level, Value: Integer; Types: TUnitTypes): Integer;
 var TestUnit: TUnit; Index, Tries, I, Difference, BestIndex, Delta: Integer;
   function CanUse(Unit_: TUnit): Boolean;
   begin
@@ -2575,7 +2575,7 @@ begin
   A3 := Round(Cos(Radians) * A2);
   A4 := Round(Sin(Radians) * A2);
 end;
-function Encode(Text: string; Mode: Integer): string;
+function Encode(Text: string; Mode: Byte): string;
 var
   I: Integer;
 begin
@@ -2624,7 +2624,7 @@ begin
   for DamageType := Low(TDamageType) to High(TDamageType) do
     if not (DamageType in Types) then Result := Result + [DamageType];
 end;
-function ListMovementGaps(Map: TAoWHSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
+function ListMovementGaps(Map: THSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
 var I: Integer; Gap: Boolean; Field: TMapField;
 begin
   I := Path.Count - 1; Result := 0; Gap := False;
@@ -2703,19 +2703,19 @@ begin
   end
   else Result := 0;
 end;
-function GetBattleFieldStrengthAdvantage(Location: Integer; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer; { Use set union and separate strength snapshots. }
+function GetBattleFieldStrengthAdvantage(Location: TXYL; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer; { Use set union and separate strength snapshots. }
 var Info: TBattleFieldInfo; FriendlyStrength, EnemyStrength: Integer;
 begin
   SetupBattleFieldInfo(Info, Player, Relation, [], DamageTypes);
   Info.EnemyRelations := [];
   Info.Units := Units;
   Info.Requests := Info.Requests + [bfrIgnorePassiveIndependents];
-  AoWHSMap.RetrieveBattleFieldInfo(TXYL(Location).X, TXYL(Location).Y, TXYL(Location).L, FriendlyRadius, Info);
+  AoWHSMap.RetrieveBattleFieldInfo(Location.X, Location.Y, Location.L, FriendlyRadius, Info);
   FriendlyStrength := Info.FriendlyStrength;
   SetupBattleFieldInfo(Info, Player, Relation, [], DamageTypes);
   Info.FriendlyRelations := [];
   Info.Units := Units;
   Info.Requests := Info.Requests + [bfrIgnorePassiveIndependents];
-  AoWHSMap.RetrieveBattleFieldInfo(TXYL(Location).X, TXYL(Location).Y, TXYL(Location).L, EnemyRadius, Info);
+  AoWHSMap.RetrieveBattleFieldInfo(Location.X, Location.Y, Location.L, EnemyRadius, Info);
   EnemyStrength := Info.Strength; Result := FriendlyStrength - EnemyStrength;
 end;

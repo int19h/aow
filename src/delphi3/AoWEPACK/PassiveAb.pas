@@ -203,25 +203,28 @@ type
   { TPanickedAbility (instance size 44, VMT 557B67D4):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
   TPanickedAbility = class(TDurationAbility)
+  protected
+    function Expand(A1: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
   end;
 
   { TWallClimbingAbility (instance size 40, VMT 557B6968):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TWallClimbingAbility = class(TAdjustableAbility)
+  protected
+    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
   end;
 
   { TPassWallAbility (instance size 40, VMT 557B6AFC):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TPassWallAbility = class(TAdjustableAbility)
+  protected
+    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
   end;
 
   { TResurrectedAbility (instance size 40, VMT 557B6C88):
@@ -247,9 +250,10 @@ type
 
   { TMarksmanshipAbility (instance size 48; $28 maximum level, $2C level costs; VMT 557B7144) }
   TMarksmanshipAbility = class(TMultiLevelAbility)
+  protected
+    function GetLevelName(A1: Integer): string; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetLevelName(A1: Integer): string; override;
   end;
 
   { TMovementAbility (instance size 44; $28 FMoveTypes; VMT 557B72DC) }
@@ -274,43 +278,47 @@ type
 
   { TProtectionAbility (instance size 44; $28 FProtectionTypes; VMT 557B75F4) }
   TProtectionAbility = class(TEnhancementAbility)
-  public
+  protected
     FProtectionTypes: TDamageTypes; { $28 }
-    F_ProtectionAbility_2A: array[0..1] of Byte;
-    constructor Create(AOwner: Engine.TECustomNode); override;
     function GetProtectionTypes(A1: TAbilityOwner): TDamageTypes; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    property ProtectionTypes: TDamageTypes read FProtectionTypes write FProtectionTypes;
   end;
 
   { TEntangledAbility (instance size 40, VMT 557B7784):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TEntangledAbility = class(TUnitEnchantmentAbility)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+  protected
+    function CreateEnchantment: TUnitEnchantment; override;
     function GetDurationMode: TDurationMode; override;
     function GetTotalDuration: Shortint; override;
-    function CreateEnchantment: TUnitEnchantment; override;
+    function GetDefense(A1: TAbilityOwner): Shortint; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TFrozenAbility (instance size 40, VMT 557B7928):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TFrozenAbility = class(TUnitEnchantmentAbility)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+  protected
+    function CreateEnchantment: TUnitEnchantment; override;
     function GetDurationMode: TDurationMode; override;
     function GetTotalDuration: Shortint; override;
-    function CreateEnchantment: TUnitEnchantment; override;
+    function GetDefense(A1: TAbilityOwner): Shortint; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TTurnedUndeadAbility (instance size 40, VMT 557B7AC4):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TTurnedUndeadAbility = class(TUnitEnchantmentAbility)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
+    function CreateEnchantment: TUnitEnchantment; override;
     function GetDurationMode: TDurationMode; override;
     function GetTotalDuration: Shortint; override;
-    function CreateEnchantment: TUnitEnchantment; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { THasteAbility (instance size 40, VMT 557B7C6C):
@@ -323,10 +331,11 @@ type
   { TStoneSkinAbility (instance size 40, VMT 557B7E08):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TStoneSkinAbility = class(TUnitEnchantmentAbility)
+  protected
+    function GetSourceName(A1: TAbilityOwner): string; override;
+    function GetDefense(A1: TAbilityOwner): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
   end;
 
   { TEnchantedWeaponAbility (instance size 40, VMT 557B7FAC):
@@ -336,7 +345,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetAttack(A1: TAbilityOwner): Shortint; override;
     function GetDamage(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
   end;
 
   { TSummonedAbility (instance size 40, VMT 557B8158):
@@ -345,7 +354,7 @@ type
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
     function GetDefaultManaUpkeep(AUnit: TAbstractUnit): Integer;
     function GetDefaultDispelResistance(AUnit: TAbstractUnit): Integer;
     function UnitIndexToAIUpkeepPriority(A1: Integer): Integer;
@@ -358,7 +367,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetAttack(A1: TAbilityOwner): Shortint; override;
     function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
   end;
 
   { TFreeMovementAbility (instance size 40, VMT 557B8490):
@@ -390,31 +399,35 @@ type
 
   { TFireAuraEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8B48) }
   TFireAuraEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function Remove(A1: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
   end;
 
   { TWaterWalkingEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8CF0) }
   TWaterWalkingEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function Remove(A1: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
   end;
 
   { TWindWalkingEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8EA0) }
   TWindWalkingEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function Remove(A1: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
   end;
 
   { TLiquidFormEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B904C) }
   TLiquidFormEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function Remove(A1: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
   end;
 
   { TBlessedEnchantment (instance size 40, VMT 557B91F8):
@@ -425,32 +438,35 @@ type
     function GetDefense(A1: TAbilityOwner): Shortint; override;
     function GetResistance(A1: TAbilityOwner): Shortint; override;
     function GetSourceName(A1: TAbilityOwner): string; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
   end;
 
   { TDarkGiftEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B939C) }
   TDarkGiftEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function GetDamage(A1: TAbilityOwner): Shortint; override;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDamage(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; override;
   end;
 
   { TFireProtectionEnchantment (instance size 40, VMT 557B9544):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TFireProtectionEnchantment = class(TUnitEnchantmentAbility)
+  protected
+    function GetSourceName(A1: TAbilityOwner): string; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
   end;
 
   { TSlowEnchantmentAbility (instance size 40, VMT 557B96F8):
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TSlowEnchantmentAbility = class(TUnitEnchantmentAbility)
+  protected
+    function CreateEnchantment: TUnitEnchantment; override;
+    procedure CombatDone(A1: TCombatObject); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure CombatDone(A1: TCombatObject); override;
-    function CreateEnchantment: TUnitEnchantment; override;
   end;
 
 procedure RegisterPassiveAbilities(Control: TAbilityControl);
@@ -1091,9 +1107,9 @@ begin
 end;
 
 
-function TEnchantedWeaponAbility.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TEnchantedWeaponAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  Result := TAbstractUnit(A1).GetUnitLevel + 225;
+  Result := A1.GetUnitLevel + 225;
   if A1 is TLeader then Inc(Result, 50);
 end;
 
@@ -1132,9 +1148,9 @@ begin
 end;
 
 
-function TSummonedAbility.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TSummonedAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  case TAbstractUnit(A1).GetUnitLevel of
+  case A1.GetUnitLevel of
     1: Result := 250;
     2: Result := 250;
     3: Result := 500;
@@ -1147,7 +1163,7 @@ end;
 
 function TSummonedAbility.UnitIndexToAIUpkeepPriority(A1: Integer): Integer;
 begin
-  case AoWHSSet.FUnitResources.GetUnitResource(A1).FLevel of
+  case AoWHSSet.FUnitResources.UnitResource[A1].FLevel of
     1: Result := 250;
     2: Result := 250;
     3: Result := 500;
@@ -1178,9 +1194,9 @@ begin
 end;
 
 
-function TFuryAbility.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TFuryAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  Result := TAbstractUnit(A1).GetUnitLevel + 200;
+  Result := A1.GetUnitLevel + 200;
   if A1 is TLeader then Dec(Result, 50);
 end;
 
@@ -1240,9 +1256,9 @@ begin
 end;
 
 
-function TBlessedEnchantment.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TBlessedEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  Result := TAbstractUnit(A1).GetUnitLevel + 200;
+  Result := A1.GetUnitLevel + 200;
   if A1 is TLeader then Inc(Result, 50);
 end;
 
@@ -1259,9 +1275,9 @@ begin
   Result := 1;
 end;
 
-function TDarkGiftEnchantment.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TDarkGiftEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  Result := TAbstractUnit(A1).GetUnitLevel + 200;
+  Result := A1.GetUnitLevel + 200;
   if A1 is TLeader then Inc(Result, 50);
 end;
 
@@ -1376,9 +1392,9 @@ begin
   end;
 end;
 
-function TLiquidFormEnchantment.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TLiquidFormEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin
-  Result := TAbstractUnit(A1).GetUnitLevel + 300;
+  Result := A1.GetUnitLevel + 300;
   if A1 is TLeader then Inc(Result, 50);
 end;
 

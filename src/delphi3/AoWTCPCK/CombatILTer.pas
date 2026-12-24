@@ -35,7 +35,7 @@ type
     procedure Activate; override;
     procedure Deactivate; override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlaceOnHS(HS: HSEngine.THexagonSprite): Boolean; override;
     procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; { +138 }
     function GetDefense: ShortInt;
@@ -160,7 +160,7 @@ begin
   inherited Deactivate;
 end;
 
-function TCombatILTerrain.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TCombatILTerrain.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 procedure TCombatILTerrain.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);

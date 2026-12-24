@@ -242,7 +242,7 @@ procedure TItemControlGrid.DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; A
 var
   Index, H: Integer;
   Text: string;
-  R, DrawR: TRect;
+  R: TRect;
   Item: TItem;
   Image: TLibraryImage;
 begin
@@ -256,10 +256,10 @@ begin
       R := ARect;
       R.Left := R.Left; R.Top := R.Top; { Original retains these rectangle assignments. }
       R.Right := R.Left + H - 6; R.Bottom := R.Bottom;
-      if AoWHSSet.FItemGFXResources.GetItemGFX(Item.FItemGFXIndex) <> nil then
-        Image := AoWHSSet.FItemGFXResources.GetItemGFX(Item.FItemGFXIndex).GetCellImage
+      if AoWHSSet.FItemGFXResources.ItemGFX[Item.FItemGFXIndex] <> nil then
+        Image := AoWHSSet.FItemGFXResources.ItemGFX[Item.FItemGFXIndex].GetCellImage
       else Image := nil;
-      BltLibraryImage(Canvas, Image, R, BltMode, 100, 100, clBtnFace, Color, False, DrawR);
+      BltLibraryImage(Canvas, Image, R, BltMode, 100, 100, clBtnFace, Color, False);
       if not Item.GetLibraryItem then
       begin
         Canvas.Font.Color := clRed;

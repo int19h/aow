@@ -357,7 +357,7 @@ begin
       if (Settings.FBehavior.PlayerType = ptHuman) and (Settings.FBehavior.Flags <> 0) then
       begin
         I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
-        if I <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FName
+        if I <> -1 then PlayerName.Text := Setup.FSetupControl.FSettings.FRemotePlayers.Players[I].FName
         else PlayerName.Text := TranslateRStr(HumanRStr);
       end
       else PlayerName.Text := TranslateRStr(TPlayerTypeRStr[Settings.FBehavior.PlayerType]);
@@ -371,7 +371,7 @@ begin
       begin
         I := Setup.FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Settings.FBehavior.Flags);
         if I <> -1 then
-          if Setup.FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FPreferredRace = Byte(Settings.FRace) then { Original compares race bytes, including the FF sentinel. }
+          if Setup.FSetupControl.FSettings.FRemotePlayers.Players[I].FPreferredRace = Byte(Settings.FRace) then { Original compares race bytes, including the FF sentinel. }
             Info.Text := TranslateRStr(TakenRStr)
           else Info.Text := TranslateRStr(ForcedRStr);
       end
@@ -430,7 +430,7 @@ begin
       PreferredRaceList.Items.Clear;
       for I := 0 to Control.FSettings.FRemotePlayers.Count - 1 do
       begin
-        Player := Control.FSettings.FRemotePlayers.GetPlayers(I);
+        Player := Control.FSettings.FRemotePlayers.Players[I];
         PlayerList.Items.AddObject(Player.FName, TObject(Player.FRemoteID));
         if Player.FPreferredRace <> $FF then
           PreferredRaceList.Items.Add(TranslateRStr(RaceNamesPluralRStr[Shortint(Player.FPreferredRace)]))
@@ -509,7 +509,7 @@ begin
         else Connection := '';
         end;
         with FSetupControl.FSettings do HostIndex := FRemotePlayers.IndexOfRemoteID(FHostRemoteID);
-        if HostIndex <> -1 then HostName := FSetupControl.FSettings.FRemotePlayers.GetPlayers(HostIndex).FName
+        if HostIndex <> -1 then HostName := FSetupControl.FSettings.FRemotePlayers.Players[HostIndex].FName
         else HostName := '?';
         HostNameLbl.Visible := True;
         FileNameLbl.Visible := True;
@@ -543,9 +543,9 @@ begin
       begin
         Settings := FSetupControl.FSettings; I := 0;
         while (I <> Settings.FRemotePlayers.Count) and
-          (Settings.FRemotePlayers.GetPlayers(I).FRemoteID = Settings.FHostRemoteID) do Inc(I);
+          (Settings.FRemotePlayers.Players[I].FRemoteID = Settings.FHostRemoteID) do Inc(I);
         if I <> Settings.FRemotePlayers.Count then
-          FSetupControl.hSetHostRemoteID(Settings.FRemotePlayers.GetPlayers(I).FRemoteID);
+          FSetupControl.hSetHostRemoteID(Settings.FRemotePlayers.Players[I].FRemoteID);
       end;
       if SetupEvents.DPlay.Connected then SetupEvents.DPlay.CloseSession;
     end;
@@ -577,12 +577,12 @@ begin
   begin
     I := FSetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(Integer(PlayerList.Items.Objects[DrawItem]));
     if I <> -1 then
-      if FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FMapValidation = mviInvalid then
+      if FSetupControl.FSettings.FRemotePlayers.Players[I].FMapValidation = mviInvalid then
       begin
         FontModule.Age8s.Color := $FF;
         FontModule.Age8s.SetText(DrawRect.Right - 8, DrawRect.Top + 4, 'X', SD);
       end
-      else if FSetupControl.FSettings.FRemotePlayers.GetPlayers(I).FMapValidation = mviInvalidMap then
+      else if FSetupControl.FSettings.FRemotePlayers.Players[I].FMapValidation = mviInvalidMap then
       begin
         FontModule.Age8s.Color := $8000;
         FontModule.Age8s.SetText(DrawRect.Right - 8, DrawRect.Top + 4, 'X', SD);

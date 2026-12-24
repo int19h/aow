@@ -209,14 +209,14 @@ begin
       else
       begin
         RaceIndex := AoWHSMap.FPlayers.GetPlayers(Combat.FCombatData.FPlayers.GetPlayers(Combat.FCombatData.FAttackerPlayer).FPlayer).FPlayerRace;
-        LSideLbl.Text := AoWHSSet.FRaceResources.GetRaceResource(RaceIndex).FRaceName;
+        LSideLbl.Text := AoWHSSet.FRaceResources.RaceResource[RaceIndex].FRaceName;
       end;
       if Combat.FCombatData.FPlayers.GetPlayers(Combat.FCombatData.FDefenderPlayer).FPlayer = 0 then
         RSideLbl.Text := TranslateRStr(IndependentsRStr)
       else
       begin
         RaceIndex := AoWHSMap.FPlayers.GetPlayers(Combat.FCombatData.FPlayers.GetPlayers(Combat.FCombatData.FDefenderPlayer).FPlayer).FPlayerRace;
-        RSideLbl.Text := AoWHSSet.FRaceResources.GetRaceResource(RaceIndex).FRaceName;
+        RSideLbl.Text := AoWHSSet.FRaceResources.RaceResource[RaceIndex].FRaceName;
       end;
     end;
     FViewer.Play;

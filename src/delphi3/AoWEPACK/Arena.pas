@@ -16,11 +16,13 @@ type
 
   { TArenaTE: size $2C; $28 FUnitIDs. }
   TArenaTE = class(TStructureTE)
-  public
+  private
     FUnitIDs: TIntegerList;
-    destructor Destroy; override;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     class function ClassID: Integer; override;
   end;
 
@@ -43,8 +45,8 @@ type
   TArenaResource = class(TStructureResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

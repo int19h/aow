@@ -2,12 +2,14 @@
 
   { TUnitCategoryList (instance size 16, VMT 55711230) }
   TUnitCategoryList = class(TList)
+  protected
+    function GetCategory(Index: Integer): TUnitIndexList;
   public
     destructor Destroy; override;
-    function GetCategory(Index: Integer): TUnitIndexList;
     procedure Clear;
     procedure SortUnits;
     procedure AddUnit(Category, UnitIndex: Integer);
+    property Category[Index: Integer]: TUnitIndexList read GetCategory; default;
   end;
 
   { TUnitSelectionControl (instance size 80, VMT 557112B4) }
@@ -57,7 +59,7 @@
     FOnCancel: TNotifyEvent;  { $24 }
     destructor Destroy; override;
     procedure SetSelection(Value: Byte); virtual;
-    function CanSelectUnit(A1: TUnit): Boolean; virtual; { +004 }
+    function CanSelectUnit(A1: TAbstractUnit): Boolean; virtual; { +004 }
     procedure Setup(Source: TAbstractUnit; Units: TUnitList); virtual; { 5574D804: Source+$18/$24. }
     function CanSelect(var Error: string): Boolean; virtual;
     function Select: Boolean; virtual; { +010 }
@@ -70,10 +72,13 @@
 
   { TUnitSelectorAAI (instance size 32, VMT 55711454) }
   TUnitSelectorAAI = class(TActivateAbilityInfo)
-  public
-    FUnitSelector: TUnitSelector;  { $1C }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  private
+    FUnitSelector: TUnitSelector; { $1C }
+  protected
     procedure SetUnitSelector(Value: TUnitSelector);
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
+    property UnitSelector: TUnitSelector read FUnitSelector write SetUnitSelector;
   end;
 

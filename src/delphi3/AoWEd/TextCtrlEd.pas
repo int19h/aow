@@ -87,7 +87,7 @@ end;
 procedure TTextControlEditForm.EditTextControl(TextControl: TTextControl);
 begin
   FTextControl := TextControl;
-  SetText(TextControl.GetItem(0));
+  SetText(TextControl.Item[0]);
   ShowModal;
 end;
 
@@ -113,7 +113,7 @@ begin
   begin
     FTextControl.Delete(Index);
     if Index = FTextControl.Count then Index := FTextControl.Count - 1;
-    SetText(FTextControl.GetItem(Index));
+    SetText(FTextControl.Item[Index]);
   end;
 end;
 
@@ -142,8 +142,8 @@ end;
 
 procedure TTextControlEditForm.TextScrollBarChange;
 begin
-  if FTextControl.GetItem(TextScrollBar.Position) <> FText then
-    SetText(FTextControl.GetItem(TextScrollBar.Position));
+  if FTextControl.Item[TextScrollBar.Position] <> FText then
+    SetText(FTextControl.Item[TextScrollBar.Position]);
 end;
 
 procedure TTextControlEditForm.DescriptionEditChange;

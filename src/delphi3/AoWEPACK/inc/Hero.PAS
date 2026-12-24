@@ -872,7 +872,7 @@ begin
   end;
 end;
 
-procedure THero.DropItemsOnMap(Map: TAoWHSMap; X, Y, L: Shortint);
+procedure THero.DropItemsOnMap(Map: TAbstractAoWHSMap; X, Y, L: Shortint);
 var I: Integer; Position: THeroItemPosition;
 begin
   for I := FInventory.Count - 1 downto 0 do

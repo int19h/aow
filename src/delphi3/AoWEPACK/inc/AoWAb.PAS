@@ -480,7 +480,7 @@ begin
 end;
 constructor TUnitEnchantmentAbility.Create(AOwner: Engine.TECustomNode);
 begin inherited Create(AOwner); FAbilityType := atEnchantment; FSelectionTypes := []; end;
-function TUnitEnchantmentAbility.GetAIUpkeepPriority(A1: TAbilityOwner): Integer;
+function TUnitEnchantmentAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
 begin Result := 0; end;
 function TUnitEnchantmentAbility.GetName(A1: TAbilityOwner): string;
 begin
@@ -2289,7 +2289,7 @@ begin
   Target := A2.FTarget;
   if Target.GetEnabled then
   begin
-    Action := CreateDamageCA(A1, Target, 6, Boolean(6), [dtWall]);
+    Action := CreateDamageCA(A1, Target, 6, 6, [dtWall]);
     A1.FCombat.ExecuteCombatAction(Action);
     Action.Release;
   end;
@@ -4077,7 +4077,7 @@ begin
   end
   else Result := erDoneHalt;
 end;
-function THealingUnitSelector.CanSelectUnit(A1: TUnit): Boolean;
+function THealingUnitSelector.CanSelectUnit(A1: TAbstractUnit): Boolean;
 begin
   if not ((A1.GetUnitType in [utHumanoid, utCreature]) and
     (A1.GetHits <> A1.GetHitPoints)) then
@@ -4586,7 +4586,7 @@ begin
   else Result := erDoneHalt;
   Enchantments.Free;
 end;
-function TDispelMagicAbilityUnitSelector.CanSelectUnit(A1: TUnit): Boolean;
+function TDispelMagicAbilityUnitSelector.CanSelectUnit(A1: TAbstractUnit): Boolean;
 begin
   Result := A1.CanDispelEnchantment(FPlayer);
 end;
@@ -4780,7 +4780,7 @@ var
   I: Integer;
   Spell: TSpell;
 begin
-  Combat := A1.FCombat;
+  Combat := TFastCombat(A1.FCombat);
   Source := A1.FSource;
   if Source is TCombatUnit then
     if (AoWHSMap.FPlayers.GetPlayers(Combat.FCombatData.FPlayers.GetPlayers(Source.FCombatPlayer).FPlayer).FPlayerType <> ptHuman) or
@@ -5484,7 +5484,7 @@ var
   Values: TAbilityDamageValues;
   Command: TFastCombatCommand;
 begin
-  Distance := A1.FCombat.GetRoundDistance;
+  Distance := TFastCombat(A1.FCombat).GetRoundDistance;
   if A1.FSource.GetMoves >= 32 then Inc(Distance, 2);
   for I := 0 to A1.FTargetSide.GetCount - 1 do
   begin

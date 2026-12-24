@@ -67,10 +67,11 @@ type
 
   { TRaiseTerrainTE (instance size 36, VMT 557A2BF8) }
   TRaiseTerrainTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure RaiseTerrain(Caster: TAbstractUnit);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure RaiseTerrain(Caster: TAbstractUnit);
   end;
 
   { TRaiseTerrain (instance size 60, VMT 557A2CD0) }

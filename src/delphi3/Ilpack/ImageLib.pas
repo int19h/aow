@@ -293,7 +293,7 @@ type
     procedure ShowEx(X, Y: Integer; const SD: TSurfaceDesc; const ShowInfo: TShowInfo); virtual;
     procedure ShowDC(SrcRect, DestRect: PRect; DC: HDC; BkColor: TColor); virtual;
     function SupportShowMode(ShowMode: TShowMode; PixelFormatID: Integer): Boolean; virtual;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; virtual;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; virtual;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; virtual;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; virtual;
@@ -387,7 +387,7 @@ type
     procedure CreateLibraryImagePalette(Palette: TGFXEPalette);
     procedure SetOwner(AOwner: TCustomImageLibrary); override;
     function RemapToPixelFormat(PixelFormatID: Integer): HResult; override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     procedure ShowDC(SrcRect, DestRect: PRect; DC: HDC; BkColor: TColor); override;
   end;
 
@@ -413,7 +413,7 @@ type
     procedure WriteDiscardableImageData(Stream: TStream); override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
   end;
@@ -448,7 +448,7 @@ type
     procedure WriteDiscardableImageData(Stream: TStream); override;
     function SupportShowMode(ShowMode: TShowMode; PixelFormatID: Integer): Boolean; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
@@ -493,7 +493,7 @@ type
     procedure WriteDiscardableImageData(Stream: TStream); override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
     function RemapToPixelFormat(PixelFormatID: Integer): HResult; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
@@ -508,9 +508,9 @@ type
   TTransparentPicture16 = class(TPicture16)
   public
     constructor Create(AOwner: TCustomImageLibrary); override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     class function ClassID: Integer; override;
     class function Name: string; override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
   end;
 
   { ImageLib.TSprite16 (instance size 108, ClassID $16): a 16 bit picture with a transparent
@@ -549,7 +549,7 @@ type
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
     procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override;
     procedure ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc); override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
@@ -587,7 +587,7 @@ type
     function SupportShowMode(ShowMode: TShowMode; PixelFormatID: Integer): Boolean; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
     procedure ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc); override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; override;
@@ -598,9 +598,9 @@ type
   TTransparentRLESprite16 = class(TRLESprite16)
   public
     constructor Create(AOwner: TCustomImageLibrary); override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     class function ClassID: Integer; override;
     class function Name: string; override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
   end;
 
   { ImageLib.TBitMaskGrabInfo (instance size 28): +$18 Inverse (grab the non-transparent
@@ -638,7 +638,7 @@ type
     procedure ReleaseDiscardableImageData; override;
     procedure ReadDiscardableImageData(Stream: TStream); override;
     procedure WriteDiscardableImageData(Stream: TStream); override;
-    function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
+    class function SupportGrabPixelFormat(PixelFormatID: Integer): Boolean; override;
     function CreateGrabInfo: TGrabInfo; override;
     function CreateGrabForm(AOwner: TComponent; const SD: TSurfaceDesc;
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; override;
@@ -652,10 +652,10 @@ type
   TShadow = class(TBitMask)
   public
     constructor Create(AOwner: TCustomImageLibrary); override;
-    function SupportShowMode(ShowMode: TShowMode; PixelFormatID: Integer): Boolean; override;
     class function ClassID: Integer; override;
     class function Name: string; override;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); override;
+    function SupportShowMode(ShowMode: TShowMode; PixelFormatID: Integer): Boolean; override;
   end;
 
   { ImageLib.TSetTextMode: how TImageLibraryFont.SetTextEx places the text (stmCenter: X is the
@@ -981,8 +981,9 @@ type
     FSubDirectory: string;
     FSkipDirectories: string;
     FEmptyILName: string;
-    procedure SetILManager(Value: TImageLibraryManager);
+  protected
     procedure SetSubDirectory(Value: string);
+    procedure SetILManager(Value: TImageLibraryManager);
     function GetImageLibraryName: string;
     procedure SetImageLibraryName(Value: string);
   public
@@ -1007,8 +1008,9 @@ type
     FSubDirectory: string;
     FSkipDirectories: string;
     FEmptyILName: string;
-    procedure SetILManager(Value: TImageLibraryManager);
+  protected
     procedure SetSubDirectory(Value: string);
+    procedure SetILManager(Value: TImageLibraryManager);
     function GetImageLibraryName: string;
     procedure SetImageLibraryName(Value: string);
   public
@@ -1179,13 +1181,13 @@ type
     property ItemString: string read GetItemString write SetItemString;
   end;
 
-procedure BltLibraryImage(Canvas: TCanvas; Image: TLibraryImage; Rect: TRect; Mode: TBltMode;
-  ScaleX, ScaleY: Integer; BkColor, Color: TColor; Selected: Boolean; var DrawRect: TRect);
+function BltLibraryImage(Canvas: TCanvas; Image: TLibraryImage; Rect: TRect; Mode: TBltMode;
+  ScaleX, ScaleY: Integer; BkColor, Color: TColor; Selected: Boolean): TRect;
 procedure BltImageSequence(Sequence: TImageSequence; DC: HDC; X, Y: Integer; const R: TRect;
   Frame: Integer; BkColor: TColor);
-procedure BltImageSequenceEx(Canvas: TCanvas; Sequence: TImageSequence; Frame: Integer;
+function BltImageSequenceEx(Canvas: TCanvas; Sequence: TImageSequence; Frame: Integer;
   Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor, Color: TColor;
-  Selected: Boolean; var DrawRect: TRect);
+  Selected: Boolean): TRect;
 function UpdateImage(ImageLibrary: TCustomImageLibrary; Image: TLibraryImage): Integer;
 procedure DrawImageLine(Image: TLibraryImage; X1, Y1, X2, Y2, Spacing: Integer;
   const SD: TSurfaceDesc);
@@ -1896,7 +1898,7 @@ begin
   Result := 0;
 end;
 
-function TLibraryImage.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TLibraryImage.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := False;
 end;
@@ -2246,7 +2248,7 @@ begin
   Result := nil;
 end;
 
-function TPicture16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TPicture16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := (PixelFormatID = pfRGB565) or (PixelFormatID = pfRGB555) or
     (PixelFormatID = pfRGB24) or (PixelFormatID = pfPAL8);
@@ -2854,7 +2856,7 @@ begin
   Result := 'Transparent Picture (16bpp)';
 end;
 
-function TTransparentPicture16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TTransparentPicture16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := False;
 end;
@@ -3066,7 +3068,7 @@ begin
   end;
 end;
 
-function TRLESprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TRLESprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := (PixelFormatID = pfRGB565) or (PixelFormatID = pfRGB555) or
     (PixelFormatID = pfRGB24) or (PixelFormatID = pfPAL8);
@@ -3162,7 +3164,7 @@ begin
       FPixelFormatID := FStoredPixelFormatID;
       Pos := 0;
       Skip := 0;
-      repeat MinimizeTransparentRect(LSD, GR, FColorKey, MR) until True;
+      repeat MR := MinimizeTransparentRect(LSD, @GR, FColorKey) until True;
       L := MR.Left; FSpriteX := L - GR.Left;
       T := MR.Top; FSpriteY := T - GR.Top;
       FSpriteWidth := MR.Right - L;
@@ -3601,7 +3603,7 @@ begin
   Result := 'Transparent RLE Sprite (16bpp)';
 end;
 
-function TTransparentRLESprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TTransparentRLESprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := False;
 end;
@@ -4541,7 +4543,7 @@ begin
   ShowBlended(X, Y, SD, AlphaBlendTable.LookupTables[50]);
 end;
 
-function TSprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TSprite16.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := (PixelFormatID = pfRGB565) or (PixelFormatID = pfRGB555) or
     (PixelFormatID = pfRGB24) or (PixelFormatID = pfPAL8);
@@ -4596,7 +4598,7 @@ begin { Absolute views preserve frame slots and the separate GR coordinate reads
       FStoredPixelFormatID := LSD.PixelFormatID;
       FPixelFormatID := FStoredPixelFormatID;
       FColorKey := FTransparentColor;
-      MinimizeTransparentRect(LSD, GR, FTransparentColor, MR);
+      MR := MinimizeTransparentRect(LSD, @GR, FTransparentColor);
       Left := MR.Left; FSpriteX := Left - G.Left;
       Top := MR.Top; FSpriteY := Top - G.Top;
       FSpriteWidth := MR.Right - Left;
@@ -4733,7 +4735,7 @@ begin
   Stream.Write(FMaskData^, FDataSize);
 end;
 
-function TBitMask.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TBitMask.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := (PixelFormatID = pfRGB565) or (PixelFormatID = pfRGB555) or (PixelFormatID = pfRGB24) or
     (PixelFormatID = pfPAL8);
@@ -4798,9 +4800,9 @@ begin { Tried record rebasing/casts and receiver scope; minimizer argument order
   FFileIndex := GrabInfo.FileIndex;
   TransparentColor := GrabInfo.TransparentPixel;
   if not TBitMaskGrabInfo(GrabInfo).Inverse then
-    MinimizeTransparentRect(SD, R, TransparentColor, MinRect)
+    MinRect := MinimizeTransparentRect(SD, @R, TransparentColor)
   else
-    MinimizeInvTransparentRect(SD, R, TransparentColor, MinRect);
+    MinRect := MinimizeInvTransparentRect(SD, @R, TransparentColor);
   Left := MinRect.Left;
   FMaskLeft := Left - R.Left;
   Top := MinRect.Top;
@@ -5771,9 +5773,9 @@ end;
   keeping the aspect ratio, bmCenter scales it by ScaleX and ScaleY percent and centers it,
   bmNone scales it and puts it at the top left. The rest of Rect is filled with BkColor, or
   with Color when Selected (bmStretchToFit and bmCenter); with Color when there is no image.
-  DrawRect receives Rect, cut to the image for a selected centered image. }
-procedure BltLibraryImage(Canvas: TCanvas; Image: TLibraryImage; Rect: TRect; Mode: TBltMode;
-  ScaleX, ScaleY: Integer; BkColor, Color: TColor; Selected: Boolean; var DrawRect: TRect);
+  The result is Rect, cut to the image for a selected centered image. }
+function BltLibraryImage(Canvas: TCanvas; Image: TLibraryImage; Rect: TRect; Mode: TBltMode;
+  ScaleX, ScaleY: Integer; BkColor, Color: TColor; Selected: Boolean): TRect;
 var
   W: Integer;
   H, RectWidth, RectHeight, ImageHeight: Integer;
@@ -5899,7 +5901,7 @@ begin { Tried Canvas/image/count identities; rectangle and dimension registers s
     FillRect(Canvas.Handle, Rect, Canvas.Brush.Handle);
     Canvas.Brush.Color := OldColor;
   end;
-  DrawRect := Rect;
+  Result := Rect;
 end;
 
 { Draws the layers of a sequence for Frame on a 16 bit surface of the size of R, at X, Y, and
@@ -5929,9 +5931,9 @@ end;
 
 { BltLibraryImage for the layers of a sequence: they are drawn for Frame on a 16 bit surface
   of the size of their union first }
-procedure BltImageSequenceEx(Canvas: TCanvas; Sequence: TImageSequence; Frame: Integer;
+function BltImageSequenceEx(Canvas: TCanvas; Sequence: TImageSequence; Frame: Integer;
   Rect: TRect; Mode: TBltMode; ScaleX, ScaleY: Integer; BkColor, Color: TColor;
-  Selected: Boolean; var DrawRect: TRect);
+  Selected: Boolean): TRect;
 var
   RectWidth, RectHeight: Integer;
   FitX, FitY: Real;
@@ -6087,7 +6089,7 @@ begin
     FillRect(Canvas.Handle, Rect, Canvas.Brush.Handle);
     Canvas.Brush.Color := OldColor;
   end;
-  DrawRect := Rect;
+  Result := Rect;
 end;
 
 { Replaces every sub image of the library that was grabbed from the same file and index as
@@ -6538,7 +6540,6 @@ end;
 
 procedure TCustomImageLibraryPanel.Paint;
 var
-  R: TRect;
   L: TCustomImageLibrary;
   Image: TLibraryImage;
 begin
@@ -6550,7 +6551,7 @@ begin
       Image := L.GetSafe(FImageIndex);
       if Image <> nil then
         BltLibraryImage(Canvas, Image, ClientRect, FBltMode, FScaleX, FScaleY, clBlack, Color,
-          False, R)
+          False)
       else inherited Paint;
     end
     else inherited Paint;
@@ -6935,7 +6936,6 @@ end;
 
 procedure TCustomImageLibraryGrid.DrawCell(ACol, ARow: Longint; ARect: TRect; AState: TGridDrawState);
 var
-  R: TRect;
   L: TCustomImageLibrary;
   Image: TLibraryImage;
 begin
@@ -6946,7 +6946,7 @@ begin
     begin
       Image := L.GetSafe(ImageIndex(ACol, ARow));
       if Image <> nil then
-        BltLibraryImage(Canvas, Image, ARect, FBltMode, FScaleX, FScaleY, clBlack, Color, False, R);
+        BltLibraryImage(Canvas, Image, ARect, FBltMode, FScaleX, FScaleY, clBlack, Color, False);
     end
     else Image := nil;
     if Image = nil then
@@ -7242,7 +7242,7 @@ begin
     Result := GFXE_NOTSUPPORTED;
 end;
 
-function TImage08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TImage08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := PixelFormatID = pfPAL8;
 end;
@@ -7375,7 +7375,7 @@ begin
   Result := nil;
 end;
 
-function TPicture08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TPicture08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := PixelFormatID = pfPAL8;
 end;
@@ -7634,7 +7634,7 @@ begin
   end;
 end;
 
-function TRLESprite08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
+class function TRLESprite08.SupportGrabPixelFormat(PixelFormatID: Integer): Boolean;
 begin
   Result := PixelFormatID = pfPAL8;
 end;
@@ -7722,7 +7722,7 @@ begin { Tried record rebasing/casts and receiver scope; minimizer argument order
         FFileIndex := GrabInfo.FileIndex;
         Pos := 0;
         Count := 0;
-        MinimizeTransparentRect(SD, R, FTransparentColor, MinRect);
+        MinRect := MinimizeTransparentRect(SD, @R, FTransparentColor);
         Left := MinRect.Left;
         FRLELeft := Left - R.Left;
         Top := MinRect.Top;

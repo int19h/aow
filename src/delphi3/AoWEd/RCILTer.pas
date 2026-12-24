@@ -69,7 +69,7 @@ begin
   BurnValueEdit.Value := TCombatILTerrainResource(FResource).FBurnValue;
   CityWallPanel.Visible := FResource is TCityWallResource;
   if CityWallPanel.Visible then
-    CityWallDirectionEdit.Value := TCityWallResource(FResource).FDirection;
+    CityWallDirectionEdit.Value := TCityWallResource(FResource).Direction;
 end;
 
 procedure TCombatILTerrainResourceEditForm.CloseBtnClick(Sender: TObject);
@@ -82,7 +82,7 @@ end;
 procedure TCombatILTerrainResourceEditForm.CityWallDirectionEditUpdate(Sender: TObject);
 begin
   { Original truncates the direction to a byte before its redundant range check. }
-  TCityWallResource(FResource).FDirection := Integer(Byte(CityWallDirectionEdit.Value));
+  TCityWallResource(FResource).Direction := Integer(Byte(CityWallDirectionEdit.Value));
 end;
 
 

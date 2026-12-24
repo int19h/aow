@@ -17,21 +17,23 @@ type
 
   { TSingleCombatHexagon (instance size 16, VMT 00434E38) }
   TSingleCombatHexagon = class(TAbstractHexagon)
+  protected
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
   public
     class function ClassID: Integer; override;
     procedure Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
   end;
 
   { TSingleCombatHexagonResource (instance size 52, VMT 00434FE8) }
   TSingleCombatHexagonResource = class(TAbstractHexagonResource)
+  protected
+    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+    function GetHexagonControl: HSEngine.THexagonControl; override;
+    procedure SetLevel(Value: Byte); override;
   public
     class function ClassID: Integer; override;
-    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    procedure SetLevel(Value: Byte); override;
-    function GetHexagonControl: HSEngine.THexagonControl; override;
   end;
 
 procedure RegisterSingleCombatHexagon(AEngine: TEngine);
@@ -41,7 +43,7 @@ implementation
 class function TSingleCombatHexagon.ClassID: Integer;
 begin Result := $22051E; end;
 
-function TSingleCombatHexagon.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TSingleCombatHexagon.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 procedure TSingleCombatHexagon.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);

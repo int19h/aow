@@ -52,7 +52,7 @@ begin
     for I := 1 to TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetNumberOfPlayers do
     begin
       Items.AddObject(AoWE.TranslateRStr(AoWE.PlayerRStr) + ' ' + IntToStr(I) + ' (' +
-        PNameView(ResourceList.GetRaceResource(Shortint(TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I).FPlayerRace)))^.Name + ')', TObject(I));
+        PNameView(ResourceList.RaceResource[Shortint(TPlayerList(TObjectFields(Pointer(AoWHSMap)^).Fields[$140 div 4]).GetPlayers(I).FPlayerRace)])^.Name + ')', TObject(I));
     end;
   end;
 end;

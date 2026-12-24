@@ -173,7 +173,7 @@ end;
 
 function GetCampaignScenario(Campaign: TWMCampaign; Index: Integer): TWMCampaignScenario;
 begin
-  Result := TWMCampaignScenario(Campaign.FScenarios.GetScenario(Index));
+  Result := TWMCampaignScenario(Campaign.FScenarios.Scenario[Index]);
 end;
 
 function TWMCampaign.CreateScenario: AoWE.TAoWCampaignScenario;

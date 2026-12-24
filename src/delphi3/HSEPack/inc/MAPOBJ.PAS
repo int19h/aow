@@ -59,9 +59,9 @@ begin
   Assert(Owner <> nil, 'Owner not set');
   Result := TMapField(Owner).FLhx;
 end;
-function TMapObject.GetResourceList(AEngine: TEngine): TMapObjectResourceList;
+function TMapObject.GetResourceList(AEngine: THSEngine): TMapObjectResourceList;
 begin
-  Result := THSEngine(AEngine).FHSSet.FMapObjectResourceList;
+  Result := AEngine.FHSSet.FMapObjectResourceList;
 end;
 procedure TMapObject.SetResource(Value: TMapObjectResource);
 begin
@@ -97,7 +97,7 @@ var
 begin
   if not (moResourceLinked in FStatus) then
   begin
-    R := GetResourceList(AEngine).FindResource(Integer(FResource));
+    R := GetResourceList(THSEngine(AEngine)).FindResource(Integer(FResource));
     if R <> nil then
     begin
       FResource := TMapObjectResource(R);
@@ -379,7 +379,7 @@ var
   I: Integer;
   Image: TLibraryImage;
   Sequence: TImageSequence;
-  DrawRect: TRect;
+
 begin
   I := 0;
   Image := nil;
@@ -398,10 +398,10 @@ begin
       if Sequence = nil then
         Inc(I);
     end;
-    BltImageSequenceEx(Canvas, Sequence, 0, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False, DrawRect);
+    BltImageSequenceEx(Canvas, Sequence, 0, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False);
   end
   else
-    BltLibraryImage(Canvas, Image, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False, DrawRect);
+    BltLibraryImage(Canvas, Image, Rect, Mode, ScaleX, ScaleY, BkColor, Color, False);
 end;
 function TMapObjectResource.GetCellImage: TLibraryImage;
 var
@@ -502,7 +502,7 @@ begin
   FLevel := Value;
   CalcShowPriorityOffset(16, 32, FLevel);
 end;
-function TMapObjectResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject;
+function TMapObjectResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): THexagonSprite;
 var
   Xhp, Yhp: Integer;
 begin
@@ -788,7 +788,7 @@ begin
   if Msg.MsgID = $10055 then
     Msg.Result := 6;
 end;
-function TAbstractRoadResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): TMapObject;
+function TAbstractRoadResource.PlaceResourceUser(HSMap: THSMap; Xhx, Yhx, Lhx: Shortint): THexagonSprite;
 var
   Xhp, Yhp: Integer;
 begin

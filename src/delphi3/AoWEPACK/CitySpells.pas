@@ -32,7 +32,7 @@ type
     F_CityTargetSpellTE_25: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
+    function Validate(A1: TAbstractUnit): Boolean; override;
     procedure SetLocation(X, Y, L: Shortint);
     function GetSelectedCity: TCity;
   end;
@@ -42,43 +42,48 @@ type
   { TCityTargetSpell (instance size 60, VMT 557AF4C8):
     $34 source unit ID; $38 city target modes. }
   TCityTargetSpell = class(TSpell)
-  public
+  private
     FSourceID: Integer; { $34 }
     FCityTargetMode: TCityTargetMode; { $38 }
-    F_CityTargetSpell_39: array[0..2] of Byte;
+    procedure ValidateTarget(TargetSelection: TTargetSelectionControl; X, Y, L: Shortint; var Valid: Boolean);
+  protected
+    procedure OnTargetSelectionChange(Sender: TObject); virtual; { +09C }
+    procedure PlayDefaultCityEffects(Source: TAbstractUnit; TargetCity: TCity); virtual; { +0A0 }
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); virtual; { +0A4 }
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual; { +0A8 }
+    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; virtual; { +0AC }
+    function CreateTE: TCityTargetSpellTE; virtual; { +0B0 }
+    function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual; { +0B4 }
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function Activate(A1: TAbstractUnit): Boolean; override;
-    procedure OnTargetSelectionChange(Sender: TObject); virtual; { +09C }
-    procedure PlayDefaultCityEffects(Source: TAbstractUnit; TargetCity: TCity); virtual;  { +0A0 }
-    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); virtual;  { +0A4 }
-    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual; { +0A8 }
-    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; virtual;  { +0AC }
-    function CreateTE: TCityTargetSpellTE; virtual;  { +0B0 }
-    function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual;  { +0B4 }
-    procedure ValidateTarget(TargetSelection: TTargetSelectionControl; X, Y, L: Shortint; var Valid: Boolean);
+    property SourceID: Integer read FSourceID;
   end;
 
   { TTownGateTE (instance size 48, VMT 557AF604): $28 army ID; $2C destination coordinates. }
   TTownGateTE = class(TCityTargetSpellTE)
-  public
+  private
     FArmyID: TArmyID; { $28 }
     FTeleportLocation: TXYL; { $2C }
-    destructor Destroy; override;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+    function Validate(A1: TAbstractUnit): Boolean; override;
+  public
     class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
+    destructor Destroy; override;
   end;
 
   { TTownGate (instance size 60, VMT 557AF6D4) }
   TTownGate = class(TCityTargetSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
+    function ValidTeleportLocation(Army: TArmyHS; Selection: Byte; X, Y, L: Shortint): Boolean;
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
     function CreateTE: TCityTargetSpellTE; override;
     function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
-    function ValidTeleportLocation(Army: TArmyHS; Selection: Byte; X, Y, L: Shortint): Boolean;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
   end;
 
   { TCityEnchantmentSpellTE (instance size 40, VMT 557AF800) }
@@ -113,8 +118,8 @@ type
   TFountainOfLife = class(TCityEnchantmentSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     procedure ShowFountain(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   end;
 
   { TGoldRush (instance size 80, VMT 557AFBD0) }
@@ -138,33 +143,36 @@ type
 
   { TTownQuake (instance size 60, VMT 557AFF5C) }
   TTownQuake = class(TCityTargetSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+  protected
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
     procedure TriggerArmyDamage(Source: TAbstractUnit; Army: TArmyHS);
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TAnarchy (instance size 60, VMT 557B0088) }
   TAnarchy = class(TCityTargetSpell)
+  protected
+    procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
+    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
-    procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
   end;
 
   { TAnimateRuins (instance size 60, VMT 557B01B4) }
   TAnimateRuins = class(TCityTargetSpell)
+  protected
+    procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
+    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
-    procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
   end;
 
-procedure RegisterCitySpells(A1: TAoWEngine);
-procedure UnregisterCitySpells(A1: TAoWEngine);
+procedure RegisterCitySpells(A1: TEngine);
+procedure UnregisterCitySpells(A1: TEngine);
 
 implementation
 
@@ -187,7 +195,7 @@ begin
   FTargetLocation.L := L;
 end;
 
-function TCityTargetSpellTE.Validate(A1: THero): Boolean;
+function TCityTargetSpellTE.Validate(A1: TAbstractUnit): Boolean;
 var
   TargetCity: TCity;
 begin
@@ -405,7 +413,7 @@ begin
   Stream.rwCreateEObject(TEObject(FArmyID), nil, $1F);
 end;
 
-function TTownGateTE.Validate(A1: THero): Boolean;
+function TTownGateTE.Validate(A1: TAbstractUnit): Boolean;
 var
   Selection: Byte;
   Army: TArmyHS;
@@ -884,7 +892,7 @@ begin
     TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
     Log := TLocationTextEventLog.Create(nil);
     Log.FPlayer := A2.FPlayer;
-    Log.FText := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [FSpellName]);
+    Log.Text := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [FSpellName]);
     Log.SetLocation(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx);
     AoWHSMap.FPlayers.GetPlayers(TargetCity.FPlayer).FEventLogbook.AddEvent(Log);
     Log.Release;
@@ -951,7 +959,7 @@ begin
     TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
     Log := TLocationTextEventLog.Create(nil);
     Log.FPlayer := A2.FPlayer;
-    Log.FText := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [AoWE.TranslateRStr(AnimateRuinsRStr)]);
+    Log.Text := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [AoWE.TranslateRStr(AnimateRuinsRStr)]);
     Log.SetLocation(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx);
     DistributeLocationEventLog(Log, A2.FPlayer, TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, False);
     Log.Release;
@@ -976,7 +984,7 @@ begin
     Count := AoWHSMap.Random(TargetCity.GetSize * 2) + 1; for I := 0 to Count do
     begin
       AUnit := TUnit.Create(nil);
-      AUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(UndeadUnits[AoWHSMap.Random(2)]));
+      AUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[UndeadUnits[AoWHSMap.Random(2)]]);
       AUnit.Place(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, A2.FPlayer, [pmScanArea]);
       AUnit.Release;
     end;
@@ -986,10 +994,10 @@ begin
   else Result := True;
 end;
 
-procedure RegisterCitySpells(A1: TAoWEngine);
+procedure RegisterCitySpells(A1: TEngine);
 begin
   A1.RegisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
-  with A1.FGameSet.FSpellControl do
+  with TAoWEngine(A1).FGameSet.FSpellControl do
   begin
     RegisterSpell(TAnarchy.Create(nil));
     RegisterSpell(TTownQuake.Create(nil));
@@ -1002,10 +1010,10 @@ begin
   end;
 end;
 
-procedure UnregisterCitySpells(A1: TAoWEngine);
+procedure UnregisterCitySpells(A1: TEngine);
 begin
   A1.UnregisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
-  with A1.FGameSet.FSpellControl do
+  with TAoWEngine(A1).FGameSet.FSpellControl do
   begin
     UnregisterSpellID($48);
     UnregisterSpellID($26); { Original leaves Town Quake ($47) registered. }

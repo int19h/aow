@@ -29,8 +29,7 @@ type
   TSetupControl = class;
   TSetupStatus = set of (ssBusy, ssAborted, ssRemote); { ot=1 }
   TSetupPhase = (spIdle, spSetupPlayers, spCustomizeLeaders, spSendMap, spLoadMap, spSynchronize, spSetupMap);  { ot=1 }
-  { TSetupPackage (instance size 24, VMT 557DE814) }
-  TSetupPackage = class(TEObject)
+  TSetupPackage = class(TEObject) { TSetupPackage (instance size 24, VMT 557DE814) }
   public
     FMessageID: Integer; { +$08 }
     FParam2: Integer; { +$0C }
@@ -42,8 +41,7 @@ type
     class function ClassID: Integer; override;
   end;
   TMapValidationInfo = (mviUnknown, mviInvalid, mviInvalidMap, mviValid);  { ot=1 }
-  { TRemotePlayer (instance size 24, VMT 557DE92C) }
-  TRemotePlayer = class(TEObject)
+  TRemotePlayer = class(TEObject) { TRemotePlayer (instance size 24, VMT 557DE92C) }
   public
     FName: string; { +$08 }
     FRemoteID: Integer; { +$0C }
@@ -56,9 +54,11 @@ type
   end;
   { TRemotePlayerList (instance size 12, VMT 557DEA00) }
   TRemotePlayerList = class(TENode)
-  public
+  protected
     function GetPlayers(Index: Integer): TRemotePlayer;
+  public
     function IndexOfRemoteID(RemoteID: Integer): Integer;
+    property Players[Index: Integer]: TRemotePlayer read GetPlayers; default;
   end;
   TPlayerSetupStatus = set of (pssFixed, pssForced, pssLeaderCustomized, pssLoaded); { ot=1 }
   { TPlayerSetupSettings (instance size 40, VMT 557DEB70); $08/$10 behaviors, $18 race, $19 status, $1C leader, $20 player, $21 behavior, $24 email. }
@@ -216,7 +216,7 @@ type
     function SetupUser(const Name: string; RemoteID: Integer): Boolean;
   published property OnSendMap: TSendMapEvent read FOnSendMap write FOnSendMap; property OnSendData: TSendDataEvent read FOnSendData write FOnSendData; property OnPlayerSetupDone: TSetupControlEvent read FOnPlayerSetupDone write FOnPlayerSetupDone; property OnSettingChanged: TSetupControlEvent read FOnSettingChanged write FOnSettingChanged; property OnCustomizeLeader: TCustomizeLeaderEvent read FOnCustomizeLeader write FOnCustomizeLeader; property OnLoadMap: TLoadMapEvent read FOnLoadMap write FOnLoadMap; property OnSetupMap: TSetupControlEvent read FOnSetupMap write FOnSetupMap; property OnStart: TSetupControlEvent read FOnStart write FOnStart; property OnAbort: TSetupControlEvent read FOnAbort write FOnAbort; property OnSynchronize: TSetupControlEvent read FOnSynchronize write FOnSynchronize;
     property OnEjectPlayer: TEjectPlayerEvent read FOnEjectPlayer write FOnEjectPlayer; property OnIncompatibleVersion: TIncompatibleVersionEvent read FOnIncompatibleVersion write FOnIncompatibleVersion; property OnSendingMaps: TSetupControlEvent read FOnSendingMaps write FOnSendingMaps; end;
-procedure RegisterSetupClasses(AEngine: TEngine);
+procedure RegisterSetupClasses(AEngine: TAoWEngine);
 procedure Register;
 implementation
 type
@@ -1663,7 +1663,7 @@ begin
   FPhase := spSetupPlayers;
   Result := True;
 end;
-procedure RegisterSetupClasses(AEngine: TEngine);
+procedure RegisterSetupClasses(AEngine: TAoWEngine);
 begin
   AEngine.RegisterEClasses([TSetupSettings, TPlayerSetupSettings, TSetupPackage, TRemotePlayer]);
 end;

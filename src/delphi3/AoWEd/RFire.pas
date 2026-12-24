@@ -52,13 +52,13 @@ end;
 
 procedure TFireResourceEditForm.FireTypeBoxChange(Sender: TObject);
 begin
-  TFireResource(FResource).FFireType := TFireType(FireTypeBox.ItemIndex);
+  TFireResource(FResource).FireType := TFireType(FireTypeBox.ItemIndex);
 end;
 
 procedure TFireResourceEditForm.FormCreate(Sender: TObject);
 begin
   inherited FormCreate(Sender);
-  FireTypeBox.ItemIndex := Ord(TFireResource(FResource).FFireType);
+  FireTypeBox.ItemIndex := Ord(TFireResource(FResource).FireType);
 end;
 
 end.

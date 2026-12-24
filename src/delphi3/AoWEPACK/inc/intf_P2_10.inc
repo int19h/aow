@@ -1,16 +1,5 @@
 { Interface declaration run owned by P2. }
 
-
-
-
-
-
-
-
-
-
-
-
 function TranslateRStr(const S: string): string;
 function HitRole(AttackDefense: Integer): Boolean;
 function HitRoleProbability(AttackDefense: Integer): Single;
@@ -22,13 +11,11 @@ function StatisticsToMaxDamage(Damage: Integer; DamageTypes, ImmunityTypes, Prot
 function StatisticsToDV(Attack, Damage: Integer; DamageTypes: TDamageTypes; Defense, Resistance: Integer; ImmunityTypes, ProtectionTypes: TDamageTypes): Integer;
 function StatisticsToLimitedDV(Attack, Damage: Integer; DamageTypes: TDamageTypes; Maximum, Defense, Resistance: Integer; ImmunityTypes, ProtectionTypes: TDamageTypes): Integer;
 procedure DistributeCombatEvent(Logbook: TCombatLogbook; Execute: Boolean);
-function CreateDamageCA(Source, Target: TCombatObject; Damage: Integer; Defensive: Boolean; DamageTypes: TDamageTypes): TDamageCA;
-{ conflict: function CreateDamageCA(Source, Target: TCombatObject; Attack, Damage: Integer; DamageTypes: TDamageTypes): TDamageCA; }
+function CreateDamageCA(Source, Target: TCombatObject; Attack, Damage: Integer; DamageTypes: TDamageTypes): TDamageCA;
+
 procedure RetrieveDefaultDiplomaticActionMessage(Source, Target, Other: Shortint; Action: TDiplomaticActionType; Reaction: TDiplomaticActionReaction; Text: TStrings);
-procedure MaximizeMovePointTable(var Table; const Other);
+procedure MaximizeMovePointTable(var Table: TMovePointTable; const Other: TMovePointTable);
 { Road construction and multi-army helpers are implementation-only. }
-
-
 
 function CreateArmyMoveTE(Army: TArmyHS; Selection: Byte; Path: TMovepath; Action: TMoveAction; Mode: TArmyMoveMode): TMoveArmyTE;
 function CreateArmyMoveXYLTE(Army: TArmyHS; Selection: Byte; X, Y, L: Shortint; Action: TMoveAction; Mode: TArmyMoveMode): TMoveArmyTE;
@@ -49,7 +36,7 @@ function ShowDamageEffects(DamageTypes: TDamageTypes; X, Y, Frame: Integer; cons
 function DamageEffectsAnimationFrames(A1: TDamageTypes): Integer;
 function StatusToStatusValue(Status: TStatus): Integer;
 function StatusValueToStatus(Value: Integer): TStatus;
-function MoraleToMoraleValue(Value: Integer): Integer;
+function MoraleToMoraleValue(Value: TMorale): Integer;
 function MoraleValueToMorale(Value: Integer): TMorale; { AL result; 5575AD73. }
 function dAlignmentsToStatus(A, B: TAlignments): TStatus;
 function DamageTypesToDamageType(A1: TDamageTypes): TDamageType;
@@ -62,8 +49,8 @@ function MoveTypesToInt(Types: TMoveTypes): Integer;
 function IntToMoveTypes(Value: Integer): TMoveTypes;
 function CombatRangeToCombatMode(A1: TCombatRange): TCombatMode;
 function PlaceRandomUnits(X, Y, L: Integer; Player: Shortint; Units: TUnitIndexList; Level, Value: Integer; Types: TUnitTypes): Integer;
-function FillWithRandomUnits(Indexes: TIntegerList; Units: TUnitList; Level, Value: Integer; Types: TUnitTypes): Integer;
-function FillWithRandomUnitIndexes(Indexes, Units: TIntegerList; Level, Value: Integer; Types: TUnitTypes): Integer;
+function FillWithRandomUnits(Indexes: TUnitIndexList; Units: TUnitList; Level, Value: Integer; Types: TUnitTypes): Integer;
+function FillWithRandomUnitIndexes(Indexes, Units: TUnitIndexList; Level, Value: Integer; Types: TUnitTypes): Integer;
 procedure TriggerStormDamage(Storm: TStormType; X, Y, L, InnerRadius, OuterRadius, Player: Shortint);
 procedure RetrieveStormDamageInfo(Player: Shortint; Storm: TStormType; X, Y, L, InnerRadius, OuterRadius: Shortint; var Info: TStormDamageInfo);
 function dAlignmentToDiplomaticRelation(A, B: TAlignment): TDiplomaticRelation;
@@ -77,13 +64,13 @@ function ValidAttackRelation(Player, IndependentRelation, TargetPlayer, TargetRa
 function GetUnitIndexAIPriority(UnitIndex: Integer; Player: Shortint; Relation: Shortint): Integer;
 function UnitsToIndependentRelation(Units: TUnitList; DefaultRelation: Shortint): Shortint;
 procedure DegreesRadToCo(A1: Integer; A2: Integer; var A3: Integer; var A4: Integer);
-function Encode(Text: string; Mode: Integer): string;
+function Encode(Text: string; Mode: Byte): string;
 procedure SetupBattleFieldInfo(var Info: TBattleFieldInfo; Player, Relation: Shortint; Requests: TBattleFieldInfoRequests; DamageTypes: TDamageTypes);
 function StrengthInfoMax(const Strengths): Integer;
 function InvertDamageTypes(Types: TDamageTypes): TDamageTypes;
-function ListMovementGaps(Map: TAoWHSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
+function ListMovementGaps(Map: THSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
 function GetMovepathBattleFieldStrength(Player, IndependentRelation: Shortint; Movepath: TMovepath; TargetRange, Range, Step: Integer): Integer; { 5573A1E9..5573A209; 5575C224 }
-function GetBattleFieldStrengthAdvantage(Location: Integer; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer;
+function GetBattleFieldStrengthAdvantage(Location: TXYL; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer;
 function IgnitionChance(MapField: TAoWMapField): Integer; { 55762E4D }
 function CreateEnhancementAbility(ID: Integer; const Name: string; SelectionTypes: TAbilitySelectionTypes): TEnhancementAbility;
 function MeleeDamageTypes(A1: TCombatObject): TDamageTypes;
@@ -91,6 +78,4 @@ function StrikeDV(A1, A2: TCombatObject): Integer;
 function CreateStrikeCA(A1, A2: TCombatObject; A3: Boolean): TStrikeCA;
 procedure Register;
 function ValidateAoWEngine: Boolean;
-
-
 

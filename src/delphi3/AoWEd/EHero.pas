@@ -393,7 +393,7 @@ begin
       HeroResourceComboBox.ItemIndex := -1;
       while (I <> Items.Count) and (HeroResourceComboBox.ItemIndex = -1) do
       begin
-        if AoWHSSet.FHeroResources.GetHeroResource(Integer(Items.Objects[I])).FRace = FHero.FRace then
+        if AoWHSSet.FHeroResources.HeroResource[Integer(Items.Objects[I])].FRace = FHero.FRace then
           HeroResourceComboBox.ItemIndex := I;
         Inc(I);
       end;
@@ -517,12 +517,11 @@ begin
 end;
 
 procedure THeroEditForm.PreviewImagePanelDraw(Sender: TObject; const R: TRect);
-var DrawRect: TRect;
 begin
   with PreviewImagePanel do
-    if AoWHSSet.FFaceResources.GetFaceResource(FHero.FFaceIndex) <> nil then
-      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.GetFaceResource(FHero.FFaceIndex).GetCellImage,
-        R, bmCenter, 100, 100, 0, Color, False, DrawRect);
+    if AoWHSSet.FFaceResources.FaceResource[FHero.FFaceIndex] <> nil then
+      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.FaceResource[FHero.FFaceIndex].GetCellImage,
+        R, bmCenter, 100, 100, 0, Color, False);
 end;
 type THeroView=class(THero) public procedure SetNickname(Value:string); override; abstract; end; { K81: cast-only view, never instantiated; its SetNickname declaration gives the original Self/hero registers }
 procedure THeroEditForm.OKBtnClick;

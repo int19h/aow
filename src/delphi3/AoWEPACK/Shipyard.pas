@@ -27,18 +27,19 @@ type
   TShipyardResource = class(TProductionPlaceResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
   { TShipyardConstructionControl (instance size 8, no added fields, VMT 557C750C) }
   TShipyardConstructionControl = class(TStructureConstructionControl)
+  protected
+    function ValidateLocation(AUnit: TAbstractUnit; var Reason: string): Boolean; override;
+    function StructureResource(AUnit: TAbstractUnit): TStructureResource; override;
   public
     procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
     class function ID: Integer; override;
-    function ValidateLocation(AUnit: TAbstractUnit; var Reason: string): Boolean; override;
-    function StructureResource(AUnit: TAbstractUnit): TStructureResource; override;
     { conflict: function StructureResource: TStructureResource; override; }
   end;
 

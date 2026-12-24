@@ -154,7 +154,7 @@ var Race: Shortint;
 begin
   Race := RaceBox.FRace;
   if (Race >= 0) and (TUnitResource(FUnitResource).FName = '') then
-    UnitNameEdit.Text := AoWHSSet.FRaceResources.GetRaceResource(Race).FName;
+    UnitNameEdit.Text := AoWHSSet.FRaceResources.RaceResource[Race].FName;
 end;
 
 procedure TUnitResourceEditForm.AbilityBtnClick(Sender: TObject);

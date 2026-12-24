@@ -54,10 +54,11 @@ type
 
   { TPoisonPlantSpellTE (instance size 36, VMT 557C3D68) }
   TPoisonPlantSpellTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure CreatePoisonPlant(Source: TAbstractUnit);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure CreatePoisonPlant(Source: TAbstractUnit);
   end;
 
   { TPoisonPlantSpell (instance size 60, VMT 557C3E48) }
@@ -70,8 +71,8 @@ type
     function ValidTargetMapF(A1: TMapField): Boolean; override;
   end;
 
-procedure RegisterPoisonPlant(AEngine: TAoWEngine);
-procedure UnRegisterPoisonPlant(AEngine: TAoWEngine);
+procedure RegisterPoisonPlant(AEngine: TEngine);
+procedure UnRegisterPoisonPlant(AEngine: TEngine);
 
 implementation
 
@@ -425,16 +426,16 @@ begin
   Result := True;
 end;
 
-procedure RegisterPoisonPlant(AEngine: TAoWEngine);
+procedure RegisterPoisonPlant(AEngine: TEngine);
 begin
   AEngine.RegisterEClasses([TPoisonPlant, TPoisonPlantResource, TPoisonPlantSpellTE]);
-  AEngine.FGameSet.FSpellControl.RegisterSpell(TPoisonPlantSpell.Create(nil));
+  TAoWEngine(AEngine).FGameSet.FSpellControl.RegisterSpell(TPoisonPlantSpell.Create(nil));
 end;
 
-procedure UnRegisterPoisonPlant(AEngine: TAoWEngine);
+procedure UnRegisterPoisonPlant(AEngine: TEngine);
 begin
   AEngine.UnRegisterEClasses([TPoisonPlant, TPoisonPlantResource, TPoisonPlantSpellTE]);
-  AEngine.FGameSet.FSpellControl.UnregisterSpellID(12);
+  TAoWEngine(AEngine).FGameSet.FSpellControl.UnregisterSpellID(12);
 end;
 
 initialization

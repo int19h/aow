@@ -492,7 +492,7 @@ begin
   TerrainChanged(R, L);
 end;
 
-function THSMap.CanChangeTerrain(MO: TMapObject; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
+function THSMap.CanChangeTerrain(MO: THexagonSprite; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
 var
   Walk: THNWalkData;
   SaveList: TTerrainList;

@@ -22,6 +22,7 @@ type
     FDragging, +$291 FComboSet (the combo box shows the selection), +$292 FSelectionShown (the
     selection was passed to the designer), +$294 FDesigner. }
   TDialog = class(TForm)
+  published
     Display1: TDisplay;
     Windows16DC1: TWindows16DC;
     Label8: TLabel;
@@ -71,7 +72,7 @@ type
     FComboSet: Boolean;
     FSelectionShown: Boolean;
     FDesigner: TFormDesigner;
-    procedure Draw(AWindow: TComponent; ADesigner: TFormDesigner);
+    procedure Draw(AWindow: TAOWWindowControl; ADesigner: TFormDesigner);
   end;
 
 var
@@ -83,11 +84,11 @@ implementation
 
 { Draw fills the combo box with the window and its controls, sizes the display and the form to
   the window and shows the position and size of the selection }
-procedure TDialog.Draw(AWindow: TComponent; ADesigner: TFormDesigner);
+procedure TDialog.Draw(AWindow: TAOWWindowControl; ADesigner: TFormDesigner);
 var
   I: Integer;
 begin
-  FWindow := TAOWWindowControl(AWindow);
+  FWindow := AWindow;
   FDesigner := ADesigner;
   FOldHeight := FWindow.FWinHeight;
   FOldWidth := FWindow.FWinWidth;

@@ -261,9 +261,11 @@
 
   { TUnitResourceList (instance size 20, VMT 55710B64) }
   TUnitResourceList = class(TEResourceList)
+  protected
+    function GetUnitResource(Index: Integer): TUnitResource;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetUnitResource(Index: Integer): TUnitResource;
+    property UnitResource[Index: Integer]: TUnitResource read GetUnitResource; default;
   end;
   TUnitViewStatus = set of (uvPoisoned); { ot=1 }
   { TUnit (instance size 72, VMT 55710CAC) }
@@ -362,12 +364,14 @@
   { TUnitIndexList (instance size 20, VMT 55711118): inherited +04 List,
     +08 Count, +10 Default. }
   TUnitIndexList = class(TIntegerList)
+  protected
+    function GetUnitIndex(Index: Integer): Integer;
+    procedure SetUnitIndex(Index, Value: Integer);
   public
     constructor Create;
-    function GetUnitIndex(Index: Integer): Integer;
-    procedure VerifyUnits(ShowErrors: Boolean);
-    procedure SetUnitIndex(Index, Value: Integer);
     procedure SortUnits;
+    procedure VerifyUnits(ShowErrors: Boolean);
+    property UnitIndex[Index: Integer]: Integer read GetUnitIndex write SetUnitIndex;
   end;
   { TUnitIndexListCollection (instance size 12, VMT 557111A4): +04 FCollectionSize; +08 FUnits. }
   TUnitIndexListCollection = class(TObject)

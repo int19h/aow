@@ -13,9 +13,10 @@ uses
 type
   { AOWInterfaceEditor.TAOWComponentEditor (instance size 20). +$C FDialog, +$10 FWindow }
   TAOWComponentEditor = class(TComponentEditor)
-  public
+  private
     FDialog: TDialog;
     FWindow: TAOWBaseWindow;
+  public
     procedure Edit; override;
     procedure ExecuteVerb(Index: Integer); override;
     function GetVerb(Index: Integer): string; override;
@@ -51,7 +52,7 @@ begin
         FDialog.Name := FWindow.Name + 'IntDlg';
         FWindow.FBuffer := FDialog;
         FDialog.FSelected := -1;
-        FDialog.Draw(Component, Designer);
+        FDialog.Draw(TAOWWindowControl(Component), Designer);
         FDialog.Show;
       end;
     end;

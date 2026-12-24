@@ -547,8 +547,8 @@ begin Receiver := Self; with TMainForm(Integer(Receiver) shl 0) do begin
       begin
         Index := TUnitIndexGrid(Grid).GetUnit(Cell.X, Cell.Y);
         if (Index <> -1) and (AoWHSSet <> nil) and
-           (AoWHSSet.FUnitResources.GetUnitResource(Index) <> nil) then
-          HintStr := AoWHSSet.FUnitResources.GetUnitResource(Index).GetUnitName
+           (AoWHSSet.FUnitResources.UnitResource[Index] <> nil) then
+          HintStr := AoWHSSet.FUnitResources.UnitResource[Index].GetUnitName
         else CanShow := False;
       end;
       if HintInfo.HintControl is TEResourceGrid then
@@ -1256,7 +1256,7 @@ end;
 
 procedure TMainForm.UnitTabControlSelectUnit(Sender: TObject; Index: Integer);
 begin
-  if Index <> -1 then HSMEdit.SelectEditResource(AoWHSSet.FUnitResources.GetUnitResource(Index));
+  if Index <> -1 then HSMEdit.SelectEditResource(AoWHSSet.FUnitResources.UnitResource[Index]);
 end;
 
 procedure TMainForm.SortNameBtnClick(Sender: TObject);
@@ -1591,7 +1591,7 @@ begin
   begin
     HS := TLibraryImageHS.Create(nil);
     if Item.FItemGFXIndex <> -1 then
-      HS.SetImage(AoWHSSet.FItemGFXResources.GetItemGFX(Item.FItemGFXIndex).GetCellImage);
+      HS.SetImage(AoWHSSet.FItemGFXResources.ItemGFX[Item.FItemGFXIndex].GetCellImage);
     HSMEdit.SelectPlaceHS(Item, HS, 56, -5, -5);
   end
   else HSMEdit.DeselectPlaceHS;

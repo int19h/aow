@@ -431,8 +431,8 @@ begin
           AoWHSSet.FFlagControl.FFlags[70].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc)
         else AoWHSSet.FFlagControl.FFlags[FMoveIndicator + 69].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc)
       else if (FUnit.FMovePoints = 0) or (FUnit.FCombatPlayer <> AoWCombatMap.FSeatedCombatPlayer) then
-        AoWHSSet.FRaceResources.GetRaceResource(Race).FImageLibrary[70].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc)
-      else AoWHSSet.FRaceResources.GetRaceResource(Race).FImageLibrary[FMoveIndicator + 69].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc);
+        AoWHSSet.FRaceResources.RaceResource[Race].FImageLibrary[70].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc)
+      else AoWHSSet.FRaceResources.RaceResource[Race].FImageLibrary[FMoveIndicator + 69].Show(XhpSurf - 5, YhpSurf - 12, SurfaceDesc);
       SD := SurfaceDesc;
       NX := FUnit.GetHitPoints * 10 div FUnit.GetHits;
       if NX = 0 then NX := 1;

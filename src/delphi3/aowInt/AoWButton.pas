@@ -59,11 +59,11 @@ type
 
   { AoWButton.TAOWButton (instance size 320). Fields: +$138 FOnClick }
   TAOWButton = class(TAOWBaseButton)
-  public
+  protected
     FOnClick: TNotifyEvent;
     procedure CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
-    procedure CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure CheckMouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
   published
     property OnClick: TNotifyEvent read FOnClick write FOnClick;
   end;

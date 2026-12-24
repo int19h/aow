@@ -169,13 +169,16 @@
 
   { TRangedAttackCA (instance size 28, VMT 5571E7EC; $18 ability ID) }
   TRangedAttackCA = class(TDamageCA)
-  public
+  private
     FAbilityID: Integer; { $18 }
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
+  protected
     function GetName: string; override;
-    function Play(A1: TCombatViewer): Boolean; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+    function Play(A1: TCombatViewer): Boolean; override;
+  public
+    class function ClassID: Integer; override;
+    property AbilityID: Integer read FAbilityID;
   end;
 
   { TRangedAttackAbility (instance size 48, VMT 5571E8D4;
@@ -216,9 +219,10 @@
 
   { TBreathAbility (instance size 48, VMT 5571EC0C) }
   TBreathAbility = class(TRangedAttackAbility)
+  protected
+    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
     procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
     procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
     procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
@@ -380,12 +384,14 @@
 
   { TTurnUndeadCA (instance size 24, VMT 5571FD18) }
   TTurnUndeadCA = class(TDamageCA)
-  public
-    class function ClassID: Integer; override;
+  protected
+    function GetSuccessfull: Boolean;
+    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    function GetSuccessfull: Boolean;
+  public
+    class function ClassID: Integer; override;
+    property Successfull: Boolean read GetSuccessfull;
   end;
 
   { TTurnUndeadAbility (instance size 40, VMT 5571FDFC) }
@@ -514,9 +520,10 @@
 
   { TDominateAbility (instance size 44, VMT 55720878) }
   TDominateAbility = class(TCommandAbility)
+  protected
+    function GetTouchAttack(A1: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
   end;
 
   { TCharmedAbility (instance size 40, VMT 55720A28) }
@@ -527,9 +534,10 @@
 
   { TCharmAbility (instance size 44, VMT 55720BAC) }
   TCharmAbility = class(TCommandAbility)
+  protected
+    function GetTouchAttack(A1: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
   end;
@@ -542,19 +550,21 @@
 
   { TSeduceAbility (instance size 44, VMT 55720ED8) }
   TSeduceAbility = class(TCommandAbility)
+  protected
+    function GetTouchAttack(A1: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
     function CanTouch(A1, A2: TCombatObject): Boolean; override;
     function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
   end;
 
   { TSelfDestructCA (instance size 24, VMT 55721084) }
   TSelfDestructCA = class(TDamageCA)
+  protected
+    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
   end;
 
   { TSelfDestructAbility (instance size 40, VMT 5572116C) }
@@ -590,22 +600,25 @@
 
   { THealingCA (instance size 16, VMT 557214BC) }
   THealingCA = class(TSingleTargetCA)
-  public
-    class function ClassID: Integer; override;
+  protected
+    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+  public
+    class function ClassID: Integer; override;
     procedure Initialize(A1: Byte; A2: Byte);
   end;
 
   { THealingAbilityData (instance size 16, VMT 55721590; $0C enabled) }
   THealingAbilityData = class(TAbilityData)
-  public
+  private
     FEnabled: Boolean; { $0C }
-    F_HealingAbilityData_0D: array[0..2] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
+  public
+    class function ClassID: Integer; override;
+    property Enabled: Boolean read FEnabled write FEnabled;
   end;
 
   { THealingTE (instance size 32, VMT 55721660; $10/$18 unit IDs, $14/$1C players) }
@@ -625,7 +638,7 @@
   { THealingUnitSelector (instance size 44, VMT 55721720) }
   THealingUnitSelector = class(TUnitSelector)
   public
-    function CanSelectUnit(A1: TUnit): Boolean; override;
+    function CanSelectUnit(A1: TAbstractUnit): Boolean; override;
     function Select: Boolean; override;
   end;
 
@@ -669,9 +682,10 @@
 
   { TDispelMagicAbilityCA (instance size 20, VMT 55721A34) }
   TDispelMagicAbilityCA = class(TDispelMagicCA)
+  protected
+    procedure Execute(A1: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
   end;
 
   { TDispelMagicAbilityTE (instance size 32, VMT 55721B1C;
@@ -691,19 +705,22 @@
 
   { TDispelMagicAbilityData (instance size 16, VMT 55721BF0; $0C enabled, $0D level) }
   TDispelMagicAbilityData = class(TAbilityData)
-  public
+  private
     FEnabled: Boolean; { $0C }
     FLevel: Byte; { $0D }
-    F_DispelMagicAbilityData_0E: array[0..1] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
     function GetAbilityID: Integer; override;
+  public
+    class function ClassID: Integer; override;
+    property Enabled: Boolean read FEnabled write FEnabled;
+    property Level: Byte read FLevel;
   end;
 
   { TDispelMagicAbilityUnitSelector (instance size 44, VMT 55721CC8) }
   TDispelMagicAbilityUnitSelector = class(TUnitSelector)
   public
-    function CanSelectUnit(A1: TUnit): Boolean; override;
+    function CanSelectUnit(A1: TAbstractUnit): Boolean; override;
     function Select: Boolean; override;
   end;
 
@@ -809,7 +826,7 @@
     class function AbilityDataClass: TEObjectClass; override;
     function GetDurationMode: TDurationMode; virtual;
     function GetDuration(A1: TAbilityOwner): Byte; virtual; { +110 }
-    function GetAIUpkeepPriority(A1: TAbilityOwner): Integer; virtual;
+    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; virtual;
     function GetTotalDuration: Shortint; virtual;
     function CreateEnchantment: TUnitEnchantment; virtual;
   end;
@@ -825,20 +842,24 @@
 
   { TConstructionControlList (instance size 12, VMT 557225EC) }
   TConstructionControlList = class(TENode)
-  public
+  private
     function GetConstructionControl(Index: Integer): TConstructionControl;
+  public
     function FindID(ID: Integer): TConstructionControl;
+    property ConstructionControl[Index: Integer]: TConstructionControl read GetConstructionControl; default;
   end;
 
   { TConstructAbility (instance size 44, VMT 55722700; $28 construction controls) }
   TConstructAbility = class(TAdjustableAbility)
-  public
+  private
     FConstructionControls: TConstructionControlList; { $28 }
-    destructor Destroy; override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
     function CanActivate(A1: TAbilityOwner; var A2: string): Boolean; override;
     procedure RegisterConstructionControl(Control: TConstructionControl);
+    property ConstructionControls: TConstructionControlList read FConstructionControls;
   end;
 
   { TCosmeticSurgeryEnchantment (instance size 36, VMT 55722888) }
@@ -878,9 +899,12 @@
   TSpellControlType = set of (sctGlobal, sctCombat); { ot=1 }
   { TSpellCC (instance size 32, VMT 55722D0C) }
   TSpellCC = class(TFastCombatCommand)
-  public
+  private
     FSpellID: Integer; { $1C }
+  protected
     function GetName: string; override;
+  public
+    property SpellID: Integer read FSpellID write FSpellID;
   end;
 
   TUnitSpellData = array[0..1] of Integer;
@@ -986,7 +1010,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-    function Validate(A1: THero): Boolean; virtual;  { +050 }
+    function Validate(A1: TAbstractUnit): Boolean; virtual;  { +050 }
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; virtual;  { +054  }
     procedure PlayDefaultCastEffects(A1: Integer; A2: Integer); virtual;  { +058 draft }
     procedure Initialize(SpellID: Integer; PlayerIndex: Byte; SourceID, Mana: Integer);
@@ -1020,12 +1044,14 @@
 
   { TSpellCastEventLog (instance size 32, VMT 55723220; $18 unit ID, $1C spell ID) }
   TSpellCastEventLog = class(TEventLog)
-  public
+  private
     FUnitID: Integer; { $18 }
     FSpellID: Integer; { $1C }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
     function GetText: string; override;
+  public
+    class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
   end;
@@ -1062,7 +1088,7 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
+    function Validate(A1: TAbstractUnit): Boolean; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
     procedure Initialize(SpellID: Integer; Source: TAbstractUnit; Targets: TUnitList; Mana: Integer);
   end;
@@ -1132,9 +1158,11 @@
   end;
   { TAICastSpellActionList (instance size 12, VMT 55723874) }
   TAICastSpellActionList = class(TENode)
-  public
+  protected
     function GetCastSpellActions(A1: Integer): TAICastSpellAction; { 5577B8D4 }
     procedure SortOnPriority; { 5577B8EC }
+  public
+    property CastSpellActions[Index: Integer]: TAICastSpellAction read GetCastSpellActions; default;
   end;
   { TCastSpellAIPA (instance size 40, VMT 55723984) }
   TCastSpellAIPA = class(TAIPlayerAction)

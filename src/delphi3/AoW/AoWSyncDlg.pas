@@ -78,7 +78,7 @@ begin
     if not SetupEvents.SetupControl.FSettings.FCustomizeLeaders then
     begin
       I := SetupEvents.SetupControl.FSettings.FRemotePlayers.IndexOfRemoteID(SetupEvents.SetupControl.FRemotePlayer.FRemoteID);
-      if I <> -1 then PlayerName.Text := SetupEvents.SetupControl.FSettings.FRemotePlayers.GetPlayers(I).FName
+      if I <> -1 then PlayerName.Text := SetupEvents.SetupControl.FSettings.FRemotePlayers.Players[I].FName
       else PlayerName.Text := Settings.FLeader.FHeroName;
     end
     else PlayerName.Text := Settings.FLeader.FHeroName;

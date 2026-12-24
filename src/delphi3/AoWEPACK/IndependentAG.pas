@@ -25,10 +25,11 @@ type
 
   { TGuardAG (instance size 80, VMT 557D7E5C) }
   TGuardAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -50,9 +51,9 @@ type
 
   { TGuardAreaAGC (instance size 368, VMT 557D8204) }
   TGuardAreaAGC = class(TAIGroupControl)
-  public
+  protected
     procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
     procedure ProcessStates; override;
     procedure ProcessStatesLooped; override;
   end;
@@ -74,19 +75,20 @@ type
 
   { TPatrolAGC (instance size 368, VMT 557D845C) }
   TPatrolAGC = class(TAIGroupControl)
-  public
-    procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
-    procedure ProcessStates; override;
+  protected
     function ResetPatrolToLocation: Boolean;
+    procedure MoveExecuterDone(Sender: TObject); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure ProcessStates; override;
   end;
 
   { TRefugeAG (instance size 80, VMT 557D8554) }
   TRefugeAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -97,35 +99,39 @@ type
 
   { TRaidAG (instance size 80, VMT 557D87A4) }
   TRaidAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
   { TRaidAGC (instance size 368, VMT 557D88F4) }
   TRaidAGC = class(TAIGroupControl)
-  public
+  protected
     procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+  public
     procedure ProcessStates; override;
   end;
 
   { TScoutAG (instance size 80, VMT 557D89E8) }
   TScoutAG = class(TAIGroup)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
   { TScoutAGC (instance size 368, VMT 557D8B3C) }
   TScoutAGC = class(TAIGroupControl)
-  public
+  protected
     procedure MoveExecuterDone(Sender: TObject); override;
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+  public
     procedure ProcessStates; override;
   end;
 
@@ -172,7 +178,7 @@ begin
   Stream.rwInteger(FGuardLocation.XYL, 50);
 end;
 
-procedure TGuardAreaAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TGuardAreaAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   SetupCP(Target);
   { Original also accepts crDefeat when the subsequent efficiency tests pass. }
@@ -423,7 +429,7 @@ begin
   end;
 end;
 
-procedure TPatrolAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); { Unused copy of Target sets the target and field registers. }
+procedure TPatrolAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); { Unused copy of Target sets the target and field registers. }
 var Dead: TAIGroupControlTarget;
   MapF: TAoWMapField;
 begin
@@ -573,7 +579,7 @@ begin Result := gbRaid; end;
 class function TRaidAG.GroupControlClass: TAIGroupControlClass;
 begin Result := TRaidAGC; end;
 
-procedure TRaidAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TRaidAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   SetupCP(Target);
   { Original also accepts crDefeat when the efficiency test passes. }
@@ -656,7 +662,7 @@ begin Result := gbScout; end;
 class function TScoutAG.GroupControlClass: TAIGroupControlClass;
 begin Result := TScoutAGC; end;
 
-procedure TScoutAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TScoutAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   SetupCP(Target);
   if FCombatPredictor.Execute in [crVictory, crNoDefenders] then

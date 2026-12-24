@@ -33,7 +33,7 @@
     procedure CreateHSSet; override;
     procedure SetHSMap(Value: HSEngine.THSMap); override;
     procedure CloseHSM(AProgress: Engine.TProgressEvent); override;
-    procedure TranslateEObject(Obj: TEObject; Dictionary: TIvDictionary);
+    procedure TranslateEObject(Obj: TEObject; Dictionary: TAoWDictionary);
     procedure TranslateEObjectFromFile(Obj: TEObject; const FileName: string);
     procedure ExportTextToFile(const FileName: string; Obj: TEObject);
     function TranslateRStr(const S: string): string;

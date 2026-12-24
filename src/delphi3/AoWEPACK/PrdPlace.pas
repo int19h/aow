@@ -109,10 +109,12 @@ type
 
   { TProductionPlaceEventLog: size $20; no added fields. VMT 557BDA5C. }
   TProductionPlaceEventLog = class(TProductionEventLog)
+  protected
+    function GetProductionPlace: TProductionPlace;
   public
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-    function GetProductionPlace: TProductionPlace;
+    property ProductionPlace: TProductionPlace read GetProductionPlace;
   end;
 
 procedure RegisterProductionPlace(AEngine: TEngine);
@@ -126,8 +128,8 @@ var
   Player: Shortint;
   Picks: Integer;
 begin
-  Index := FUnitProductions.GetItem(Index).FUnitIndex;
-  Result := AoWHSSet.FUnitResources.GetUnitResource(Index).FLevel * 2;
+  Index := FUnitProductions.Item[Index].FUnitIndex;
+  Result := AoWHSSet.FUnitResources.UnitResource[Index].FLevel * 2;
   if FProductionPlace.GetMagicSphere <> msNone then
   begin
     Player := FProductionPlace.FPlayer;
@@ -162,7 +164,7 @@ end;
 function TProductionPlaceControl.UnitProductionManaUpkeep(Index: Integer): Integer;
 begin
   if FProductionPlace.GetMagicSphere <> msNone then
-    Result := AoWHSSet.FUnitResources.GetUnitResource(FUnitProductions.GetItem(Index).FUnitIndex).FLevel * 5
+    Result := AoWHSSet.FUnitResources.UnitResource[FUnitProductions.Item[Index].FUnitIndex].FLevel * 5
   else Result := 0;
 end;
 
@@ -196,7 +198,7 @@ begin
     end;
     Log := TProductionPlaceEventLog.Create(nil);
     Log.FPlayer := FPlayer;
-    Log.FText := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FProductionPlace.GetName]);
+    Log.Text := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FProductionPlace.GetName]);
     Log.SetLocation(Xhx, Yhx, Lhx);
     AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
     Log.Release;
@@ -212,7 +214,7 @@ begin
   begin
     Log := TProductionPlaceEventLog.Create(nil);
     Log.FPlayer := FPlayer;
-    Log.FText := SysUtils.Format(TranslateRStr(XInstalledAtYRStr), [AoWHSSet.FUnitResources.GetUnitResource(FUnitProductions.GetItem(FSettings.FUnitProductionIndex).FUnitIndex).GetUnitName, FProductionPlace.GetName]);
+    Log.Text := SysUtils.Format(TranslateRStr(XInstalledAtYRStr), [AoWHSSet.FUnitResources.UnitResource[FUnitProductions.Item[FSettings.FUnitProductionIndex].FUnitIndex].GetUnitName, FProductionPlace.GetName]);
     Log.SetLocation(Xhx, Yhx, Lhx);
     AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
     Log.Release;
@@ -328,7 +330,7 @@ begin
     if UnitIndex <> -1 then
     begin
       AUnit := TUnit.Create(nil);
-      AUnit.SetUnitResource(AoWHSSet.FUnitResources.GetUnitResource(UnitIndex));
+      AUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[UnitIndex]);
       AUnit.SetPlayer(FPlayer);
       ArmyHS := AUnit.Place(Xhx, Yhx, Lhx, FPlayer, [pmScanArea]);
       if ArmyHS <> nil then
@@ -553,7 +555,7 @@ begin
   begin
     Log := TProductionPlaceEventLog.Create(nil);
     Log.FPlayer := NewPlayer;
-    Log.FText := SysUtils.Format(TranslateRStr(StructureCapturedRStr), [EditName]);
+    Log.Text := SysUtils.Format(TranslateRStr(StructureCapturedRStr), [EditName]);
     Log.FXhx := Xhx;
     Log.FYhx := Yhx;
     Log.FLhx := Lhx;
@@ -682,7 +684,7 @@ begin
     R := TProductionPlaceResource(Resource);
     for I := 0 to R.FUnits.Count - 1 do FProductionControl.FUnitProductions.Add(R.FUnits[I], False);
     FProductionControl.FUnitProductions.SortOnLevel;
-    FProductionControl.FUnitProductions.GetItem(0).FResearched := True;
+    FProductionControl.FUnitProductions.Item[0].FResearched := True;
   end;
 end;
 

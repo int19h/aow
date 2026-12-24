@@ -49,7 +49,7 @@ type
     function UnitProduced: Boolean; override;
     procedure UnitResearched; override;
     procedure Update; override;
-    function CreateUnitProduction(A1: Integer): TUnit; override;
+    function CreateUnitProduction(A1: Integer): TAbstractUnit; override;
     procedure NewTurn(Player: Shortint); override;
     function CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean; override;
     function GetProductionName(Item: TProductionItem): string; override;
@@ -87,8 +87,10 @@ type
 
   { TMigrationList (instance size 12, VMT 557A7148) }
   TMigrationList = class(TENode)
-  public
+  private
     function GetItems(Index: Integer): TMigrationItem;
+  public
+    property Items[Index: Integer]: TMigrationItem read GetItems; default;
   end;
 
   TMoveOutOfCitySelection = set of (msSkipOwnPlayer); { ot=1 }
@@ -334,10 +336,12 @@ type
 
   { TCityProductionEventLog (instance size 32, VMT 557A7C24) }
   TCityProductionEventLog = class(TProductionEventLog)
+  protected
+    function GetCity: TCity;
   public
     class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-    function GetCity: TCity;
+    property City: TCity read GetCity;
   end;
 
 function ProductionIDToCityAction(ID: Integer): TCityAction;
@@ -450,7 +454,7 @@ begin
             AoWE.AoWHSMap.FRaces.GetRace(FCity.FRace).GetPlayerRelationValue(GetPlayer) + (-30));
           Log := TLocationTextEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(CityLootingRStr), [FCity.GetName]);
+          Log.Text := SysUtils.Format(TranslateRStr(CityLootingRStr), [FCity.GetName]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
           DistributeLocationEventLog(Log, GetPlayer, FCity.GetXhx, FCity.GetYhx, FCity.GetLhx, False);
           Log.Release;
@@ -486,7 +490,7 @@ begin
           ProductionDone;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(XUpgradedRStr), [FCity.GetName]);
+          Log.Text := SysUtils.Format(TranslateRStr(XUpgradedRStr), [FCity.GetName]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
           AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
@@ -501,7 +505,7 @@ begin
           end;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(CityFortifiedRStr), [FCity.GetName]);
+          Log.Text := SysUtils.Format(TranslateRStr(CityFortifiedRStr), [FCity.GetName]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
           AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
@@ -516,7 +520,7 @@ begin
           BeginUpdate;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(CityLootedRStr), [FCity.GetName, IntToStr(FCity.FIncome * 3)]);
+          Log.Text := SysUtils.Format(TranslateRStr(CityLootedRStr), [FCity.GetName, IntToStr(FCity.FIncome * 3)]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
           AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
@@ -531,7 +535,7 @@ begin
           BeginUpdate;
           Log := TCityProductionEventLog.Create(nil);
           Log.FPlayer := GetPlayer;
-          Log.FText := SysUtils.Format(TranslateRStr(CityMigratedToRStr), [FCity.GetName, TranslateRStr(AoWE.RaceNamesPluralRStr[FQueue.GetItem(0).FParameter])]);
+          Log.Text := SysUtils.Format(TranslateRStr(CityMigratedToRStr), [FCity.GetName, TranslateRStr(AoWE.RaceNamesPluralRStr[FQueue.GetItem(0).FParameter])]);
           Log.SetLocation(FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
           AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
           Log.Release;
@@ -625,10 +629,10 @@ begin
   L := FCity.GetLhx;
 end;
 
-function TCityProductionControl.CreateUnitProduction(A1: Integer): TUnit;
+function TCityProductionControl.CreateUnitProduction(A1: Integer): TAbstractUnit;
 begin
   Result := inherited CreateUnitProduction(A1);
-  if (Result <> nil) and (ceiWarmonger in FCity.FEnchantments) then Result.SetRank(urSilver);
+  if (Result <> nil) and (ceiWarmonger in FCity.FEnchantments) then TUnit(Result).SetRank(urSilver);
 end;
 
 procedure TCityProductionControl.UnitResearched;
@@ -640,8 +644,8 @@ begin
   City := FCity;
   Log := TCityProductionEventLog.Create(nil);
   Log.FPlayer := City.FPlayer;
-  Log.FText := SysUtils.Format(TranslateRStr(XInstalledAtYRStr),
-    [AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitProductions.GetItem(FSettings.FUnitProductionIndex).FUnitIndex).GetUnitName,
+  Log.Text := SysUtils.Format(TranslateRStr(XInstalledAtYRStr),
+    [AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitProductions.Item[FSettings.FUnitProductionIndex].FUnitIndex].GetUnitName,
     FCity.GetName]);
   Log.SetLocation(City.GetXhx, City.GetYhx, City.GetLhx);
   AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
@@ -673,7 +677,7 @@ begin
     Valid := FSettings.FUnit.Place(City.GetXhx, City.GetYhx, City.GetLhx, City.FPlayer, [pmScanArea]) <> nil;
   Log := TCityProductionEventLog.Create(nil);
   Log.FPlayer := City.FPlayer;
-  Log.FText := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FCity.GetName]);
+  Log.Text := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FCity.GetName]);
   Log.SetLocation(City.GetXhx, City.GetYhx, City.GetLhx);
   AoWE.AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
   Log.Release;
@@ -686,8 +690,8 @@ begin Result := FCity.FPlayer; end;
 function TCityProductionControl.UnitProductionTime(Index: Integer): Integer;
 var UnitIndex: Integer;
 begin
-  UnitIndex := FUnitProductions.GetItem(Index).FUnitIndex;
-  Result := AoWE.AoWHSSet.FUnitResources.GetUnitResource(UnitIndex).FLevel - FCity.GetSize div 2 + 1;
+  UnitIndex := FUnitProductions.Item[Index].FUnitIndex;
+  Result := AoWE.AoWHSSet.FUnitResources.UnitResource[UnitIndex].FLevel - FCity.GetSize div 2 + 1;
   if Result < 1 then Result := 1;
 end;
 
@@ -872,14 +876,14 @@ var I: Integer;
 begin
   FEnchantments := [];
   for I := FEnchantmentList.Count - 1 downto 0 do
-    FEnchantments := FEnchantments + [TCityEnchantment(FEnchantmentList.GetEnchantments(I)).FEnchantmentID];
+    FEnchantments := FEnchantments + [TCityEnchantment(FEnchantmentList.Enchantments[I]).FEnchantmentID];
 end;
 
 procedure TCity.RegisterEnchantments;
 var I: Integer;
 begin
   for I := FEnchantmentList.Count - 1 downto 0 do
-    FEnchantmentList.GetEnchantments(I).Activate(FEnchantmentList.GetEnchantments(I).FPlayerIndex);
+    FEnchantmentList.Enchantments[I].Activate(FEnchantmentList.Enchantments[I].FPlayerIndex);
   UpdateActiveEnchantments;
 end;
 
@@ -887,7 +891,7 @@ procedure TCity.UnregisterEnchantments;
 var I: Integer;
 begin
   for I := FEnchantmentList.Count - 1 downto 0 do
-    FEnchantmentList.GetEnchantments(I).Deactivate(FEnchantmentList.GetEnchantments(I).FPlayerIndex);
+    FEnchantmentList.Enchantments[I].Deactivate(FEnchantmentList.Enchantments[I].FPlayerIndex);
 end;
 
 procedure TCity.ResetEnchantments;
@@ -1045,7 +1049,7 @@ begin
   begin
     Log := TCityProductionEventLog.Create(nil);
     Log.FPlayer := NewPlayer;
-    Log.FText := SysUtils.Format(TranslateRStr(StructureCapturedRStr), [EditName]);
+    Log.Text := SysUtils.Format(TranslateRStr(StructureCapturedRStr), [EditName]);
     Log.FXhx := GetXhx;
     Log.FYhx := GetYhx;
     Log.FLhx := GetLhx;
@@ -1672,7 +1676,7 @@ begin
     begin
       RandSeed := AoWE.AoWHSMap.Random($FFFFF);
       PlaceRandomUnits(GetXhx, GetYhx, GetLhx, 0,
-        AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
+        AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FUnitIndexes,
         FUpgradeLevel, Value, [utHumanoid, utCreature]);
     end;
     Armies.Free;
@@ -1785,7 +1789,7 @@ var SavedSeed: Integer;
 begin
   SavedSeed := RandSeed;
   RandSeed := GetXhx * 10 + AoWE.AoWHSMap.FInitialRandomSeed + GetYhx;
-  FillWithRandomUnits(AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FUnitIndexes,
+  FillWithRandomUnits(AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FUnitIndexes,
     Units, 2, GetSize * 25, [utHumanoid, utCreature]);
   RandSeed := SavedSeed;
 end;
@@ -1937,7 +1941,7 @@ begin
   begin
     if FRace >= 0 then
     begin
-      RaceResource := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace);
+      RaceResource := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace];
       Size := TCityResource(FResource).FSize;
       if RaceResource <> nil then
         FCityImage := RaceResource.GetCityImage(Size, Terrain, TMapField(Owner).Lhx);
@@ -1999,21 +2003,21 @@ function CompareCityProductions(Item1, Item2: TUnitProduction): Integer;
 var
   Value1, Value2: Integer;
 begin
-  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item1).FUnitIndex) <> nil then
+  if AoWE.AoWHSSet.FUnitResources.UnitResource[TUnitProduction(Item1).FUnitIndex] <> nil then
   begin
-    with AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item1).FUnitIndex) do Value1 := FLevel * 2;
+    with AoWE.AoWHSSet.FUnitResources.UnitResource[TUnitProduction(Item1).FUnitIndex] do Value1 := FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count >= 4 then
-        if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
+      if AoWE.AoWHSSet.FRaceResources.RaceResource[SortingCity.FRace].FSpecialUnitIndexes.Count >= 4 then
+        if AoWE.AoWHSSet.FRaceResources.RaceResource[SortingCity.FRace].FSpecialUnitIndexes[3] =
           Item1.FUnitIndex then Inc(Value1);
   end
   else Value1 := 0;
-  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item2).FUnitIndex) <> nil then
+  if AoWE.AoWHSSet.FUnitResources.UnitResource[TUnitProduction(Item2).FUnitIndex] <> nil then
   begin
-    with AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item2).FUnitIndex) do Value2 := FLevel * 2;
+    with AoWE.AoWHSSet.FUnitResources.UnitResource[TUnitProduction(Item2).FUnitIndex] do Value2 := FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count >= 4 then
-        if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
+      if AoWE.AoWHSSet.FRaceResources.RaceResource[SortingCity.FRace].FSpecialUnitIndexes.Count >= 4 then
+        if AoWE.AoWHSSet.FRaceResources.RaceResource[SortingCity.FRace].FSpecialUnitIndexes[3] =
           Item2.FUnitIndex then Inc(Value2);
   end
   else Value2 := 0;
@@ -2032,13 +2036,13 @@ begin
   FUpgradeLevel := Level;
   if FRace >= 0 then
   begin
-    RaceResource := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace);
+    RaceResource := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace];
     for I := RaceResource.FUnitIndexes.Count - 1 downto 0 do
       if RaceResource.FUnitIndexes[I] <> -1 then
         if FProduction.FUnitProductions.IndexOf(RaceResource.FUnitIndexes[I]) = -1 then
         begin
           UnitLevel := UnitLevelToCityLevel(
-            AoWE.AoWHSSet.FUnitResources.GetUnitResource(RaceResource.FUnitIndexes[I]).FLevel, GetSize);
+            AoWE.AoWHSSet.FUnitResources.UnitResource[RaceResource.FUnitIndexes[I]].FLevel, GetSize);
           if (UnitLevel <> -1) and (UnitLevel <= FUpgradeLevel) then
           begin
             Researched := (UnitLevel = 1) and not
@@ -2307,7 +2311,7 @@ begin
         Armies.Free;
         Log := TLocationTextEventLog.Create(nil);
         Log.FPlayer := FPlayer;
-        Log.FText := SysUtils.Format(TranslateRStr(XOverthrownRStr), [GetName]);
+        Log.Text := SysUtils.Format(TranslateRStr(XOverthrownRStr), [GetName]);
         Log.SetLocation(GetXhx, GetYhx, GetLhx);
         DistributeLocationEventLog(Log, FPlayer, GetXhx, GetYhx, GetLhx, False);
         Log.Release;
@@ -2417,8 +2421,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(40)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(43);
     end
     else Result := nil;
   end;
@@ -2444,8 +2448,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(41)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(44);
     end
     else Result := nil;
   end;
@@ -2471,8 +2475,8 @@ begin
   begin
     if FRace >= 0 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(42)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(45);
     end
     else Result := nil;
   end;
@@ -2519,8 +2523,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(40)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(43);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(40)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(43);
     end
     else Result := nil;
   end;
@@ -2555,8 +2559,8 @@ begin
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(41)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(44);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(41)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(44);
     end
     else Result := nil;
   end;
@@ -2591,8 +2595,8 @@ begin
   begin
     if FRace >= 0 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(42)
-    else Result := AoWE.AoWHSSet.FRaceResources.GetRaceResource(FRace).FImageLibrary.GetSafe(45);
+      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(42)
+    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(45);
     end
     else Result := nil;
   end;
@@ -2909,10 +2913,10 @@ begin
       Valid := False;
       for J := City.FProduction.FUnitProductions.Count - 1 downto 0 do
       begin
-        UnitIndex := City.FProduction.FUnitProductions.GetItem(J).FUnitIndex;
+        UnitIndex := City.FProduction.FUnitProductions.Item[J].FUnitIndex;
         if UnitIndex <> -1 then
-          Valid := Valid or ((AoWE.AoWHSSet.FUnitResources.GetUnitResource(UnitIndex).FLevel = City.FUpgradeLevel) and
-            not City.FProduction.FUnitProductions.GetItem(J).FResearched and
+          Valid := Valid or ((AoWE.AoWHSSet.FUnitResources.UnitResource[UnitIndex].FLevel = City.FUpgradeLevel) and
+            not City.FProduction.FUnitProductions.Item[J].FResearched and
             (City.ResearchCost(J) <= ResearchBudget.FGold + UpgradeBudget.FGold));
       end;
       if Valid then

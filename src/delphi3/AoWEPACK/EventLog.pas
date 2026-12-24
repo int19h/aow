@@ -132,12 +132,15 @@ type
 
   { TTextEventLog: size $1C; $18 text. VMT 557FC564. }
   TTextEventLog = class(TEventLog)
-  public
-    FText: string;  { $18 }
+  private
+    FText: string; { $18 }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
     function GetText: string; override;
+  public
+    class function ClassID: Integer; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
+    property Text: string read FText write FText;
   end;
 
   { TLocationTextEventLog: size $20; $1C/$1D/$1E location. VMT 557FC664. }
@@ -157,9 +160,10 @@ type
 
   { TEndTurnEventLog: size $18; no additional fields. VMT 557FC764. }
   TEndTurnEventLog = class(TEventLog)
+  protected
+    function GetVisible: Boolean; override;
   public
     class function ClassID: Integer; override;
-    function GetVisible: Boolean; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
   end;
 
@@ -190,17 +194,19 @@ type
 
   { TNewDayEventLog: size $1C; inherited $18 text. VMT 557FCA54. }
   TNewDayEventLog = class(TTextEventLog)
+  protected
+    function GetLeftIcon: Integer; override;
   public
     class function ClassID: Integer; override;
-    function GetLeftIcon: Integer; override;
     procedure PlayLoggedSFX(A1: TEventLogbook); override;
   end;
 
   { TShowBookEventLog: size $18; no additional fields. VMT 557FCB48. }
   TShowBookEventLog = class(TEventLog)
+  protected
+    function GetVisible: Boolean; override;
   public
     class function ClassID: Integer; override;
-    function GetVisible: Boolean; override;
   end;
 
   TMessageEventLogButtons = (mebOk, mebOkCancel, mebYesNo, mebYesNoCancel);  { ot=1 }
@@ -224,7 +230,6 @@ type
     function Yes: Boolean; virtual;
     function No: Boolean; virtual;
   end;
-
   { THelpMessageEventLog: size $24; $18 message, $1C help title, $20 mode. VMT 557FCE44. }
   THelpMessageEventLog = class(TEventLog)
   public
@@ -235,13 +240,11 @@ type
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
-
   { TTutorialMessageEventLog: size $24; inherited $18 message and $1C title. VMT 557FCF54. }
   TTutorialMessageEventLog = class(THelpMessageEventLog)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
-
   TSaveGameEventLogMode = set of (sgmDisableCancel); { ot=1 }
   { TSaveGameEventLog: size $2C; $1C directory, $20 default name, $24 file name, $28 title. VMT 557FD0A4. }
   TSaveGameEventLog = class(TEventLog)
@@ -254,7 +257,6 @@ type
     FTitle: string; { $28 }
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
-
   { TPasswordEventLog: size $28; $18 password, $1C title, $20 prompt, $24 button. VMT 557FD1C4. }
   TPasswordEventLog = class(TEventLog)
   public
@@ -265,11 +267,9 @@ type
     F_PasswordEventLog_25: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
-
 procedure RegisterEventLog(AEngine: TEngine);
 procedure DistributeEventLog(Log: TEventLog; Execute: Boolean);
 procedure DistributeLocationEventLog(Log: TEventLog; Player: Shortint; X, Y, L: Shortint; Execute: Boolean);
-
 implementation
 
 uses AoWE, Animation;

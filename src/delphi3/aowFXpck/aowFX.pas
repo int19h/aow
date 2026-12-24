@@ -37,16 +37,16 @@ type
   TXYZList = class(TObject)
   private
     FList: TList;
+    function GetXYZ(Index: Integer): TXYZ;
+    function GetCount: Integer;
   public
     constructor Create;
     destructor Destroy; override;
     procedure Clear;
     procedure Add(XYZ: TXYZ);
     procedure Delete(Index: Integer);
-    function GetXYZ(Index: Integer): TXYZ;
-    function GetCount: Integer;
-    property Count: Integer read GetCount;
     property XYZ[Index: Integer]: TXYZ read GetXYZ; default;
+    property Count: Integer read GetCount;
   end;
 
   { aowFX.TfxParticleObject (instance size 44): no method of the package touches its fields, so

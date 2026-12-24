@@ -439,10 +439,11 @@ type
   private
     FBack1: TDIB24Surface;
     FBack2: TDIB24Surface;
-  public
+  protected
     function GetSurface(Index: Integer): TSurface; override;
-    function Deactivate: HResult; override;
+  public
     function Activate(ADisplay: TCustomDisplay): HResult; override;
+    function Deactivate: HResult; override;
   end;
 
   { DisplayC.TWindows32DC (instance size 96): 32 bit back surfaces. +$58 FBack1, +$5C FBack2. }
@@ -450,10 +451,11 @@ type
   private
     FBack1: TDIB32Surface;
     FBack2: TDIB32Surface;
-  public
+  protected
     function GetSurface(Index: Integer): TSurface; override;
-    function Deactivate: HResult; override;
+  public
     function Activate(ADisplay: TCustomDisplay): HResult; override;
+    function Deactivate: HResult; override;
   end;
 
   { DisplayC.TDDrawDCSurface (instance size 100): a TDDrawSurface around a surface that
@@ -528,9 +530,10 @@ type
 
   { DisplayC.TDDrawFullScr16DC (instance size 112): 16 bit full screen. }
   TDDrawFullScr16DC = class(TDDrawFullScrDC)
+  protected
+    function CreateSurfaces: HResult; override;
   public
     constructor Create(AOwner: TComponent); override;
-    function CreateSurfaces: HResult; override;
   end;
 
   { DisplayC.TDDrawFullScr24DC (instance size 112): 24 bit full screen. }
@@ -538,15 +541,12 @@ type
   public
     constructor Create(AOwner: TComponent); override;
   end;
-
   { DisplayC.TDDrawFullScr32DC (instance size 112): 32 bit full screen. }
   TDDrawFullScr32DC = class(TDDrawFullScrDC)
   public
     constructor Create(AOwner: TComponent); override;
   end;
-
 procedure Register;
-
 implementation
 
 { TAbstractDC }

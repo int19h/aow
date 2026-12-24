@@ -124,7 +124,7 @@ procedure TCityJoinDlg.DlgDrawBack(Sender: TObject; Surface: TSurfaceDesc);
 var
   Face: TLibraryImage;
 begin
-  Face := AoWHSSet.FRaceResources.GetRaceResource(FRace).GetFace;
+  Face := AoWHSSet.FRaceResources.RaceResource[FRace].GetFace;
   with Face do
     if Face <> nil then ShowClipped(CeltFrame.WinLeft + 10, CeltFrame.WinTop + 28, Surface);
 end;

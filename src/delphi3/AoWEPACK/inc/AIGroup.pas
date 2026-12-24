@@ -145,25 +145,25 @@ function TAIGroup.GetProcessPriority: Integer;
 begin
   Result := Count + (Integer(FProcessPriority) shl 16);
 end;
-function TAIGroup.GetLoc: Integer;
-var
-  Location: TXYL;
-  Leader: TAbstractUnit;
+function TAIGroup.GetLoc: TXYL;
 begin
-  { Reach the leader through its field. }
   if FLeader <> nil then
   begin
-    FLeader.GetLocation(Location.X, Location.Y, Location.L);
-    Location.Flag := 0;
+    FLeader.GetLocation(Result.X, Result.Y, Result.L);
+    Result.Flag := 0;
   end
-  else Location.XYL := $FFFFFF;
-  Result := Location.XYL;
+  else Result.XYL := $FFFFFF;
 end;
+
+
+
+
+
 procedure TAIGroup.GetLocation(var Xhx, Yhx, Lhx: Shortint);
 var
   Location: TXYL;
 begin
-  Location.XYL := GetLoc;
+  Location := GetLoc;
   Xhx := Location.X;
   Yhx := Location.Y;
   Lhx := Location.L;
@@ -464,7 +464,7 @@ function TAIGroup.DefendLocation(Location: Integer; Priority: TDefensePriority):
 var
   GroupLocation: TXYL;
 begin
-  GroupLocation.XYL := GetLoc;
+  GroupLocation := GetLoc;
   if (TXYL(Location).L = GroupLocation.L) and
     (dHXtoRad(TXYL(Location).X, TXYL(Location).Y, GroupLocation.X, GroupLocation.Y) <= 1) then
     Result := True
@@ -791,7 +791,7 @@ var
 begin
   if FGroup.Count <> 0 then
   begin
-    Location.XYL := FGroup.GetLoc;
+    Location := FGroup.GetLoc;
     Result := (Location.X = FLocation.X) and (Location.Y = FLocation.Y) and
       (Location.L = FLocation.L) and (FGroup.FPlayer = Control.FGroup.FPlayer);
   end
@@ -1072,7 +1072,7 @@ begin
       case Group.FTargetType of
         gtsIdle:
           begin
-            Integer(Location) := Group.GetLoc;
+            Location := Group.GetLoc;
             if (Location.L = FLocation.L) and
               (dHXtoRad(Location.X, Location.Y, FLocation.X, FLocation.Y) <= 1) then
               FGroup.AddUnits(TAIGroup(Pointer(Group)));
@@ -1162,7 +1162,7 @@ begin
   FProductionLocations.Add(Location);
 end;
 
-procedure TAIGroupControl.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure TAIGroupControl.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 begin
   FTargets.Add(Target);
 end;
@@ -1476,7 +1476,7 @@ begin
   Stream.rwStreamProc($1E, FTargetUnitIDs.LoadFromStream, FTargetUnitIDs.SaveToStream);
 end;
 
-procedure THuntAGC.TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean);
+procedure THuntAGC.TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean);
 var
   Field: TAoWMapField;
   Army: TArmyHS;
@@ -1562,7 +1562,7 @@ begin
   end;
 end;
 
-function TGroupControl.Behavior: TGroupBehavior;
+class function TGroupControl.Behavior: TGroupBehavior;
 begin
   Result := gbNone;
 end;
@@ -1572,7 +1572,7 @@ begin
   Result := $21402;
 end;
 
-function TGuardGC.Behavior: TGroupBehavior;
+class function TGuardGC.Behavior: TGroupBehavior;
 begin
   Result := gbGuard;
 end;
@@ -1582,7 +1582,7 @@ begin
   Result := $21407;
 end;
 
-function TPassiveGC.Behavior: TGroupBehavior;
+class function TPassiveGC.Behavior: TGroupBehavior;
 begin
   Result := gbPassive;
 end;
@@ -1592,7 +1592,7 @@ begin
   Result := $21400;
 end;
 
-function TGuardAreaGC.Behavior: TGroupBehavior;
+class function TGuardAreaGC.Behavior: TGroupBehavior;
 begin
   Result := gbGuardArea;
 end;
@@ -1602,7 +1602,7 @@ begin
   Result := $21403;
 end;
 
-function TSuicidalGC.Behavior: TGroupBehavior;
+class function TSuicidalGC.Behavior: TGroupBehavior;
 begin
   Result := gbSuicidal;
 end;
@@ -1612,7 +1612,7 @@ begin
   Result := $21401;
 end;
 
-function TPatrolGC.Behavior: TGroupBehavior;
+class function TPatrolGC.Behavior: TGroupBehavior;
 begin
   Result := gbPatrol;
 end;
@@ -1622,7 +1622,7 @@ begin
   Result := $21404;
 end;
 
-function TScoutGC.Behavior: TGroupBehavior;
+class function TScoutGC.Behavior: TGroupBehavior;
 begin
   Result := gbScout;
 end;
@@ -1632,7 +1632,7 @@ begin
   Result := $21410;
 end;
 
-function TRefugeGC.Behavior: TGroupBehavior;
+class function TRefugeGC.Behavior: TGroupBehavior;
 begin
   Result := gbRefuge;
 end;
@@ -2812,7 +2812,7 @@ begin
           for I := 0 to FControl.FGroup.FProductions.Count - 1 do
           begin
             Production := TAIGroupUnitProduction.Create(nil);
-            Production.SetU(FControl.FGroup.FProductions.GetProductions(I).FControl.FSettings.FUnit);
+            Production.SetU(TUnit(FControl.FGroup.FProductions.GetProductions(I).FControl.FSettings.FUnit));
             if Production.FU <> nil then
             begin
               Production.FGold := 0;
@@ -2958,7 +2958,7 @@ end;
 
 function TAIGroupCooperationControl.ValidCooperationGroup(Group: TAIRecruitmentGroup): Boolean; { Review fix: cache the second move-point result; register allocation still differs. }
 var
-  Strength1, Strength2, Strength, Location, Advantage1, Advantage2, Moves, OtherMoves, Threshold: Integer; Spill: Pointer; Group1, Group2: TAIGroup;
+  Strength1, Strength2, Strength, Advantage1, Advantage2, Moves, OtherMoves, Threshold: Integer; Location: TXYL; Spill: Pointer; Group1, Group2: TAIGroup;
 begin
   Spill := @Location; if (Group.FGroup.FTransporterID = -1) and
     (((Integer(Group.FGroup.FTargetXYL) = Integer(FTarget.FLocation)) and
@@ -6714,7 +6714,7 @@ begin
   if FTarget <> nil then Result := Result + ' on ' + FTarget.IDStr;
 end;
 
-constructor TFastCombatCommandList.Create(Source: TCombatObject; Combat: TFastCombat; Side: TCombatSide);
+constructor TFastCombatCommandList.Create(Source: TCombatObject; Combat: TCombat; Side: TCombatSide);
 begin
   inherited Create;
   FCommands := TList.Create;

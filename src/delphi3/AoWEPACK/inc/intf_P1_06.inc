@@ -164,8 +164,10 @@
 
   { TAbilityTypeList (instance size 16, VMT 5570F698) }
   TAbilityTypeList = class(TList)
-  public
+  private
     function GetAbility(A1: Integer): TAbility;
+  public
+    property Ability[Index: Integer]: TAbility read GetAbility; default;
   end;
 
   { TAbilityControl (instance size $20, +$08 FAbilities, +$0C..$1C FAbilitiesByType, VMT 5570F71C) }

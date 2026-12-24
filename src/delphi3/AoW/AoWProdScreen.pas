@@ -192,7 +192,7 @@ var
   I: Integer;
 begin
   for I := FImages.Count - 1 downto 0 do
-    AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FImages[I]).Release;
+    AoWHSSet.FUnitGFXResources.UnitGFXResource[FImages[I]].Release;
   FImages.Clear;
 end;
 
@@ -200,8 +200,8 @@ procedure TProductionScreen.LoadUnitImages(Index: Integer);
 var
   Gfx: Integer;
 begin
-  Gfx := AoWHSSet.FUnitResources.GetUnitResource(Index).FUnitGFXResourceIndex;
-  AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Gfx).AddRef;
+  Gfx := AoWHSSet.FUnitResources.UnitResource[Index].FUnitGFXResourceIndex;
+  AoWHSSet.FUnitGFXResources.UnitGFXResource[Gfx].AddRef;
   FImages.Add(Gfx);
 end;
 
@@ -271,7 +271,7 @@ begin
   SetMode(0);
   PlaceInfoMemo.Items.Text := Place.GetDescription.Text;
   for I := 0 to FPlace.FProductionControl.FUnitProductions.GetCount - 1 do
-    LoadUnitImages(FPlace.FProductionControl.FUnitProductions.GetItem(I).FUnitIndex);
+    LoadUnitImages(FPlace.FProductionControl.FUnitProductions.Item[I].FUnitIndex);
   FreePreview;
   Generator := TRndTacHsm.Create;
   FPreview := Generator.RandomMap(nil, FPlace.GetXhx, FPlace.GetYhx, FPlace.GetLhx);
@@ -302,7 +302,7 @@ end;
 
 procedure TProductionScreen.ProductionEvent(Event: TProductionPlaceEventLog);
 begin
-  ShowPlace(Event.GetProductionPlace);
+  ShowPlace(Event.ProductionPlace);
   SetMode(1);
   SelectDefaultAction;
 end;
@@ -490,7 +490,7 @@ end;
 
 procedure TProductionScreen.SelectProduction(Index: Integer);
 var
-  U: TUnit;
+  U: TAbstractUnit;
   Item: TProductionItem;
 begin
   if FMode <> 1 then SetMode(1);
@@ -522,7 +522,7 @@ begin
         AoWE.Format(TranslateRStr(UpkeepXRStr), [Byte(U.GetUpkeep)]);
       UAbilitiesLB.Items.Clear;
       U.ListAbilities(UAbilitiesLB.Items);
-        if FPlace.FProductionControl.FUnitProductions.GetItem(FProductionIndex).FResearched then
+        if FPlace.FProductionControl.FUnitProductions.Item[FProductionIndex].FResearched then
         begin
           MainBtn1.Visible := True;
           MainBtn1.Text := TranslateRStr(ProduceRStr);
@@ -601,7 +601,7 @@ procedure TProductionScreen.ActivityPreDraw(Sender: TAoWComponent; SD: TSurfaceD
 var
   Info: TP2UnitShowInfo;
   R: TRect;
-  U: TUnit;
+  U: TAbstractUnit;
   Item: TProductionItem;
 begin
   R := Rect(ActivityPnl2.WinLeft + TAoWComponent(Sender).WinLeft,
@@ -618,7 +618,7 @@ begin
         Info.Animation := TUnitAnimation(0);
         Info.Frame := 0;
         Info.Looped := False;
-        if not FPlace.FProductionControl.FUnitProductions.GetItem(Sender.Tag).FResearched then
+        if not FPlace.FProductionControl.FUnitProductions.Item[Sender.Tag].FResearched then
         begin
           IntGfxMod.CityWin[5].Show(R.Left + 2, R.Top + 2, SD);
           Info.Direction := 5;
@@ -657,7 +657,7 @@ begin
     end;
     1: case FProductionIndex of
       0..3:
-        if FPlace.FProductionControl.FUnitProductions.GetItem(FProductionIndex).FResearched then
+        if FPlace.FProductionControl.FUnitProductions.Item[FProductionIndex].FResearched then
         begin
           if FPlace.CanProduce(FProductionIndex, False, Reason) then
           begin
@@ -701,7 +701,7 @@ begin
   case FMode of
     1: case FProductionIndex of
       0..3:
-        if FPlace.FProductionControl.FUnitProductions.GetItem(FProductionIndex).FResearched then
+        if FPlace.FProductionControl.FUnitProductions.Item[FProductionIndex].FResearched then
         begin
           if FPlace.CanProduce(FProductionIndex, True, Reason) then
           begin
@@ -738,7 +738,7 @@ end;
 
 procedure TProductionScreen.UFaceDraw(Sender: TObject; SD: TSurfaceDesc);
 var
-  U: TUnit;
+  U: TAbstractUnit;
   R: TRect;
 begin
   U := FPlace.FProductionControl.CreateUnitProduction(FProductionIndex);
@@ -789,7 +789,7 @@ end;
 procedure TProductionScreen.B4CBUpdate(Sender: TObject);
 begin
   if TAOWCheckBox(Sender).Tag <= 3 then
-    TAOWCheckBox(Sender).CaptureInput := FPlace.FProductionControl.FUnitProductions.GetItem(TAOWCheckBox(Sender).Tag) <> nil;
+    TAOWCheckBox(Sender).CaptureInput := FPlace.FProductionControl.FUnitProductions.Item[TAOWCheckBox(Sender).Tag] <> nil;
 end;
 
 procedure TProductionScreen.LoopQueueBoxChange;
@@ -801,7 +801,7 @@ procedure TProductionScreen.CurrentActionImageDraw(Sender: TObject; SD: TSurface
 var
   Info: TP2UnitShowInfo;
   R: TRect;
-  U: TUnit; P: TUnitProduction;
+  U: TAbstractUnit; P: TUnitProduction;
 begin
   if FPlace.FProductionControl.FQueue.GetCount <> 0 then
     if (FPlace.FProductionControl.FQueue.GetItem(0).FProductionID = 1) or
@@ -811,7 +811,7 @@ begin
         ActiveActionPnl.WinTop + TAoWComponent(Sender).WinTop,
         ActiveActionPnl.WinLeft + TAoWComponent(Sender).WinLeft + TAoWComponent(Sender).WinWidth,
         ActiveActionPnl.WinTop + TAoWComponent(Sender).WinTop + TAoWComponent(Sender).WinHeight);
-      P := FPlace.FProductionControl.FUnitProductions.GetItem(FPlace.FProductionControl.FSettings.FUnitProductionIndex);
+      P := FPlace.FProductionControl.FUnitProductions.Item[FPlace.FProductionControl.FSettings.FUnitProductionIndex];
       if P <> nil then
       begin
         U := FPlace.FProductionControl.CreateUnitProduction(FPlace.FProductionControl.FSettings.FUnitProductionIndex);

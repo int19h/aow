@@ -284,15 +284,15 @@ begin
       end;
       if Count > 0 then
       begin
-        Result := AVIStreamRead(FSoundStream, Start, Count, nil, 0, @BytesNeeded,
-          @Samples) = AVIERR_OK;
+        Result := AVIStreamRead(FSoundStream, Start, Count, nil, 0, BytesNeeded,
+          Samples) = AVIERR_OK;
         if Result and (FSoundBufferSize < BytesNeeded) then
         begin
           FSoundBufferSize := BytesNeeded;
           ReallocMem(FSoundBuffer, FSoundBufferSize);
         end;
         Result := Result and (AVIStreamRead(FSoundStream, Start, Count, FSoundBuffer,
-          FSoundBufferSize, @BytesRead, @Samples) = AVIERR_OK);
+          FSoundBufferSize, BytesRead, Samples) = AVIERR_OK);
         FSoundPosition := Start + Count;
         if Result and Assigned(FOnStreamSound) then
           FOnStreamSound(Mode, FSoundBuffer, BytesRead);
@@ -368,14 +368,14 @@ begin
       First := FLastFrame + 1;
     for I := First to Frame do
     begin
-      Result := AVIStreamRead(FVideoStream, I, 1, nil, 0, @BytesNeeded, @Samples) = AVIERR_OK;
+      Result := AVIStreamRead(FVideoStream, I, 1, nil, 0, BytesNeeded, Samples) = AVIERR_OK;
       if Result and (FFrameBufferSize < BytesNeeded) then
       begin
         FFrameBufferSize := BytesNeeded;
         ReallocMem(FFrameBuffer, FFrameBufferSize);
       end;
       Result := Result and (AVIStreamRead(FVideoStream, I, 1, FFrameBuffer, FFrameBufferSize,
-        @BytesRead, @Samples) = AVIERR_OK);
+        BytesRead, Samples) = AVIERR_OK);
       { ICDecompress is a cdecl function declared stdcall (VFW): the stack pointer is saved and
         restored around the call by hand }
       asm

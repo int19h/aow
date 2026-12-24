@@ -205,12 +205,11 @@ end;
 
 
 procedure THeroResourceEditForm.FaceDrawPanelDraw(Sender: TObject; const R: TRect);
-var DrawRect: TRect;
 begin
   with FaceDrawPanel do
-    if AoWHSSet.FFaceResources.GetFaceResource(FHeroResource.FFaceIndex) <> nil then
-      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.GetFaceResource(FHeroResource.FFaceIndex).GetCellImage,
-        R, bmStretch, 100, 100, 0, Color, False, DrawRect);
+    if AoWHSSet.FFaceResources.FaceResource[FHeroResource.FFaceIndex] <> nil then
+      BltLibraryImage(Canvas, AoWHSSet.FFaceResources.FaceResource[FHeroResource.FFaceIndex].GetCellImage,
+        R, bmStretch, 100, 100, 0, Color, False);
 end;
 
 

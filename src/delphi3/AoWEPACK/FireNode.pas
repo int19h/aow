@@ -15,17 +15,18 @@ type
 
   { TFireNode (instance size 76, VMT 557BF624) }
   TFireNode = class(TProductionPlace)
+  protected
+    function GetMagicSphere: TMagicSphere; override;
   public
     class function ClassID: Integer; override;
-    function GetMagicSphere: TMagicSphere; override;
   end;
 
   { TFireNodeResource (instance size 120, VMT 557BF8D4) }
   TFireNodeResource = class(TProductionPlaceResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

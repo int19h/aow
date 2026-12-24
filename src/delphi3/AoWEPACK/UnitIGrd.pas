@@ -93,17 +93,17 @@ begin
   if (FUnitIndexList <> nil) and (Index < FUnitIndexList.Count) and
     (FUnitIndexList[Index] <> -1) then
   begin
-    if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]) <> nil then
+    if AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitIndexList[Index]] <> nil then
     begin
-      GFXIndex := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FUnitGFXResourceIndex;
-      AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).AddRef;
-      Sequence := AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).FSequences.GetImageSequence(2);
+      GFXIndex := AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitIndexList[Index]].FUnitGFXResourceIndex;
+      AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].AddRef;
+      Sequence := AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].FSequences.GetImageSequence(2);
       if Sequence <> nil then
         BltImageSequence(Sequence, Canvas.Handle, 8, 16, ARect, 0, $610000);
-      AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(GFXIndex).Release;
+      AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[GFXIndex].Release;
       if FShowUnitLevel then
       begin
-        Level := IntToStr(AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndexList[Index]).FLevel);
+        Level := IntToStr(AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitIndexList[Index]].FLevel);
         Canvas.Brush.Style := bsClear;
         Canvas.Font.Color := $FEDCCD;
         Inc(ARect.Left, 3);
@@ -179,7 +179,7 @@ begin
   if GetSelectedUnit <> -1 then
   begin
     Dlg := TUnitInfoDlg.Create(Application);
-    Dlg.ShowUnitResource(AoWE.AoWHSSet.FUnitResources.GetUnitResource(GetSelectedUnit));
+    Dlg.ShowUnitResource(AoWE.AoWHSSet.FUnitResources.UnitResource[GetSelectedUnit]);
     Dlg.Free;
   end;
 end;

@@ -266,7 +266,7 @@ var
   I: Integer;
 begin
   for I := FImages.Count - 1 downto 0 do
-    AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FImages[I]).Release;
+    AoWHSSet.FUnitGFXResources.UnitGFXResource[FImages[I]].Release;
   FImages.Clear;
 end;
 
@@ -274,8 +274,8 @@ procedure TCityScreen.LoadUnitImages(Index: Integer);
 var
   Gfx: Integer;
 begin
-  Gfx := AoWHSSet.FUnitResources.GetUnitResource(Index).FUnitGFXResourceIndex;
-  AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Gfx).AddRef;
+  Gfx := AoWHSSet.FUnitResources.UnitResource[Index].FUnitGFXResourceIndex;
+  AoWHSSet.FUnitGFXResources.UnitGFXResource[Gfx].AddRef;
   FImages.Add(Gfx);
 end;
 
@@ -332,7 +332,7 @@ begin
   SetMode(0);
   FreePreview;
   for K := 0 to FCity.FProduction.FUnitProductions.GetCount - 1 do
-    LoadUnitImages(FCity.FProduction.FUnitProductions.GetItem(K).FUnitIndex);
+    LoadUnitImages(FCity.FProduction.FUnitProductions.Item[K].FUnitIndex);
   Generator := TRndTacHsm.Create;
   FPreview := Generator.RandomMap(nil, FCity.GetXhx, FCity.GetYhx, FCity.GetLhx);
   Generator.Free;
@@ -368,7 +368,7 @@ end;
 
 procedure TCityScreen.ProductionEvent(Event: TCityProductionEventLog);
 begin
-  ShowCity(Event.GetCity);
+  ShowCity(Event.City);
   SetMode(1);
   SelectDefaultAction;
 end;
@@ -417,9 +417,9 @@ begin
   if FMigrations <> nil then
     for I := 0 to FMigrations.GetCount - 1 do
     begin
-      MigrationRaceLB.Items.AddObject(TranslateRStr(RaceNamesPluralRStr[FMigrations.GetItems(I).FRace]), FMigrations.GetItems(I));
-      MigrationTurnsLB.Items.Add(IntToStr(FMigrations.GetItems(I).FTime));
-      MigrationRelationLB.Items.Add(TranslateRStr(TStatusRStr[FMigrations.GetItems(I).FRelation]));
+      MigrationRaceLB.Items.AddObject(TranslateRStr(RaceNamesPluralRStr[FMigrations.Items[I].FRace]), FMigrations.Items[I]);
+      MigrationTurnsLB.Items.Add(IntToStr(FMigrations.Items[I].FTime));
+      MigrationRelationLB.Items.Add(TranslateRStr(TStatusRStr[FMigrations.Items[I].FRelation]));
     end;
   SortMigration;
   QueueLB.Items.Clear;
@@ -582,7 +582,7 @@ procedure TCityScreen.SelectProduction(Index: Integer);
 var
   P: TUnitProduction;
 begin
-  P := FCity.FProduction.FUnitProductions.GetItem(Index);
+  P := FCity.FProduction.FUnitProductions.Item[Index];
   if P <> nil then
   begin
     FProductionIndex := Index;
@@ -626,7 +626,7 @@ end;
 
 procedure TCityScreen.SelectAction(Action: TCityAction);
 var
-  U: TUnit;
+  U: TAbstractUnit;
 begin
   if FMode <> 1 then SetMode(1);
   FAction := Action;
@@ -721,7 +721,7 @@ begin
       ULevel.Text := AoWE.Format(TranslateRStr(LevelXRStr), [IntToStr(U.GetUnitLevel)]) + ' / ' +
         AoWE.Format(TranslateRStr(UpkeepXRStr), [Byte(U.GetUpkeep)]);
       if AoWEngine.FDebug then
-        AoWHSMap.ShowMessage('AI Prio:' + IntToStr(GetUnitIndexAIPriority(U.FUnitResource.UnitResourceIndex, FCity.FPlayer, 0)));
+        AoWHSMap.ShowMessage('AI Prio:' + IntToStr(GetUnitIndexAIPriority(TUnit(U).FUnitResource.UnitResourceIndex, FCity.FPlayer, 0)));
       UAbilitiesLB.Items.Clear;
       U.ListAbilities(UAbilitiesLB.Items);
       if FAction = caProduce then
@@ -794,7 +794,7 @@ end;
 
 procedure TCityScreen.ProductionsUpdate(Sender: TObject);
 begin
-  TAOWCheckBox(Sender).CaptureInput := FCity.FProduction.FUnitProductions.GetItem(TAOWCheckBox(Sender).Tag) <> nil;
+  TAOWCheckBox(Sender).CaptureInput := FCity.FProduction.FUnitProductions.Item[TAOWCheckBox(Sender).Tag] <> nil;
 end;
 
 function TCityScreen.ActivityImage(Action: TCityAction) : Integer;
@@ -940,13 +940,13 @@ procedure TCityScreen.PreDrawProductions(Sender: TAoWComponent; SD: TSurfaceDesc
 var
   Info: TP2UnitShowInfo;
   R: TRect;
-  U: TUnit;
+  U: TAbstractUnit;
   P: TUnitProduction;
 begin
   R := Rect(ActivityPnl.WinLeft + TAoWComponent(Sender).WinLeft, ActivityPnl.WinTop + TAoWComponent(Sender).WinTop,
     ActivityPnl2.WinLeft + TAoWComponent(Sender).WinLeft + TAoWComponent(Sender).WinWidth,
     ActivityPnl.WinTop + TAoWComponent(Sender).WinTop + TAoWComponent(Sender).WinHeight); { Original uses two different panels. }
-  P := FCity.FProduction.FUnitProductions.GetItem(Sender.Tag);
+  P := FCity.FProduction.FUnitProductions.Item[Sender.Tag];
   if P <> nil then
   begin
     U := FCity.FProduction.CreateUnitProduction(Sender.Tag);
@@ -1007,7 +1007,7 @@ end;
 
 procedure TCityScreen.UFaceDraw(Sender: TObject; SD: TSurfaceDesc);
 var
-  U: TUnit;
+  U: TAbstractUnit;
   R: TRect;
 begin
   U := FCity.FProduction.CreateUnitProduction(FProductionIndex);
@@ -1065,7 +1065,7 @@ procedure TCityScreen.CurrentActionImageDraw(Sender: TObject; SD: TSurfaceDesc);
 var
   Info: TP2UnitShowInfo;
   R: TRect;
-  U: TUnit;
+  U: TAbstractUnit;
 begin
   if FCity.FProduction.FQueue.GetCount <> 0 then
     case FCity.FProduction.FQueue.GetItem(0).FProductionID of
@@ -1081,7 +1081,7 @@ begin
           Info.Animation := TUnitAnimation(0);
           Info.Frame := 0;
           Info.Looped := False;
-          if not FCity.FProduction.FUnitProductions.GetItem(FCity.FProduction.FQueue.GetItem(0).FParameter).FResearched then
+          if not FCity.FProduction.FUnitProductions.Item[FCity.FProduction.FQueue.GetItem(0).FParameter].FResearched then
             Info.Direction := 5;
           U.ShowEx(R.Left - 8, R.Top - 5, SD, Info);
           U.Release;
@@ -1102,7 +1102,7 @@ begin
   R := Rect(IPPnl.WinLeft + TAoWComponent(Sender).WinLeft, IPPnl.WinTop + TAoWComponent(Sender).WinTop,
     IPPnl.WinLeft + TAoWComponent(Sender).WinLeft + TAoWComponent(Sender).WinWidth,
     IPPnl.WinTop + TAoWComponent(Sender).WinTop + TAoWComponent(Sender).WinHeight);
-  AoWHSSet.FRaceResources.GetRaceResource(FCity.FRace).GetFace.ShowStretched(R, SD);
+  AoWHSSet.FRaceResources.RaceResource[FCity.FRace].GetFace.ShowStretched(R, SD);
 end;
 
 procedure TCityScreen.MapViewDraw(Sender: TObject; SD: TSurfaceDesc);

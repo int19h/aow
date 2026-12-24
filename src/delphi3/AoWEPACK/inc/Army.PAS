@@ -1483,7 +1483,7 @@ begin
       if Selection and 1 <> 0 then
       begin
         TAbstractUnit(FChildren.List^[I]).CreateMovePointTable(UnitTable);
-        MaximizeMovePointTable(Table, UnitTable);
+        MaximizeMovePointTable(TMovePointTable(Table), UnitTable);
         Inc(Count);
       end;
       Selection := Selection shr 1;
@@ -5639,7 +5639,7 @@ begin
     until S = '';
   end;
 end;
-procedure TAoWEngine.TranslateEObject(Obj: TEObject; Dictionary: TIvDictionary);
+procedure TAoWEngine.TranslateEObject(Obj: TEObject; Dictionary: TAoWDictionary);
 var Stream: TTranslateTextStream;
 begin
   Stream := TTranslateTextStream.Create(Self);

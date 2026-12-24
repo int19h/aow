@@ -25,11 +25,13 @@
 
   { TUnitProductionList: size $0C, no added fields. VMT 5570A194. }
   TUnitProductionList = class(TENode)
-  public
+  private
     function GetItem(Index: Integer): TUnitProduction;
+  public
     procedure Add(UnitIndex: Integer; Researched: Boolean);
     function IndexOf(Index: Integer): Integer;
     procedure SortOnLevel;
+    property Item[Index: Integer]: TUnitProduction read GetItem; default;
   end;
 
   { TProductionItem: size $14; $08 production ID, $0C parameter, $10 group ID. VMT 5570A29C. }
@@ -70,7 +72,7 @@
     FPlayer: Shortint;  { $1D }
     F_ProductionSettings_1E: array[0..1] of Byte;
     FGroupID: Integer; { $20 }
-    FUnit: TUnit; { $24; 5573BBC3 }
+    FUnit: TAbstractUnit; { $24; 5573BBC3 }
     FUnitProductionIndex: Integer;  { $28 }
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
@@ -140,7 +142,7 @@
     function UnitProduced: Boolean; virtual;
     procedure UnitResearched; virtual;
     procedure Update; virtual;
-    function CreateUnitProduction(Index: Integer): TUnit; virtual;
+    function CreateUnitProduction(Index: Integer): TAbstractUnit; virtual;
     procedure Activate; virtual;
     procedure Deactivate; virtual;
     procedure NewTurn(Player: Shortint); virtual;
@@ -178,6 +180,8 @@
   end;
   { TProductionControlList: size $10; inherited $04 item array. VMT 5570A8FC. }
   TProductionControlList = class(TList)
-  public
+  protected
     function GetPC(Index: Integer): TProductionControl;
+  public
+    property PC[Index: Integer]: TProductionControl read GetPC; default;
   end;

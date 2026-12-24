@@ -7,11 +7,11 @@ unit AoWTCReg;
 interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine,
-  GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic;
+  GFXE, ImageLib, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, AoWE;
 
 
 
-procedure RegisterTacticalCombat(AEngine: TEngine);
+procedure RegisterTacticalCombat(AEngine: TAoWEngine);
 
 implementation
 uses
@@ -19,7 +19,7 @@ uses
   CombatStructure, CenterViewLoc, FleeLoc, CombatHex, CombatTE, CombatTerrain,
   CombatRoad, CombatObstacle, CombatILTer, CityWall, CombatFire, AoWTC;
 
-procedure RegisterTacticalCombat(AEngine: TEngine);
+procedure RegisterTacticalCombat(AEngine: TAoWEngine);
 begin
   RegisterAoWTCClasses(AEngine);
   RegisterCombatILTerrain(AEngine);

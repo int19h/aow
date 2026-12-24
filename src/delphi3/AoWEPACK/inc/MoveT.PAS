@@ -2,7 +2,7 @@ procedure P2InitializeMovePoints; { Matches: one typed constant per movement typ
   if mtWalking in Moves then begin P := P2Move0[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := P2Move1[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := P2Move2[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := P2Move3[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if mtCaveCrawling in Moves then begin P := P2Move4[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := P2Move5[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := P2Move6[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := P2Move7[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if Points = 127 then MovePointTables[Mask,Terrain,Overlay] := -1 else MovePointTables[Mask,Terrain,Overlay] := Points; end; end; end;
-procedure MaximizeMovePointTable(var Table; const Other);
+procedure MaximizeMovePointTable(var Table: TMovePointTable; const Other: TMovePointTable);
 type
   TMoveTable = array[0..15, 0..15] of Shortint;
 var

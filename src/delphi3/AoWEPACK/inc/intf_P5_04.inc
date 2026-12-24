@@ -16,9 +16,11 @@
 
   { TEmailGameList (instance size 12, VMT 55714C84) }
   TEmailGameList = class(TENode)
-  public
+  private
     function GetEmailGames(Index: Integer): TEmailGame;
+  public
     function IndexOfUniqueLocalID(ID: Integer): Integer;
+    property EmailGames[Index: Integer]: TEmailGame read GetEmailGames; default;
   end;
 
   { TEmailGameControl (instance size $0C, VMT 55714D84). $08 games. }
@@ -40,10 +42,11 @@
 
   { TRestartGameEventLog (instance size 40, VMT 55714E4C) }
   TRestartGameEventLog = class(TMessageEventLog)
-  public
-    class function ClassID: Integer; override;
+  protected
     function GetText: string; override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { TSMTPEventLog (instance size $34, VMT 55714F58). $24 message. }

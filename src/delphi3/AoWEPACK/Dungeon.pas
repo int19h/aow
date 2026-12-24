@@ -184,7 +184,7 @@ var
 begin
   LocationLog := TLocationTextEventLog.Create(nil);
   LocationLog.FPlayer := GetPlayer;
-  LocationLog.FText := SysUtils.Format(TranslateRStr(XExploredRStr), [GetName]);
+  LocationLog.Text := SysUtils.Format(TranslateRStr(XExploredRStr), [GetName]);
   LocationLog.SetLocation(GetXhx, GetYhx, GetLhx);
   DistributeLocationEventLog(LocationLog, Player, GetXhx, GetYhx, GetLhx, False);
   LocationLog.Release;
@@ -319,8 +319,8 @@ begin
       if Dungeon.FPrisoners.GetUnit(I).GetUnitType in [utHumanoid, utCreature] then
       begin
         Index := Dungeon.FPrisoners.GetUnit(I).GetUnitGFXResourceIndex;
-        if AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Index) <> nil then
-          AoWE.AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Index).FSFXLibraries[3].PlayEx(
+        if AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[Index] <> nil then
+          AoWE.AoWHSSet.FUnitGFXResources.UnitGFXResource[Index].FSFXLibraries[3].PlayEx(
             0, 100, False, System.Random(15), spCenter, nil);
       end;
   Result := True;

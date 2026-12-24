@@ -40,10 +40,13 @@
 
   { TRaceResourceList: size $14, no added fields. VMT 55713938. }
   TRaceResourceList = class(TEResourceList)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  private
     function GetRaceResource(Index: Integer): TRaceResource;
     function GetMaxRaceIndex: Integer;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    property RaceResource[Index: Integer]: TRaceResource read GetRaceResource; default;
+    property MaxRaceIndex: Integer read GetMaxRaceIndex;
   end;
 
   TStructureShadowStatus = set of (sssConnected, sssVisible); { ot=1 }
@@ -208,30 +211,33 @@
 
   { TRazeStructureEventLog: size $2C; $28 structure. VMT 55714050. }
   TRazeStructureEventLog = class(TMessageEventLog)
-  public
+  private
     FStructure: TStructure; { $28; 5576039B }
+  public
     function Yes: Boolean; override;
   end;
 
   { TPlayerStructureIncomeSource (instance size 12, VMT 55714160) }
   TPlayerStructureIncomeSource = class(TIncomeSource)
-  public
+  protected
     FStructure: TPlayerStructure; { $08 }
+  public
+    procedure Setup(Structure: TPlayerStructure);
     function Name: string; override;
     function Income: Integer; override;
     procedure GetLocation(var X, Y, L: Shortint); override;
-    procedure Setup(Structure: TPlayerStructure);
   end;
 
   { TPlayerStructurePowerSource (instance size 12, VMT 55714250) }
   TPlayerStructurePowerSource = class(TPowerSource)
-  public
+  protected
     FStructure: TPlayerStructure; { $08 }
+  public
+    procedure Setup(Structure: TPlayerStructure);
     function Name: string; override;
     function Power: Integer; override;
     procedure GetLocation(var X, Y, L: Shortint); override;
     procedure Select; override;
-    procedure Setup(Structure: TPlayerStructure);
   end;
 
   { TPlayerStructure: size $3C; $30 player, $31 turns owned (FProductionPriority),
@@ -302,7 +308,7 @@
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function ResourceUserClassID: Integer; override;
-    function PlaceResourceUser(HSMap: HSEngine.THSMap; Xhx, Yhx, Lhx: Shortint): HSEngine.TMapObject; override;
+    function PlaceResourceUser(HSMap: HSEngine.THSMap; Xhx, Yhx, Lhx: Shortint): HSEngine.THexagonSprite; override;
     procedure GenerateFlagPositions; virtual; { $7C }
     procedure ActivateMsg;
   end;

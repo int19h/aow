@@ -47,7 +47,7 @@ type
     procedure Deactivate; override;
     procedure UpdateMapField(const Info: HSEngine.THSMapFieldInfo); override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure CreateShadow;
@@ -104,7 +104,7 @@ end;
 function TCombatObstacle.CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 begin Result := True; end;
 
-function TCombatObstacle.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TCombatObstacle.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 function TCombatObstacle.PlaceOnMap: Boolean;

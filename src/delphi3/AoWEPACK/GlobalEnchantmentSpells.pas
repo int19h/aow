@@ -41,13 +41,16 @@ type
 
   { TGlobalEnchantmentSpellTE (instance size 36, VMT 557ED91C): $20 FEnchantment. }
   TGlobalEnchantmentSpellTE = class(TSpellTE)
-  public
+  private
     FEnchantment: TGlobalEnchantment; { $20 }
-    destructor Destroy; override;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
-    function Validate(A1: THero): Boolean; override;
+  protected
+    function Validate(A1: TAbstractUnit): Boolean; override;
     function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
+    destructor Destroy; override;
+    class function ClassID: Integer; override;
+    property Enchantment: TGlobalEnchantment read FEnchantment;
   end;
 
   { TGlobalEnchantmentSpell (instance size 56, VMT 557EDA18): $34 FAIBasePriority. }
@@ -79,11 +82,12 @@ type
 
   { TEnchantedRoads (instance size 56, VMT 557EDC88) }
   TEnchantedRoads = class(TGlobalEnchantmentSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TAirMasteryEnchantment (instance size 36, VMT 557EDDBC) }
@@ -99,11 +103,12 @@ type
 
   { TAirMastery (instance size 56, VMT 557EDEE0) }
   TAirMastery = class(TGlobalEnchantmentSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
+    procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
-    procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TWaterMasteryEnchantment (instance size 36, VMT 557EE00C) }
@@ -120,9 +125,9 @@ type
   { TWaterMastery (instance size 56, VMT 557EE138) }
   TWaterMastery = class(TGlobalEnchantmentSpell)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { THatredEnchantment (instance size 40, VMT 557EE268): $24 FDaysActive. }
@@ -142,9 +147,9 @@ type
   { THatred (instance size 56, VMT 557EE384) }
   THatred = class(TGlobalEnchantmentSpell)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { THarmonyEnchantment (instance size 40, VMT 557EE4A8): $24 FDaysActive. }
@@ -164,9 +169,9 @@ type
   { THarmony (instance size 56, VMT 557EE5C8) }
   THarmony = class(TGlobalEnchantmentSpell)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TPowerLeakEnchantment (instance size 36, VMT 557EE6F0) }
@@ -182,9 +187,9 @@ type
   { TPowerLeak (instance size 56, VMT 557EE814) }
   TPowerLeak = class(TGlobalEnchantmentSpell)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   PFloodTerrainArray = ^TFloodTerrainArray;
@@ -251,9 +256,9 @@ type
   { TLifeMastery (instance size 56, VMT 557EED74) }
   TLifeMastery = class(TGlobalEnchantmentSpell)
   public
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TDeathMasteryEnchantment (instance size 36, VMT 557EEEA4) }
@@ -313,27 +318,30 @@ type
 
   { TEarthMastery (instance size 56, VMT 557EF484) }
   TEarthMastery = class(TGlobalEnchantmentSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
   { TSpellWardEnchantment (instance size 36, VMT 557EF5B4) }
   TSpellWardEnchantment = class(TGlobalEnchantment)
+  protected
+    function GetAIUpkeepPriority: Integer; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function GetAIUpkeepPriority: Integer; override;
   end;
 
   { TSpellWard (instance size 56, VMT 557EF6D8) }
   TSpellWard = class(TGlobalEnchantmentSpell)
-  public
-    constructor Create(AOwner: Engine.TECustomNode); override;
+  protected
     function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
+  public
+    constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
 procedure RegisterGlobalEnchantmentSpells(AEngine: TAoWEngine);
@@ -381,7 +389,7 @@ begin
   Stream.rwCreateEObject(TEObject(FEnchantment), nil, $19);
 end;
 
-function TGlobalEnchantmentSpellTE.Validate(A1: THero): Boolean;
+function TGlobalEnchantmentSpellTE.Validate(A1: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin

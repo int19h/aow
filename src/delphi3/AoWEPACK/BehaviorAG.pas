@@ -33,18 +33,20 @@ type
 
   { TAbstractBehaviorAGC (instance size 372, VMT 557DC430): $170 FTargetSelector. }
   TAbstractBehaviorAGC = class(TAIGroupControl)
-  public
+  private
     FTargetSelector: TAIGroupTargetSelector; { $170 }
-    destructor Destroy; override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
   end;
 
   { TSkirmishAG (instance size 80, VMT 557DC53C) }
   TSkirmishAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -56,10 +58,11 @@ type
 
   { TNormalAG (instance size 80, VMT 557DC78C) }
   TNormalAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -71,10 +74,11 @@ type
 
   { TDefenderAG (instance size 80, VMT 557DC9D4) }
   TDefenderAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -86,10 +90,11 @@ type
 
   { TAggressorAG (instance size 80, VMT 557DCC24) }
   TAggressorAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -101,10 +106,11 @@ type
 
   { TExpanderAG (instance size 80, VMT 557DCE7C) }
   TExpanderAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 
@@ -116,10 +122,11 @@ type
 
   { TScorcherAG (instance size 80, VMT 557DD0CC) }
   TScorcherAG = class(TAbstractBehaviorAG)
+  protected
+    class function GroupControlClass: TAIGroupControlClass; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    class function GroupControlClass: TAIGroupControlClass; override;
     class function Behavior: TGroupBehavior; override;
   end;
 

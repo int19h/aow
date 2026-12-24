@@ -13,11 +13,13 @@
   end;
   { TSubMoveList (instance size 12, VMT 5570CAF8) }
   TSubMoveList = class(TENode)
-  public
+  private
     function GetSubMove(Index: Integer): TSubMove;
-    function DeleteXYL(Location: Integer): Integer;
+  public
     procedure Delete(Index: Integer);
+    function DeleteXYL(Location: Integer): Integer;
     function IndexOfXYL(Location: Integer): Integer;
+    property SubMove[Index: Integer]: TSubMove read GetSubMove; default;
   end;
   { TMoveControlSettings: instance size $1AC; $08 references, $10 submoves,
     $18 processed fields, $1C row offsets, $20 level data, $24/$44 neighbor offsets,

@@ -42,10 +42,12 @@
 
   { TDiplomaticRelationList: size $14; inherited TByteList, $10 default relation }
   TDiplomaticRelationList = class(TByteList)
-  public
-    constructor Create;
+  private
     function GetDiplomaticRelation(Index: Integer): TDiplomaticRelation;
     procedure SetDiplomaticRelation(Index: Integer; Value: TDiplomaticRelation);
+  public
+    constructor Create;
+    property DiplomaticRelation[Index: Integer]: TDiplomaticRelation read GetDiplomaticRelation write SetDiplomaticRelation; default;
   end;
 
   { TDiplomaticRelationHistoryItem: size $10; $08 day, $0C relation }
@@ -120,8 +122,10 @@
 
   { TTurnInfo (instance size 12, VMT 5570C01C) }
   TTurnInfo = class(TENode)
-  public
+  protected
     function GetTurnInfo(Index: Integer): TTurnInfoItem;
+  public
+    property TurnInfo[Index: Integer]: TTurnInfoItem read GetTurnInfo; default;
   end;
 
   { TPlayerStatistics: size $14; $08 turn info, $0C units killed, $10 units lost }
@@ -146,8 +150,10 @@
 
   { TIncomeSourceList (instance size 12, VMT 5570C2A8) }
   TIncomeSourceList = class(TENode)
-  public
+  protected
     function GetItems(Index: Integer): TIncomeSource;
+  public
+    property Items[Index: Integer]: TIncomeSource read GetItems; default;
   end;
 
   TPBEMPlayerStatus = set of (pbsNewTurn, pbsPlaying, pbsTurnDone); { ot=1 }

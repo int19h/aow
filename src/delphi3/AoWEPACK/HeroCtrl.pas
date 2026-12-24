@@ -247,7 +247,7 @@ procedure THeroControlGrid.DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; A
 var
   Index, H: Integer;
   Text: string;
-  ClipR, R, SourceR, DrawR: TRect;
+  ClipR, R, SourceR: TRect;
   Hero: THero;
   Image: TLibraryImage;
   Region: HRGN;
@@ -263,7 +263,7 @@ begin
       R.Left := R.Left; R.Top := R.Top;
       R.Right := R.Left + H - 6; R.Bottom := R.Bottom;
       if Hero.GetFace <> nil then
-        BltLibraryImage(Canvas, Hero.GetFace, R, bmStretch, 100, 100, 0, Color, False, DrawR);
+        BltLibraryImage(Canvas, Hero.GetFace, R, bmStretch, 100, 100, 0, Color, False);
       R := ARect;
       R.Left := R.Left + H - 6;
       Canvas.Brush.Color := clBtnFace;
@@ -282,7 +282,7 @@ begin
         SourceR.Top := 0;
         SourceR.Bottom := Image.Height;
         SourceR.Right := Image.Width;
-        BltLibraryImage(Canvas, Image, R, bmCenter, 100, 100, clBtnFace, clBtnFace, False, DrawR);
+        BltLibraryImage(Canvas, Image, R, bmCenter, 100, 100, clBtnFace, clBtnFace, False);
         Region := CreateRectRgnIndirect(ClipR);
         SelectObject(Canvas.Handle, Region);
         if not DeleteObject(Region) then raise Exception.Create('Ooohps');

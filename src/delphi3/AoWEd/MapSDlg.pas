@@ -196,7 +196,7 @@ begin
   for I := 0 to FRaces.Count - 1 do
     if FRaces.GetRace(I) <> nil then
     begin
-      RaceListCheckBox.Items.AddObject(AoWHSSet.FRaceResources.GetRaceResource(I).FName, TObject(I));
+      RaceListCheckBox.Items.AddObject(AoWHSSet.FRaceResources.RaceResource[I].FName, TObject(I));
       RaceListCheckBox.Checked[RaceListCheckBox.Items.Count - 1] := FRaces.GetRace(I).FEnabled;
     end;
 end;

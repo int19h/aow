@@ -437,7 +437,7 @@ begin
   Selected := ActionsLB.Selected;
   AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).ListDiplomaticActions(Player, FActions);
   for I := 0 to FActions.GetCount - 1 do
-    ActionsLB.Items.AddObject(FActions.GetDiplomaticActions(I).GetName(AoWHSMap.FSeatedPlayer), FActions.GetDiplomaticActions(I));
+    ActionsLB.Items.AddObject(FActions.DiplomaticActions[I].GetName(AoWHSMap.FSeatedPlayer), FActions.DiplomaticActions[I]);
   ActionsLB.Selected := Selected;
   ActionsLBChange(Self);
   ActionPnl.Visible := True;
@@ -819,7 +819,7 @@ begin
     begin
       Race := FRaces[Tag - 20];
       R := Rect(WinLeft + 1, WinTop + 1, WinLeft + WinWidth - 1, WinTop + WinHeight - 1);
-      AoWHSSet.FRaceResources.GetRaceResource(Race).GetFace.ShowStretched(R, Surface);
+      AoWHSSet.FRaceResources.RaceResource[Race].GetFace.ShowStretched(R, Surface);
       Action := FAction;
       if (Action = nil) and RNewActionPnl.Visible and (ActionsLB.Selected <> -1) then
         Action := TDiplomaticAction(ActionsLB.Items.Objects[ActionsLB.Selected]);
@@ -926,7 +926,7 @@ begin
       if AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).GetFirstDaySeen(FSelectedPlayer) <> -1 then
         AoWHSMap.FPlayers.GetPlayers(FSelectedPlayer).FLeader.ShowFace(R, Surface);
     end
-    else AoWHSSet.FRaceResources.GetRaceResource(FSelectedRace).GetFace.Show(FaceFr.WinLeft + 1, FaceFr.WinTop + 3, Surface);
+    else AoWHSSet.FRaceResources.RaceResource[FSelectedRace].GetFace.Show(FaceFr.WinLeft + 1, FaceFr.WinTop + 3, Surface);
   end
   else
   begin

@@ -44,23 +44,26 @@
   TFireType = (ftSmall, ftLarge);  { ot=1 }
   { TFireResource (instance size 72): $44 FFireType. }
   TFireResource = class(TILTerrainMOR)
-  public
+  private
     FFireType: TFireType; { $44 }
-    F_FireResource_45: array[0..2] of Byte;
-    destructor Destroy; override;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
+    destructor Destroy; override;
+    class function ResourceEditName: string; override;
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    property FireType: TFireType read FFireType write FFireType;
   end;
   { TFireControl (instance size 8, VMT 55715360) }
   { TFireControl (instance size 8): $04 FResources. }
   TFireControl = class(TObject)
-  public
+  private
     FResources: TList; { $04 }
-    destructor Destroy; override;
+  public
     constructor Create;
+    destructor Destroy; override;
     function GetRndFireResource(FireType: TFireType): TFireResource;
     function PlaceFire(X, Y, L: Integer; FireType: TFireType): TFire;
     procedure RegisterFireResource(Resource: TFireResource);

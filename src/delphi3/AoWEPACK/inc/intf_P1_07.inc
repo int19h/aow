@@ -23,11 +23,13 @@
 
   { TFaceResourceList (instance size 20, VMT 557103D8) }
   TFaceResourceList = class(TEResourceList)
+  protected
+    function GetFaceResource(Index: Integer): TFaceResource;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function IndexOfFaceImage(Image: TLibraryImage): Integer;
-    function GetFaceResource(Index: Integer): TFaceResource;
     function PrevFace(Index: Integer): Integer;
     function NextFace(Index: Integer): Integer;
+    function IndexOfFaceImage(Image: TLibraryImage): Integer;
+    property FaceResource[Index: Integer]: TFaceResource read GetFaceResource; default;
   end;
 

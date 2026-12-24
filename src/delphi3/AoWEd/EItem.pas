@@ -239,12 +239,11 @@ end;
 
 
 procedure TItemEditForm.PreviewImagePanelDraw(Sender: TObject; const R: TRect);
-var DrawRect: TRect;
 begin
   with PreviewImagePanel do
-    if AoWHSSet.FItemGFXResources.GetItemGFX(FItem.FItemGFXIndex) <> nil then
-      BltLibraryImage(Canvas, AoWHSSet.FItemGFXResources.GetItemGFX(FItem.FItemGFXIndex).GetCellImage,
-        R, bmCenter, 100, 100, 0, Color, False, DrawRect);
+    if AoWHSSet.FItemGFXResources.ItemGFX[FItem.FItemGFXIndex] <> nil then
+      BltLibraryImage(Canvas, AoWHSSet.FItemGFXResources.ItemGFX[FItem.FItemGFXIndex].GetCellImage,
+        R, bmCenter, 100, 100, 0, Color, False);
 end;
 
 

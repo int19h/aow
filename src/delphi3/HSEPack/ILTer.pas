@@ -39,10 +39,11 @@ type
 
   { ILTer.TILTerrainMOR (instance size 68) }
   TILTerrainMOR = class(TMultiHexMOR)
-  public
-    class function ClassID: Integer; override;
+  protected
     procedure SetCellImage(Value: TLibraryImage); override;
+  public
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

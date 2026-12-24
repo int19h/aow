@@ -17,10 +17,10 @@
     FSource: TCombatObject;  { $04 }
     FSourceSide: TCombatSide; { $08 }
     FTargetSide: TCombatSide;  { $0C }
-    FCombat: TFastCombat; { $10 }
+    FCombat: TCombat; { $10 }
     FCommands: TList; { $14 }
     destructor Destroy; override;
-    constructor Create(Source: TCombatObject; Combat: TFastCombat; Side: TCombatSide);
+    constructor Create(Source: TCombatObject; Combat: TCombat; Side: TCombatSide);
     procedure Clear;
     function GetCommands(Index: Integer): TFastCombatCommand;
     function GetCount: Integer;

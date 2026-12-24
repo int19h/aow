@@ -87,15 +87,17 @@
 
   { TDamageEffectCA: instance size $14, VMT 557163D0; $10 FDamageType. }
   TDamageEffectCA = class(TSingleTargetCA)
-  public
-    FDamageType: TDamageType;  { $10 }
-    F_DamageEffectCA_11: array[0..2] of Byte;
+  private
+    FDamageType: TDamageType; { $10 }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
     procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Initialize(A1: Byte; A2: Byte; A3: Byte; A4: Boolean);  { draft }
+  public
+    class function ClassID: Integer; override;
+    procedure Initialize(A1: Byte; A2: Byte; A3: TDamageType; A4: Boolean); { draft }
+    property DamageType: TDamageType read FDamageType;
   end;
 
   { TUpdateHeaderCA (instance size 16, VMT 557164AC) }
@@ -121,10 +123,11 @@
 
   { TNewCombatRoundCA (instance size 12, VMT 5571667C) }
   TNewCombatRoundCA = class(TCombatAction)
-  public
-    class function ClassID: Integer; override;
+  protected
     procedure Execute(A1: TCombat); override;
     function Play(A1: TCombatViewer): Boolean; override;
+  public
+    class function ClassID: Integer; override;
   end;
 
   { TCombatObjectTurnDoneCA (instance size 16, VMT 5571675C) }

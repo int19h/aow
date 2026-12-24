@@ -561,7 +561,7 @@ begin
       Phase1Pnl.WinTop + WinTop + WinHeight - 2);
   if Setup.FOriginalLeader.GetFace <> nil then
   begin
-    Face := AoWHSSet.FFaceResources.GetFaceResource(Index);
+    Face := AoWHSSet.FFaceResources.FaceResource[Index];
     Face.AddRef;
     Face.GetFaceImage.ShowStretched(R, SD);
     Face.Release;

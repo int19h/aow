@@ -63,7 +63,7 @@
     function AddUnits(Units: TUnitList): Boolean; override;
     function GetGoldBudget: Integer; virtual; { $B8 }
     function GetManaBudget: Integer; virtual; { $BC }
-    function GetLoc: Integer; virtual; { $C0 }
+    function GetLoc: TXYL; virtual; { $C0 }
     class function GroupControlClass: TAIGroupControlClass; virtual; { $C4 }
     procedure NewTurn(Player: Shortint); virtual; { $C8 }
     function CreateGroupControl: TAIGroupControl; virtual; { $CC }
@@ -93,16 +93,18 @@
 
   { TAIGroupManager (instance size $14, VMT 5571A104). $0C next ID, $10 classes. }
   TAIGroupManager = class(TAIGroupList)
-  public
+  private
     FNextID: Integer; { $0C }
     FRegisteredClasses: TList; { $10 }
-    destructor Destroy; override;
+  protected
+    function CreateUniqueID: Integer;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     procedure RegisterAIGroupClasses(Classes: array of TAIGroupClass);
     procedure UnregisterAIGroupClasses(Classes: array of TAIGroupClass);
     function CreateGroup(Player, Relation: Shortint; Behavior: TGroupBehavior): TAIGroup;
-    function CreateUniqueID: Integer;
   end;
 
   TAIGroupControlTargetStatus = set of (gtsDone, gtsValid, gtsRecruit, gtsProduce, gtsCooperate, gtsReady); { ot=1 }
@@ -272,7 +274,7 @@
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure MoveExecuterDone(Sender: TObject); virtual;  { $4C }
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); virtual; { $50; 5573A217 }
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); virtual; { $50; 5573A217 }
     procedure RecruitmentGroupFoundEvent(Sender: TAIGroupControlPlugin; Group: TAIRecruitmentGroup; var SearchDone: Boolean); virtual; { $54; 5573A4FA }
     procedure ProductionLocationFoundEvent(Sender: TAIGroupControlPlugin; Location: TAIGroupProductionLocation; var SearchDone: Boolean); virtual; { $58; 5573AD1E }
     function Validate: Boolean; virtual; { $5C }
@@ -501,8 +503,10 @@
 
   { TAIGroupUnitProductionList: instance size $0C, VMT 5571B440; $08 children. }
   TAIGroupUnitProductionList = class(TEReferenceNode)
-  public
+  private
     function GetUnitProductions(Index: Integer): TAIGroupUnitProduction;
+  public
+    property UnitProductions[Index: Integer]: TAIGroupUnitProduction read GetUnitProductions; default;
   end;
 
   { TAIGroupProductionControl: instance size $C0, VMT 5571B558.
@@ -678,88 +682,92 @@
 
   { THuntAGC (instance size 368, VMT 5571BA18) }
   THuntAGC = class(TAIGroupControl)
-  public
-    procedure TargetFoundEvent(Sender: TAIGroupControlPlugin; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
+  protected
+    procedure TargetFoundEvent(Sender: TObject; Target: TAIGroupControlTarget; var SearchDone: Boolean); override;
     procedure ProcessStates; override;
   end;
 
   { TGroupControl (instance size 8, VMT 5571BB04) }
   TGroupControl = class(TEObject)
   public
-    function Behavior: TGroupBehavior; virtual;  { $4C }
+    class function Behavior: TGroupBehavior; virtual; { $4C }
   end;
 
   { TGuardGC (instance size 8, VMT 5571BBC8) }
   TGuardGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TPassiveGC (instance size 8, VMT 5571BC84) }
   TPassiveGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TGuardAreaGC (instance size 8, VMT 5571BD44) }
   TGuardAreaGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TSuicidalGC (instance size 8, VMT 5571BE08) }
   TSuicidalGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TPatrolGC (instance size 8, VMT 5571BEC8) }
   TPatrolGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TScoutGC (instance size 8, VMT 5571BF84) }
   TScoutGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   { TRefugeGC (instance size 8, VMT 5571C040) }
   TRefugeGC = class(TGroupControl)
   public
     class function ClassID: Integer; override;
-    function Behavior: TGroupBehavior; override;
+    class function Behavior: TGroupBehavior; override;
   end;
 
   TEndTurnMode = (emEndTurn, emCancelEndTurn);  { ot=1 }
   { TEndTurnTE (instance size $1C, VMT 5571C138).
     $10 player, $14 day, $18 end-turn mode. }
   TEndTurnTE = class(TTokenEvent)
-  public
+  private
     FPlayer: Shortint; { $10 }
-    F_EndTurnTE_11: array[0..2] of Byte;
     FDay: Integer; { $14 }
     FMode: TEndTurnMode; { $18 }
-    F_EndTurnTE_19: array[0..2] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
+    property Player: Shortint read FPlayer;
+    property Day: Integer read FDay;
+    property Mode: TEndTurnMode read FMode;
   end;
   { TChangePlayerSettingsTE (instance size 24, VMT 5571C1F8) }
   { TChangePlayerSettingsTE: $10 player, $14 settings string; size $18. }
   TChangePlayerSettingsTE = class(TTokenEvent)
-  public
+  private
     FPlayer: Shortint; { $10 }
-    F_ChangePlayerSettingsTE_11: array[0..2] of Byte;
     FSettings: string; { $14 }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
@@ -857,10 +865,11 @@
   end;
   { TArmyCombineMoveTE (instance size 56, VMT 5571C838) }
   TArmyCombineMoveTE = class(TMoveArmyTE)
+  protected
+    procedure ShowCombineFailure(Reason: TAddUnitsResult);
+    function CanMoveNext: Boolean; override;
   public
     class function ClassID: Integer; override;
-    function CanMoveNext: Boolean; override;
-    procedure ShowCombineFailure(Reason: TAddUnitsResult);
   end;
   { TArmyCombatMoveTE (instance size 60, VMT 5571C9D4) }
   TCombatMoveMode = (cmMoving, cmRequestingCombatType, cmSetupReady, cmCombatExecuted, cmCancelCombat, cmSetupHotseat, cmRestoringHotseat);  { ot=1 }
@@ -892,8 +901,9 @@
   { TCombatRestoreHotseatEventLog (instance size 28, VMT 5571CAD8) }
   { TCombatRestoreHotseatEventLog: $18 combat-move token; size $1C. }
   TCombatRestoreHotseatEventLog = class(TEventLog)
-  public
+  private
     FCombatMove: TArmyCombatMoveTE; { $18 }
+  public
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
   end;
   TNegotiateOffer = (noOfferBribe, noForceOffer);  { ot=1 }
@@ -962,41 +972,49 @@
   end;
   { TGameOverTE (instance size 20, VMT 5571CEE8) }
   TGameOverTE = class(TTokenEvent)
-  public
+  private
     FPlayer: Shortint; { $10 }
     FGameOverStatus: TGameOverStatus; { $11 }
-    F_GameOverTE_12: array[0..1] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
+    property GameOverStatus: TGameOverStatus read FGameOverStatus write FGameOverStatus;
+    property Player: Shortint read FPlayer write FPlayer;
   end;
   { TSaveGameTE (instance size 20, VMT 5571CFA8) }
   { TSaveGameTE: instance size $14; $10 save filename. }
   TSaveGameTE = class(TTokenEvent)
-  public
+  private
     FFileName: string; { $10; 557758D5 }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
+    property FileName: string read FFileName write FFileName;
   end;
   { TCheatTE (instance size 24, VMT 5571D07C) }
   TCheatTE = class(TTokenEvent)
-  public
+  private
     FPlayer: Shortint; { $10; 5577406D }
-    F_CheatTE_11: array[0..2] of Byte;
     FCheatID: Integer; { $14; 55774073 }
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
   { TDisbandUnitTE (instance size 24, VMT 5571D138) }
   { TDisbandUnitTE: $10 unit ID, $14 player; size $18. }
   TDisbandUnitTE = class(TTokenEvent)
-  public
+  private
     FUnitID: Integer; { $10 }
     FPlayer: Shortint; { $14 }
-    F_DisbandUnitTE_15: array[0..2] of Byte;
+  protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+  public
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
@@ -1062,8 +1080,10 @@
   { TCombatObjectList (instance size 16, VMT 5571D738) }
   { TCombatObjectList: instance size $10; inherited $04 list, $08 count. }
   TCombatObjectList = class(TList)
-  public
+  private
     function GetObject(Index: Integer): TCombatObject;
+  public
+    property Objects[Index: Integer]: TCombatObject read GetObject; default;
   end;
   { TFastCombat (instance size 80, VMT 5571D7BC) }
   { TFastCombat: instance size $50; $4C wall siege object count. }

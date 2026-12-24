@@ -23,7 +23,7 @@ type
     procedure Activate; override;
     procedure Deactivate; override;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
-    function GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList; override;
+    function GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     function PlaceHX(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
   end;
@@ -32,10 +32,10 @@ type
   TCenterViewLocationResource = class(TMapObjectResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
+    procedure SetLevel(Value: Byte); override;
     class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
-    procedure SetLevel(Value: Byte); override;
   end;
 
 procedure RegisterCenterViewLocation(AEngine: TEngine);
@@ -46,7 +46,7 @@ uses AoWTC;
 class function TCenterViewLocation.ClassID: Integer;
 begin Result := $221528; end;
 
-function TCenterViewLocation.GetResourceList(AEngine: Engine.TEngine): HSEngine.TMapObjectResourceList;
+function TCenterViewLocation.GetResourceList(AEngine: THSEngine): HSEngine.TMapObjectResourceList;
 begin Result := AoWHSSet.FCombatResources; end;
 
 function TCenterViewLocation.CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;

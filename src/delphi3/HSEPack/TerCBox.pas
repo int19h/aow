@@ -20,10 +20,10 @@ type
     FTerrainType: ShortInt;
     FHexagonSpriteEngine: THexagonSpriteEngine;
     FAllowTransparent: Boolean;
-    function GetSelectedTerrain: ShortInt;
     procedure SetTerrainType(Value: ShortInt);
     procedure SetHexagonSpriteEngine(Value: THexagonSpriteEngine);
   protected
+    function GetSelectedTerrain: ShortInt;
     procedure Change; override;
   public
     constructor Create(AOwner: TComponent); override;

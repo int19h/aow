@@ -40,10 +40,12 @@
 
   { TEnchantmentList (instance size 12, VMT 5570AA70) }
   TEnchantmentList = class(TENode)
-  public
+  private
     function GetEnchantments(A1: Integer): TEnchantment;
+  public
     function IndexOfID(A1: Integer): Integer; { 5577C1D8 }
     function FindID(A1: Integer): TEnchantment;
+    property Enchantments[Index: Integer]: TEnchantment read GetEnchantments; default;
   end;
 
   TChangePlayerMagicMode = (cmmDispelEnchantment, cmmChangePowerSettings, cmmResearchSpell);  { ot=1 }
@@ -97,8 +99,10 @@
   end;
   { TPowerSourceList (instance size 12, VMT 5570AFD0) }
   TPowerSourceList = class(TENode)
-  public
+  protected
     function GetItems(A1: Integer): TPowerSource; { 5577CA19 }
+  public
+    property Items[Index: Integer]: TPowerSource read GetItems; default;
   end;
   TPlayerEnchantmentType = (petNone, petEnchantedRoads, petAirMastery, petWaterMastery, petLifeMastery, petDeathMastery, petFireMastery, petEarthMastery);  { ot=1 }
   TPlayerEnchantmentTypes = set of TPlayerEnchantmentType; { ot=1 }
@@ -227,8 +231,10 @@
   end;
   { TGlobalEnchantmentList (instance size 12, VMT 5570B5C0) }
   TGlobalEnchantmentList = class(TENode)
-  public
+  private
     function GetEnchantments(A1: Integer): TGlobalEnchantment;
+  public
+    property Enchantments[Index: Integer]: TGlobalEnchantment read GetEnchantments; default;
   end;
   TChangeGlobalMagicMode = (cgmDispelEnchantment, cgmRemoveEnchantment);  { ot=1 }
   { TChangeGlobalMagicTE (instance size 28, VMT 5570B724):

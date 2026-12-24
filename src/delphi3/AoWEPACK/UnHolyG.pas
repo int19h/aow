@@ -52,10 +52,11 @@ type
 
   { TUnholyGroundSpellTE (instance size 36, VMT 557C8DC0) }
   TUnholyGroundSpellTE = class(TGlobalTargetSpellTE)
+  protected
+    procedure CreateUnholyGround(Source: TAbstractUnit);
+    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    procedure CreateUnholyGround(Source: TAbstractUnit);
   end;
 
   { TUnholyGroundSpell (instance size 60, VMT 557C8EA4) }
@@ -68,8 +69,8 @@ type
     function ValidTargetMapF(A1: TMapField): Boolean; override;
   end;
 
-procedure RegisterUnHolyGround(AEngine: TAoWEngine);
-procedure UnRegisterUnholyGround(AEngine: TAoWEngine);
+procedure RegisterUnHolyGround(AEngine: TEngine);
+procedure UnRegisterUnholyGround(AEngine: TEngine);
 
 implementation
 
@@ -401,16 +402,16 @@ begin
   Result := True;
 end;
 
-procedure RegisterUnHolyGround(AEngine: TAoWEngine);
+procedure RegisterUnHolyGround(AEngine: TEngine);
 begin
   AEngine.RegisterEClasses([TUnHolyGround, TUnHolyGroundResource, TUnholyGroundSpellTE]);
-  AEngine.FGameSet.FSpellControl.RegisterSpell(TUnholyGroundSpell.Create(nil));
+  TAoWEngine(AEngine).FGameSet.FSpellControl.RegisterSpell(TUnholyGroundSpell.Create(nil));
 end;
 
-procedure UnRegisterUnholyGround(AEngine: TAoWEngine);
+procedure UnRegisterUnholyGround(AEngine: TEngine);
 begin
   AEngine.UnRegisterEClasses([TUnHolyGround, TUnHolyGroundResource, TUnholyGroundSpellTE]);
-  AEngine.FGameSet.FSpellControl.UnregisterSpellID(14);
+  TAoWEngine(AEngine).FGameSet.FSpellControl.UnregisterSpellID(14);
 end;
 
 initialization

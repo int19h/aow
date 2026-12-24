@@ -653,7 +653,7 @@ begin
   if Assigned(FOnCancel) then FOnCancel(Self);
 end;
 
-function TUnitSelector.CanSelectUnit(A1: TUnit): Boolean;
+function TUnitSelector.CanSelectUnit(A1: TAbstractUnit): Boolean;
 asm
   { needs: function CanSelectUnit(Unit: TUnit): Boolean; unmarked P4 overrides. }
   MOV AL, 1

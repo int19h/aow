@@ -64,7 +64,7 @@ var
 begin
   HS := TOverviewUnitHS.Create(nil);
   HS.SetU(U);
-  P := Map.FUnitPositions.GetUnitPosition(Position, Index);
+  P := Map.FUnitPositions.UnitPosition[Position, Index];
   X0 := P.X;
   Y0 := P.Y;
   I := 0;

@@ -15,17 +15,18 @@ type
 
   { TAltarOfPestilence (instance size 68, no added fields, VMT 557D255C) }
   TAltarOfPestilence = class(TAltar)
+  protected
+    function CreateStorm: TStorm; override;
   public
     class function ClassID: Integer; override;
-    function CreateStorm: TStorm; override;
   end;
 
   { TAltarOfPestilenceResource (instance size 116, no added fields, VMT 557D281C) }
   TAltarOfPestilenceResource = class(TAltarResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

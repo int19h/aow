@@ -48,7 +48,6 @@ uses
 {$I inc\intf_P1_14.inc}
 {$I inc\intf_P5_09.inc}
 
-
 implementation
 
 uses ExptIntf, Terrain;

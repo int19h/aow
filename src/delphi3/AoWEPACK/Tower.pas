@@ -33,18 +33,19 @@ type
   TTowerResource = class(TPlayerStructureResource)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
   { TTowerConstructionControl (instance size 8, VMT 557C352C) }
   TTowerConstructionControl = class(TStructureConstructionControl)
+  protected
+    function StructureResource(AUnit: TAbstractUnit): TStructureResource; override;
   public
     procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
     function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
     class function ID: Integer; override;
-    function StructureResource(AUnit: TAbstractUnit): TStructureResource; override;
     { conflict: function StructureResource: TStructureResource; override; }
   end;
 

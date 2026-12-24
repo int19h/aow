@@ -36,7 +36,7 @@ begin
   for I := 1 to AoWHSMap.FPlayers.Count - 1 do
   begin
     TriggerPlayersLB.Items.Add('Player ' + IntToStr(I) + ' (' +
-      AoWHSSet.FRaceResources.GetRaceResource(AoWHSMap.FPlayers.GetPlayers(I).FPlayerRace).FName + ')');
+      AoWHSSet.FRaceResources.RaceResource[AoWHSMap.FPlayers.GetPlayers(I).FPlayerRace].FName + ')');
     TriggerPlayersLB.Checked[I - 1] := TFlagEvent(FMapObject).GetTriggerPlayer(I);
   end;
   TriggerModeCB.ItemIndex := Ord(TFlagEvent(FMapObject).FTriggerMode);

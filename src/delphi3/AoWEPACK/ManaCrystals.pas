@@ -127,7 +127,7 @@ begin
     TCrystalMagic(FMagicControl).Mana := TCrystalMagic(FMagicControl).Mana + FAmount;
   Log := TLocationTextEventLog.Create(nil);
   Log.FPlayer := Byte(TArmy(ArmyHS.FArmy).FPlayer);
-  PString(@Log.FText)^ := SysUtils.Format(TranslateRStr(ManaCrystalsFoundRStr),
+  PString(@Log.Text)^ := SysUtils.Format(TranslateRStr(ManaCrystalsFoundRStr),
     [IntToStr(FAmount)]);
   Log.SetLocation(GetXhx, GetYhx, GetLhx);
   TEventLogbook(TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Shortint(TArmy(ArmyHS.FArmy).FPlayer)).FEventLogbook).AddEvent(Log);
