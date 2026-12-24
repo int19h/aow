@@ -210,9 +210,6 @@ type
   end;
 
 
-
-
-
 { needs: pointer and Boolean results on the shared procedure drafts. }
 constructor TConcealAreaHS.Create(AOwner: Engine.TECustomNode);
 begin
@@ -678,7 +675,7 @@ end;
 function TWarpParty.CalculateWarpLocation(Army: TArmyHS): Integer;
 var
   Candidates: TList;
-  Table: TP2MovePointTable;
+  Table: TMovePointTable;
   Msg: TMapFieldMsg;
   Walk: THNWalkData;
   Level: TMapLevel;

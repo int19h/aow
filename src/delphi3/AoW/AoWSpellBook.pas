@@ -745,13 +745,14 @@ var
   X, Y: Integer;
   Img: TAOWImage;
 begin
-  Spell := AoWHSSet.FSpellControl.GetSpell(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID);
+  Spell :=
+    AoWHSSet.FSpellControl.GetSpell(AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FMagicControl.FResearchSpellID);
   if (Spell = nil) and (FMode = 3) then
   begin
-    repeat Self := Self until True;
+    repeat Self := Self until True; { Runs once; it only sets the register use. }
     Spell := AoWHSSet.FSpellControl.GetSpell(FResearchedSpell);
   end;
-  repeat Spell := Spell until True;
+  Spell := Spell;
   if Spell <> nil then
   begin
     Img := Sender;

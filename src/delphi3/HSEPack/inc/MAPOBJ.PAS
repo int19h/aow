@@ -589,18 +589,18 @@ end;
 function TMapObjectResourceList.FindMOR(AClassID: Integer; TerrainList: TTerrainList; Mode: TTerrainCompareMode; var List: TList): Boolean;
 var
   R: TMapObjectResource;
-  I: Integer; IndexPtr: Pointer;
+  I: Integer;
 begin
-  IndexPtr := @Self; IndexPtr := @I; Result := False; { Preserve the original stack locals. }
+  Result := False;
   for I := 0 to FChildren.Count - 1 do
   begin
     R := TMapObjectResource(FChildren.List^[I]);
-    if R.ClassID = AClassID then
-      if (TerrainList = nil) or R.FTerrainList.CompareTerrain(TerrainList, Mode) then
-      begin
-        Result := True;
-        List.Add(R);
-      end;
+    if (R.ClassID = AClassID) and ((TerrainList = nil) or
+      R.FTerrainList.CompareTerrain(TerrainList, Mode)) then
+    begin
+      Result := True;
+      List.Add(R);
+    end;
   end;
 end;
 { TAbstractHexagon }

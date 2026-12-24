@@ -94,15 +94,13 @@ function TExplorationSite.GetExplored: Boolean;
 begin Result := True; end;
 
 function TExplorationSite.GetTerrainTypeImage(TerrainType: Integer): Integer;
-var Image: Integer;
 begin
   if not GetExplored or (AoWHSMap.FDay = 0) then
     Result := TerrainType
   else
   begin
-    Image := TerrainType + 100;
-    if TExplorationSiteResource(FResource).ImageSequenceList.ImageSequences[Image shl 0] <> nil then
-      Result := Image
+    if TExplorationSiteResource(FResource).ImageSequenceList.ImageSequences[(TerrainType + 100)] <> nil then
+      Result := (TerrainType + 100)
     else Result := TerrainType;
   end;
 end;
@@ -264,7 +262,6 @@ begin
   ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
   if (ArmyHS <> nil) and CanSearch(ArmyHS.FArmy.FPlayer) then
   begin
-    { Spelled-out FPlayers uses and a one-pass Self identity before TE.Release select the original code. }
     if (AoWHSMap.FPlayers.FLocalPlayers.Count = 1) or AoWHSMap.FRequestCombatType then
     begin
       Request := TCombatTypeRequestEventLog.Create(nil);
@@ -282,7 +279,7 @@ begin
       TE.FAction := 0;
       TE.FParam := 1;
       AoWHSMap.FTokenManager.GetTokenControl(TE.FPlayer).AddEvent(TE);
-      repeat Self:=Self; until True; TE.Release;
+      TE.Release;
       Result := True;
     end
     else Result := False;

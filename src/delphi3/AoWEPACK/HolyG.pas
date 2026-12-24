@@ -76,20 +76,9 @@ procedure UnRegisterHolyGround(Engine: TEngine);
 implementation
 
 
-
-
-
-
 type
   PAoWMap = ^TAoWHSMap;
   PAoWSet = ^TAoWHSSet;
-
-
-
-
-
-
-
 
 
 class function THolyGround.ClassID: Integer;
@@ -145,14 +134,16 @@ begin
 end;
 
 procedure THolyGround.RestoreTerrain;
-var Field: TMapField; Overlay: Shortint;
-begin repeat { one-pass repeat gives the original register homes }
+var
+  Field: TMapField;
+  Overlay: Shortint;
+begin
   Field := TMapField(Owner);
   Overlay := FOriginalOverlay;
   Destroy;
   if Overlay > 0 then
     AoWE.AoWHSMap.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
-until True; end;
+end;
 
 procedure THolyGround.NewTurn(Player: Shortint);
 var Army: TArmyHS;
@@ -408,7 +399,6 @@ begin
 end;
 
 initialization
-
 
 
 finalization

@@ -294,11 +294,12 @@ begin
   Stream.rwCreateEObject(FArmyID, nil, $2E);
 end;
 
-function TNegotiateRequestEventLog.CreateNegotiateTE: TNegotiateTE; { Matches: Cast Self through Pointer before creating the event. }
+function TNegotiateRequestEventLog.CreateNegotiateTE: TNegotiateTE;
 var
   Event: TNegotiateTE;
   ID: TArmyID;
-begin Self := TNegotiateRequestEventLog(Pointer(Self));
+begin
+  Self := TNegotiateRequestEventLog(Self); { The self-assignment only sets the register use. }
   Event := TNegotiateTE.Create(nil);
   Event.FPlayer := FPlayer;
   Event.FObject := FObject;
@@ -677,7 +678,6 @@ end;
 
 
 
-
 procedure TDiplomaticAction.MsgProc(var Msg: TEMsg; Sender: TEObject);
 var Ignore: Boolean; Log: TEventLog;
 begin
@@ -807,17 +807,6 @@ end;
 
 { needs: remaining P1 draft return types/parameters; typed tail adapters retain the register ABI. }
 
-
-
-
-
-
-
-
-
-
-
-
 procedure TDiplomaticAction.ExecuteAccept(TE: TDiplomaticActionTE);
 var
   I: Integer;
@@ -826,89 +815,101 @@ var
 begin
   FReaction := darAccept;
   RetrieveDefaultDiplomaticActionMessage(FSource, FTarget, FOtherPlayer, FActionType, FReaction, FMessage);
-  TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).SetGems(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FGems + FEscrowGold);
+  TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).SetGems(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FGems
+    + FEscrowGold);
   FEscrowGold := 0;
-  TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FMagicControl).SetMana(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FMagicControl).FMana + FEscrowMana);
+  TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FMagicControl).SetMana(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FMagicControl).FMana
+    + FEscrowMana);
   FEscrowMana := 0;
   AoWHSMap.LockRelationsChanged;
   for I := 0 to TRaceList(AoWHSMap.FRaces).Count - 1 do
   begin
     TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FSource,
-      GetRelationModifier(Shortint(FSource), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
+      GetRelationModifier(Shortint(FSource), Shortint(I)) +
+      TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
     TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FTarget,
-      GetRelationModifier(Shortint(FTarget), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
+      GetRelationModifier(Shortint(FTarget), Shortint(I)) +
+      TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
   end;
   AoWHSMap.UnlockRelationsChanged;
   case FActionType of
     daOfferPeace:
-    begin
-      TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
-      Log := CreateEventLog;
-      BroadcastDiplomaticEvent(Log, -1);
-      if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-      Log.Release;
-      Log := TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
-      if Log <> nil then Log.SetOwner(nil);
-    end;
+      begin
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
+        Log := CreateEventLog;
+        BroadcastDiplomaticEvent(Log, -1);
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+        Log.Release;
+        Log :=
+          TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
+        if Log <> nil then Log.SetOwner(nil);
+      end;
     daProposeAlliance:
-    begin
-      TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drAlliance);
-      Log := CreateEventLog;
-      BroadcastDiplomaticEvent(Log, -1);
-      if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-      Log.Release;
-      Log := TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
-      if Log <> nil then Log.SetOwner(nil);
-    end;
+      begin
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drAlliance);
+        Log := CreateEventLog;
+        BroadcastDiplomaticEvent(Log, -1);
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+        Log.Release;
+        Log :=
+          TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
+        if Log <> nil then Log.SetOwner(nil);
+      end;
     daDeclareWarToY:
-    begin
-      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar then
       begin
-        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).PlayerSeen(FTarget);
-        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drWar);
-        Action := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daDeclareWar, Shortint(FOtherPlayer), -1);
-        if Action <> nil then
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar then
         begin
-          Log := Action.CreateEventLog;
-          BroadcastDiplomaticEvent(Log, Shortint(FSource));
-          if Shortint(FOtherPlayer) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-          Log.Release;
-          Action.Release;
+          TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).PlayerSeen(FTarget);
+          TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drWar);
+          Action :=
+            TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daDeclareWar,
+            Shortint(FOtherPlayer), -1);
+          if Action <> nil then
+          begin
+            Log := Action.CreateEventLog;
+            BroadcastDiplomaticEvent(Log, Shortint(FSource));
+            if Shortint(FOtherPlayer) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+            Log.Release;
+            Action.Release;
+          end;
         end;
+        Log :=
+          TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
+        Log.SetDiplomaticAction(Self);
+        TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
       end;
-      Log := TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
-      Log.SetDiplomaticAction(Self);
-      TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
-      if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-    end;
     daMakeTribute:
-    begin
-      Log := TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
-      Log.SetDiplomaticAction(Self);
-      TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
-      if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-    end;
-    daBreakAllianceWithY:
-    begin
-      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance then
       begin
-        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drPeace);
-        Action := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daBreakAlliance, Shortint(FOtherPlayer), -1);
-        if Action <> nil then
-        begin
-          Log := Action.CreateEventLog;
-          BroadcastDiplomaticEvent(Log, Shortint(FSource));
-          if Shortint(FOtherPlayer) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-          Log.Release;
-          Action.Release;
-        end;
+        Log :=
+          TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
+        Log.SetDiplomaticAction(Self);
+        TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
       end;
-      Log := TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
-      Log.SetDiplomaticAction(Self);
-      TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
-      if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-    end;
-
+    daBreakAllianceWithY:
+      begin
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance then
+        begin
+          TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drPeace);
+          Action :=
+            TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daBreakAlliance,
+            Shortint(FOtherPlayer), -1);
+          if Action <> nil then
+          begin
+            Log := Action.CreateEventLog;
+            BroadcastDiplomaticEvent(Log, Shortint(FSource));
+            if Shortint(FOtherPlayer) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+            Log.Release;
+            Action.Release;
+          end;
+        end;
+        Log :=
+          TDiplomaticActionEventLog(TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).FindID(FEventLogID));
+        Log.SetDiplomaticAction(Self);
+        TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FEventLogbook).AddEvent(Log);
+        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+      end;
   end;
 end;
 
@@ -985,64 +986,73 @@ begin
 end;
 
 procedure TDiplomaticAction.ExecuteSend(TE: TDiplomaticActionTE);
-var I: Integer; Log: TDiplomaticActionEventLog;
+var
+  I: Integer;
+  Log: TDiplomaticActionEventLog;
 begin
   if FReaction = darNone then
   begin
     FEscrowGold := FGold;
-    TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).SetGems(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FGems - FGold);
+    TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).SetGems(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FGems
+      - FGold);
     FEscrowMana := FMana;
-    TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FMagicControl).SetMana(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FMagicControl).FMana - FMana);
+    TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FMagicControl).SetMana(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FMagicControl).FMana
+      - FMana);
     case FActionType of
       daOfferPeace..daMakeTribute, daSendMessageAsY..daDeclareWarToY:
-      begin
-        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(MessageSentRStr));
-        Log := CreateEventLog;
-        TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).AddEvent(Log);
-        if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-        Log.Release;
-        TEventList(AoWHSMap.FDiplomaticRelationsChangedEvents).TriggerNotifyEvents(Self);
-      end;
-
+        begin
+          TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
+          if Shortint(FSource) = AoWHSMap.FSeatedPlayer then
+            AoWHSMap.ShowMessage(TranslateRStr(MessageSentRStr));
+          Log := CreateEventLog;
+          TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).AddEvent(Log);
+          if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+          Log.Release;
+          TEventList(AoWHSMap.FDiplomaticRelationsChangedEvents).TriggerNotifyEvents(Self);
+        end;
       daBreakAlliance:
-      begin
-  AoWHSMap.LockRelationsChanged;
-  for I := 0 to TRaceList(AoWHSMap.FRaces).Count - 1 do
-  begin
-    TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FSource,
-      GetRelationModifier(Shortint(FSource), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
-    TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FTarget,
-      GetRelationModifier(Shortint(FTarget), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
-  end;
-  AoWHSMap.UnlockRelationsChanged;
-        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(AllianceBrokenRStr));
-        Log := CreateEventLog;
-        BroadcastDiplomaticEvent(Log, -1);
-        if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-        Log.Release;
-      end;
-
+        begin
+          AoWHSMap.LockRelationsChanged;
+          for I := 0 to TRaceList(AoWHSMap.FRaces).Count - 1 do
+          begin
+            TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FSource,
+              GetRelationModifier(Shortint(FSource), Shortint(I)) +
+              TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
+            TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FTarget,
+              GetRelationModifier(Shortint(FTarget), Shortint(I)) +
+              TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
+          end;
+          AoWHSMap.UnlockRelationsChanged;
+          TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
+          if Shortint(FSource) = AoWHSMap.FSeatedPlayer then
+            AoWHSMap.ShowMessage(TranslateRStr(AllianceBrokenRStr));
+          Log := CreateEventLog;
+          BroadcastDiplomaticEvent(Log, -1);
+          if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+          Log.Release;
+        end;
       daDeclareWar:
-      begin
-  AoWHSMap.LockRelationsChanged;
-  for I := 0 to TRaceList(AoWHSMap.FRaces).Count - 1 do
-  begin
-    TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FSource,
-      GetRelationModifier(Shortint(FSource), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
-    TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FTarget,
-      GetRelationModifier(Shortint(FTarget), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
-  end;
-  AoWHSMap.UnlockRelationsChanged;
-        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
-        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drWar);
-        if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(WarDeclaredRStr));
-        Log := CreateEventLog;
-        BroadcastDiplomaticEvent(Log, -1);
-        if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
-        Log.Release;
-      end;
+        begin
+          AoWHSMap.LockRelationsChanged;
+          for I := 0 to TRaceList(AoWHSMap.FRaces).Count - 1 do
+          begin
+            TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FSource,
+              GetRelationModifier(Shortint(FSource), Shortint(I)) +
+              TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FSource));
+            TRaceList(AoWHSMap.FRaces).GetRace(I).SetPlayerRelationValue(FTarget,
+              GetRelationModifier(Shortint(FTarget), Shortint(I)) +
+              TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
+          end;
+          AoWHSMap.UnlockRelationsChanged;
+          TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
+          TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drWar);
+          if Shortint(FSource) = AoWHSMap.FSeatedPlayer then
+            AoWHSMap.ShowMessage(TranslateRStr(WarDeclaredRStr));
+          Log := CreateEventLog;
+          BroadcastDiplomaticEvent(Log, -1);
+          if Shortint(FTarget) = AoWHSMap.FSeatedPlayer then Log.Execute(False, etEvent, nil);
+          Log.Release;
+        end;
     end;
   end;
 end;
@@ -1365,10 +1375,6 @@ begin
     else Result := -1;
 end;
 
-
-
-
-
 function P5DiplomaticExecute(Log: TDiplomaticActionEventLog; Immediate: Boolean;
   Trigger: TExecuteTrigger; Data, Done: Pointer): Boolean;
 begin
@@ -1515,7 +1521,6 @@ begin
   end;
 end;
 
-
 constructor TDiplomacyAIPA.Create(AOwner: TECustomNode);
 begin inherited Create(AOwner); end;
 
@@ -1547,9 +1552,8 @@ var
   Candidates: TDoubleItemList;
   Index, I, Score: Integer;
   Source, Candidate: Shortint; Action: TDiplomaticAction;
-  ErrorText: string; D: Pointer;
+  ErrorText: string;
 begin
-  D := @Action; D := @Score; { Taking these addresses keeps Action and Score in separate stack slots. }
   { Original bug: the result remains False even when an action is sent. }
   Result := False;
   Action := nil;
@@ -1565,12 +1569,16 @@ begin
   if Rel = drUnknown then { An if chain keeps the original test order; case would sort the tests. }
   begin
     if IdealPeace.IndexOf(Player) <> -1 then
-      if TAIPlayerControl(FControl).CanOfferPeace(Player) then Action := CreateDA(daOfferPeace, Player, -1, 10)
+      if TAIPlayerControl(FControl).CanOfferPeace(Player) then
+        Action := CreateDA(daOfferPeace, Player, -1, 10)
       else Action := CreateDA(daDeclareWar, Player, -1, -1);
     if IdealWar.IndexOf(Player) <> -1 then
-      if TAIPlayerControl(FControl).CanDeclareWar(Player) then Action := CreateDA(daDeclareWar, Player, -1, -1)
+      if TAIPlayerControl(FControl).CanDeclareWar(Player) then
+        Action := CreateDA(daDeclareWar, Player, -1, -1)
       else Action := CreateDA(daOfferPeace, Player, -1, 10);
-  end else if Rel = drPeace then begin
+  end
+  else if Rel = drPeace then
+  begin
     if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
     begin
       RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source;
@@ -1582,28 +1590,37 @@ begin
       RandSeed := (AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source) shr 2;
       if System.Random(100) < 30 then Action := CreateDA(daProposeAlliance, Player, -1, 10);
     end;
-  end else if Rel = drAlliance then begin
+  end
+  else if Rel = drAlliance then
+  begin
     if not TAIPlayerControl(FControl).CanOfferPeace(Player) and (IdealWar.IndexOf(Player) <> -1) then
     begin
       RandSeed := AoWHSMap.FInitialRandomSeed + AoWHSMap.FDay + Source + 1;
       Index := System.Random(IdealWar.Count);
       if IdealWar[Index] = Player then Action := CreateDA(daBreakAlliance, Player, -1, -1);
     end;
-  end else if Rel = drWar then begin
+  end
+  else if Rel = drWar then
+  begin
     if not TAIPlayerControl(FControl).CanDeclareWar(Player) then
     begin
       Candidates := TDoubleItemList.Create;
       for I := 0 to IdealPeace.Count - 1 do
       begin
         Candidate := Shortint(IdealPeace[I]);
-        if (War.IndexOf(Byte(Candidate)) <> -1) and TAIPlayerControl(FControl).CanOfferPeace(Byte(Candidate)) then
+        if (War.IndexOf(Byte(Candidate)) <> -1) and
+          TAIPlayerControl(FControl).CanOfferPeace(Byte(Candidate)) then
         begin
-          Action := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace, darNone, Source, Candidate, -1);
+          Action :=
+            TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace,
+            darNone, Source, Candidate, -1);
           if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
           begin
             Score := -I;
-            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drPeace]) * 5);
-            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drAlliance]) * 10);
+            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate),
+              [drPeace]) * 5);
+            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate),
+              [drAlliance]) * 10);
             Candidates.AddAB(Candidate, Score);
           end;
           Action := nil;
@@ -1615,12 +1632,16 @@ begin
           Candidate := Shortint(IdealWar[I]);
           if War.IndexOf(Byte(Candidate)) <> -1 then
           begin
-            Action := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace, darNone, Source, Candidate, -1);
+            Action :=
+              TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Source).FDiplomaticActions).FindLastAction(daOfferPeace,
+              darNone, Source, Candidate, -1);
             if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
             begin
               Score := I;
-              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drPeace]) * 5);
-              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drAlliance]) * 10);
+              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate),
+                [drPeace]) * 5);
+              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate),
+                [drAlliance]) * 10);
               Candidates.AddAB(Candidate, Score);
             end;
             Action := nil;
@@ -1629,7 +1650,8 @@ begin
       if Candidates.Count <> 0 then
       begin
         Candidates.SortDescendingItemB;
-        if Candidates[0].A = Player then Action := CreateDA(daOfferPeace, Shortint(Candidates[0].A), -1, -1);
+        if Candidates[0].A = Player then
+          Action := CreateDA(daOfferPeace, Shortint(Candidates[0].A), -1, -1);
       end;
       Candidates.Free;
     end;
@@ -1672,8 +1694,6 @@ begin
   IdealPeace.Free;
   IdealWar.Free;
 end;
-
-
 
 function TDiplomacyAIPA.Process: Boolean;
 begin
@@ -2558,78 +2578,58 @@ var
   LocalGame: TEmailGame;
   Overwrite: Boolean;
   I: Integer;
-  Name: string; Spill: Pointer;
-begin Spill := @Overwrite; { Addressability survives elimination of this assignment. }
+  Name: string;
+begin { Addressability survives elimination of this assignment. }
   try
     Destination := '';
     Overwrite := False;
     Map := TAoWHSMap(AoWEngine.CreatePreviewHSM(FileName));
-    if (Map <> nil) and (Map.FConnectionType = pcEmail) and
-      (Map.FCurrentPlayer > 0) and (Map.FCurrentPlayer < Map.FPlayers.Count) and
-      (pbsNewTurn in Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FStatus) then
-      if CompareText(Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FEmailAddress,
-        AoWEngine.FRegistry.GetLocalEmailAddress) = 0 then
+    if ((Map <> nil) and (Map.FConnectionType = pcEmail) and (Map.FCurrentPlayer > 0) and
+      (Map.FCurrentPlayer < Map.FPlayers.Count) and
+      (pbsNewTurn in Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FStatus)) and
+      (CompareText(Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FEmailAddress,
+      AoWEngine.FRegistry.GetLocalEmailAddress) = 0) then
+    begin
+      LocalGame := FindEmailGame(Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame);
+      if LocalGame <> nil then
       begin
-        LocalGame := FindEmailGame(Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame);
-        if LocalGame <> nil then
+        if Map.FDay > LocalGame.FLastDay then
         begin
-          if Map.FDay > LocalGame.FLastDay then
+          Name := Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FName;
+          if FileExists(AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg') then
           begin
-            Name := Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FName;
-            if FileExists(AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg') then
+            PreviousMap := TAoWHSMap(AoWEngine.CreatePreviewHSM(
+              AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg'));
+            if PreviousMap <> nil then
             begin
-              PreviousMap := TAoWHSMap(AoWEngine.CreatePreviewHSM(
-                AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg'));
-              if PreviousMap <> nil then
-              begin
-                { Original bug: the previous map's player is checked against the new map's count. }
-                if (PreviousMap.FCurrentPlayer > 0) and
-                  (PreviousMap.FCurrentPlayer < Map.FPlayers.Count) then
-                  if (PreviousMap.FPlayers.GetPlayers(PreviousMap.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueLocalID =
-                    Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueLocalID) and
-                    (PreviousMap.FPlayers.GetPlayers(PreviousMap.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueID =
-                    Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueID) then
-                    Overwrite := True;
-                PreviousMap.Free;
-              end;
+              { Original bug: the previous map's player is checked against the new map's count. }
+              if (PreviousMap.FCurrentPlayer > 0) and
+                (PreviousMap.FCurrentPlayer < Map.FPlayers.Count) then
+                if (PreviousMap.FPlayers.GetPlayers(PreviousMap.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueLocalID
+                  = Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueLocalID)
+                  and
+                  (PreviousMap.FPlayers.GetPlayers(PreviousMap.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueID
+                  = Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FUniqueID) then
+                  Overwrite := True;
+              PreviousMap.Free;
             end;
           end;
-        end
-        else Name := Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FName;
-        if Name <> '' then
+        end;
+      end
+      else Name := Map.FPlayers.GetPlayers(Map.FCurrentPlayer).FPBEMSettings.FEmailGame.FName;
+      if Name <> '' then
+      begin
+        I := 0;
+        Destination := AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg';
+        while not Overwrite and FileExists(Destination) do
         begin
-          I := 0;
-          Destination := AoWEngine.StartupDirectory + 'EmailIn\' + Name + '.asg';
-          while not Overwrite and FileExists(Destination) do
-          begin
-            Inc(I);
-            Destination := AoWEngine.StartupDirectory + 'EmailIn\' + Name + IntToStr(I) + '.asg';
-          end;
+          Inc(I);
+          Destination := AoWEngine.StartupDirectory + 'EmailIn\' + Name + IntToStr(I) + '.asg';
         end;
       end;
+    end;
     Map.Free;
   except
   end;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

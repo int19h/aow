@@ -354,17 +354,19 @@ begin
     begin
       Showing := False;
       if Smallint(FAnimationFrame) = 0 then
-        if getFlood in AoWE.AoWHSMap.FGlobalMagicControl.FActiveEnchantments { Original tests the Flood enchantment. } then
+        if getFlood in AoWE.AoWHSMap.FGlobalMagicControl.FActiveEnchantments
+          { Original tests the Flood enchantment. } then
         begin
           if (FOpenSides = 0) and (Random(300) = 0) and
-            not (msEditting in AoWE.AoWHSMap.Status) then FAnimationIndex := Random(10) + 30
+            not (msEditting in AoWE.AoWHSMap.Status) then
+            FAnimationIndex := Random(10) + 30
           else if Random(10) < 3 then FAnimationIndex := Random(9) + 50
           else FAnimationIndex := Random(10) + 20;
         end
-        else
-          if (FOpenSides = 0) and (Random(700) = 0) and
-            not (msEditting in AoWE.AoWHSMap.Status) then FAnimationIndex := Random(10) + 30
-          else FAnimationIndex := Random(10) + 20;
+        else if (FOpenSides = 0) and (Random(700) = 0) and
+          not (msEditting in AoWE.AoWHSMap.Status) then
+          FAnimationIndex := Random(10) + 30
+        else FAnimationIndex := Random(10) + 20;
       if FAnimationIndex < FResource.ImageSequenceList.Count then
       begin
         Sequence := TImageSequence(FResource.ImageSequenceList.List^[FAnimationIndex]);
@@ -375,7 +377,8 @@ begin
           begin
             Showing := True;
             if Sequence.ImageLibrary.ImageExist(Image) then
-              Sequence.ImageLibrary[Image].Show(Sequence.dXshift + Xhp, Sequence.dYshift + Yhp, SurfaceDesc);
+              Sequence.ImageLibrary[Image].Show(Sequence.dXshift + Xhp, Sequence.dYshift + Yhp,
+                SurfaceDesc);
           end;
           Sequence := Sequence.Next;
         end;
@@ -407,7 +410,7 @@ begin
       if FOpenSides and $31 = $31 then
         IL[FShoreTerrain[6] + 24].Show(X, Y, SurfaceDesc)
       else if FOpenSides and $21 = $21 then
-        IL[Variant + 0 + FShoreTerrain[6]].Show(X, Y, SurfaceDesc);
+        IL[0 + Variant + FShoreTerrain[6]].Show(X, Y, SurfaceDesc);
     end
     else
     begin

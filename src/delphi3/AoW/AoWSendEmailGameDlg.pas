@@ -56,7 +56,6 @@ type
   TIMSSendThread = AoWSMTPDlg.TIMSSendThread;
 
 
-
 var
   SendEmailGameDlg: TSendEmailGameDlg;
 
@@ -80,14 +79,15 @@ end;
 procedure TSendEmailGameDlg.ShowSendDialog(Event: TSendEmailGameEventLog; Done: TExecuteDoneEvent);
 begin
   FDone := Done;
-  Event := TSendEmailGameEventLog(Pointer(Event));
   FSendEvent := TSendEmailGameEventLog(Integer(Event) shl 0);
   FSendEvent.AddRef;
   with TSendEmailGameEventLog(FSendEvent) do
   begin
-    EmailAddressEdit.Text := AoWHSMap.FPlayers.GetPlayers(FSendEvent.FSendPlayer).FPBEMSettings.FEmailGame.FEmailAddress;
+    EmailAddressEdit.Text :=
+      AoWHSMap.FPlayers.GetPlayers(FSendEvent.FSendPlayer).FPBEMSettings.FEmailGame.FEmailAddress;
     { Original reuses the resource-string temporary for the formatted text. }
-    RecipientNameLbl.Text := AoWE.Format(TranslateRStr(NextPlayerXRStr), [AoWHSMap.FPlayers.GetPlayers(FSendEvent.FSendPlayer).GetNameEx]);
+    RecipientNameLbl.Text := AoWE.Format(TranslateRStr(NextPlayerXRStr),
+      [AoWHSMap.FPlayers.GetPlayers(FSendEvent.FSendPlayer).GetNameEx]);
     if FMode = 2 then
     begin
       AutomatedChk.Checked := AoWEngine.FRegistry.GetSMTPServer <> '';
@@ -129,7 +129,6 @@ procedure TSendEmailGameDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TS
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
-
 
 
 end.

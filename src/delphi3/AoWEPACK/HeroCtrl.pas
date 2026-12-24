@@ -49,40 +49,6 @@ procedure Register;
 
 implementation
 
-type
-  TGridMapView = class(TObject)
-    Reserved04: array[4..$F3] of Byte;
-    ItemControl: TItemControl;
-    HeroControl: THeroControl;
-    ReservedFC: array[$FC..$13F] of Byte;
-    Players: TPlayerList;
-    Reserved144: array[$144..$17B] of Byte;
-    LeaderEvent: TEventList;
-  end;
-  TRawView = record Fields: array[0..511] of Pointer; end;
-  PNodeView = ^TNodeView;
-  TNodeView = record Reserved: array[0..7] of Byte; Children: TList; end;
-  PEngineView = ^TEngineView;
-  TEngineView = record Reserved: array[0..$2F] of Byte; Status: Byte; end;
-  PHeroView = ^THeroView;
-  THeroView = record
-    Reserved00: array[0..$5F] of Byte;
-    Name: string;
-    Reserved64: array[0..3] of Byte;
-    Race: Byte;
-    Reserved69: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-  PItemView = ^TItemView;
-  TItemView = record
-    Reserved00: array[0..$17] of Byte;
-    Name: string;
-    Reserved1C: array[0..$17] of Byte;
-    Kind: Byte;
-    Reserved35: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-
 
 constructor THeroControlGrid.Create(AOwner: Classes.TComponent);
 begin
@@ -124,14 +90,14 @@ begin
   begin
     if FMap <> nil then
     begin
-      TEventList(TRawView(Pointer(TGridMapView(FMap).HeroControl)^).Fields[$8 div 4]).Remove(HeroControlChanged);
-      TEventList(TRawView(Pointer(TGridMapView(FMap).HeroControl)^).Fields[$10 div 4]).Remove(HeroChanged);
+      FMap.FHeroControl.FOnChanged.Remove(HeroControlChanged);
+      FMap.FHeroControl.FOnHeroChanged.Remove(HeroChanged);
     end;
     FMap := Value;
     if FMap <> nil then
     begin
-      TEventList(TRawView(Pointer(TGridMapView(FMap).HeroControl)^).Fields[$8 div 4]).Add(HeroControlChanged);
-      TEventList(TRawView(Pointer(TGridMapView(FMap).HeroControl)^).Fields[$10 div 4]).Add(HeroChanged);
+      FMap.FHeroControl.FOnChanged.Add(HeroControlChanged);
+      FMap.FHeroControl.FOnHeroChanged.Add(HeroChanged);
     end;
     UpdateHeroes;
   end;
@@ -151,7 +117,7 @@ end;
 function THeroControlGrid.GetHero(Index: Integer): THero;
 begin
   { Original checks only the upper bound. }
-  if Index < FIndices.Count then Result := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).GetHero(FIndices[Index])
+  if Index < FIndices.Count then Result := FMap.FHeroControl.GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -160,7 +126,7 @@ var
   Index: Integer;
 begin
   Index := ImageIndex(Col, Row);
-  if Index < FIndices.Count then Result := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).GetHero(FIndices[Index])
+  if Index < FIndices.Count then Result := FMap.FHeroControl.GetHero(FIndices[Index])
   else Result := nil;
 end;
 
@@ -168,7 +134,7 @@ procedure THeroControlGrid.SetSelectedHero(Value: THero);
 var
   I: Integer;
 begin
-  I := THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).IndexOf(Value);
+  I := FMap.FHeroControl.IndexOf(Value);
   if I <> -1 then
   begin
     I := FIndices.IndexOf(I);
@@ -178,17 +144,17 @@ end;
 
 function HeroControlCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
-    PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
+  Result := CompareText(AoWHSMap.FHeroControl.GetHero(A).FHeroName,
+    AoWHSMap.FHeroControl.GetHero(B).FHeroName);
 end;
 
 function HeroControlCompareLevel(A, B: Integer): Integer;
 begin
-  Result := THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A).GetLevel -
-    THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B).GetLevel;
+  Result := AoWHSMap.FHeroControl.GetHero(A).GetLevel -
+    AoWHSMap.FHeroControl.GetHero(B).GetLevel;
   if Result = 0 then
-    Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
-      PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
+    Result := CompareText(AoWHSMap.FHeroControl.GetHero(A).FHeroName,
+      AoWHSMap.FHeroControl.GetHero(B).FHeroName);
 end;
 
 procedure THeroControlGrid.Unselect;
@@ -201,20 +167,21 @@ procedure THeroControlGrid.UpdateHeroes;
 var
   I: Integer;
   Hero: THero;
-  Map: TAoWHSMap; MapAddress: Pointer;
-
+  Map: TAoWHSMap;
 begin
   FIndices.Clear;
-  { Cache the guarded map; the unused address and copy preserve allocation. }
   if FMap <> nil then
-    begin Map := FMap; MapAddress := @Map; I := I; for I := 0 to THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4]).GetCount - 1 do
+  begin
+    Map := FMap;
+    for I := 0 to Map.FHeroControl.GetCount - 1 do
     begin
-      Hero := THeroControl(TRawView(Pointer(Map)^).Fields[$F8 div 4]).GetHero(I);
-      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(Hero)^.Hidden then
-        if not (Hero is TLeader) then
-          if not FUnplacedOnly or (Hero.Owner = nil) then FIndices.Add(I);
+      Hero := Map.FHeroControl.GetHero(I);
+      if ((euDesigner in AoWEngine.FUser) or not Hero.FCastSpellInstantly) and (not (Hero is TLeader)) and
+        (not FUnplacedOnly or (Hero.Owner = nil)) then
+        FIndices.Add(I);
     end;
-    end; case Byte(FSort) of
+  end;
+  case Byte(FSort) of
     0: FIndices.Sort(@HeroControlCompareName);
     1: FIndices.Sort(@HeroControlCompareLevel);
   end;
@@ -335,10 +302,13 @@ begin
 end;
 
 procedure THeroControlGrid.DeleteHero;
-var List: TList; X, Y, I: Integer; Hero: THero;
+var
+  List: TList;
+  X, Y, I: Integer;
+  Hero: THero;
 begin
   List := TList.Create;
-  THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).BeginUpdate;
+  FMap.FHeroControl.BeginUpdate;
   for Y := Selection.Bottom downto Selection.Top do
     for X := Selection.Right downto Selection.Left do
     begin
@@ -352,15 +322,17 @@ begin
     Hero.Free;
     FMap.SetModified;
   end;
-  THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).EndUpdate;
+  FMap.FHeroControl.EndUpdate;
   List.Free;
   Unselect;
 end;
 
 procedure THeroControlGrid.RemoveFromMap;
-var X, Y: Integer; Hero: TAbstractUnit;
+var
+  X, Y: Integer;
+  Hero: TAbstractUnit;
 begin
-  THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).BeginUpdate;
+  FMap.FHeroControl.BeginUpdate;
   for Y := Selection.Top to Selection.Bottom do
     for X := Selection.Left to Selection.Right do
     begin
@@ -371,7 +343,7 @@ begin
         FMap.SetModified;
       end;
     end;
-  THeroControl(TRawView(Pointer(FMap)^).Fields[$F8 div 4]).EndUpdate;
+  FMap.FHeroControl.EndUpdate;
   Unselect;
 end;
 

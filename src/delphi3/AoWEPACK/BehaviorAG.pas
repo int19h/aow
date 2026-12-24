@@ -791,7 +791,8 @@ begin
 end;
 
 
-type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); end;
+type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end;
+class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); end;
 initialization if ValidateAoWEngine then begin AoWEngine.RegisterEClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); AoWEngine.OnHSMLoaded.Add(TRegistrator.MapLoaded); end;
 finalization if AoWEngine <> nil then AoWEngine.OnHSMLoaded.Remove(TRegistrator.MapLoaded);
 

@@ -126,7 +126,6 @@ type
   end;
 
 
-
 var
   WorldMap: TWorldMap; { $45B0F8 }
   BookStartVisible: Boolean;
@@ -288,7 +287,8 @@ begin
   LeaderSetupWin.LeaderPnl.ILIndexTexture := 0;
 end;
 
-const CampaignDir = 'Scenario\Campaign\'; { Untyped constant: both concatenations below get the original's string temporaries. } procedure TWorldMap.UpdateCampaignState;
+const CampaignDir = 'Scenario\Campaign\'; { Untyped constant: both concatenations below get the original's string temporaries. }
+procedure TWorldMap.UpdateCampaignState;
 var
   Index: Integer;
   Preview: TAoWHSMap;
@@ -781,20 +781,22 @@ begin FBookAction := 0; end;
 procedure TWorldMap.BookWinUpdate;
 var
   R: TRect;
-begin repeat
+begin
   case FBookAction of
-    3: begin
-      BookWin.StartAnim(TPageTurnMode(1));
-      Dec(GetCampaign.FPage, 2);
-      UpdateCampaignState;
-      FBookAction := 0;
-    end;
-    4: begin
-      BookWin.StartAnim(TPageTurnMode(0));
-      Inc(GetCampaign.FPage, 2);
-      UpdateCampaignState;
-      FBookAction := 0;
-    end;
+    3:
+      begin
+        BookWin.StartAnim(TPageTurnMode(1));
+        Dec(GetCampaign.FPage, 2);
+        UpdateCampaignState;
+        FBookAction := 0;
+      end;
+    4:
+      begin
+        BookWin.StartAnim(TPageTurnMode(0));
+        Inc(GetCampaign.FPage, 2);
+        UpdateCampaignState;
+        FBookAction := 0;
+      end;
     1: FBookAction := 3;
     2: FBookAction := 4;
   end;
@@ -806,7 +808,7 @@ begin repeat
     General.Manager.AddDrawRect(R, BookWin);
     BookStartVisible := BookStart.Visible;
   end;
-  until True; end;
+end;
 
 procedure TWorldMap.ShowBtnClick;
 begin

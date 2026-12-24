@@ -50,41 +50,6 @@ procedure Register;
 
 implementation
 
-type
-  TGridMapView = class(TObject)
-    Reserved04: array[4..$F3] of Byte;
-    ItemControl: TItemControl;
-    HeroControl: THeroControl;
-    ReservedFC: array[$FC..$13F] of Byte;
-    Players: TPlayerList;
-    Reserved144: array[$144..$17B] of Byte;
-    LeaderEvent: TEventList;
-  end;
-  TRawView = record Fields: array[0..511] of Pointer; end;
-  PNodeView = ^TNodeView;
-  TNodeView = record Reserved: array[0..7] of Byte; Children: TList; end;
-  PEngineView = ^TEngineView;
-  TEngineView = record Reserved: array[0..$2F] of Byte; Status: Byte; end;
-  PHeroView = ^THeroView;
-  THeroView = record
-    Reserved00: array[0..$5F] of Byte;
-    Name: string;
-    Reserved64: array[0..3] of Byte;
-    Race: Byte;
-    Reserved69: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-  PItemView = ^TItemView;
-  TItemView = record
-    Reserved00: array[0..$17] of Byte;
-    Name: string;
-    Status: Byte;
-    Reserved1D: array[0..$16] of Byte;
-    Kind: Byte;
-    Reserved35: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-
 
 constructor TItemControlGrid.Create(AOwner: Classes.TComponent);
 begin
@@ -137,14 +102,14 @@ begin
   begin
     if FMap <> nil then
     begin
-      TEventList(TRawView(Pointer(TGridMapView(FMap).ItemControl)^).Fields[$C div 4]).Remove(ItemControlChanged);
-      TEventList(TRawView(Pointer(TGridMapView(FMap).ItemControl)^).Fields[$14 div 4]).Remove(ItemChanged);
+      FMap.FItemControl.FOnChanged.Remove(ItemControlChanged);
+      FMap.FItemControl.FOnItemChanged.Remove(ItemChanged);
     end;
     FMap := Value;
     if FMap <> nil then
     begin
-      TEventList(TRawView(Pointer(TGridMapView(FMap).ItemControl)^).Fields[$C div 4]).Add(ItemControlChanged);
-      TEventList(TRawView(Pointer(TGridMapView(FMap).ItemControl)^).Fields[$14 div 4]).Add(ItemChanged);
+      FMap.FItemControl.FOnChanged.Add(ItemControlChanged);
+      FMap.FItemControl.FOnItemChanged.Add(ItemChanged);
     end;
     UpdateItems;
   end;
@@ -152,13 +117,13 @@ end;
 
 function ItemControlCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PItemView(AoWHSMap.FItemControl.GetItem(A))^.Name,
-    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Name);
+  Result := CompareText(AoWHSMap.FItemControl.GetItem(A).FOwnerName,
+    AoWHSMap.FItemControl.GetItem(B).FOwnerName);
 end;
 function ItemControlCompareType(A, B: Integer): Integer;
 begin
-  Result := PItemView(AoWHSMap.FItemControl.GetItem(A))^.Kind -
-    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Kind;
+  Result := Ord(AoWHSMap.FItemControl.GetItem(A).FItemType) -
+    Ord(AoWHSMap.FItemControl.GetItem(B).FItemType);
 end;
 
 procedure TItemControlGrid.SortOnName;
@@ -193,26 +158,20 @@ var
 begin
   Index := ImageIndex(Col, Row);
   Map := FMap;
-  if (Map <> nil) and (Index < FIndices.Count) then Result := TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]).GetItem(FIndices[Index])
+  if (Map <> nil) and (Index < FIndices.Count) then Result := Map.FItemControl.GetItem(FIndices[Index])
   else Result := nil;
 end;
 
 function TItemControlGrid.GetItem(Index: Integer): TItem;
-var
-  I: Integer;
-  Map: TAoWHSMap;
 begin
-  I := Index;
-  Map := FMap;
   { Original checks only the upper bound. }
-  if (Map <> nil) and (Index < FIndices.Count) then Result := TItemControl(TRawView(Pointer(Map)^).Fields[$F4 div 4]).GetItem(FIndices[Index])
+  if (FMap <> nil) and (Index < FIndices.Count) then Result := FMap.FItemControl.GetItem(FIndices[Index])
   else Result := nil;
 end;
 
 procedure TItemControlGrid.UpdateItems;
 var
   I, Total: Integer;
-  { I holds the map before the loop to match the original registers. }
   Item: TItem;
 begin
   FIndices.Clear;
@@ -223,7 +182,7 @@ begin
     for I := 0 to Total - 1 do
     begin
       Item := FMap.FItemControl.GetItem(I);
-      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PItemView(Item)^.Hidden then
+      if (euDesigner in AoWEngine.FUser) or not Item.FHidden then
         if (Item.Owner = nil) or not FUnplacedOnly then FIndices.Add(I);
     end;
   end;
@@ -308,10 +267,10 @@ begin
   if Assigned(FOnUnselect) then FOnUnselect(Self);
 end;
 
-procedure TItemControlGrid.EditItemDone(ResultCode: TEditResult; Obj: TEObject); { Match: use the consumed Obj parameter and its typed item status. }
-var Item: TItem;
+procedure TItemControlGrid.EditItemDone(ResultCode: TEditResult; Obj: TEObject);
+var
+  Item: TItem;
 begin
-  Obj := TEObject(Pointer(Obj));
   if ResultCode = erCancel then
   begin
     if FStream.Size <> 0 then
@@ -319,12 +278,14 @@ begin
       FStream.Position := 0;
       AoWEngine.ReadEObject(FStream, TItem(Obj), nil);
       FStream.Clear;
-    end else Obj.Free;
-  end else
+    end
+    else Obj.Free;
+  end
+  else
   begin
     FStream.Clear;
     if ((Byte(TItem(Obj).FStatus) and 2) = 0) and (FMap <> nil) then
-      TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).RegisterItem(TItem(Obj));
+      FMap.FItemControl.RegisterItem(TItem(Obj));
   end;
   UpdateItems;
   Unselect;
@@ -332,10 +293,13 @@ begin
 end;
 
 procedure TItemControlGrid.DeleteItem;
-var List: TList; Item: TItem; X, Y, I, Index: Integer;
+var
+  List: TList;
+  Item: TItem;
+  X, Y, I, Index: Integer;
 begin
   List := TList.Create;
-  TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).BeginUpdate;
+  FMap.FItemControl.BeginUpdate;
   for Y := Selection.Bottom downto Selection.Top do
     for X := Selection.Right downto Selection.Left do
     begin
@@ -343,9 +307,9 @@ begin
       if (Index >= 0) and (Index < FIndices.Count) then
       begin
         Index := FIndices[ImageIndex(X, Y)];
-        if Index < TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetCount then
+        if Index < FMap.FItemControl.GetCount then
         begin
-          Item := TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetItem(Index);
+          Item := FMap.FItemControl.GetItem(Index);
           if Item <> nil then List.Add(Item);
         end;
       end;
@@ -354,18 +318,19 @@ begin
   begin
     Item := TItem(List[I]);
     Item.SetOwner(nil);
-    TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).UnRegisterItem(Item);
+    FMap.FItemControl.UnRegisterItem(Item);
     FMap.SetModified;
   end;
-  TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).EndUpdate;
+  FMap.FItemControl.EndUpdate;
   List.Free;
   Unselect;
 end;
 
 procedure TItemControlGrid.RemoveItemFromMap;
-var X, Y, I: Integer;
+var
+  X, Y, I: Integer;
 begin
-  TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).BeginUpdate;
+  FMap.FItemControl.BeginUpdate;
   for Y := Selection.Bottom downto Selection.Top do
     for X := Selection.Right downto Selection.Left do
     begin
@@ -373,10 +338,10 @@ begin
       if (I >= 0) and (I < FIndices.Count) then
       begin
         I := FIndices[I];
-        if I < TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetCount then TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).GetItem(I).SetOwner(nil);
+        if I < FMap.FItemControl.GetCount then FMap.FItemControl.GetItem(I).SetOwner(nil);
       end;
     end;
-  TItemControl(TRawView(Pointer(FMap)^).Fields[$F4 div 4]).EndUpdate;
+  FMap.FItemControl.EndUpdate;
   Unselect;
 end;
 

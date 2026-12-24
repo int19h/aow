@@ -242,7 +242,7 @@
     F_CombatData_30: Byte;
     FCurrentPlayer: Byte; { $31; 5574491F }
     F_CombatData_32: array[0..1] of Byte;
-    F_CombatData_34: Integer;
+    FObjects: TENode; { $34 }
     FPlayers: TCombatPlayerList; { $38 }
     FParties: TCombatPartyList; { $3C }
     FTurnOrder: TByteList; { $40; 557448C1 }

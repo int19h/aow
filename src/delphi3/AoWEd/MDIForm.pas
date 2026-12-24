@@ -1139,14 +1139,14 @@ begin
 end;
 
 procedure TMainForm.About1Click(Sender: TObject);
-var Dlg: TAboutDlg; H: THSMEdit;
-begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
+var
+  Dlg: TAboutDlg;
+begin
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   Dlg := TAboutDlg.Create(Application);
-  Dlg := Dlg; Dlg := Dlg;
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.RaceGridLinkToResourceList(Sender: TObject);
@@ -1270,13 +1270,14 @@ begin
 end;
 
 procedure TMainForm.OpenHeroLibraryClick(Sender: TObject);
-var Dlg: THeroLibraryEditForm; H: THSMEdit;
-begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
-  Dlg := THeroLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
+var
+  Dlg: THeroLibraryEditForm;
+begin
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
+  Dlg := THeroLibraryEditForm.Create(Self);
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.SortItemsNameClick(Sender: TObject);
@@ -1343,22 +1344,26 @@ begin
 end;
 
 
-procedure TMainForm.RemoveLeaderFromMapClick(Sender: TObject); var Leader: TLeader;
-begin { A one-pass Leader identity after both ifs selects the original register allocation. }
-  Leader := LeaderSelectionGrid.GetSelectedLeader; if (Leader <> nil) and (Leader.Owner <> nil) then
-      if MessageDlg(RemoveLeaderFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes then
-        LeaderSelectionGrid.RemoveFromMap; repeat Leader:=Leader; until True;
+procedure TMainForm.RemoveLeaderFromMapClick(Sender: TObject);
+var
+  Leader: TLeader;
+begin
+  Leader := LeaderSelectionGrid.GetSelectedLeader;
+  if ((Leader <> nil) and (Leader.Owner <> nil)) and
+    (MessageDlg(RemoveLeaderFromMapStr, mtConfirmation, [mbYes, mbNo, mbCancel], 0) = mrYes) then
+    LeaderSelectionGrid.RemoveFromMap;
 end;
 
 
 procedure TMainForm.OpenItemLibraryClick(Sender: TObject);
-var Dlg: TItemLibraryEditForm; H: THSMEdit;
-begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
-  H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
-  Dlg := TItemLibraryEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
+var
+  Dlg: TItemLibraryEditForm;
+begin
+  if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
+  Dlg := TItemLibraryEditForm.Create(Self);
   Dlg.ShowModal;
   Dlg.Free;
-  H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
+  if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
 end;
 
 procedure TMainForm.NewItemBtnClick(Sender: TObject);
@@ -2194,16 +2199,16 @@ end;
 
 
 procedure TMainForm.GameSettingsClick(Sender: TObject);
-var Dlg: TGameSettingsDlg; H: THSMEdit;
-begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
+var
+  Dlg: TGameSettingsDlg;
+begin
   if AoWHSMap <> nil then
   begin
-    H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
+    if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
     Dlg := TGameSettingsDlg.Create(Self);
-    Dlg := Dlg; Dlg := Dlg;
     Dlg.ShowModal;
     Dlg.Free;
-    H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
+    if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
   end;
 end;
 
@@ -2251,16 +2256,16 @@ end;
 
 procedure TMainForm.MapTextEditorMIClick(Sender: TObject);
 var
-  Dlg: TTextControlEditForm; H: THSMEdit;
-begin Self := Self; Self := Self; { Self and Dlg identities with the H local select the original register allocation }
+  Dlg: TTextControlEditForm;
+begin
   if AoWHSMap <> nil then
   begin
-    H := HSMEdit; if H.Activated then H.PauseFrameUpdateLoop;
-    Dlg := TTextControlEditForm.Create(Self); Dlg := Dlg; Dlg := Dlg;
+    if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
+    Dlg := TTextControlEditForm.Create(Self);
     Dlg.EditTextControl(AoWHSMap.FTextControl);
     Dlg.Free;
     AoWHSMap.SetModified;
-    H := HSMEdit; if H.Activated then H.ResumeFrameUpdateLoop;
+    if HSMEdit.Activated then HSMEdit.ResumeFrameUpdateLoop;
   end;
 end;
 

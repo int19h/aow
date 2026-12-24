@@ -1444,7 +1444,7 @@ begin
     Result := False;
 end;
 
-function TStrikeAbility.CanExecuteMelee(A1, A2: TCombatObject): Boolean; { Matches: Use Result for the intermediate attack condition. }
+function TStrikeAbility.CanExecuteMelee(A1, A2: TCombatObject): Boolean;
 var
   CanAttack: Boolean;
 begin
@@ -2074,10 +2074,6 @@ begin
 end;
 
 
-
-
-
-
 function TTouchAbility.GetCombatMode(A1: TAbilityOwner): TCombatMode;
 begin
   Result := cmTouch;
@@ -2327,13 +2323,18 @@ begin
   Source.ExecuteDamage(Source.GetHitPoints);
 end;
 
-procedure TSelfDestructCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); { Self/A2 identity loop swaps ESI/EDI; T stages FTime. }
-var T: Integer; begin repeat Self := Self; A2 := A2; until True;
+procedure TSelfDestructCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+var
+  T: Integer;
+begin
   inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
   if ((A2.FID = FTargetID) or (A2.FID = FSourceID)) then
-    begin T := A1.FTime; if T >= A1.FDelay - 2 then
-    AoWHSSet.FAbilityControl.GetAbility(65).FImageSequences.Show(40,
-      A5 + 32, A6 + 32, A1.FTime, A7); end;
+  begin
+    T := A1.FTime;
+    if T >= A1.FDelay - 2 then
+      AoWHSSet.FAbilityControl.GetAbility(65).FImageSequences.Show(40,
+        A5 + 32, A6 + 32, A1.FTime, A7);
+  end;
 end;
 
 constructor TSelfDestructAbility.Create(AOwner: Engine.TECustomNode);
@@ -2557,15 +2558,16 @@ begin
     Count := 0;
     for I := Combat.FSides[A2.GetSide].GetCount - 1 downto 0 do
     begin
-      A2 := A2; { Preserve the original saved registers. } Target := Combat.FSides[A2.GetSide].GetObjects(I);
+      Target := Combat.FSides[A2.GetSide].GetObjects(I);
       { Original tests A2's flying ability here, rather than Target's. }
-      if (Target <> A2) and Target.GetEnabled and
-        (Target.FPosition shr 4 = A2.FPosition shr 4) and
-        (not A2.GetAbilityEnabled(1) or A1.GetAbilityEnabled(1)) and
-        not A1.fcWallInBetween(Target.FPosition) and
-        (Target.fcRoundDistance <= Combat.GetRoundDistance) and
-        (DamageTypes - Target.GetImmunityTypes <> []) then
-        Inc(Count);
+      if Target <> A2 then
+        if Target.GetEnabled and
+          (Target.FPosition shr 4 = A2.FPosition shr 4) and
+          (not A2.GetAbilityEnabled(1) or A1.GetAbilityEnabled(1)) and
+          not A1.fcWallInBetween(Target.FPosition) and
+          (Target.fcRoundDistance <= Combat.GetRoundDistance) and
+          (DamageTypes - Target.GetImmunityTypes <> []) then
+          Inc(Count);
     end;
     if Count <> 0 then
     begin
@@ -3886,7 +3888,7 @@ begin
         A2.GetAbilityEnabled(53) or A2.GetAbilityEnabled(108));
 end;
 procedure THealingAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
-begin repeat Self := Self;
+begin repeat Self := Self; { Runs once; it only sets the register use. }
   inherited GetCombatInfo(A1, A2);
   A2.TargetTypes := [cttFriend];
 until True; end;
@@ -3922,8 +3924,6 @@ begin
   end;
 end;
 procedure THealingAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
-
-
 
 begin
   if (A3 = wsNone) and CanTouch(A1, A2) then
@@ -4262,7 +4262,7 @@ begin
   end;
 end;
 procedure TDispelMagicAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
-begin repeat Self := Self;
+begin repeat Self := Self; { Runs once; it only sets the register use. }
   inherited;
   A2.TargetTypes := [cttFriend, cttEnemy];
 until True; end;
@@ -5300,7 +5300,7 @@ procedure TCommandAbility.CombatObjectDestroyed(A1: TCombatObject);
 begin
   ResetCommandedUnits(TCombatUnit(A1));
 end;
-procedure TCommandAbility.Command(Source, Target: TCombatUnit); { Review fix: AbilityDataClass is a class method; the call passes its VMT. }
+procedure TCommandAbility.Command(Source, Target: TCombatUnit); { AbilityDataClass is a class method; the call passes its VMT. }
 var
   TargetData: TCommandedAbilityData;
   SourceData: TCommandAbilityData;

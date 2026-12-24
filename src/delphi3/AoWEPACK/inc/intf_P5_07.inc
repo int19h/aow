@@ -21,62 +21,42 @@
   TAIGroup = class(TUnitUserList)
   public
     FStatus: TAIGroupStatus; { $10 }
-    F_AIGroup_11: array[0..2] of Byte;
     FRefCount: Integer; { $14 }
     FLeader: TAbstractUnit; { $18 }
     FTransporter: TAbstractUnit; { $1C }
     FProductions: TAIGroupProductionList; { $20 }
     FGroupID: Integer;  { $24; 5578305E }
     FPlayer: Shortint; { $28 }
-    F_AIGroup_29: array[0..2] of Byte;
     FLeaderID: Integer; { $2C }
     FTransporterID: Integer; { $30 }
     FIndependentRelation: Shortint; { $34 }
-    { conflict: FRelation: Shortint; }
-    F_AIGroup_35: array[0..2] of Byte;
     FTargetXYL: TXYL; { $38 }
-    { conflict: FDefenseLocation: TXYL; }
-    { conflict: FTargetLocation: Integer; }
     FTargetType: TAIGroupTargetStatus; { $3C }
-    F_AIGroup_3D: array[0..2] of Byte;
     FGoldBudget: Integer; { $40 }
-    { conflict: FTargetGold: Integer; }
     FManaBudget: Integer; { $44 }
     FTargetMovePoints: Integer; { $48 }
     FTargetMode: Byte; { $4C }
-    { conflict: FDefendMode: TGroupDefendMode; }
     FProcessPriority: Byte; { $4D }
     FRecruitmentPriority: Byte; { $4E }
-    { conflict: FRecruitPriority: Byte; }
-    F_AIGroup_4F: array[0..0] of Byte;
-    destructor Destroy; override;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
+    destructor Destroy; override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-    procedure Clear; override;
-    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    procedure GetLocation(var Xhx, Yhx, Lhx: Shortint); override;
-    function AddUnit(AUnit: TAbstractUnit): Boolean; override;
-    function DeleteUnit(AUnit: TAbstractUnit): Boolean; override;
-    function AddUnits(Units: TUnitList): Boolean; override;
+    class function ClassID: Integer; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     function GetGoldBudget: Integer; virtual; { $B8 }
     function GetManaBudget: Integer; virtual; { $BC }
+    procedure Clear; override;
     function GetLoc: TXYL; virtual; { $C0 }
-    class function GroupControlClass: TAIGroupControlClass; virtual; { $C4 }
-    procedure NewTurn(Player: Shortint); virtual; { $C8 }
-    function CreateGroupControl: TAIGroupControl; virtual; { $CC }
-    class function Behavior: TGroupBehavior; virtual;
-    function DefendLocation(Location: Integer; Priority: TDefensePriority): Boolean; virtual; { $D4 }
-    function CooperateWithGroup(Group: TAIGroup; Target: TAIGroupControlTarget): Boolean; virtual; { $D8 }
-    function GetRecruitableUnits(Phase: Integer; Units, Recruitable: TUnitList): Boolean; virtual; { $DC }
-    { conflict: function GetRecruitableUnits(Group: TAIGroup; Units, Recruitable: TUnitList): Boolean; virtual; }
     function GetProcessPriority: Integer;
+    class function GroupControlClass: TAIGroupControlClass; virtual; { $C4 }
+    procedure GetLocation(var Xhx, Yhx, Lhx: Shortint); override;
     function GetAdjacent: Boolean;
     procedure SetLeader(AUnit: TAbstractUnit);
     function GetMovePointsMin: Integer;
     function GetMovesMin: Integer;
+    procedure NewTurn(Player: Shortint); virtual; { $C8 }
+    function CreateGroupControl: TAIGroupControl; virtual; { $CC }
     procedure ResetTargetExpense;
     procedure ReturnTargetExpense;
     function RequestTargetExpense(Gold, Mana: Integer): Boolean;
@@ -85,11 +65,31 @@
     function SetupTarget(Target: TAIGroupControlTarget; TargetType: TAIGroupTargetStatus; Mode: Byte): Boolean;
     procedure ValidateEmpty;
     procedure AddTransporter(AUnit: TAbstractUnit);
+    function AddUnit(AUnit: TAbstractUnit): Boolean; override;
+    function AddUnits(Units: TUnitList): Boolean; override;
+    function DeleteUnit(AUnit: TAbstractUnit): Boolean; override;
     procedure UnitProduced(Control: TProductionControl; AUnit: TAbstractUnit);
+    class function Behavior: TGroupBehavior; virtual;
+    function DefendLocation(Location: Integer; Priority: TDefensePriority): Boolean; virtual; { $D4 }
+    function CooperateWithGroup(Group: TAIGroup; Target: TAIGroupControlTarget): Boolean; virtual; { $D8 }
     procedure Activate;
     procedure Deactivate;
     procedure SetPlayer(Player: Shortint);
-  private FHashFit_h7NQPOXPK: THashFit; public property HashFit: THashFit read FHashFit_h7NQPOXPK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+    function GetRecruitableUnits(Phase: Integer; Units, Recruitable: TUnitList): Boolean; virtual; { $DC }
+    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+
+
+    { conflict: FRelation: Shortint; }
+
+    { conflict: FDefenseLocation: TXYL; }
+    { conflict: FTargetLocation: Integer; }
+
+    { conflict: FTargetGold: Integer; }
+    { conflict: FDefendMode: TGroupDefendMode; }
+    { conflict: FRecruitPriority: Byte; }
+
+    { conflict: function GetRecruitableUnits(Group: TAIGroup; Units, Recruitable: TUnitList): Boolean; virtual; }
+  private FHashFit_h8KNSKTWN: THashFit; public property HashFit: THashFit read FHashFit_h8KNSKTWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAIGroupManager (instance size $14, VMT 5571A104). $0C next ID, $10 classes. }
   TAIGroupManager = class(TAIGroupList)

@@ -693,13 +693,12 @@ end;
 
 
 
-
 procedure TCombatPredictor.AddWall(A1: TWallType);
-var Wall: TWallUnit; UnitObj: TCombatPredictorUnit;
-begin Self := Self;
-  Assert(A1 <> wtNone, 'Use DeleteWall instead!');
-  UnitObj := TCombatPredictorUnit(FWall);
-  if UnitObj = nil then
+var
+  Wall: TWallUnit;
+begin
+  Assert(wtNone <> A1, 'Use DeleteWall instead!');
+  if TCombatPredictorUnit(FWall) = nil then
   begin
     Wall := TWallUnit.Create(nil);
     Wall.SetWallType(A1);
@@ -708,7 +707,7 @@ begin Self := Self;
     FWall := AddUnitEx(Wall, 1, 0);
     Wall.Release;
   end
-  else TWallUnit(UnitObj.FUnit).SetWallType(A1);
+  else TWallUnit(FWall.FUnit).SetWallType(A1);
 end;
 
 procedure TCombatPredictor.DeleteWall;
@@ -1053,6 +1052,7 @@ begin
   end;
   U.Free;
 end;
+
 
 
 

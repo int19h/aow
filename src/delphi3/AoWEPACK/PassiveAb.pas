@@ -875,10 +875,9 @@ begin
   with A1 do
   begin
     Data := TDurationAbilityData(GetAbilityOwner.GetAbilityData(FAbilityID));
-    if (Data <> nil) and (Data.FPlayerIndex = A2) then
-      if GetAbilityOwner is TAbstractUnit then ExecuteDamage(1);
+    if ((Data <> nil) and (Data.FPlayerIndex = A2)) and (GetAbilityOwner is TAbstractUnit) then
+      ExecuteDamage(1);
   end;
-  repeat Data := Data until True;
 end;
 
 

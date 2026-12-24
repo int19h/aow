@@ -524,7 +524,7 @@ begin
       if FOpenSides and $31 = $31 then
         IL[24].Show(X, Y, SurfaceDesc)
       else if FOpenSides and $21 = $21 then
-        IL[Variant + 0].Show(X, Y, SurfaceDesc);
+        IL[Variant + 0].Show(X, Y, SurfaceDesc); { The zero only sets the register use. }
     end
     else
     begin

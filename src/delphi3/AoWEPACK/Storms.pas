@@ -832,7 +832,7 @@ begin
   end;
 end;
 
-function TStormSpell.Activate(A1: TAbstractUnit): Boolean; { Unmatched: tried Pointer identity assignment to source. }
+function TStormSpell.Activate(A1: TAbstractUnit): Boolean;
 var
   X, Y, L: Shortint;
   Reason: string;

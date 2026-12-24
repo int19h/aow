@@ -1,4 +1,4 @@
-procedure P2InitializeMovePoints; { Matches: one typed constant per movement type and this local order. } var Moves: TMoveTypes; Mask, Overlay, Terrain: Integer; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
+procedure P2InitializeMovePoints; var Moves: TMoveTypes; Mask, Overlay, Terrain: Integer; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
   if mtWalking in Moves then begin P := P2Move0[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := P2Move1[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := P2Move2[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := P2Move3[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if mtCaveCrawling in Moves then begin P := P2Move4[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := P2Move5[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := P2Move6[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := P2Move7[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if Points = 127 then MovePointTables[Mask,Terrain,Overlay] := -1 else MovePointTables[Mask,Terrain,Overlay] := Points; end; end; end;
@@ -2175,7 +2175,7 @@ begin
   Result := True;
   if I > 0 then
   begin
-    Result := Result;
+    Result := Result; { The self-assignment only sets the register use. }
     LastMap := GetMapF(FPath[I]);
     FArmyHS := TArmyHS(LastMap.FindOwnedChild($20217));
     if FArmyHS <> nil then
@@ -2252,7 +2252,7 @@ begin
     FDestinationY := Self.FDestinationY;
     FDestinationL := Self.FDestinationL;
   end;
-  repeat A := A until True;
+  repeat A := A until True; { Runs once; it only sets the register use. }
 end;
 procedure TMoveArmyTE.FinishMove;
 var
@@ -2291,7 +2291,7 @@ begin
     end;
   end;
 end;
-function TMoveArmyTE.ObserveMove(Index: Integer): Boolean; { Match: Boolean stages and event local preserve the original lifetimes. }
+function TMoveArmyTE.ObserveMove(Index: Integer): Boolean;
 var Visible: Boolean; Event: TMultiMoveTE; begin
   Visible := MoveVisible(Index); Result := Visible and AoWHSMap.FShowIndependentMoves and
     ((AoWHSMap.FSeatedPlayer <> FArmyHS.FArmy.FPlayer) or
@@ -2427,7 +2427,7 @@ begin Result := inherited Setup(ArmyHS, Selection, Path, Mode); end;
 class function TArmyNegotiateMoveTE.ClassID: Integer;
 begin Result := $21106; end;
 
-function TArmyNegotiateMoveTE.Validate: Boolean; { Matches: Assign inherited Validate to Result before the conjunction. }
+function TArmyNegotiateMoveTE.Validate: Boolean;
 begin
   Result := inherited Validate; Result := Result and
     (TAoWMapField(AoWHSMap.MapContainer.GetField(FTargetX, FTargetY, FTargetL)).
@@ -2555,45 +2555,46 @@ begin inherited InitializeMove; end;
 procedure TArmyCombatMoveTE.RequestCombatTypeCallBack(Log: TEventLog);
 var
   Flow: TCombatFlowControlTE;
-  Request: TCombatTypeRequestEventLog;
   Move: TArmyCombatMoveTE;
 begin
-  Request := TCombatTypeRequestEventLog(Log);
-  FCombatType := Request.FCombatType;
-  if Request.FCreateNewMove then begin
-  if FCombatType <> ctNone then
+  FCombatType := TCombatTypeRequestEventLog(Log).FCombatType;
+  if TCombatTypeRequestEventLog(Log).FCreateNewMove then
   begin
-    Flow := TCombatFlowControlTE.Create(nil);
-    Flow.FMode := [cfmUnlockAIExecuter, cfmActivateTC, cfmEnableTurnTimer];
-    if AoWHSMap.FPlayMode = pmSimultaneous then Flow.FMode := Flow.FMode + [cfmSetAutoSwitch];
-    repeat Log := Log until True; Flow.FPlayer := Request.FPlayer;
-    AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Flow);
-    Flow.Release;
-    repeat Log := Log until True; if Request.FArmyID.RetrieveArmy(FArmyHS, FSelection) then
-    begin
-      while FPath.Count > 2 do FPath.Delete(2);
-      if FPath.Count = 2 then FPath.List^[1].Flag := 0;
-      Move := TArmyCombatMoveTE(CreateArmyMoveTE(FArmyHS, FSelection, FPath, maAttack, []));
-      if Move <> nil then
-      { created combat move }
-      begin
-        Move.FCombatType := TCombatTypeRequestEventLog(Log).FCombatType;
-        AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Move);
-        Move.Release;
-      end else AoWEngine.OutputDebugStr('Cannot create CombatMoveTE');
-    end;
-  end
-  else
-  begin
-    if AoWHSMap.FPlayMode = pmSimultaneous then
+    if FCombatType <> ctNone then
     begin
       Flow := TCombatFlowControlTE.Create(nil);
-      Flow.FMode := [cfmSetAutoSwitch, cfmUnlockAIExecuter, cfmEnableTurnTimer];
+      Flow.FMode := [cfmUnlockAIExecuter, cfmActivateTC, cfmEnableTurnTimer];
+      if AoWHSMap.FPlayMode = pmSimultaneous then Flow.FMode := Flow.FMode + [cfmSetAutoSwitch];
+      Flow.FPlayer := TCombatTypeRequestEventLog(Log).FPlayer;
       AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Flow);
       Flow.Release;
+      if TCombatTypeRequestEventLog(Log).FArmyID.RetrieveArmy(FArmyHS, FSelection) then
+      begin
+        while FPath.Count > 2 do FPath.Delete(2);
+        if FPath.Count = 2 then FPath.List^[1].Flag := 0;
+        Move := TArmyCombatMoveTE(CreateArmyMoveTE(FArmyHS, FSelection, FPath, maAttack, []));
+        if Move <> nil then
+        { created combat move }
+        begin
+          Move.FCombatType := TCombatTypeRequestEventLog(Log).FCombatType;
+          AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Move);
+          Move.Release;
+        end
+        else AoWEngine.OutputDebugStr('Cannot create CombatMoveTE');
+      end;
+    end
+    else
+    begin
+      if AoWHSMap.FPlayMode = pmSimultaneous then
+      begin
+        Flow := TCombatFlowControlTE.Create(nil);
+        Flow.FMode := [cfmSetAutoSwitch, cfmUnlockAIExecuter, cfmEnableTurnTimer];
+        AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Flow);
+        Flow.Release;
+      end;
     end;
-  end;
- end else FCombatMode := cmSetupReady;
+  end
+  else FCombatMode := cmSetupReady;
 end;
 procedure TArmyCombatMoveTE.RestoreHotseatMode;
 var
@@ -2620,10 +2621,10 @@ begin
   FCombatMode := cmMoving;
   AoWHSMap.SynchroniseEnd;
 end;
-type TSeatView = class(TAoWHSMap) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure SetSeatedPlayer(A1: Shortint); override; abstract; end; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same call }
+
 procedure TArmyCombatMoveTE.ShowHotSeatPlayerCallBack(Log: TEventLog);
 begin
-  TSeatView(AoWHSMap).SetSeatedPlayer(TNewTurnEventLog(Log).FTurnPlayer);
+  AoWHSMap.SetSeatedPlayer(TNewTurnEventLog(Log).FTurnPlayer);
   if FCombatMode = cmSetupHotseat then FCombatMode := cmSetupReady;
 end;
 
@@ -3114,7 +3115,7 @@ end;
 
 function TArmyCombatMoveTE.ProcessMove: TMoveStatus; { Retain Result assignment and place combat execution first. }
 begin
-  Result := msMoving; Result := Result;
+  Result := msMoving; Result := Result; { The self-assignment only sets the register use. }
   if FCombatMode = cmRestoringHotseat then begin Result := msMoving; Exit; end;
   if FCombatMode = cmSetupHotseat then Result := msMoving
   else if FCombatMode = cmCancelCombat then Result := msDone
@@ -3132,7 +3133,6 @@ begin
     end;
   end;
 end;
-
 
 function CreateArmyMoveTE(Army: TArmyHS; Selection: Byte; Path: TMovepath; Action: TMoveAction; Mode: TArmyMoveMode): TMoveArmyTE;
 var
@@ -3192,7 +3192,7 @@ begin
         (AoWHSMap.FPlayers.GetPlayers(Army.FArmy.FPlayer).FPlayerType = ptHuman) and
         not AoWHSMap.VisibleForPlayer(Path[0].X, Path[0].Y, Path[0].L, Army.FArmy.FPlayer) then
         Action := maNormal;
-      repeat Action := Action until True;
+      repeat Action := Action until True; { Runs once; it only sets the register use. }
       Move := CreateArmyMoveTE(Army, Selection, Path, Action, Mode);
       if Move <> nil then
       begin

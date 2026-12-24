@@ -46,10 +46,11 @@ implementation
 uses Windows, SysUtils, AoWE, aowSetupEvents;
 
 function TSynchronizeDlg.GetPlayerSetup: TPlayerSetupSettings; { Staging the ID in Index with an unused copy restores XCHG before IndexOfRemoteID. }
-var D: Integer;
+var
   Index: Integer;
 begin
-  Index := SetupEvents.SetupControl.FRemotePlayer.FRemoteID; D := Index; Index := SetupEvents.SetupControl.FSettings.IndexOfRemoteID(Index);
+  Index := SetupEvents.SetupControl.FRemotePlayer.FRemoteID;
+  Index := SetupEvents.SetupControl.FSettings.IndexOfRemoteID(Index);
   if Index <> -1 then Result := SetupEvents.SetupControl.FSettings.GetSettings(Index)
   else Result := nil;
 end;

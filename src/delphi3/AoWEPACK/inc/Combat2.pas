@@ -160,7 +160,7 @@ begin
   inherited Create(AOwner);
   FPlayers := TCombatPlayerList.Create(nil);
   FParties := TCombatPartyList.Create(nil);
-  F_CombatData_34 := Integer(TENode.Create(nil));
+  FObjects := TENode.Create(nil);
   F_CombatData_2C := Integer(TByteList.Create);
   FTurnOrder := TByteList.Create;
   F_CombatData_28 := Integer(TByteList.Create);
@@ -170,7 +170,7 @@ destructor TCombatData.Destroy;
 begin
   TObject(FParties).Free;
   TObject(FPlayers).Free;
-  TObject(F_CombatData_34).Free;
+  FObjects.Free;
   TObject(F_CombatData_2C).Free;
   TObject(F_CombatData_28).Free;
   TObject(FTurnOrder).Free;
@@ -192,7 +192,7 @@ begin
   Stream.rwData(F_CombatData_30, 1, $10);
   Stream.rwInteger(FRound, $11);
   Stream.rwEObject(TEObject(FPlayers), $12);
-  Stream.rwEObject(TEObject(F_CombatData_34), $13);
+  Stream.rwEObject(FObjects, $13);
   Stream.rwEObject(TEObject(FParties), $14);
   Stream.rwString(FHeader, $15);
   Stream.rwInteger(FAttackerX, $16);
@@ -220,42 +220,47 @@ end;
 procedure TCombatData.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg, Sender);
-  TEObject(F_CombatData_34).MsgProc(Msg, Sender);
+  FObjects.MsgProc(Msg, Sender);
   TEObject(FParties).MsgProc(Msg, Sender);
 end;
 
 function TCombatData.GetCount: Integer;
-begin Result := TP3NodeAccess(F_CombatData_34).ChildrenList.Count; end;
+begin
+  Result := FObjects.FChildren.Count;
+end;
 
 function TCombatData.GetObjects(A1: Integer): TCombatObject;
-begin Result := TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[A1]); end;
+begin
+  Result := TCombatObject(FObjects.FChildren.List^[A1]);
+end;
 
 procedure TCombatData.Clear;
 begin
   inherited Clear;
   TByteList(FTurnOrder).Clear;
   TCombatPlayerList(FPlayers).Clear;
-  TENode(F_CombatData_34).Clear;
+  FObjects.Clear;
   TCombatPartyList(FParties).Clear;
 end;
 
 function TCombatData.IndexOfID(A1: Integer): Integer;
 begin
-  for Result := TENode(F_CombatData_34).Count - 1 downto 0 do
-    if TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[Result]).FID = A1 then Exit;
+  for Result := FObjects.Count - 1 downto 0 do
+    if TCombatObject(FObjects.FChildren.List^[Result]).FID = A1 then Exit;
   Result := -1;
 end;
 
 function TCombatData.FindID(A1: Integer): TCombatObject;
-var I: Integer;
+var
+  I: Integer;
 begin
-  I := TP3NodeAccess(F_CombatData_34).ChildrenList.Count;
+  I := FObjects.FChildren.Count;
   while I <> 0 do
   begin
     Dec(I);
-    if TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[I]).FID = A1 then
+    if TCombatObject(FObjects.FChildren.List^[I]).FID = A1 then
     begin
-      Result := TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[I]);
+      Result := TCombatObject(FObjects.FChildren.List^[I]);
       Exit;
     end;
   end;
@@ -263,23 +268,18 @@ begin
 end;
 
 function TCombatData.FindPosition(A1: Byte): TCombatObject;
-var I: Integer;
+var
+  I: Integer;
 begin
   Result := nil;
-  I := TP3NodeAccess(F_CombatData_34).ChildrenList.Count;
+  I := FObjects.FChildren.Count;
   while (I <> 0) and (Result = nil) do
   begin
     Dec(I);
-    if A1 = TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[I]).FPosition then
-      Result := TCombatObject(TP3NodeAccess(F_CombatData_34).ChildrenList.List^[I]);
+    if A1 = TCombatObject(FObjects.FChildren.List^[I]).FPosition then
+      Result := TCombatObject(FObjects.FChildren.List^[I]);
   end;
 end;
-
-
-
-
-
-
 
 
 
@@ -343,7 +343,7 @@ procedure TCombatData.AddObject(A1: TCombatObject);
 begin
   Assert((FindID(A1.FID) = nil) and (FindPosition(A1.FPosition) = nil),
     'CombatObject Position/ID double defined');
-  A1.SetOwner(TENode(F_CombatData_34));
+  A1.SetOwner(FObjects);
 end;
 
 constructor TCombatLogbook.Create(AOwner: Engine.TECustomNode);
@@ -817,21 +817,25 @@ begin
 end;
 
 function TDamageCA.Play(A1: TCombatViewer): Boolean;
-var HitFrame, Duration, EffectFrames: Integer; Target: TCombatObject;
+var
+  HitFrame, Duration, EffectFrames: Integer;
+  Target: TCombatObject;
 begin
-  if A1.FDelay < 5 then HitFrame := A1.FDelay else HitFrame := 5;
+  if A1.FDelay < 5 then HitFrame := A1.FDelay
+  else HitFrame := 5;
   if HitFrame = A1.FTime then
   begin
     Execute(A1.FCombat);
     Target := TCombatData(TCombat(A1.FCombat).FCombatData).FindID(FTargetID);
     if FDamageDone <> 0 then
-      if csDestroyed in Target.FStatus then Target.PlaySFX(3) else Target.PlaySFX(2);
+      if csDestroyed in Target.FStatus then Target.PlaySFX(3)
+      else Target.PlaySFX(2);
   end;
   Duration := A1.FDelay * 2;
   if FEffects.Value <> [] then
   begin
-    EffectFrames := AoWE.DamageEffectsAnimationFrames(FEffects.Value) + A1.FDelay;
-    repeat HitFrame := A1.FDelay * 3 until True;
+    EffectFrames := A1.FDelay + AoWE.DamageEffectsAnimationFrames(FEffects.Value);
+    HitFrame := A1.FDelay * 3;
     if A1.FDelay * 3 < EffectFrames then EffectFrames := A1.FDelay * 3;
     if EffectFrames > Duration then Duration := EffectFrames;
   end;
@@ -880,9 +884,11 @@ begin
   if A4 then FMode := FMode + [smDefensive];
 end;
 
-procedure TDamageEffectCA.Execute(A1: TCombat); { Matches: Cast Self through Pointer and use the incoming combat directly. }
-var Combat: TCombat; Target, Source: TCombatObject;
-begin Self := TDamageEffectCA(Pointer(Self));
+procedure TDamageEffectCA.Execute(A1: TCombat);
+var
+  Combat: TCombat;
+  Target, Source: TCombatObject;
+begin
   { Use the incoming combat. }
   Target := TCombatData(A1.FCombatData).FindID(FTargetID);
   if not (csDestroyed in Target.FStatus) then
@@ -1064,12 +1070,6 @@ begin
   Execute(A1.FCombat);
   Result := False;
 end;
-
-
-
-
-
-
 
 
 

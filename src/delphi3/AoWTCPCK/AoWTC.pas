@@ -627,25 +627,17 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FCombat: TTacticalCombat; { $E4 }
     FUnitPositions: TUnitPositionControl; { $E8 }
     FSeatedCombatPlayer: Shortint; { $EC }
-    { conflict: FSeatedCombatPlayer: Byte; }
     FCurrentCombatPlayer: Shortint; { $ED }
-    { conflict: FCurrentCombatPlayer: Shortint; }
-    F_AoWCombatMap_EE: array[0..1] of Byte;
     FChangeTurnEvents: TEventList; { $F0 }
-    { conflict: FTurnChangedEvents: TEventList; }
     FPlayerChangedEvents: TEventList; { $F4 }
     FSeatedPlayerChangedEvents: TEventList; { $F8 }
     FMoveControl: TCombatMoveControl; { $FC }
     FUnitSelection: TCombatUnitSelectionControl; { $100 }
     FSelectEvents: TEventList; { $104 }
-    { conflict: FDeactivateMapEvents: TEventList; }
     FDeselectEvents: TEventList; { $108 }
-    { conflict: FActivateMapEvents: TEventList; }
     FCenterViewLocation: TMapObject; { $10C; $435a3e }
     FMouseOverTargetEvents: TEventList; { $110; CMapCtrl 004364E4 }
-    { conflict: FUnitChangedEvents: TEventList; }
     FUnitChangedEvents: TEventList; { $114; CMapCtrl 004364FF }
-    { conflict: FMouseOverTargetEvents: TEventList; }
     FAI: TCAI; { $118 }
     FEffects: TList; { $11C }
     FWalls: TList; { $120; $405741 }
@@ -653,35 +645,43 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FEndTurnPending: Boolean; { $128 }
     FPlaySounds: Boolean; { $129; $405B38 }
     FPositionStatus: array[0..7] of Byte; { $12A }
-    F_AoWCombatMap_132: array[0..1] of Byte;
     FRound: Integer; { $134 }
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     function CreateMouse: HSEngine.THSMapMouse; override;
-    procedure InitializeNewMap; override;
-    procedure DrawDynamicScene(var SD: GFXE.TSurfaceDesc); override;
-    procedure NewFrame; override;
-    procedure DropHeroItem(Hero: AoWE.THero; Item: AoWE.TItem); override;
-    function GetHeroItemsOnGround(Hero: AoWE.THero): AoWE.TItemList; override;
     procedure SetCombat(Combat: TTacticalCombat);
+    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     procedure MouseMoveEvent(Sender: TObject);
+    procedure InitializeNewMap; override;
     procedure SetSeatedCombatPlayer(Player: Shortint);
     procedure NewTurn(Player: Shortint);
+    procedure DrawDynamicScene(var SD: GFXE.TSurfaceDesc); override;
     procedure DrawMoveRoute(const SD: TSurfaceDesc);
     function EndTurn(Automatic: Boolean): Boolean;
     procedure CancelEndTurn;
     function GetEndTurnStatus: Boolean;
     function GetNextUnit(U: TTacticalCombatUnit; AllUnits, Forward: Boolean): TTacticalCombatUnit;
+    procedure NewFrame; override;
     function AddEffect(EffectType: TfxType): TfxHS;
-    { conflict: function AddEffect(Effect: Byte): TfxHS; }
     procedure UpdateCursor;
     procedure EndCombat(Sender: TObject);
     procedure SelectNextUnit(Forward: Boolean);
+    procedure DropHeroItem(Hero: AoWE.THero; Item: AoWE.TItem); override;
+    function GetHeroItemsOnGround(Hero: AoWE.THero): AoWE.TItemList; override;
     procedure GetUnitLocation(U: TAbstractUnit; var X, Y, L: Shortint);
     procedure Surrender(Mode: Shortint);
-  private FHashFit_h1PNMNXQR: THashFit; public property HashFit: THashFit read FHashFit_h1PNMNXQR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+    { conflict: FSeatedCombatPlayer: Byte; }
+    { conflict: FCurrentCombatPlayer: Shortint; }
+
+    { conflict: FTurnChangedEvents: TEventList; }
+    { conflict: FDeactivateMapEvents: TEventList; }
+    { conflict: FActivateMapEvents: TEventList; }
+    { conflict: FUnitChangedEvents: TEventList; }
+    { conflict: FMouseOverTargetEvents: TEventList; }
+
+    { conflict: function AddEffect(Effect: Byte): TfxHS; }
+  private FHashFit_h6JSJUKXZ: THashFit; public property HashFit: THashFit read FHashFit_h6JSJUKXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombat (instance size 80, VMT 00413314)
     Inherited combat layout; $4C FHostPlayer. }
@@ -737,13 +737,6 @@ var
   AoWCombatMap: TAoWCombatMap;
 implementation
 uses CombatHex, CombatTE, AoWReg, CombatTerrain, HxBridge, City, CombatRoad, CityWall, CombatFire;
-
-
-
-
-
-
-
 
 
 
@@ -2307,32 +2300,39 @@ begin
   AoWHSMap.FTokenManager.TokenExecuter.ActivateTC(FCurrentPlayer);
   if FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer = 0 then
     ShowMessage(TranslateRStr(IndRStr) + ' ' + TranslateRStr(BeginRoundRStr))
-  else ShowMessage(TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer).FPlayerRace]) + ' ' +
-    TranslateRStr(BeginRoundRStr));
+  else
+    ShowMessage(TranslateRStr(RaceNamesPluralRStr[AoWHSMap.FPlayers.GetPlayers(FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer).FPlayerRace])
+      + ' ' + TranslateRStr(BeginRoundRStr));
   if AoWHSMap.FPlayers.GetPlayers(FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer).FPlayerType = ptHuman then
-    if AoWHSMap.FPlayerCommunicator.PCC.GetPlayers(FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer).ConnectionMode <> cmRemote then begin
+    if AoWHSMap.FPlayerCommunicator.PCC.GetPlayers(FPlayers.GetPlayers(FCurrentCombatPlayer).FPlayer).ConnectionMode
+      <> cmRemote then
+    begin
       SetSeatedCombatPlayer(FCurrentCombatPlayer);
-      if FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX = 0 then begin
+      if FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX = 0 then
+      begin
         U := GetNextUnit(nil, True, True);
-        if U <> nil then begin
+        if U <> nil then
+        begin
           FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX := U.FUnitHS.GetXhx;
           FPlayers.GetPlayers(FCurrentCombatPlayer).FLastY := U.FUnitHS.GetYhx;
           if FExplorationEnabled then
             for I := 0 to FPlayers.GetCount - 1 do
-              if FCurrentCombatPlayer <> I then begin
+              if FCurrentCombatPlayer <> I then
+              begin
                 FPlayers.GetPlayers(I).FLastX := U.FUnitHS.GetXhx;
                 FPlayers.GetPlayers(I).FLastY := U.FUnitHS.GetYhx;
               end;
         end;
       end;
-      CenterViewTo(FPlayers.GetPlayers(FSeatedCombatPlayer).FLastX, FPlayers.GetPlayers(FSeatedCombatPlayer).FLastY, 0);
+      CenterViewTo(FPlayers.GetPlayers(FSeatedCombatPlayer).FLastX,
+        FPlayers.GetPlayers(FSeatedCombatPlayer).FLastY, 0);
     end;
   PlaySample('Sfx\Events\NewEvent.wav');
   InitMsg(Msg, $20021001, Self);
   SendMsg(Msg, Self);
   if FExplorationEnabled then TriggerMapChangedEvent(Rect(0, 0, 65, 58), 0);
   FUnitSelection.Unselect;
-  FChangeTurnEvents.TriggerNotifyEvents(TObject(Integer(FCurrentCombatPlayer)));
+  FChangeTurnEvents.TriggerNotifyEvents(TObject(FCurrentCombatPlayer));
 end;
 
 procedure TAoWCombatMap.DrawDynamicScene(var SD: TSurfaceDesc);

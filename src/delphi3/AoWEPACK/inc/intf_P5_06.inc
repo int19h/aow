@@ -211,11 +211,11 @@
     FLocation: TXYL; { $24 }
     FMovePoints, FTransporterID: Integer; { $28/$2C }
     FMovepath: TMovepath; { $30 }
-    destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-  private FHashFit_h0QZOVWPJ: THashFit; public property HashFit: THashFit read FHashFit_h0QZOVWPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  private FHashFit_h8TMOOXMY: THashFit; public property HashFit: THashFit read FHashFit_h8TMOOXMY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMoveTargetList: instance size $0C; $08 reference children. }
   TMoveTargetList = class(TEReferenceNode)

@@ -59,7 +59,7 @@ end;
 
 procedure TPlayerComboBox.SetPlayerIndex(Value: Shortint);
 begin
-  ItemIndex := Items.IndexOfObject(TObject(Integer(Value)));
+  ItemIndex := Items.IndexOfObject(TObject(Value));
   if (ItemIndex = -1) and (Items.Count <> 0) then ItemIndex := 0;
   if ItemIndex <> -1 then FPlayerIndex := Shortint(Items.Objects[ItemIndex])
   else FPlayerIndex := -1;

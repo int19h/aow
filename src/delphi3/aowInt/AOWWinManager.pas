@@ -206,7 +206,7 @@ var
   I: Integer;
   C: TAoWComponent;
   R: TRect;
-begin { Tried Self identity, receiver scope and local/field staging; register/stack allocation still differs. }
+begin
   if FValid and FVisible then
     if (Sender = nil) or ((Sender <> nil) and (Sender is TAOWWindowControl) and
       (TAoWComponent(FChildren[Index]).FPriority >= FOverlayPriority)) then

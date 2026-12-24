@@ -97,7 +97,7 @@ begin
     UnitWindow.UnitWin.Visible := False;
   end;
   Done := FDone;
-  Event := FJoinEvent; Event := Event; Event := Event; Event := Event;
+  Event := FJoinEvent;
   FDone := nil;
   FJoinEvent := nil;
   if Assigned(Done) then Done(Event);
@@ -266,12 +266,12 @@ begin
   end;
 end;
 
-procedure THeroJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); var D: Pointer;
-begin D := @Button; repeat Sender := Sender; Sender := Sender; until True; { K80 and K87 keep Button on the stack and copy Sender for Tag. }
+procedure THeroJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
   if ValidateJoin then
-    if TAoWComponent(Integer(Sender) + 0).Tag < FUnits.GetCount then
+    if TAoWComponent(Sender).Tag < FUnits.GetCount then
     begin
-      General.FSelectedUnit := FUnits.GetUnit(TAoWComponent(Integer(Sender) + 0).Tag);
+      General.FSelectedUnit := FUnits.GetUnit(TAoWComponent(Sender).Tag);
       if Button = mbLeft then
       begin
         FDetailsOpen := True;
@@ -290,7 +290,6 @@ procedure THeroJoinDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
-
 
 
 end.

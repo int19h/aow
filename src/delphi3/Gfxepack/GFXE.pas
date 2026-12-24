@@ -7578,6 +7578,7 @@ var
   IH: TBitmapInfoHeader;
   Pal: array[0..255] of TRGBQuad;
   F: file; JAddress, DAddress: Pointer;
+{ JAddress and DAddress are not used; they only set the stack and register use. }
 begin JAddress := @J; DAddress := @D;
   try
     Result := GFXE_OK;
@@ -7872,7 +7873,6 @@ class function TBMPImageFile.CreateSurface(const FileName: string): TSurface;
 begin
   Result := CreateSurfaceFromBMP(FileName);
 end;
-
 class function TBMPImageFile.LoadToSurfaceDesc(const FileName: string; var SD: TSurfaceDesc; X, Y: Integer): HResult;
 begin
   Result := LoadBMP(FileName, SD, X, Y);

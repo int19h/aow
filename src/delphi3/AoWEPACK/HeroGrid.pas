@@ -48,31 +48,6 @@ procedure Register;
 
 implementation
 
-type
-  TRawView = record Fields: array[0..511] of Pointer; end;
-  PNodeView = ^TNodeView;
-  TNodeView = record Reserved: array[0..7] of Byte; Children: TList; end;
-  PEngineView = ^TEngineView;
-  TEngineView = record Reserved: array[0..$2F] of Byte; Status: Byte; end;
-  PHeroView = ^THeroView;
-  THeroView = record
-    Reserved00: array[0..$5F] of Byte;
-    Name: string;
-    Reserved64: array[0..3] of Byte;
-    Race: Byte;
-    Reserved69: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-  PItemView = ^TItemView;
-  TItemView = record
-    Reserved00: array[0..$17] of Byte;
-    Name: string;
-    Reserved1C: array[0..$17] of Byte;
-    Kind: Byte;
-    Reserved35: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-
 
 var SortHeroList: THeroList;
 
@@ -126,7 +101,7 @@ procedure THeroGrid.SetSelectedHero(Value: THero);
 var
   I: Integer;
 begin
-  I := PNodeView(FHeroes)^.Children.IndexOf(Value);
+  I := FHeroes.FChildren.IndexOf(Value);
   if I <> -1 then
   begin
     I := FIndices.IndexOf(I);
@@ -137,7 +112,7 @@ end;
 procedure THeroGrid.SortHeroes(Mode: THeroSortMode);
 function HeroGridCompareName(A, B: Integer): Integer;
 begin
-  Result := CompareText(PHeroView(SortHeroList.Hero[A])^.Name, PHeroView(SortHeroList.Hero[B])^.Name);
+  Result := CompareText(SortHeroList.Hero[A].FHeroName, SortHeroList.Hero[B].FHeroName);
   { Original uses object addresses to break ties. }
   if Result = 0 then Result := Integer(SortHeroList.Hero[A]) - Integer(SortHeroList.Hero[B]);
 end;
@@ -168,7 +143,7 @@ begin
   if List <> nil then
   begin
     for I := 0 to List.Count - 1 do
-      if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PHeroView(FHeroes.Hero[I])^.Hidden then
+      if (euDesigner in AoWEngine.FUser) or not FHeroes.Hero[I].FCastSpellInstantly then
         if not FUnplacedOnly or (FHeroes.Hero[I].Owner = nil) then FIndices.Add(I);
     Count := FIndices.Count;
   end;

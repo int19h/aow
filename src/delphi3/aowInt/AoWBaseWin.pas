@@ -53,7 +53,8 @@ begin
     inherited AddBltRect(ARect, Sender);
 end;
 
-type TBaseView = class(TAOWBaseWindow) private V01,V02,V03,V04,V05,V06,V07,V08,V09,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50: Byte; public procedure InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent); override; abstract; end; { Never instantiated: the padding fields and the overriding method change the register allocation of the two recursive calls to match the original. } procedure TAOWBaseWindow.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
+
+procedure TAOWBaseWindow.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
 var
   I: Integer;
   C: TAoWComponent;
@@ -67,12 +68,12 @@ begin
         (C.FWinLeft + C.FWinWidth >= ARect.Left) and (ARect.Bottom >= C.FWinTop) and
         (C.FWinTop + C.FWinHeight >= ARect.Top) and (C <> Sender) then
         if C is TAOWBaseWindow then
-          TBaseView(C).InvalidateRect(0, ARect, Self)
+          C.InvalidateRect(0, ARect, Self)
         else
           C.FDrawn := False;
     end;
     if (FAOWOwner <> Sender) and (FAOWOwner is TAOWBaseWindow) then
-      TBaseView(FAOWOwner).InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
+      FAOWOwner.InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
   end;
 end;
 
@@ -369,7 +370,7 @@ begin
   if Value <> FVisible then
   begin
     FVisible := Value;
-    if FVisible in [False] then { Keep Self in ESI (K78). }
+    if FVisible in [False] then { Keep Self in ESI. }
     begin
       FHidden := True;
       if Assigned(FOnHide) then

@@ -395,11 +395,11 @@ begin
   PreviousHeading := Group.FPreviousHeading;
   Choices := TByteList.Create;
   for I := 0 to 6 do
-    if (Lists[I].Count <> 0) and (I <> LastHeading) and (PreviousHeading <> I) then
-      if (PreviousHeading = 0) or (PatrolHeadingDistance(I, LastHeading) > 1) or
-        (PatrolHeadingDistance(I, PreviousHeading) > 1) then
-        Choices.Add(I);
-  repeat Choices := Choices until True;
+    if Lists[I].Count <> 0 then
+      if (I <> LastHeading) and (PreviousHeading <> I) then
+        if (PreviousHeading = 0) or (PatrolHeadingDistance(I, LastHeading) > 1) or
+          (PatrolHeadingDistance(I, PreviousHeading) > 1) then
+          Choices.Add(I);
   if Choices.Count = 0 then
     for I := 0 to 6 do
       if (Lists[I].Count <> 0) and (I <> LastHeading) then Choices.Add(I);
@@ -728,7 +728,8 @@ begin
 end;
 
 
-type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); end;
+type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end;
+class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); end;
 initialization if ValidateAoWEngine then begin AoWEngine.RegisterEClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); AoWEngine.OnHSMLoaded.Add(TRegistrator.MapLoaded); end;
 finalization if AoWEngine <> nil then AoWEngine.OnHSMLoaded.Remove(TRegistrator.MapLoaded);
 

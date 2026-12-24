@@ -111,9 +111,9 @@ type THashFit = record end;
     procedure DefineProperties(Filer: TFiler); override;
   public
     constructor Create(AOwner: TComponent); override;
-    destructor Destroy; override;
     function GetModified: Boolean; virtual;
     procedure SetModified(Value: Boolean); virtual;
+    destructor Destroy; override;
     procedure Clear; virtual;
     procedure LoadFromStream(Stream: TStream); virtual;
     procedure SaveToStream(Stream: TStream); virtual;
@@ -170,7 +170,7 @@ type THashFit = record end;
     property LoadOnDemand: Boolean read FLoadOnDemand write SetLoadOnDemand;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property FileName: string read FFileName write SetFileName;
-  private FHashFit_h7JXSKULT: THashFit; public property HashFit: THashFit read FHashFit_h7JXSKULT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  private FHashFit_h6QUJUNPS: THashFit; public property HashFit: THashFit read FHashFit_h6QUJUNPS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageLibrary (instance size 80): the image library component }
   TImageLibrary = class(TCustomImageLibrary)
@@ -785,6 +785,19 @@ type THashFit = record end;
     procedure SetMaxColCount(Value: Integer);
     function GetRowCount: Integer;
     procedure SetRowCount(Value: Integer);
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure SetCount(Value: Integer); virtual;
+    procedure UpdateDimensions; virtual;
+    procedure CutCell; virtual;
+    procedure CopyCell; virtual;
+    procedure DeleteCell; virtual;
+    procedure PasteCell; virtual;
+    procedure InsCell; virtual;
+    procedure DelCell; virtual;
+    function ImageIndex(ACol, ARow: Integer): Integer; virtual;
+    procedure IndexToCell(Index: Integer; var ACol, ARow: Integer); virtual;
+    procedure SelectIndex(Index: Integer);
   protected
     procedure DrawCell(ACol, ARow: Longint; ARect: TRect; AState: TGridDrawState); override;
     function SelectCell(ACol, ARow: Longint): Boolean; override;
@@ -806,23 +819,11 @@ type THashFit = record end;
     property MaxColCount: Integer read FMaxColCount write SetMaxColCount;
     property ShowGridIndex: Boolean read FShowGridIndex write SetShowGridIndex;
   public
-    constructor Create(AOwner: TComponent); override;
-    procedure SetCount(Value: Integer); virtual;
-    procedure UpdateDimensions; virtual;
-    procedure CutCell; virtual;
-    procedure CopyCell; virtual;
-    procedure DeleteCell; virtual;
-    procedure PasteCell; virtual;
-    procedure InsCell; virtual;
-    procedure DelCell; virtual;
-    function ImageIndex(ACol, ARow: Integer): Integer; virtual;
-    procedure IndexToCell(Index: Integer; var ACol, ARow: Integer); virtual;
-    procedure SelectIndex(Index: Integer);
     property Count: Integer read FCount write SetCount; property Selection; { AoWEd 0042D13C }
     property Canvas;
     property Col;
     property Row;
-  private FHashFit_h6LTZOPSV: THashFit; public property HashFit: THashFit read FHashFit_h6LTZOPSV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  private FHashFit_h3SSNPXQX: THashFit; public property HashFit: THashFit read FHashFit_h3SSNPXQX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { ImageLib.TImageDrawGrid (instance size 476) }
   TImageDrawGrid = class(TCustomImageDrawGrid)
@@ -2348,7 +2349,7 @@ procedure TPicture16.ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc);
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin repeat
+begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -2411,7 +2412,7 @@ procedure TPicture16.ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: T
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin repeat
+begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -2510,7 +2511,7 @@ procedure TPicture16.ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc);
 var
   DX, Right, W, H, SX, SY, DY, Bottom: Integer;
   Src, Dst: Pointer;
-begin repeat
+begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DX;
@@ -5783,7 +5784,7 @@ var
   OldColor: TColor;
   Rgn, Rgn2: HRGN;
   DestRect, ClipRect, SrcRect: TRect;
-begin { Tried Canvas/image/count identities; rectangle and dimension registers still differ. }
+begin
   if (Image <> nil) and (Image.FWidth <> 0) and (Image.FHeight <> 0) then
   begin
     W := Image.FWidth;
@@ -6048,6 +6049,7 @@ begin
           DeleteObject(ClipRgn);
           if Selected then
           begin
+            { Runs once; it only sets the register use. }
             if DestRect.Left > Rect.Left then repeat Rect.Left := DestRect.Left until True;
             if DestRect.Right < Rect.Right then repeat Rect.Right := DestRect.Right until True;
             if DestRect.Top > Rect.Top then repeat Rect.Top := DestRect.Top until True;
@@ -6654,12 +6656,12 @@ end;
 procedure TCustomImageDrawGrid.DelCell;
 begin
 end;
-type TGridDimensionsView = class(TCustomImageDrawGrid) public procedure UpdateDimensions; override; abstract; end; { K81: never instantiated; the override gives no Self save }
+
 procedure TCustomImageDrawGrid.SetCount(Value: Integer);
 begin
 
   FCount := Value;
-  TGridDimensionsView(Self).UpdateDimensions;
+  UpdateDimensions;
 end;
 
 procedure TCustomImageDrawGrid.UpdateDimensions;
@@ -6680,13 +6682,13 @@ begin
   ACol := Index mod ColCount;
   ARow := Index div ColCount;
 end;
-type TIndexView = class(TCustomImageDrawGrid) private Pad00, Pad01, Pad02, Pad03, Pad04, Pad05, Pad06, Pad07, Pad08, Pad09, Pad10, Pad11, Pad12, Pad13, Pad14, Pad15, Pad16, Pad17, Pad18, Pad19, Pad20, Pad21, Pad22, Pad23, Pad24, Pad25, Pad26, Pad27, Pad28, Pad29, Pad30, Pad31, Pad32, Pad33, Pad34, Pad35, Pad36, Pad37, Pad38, Pad39, Pad40, Pad41, Pad42, Pad43, Pad44, Pad45, Pad46, Pad47, Pad48, Pad49: Byte; public procedure IndexToCell(Index: Integer; var ACol, ARow: Integer); override; abstract; end; { Padded re-declared override keeps Self in ESI like the original. }
+
 procedure TCustomImageDrawGrid.SelectIndex(Index: Integer);
 var
   ACol, ARow: Integer;
   R: TGridRect;
 begin
-  TIndexView(Self).IndexToCell(Index, ACol, ARow);
+  IndexToCell(Index, ACol, ARow);
   if SelectCell(ACol, ARow) then
   begin
     R.Left := ACol;
@@ -6853,7 +6855,7 @@ begin
   begin
 
     L := TCustomImageLibrary.Create(nil);
-    try T := 0; { K86: unused assignment selects EDX for the exception frame. }
+    try T := 0; { Unused assignment selects EDX for the exception frame. }
       FImageLibrary.DisableOnChangeEvent;
       for R := Selection.Top to Selection.Bottom do
         for C := Selection.Left to Selection.Right do
@@ -7420,7 +7422,7 @@ var
   DestX, Right, Bottom: Integer;
   W, H, SrcX, SrcY, DestY: Integer;
   Src: Pointer;
-begin repeat Self := Self;
+begin repeat Self := Self; { Runs once; it only sets the register use. }
   DestX := X + FXshift;
   W := FDataWidth;
   Right := FDataWidth + DestX;
@@ -9765,13 +9767,13 @@ begin
   while (FCount > 0) and (Get(FCount - 1) = nil) do Dec(FCount);
   Result := FCount;
 end;
-type TModView = class(TCustomImageLibrary) public procedure SetModified(Value: Boolean); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the same SetModified call }
+
 procedure TCustomImageLibrary.DeleteItem(Index: Integer);
 begin
   Move(FImages^[Index + 1], FImages^[Index], (FCount - Index - 1) * SizeOf(TImageItem));
   FillChar(FImages^[FCount - 1], SizeOf(TImageItem), 0);
   Dec(FCount);
-  TModView(Self).SetModified(True);
+  SetModified(True);
 end;
 
 procedure TCustomImageLibrary.InsertItem(Index: Integer);
@@ -10364,7 +10366,9 @@ var
   Node: TImageNode;
 begin
   if Index < FCount then
-    begin Old := FImages^[Index].Image; Old := Old end
+  begin
+    Old := FImages^[Index].Image;
+  end
   else
     Old := nil;
   if Old <> nil then
@@ -10375,7 +10379,7 @@ begin
       if (SubIndex >= 0) and (SubIndex < Node.FCount) then
       begin
         Old := Node.FImages^[SubIndex];
-        if Old <> nil then TObject(Old).Destroy;
+        if Old <> nil then Old.Destroy;
         Node.FImages^[SubIndex] := Image;
         Image.SetOwner(Self);
         SetModified(True);

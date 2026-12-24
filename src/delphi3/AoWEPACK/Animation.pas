@@ -31,7 +31,6 @@ type THashFit = record end;
     FFrameCounter: Integer; { $10 }
     FDimensions: TRect; { $14 }
     FOnShow: TShowAnimationEvent; { $24 }
-    { conflict: FOnShowAnimation: TShowAnimationEvent; }
     FOnNewFrame: TNewFrameAnimationEvent; { $2C }
     FTag: Integer; { $34 }
     FAnimationMap: THSMap; { $38 }
@@ -52,10 +51,10 @@ type THashFit = record end;
     function GetShowPriority: Integer; override;
     procedure Connect; override;
     procedure Disconnect; override;
-    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     function Place(Map: HSEngine.TMapContainer; Xhp, Yhp, Lhx: Integer): Boolean; override;
     procedure Remove; override;
     procedure Activate; override;
+    procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure Deactivate; override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
     procedure Select; override;
@@ -70,7 +69,8 @@ type THashFit = record end;
     procedure DestroyEvent(Sender: TObject);
     procedure NewFrameEvent(Sender: TObject);
     procedure SetDimensions(R: TRect);
-  private FHashFit_h0NSYSUJR: THashFit; public property HashFit: THashFit read FHashFit_h0NSYSUJR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+    { conflict: FOnShowAnimation: TShowAnimationEvent; }
+  private FHashFit_h0NNLXMQP: THashFit; public property HashFit: THashFit read FHashFit_h0NNLXMQP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAnimationTEState = (atIdle, atPlaying, atDone);  { ot=1 }
 

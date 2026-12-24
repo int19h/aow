@@ -3,7 +3,7 @@ program AoW;
 {$APPTYPE GUI}
 {$R '..\..\res\AoW.res'}
 
-{ Unit order from the original image (doc/unit-order.md); form order from the original startup code. }
+{ Unit order from the original image; form order from the original startup code. A plain compile gives a working program with another unit order (doc/unit-order.md). }
 uses
   Windows, Forms, Dialogs, AoWEReg, AoWE, AoWReg, LicenseF, AoWTBWindow, aowTCMapEvents,
   AoWRegistrationDlg, AoWIntroScene, AoWGamePlayDlg, AoWTutorialWin, AoWPasswordDlg, AoWSMTPDlg,

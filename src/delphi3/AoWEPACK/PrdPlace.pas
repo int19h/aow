@@ -181,24 +181,28 @@ begin
   end;
 end;
 
-function TProductionPlaceControl.UnitProduced: Boolean; { One-pass identity loop sets the controller and unit registers. }
-var P: TProductionPlace;
+function TProductionPlaceControl.UnitProduced: Boolean;
+var
+  P: TProductionPlace;
   Enchantment: TUnitEnchantment;
   Log: TProductionPlaceEventLog;
 begin
-  P := FProductionPlace; repeat P := P; P := P; Self := Self; until True; with P do
+  P := FProductionPlace;
+  with P do
   begin
     Result := FSettings.FUnit.Place(Xhx, Yhx, Lhx, FPlayer, [pmScanArea]) <> nil;
-    if Result and (FProductionPlace.GetMagicSphere <> msNone) and FSettings.FUnit.ExpandAbility(155) then
-    begin
-      Enchantment := TUnitEnchantmentAbilityData(FSettings.FUnit.GetAbilityData(155)).FEnchantment;
-      Enchantment.SetUpkeep((FSettings.FUnit.GetUnitLevel + 1) * 2);
-      Enchantment.SetSource(FProductionPlace.FPlayer);
-      Enchantment.FDispelResistance := FSettings.FUnit.GetUnitLevel + 3;
-    end;
+    if Result then
+      if (FProductionPlace.GetMagicSphere <> msNone) and FSettings.FUnit.ExpandAbility(155) then
+      begin
+        Enchantment := TUnitEnchantmentAbilityData(FSettings.FUnit.GetAbilityData(155)).FEnchantment;
+        Enchantment.SetUpkeep((FSettings.FUnit.GetUnitLevel + 1) * 2);
+        Enchantment.SetSource(FProductionPlace.FPlayer);
+        Enchantment.FDispelResistance := FSettings.FUnit.GetUnitLevel + 3;
+      end;
     Log := TProductionPlaceEventLog.Create(nil);
     Log.FPlayer := FPlayer;
-    Log.Text := SysUtils.Format(TranslateRStr(XProducedAtYRStr), [FSettings.FUnit.GetName, FProductionPlace.GetName]);
+    Log.Text := SysUtils.Format(TranslateRStr(XProducedAtYRStr),
+      [FSettings.FUnit.GetName, FProductionPlace.GetName]);
     Log.SetLocation(Xhx, Yhx, Lhx);
     AoWHSMap.FPlayers.GetPlayers(Log.FPlayer).FEventLogbook.AddEvent(Log);
     Log.Release;

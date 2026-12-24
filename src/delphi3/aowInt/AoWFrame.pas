@@ -226,12 +226,11 @@ begin
       FPopupMenu.SetPopupOwner(Self);
       TFramePopupView(FPopupMenu).SetWinLeft(X);
       FPopupMenu.WinTop := Y;
-      Manager := TAOWMenu(Integer(FPopupMenu) + 0).WinManager;
+      Manager := TAOWMenu(FPopupMenu).WinManager;
       if Manager <> nil then
         if FPopupMenu.FHidden then
         begin
-          repeat LeftPos := FPopupMenu.FMenuLeft until True;
-          repeat Manager := Manager until True;
+          LeftPos := FPopupMenu.FMenuLeft;
           if LeftPos + FPopupMenu.FWinWidth > Manager.FWinWidth then
             TFramePopupView(FPopupMenu).SetWinLeft(X - FPopupMenu.FWinWidth);
           if FPopupMenu.FMenuTop + FPopupMenu.FWinHeight > FPopupMenu.WinManager.FWinHeight then
@@ -239,8 +238,7 @@ begin
         end
         else
         begin
-          repeat LeftPos := FPopupMenu.FWinLeft until True;
-          repeat Manager := Manager until True;
+          LeftPos := FPopupMenu.FWinLeft;
           if LeftPos + FPopupMenu.FWinWidth > Manager.FWinWidth then
             TFramePopupView(FPopupMenu).SetWinLeft(X - FPopupMenu.FWinWidth);
           if FPopupMenu.FWinTop + FPopupMenu.FWinHeight > FPopupMenu.WinManager.FWinHeight then

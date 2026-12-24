@@ -91,15 +91,13 @@ function TSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
 begin
   Result := 0;
 end;
-procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); begin
-  with PP4DamageValue(@A3)^ do
-  begin
-    V0 := 0;
-    V1 := 0;
-    V2 := 0;
-    V3 := 0;
-    DamageTypes := [];
-  end;
+procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+begin
+  A3.SourceDamage := 0;
+  A3.SourceCost := 0;
+  A3.TargetDamage := 0;
+  A3.TargetCost := 0;
+  A3.DamageTypes := [];
 end;
 procedure TSpell.CastingDone(Source: TAbstractUnit; Mana: Integer); begin
   if Source is THero then THero(Source).CastingDone(FSpellID, Mana);
@@ -119,8 +117,15 @@ end;
 
 
 
-procedure TSpell.CombatSpellCast(Source: TCombatUnit); var Hero: THeroCastingViewP4; Mana: Integer;
-begin Hero := THeroCastingViewP4(Source.FUnit); Mana := Hero.CastingMana(Self); CombatCastingDone(Source, Mana); end;
+procedure TSpell.CombatSpellCast(Source: TCombatUnit);
+var
+  Hero: THero;
+  Mana: Integer;
+begin
+  Hero := THero(Source.FUnit);
+  Mana := Hero.CastingMana(Self);
+  CombatCastingDone(Source, Mana);
+end;
 procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); var Animation: TImageSequenceAnimation; begin
   if AoWHSMap.Visible(X, Y, Layer, 0) then
   begin
@@ -247,14 +252,16 @@ end;
 
 
 
-function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; var Control: TUnitControlCallViewP4; Source: TAbstractUnit; begin
+function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;
+var
+  Source: TAbstractUnit;
+begin
   inherited Execute(TE);
-  Control := TUnitControlCallViewP4(AoWHSMap.FUnitControl);
-  Source := Control.FindUnit(FEventSourceID);
-  if (Source <> nil) and ((PP4TokenExecuterState(TE)^.ExecuteCount <> 0) or
-    TSpellTECallViewP4(Self).ValidateValue(Source)) then
+  Source := AoWHSMap.FUnitControl.FindUnit(FEventSourceID);
+  if (Source <> nil) and ((TE.ExecuteCount <> 0) or
+    Validate(Source)) then
   begin
-    if TSpellTECallViewP4(Self).ProcessValue(Source, PP4TokenExecuterState(TE)^.ExecuteCount) then
+    if Process(Source, TE.ExecuteCount) then
       Result := erRetry
     else Result := erDone;
   end
@@ -274,13 +281,6 @@ procedure TSpellControl.ReadWrite(Stream: Engine.TEStorageStream); var I: Intege
     if FRegisteredSpells[I] <> nil then Stream.rwEObject(TSpell(FRegisteredSpells[I]), I + 10);
 end;
 function TSpellControl.GetCount: Integer; begin Result := FRegisteredSpells.Count; end;
-
-
-
-
-
-
-
 
 
 
@@ -961,10 +961,10 @@ begin
 end;
 function TUnitSpellCaster.GetRequiredMana: Integer;
 var
-  Hero: THeroCastingViewP4;
+  Hero: THero;
   Mana, Count: Integer;
 begin
-  Hero := THeroCastingViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID));
+  Hero := THero(AoWHSMap.FUnitControl.FindUnit(FCasterSourceID));
   if Hero <> nil then
   begin
     Mana := Hero.CastingMana(TSpellControl(AoWHSSet.FSpellControl).GetSpell(FCasterSpellID));
@@ -977,18 +977,18 @@ begin
 end;
 function TUnitSpellCaster.GetRequiredDays: Integer;
 var
-  Hero: TCastingPointsReturnViewP4;
+  Hero: THero;
   Deficit: Integer;
 begin
-  Hero := TCastingPointsReturnViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID));
-  if (Hero <> nil) and (Hero.CastingPointsMax <> 0) then
+  Hero := THero(AoWHSMap.FUnitControl.FindUnit(FCasterSourceID));
+  if (Hero <> nil) and (Hero.GetCastingPointsMax <> 0) then
   begin
-    Deficit := GetRequiredMana - Hero.CastingPoints;
+    Deficit := GetRequiredMana - Hero.GetCastingPoints;
     if Deficit > 0 then
     begin
-      Result := Deficit div Hero.CastingPointsMax;
+      Result := Deficit div Hero.GetCastingPointsMax;
       { Original bug: the remainder uses current points, not maximum points. }
-      if Deficit mod Hero.CastingPoints <> 0 then
+      if Deficit mod Hero.GetCastingPoints <> 0 then
         Inc(Result);
     end
     else
@@ -1135,7 +1135,7 @@ end;
 
 
 
-function TUnitSpellCaster.Valid: Boolean; { Match: the result cast retains Self before FindUnit. }
+function TUnitSpellCaster.Valid: Boolean;
 { Original 5577A7F0 saves Self in EBX before FindUnit.
   Casting the lookup result through TObject and TAbstractUnit retains that save
   and the original argument order without changing the returned object. }
@@ -1209,8 +1209,9 @@ begin
   end
   else FTargetPlayer := $FF;
 end;
-function TUnitSpellTE.Validate(A1: TAbstractUnit): Boolean; { Tried receiver/parameter casts, Boolean staging and operand order; still differs. }
-var OK: Boolean;
+function TUnitSpellTE.Validate(A1: TAbstractUnit): Boolean;
+var
+  OK: Boolean;
   I: Integer;
   Target: TAbstractUnit;
   X, Y, L, TargetX, TargetY, TargetL: Shortint;
@@ -1226,11 +1227,13 @@ begin
     begin
       Target.GetLocation(TargetX, TargetY, TargetL);
       Result := (Target.GetHitPoints <> 0) and (Byte(Target.FPlayer) = FTargetPlayer);
-      if Result then
-        if TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange <> -1 then
-          begin OK := dHXtoRad(X, Y, TargetX, TargetY) <=
-            TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange; Result := OK end;
-      repeat FTargetUnits.AddUnit(Target) until True;
+      if Result and (TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange <> -1) then
+      begin
+        OK := dHXtoRad(X, Y, TargetX, TargetY) <=
+          TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange;
+        Result := OK;
+      end;
+      FTargetUnits.AddUnit(Target);
     end
     else Result := False;
   end;
@@ -1269,7 +1272,7 @@ begin
   FTargetRange := 0;
 end;
 procedure TUnitSpell.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
-begin repeat
+begin repeat { Runs once; it only sets the register use. }
   inherited GetCombatInfo(Source, Info);
   Info.TargetTypes := [cttFriend];
   Info.Range := -1;
@@ -2773,9 +2776,6 @@ procedure TChangeGlobalMagicTE.ReadWrite(Stream: Engine.TEStorageStream);
 begin inherited ReadWrite(Stream); Stream.rwData(FMode, SizeOf(FMode), 20); Stream.rwByte(FPlayerIndex, 21); Stream.rwInteger(FEnchantmentID, 22); Stream.rwInteger(FValue, 23); end;
 function TChangeGlobalMagicTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult;
 var Success: Boolean; begin inherited Execute(TE); Success := False; case FMode of cgmDispelEnchantment: Success := AoWHSMap.FGlobalMagicControl.ExecuteDispelEnchantment(FPlayerIndex, FEnchantmentID); cgmRemoveEnchantment: Success := AoWHSMap.FGlobalMagicControl.ExecuteRemoveEnchantment(FPlayerIndex, FEnchantmentID); end; if Success then Result := erDone else Result := erDoneHalt; end; { Original road-construction predicate, $55770FF0. }
-
-
-
 
 
 

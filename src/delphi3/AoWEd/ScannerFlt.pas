@@ -133,7 +133,7 @@ end;
 
 
 procedure TScannerFloater.DisplayMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin repeat Sender:=Sender; until True;
+begin repeat Sender:=Sender; until True; { Runs once; it only sets the register use. }
   Manager.CheckMouseDown(Button, Shift, X, Y);
 end;
 
@@ -145,7 +145,7 @@ end;
 
 
 procedure TScannerFloater.DisplayMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin repeat Sender:=Sender; until True;
+begin repeat Sender:=Sender; until True; { Runs once; it only sets the register use. }
   Manager.CheckMouseUp(Button, Shift, X, Y);
 end;
 
@@ -205,7 +205,6 @@ begin
   Scanner.SetObDrawn(False);
   Display.Invalidate;
 end;
-
 
 
 end.

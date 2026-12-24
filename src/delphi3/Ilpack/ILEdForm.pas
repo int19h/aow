@@ -78,10 +78,6 @@ type THashFit = record end;
 
 implementation
 
-type
-  { Access to the protected Canvas of GFXE.TDrawPanel (the original reads its FCanvas; the
-    GFXE source may have declared Canvas public there) }
-  TDrawPanelAccess = class(TDrawPanel);
 
 { TImageLibraryEditor }
 
@@ -181,10 +177,10 @@ var
 begin
   Image := FImageLibrary.GetSafe(ImageSettingsEditor.ImageIndex);
   if Image <> nil then
-    BltLibraryImage(TDrawPanelAccess(ImageTrackerPanel).Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
+    BltLibraryImage(ImageTrackerPanel.Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
       100, 100, clBlack, clBtnFace, True)
   else
-    BltLibraryImage(TDrawPanelAccess(ImageTrackerPanel).Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
+    BltLibraryImage(ImageTrackerPanel.Canvas, Image, R, TBltMode(BltModeBox.ItemIndex + 2),
       100, 100, ImageTrackerPanel.Color, ImageTrackerPanel.Color, False);
 end;
 

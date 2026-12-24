@@ -534,14 +534,11 @@ begin
 end;
 
 procedure TRealmWin.HeroInfoClick;
-var
-  Index: Integer;
 begin
   General.PlayButtonSound(0);
-  Index := T5Name.Selected;
-  if Index <> -1 then
+  if T5Name.Selected <> -1 then
   begin
-    General.FSelectedUnit := THero(T5Health.Items.Objects[Index shl 0]); { evaluate the index before the receiver chain }
+    General.FSelectedUnit := THero(T5Health.Items.Objects[T5Name.Selected]); { evaluate the T5Name.Selected before the receiver chain }
     UnitWindow.ShowUnit;
   end;
 end;
@@ -848,14 +845,12 @@ end;
 
 procedure TRealmWin.T5HeroInfDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc);
 var
-  Index: Integer;
   Hero: THero;
   R: TRect;
 begin
-  Index := T5Name.Selected;
-  if Index > -1 then
+  if T5Name.Selected > -1 then
   begin
-    Hero := THero(T5Health.Items.Objects[Index shl 0]);
+    Hero := THero(T5Health.Items.Objects[T5Name.Selected]);
     R := Rect(T5HeroInf.WinLeft + 1, T5HeroInf.WinTop + 1,
       T5HeroInf.WinLeft + T5HeroInf.WinWidth - 1,
       T5HeroInf.WinTop + T5HeroInf.WinHeight - 1);

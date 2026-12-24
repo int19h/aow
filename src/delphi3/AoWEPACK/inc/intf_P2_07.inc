@@ -126,11 +126,6 @@
     function GetAbilityEnabled(AbilityID: Integer): Boolean; override;
     function GetAbilitySet(AbilityID: Integer): Boolean; override;
     function GetAbilityName(AbilityID: Integer): string; override;
-    function GetAbilityOwner(AbilityID: Integer): TAbilityOwner; override;
-    function GetAbilityCount: Integer; override;
-    function GetExperience: Integer; override;
-    procedure SetExperience(Value: Integer); override;
-    function GetNextLevelExperience: Integer; override;
     function GetDescription: TStrings; override;
     procedure SetPlayer(Player: Shortint); override;
     function GetObtainValue: Integer; override;
@@ -145,6 +140,11 @@
     procedure Animate; override;
     function GetNickname: string; virtual; { $1B8 }
     procedure SetNickname(Value: string); virtual; { $1BC }
+    function GetAbilityOwner(AbilityID: Integer): TAbilityOwner; override;
+    function GetAbilityCount: Integer; override;
+    function GetExperience: Integer; override;
+    procedure SetExperience(Value: Integer); override;
+    function GetNextLevelExperience: Integer; override;
     procedure SetHeroResourceIndex(Value: Integer); virtual;  { $1C0 }
     procedure EditDropMsg(var Msg: TEMsg); virtual;  { $1C4 }
     function GetLibraryName: string;
@@ -194,7 +194,6 @@
     function ExecuteSwapItem(ItemID1, ItemID2: Integer): Boolean;
     function AutoPlaceItem(Item: TItem): Boolean;
     function ExecutePlaceItem(ItemID: Integer; Position: THeroItemPosition): Boolean;
-    { conflict: procedure ExecutePlaceItem(ItemID: Integer; Position: THeroItemPosition); }
     function ExecuteStartCasting(SpellID: Integer): Boolean;
     procedure RemoveCastingReadyEventLog;
     function ExecuteCancelCasting: Boolean;
@@ -210,6 +209,7 @@
     function CanCastCombatSpell(SpellID: Integer; var Reason: string): Boolean;
     function CastCombatSpell(SpellID: Integer; var Reason: string): Boolean;
     function CancelCasting: Boolean;
+    { conflict: procedure ExecutePlaceItem(ItemID: Integer; Position: THeroItemPosition); }
   end;
 
   { TLeader (instance size 164, VMT 55712238): +9C FSpherePicksMax; +A0 FSpheres. }

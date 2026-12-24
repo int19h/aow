@@ -37,41 +37,6 @@ procedure Register;
 
 implementation
 
-type
-  TGridMapView = class(TObject)
-    Reserved04: array[4..$F3] of Byte;
-    ItemControl: TItemControl;
-    HeroControl: THeroControl;
-    ReservedFC: array[$FC..$13F] of Byte;
-    Players: TPlayerList;
-    Reserved144: array[$144..$17B] of Byte;
-    LeaderEvent: TEventList;
-  end;
-  TRawView = record Fields: array[0..511] of Pointer; end;
-  PNodeView = ^TNodeView;
-  TNodeView = record Reserved: array[0..7] of Byte; Children: TList; end;
-  PEngineView = ^TEngineView;
-  TEngineView = record Reserved: array[0..$2F] of Byte; Status: Byte; end;
-  PHeroView = ^THeroView;
-  THeroView = record
-    Reserved00: array[0..$5F] of Byte;
-    Name: string;
-    Reserved64: array[0..3] of Byte;
-    Race: Byte;
-    Reserved69: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-  PItemView = ^TItemView;
-  TItemView = record
-    Reserved00: array[0..$17] of Byte;
-    Name: string;
-    Reserved1C: array[0..$17] of Byte;
-    Kind: Byte;
-    Reserved35: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-
-
 
 constructor TLeaderGrid.Create(AOwner: Classes.TComponent);
 begin
@@ -99,9 +64,9 @@ procedure TLeaderGrid.SetAoWHSMap(Value: TAoWHSMap);
 begin
   if Value <> FMap then
   begin
-    if FMap <> nil then TEventList(TGridMapView(FMap).LeaderEvent).Remove(LeadersUpdated);
+    if FMap <> nil then TEventList(FMap.FOnLeaderChanged).Remove(LeadersUpdated);
     FMap := Value;
-    if FMap <> nil then TEventList(TGridMapView(FMap).LeaderEvent).Add(LeadersUpdated);
+    if FMap <> nil then TEventList(FMap.FOnLeaderChanged).Add(LeadersUpdated);
     Invalidate;
   end;
 end;
@@ -111,8 +76,8 @@ var
   Map: TAoWHSMap;
 begin
   Map := FMap;
-  if (Map <> nil) and (Player > 0) and (TPlayerList(TRawView(Pointer(Map)^).Fields[$140 div 4]).Count > Player) then
-    Result := TLeader(TRawView(Pointer(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).GetPlayers(Player))^).Fields[$D4 div 4])
+  if (Map <> nil) and (Player > 0) and (Map.FPlayers.Count > Player) then
+    Result := FMap.FPlayers.GetPlayers(Player).FLeader
   else Result := nil;
 end;
 
@@ -122,8 +87,8 @@ var
 begin
   Player := ImageIndex(Col, Row) + 1;
   { Original dereferences FMap without a nil check. }
-  if Player < TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).Count then
-    Result := TLeader(TRawView(Pointer(TPlayerList(TRawView(Pointer(FMap)^).Fields[$140 div 4]).GetPlayers(Player))^).Fields[$D4 div 4])
+  if Player < FMap.FPlayers.Count then
+    Result := FMap.FPlayers.GetPlayers(Player).FLeader
   else Result := nil;
 end;
 
@@ -133,12 +98,12 @@ var
 begin
   if FMap <> nil then
   begin
-    I := (TGridMapView(FMap).Players).RaceToPlayer(PHeroView(Value)^.Race);
+    I := FMap.FPlayers.RaceToPlayer(Value.FRace);
     if I <> -1 then SelectIndex(I - 1);
   end;
 end;
 
-procedure TLeaderGrid.DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; AState: Grids.TGridDrawState); { Match: Image, height and race occupy the original local slots. }
+procedure TLeaderGrid.DrawCell(ACol, ARow: Longint; ARect: Windows.TRect; AState: Grids.TGridDrawState);
 var
   Player: Integer;
   Image: TLibraryImage; H, Race: Integer;

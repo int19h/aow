@@ -1089,7 +1089,7 @@ end;
 
 procedure TDispelMagic.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
 { conflict: procedure TDispelMagic.GetCombatInfo(Source: TCombatObject; var Info: TSpellCombatInfo); }
-begin repeat Self := Self;
+begin repeat Self := Self; { Runs once; it only sets the register use. }
   inherited;
   Info.TargetTypes := [cttFriend, cttEnemy];
 until True; end;

@@ -74,8 +74,6 @@ type
   TTeleportMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
 
 
-
-
 constructor TTeleport.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -196,20 +194,13 @@ begin
 end;
 
 
-
-
-
-
-
 function TTeleport.Teleport(Player: Shortint): Boolean;
 var
-  D: Pointer;
   ArmyHS: TArmyHS;
   Path: TMovepath;
   Field: TAoWMapField;
   Event: TTokenEvent;
 begin
-  D := @Player;
   if CanTeleport(Player) then
   begin
     ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
@@ -219,11 +210,12 @@ begin
       Path := TMovepath.Create;
       Path.AddXYL(FDestinationX, FDestinationY, FDestinationL);
       Path.AddXYL(GetXhx, GetYhx, GetLhx);
-      Field := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(FDestinationX, FDestinationY, FDestinationL));
+      Field := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(FDestinationX, FDestinationY,
+        FDestinationL));
       if (Field.GetMoveAction(ArmyHS.FArmy.FPlayer) <> maAttack) or
         (Field.GetPlayer <= 0) or
         (TPlayerList(AoWE.AoWHSMap.FPlayers).GetDiplomaticRelation(
-          ArmyHS.FArmy.FPlayer, Field.GetPlayer) in [drWar, drUnknown]) then
+        ArmyHS.FArmy.FPlayer, Field.GetPlayer) in [drWar, drUnknown]) then
       begin
         if (Field.GetPlayer > -1) and
           (Field.GetPlayer <> ArmyHS.FArmy.FPlayer) then

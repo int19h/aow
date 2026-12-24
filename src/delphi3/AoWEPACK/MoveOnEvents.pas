@@ -36,11 +36,11 @@ type THashFit = record end;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; override;
     procedure MovedOnTrigger(Player: Shortint); virtual;  { +11C }
-    procedure ArmyPlaced(Army: Pointer); virtual;  { +120 }
+    procedure ArmyPlaced(Army: TArmyHS); virtual;  { +120 }
     function GetTriggerPlayer(Player: Shortint): Boolean;
     procedure SetTriggerPlayer(Player: Shortint; Value: Boolean);
     procedure SetRadius(Value: Byte);
-  private FHashFit_h3ZPNZMRT: THashFit; public property HashFit: THashFit read FHashFit_h3ZPNZMRT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  private FHashFit_h0VXKTZJX: THashFit; public property HashFit: THashFit read FHashFit_h0VXKTZJX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMoveOnEventResource (instance size 52, VMT 557D2BD4) }
   TMoveOnEventResource = class(TMapObjectResource)
@@ -110,21 +110,7 @@ implementation
 type
   PPlayerID = ^Shortint;
   PObjectAddress = ^Integer;
-  PMapView = ^TMapView;
-  TMapView = record
-    Reserved: array[0..$A4] of Byte;
-    SeatedPlayer: Shortint;
-  end;
-  PPlayerView = ^TPlayerView;
-  TPlayerView = record
-    Reserved: array[0..$11] of Byte;
-    ID: Shortint;
-  end;
-  PArmyView = ^TArmyView;
-  TArmyView = record
-    Reserved: array[0..$1B] of Byte;
-    Player: PPlayerView;
-  end;
+
 
 function TMoveOnEvent.CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 begin
@@ -174,12 +160,11 @@ procedure TMoveOnEvent.MovedOnTrigger(Player: Shortint);
 begin
 end;
 
-procedure TMoveOnEvent.ArmyPlaced(Army: Pointer);
+procedure TMoveOnEvent.ArmyPlaced(Army: TArmyHS);
 begin
-  { needs: the army-view player reference at +$1C, player id at +$12 (557D35DA). }
-  if GetTriggerPlayer(TArmyView(Army^).Player^.ID) then
+  if GetTriggerPlayer(Army.FArmy.FPlayer) then
   begin
-    MovedOnTrigger(TArmyView(Army^).Player^.ID);
+    MovedOnTrigger(Army.FArmy.FPlayer);
     if (FTriggerPlayers = 0) and not (msEditting in AoWHSMap.Status) then Destroy;
   end;
 end;
@@ -187,7 +172,7 @@ end;
 procedure TMoveOnEvent.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
   inherited MapFieldMsgProc(Msg);
-  if Msg.MsgID = $1102 then ArmyPlaced(Pointer(Msg.Param[0]));
+  if Msg.MsgID = $1102 then ArmyPlaced(TArmyHS(Msg.Param[0]));
 end;
 
 procedure TMoveOnEvent.Connect;
@@ -286,7 +271,7 @@ end;
 procedure TChangeSongMoveOnEvent.MovedOnTrigger(Player: Shortint);
 begin
   { needs: seated-player field at AoWHSMap +$A5 (557D3878). }
-  if Player = PMapView(AoWHSMap)^.SeatedPlayer then
+  if Player = AoWHSMap.FSeatedPlayer then
     if CompareText(PlayingSongFileName, FSongFileName) <> 0 then
       PlaySongEx(FSongFileName, 2, 0, False);
   SetTriggerPlayer(Player, False);
@@ -315,7 +300,7 @@ end;
 
 procedure TPlaySampleMoveOnEvent.MovedOnTrigger(Player: Shortint);
 begin
-  if Player = PMapView(AoWHSMap)^.SeatedPlayer then PlaySample(FSampleFileName);
+  if Player = AoWHSMap.FSeatedPlayer then PlaySample(FSampleFileName);
   SetTriggerPlayer(Player, False);
 end;
 
@@ -356,7 +341,7 @@ procedure TShowMessageMoveOnEvent.MovedOnTrigger(Player: Shortint);
 var
   Log: TShowMessageEventLog;
 begin
-  if PMapView(AoWHSMap)^.SeatedPlayer = Player then
+  if AoWHSMap.FSeatedPlayer = Player then
   begin
     Log := TShowMessageEventLog.Create(nil);
     Log.FMessage.Text := FMessage.Text;

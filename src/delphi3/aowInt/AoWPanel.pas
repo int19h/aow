@@ -78,10 +78,10 @@ begin
   inherited SetOwner(Value);
   FAOWWindow := TAOWBaseWindow(FAOWOwner);
 end;
-{ Implementation-only view of the owner for the forwarded blit call; never instantiated. } type TOwnerBltView = class(TAoWComponent) public procedure AddBltRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
+
 procedure TAOWPanel.AddBltRect(var ARect: TRect; Sender: TAoWComponent);
 begin
-  TOwnerBltView(FAOWOwner).AddBltRect(ARect, Self);
+  FAOWOwner.AddBltRect(ARect, Self);
 end;
 
 procedure TAOWPanel.AddDrawRect(var ARect: TRect; Sender: TAoWComponent);
@@ -91,7 +91,7 @@ begin
   if FWindowType <> winBlank then
     inherited AddDrawRect(ARect, Sender);
 end;
-type TPanelOwnerView = class(TAOWBaseWindow) private F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50: Byte; public procedure InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
+
 { InvalidateRect: the controls from Index on that ARect touches are redrawn (windows are asked to
   invalidate the rectangle themselves), then the windows above the panel in its owner }
 procedure TAOWPanel.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
@@ -100,7 +100,7 @@ var
   OldLeft, OldTop: Integer;
   C: TAoWComponent;
   R: TRect;
-begin { The owner call goes through a view with 50 fields before its override }
+begin
   if FValid and FVisible and (FWindowType <> winBlank) then
     AddDrawRect(ARect, Sender);
   OldLeft := FWinLeft;
@@ -130,7 +130,7 @@ begin { The owner call goes through a view with 50 fields before its override }
         end;
   end;
   if FAOWOwner <> Sender then
-    TPanelOwnerView(FAOWOwner).InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
+    FAOWOwner.InvalidateRect(FAOWOwner.FChildren.IndexOf(Self) + 1, ARect, Self);
   FWinLeft := OldLeft;
   FWinTop := OldTop;
 end;
@@ -193,7 +193,7 @@ begin
   if Value <> FVisible then
   begin
     FVisible := Value;
-    if FVisible in [False] then { Keep Self in ESI (K78). }
+    if FVisible in [False] then { Keep Self in ESI. }
     begin
       FHidden := True;
       if Assigned(FOnHide) then
@@ -334,7 +334,7 @@ procedure TAOWPanel.Update;
 var
   I: Integer;
   R: TRect;
-begin repeat { the whole body sits in a one-pass repeat }
+begin
   if FVisible then
   begin
     FOrgLeft := FWinLeft;
@@ -383,8 +383,8 @@ begin repeat { the whole body sits in a one-pass repeat }
   FSurfaceValid := FDrawn;
   FDrawn := False;
   FRedraw := True;
- until True; end;
-type TPanelBltView = class(TAoWComponent) public procedure AddBltRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
+end;
+
 { Draw: the background (redrawn only in the dirty rectangles once the surface is valid), then
   the controls that need it; the rectangles of redrawn controls are passed on to the controls
   above them and blitted }
@@ -417,10 +417,9 @@ var
       end;
       BltRect := Rect(SurfDesc.ClipRect.Left, SurfDesc.ClipRect.Top, SurfDesc.ClipRect.Right,
         SurfDesc.ClipRect.Bottom);
-      TPanelBltView(FAOWOwner).AddBltRect(BltRect, Self);
+      FAOWOwner.AddBltRect(BltRect, Self);
     end;
   end;
-
 begin
   try
     if FValid and FVisible then
@@ -441,18 +440,18 @@ begin
         SurfDesc.ClipRect.Bottom := FWinTop + FWinHeight;
       if FSurfaceValid then
         for J := 0 to FDrawCount - 1 do
-          begin
-            D := FDrawList[J];
-            OldClip := SurfDesc.ClipRect;
-            SurfDesc.ClipRect := Rect(D.R.Left, D.R.Top, D.R.Right + 1, D.R.Bottom + 1);
-            DrawBack;
-            SurfDesc.ClipRect := OldClip;
-            FWinLeft := FOrgLeft;
-            FWinTop := FOrgTop;
-            InvalidateRect(0, D.R, D.Owner);
-            Inc(FWinLeft, FAOWWindow.FWinLeft);
-            Inc(FWinTop, FAOWWindow.FWinTop);
-          end
+        begin
+          D := FDrawList[J];
+          OldClip := SurfDesc.ClipRect;
+          SurfDesc.ClipRect := Rect(D.R.Left, D.R.Top, D.R.Right + 1, D.R.Bottom + 1);
+          DrawBack;
+          SurfDesc.ClipRect := OldClip;
+          FWinLeft := FOrgLeft;
+          FWinTop := FOrgTop;
+          InvalidateRect(0, D.R, D.Owner);
+          Inc(FWinLeft, FAOWWindow.FWinLeft);
+          Inc(FWinTop, FAOWWindow.FWinTop);
+        end
       else
       begin
         DrawBack;

@@ -73,10 +73,8 @@
     FUpdateCount: Integer; { $20 }
     FBuildingPlayer: Shortint; { $24 }
     FBuildingDays: Byte; { $25 }
-    F_Structure_26: array[0..1] of Byte;
     FShadow: TStructureShadow; { $28 }
     FFogged: Boolean; { $2C }
-    F_Structure_2D: array[0..2] of Byte;
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -157,7 +155,9 @@
     function ShowBorderImage(SurfaceDesc: TSurfaceDesc; R: TRect): Boolean;
     function ShowBorderImageDC(DC: HDC; R: TRect): Boolean;
     procedure ShowRazeAnimation(Animation: TAnimation; X, Y: Integer; const SurfaceDesc: TSurfaceDesc);
-  private FHashFit_h5JLRRXSV: THashFit; public property HashFit: THashFit read FHashFit_h5JLRRXSV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+
+
+  private FHashFit_h3VKVPZVY: THashFit; public property HashFit: THashFit read FHashFit_h3VKVPZVY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TStructureControl (instance size 20, VMT 55713E78) }
   TStructureControl = class(TEObject)

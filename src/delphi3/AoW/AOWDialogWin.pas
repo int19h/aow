@@ -61,7 +61,6 @@ implementation
 uses Windows, AoWE, AoWTC, City, AoWWinMan, AoWUnitWindow, aowMapEvents, AoWSendEmailGameDlg, AoWPasswordDlg, AoWWorldMap;
 
 
-
 procedure TDWin.AddDebugMessage(const Text: string);
 begin
   DebugMemo.Items.Add(Text);
@@ -89,7 +88,7 @@ begin
   DebugWin.Visible := False;
 end;
 
-procedure TDWin.yesBtnClick(Sender: TObject); { Tried omit empty default case labels; compare table extent; no exact match. }
+procedure TDWin.yesBtnClick(Sender: TObject);
 var Reason: string; Structure: TStructure;
 begin
   General.PlayButtonSound(0);

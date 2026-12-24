@@ -176,13 +176,13 @@ procedure TPoisonPlant.RestoreTerrain;
 var
   MapF: TMapField;
   OriginalOverlay: Shortint;
-begin repeat { one-pass repeat gives the original register homes }
+begin
   MapF := TMapField(Owner);
   OriginalOverlay := FOriginalOverlay;
   Destroy;
   if OriginalOverlay > 0 then
     AoWHSMap.PlaceTerrain(MapF.Xhx, MapF.Yhx, MapF.Lhx, MapF.TerrainType, OriginalOverlay);
-until True; end;
+end;
 
 procedure TPoisonPlant.NewTurn(Player: Shortint);
 var
@@ -308,7 +308,6 @@ end;
 
 procedure TPoisonPlantSpellTE.CreatePoisonPlant(Source: TAbstractUnit);
 var
-  D: Pointer;
   Twinkle: TTwinkleAnimation;
   Level: TMapLevel;
   Walk: THNWalkData;
@@ -317,7 +316,6 @@ var
   Plant: TPoisonPlant;
   Animation: TImageSequenceAnimation;
 begin
-  D := @Plant;
   with Walk do
   begin
     Level := AoWHSMap.MapContainer.MapLevels[FLocation.L];
@@ -329,32 +327,32 @@ begin
         (Y < Level.Height) then
       begin
         MapF := TAoWMapField(Level.GetField(X, Y));
-        if TGlobalTargetSpell(AoWHSSet.FSpellControl.GetSpell(12)).ValidTargetMapF(MapF) and
-          (MapF.GetArmyHS = nil) then
-        begin
-          MapF.RestoreTerrain;
-          Plant := TPoisonPlant(Resource.CreateResourceUser);
-          Plant.FDaysRemaining := 3 + (AoWHSMap.Random(11) - 5) div 5;
-          Plant.FCasterPlayer := Source.FPlayer;
-          Plant.FOriginalOverlay := MapF.OverlayType;
-          AoWHSMap.ClearTerrain(X, Y, FLocation.L, 0, -1);
-          if AoWHSMap.PlaceHX(Plant, X, Y, FLocation.L) then
+        if TGlobalTargetSpell(AoWHSSet.FSpellControl.GetSpell(12)).ValidTargetMapF(MapF) then
+          if MapF.GetArmyHS = nil then
           begin
-            Plant.FPlantStatus := [ppmHide];
-            Animation := TImageSequenceAnimation.Create(nil);
-            Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(12).FCastImages.ImageSequences[0]);
-            Animation.FOnShow := Plant.ShowSummonAnimation;
-            Animation.FOnNewFrame := Plant.NewFrameSummonAnimation;
-            Animation.FFrameCounter := -AoWHSMap.Random(15);
-            Animation.FAnimationLevel := 27;
-            AoWHSMap.PlaceHX(Animation, X, Y, FLocation.L);
-            Twinkle := TTwinkleAnimation.Create(nil);
-            Twinkle.Setup(AoWHSSet.FSpellControl.GetSpell(2).FCastImages.ImageSequences[0], [],
-              2, 6, Abs(Animation.FFrameCounter + 5), Abs(Animation.FFrameCounter + 5) div 2);
-            AoWHSMap.PlaceHX(Twinkle, X, Y, FLocation.L);
-          end
-          else Plant.Free;
-        end;
+            MapF.RestoreTerrain;
+            Plant := TPoisonPlant(Resource.CreateResourceUser);
+            Plant.FDaysRemaining := 3 + (AoWHSMap.Random(11) - 5) div 5;
+            Plant.FCasterPlayer := Source.FPlayer;
+            Plant.FOriginalOverlay := MapF.OverlayType;
+            AoWHSMap.ClearTerrain(X, Y, FLocation.L, 0, -1);
+            if AoWHSMap.PlaceHX(Plant, X, Y, FLocation.L) then
+            begin
+              Plant.FPlantStatus := [ppmHide];
+              Animation := TImageSequenceAnimation.Create(nil);
+              Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(12).FCastImages.ImageSequences[0]);
+              Animation.FOnShow := Plant.ShowSummonAnimation;
+              Animation.FOnNewFrame := Plant.NewFrameSummonAnimation;
+              Animation.FFrameCounter := -AoWHSMap.Random(15);
+              Animation.FAnimationLevel := 27;
+              AoWHSMap.PlaceHX(Animation, X, Y, FLocation.L);
+              Twinkle := TTwinkleAnimation.Create(nil);
+              Twinkle.Setup(AoWHSSet.FSpellControl.GetSpell(2).FCastImages.ImageSequences[0], [],
+                2, 6, Abs(Animation.FFrameCounter + 5), Abs(Animation.FFrameCounter + 5) div 2);
+              AoWHSMap.PlaceHX(Twinkle, X, Y, FLocation.L);
+            end
+            else Plant.Free;
+          end;
       end;
       WalkToNextHN(Walk);
     end;

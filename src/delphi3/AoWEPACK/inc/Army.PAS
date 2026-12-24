@@ -3189,7 +3189,8 @@ var Army: TEObject; { One slot holds the field, then the child; the double self-
 begin
   if FArmy.CanPlace(Xhx, Yhx, Lhx) then
   begin
-    Army := Map.GetField(Xhx, Yhx, Lhx); repeat Army := Army; Army := Army; until True;
+    Army := Map.GetField(Xhx, Yhx, Lhx);
+    Army := Army;
     Army := TMapField(Army).FindOwnedChild($20217);
     if (Army = nil) or GetEditMode then Result := inherited PlaceHX(Map, Xhx, Yhx, Lhx)
     else Result := False;
@@ -3261,7 +3262,6 @@ begin
     FArmy.GetUnit(FUnitIndex).ShowEx(X - 16, Y - 20, SurfaceDesc, Info);
   end;
 end;
-
 
 
 
@@ -3811,6 +3811,7 @@ begin
       Dec(I);
       Settings := FMoveSettingsList.GetMoveSettings(I);
       with Settings do
+        { The zero only sets the register use. }
         Valid := (TMovepath(Integer(FPath) + 0).Count <> 0) and (FPath[0].X = X) and
           (FPath[0].Y = Y) and (FPath[0].L = L);
     end;
@@ -4159,21 +4160,21 @@ begin
   end;
 end;
 
-procedure TSelectedArmy.ToggleGuard; { Empty repeat loop keeps Army and ArmyHS live in registers so the guard test reads Army. }
-var ArmyHS: TArmyHS; Army: TArmy;
+procedure TSelectedArmy.ToggleGuard;
+var
+  ArmyHS: TArmyHS;
 begin
   ArmyHS := GetArmyHS;
   if (ArmyHS <> nil) and (ArmyHS.FArmy.FPlayer = AoWHSMap.FSeatedPlayer) then
   begin
-    Army := ArmyHS.FArmy; repeat Army := Army; ArmyHS := ArmyHS; until True;
-    if aumGuard in Army.FUserMode then
+    if aumGuard in ArmyHS.FArmy.FUserMode then
     begin
-      Army.FUserMode := ArmyHS.FArmy.FUserMode - [aumGuard];
-      Army.Update;
+      ArmyHS.FArmy.FUserMode := ArmyHS.FArmy.FUserMode - [aumGuard];
+      ArmyHS.FArmy.Update;
     end
     else
     begin
-      Army.FUserMode := ArmyHS.FArmy.FUserMode + [aumGuard];
+      ArmyHS.FArmy.FUserMode := ArmyHS.FArmy.FUserMode + [aumGuard];
       AoWHSMap.SelectNextArmy;
     end;
   end;
@@ -5830,7 +5831,7 @@ begin
   FEmailGames.Free;
   FRegistry.Free;
 end;
-type TDirView = class(TAoWEngine) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public procedure SetStartupDirectory(Value: string); override; abstract; end; { K81: never instantiated; 58 unused byte fields before the override give the original registers for the same calls }
+type TDirView = class(TAoWEngine) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public procedure SetStartupDirectory(Value: string); override; abstract; end; { Never instantiated; 58 unused byte fields before the override give the original registers for the same calls }
 procedure TAoWEngine.UpdateStartupDirectory;
 begin
   if FRegistry.GetStartupDirectory <> '' then TDirView(Self).SetStartupDirectory(FRegistry.GetStartupDirectory)
@@ -6046,7 +6047,6 @@ procedure Register;
 begin
   RegisterComponents('AoWEngine', [TAgeOfWondersEngine]);
 end;
-
 
 
 

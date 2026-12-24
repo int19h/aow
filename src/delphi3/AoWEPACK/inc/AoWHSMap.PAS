@@ -13,10 +13,10 @@ begin
   inherited ReadWrite(Stream);
   Stream.rwStreamProc($14, FShownMessages.LoadFromStream, FShownMessages.SaveToStream);
 end;
-procedure TTutorialControl.ShowMessage(ID: Integer; Immediate, OnceOnly: Boolean); { Match: the addressable event log retains the original Self register. }
+procedure TTutorialControl.ShowMessage(ID: Integer; Immediate, OnceOnly: Boolean);
 var
   Log: TTutorialMessageEventLog; LogAddress: Pointer;
-begin LogAddress := @Log;
+begin LogAddress := @Log; { LogAddress is not used; it only sets the stack and register use. }
   if (AoWHSMap.FGameType = gtTutorial) and (AoWHSMap.FTextControl.FindID(ID) <> nil) then
   begin
     if OnceOnly and (FShownMessages.IndexOf(ID) <> -1) then Exit;
@@ -1173,11 +1173,8 @@ begin
 end;
 
 procedure TAoWHSMapMouse.Move(Shift: Classes.TShiftState; X, Y: Integer);
-var
-  CombatMap: TAbstractAoWCombatMap;
 begin
-  X := X; X := X; Y := Y; Y := Y; Y := Y; CombatMap := AoWHSMap.FCombatMap;
-  if CombatMap <> nil then CombatMap.Mouse.Move(Shift, X, Y)
+  if AoWHSMap.FCombatMap <> nil then AoWHSMap.FCombatMap.Mouse.Move(Shift, X, Y)
   else inherited Move(Shift, X, Y);
 end;
 
@@ -1643,14 +1640,13 @@ begin
     if not Result then WalkToNextHN(Walk);
   end;
 end;
-type { K81: implementation-only view for the MakeVisible call; never instantiated. } TVisibleView20 = class(TAoWHSMap) public procedure MakeVisible(Xhx, Yhx, Lhx, Radius: Integer); override; abstract; end;
+
 function TAoWHSMap.ValidateTerrainObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean;
 var
   MapLevel: TMapLevel;
   Field: TAoWMapField;
   Walk: THNWalkData;
-  D: Pointer;
-begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy place Result and the walk. }
+begin { Unused address copies and Walk.X in place of a copy place Result and the walk. }
   if FShowIndependentMoves and (Player <> AoWHSMap.FSeatedPlayer) then
   begin
     Result := False;
@@ -1658,7 +1654,6 @@ begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy
     InitHNWalk(Walk, X, Y, 0);
     while (Walk.Radius <= Radius) and not Result do
     begin
-
       if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < MapLevel.Width) and
         (Walk.Y < MapLevel.Height) then
       begin
@@ -1667,18 +1662,17 @@ begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy
       end;
       if not Result then WalkToNextHN(Walk);
     end;
-    if Result then TVisibleView20(Self).MakeVisible(Walk.X, Walk.Y, L, 3);
+    if Result then MakeVisible(Walk.X, Walk.Y, L, 3);
   end
   else Result := False;
 end;
-type { K81: implementation-only view for the MakeVisible call; never instantiated. } TVisibleView19 = class(TAoWHSMap) public procedure MakeVisible(Xhx, Yhx, Lhx, Radius: Integer); override; abstract; end;
+
 function TAoWHSMap.ValidateObservation(Player, X, Y, L: Shortint; Radius: Integer): Boolean;
 var
   MapLevel: TMapLevel;
   Field: TAoWMapField;
   Walk: THNWalkData;
-  D: Pointer;
-begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy place Result and the walk. }
+begin { Unused address copies and Walk.X in place of a copy place Result and the walk. }
   if FShowIndependentMoves and (Player <> AoWHSMap.FSeatedPlayer) then
   begin
     Result := False;
@@ -1686,17 +1680,16 @@ begin D := @Self; D := @X; { Unused address copies and Walk.X in place of a copy
     InitHNWalk(Walk, X, Y, 0);
     while (Walk.Radius <= Radius) and not Result do
     begin
-
       if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < MapLevel.Width) and
         (Walk.Y < MapLevel.Height) then
       begin
         Field := TAoWMapField(MapLevel.GetField(Walk.X, Walk.Y));
         Result := ((WordRec(LongRec(Field.FFieldFlags).Hi).Lo <> 0) or (not AoWHSMap.FFogEnabled)) and
-        (Field.GetExplored(AoWHSMap.FSeatedPlayer) or not AoWHSMap.FExplorationEnabled);
+          (Field.GetExplored(AoWHSMap.FSeatedPlayer) or not AoWHSMap.FExplorationEnabled);
       end;
       if not Result then WalkToNextHN(Walk);
     end;
-    if Result then TVisibleView19(Self).MakeVisible(Walk.X, Walk.Y, L, 3);
+    if Result then MakeVisible(Walk.X, Walk.Y, L, 3);
   end
   else Result := False;
 end;
@@ -1901,14 +1894,12 @@ begin
   FExitEvents.TriggerNotifyEvents(Self);
 end;
 
-type TExitView=class(TPlayerControl) private V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,V31,V32,V33,V34,V35,V36,V37,V38,V39,V40,V41,V42,V43,V44,V45,V46,V47,V48,V49,V50:Byte; public procedure ExitGame(Mode:TExitGameMode; Done:TExitGameCallBack); override; abstract; end; procedure TAoWHSMap.ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack); { Abstract view call and final identity loop keep the allocator order. }
-var
-  PlayerControl: TPlayerControl;
+
+procedure TAoWHSMap.ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack);
 begin
   if not FExitPending then
   begin
-    PlayerControl := FPlayerControl;
-    if PlayerControl <> nil then TExitView(PlayerControl).ExitGame(Mode, Done)
+    if FPlayerControl <> nil then FPlayerControl.ExitGame(Mode, Done)
     else
     begin
       ExecuteExitGame;
@@ -1916,7 +1907,7 @@ begin
     end;
   end
   else if Assigned(Done) then Done(Mode, True);
-repeat Mode:=Mode; Self:=Self; until True; end;
+end;
 
 procedure TAoWHSMap.TriggerEndTurnEvent(Player: Shortint);
 begin
@@ -2085,14 +2076,15 @@ end;
 procedure TAoWHSMap.VerifyAddOnPacks;
 begin end;
 
-{ Abstract view of the map; the call goes through the SendMsg slot declared first. } type TValidateMapView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end; function TAoWHSMap.ValidateMap(Messages: TStrings): Boolean;
+
+function TAoWHSMap.ValidateMap(Messages: TStrings): Boolean;
 var
   Msg: TEMsg;
 begin
   InitMsg(Msg, $20020103, Self);
   Msg.Value := Integer(Messages);
   Msg.Data[0] := 0;
-  TValidateMapView(AoWHSMap).SendMsg(Msg, Self);
+  AoWHSMap.SendMsg(Msg, Self);
   Result := Msg.Data[0] = 0;
   if Result then Messages.Add(TranslateRStr(MapSuccessfullyValidatedRStr))
   else Messages.Add(TranslateRStr(MapValidationFailedRStr));
@@ -2293,7 +2285,7 @@ var
   { One counter serves the level loop and both library loops. }
   Obj: TEObject;
 begin
-  Self := Self; Self := Self; Self := Self; FRaces.Update;
+  Self := Self; Self := Self; Self := Self; FRaces.Update; { The self-assignment only sets the register use. }
   FPlayers.SetNumberOfPlayers(2);
   FPlayers.ValidateRaces(FRaces);
   for I := 0 to MapContainer.LevelCount - 1 do InitializeMapLevel(I);
@@ -2797,7 +2789,7 @@ end;
 procedure TAoWHSMap.UpdateVisibility;
 var
   Msg: TEMsg;
-begin repeat
+begin
   if FUpdateVisibilityLockCount = 0 then
   begin
     if not (msDestroying in Status) then
@@ -2811,7 +2803,7 @@ begin repeat
     FVisibilityChanged := False;
   end
   else FVisibilityChanged := True;
-until True; end;
+end;
 
 
 procedure TAoWHSMap.ResetMapLevels;
@@ -3000,6 +2992,7 @@ var
   Field: TAoWMapField;
   Enemy, Friendly, KeepEnemy, NewFriendly, OldFriendly: Integer; Spill: Pointer;
 begin
+  { Spill is not used; it only sets the stack and register use. }
   Spill := @Friendly; Spill := @Enemy; Msg.MsgID := $1108;
   Msg.Param[0] := Integer(@Info);
   MapLevel := MapContainer.GetMapLevel(L);
@@ -3051,6 +3044,13 @@ end;
 
 
 
+
+
+
+
+
+
+
 procedure TAoWHSMap.UnlockRelationsChanged;
 begin
   Assert(FRelationsChangedLockCount <> 0, 'Invalid MapChanged Lock usage');
@@ -3072,7 +3072,8 @@ end;
 procedure TAoWHSMap.ResetTurnTimer; begin FTurnTimeElapsed := FTurnTime * 1000 * 60; FTurnTimeBeep := 11; FTurnTimerStart := -1; end;
 function TAoWHSMap.GetTurnTimeLeft: Integer; var Time, Left: Integer;
 begin
-  Left := FTurnTimeElapsed; Self := TAoWHSMap(Pointer(Self));
+  Left := FTurnTimeElapsed;
+  Self := TAoWHSMap(Self); { The self-assignment only sets the register use. }
   if FTurnTimerStart <> -1 then
   begin
     Time := GetElapsedMilliSeconds;
@@ -3165,4 +3166,3 @@ function TAoWHSMap.AddEffect(EffectType: TworldFXType): TWorldFXHS; var Effect: 
   DynamicFixedVisibleHS.AddChild(Effect);
   Result := Effect;
 end;
-

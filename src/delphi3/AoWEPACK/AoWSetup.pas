@@ -219,19 +219,19 @@ type
 procedure RegisterSetupClasses(AEngine: TAoWEngine);
 procedure Register;
 implementation
-type
-  TLeaderSetupView = class(TObject)
-    Reserved04: array[4..$B] of Byte;
-    OriginalLeader: TLeader;
-    Options: set of 0..7;
-    Reserved11: array[$11..$13] of Byte;
-    Leader: TLeader;
-    Races: TIntegerList;
-  end;
-  TSetupHeroView = class(TObject)
-    Reserved: array[4..$5F] of Byte;
-    Name: string;
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -772,7 +772,10 @@ begin
   end;
 end;
 function TSetupControl.CustomizeLeaders: Boolean;
-var Found: Boolean; I: Integer; CLC: TCustomizeLeaderControl;
+var
+  Found: Boolean;
+  I: Integer;
+  CLC: TCustomizeLeaderControl;
 begin
   FPhase := spCustomizeLeaders;
   Result := False;
@@ -790,22 +793,23 @@ begin
     CLC := TCustomizeLeaderControl.Create(nil);
     CLC.FSetupControl := Self;
     CLC.FPlayerIndex := I;
-    TLeaderSetupView(CLC).Races.Add(Shortint(FSettings.GetSettings(I).FRace));
-    TLeaderSetupView(CLC).OriginalLeader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine);
-    TLeaderSetupView(CLC).Leader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine);
+    CLC.FItems.Add(Shortint(FSettings.GetSettings(I).FRace));
+    CLC.FLeader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine);
+    CLC.FOriginalLeader.Assign(FSettings.GetSettings(I).FLeader, AoWEngine);
     if GetRemote then
     begin
-      TSetupHeroView(TLeaderSetupView(CLC).OriginalLeader).Name := FRemotePlayer.FName;
-      TSetupHeroView(TLeaderSetupView(CLC).Leader).Name := FRemotePlayer.FName;
+      CLC.FLeader.FHeroName := FRemotePlayer.FName;
+      CLC.FOriginalLeader.FHeroName := FRemotePlayer.FName;
     end;
-    if not FSettings.FLeadersOnMap then TLeaderSetupView(CLC).Options := TLeaderSetupView(CLC).Options - [1];
+    if not FSettings.FLeadersOnMap then CLC.FMode := CLC.FMode - [lsmSettings];
     if Assigned(FOnCustomizeLeader) then
     begin
       FOnCustomizeLeader(Self, CLC);
       Result := True;
     end;
     CLC.Release;
-  end else
+  end
+  else
   begin
     FPhase := spSynchronize;
     if Assigned(FOnSynchronize) then FOnSynchronize(Self);
@@ -938,10 +942,6 @@ begin
     SendHostMessage(3, FRemotePlayer, 0, 0);
   end;
 end;
-
-
-
-
 
 
 

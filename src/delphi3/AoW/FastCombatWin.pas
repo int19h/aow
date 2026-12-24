@@ -292,23 +292,23 @@ begin
   if HasWall(0, 1) then AoWHSSet.FCombatImages[Image + 4].Show(X + 180, Y + 218, Surface);
   if HasWall(0, 6) then AoWHSSet.FCombatImages[Image + 5].Show(X + 180, Y + 218, Surface);
   if HasWall(0, 2) then AoWHSSet.FCombatImages[Image + 5].Show(X + 372, Y + 218, Surface);
-  if HasWall(5, 6) then AoWHSSet.FCombatImages[Image + 3].Show(X + 0, Y + 275, Surface);
+  if HasWall(5, 6) then AoWHSSet.FCombatImages[Image + 3].Show(X, Y + 275, Surface);
   if HasWall(2, 3) then AoWHSSet.FCombatImages[Image + 2].Show(X + 374, Y + 275, Surface);
   if HasWall(0, 5) then AoWHSSet.FCombatImages[Image + 5].Show(X + 180, Y + 275, Surface);
   if HasWall(0, 3) then AoWHSSet.FCombatImages[Image + 5].Show(X + 372, Y + 275, Surface);
   if HasWall(0, 4) then AoWHSSet.FCombatImages[Image + 4].Show(X + 180, Y + 332, Surface);
   if HasWall(4, 5) then AoWHSSet.FCombatImages[Image + 1].Show(X + 180, Y + 342, Surface);
   if HasWall(4, 3) then AoWHSSet.FCombatImages[Image + 1].Show(X + 372, Y + 342, Surface);
-
   with FViewer.FCombat.FCombatData do
     if FWallType <> 0 then
     begin
       Wall := FWall;
       if Wall <> nil then
       begin
-      if HasWall(0, 4) then
-        ShowHitPcnt(X + 250, Y + 332 - 45, Surface, HitPointsToHitPcnt(Wall.GetHitPoints, Wall.GetHits))
-      else ShowHitPcnt(X + 250, Y + 218 - 45, Surface, HitPointsToHitPcnt(Wall.GetHitPoints, Wall.GetHits));
+        if HasWall(0, 4) then
+          ShowHitPcnt(X + 250, Y + 332 - 45, Surface, HitPointsToHitPcnt(Wall.GetHitPoints, Wall.GetHits))
+        else
+          ShowHitPcnt(X + 250, Y + 218 - 45, Surface, HitPointsToHitPcnt(Wall.GetHitPoints, Wall.GetHits));
       end;
     end;
 end;
@@ -418,15 +418,12 @@ begin
 end;
 
 procedure TFastCombatWindow.FinalViewClick;
-var
-  Viewer: TCombatViewer;
-begin Self := TFastCombatWindow(Pointer(Self));
+begin
   General.PlayButtonSound(0);
-  Viewer := FViewer;
-  if (Viewer <> nil) and (vsInitialized in Viewer.FStatus) then
+  if (FViewer <> nil) and (vsInitialized in FViewer.FStatus) then
   begin
-    Viewer.SetPosition(Viewer.GetEndPosition + 1);
-      SetPhase(3);
+    FViewer.SetPosition(FViewer.GetEndPosition + 1);
+    SetPhase(3);
   end;
 end;
 
@@ -491,23 +488,29 @@ begin
     RShieldUser.FDrawn := False;
   end;
 end;
-{ Implementation-only view of a shield image for the draw calls; never instantiated, fields never accessed. } type TShieldView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50:Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end;
+
 procedure TFastCombatWindow.LShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
-var S: TAoWComponent; begin S := Sender;
+var
+  S: TAoWComponent;
+begin
+  S := Sender;
   if FLeftOpacity = 100 then
-    TShieldView(IntGfxMod.Shields[FLeftShield]).Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
+    IntGfxMod.Shields[FLeftShield].Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
   else
-    TShieldView(IntGfxMod.Shields[FLeftShield]).ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface,
-      AlphaBlendTable.LookupTables[FLeftOpacity]);
+    IntGfxMod.Shields[FLeftShield].ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop,
+      Surface, AlphaBlendTable.LookupTables[FLeftOpacity]);
 end;
 
 procedure TFastCombatWindow.RShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc);
-var S: TAoWComponent; begin S := Sender; repeat S := S; until True;
+var
+  S: TAoWComponent;
+begin
+  S := Sender;
   if FRightOpacity = 100 then
-    TShieldView(IntGfxMod.Shields[FRightShield]).Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
+    IntGfxMod.Shields[FRightShield].Show(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface)
   else
-    TShieldView(IntGfxMod.Shields[FRightShield]).ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop, Surface,
-      AlphaBlendTable.LookupTables[FRightOpacity]);
+    IntGfxMod.Shields[FRightShield].ShowBlended(FCWin.WinLeft + S.WinLeft, FCWin.WinTop + S.WinTop,
+      Surface, AlphaBlendTable.LookupTables[FRightOpacity]);
 end;
 
 procedure TFastCombatWindow.FCWinHide;
@@ -519,37 +522,6 @@ procedure TFastCombatWindow.FCWinKeyDown(Sender: TObject; var Key: Word; Shift: 
 begin
   if (Key = 27) or (Key = 32) then FCWin.Visible := False;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 end.

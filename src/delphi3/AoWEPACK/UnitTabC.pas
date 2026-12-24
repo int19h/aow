@@ -64,9 +64,8 @@ end;
 procedure TUnitTabControl.UnitIndexGridSelectCell(Sender: TObject; ACol, ARow: Longint; var CanSelect: Boolean);
 var
   Index: Integer;
-  { One-pass identity loop sets the grid and list registers. }
 begin
-  Index := FUnitIndexGrid.ImageIndex(ACol, ARow); repeat Index := Index; Self := Self; Self := Self; until True;
+  Index := FUnitIndexGrid.ImageIndex(ACol, ARow);
   FUnitIndexGrid.SelectionEnabled := True;
   if FUnitIndexGrid.FUnitIndexList <> nil then
     FSelectionControl.SetSelectedUnitIndex(FUnitIndexGrid.FUnitIndexList[Index]);

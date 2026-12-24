@@ -588,7 +588,7 @@ begin
   Stream.rwInteger(FSpellID, 24);
 end;
 
-procedure TMultiTargetCombatSpellCA.Execute(A1: TCombat); { Match: the result cast retains the combat parameter before lookup. }
+procedure TMultiTargetCombatSpellCA.Execute(A1: TCombat);
 var
   Source: TCombatObject;
 begin

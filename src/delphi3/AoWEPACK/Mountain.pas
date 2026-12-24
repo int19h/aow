@@ -95,8 +95,6 @@ type
   TLocation = packed record X, Y, Layer, Reserved: Shortint end;
 
 
-
-
 class function TMountainMO.ClassID: Integer;
 begin Result := $20168; end;
 
@@ -189,13 +187,13 @@ procedure TRaisedMountain.RestoreTerrain;
 var
   Field: TMapField;
   Overlay: Shortint;
-begin repeat { one-pass repeat gives the original register homes }
+begin
   Field := TMapField(Owner);
   Overlay := FOriginalOverlay;
   Self.Destroy;
   if Overlay > 0 then
     AoWE.AoWHSMap.PlaceTerrain(Field.Xhx, Field.Yhx, Field.Lhx, Field.TerrainType, Overlay);
-until True; end;
+end;
 
 procedure TRaisedMountain.NewTurn(Player: Shortint);
 begin

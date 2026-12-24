@@ -997,9 +997,10 @@ begin
   Result := (FStructure.GetShowPriority and $03FFFFFF) + $30000000;
 end;
 
-{ Calling ShowShadow through this field-padded subclass keeps ECX in a register instead of spilling it. } type TStructureShadowCall=class(TStructure) private F01,F02,F03,F04,F05,F06,F07,F08,F09,F10,F11,F12,F13,F14,F15,F16,F17,F18,F19,F20,F21,F22,F23,F24,F25,F26,F27,F28,F29,F30,F31,F32,F33,F34,F35,F36,F37,F38,F39,F40,F41,F42,F43,F44,F45,F46,F47,F48,F49,F50: Byte; public procedure ShowShadow(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override; abstract; end; procedure TStructureShadow.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
+
+procedure TStructureShadow.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 begin
-  TStructureShadowCall(FStructure).ShowShadow(XhpSurf, YhpSurf, SurfaceDesc);
+  FStructure.ShowShadow(XhpSurf, YhpSurf, SurfaceDesc);
 end;
 
 class function TStructure.ClassID: Integer;
@@ -1628,7 +1629,7 @@ end;
 
 procedure TStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
-  inherited MsgProc(Msg, Sender); repeat
+  inherited MsgProc(Msg, Sender); repeat { Runs once; it only sets the register use. }
   if Msg.MsgID = $20020001 then NewDay
   else if Msg.MsgID = $20020002 then NewTurn(Shortint(Msg.Value))
   else if Msg.MsgID = $20020006 then SeatedPlayerChanged
@@ -2327,7 +2328,7 @@ end;
 
 procedure TPlayerStructure.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); var ID: Integer;
 begin
-  inherited MsgProc(Msg, Sender); repeat ID := Msg.MsgID; until True;
+  inherited MsgProc(Msg, Sender); repeat ID := Msg.MsgID; until True; { Runs once; it only sets the register use. }
   if ID = $20020005 then
   begin
     if AoWHSMap.FPlayers.GetNumberOfPlayers < FPlayer then SetPlayer(0);
@@ -2533,7 +2534,6 @@ class function TStructureTE.ClassID: Integer;
 begin
   Result := $21110;
 end;
-
 
 
 
@@ -3432,9 +3432,7 @@ begin
   if Result then TMapField(Owner).UpdateMapField;
 end;
 procedure TFire.RemoveFromMap;
-
 begin { Testing Owner directly keeps it in EBX. }
-
   if Owner <> nil then
     with TAoWMapField(Owner) do
     begin
@@ -3715,10 +3713,12 @@ begin
   if tsActivated in FStatus then Deactivate;
 end;
 procedure TTargetSelectionControl.MouseDownEvent(Sender: TObject);
-var First, Mouse: THSMapMouse;
+var
+  First, Mouse: THSMapMouse;
 begin
   if tsActivated in FStatus then
-  begin First := AoWHSMap.Mouse;
+  begin
+    First := AoWHSMap.Mouse;
     if (First.Capture <> Self) or (First.Button = mbRight) then
     begin
       Deactivate;
@@ -3727,9 +3727,9 @@ begin
     else
     begin
       Mouse := AoWHSMap.Mouse;
-      if (Mouse.Capture = Self) and (Mouse.Button = mbLeft) then
-      if ValidTarget(FTargetX, FTargetY, FTargetL) then
-      begin repeat Mouse := Mouse until True;
+      if ((Mouse.Capture = Self) and (Mouse.Button = mbLeft)) and
+        ValidTarget(FTargetX, FTargetY, FTargetL) then
+      begin
         TriggerOnChangeEvent(tscSelected);
         if not (tsActivated in FStatus) then AoWHSMap.FSelectedArmy.FIgnoreMouseDown := True;
       end;
@@ -4034,7 +4034,7 @@ begin
   if (FCurrentMove <> -1) and (X <> -1) then
   begin
     with FMoveSettingsList.GetMoveSettings(FCurrentMove) do
-    if (TMovepath(Integer(FPath) + 0).Count <> 0) and (FPath[0].X = X) and
+    if (TMovepath(Integer(FPath) + 0).Count <> 0) and (FPath[0].X = X) and { The zero only sets the register use. }
       (FPath[0].Y = Y) and (FPath[0].L = L) then
       ExecuteMove
     else if ValidateSelection(TAoWMapField(FMap.MapContainer.GetField(X, Y, L))) then
@@ -4078,7 +4078,7 @@ begin
     UpdateMoveCursor;
   end;
 end;
-procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc); { Matches: J doubles as the turn count, X1 as the path index; shl 0 casts and Pointer(Self) steer register reloads. }
+procedure TMoveSelector.ShowMovePaths(const Surface: TSurfaceDesc);
 var
   X1, Y1, X2, Y2, I, J, ImageIndex, MaxX, MaxY, Xhp, Yhp, PointsLeft, Direction: Integer;
   Settings: TMoveSettings;
@@ -4200,7 +4200,7 @@ begin
             Xhp := Xhp - FMap.ViewXhp - 8;
             Yhp := Yhp - FMap.ViewYhp - 8;
             ImageIndex := 41;
-            if (FCurrentMove = I) or (TMoveSelector(Pointer(Self)).FCurrentMove = -1) then
+            if (FCurrentMove = I) or (TMoveSelector(Self).FCurrentMove = -1) then
               AoWHSSet.FCursorImages[ImageIndex].Show(Xhp, Yhp, Surface)
             else AoWHSSet.FCursorImages[ImageIndex].ShowTransparent(Xhp, Yhp, Surface);
           end;

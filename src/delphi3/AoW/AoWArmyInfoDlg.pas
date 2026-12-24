@@ -77,12 +77,13 @@ begin
     UnitWindow.UnitWin.Priority := ControlWin.ControlWindow.Priority;
     UnitWindow.UnitWin.Visible := False;
   end;
-  Notify := FOnClose; Event := FEvent; Event := Event; Event := Event;
-  FOnClose := nil; FEvent := nil;
+  Notify := FOnClose;
+  Event := FEvent;
+  FOnClose := nil;
+  FEvent := nil;
   if Assigned(Notify) then Notify(Event);
   if Event <> nil then Event.Release;
 end;
-
 
 
 procedure ShowArmyInfo(Dialog: TArmyInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);
@@ -143,13 +144,14 @@ begin
 end;
 
 procedure TArmyInfoDlg.U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin Sender := TObject(Pointer(Sender));
+begin
   if TComponent(Sender).Tag < FEvent.FArmyView.GetCount then
   begin
     General.FSelectedUnit := FEvent.FArmyView.GetUnit(TComponent(Sender).Tag);
     if Button = mbLeft then
     begin
-      FUnitInfoShown := True; UnitWindow.ShowUnit;
+      FUnitInfoShown := True;
+      UnitWindow.ShowUnit;
       UnitWindow.UnitWin.Priority := Dlg.Priority + 1;
     end;
   end;
@@ -171,11 +173,14 @@ procedure TArmyInfoDlg.FaceFramePreDraw(Sender: TAoWComponent; SD: TSurfaceDesc)
 var
   R: TRect;
   I: Integer;
-begin Self := TArmyInfoDlg(Pointer(Self));
+begin
+  Self := TArmyInfoDlg(Self); { The self-assignment only sets the register use. }
   with FaceFrame do
   begin
-    R.Left := WinLeft + Dlg.WinLeft; R.Right := WinWidth + R.Left;
-    R.Top := WinTop + Dlg.WinTop; R.Bottom := WinHeight + R.Top;
+    R.Left := WinLeft + Dlg.WinLeft;
+    R.Right := WinWidth + R.Left;
+    R.Top := WinTop + Dlg.WinTop;
+    R.Bottom := WinHeight + R.Top;
   end;
   I := 0;
   while ((FEvent.FSelection and (1 shl I)) = 0) and (I <> FEvent.FArmyView.GetCount) do Inc(I);

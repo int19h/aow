@@ -230,12 +230,11 @@ begin
 end;
 
 procedure TAOWListBox.SetVScroll(Value: TAOWVScrollBar);
-var Bar: TAOWVScrollBar; begin { Bar keeps the scrollbar in the second saved register; the repeat keeps Bar and Self live. }
-  Bar := Value; FVScrollBar := Bar;
-  if Bar <> nil then
-    Bar.Priority := FPriority;
+begin
+  FVScrollBar := Value;
+  if FVScrollBar <> nil then FVScrollBar.Priority := FPriority;
   Priority := FPriority;
-  repeat Bar := Bar; Self := Self; until True; FSized := False;
+  FSized := False;
 end;
 
 procedure TAOWListBox.SetVisible(Value: Boolean);
@@ -403,10 +402,9 @@ end;
   back inside the window manager when it would stick out }
 procedure TAOWListBox.CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  I: Integer; P: Pointer;
+  I: Integer;
   Manager: TAOWWinManager; LeftPos: Integer;
 begin
-  P := @X;
   inherited CheckMouseDown(Button, Shift, X, Y);
   FHandled := False;
   if not FAOWOwner.FHandled and (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
@@ -420,7 +418,11 @@ begin
         F15C
     else
       I := (Y - FAOWWindow.FWinTop - FWinTop) div FItemHeight + F15C;
-    repeat repeat repeat I := I until True until True until True;
+    repeat
+      repeat
+        repeat I := I until True; { Runs once; it only sets the register use. }
+      until True;
+    until True;
     if FItems.Count > I then
     begin
       if I <> FSelected then
@@ -437,11 +439,11 @@ begin
         FPopupMenu.SetPopupOwner(Self);
         FPopupMenu.WinLeft := X;
         FPopupMenu.WinTop := Y;
-        repeat Manager := TAOWMenu(Integer(FPopupMenu) + 0).WinManager until True;
+        Manager := TAOWMenu(FPopupMenu).WinManager;
         if Manager <> nil then
           if FPopupMenu.FHidden then
           begin
-            repeat LeftPos := FPopupMenu.FMenuLeft until True;
+            LeftPos := FPopupMenu.FMenuLeft;
             if LeftPos + FPopupMenu.WinWidth > Manager.WinWidth then
               FPopupMenu.WinLeft := X - FPopupMenu.WinWidth;
             if FPopupMenu.FMenuTop + FPopupMenu.WinHeight > FPopupMenu.WinManager.WinHeight then

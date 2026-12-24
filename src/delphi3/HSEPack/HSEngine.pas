@@ -247,6 +247,13 @@ type
     FTerrainType: Shortint;
     FOverlayType: Shortint;
   public
+    function GetXYL: Integer;
+    function HSListDataSize: Integer;
+    function GetHN(Index: Integer): Byte;
+    procedure SetHN(Index: Integer; Value: Byte);
+    procedure Resize(NewCapacity: Byte);
+    procedure Sort;
+    function AddHS(HS: THexagonSprite; HN: Integer): Integer;
     class function NewInstance: TObject; override;
     procedure FreeInstance; override;
     destructor Destroy; override;
@@ -265,13 +272,6 @@ type
     function FindChild(AClassID: Integer): TEObject; override;
     function FindOwnedChild(AClassID: Integer): TEObject; override;
     procedure UpdateMapField; virtual;
-    function GetXYL: Integer;
-    function HSListDataSize: Integer;
-    function GetHN(Index: Integer): Byte;
-    procedure SetHN(Index: Integer; Value: Byte);
-    procedure Resize(NewCapacity: Byte);
-    procedure Sort;
-    function AddHS(HS: THexagonSprite; HN: Integer): Integer;
     function RemoveHS(HS: THexagonSprite): Integer;
     procedure Remove(Index: Integer);
     function FindHS(AClass: TClass): THexagonSprite;
@@ -593,51 +593,50 @@ type
     FViewWidthHX: Integer;
     FViewHeightHX: Integer;
   public
-    procedure RemoveMapLevel(Index: Integer);
-    procedure TerrainChanged(const R: TRect; L: Shortint);
-    procedure TerrainChangedRad(X, Y, L: Shortint; Radius: Integer);
-    procedure LockTerrainChangedEvent;
-    procedure UnlockTerrainChangedEvent;
-    procedure SetModified;
-    procedure ResetModified;
-    destructor Destroy; override;
-    function GetControlStyle: TEControlStyles; override;
-    procedure ReadWrite(Stream: TEStorageStream); override;
-    procedure MainReadWrite(Stream: TEStorageStream); override;
     constructor Create(AOwner: TECustomNode); override;
+    destructor Destroy; override;
     class function ClassID: Integer; override;
-    procedure Clear; override;
-    procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
     function CreateMouse: THSMapMouse; virtual;
+    function GetControlStyle: TEControlStyles; override;
+    procedure Clear; override;
+    procedure RemoveMapLevel(Index: Integer);
     procedure NotifyProgress(const Progress: TMapProgress); virtual;
     procedure InitializeNewMap; virtual;
     procedure TriggerTerrainChangedEvent(const R: TRect; L: Shortint); virtual;
-    function GetMaxXhp: Integer;
-    function GetMaxYhp: Integer;
-    procedure SetHSSFileName(FileName: string);
-    procedure ClearTerrain(X, Y, L, Radius, TerrainType: Integer);
-    function CanChangeTerrain(MO: THexagonSprite; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
-    function PlaceHX(HS: THexagonSprite; Xhx, Yhx, L: Integer): Boolean;
-    function Place(HS: THexagonSprite; Xhp, Yhp, L: Integer): Boolean;
-    procedure Remove(HS: THexagonSprite);
-    function SetViewPort(Xhp, Yhp, Lhp, Width, Height: Integer): Boolean;
-    procedure ClearViewPort;
-    function Viewing(Xhx, Yhx, Lhx: Integer): Boolean;
-    procedure ResetVisibleStaticHS;
-    procedure ResetVisibleDynamicHS;
-    procedure InvalidateStaticScene(Xhx, Yhx, Lhx: Integer);
     procedure DrawStaticHS(var SD: TSurfaceDesc); virtual;
     procedure DrawDynamicHS(var SD: TSurfaceDesc); virtual;
     procedure DrawStaticHSEx(var SD: TSurfaceDesc); virtual;
     procedure DrawDynamicHSEx(var SD: TSurfaceDesc); virtual;
     procedure FillLevelWithResource(L: Integer; Resource: TMapObjectResource); virtual;
+    procedure TerrainChanged(const R: TRect; L: Shortint);
+    procedure TerrainChangedRad(X, Y, L: Shortint; Radius: Integer);
+    procedure LockTerrainChangedEvent;
+    procedure UnlockTerrainChangedEvent;
+    procedure MsgProc(var Msg: TEMsg; Sender: TEObject); override;
+    procedure SetModified;
+    procedure ResetModified;
+    function GetMaxXhp: Integer;
+    function GetMaxYhp: Integer;
+    procedure SetHSSFileName(FileName: string);
     function AddMapLevel: Boolean; virtual;
+    procedure ReadWrite(Stream: TEStorageStream); override;
+    procedure MainReadWrite(Stream: TEStorageStream); override;
     procedure Activate; virtual;
     procedure Deactivate; virtual;
     procedure ViewLevel(Lhx: Integer); virtual;
     procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); virtual;
+    procedure ClearTerrain(X, Y, L, Radius, TerrainType: Integer);
+    function CanChangeTerrain(MO: THexagonSprite; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
     procedure ChangeViewTo(Xhp, Yhp, Lhp: Integer); virtual;
+    function PlaceHX(HS: THexagonSprite; Xhx, Yhx, L: Integer): Boolean;
+    function Place(HS: THexagonSprite; Xhp, Yhp, L: Integer): Boolean;
+    procedure Remove(HS: THexagonSprite);
     procedure GetViewCenter(var Xhx, Yhx, Lhx: Integer); virtual;
+    function SetViewPort(Xhp, Yhp, Lhp, Width, Height: Integer): Boolean;
+    procedure ClearViewPort;
+    function Viewing(Xhx, Yhx, Lhx: Integer): Boolean;
+    procedure ResetVisibleStaticHS;
+    procedure ResetVisibleDynamicHS;
     procedure MakeVisible(Xhx, Yhx, Lhx, Radius: Integer); virtual;
     function CreateNewMap(Settings: TNewHSMapSettings): Boolean; virtual;
     function ChangeTerrain(MO: TEObject; X, Y, L, Radius, TerrainType: Integer): Integer; virtual;
@@ -647,6 +646,7 @@ type
     procedure UpdateDynamicScene; virtual;
     procedure DrawStaticScene(var SD: TSurfaceDesc); virtual;
     procedure DrawDynamicScene(var SD: TSurfaceDesc); virtual;
+    procedure InvalidateStaticScene(Xhx, Yhx, Lhx: Integer);
     procedure NewFrame; virtual;
     property Mouse: THSMapMouse read FMouse;
     property MapContainer: TMapContainer read FMapContainer;
@@ -865,7 +865,7 @@ type
     property OnHSMClose: TEventList read FOnHSMClose;
     property OnHSSLoaded: TEventList read FOnHSSLoaded;
     property OnHSSClose: TEventList read FOnHSSClose;
-  private FHashFit_h0QPTYXJS: THashFit; public property HashFit: THashFit read FHashFit_h0QPTYXJS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+  private FHashFit_h6RKPKLTU: THashFit; public property HashFit: THashFit read FHashFit_h6RKPKLTU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { HSEngine.THexagonSpriteEngine (instance size 60): +$38 FHSEngine. The component that creates
     the engine (CreateEngine) and keeps it as TEComponent.Engine; OnRegisterClasses and
@@ -891,7 +891,6 @@ type
     the TMapField the sprite stands on (for the multi-hex sprites the field of the base hexagon). }
   THexagonSprite = class(TEObject)
   public
-    destructor Destroy; override;
     class function ClassID: Integer; override;
     function GetTerrain(HN: Integer): Shortint; virtual;
     procedure SetTerrain(HN: Integer; Value: Shortint); virtual;
@@ -915,6 +914,7 @@ type
     function CanChangeTerrain(const Info: THSSenderInfo): Boolean; virtual;
     procedure ChangeTerrain(const Info: THSTerrainInfo); virtual;
     procedure TerrainChanged(const Info: THSTerrainInfo); virtual;
+    destructor Destroy; override;
     procedure NeighbourTerrainChanged(HN: Integer; const Info: THSTerrainInfo); virtual;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; abstract;
     function PlaceOnMap: Boolean; virtual;
@@ -2071,10 +2071,10 @@ begin
   end
   else ReadWriteChildren(Stream);
 end;
-type TMapFieldStreamView = class(TMapField) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure ReadWrite(Stream: TEStorageStream); override; abstract; end; { K81: never instantiated; 50 unused byte fields before the override give no Self save }
+
 procedure TMapField.MainReadWrite(Stream: TEStorageStream);
 begin
-  TMapFieldStreamView(Self).ReadWrite(Stream);
+  ReadWrite(Stream);
 end;
 
 function TMapField.AddHS(HS: THexagonSprite; HN: Integer): Integer;
@@ -3771,7 +3771,7 @@ var
 begin
   HPtoHX(Xhp, Yhp, Xhx, Yhx);
   MapF := THSMap(Owner).FMapContainer.GetField(Xhx, Yhx, Lhp);
-  I := FindLocationHSIndex(MapF) - 1; I := I;
+  I := FindLocationHSIndex(MapF) - 1; I := I; { The self-assignment only sets the register use. }
   HS := nil;
   if I < 0 then
     I := MapF.Count - 1;
@@ -4048,9 +4048,10 @@ begin
 end;
 
 procedure HNtoHX(HN: Integer; var Xhx, Yhx: Integer);
-var D, E: Pointer;
+var E: Pointer;
   R, Side, Pos: Integer;
-begin D := @Yhx; E := @Xhx; { Unused address copies set the output and sector registers. }
+begin
+  E := @Xhx; { Unused address copies set the output and sector registers. }
   if HN < 37 then
   begin
     Xhx := HNtoHXTable[HN, 0];
@@ -4280,7 +4281,7 @@ var
   NXhx, NYhx, TXhx, TYhx: Integer;
   HN: Integer;
   Found, Cancel: Boolean;
-begin { K80: the no-op loop after Inc(HN) keeps Xhx in ESI and HN in EBX. }
+begin { The no-op loop after Inc(HN) keeps Xhx in ESI and HN in EBX. }
   Cancel := False;
   NXhx := $FFFF;
   Found := False;

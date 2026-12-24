@@ -160,18 +160,16 @@ end;
 
 
 procedure TMultiWindow.JoinBtnClick;
-var
-  Index: Integer;
 begin
   General.PlayButtonSound(0);
-  Index := GamesLB.Selected; Self := TMultiWindow(Pointer(Self));
-  if Index > -1 then
-    if (SetupEvents.DPlay.JoinSession(Index shl 0) = 0) and (SetupEvents.DPlay.InSession = True) then { Original accepts exactly byte value 1. }
-    begin
-      MultiPnl.Visible := False;
-      SetupEvents.SetupControl.SetupUser(SetupEvents.DPlay.PlayerName, SetupEvents.DPlay.PlayerID);
-      ScenSetup.Execute(SetupEvents.SetupControl);
-    end;
+  if GamesLB.Selected > -1 then
+    if SetupEvents.DPlay.JoinSession(GamesLB.Selected) = 0 then
+      if SetupEvents.DPlay.InSession = True then { Original accepts exactly byte value 1. }
+      begin
+        MultiPnl.Visible := False;
+        SetupEvents.SetupControl.SetupUser(SetupEvents.DPlay.PlayerName, SetupEvents.DPlay.PlayerID);
+        ScenSetup.Execute(SetupEvents.SetupControl);
+      end;
 end;
 
 procedure TMultiWindow.GamesLBChange;
@@ -217,8 +215,6 @@ begin
 end;
 
 
-
-
 function TMultiWindow.ConnectProvider(Kind: TConnectionType): Integer;
 var
   I, Found: Integer;
@@ -236,7 +232,7 @@ begin
       Found := I;
       I := P^.DPlay.ConnectionItems.Count;
     end;
-    repeat Kind := Kind; Found := Found until True;
+    repeat Kind := Kind; Found := Found until True; { Runs once; it only sets the register use. }
     Inc(I);
   end;
   if Found > -1 then

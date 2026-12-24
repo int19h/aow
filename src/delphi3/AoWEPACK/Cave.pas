@@ -82,7 +82,6 @@ type
   TCaveMoveFlags = set of (tm0, tm1, tm2, tm3, tm4, tm5, tm6, tm7);
 
 
-
 constructor TCave.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -226,7 +225,7 @@ begin
     else
       Field := nil;
     end;
-    { K80 trick: keep Self in EBX through the case. }
+    { Keep Self in EBX through the case. }
     repeat Self := Self; until True;
     { Original dereferences the destination even for an idle entrance. }
     TMoveControl(Info.Sender).ExecuteExternalMove(

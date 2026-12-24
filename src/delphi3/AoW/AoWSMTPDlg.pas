@@ -123,7 +123,9 @@ procedure TmsAddressList.Clear; external 'ims.dpl' name 'msmsgcls.TmsAddressList
 procedure TmsAddressList.AddAddress(const Address, Name: string); external 'ims.dpl' name 'msmsgcls.TmsAddressList.AddAddress@23EDC2EF';
 procedure TmsAttList.Clear; external 'ims.dpl' name 'msmsgcls.TmsAttList.Clear@23EDC2EF';
 procedure TmsAttList.AddFile(const FileName: string); external 'ims.dpl' name 'msmsgcls.TmsAttList.AddFile@23EDC2EF';
-procedure TmsSMTP.Send; external 'ims.dpl' name 'mssmtp.TmsSMTP.Send@23EDC2EF'; procedure TmsSMTP.SetWinsockLoaded(Value: Boolean); external 'ims.dpl' name 'agsocket.TagSocket.SetWinsockLoaded@23EDC2EF'; procedure TmsMessage.SetBody(Value: TStrings); external 'ims.dpl' name 'msmsg.TmsCustomMessage.SetBody@23EDC2EF';
+procedure TmsSMTP.Send; external 'ims.dpl' name 'mssmtp.TmsSMTP.Send@23EDC2EF';
+procedure TmsSMTP.SetWinsockLoaded(Value: Boolean); external 'ims.dpl' name 'agsocket.TagSocket.SetWinsockLoaded@23EDC2EF';
+procedure TmsMessage.SetBody(Value: TStrings); external 'ims.dpl' name 'msmsg.TmsCustomMessage.SetBody@23EDC2EF';
 {$ENDIF}
 
 procedure TIMSSendThread.Execute;

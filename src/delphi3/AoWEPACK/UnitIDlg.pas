@@ -52,33 +52,8 @@ type
   { needs: typed TAbstractUnit virtual results. The slots are preserved in this
     local ABI view; it is never instantiated. }
   TAlignmentNames = array[TAlignment] of string;
-  TUnitView = class(TAbilityOwner)
-    procedure Slot9C; virtual; abstract;
-    procedure SlotA0; virtual; abstract;
-    procedure SlotA4; virtual; abstract;
-    procedure SlotA8; virtual; abstract;
-    procedure SlotAC; virtual; abstract;
-    procedure SlotB0; virtual; abstract;
-    procedure SlotB4; virtual; abstract;
-    procedure SlotB8; virtual; abstract;
-    procedure SlotBC; virtual; abstract;
-    function GetAttack: Shortint; virtual; abstract; { +$C0 }
-    function GetDefense: Shortint; virtual; abstract; { +$C4 }
-    function GetDamage: Shortint; virtual; abstract; { +$C8 }
-    function GetResistance: Shortint; virtual; abstract; { +$CC }
-    function GetHits: Shortint; virtual; abstract; { +$D0 }
-    function GetMoves: Shortint; virtual; abstract; { +$D4 }
-    procedure SlotD8; virtual; abstract;
-    procedure SlotDC; virtual; abstract;
-    procedure SlotE0; virtual; abstract;
-    procedure SlotE4; virtual; abstract;
-    procedure SlotE8; virtual; abstract;
-    procedure SlotEC; virtual; abstract;
-    procedure SlotF0; virtual; abstract;
-    procedure SlotF4; virtual; abstract;
-    function GetName: string; virtual; abstract; { +$F8 }
-    function GetAlignment: TAlignment; virtual; abstract; { +$FC }
-  end;
+
+
   PUnitResourceView = ^TUnitResourceView;
   TUnitResourceView = record
     Reserved00: array[0..$27] of Byte;

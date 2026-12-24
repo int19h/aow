@@ -263,11 +263,11 @@ function TAbstractUnit.GetUnitMoraleValue(Player, IndependentRelation: Shortint)
 var
   Race: Shortint;
   Xhx, Yhx, Lhx: Shortint;
-  TerrainType: TAoWTerrainType; RawTerrain: Byte; RaceIndex: Integer;
+ RawTerrain: Byte; RaceIndex: Integer;
   Morale: Integer;
 begin
   if (Player >= 0) and (GetUnitType <> utMachine) and
-     not (msEditting in AoWHSMap.Status) then
+    not (msEditting in AoWHSMap.Status) then
   begin
     Race := GetRace;
     Morale := GetRelationValue(Player, IndependentRelation);
@@ -276,9 +276,10 @@ begin
       GetLocation(Xhx, Yhx, Lhx);
       if Xhx <> -1 then
       begin
-        RawTerrain := AoWHSMap.MapContainer.GetField(Xhx, Yhx, Lhx).TerrainType; RaceIndex := Race; TerrainType := TAoWTerrainType(RawTerrain);
-        if TerrainType in RaceTerrain[RaceIndex].Penalty then Dec(Morale, 10); { Read the original shared table, not the private copy. }
-        repeat RawTerrain := RawTerrain until True; if TerrainType in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
+        RawTerrain := AoWHSMap.MapContainer.GetField(Xhx, Yhx, Lhx).TerrainType;
+        RaceIndex := Race;
+        if TAoWTerrainType(RawTerrain) in RaceTerrain[RaceIndex].Penalty then Dec(Morale, 10); { Read the original shared table, not the private copy. }
+        if TAoWTerrainType(RawTerrain) in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
       end;
     end;
     if GetAbilityEnabled(53) then Dec(Morale, 40);
@@ -317,13 +318,13 @@ begin
   Player := Shortint(FPlayer);
   Value := GetUnitMoraleValue(Player, GetIndependentRelation);
   if not (msEditting in AoWHSMap.Status) and (GetUnitType <> utMachine) and
-     not (Self is TLeader) and (Owner is TArmy) then
+    not (Self is TLeader) and (Owner is TArmy) then
   begin
     if (GetUpkeep <> 0) and (Player > 0) and not GetAbilityEnabled(155) then
       Inc(Value, Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FMoraleValue));
     for I := TArmy(Owner).Count - 1 downto 0 do
     begin
-      AUnit := TAbstractUnit(TP2NodeFields(Owner).Children.List^[I]);
+      AUnit := TAbstractUnit(TECustomOwner(Owner).FChildren.List^[I]);
       if AUnit.GetAbilityEnabled(37) and (AUnit <> Self) then
         Inc(Value, 30)
       else if UnitRelation(AUnit) in [sHostile, sWary] then
@@ -361,7 +362,7 @@ var
   List: TAbilityTypeList;
   Enchanted: Boolean;
 begin
-  List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  List := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   Enchanted := False;
   I := List.Count;
   while not Enchanted and (I <> 0) do
@@ -379,7 +380,7 @@ var
   List: TAbilityTypeList;
 begin
   AddRef;
-  List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  List := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   for I := List.Count - 1 downto 0 do
   begin
     Ability := List.GetAbility(I);
@@ -407,7 +408,7 @@ var
   List: TAbilityTypeList;
   Data: TUnitEnchantmentAbilityData;
 begin
-  List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  List := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   for I := List.Count - 1 downto 0 do
   begin
     Ability := List.GetAbility(I);
@@ -428,7 +429,7 @@ var
   List: TAbilityTypeList;
   Data: TUnitEnchantmentAbilityData;
 begin
-  List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  List := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   for I := List.Count - 1 downto 0 do
   begin
     Ability := List.GetAbility(I);
@@ -466,7 +467,7 @@ var
   List: TAbilityTypeList;
   Enchantment: TUnitEnchantment;
 begin
-  List := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  List := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   I := List.Count;
   Result := False;
   while not Result and (I <> 0) do
@@ -484,7 +485,7 @@ var
   Abilities: TAbilityTypeList;
   Enchantment: TUnitEnchantment;
 begin
-  Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).Enchantments;
+  Abilities := AoWHSSet.FAbilityControl.FAbilitiesByType[atEnchantment];
   for I := Abilities.Count - 1 downto 0 do
   begin
     Enchantment := AbilityToEnchantment(Abilities.GetAbility(I).FAbilityID);
@@ -533,18 +534,18 @@ begin
 end;
 function TAbstractUnit.GetInherentAbility(AbilityID: Integer): Boolean;
 begin
-  if TP2AbilityCalls(Self).GetAbSet(AbilityID) then
+  if GetAbSet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityInherent(Self);
+    Result := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID).GetInherent(Self);
     Exit;
   end;
   Result := False;
 end;
 function TAbstractUnit.GetInherentAbilityLevel(AbilityID: Integer): Integer;
 begin
-  if TP2AbilityCalls(Self).GetAbSet(AbilityID) then
+  if GetAbSet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityInherentLevel(Self);
+    Result := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID).GetInherentLevel(Self);
     Exit;
   end;
   Result := 0;
@@ -553,7 +554,7 @@ function TAbstractUnit.GetAbilityEnabled(AbilityID: Integer): Boolean;
 begin
   if GetAbilitySet(AbilityID) then
   begin
-    Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityEnabled(Self);
+    Result := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID).GetEnabled(Self);
     Exit;
   end;
   Result := False;
@@ -573,16 +574,19 @@ asm
 end;
 function TAbstractUnit.GetAbilityName(AbilityID: Integer): string;
 begin
-  Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityName(Self);
+  Result := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID).GetName(Self);
 end;
 function TAbstractUnit.GetAbilityLevel(AbilityID: Integer): Integer;
 begin
-  Result := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID)).AbilityLevel(Self);
+  Result := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(AbilityID).GetLevel(Self);
 end;
 function TAbstractUnit.GetAbilityOwner(AbilityID: Integer): TAbilityOwner;
 begin
-  if TP2AbilityCalls(Self).GetAbSet(AbilityID) then
-  begin Result := Self; Exit; end;
+  if GetAbSet(AbilityID) then
+  begin
+    Result := Self;
+    Exit;
+  end;
   Result := nil;
 end;
 
@@ -620,36 +624,32 @@ end;
 
 
 
-
-
-
-
 procedure TAbstractUnit.UpdateOffensiveStrength;
 var
   DamageType: TDamageType;
-  Ability: TP2AbilityCalls;
+  Ability: TAbility;
   DamageTypes: TDamageTypes;
   I, Strength: Integer;
   Abilities: TAbilityTypeList;
 begin
-  Self := Self; Self := Self; Abilities := TP2AbilityControlFields(AoWHSSet.FAbilityControl).CombatAbilities;
+  Abilities := AoWHSSet.FAbilityControl.FAbilitiesByType[atCombat];
   FMaxOffensiveStrength := 0;
   FillChar(FOffensiveStrength, SizeOf(FOffensiveStrength), 0);
   for I := Abilities.Count - 1 downto 0 do
   begin
-    Ability := TP2AbilityCalls(Abilities.GetAbility(I));
-    if GetAbilityEnabled(Ability.AbilityID) then
+    Ability := Abilities.GetAbility(I);
+    if GetAbilityEnabled(Ability.FAbilityID) then
     begin
-      Ability.OffensiveStrength(Self, Strength, DamageTypes);
+      Ability.GetOffensiveStrength(Self, Strength, DamageTypes);
       if Strength > 255 then Strength := 255;
-      Assert(DamageTypes <> [], 'Ability: ' + Ability.AbilityName(nil));
+      Assert(DamageTypes <> [], 'Ability: ' + Ability.GetName(nil));
       if DamageTypes <> [] then
       begin
         if FMaxOffensiveStrength < Strength then FMaxOffensiveStrength := Strength;
         for DamageType := Low(TDamageType) to High(TDamageType) do
           if (DamageType in DamageTypes) and
             (Strength > FOffensiveStrength[DamageType]) then
-              FOffensiveStrength[DamageType] := Strength;
+            FOffensiveStrength[DamageType] := Strength;
       end;
     end;
   end;
@@ -663,12 +663,13 @@ begin
 end;
 function TAbstractUnit.GetStrengthMax(DamageTypes: TDamageTypes): Integer;
 var
-  DamageType, BestType: TDamageType;
-
-
+  DamageType: TDamageType;
 begin
   if not (usActivated in FUnitStatus) then
-  begin UpdateDefensiveStrength; UpdateOffensiveStrength; end;
+  begin
+    UpdateDefensiveStrength;
+    UpdateOffensiveStrength;
+  end;
   if DamageTypes <> dtAll then
   begin
     Result := 0;
@@ -676,7 +677,6 @@ begin
       if DamageType in DamageTypes then
         if Result < FOffensiveStrength[DamageType] then
         begin
-          BestType := DamageType;
           Result := FOffensiveStrength[DamageType];
         end;
     if Result <> 0 then Result := (Result + 10) * FDefensiveStrength;
@@ -714,8 +714,7 @@ procedure TAbstractUnit.ListAbilityInfo(Names, Types, Sources: TStrings);
 var
   I: Integer;
   AOwner: TAbilityOwner;
-  Ability: TP2AbilityCalls;
-
+  Ability: TAbility;
   Name, Source: string;
 begin
   Names.Clear;
@@ -724,15 +723,15 @@ begin
     if GetAbilitySet(I) then
     begin
       AOwner := GetAbilityOwner(I);
-      Ability := TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I));
-      Name := Ability.AbilityName(AOwner);
+      Ability := TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I);
+      Name := Ability.GetName(AOwner);
       if Name <> '' then Names.AddObject(Name, TObject(I));
       if Types <> nil then
       begin
-        Types.AddObject(TranslateRStr(TAbilityTypeRStr[TP2AbilityCalls(TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I)).AbilityType]),
+        Types.AddObject(TranslateRStr(TAbilityTypeRStr[TAbilityControl(AoWHSSet.FAbilityControl).GetAbility(I).GetAbilityType]),
           TObject(I));
       end;
-      Source := Ability.SourceName(AOwner);
+      Source := Ability.GetSourceName(AOwner);
       if Sources <> nil then Sources.AddObject(Source, TObject(I));
     end;
 end;
@@ -919,7 +918,7 @@ procedure TAbstractUnit.SetCastingPoints(Value: Shortint);
 begin end;
 
 
-procedure TAbstractUnit.CreateMovePointTable(var Table: TP2MovePointTable);
+procedure TAbstractUnit.CreateMovePointTable(var Table: TMovePointTable);
 var
   Moves: TMoveTypes;
   Terrain, Overlay: Integer;
@@ -932,19 +931,26 @@ begin
   Table := MovePointTables[MoveTypesToInt(Moves)];
   if FPlayer > 0 then
   begin
-    if (petEnchantedRoads in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
+    if (petEnchantedRoads in
+      TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments) then
       for Terrain := 0 to 15 do
         if Table[Terrain,4] <> -1 then Table[Terrain,4] := 2;
     if GetAbilityEnabled(23) or GetAbilityEnabled(1) or GetAbilityEnabled(165) then
     begin
-      Faster := (petAirMastery in TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments);
-      Slower := Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments) and 4 <> 0;
+      Faster := petAirMastery in
+        TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FActiveEnchantments;
+      Slower :=
+        Byte(TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FMagicControl).FEnemyEnchantments)
+        and 4 <> 0;
       if Faster and not Slower then
       begin
         for Overlay := -1 to 11 do
           for Terrain := 0 to 15 do
-            begin Value := Table[Terrain,Overlay]; if Smallint(Value) > 2 then
-              Table[Terrain,Overlay] := (Integer(Value) + 1) shr 1; end;
+          begin
+            Value := Table[Terrain,Overlay];
+            if Smallint(Value) > 2 then
+              Table[Terrain,Overlay] := (Integer(Value) + 1) shr 1;
+          end;
       end
       else if not Faster and Slower then
         for Overlay := -1 to 11 do
@@ -967,7 +973,10 @@ begin
     if GetAbilityEnabled(132) then
       for Overlay := -1 to 11 do
         for Terrain := 0 to 15 do
-          begin Points := Table[Terrain,Overlay]; if Points > 0 then Table[Terrain,Overlay] := Points + 2; end;
+        begin
+          Points := Table[Terrain,Overlay];
+          if Points > 0 then Table[Terrain,Overlay] := Points + 2;
+        end;
   end;
 end;
 function TAbstractUnit.GetMoveTypes: TMoveTypes;
@@ -1013,23 +1022,24 @@ var
   Level: TMapLevel;
   Walk: THNWalkData;
   Field: TAoWMapField;
-  Player: Integer; Spill: Pointer;
+  Player: Integer;
 begin
-  Spill := @Field; Spill := @MapField; Level := TMapLevel(MapField.Owner);
+  Level := TMapLevel(MapField.Owner);
   InitHNWalk(Walk,MapField.Xhx,MapField.Yhx,0);
   while Walk.Radius <= 1 do
   begin
     if (Walk.X >= 0) and (Walk.X < Level.Width) and
-       (Walk.Y >= 0) and (Walk.Y < Level.Height) then
+      (Walk.Y >= 0) and (Walk.Y < Level.Height) then
     begin
       Field := TAoWMapField(Level.GetField(Walk.X,Walk.Y));
       if Smallint(Field.TerrainType) <> Ord(ttBorder) then
         for Player := 1 to TPlayerList(AoWHSMap.FPlayers).Count - 1 do
           if (Player <> FPlayer) and
-             (TPlayerDiplomaticRelations(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FDiplomaticRelations).GetDiplomaticRelation(Player) = drWar) and
-             Field.GetExplored(Player) and
-             not AoWHSMap.VisibleForPlayer(Walk.X,Walk.Y,MapField.Lhx,Player) then
-            Field.SetExplored(Player,False);
+            (TPlayerDiplomaticRelations(TPlayerList(AoWHSMap.FPlayers).GetPlayers(FPlayer).FDiplomaticRelations).GetDiplomaticRelation(Player)
+            = drWar) then
+            if Field.GetExplored(Player) and
+              not AoWHSMap.VisibleForPlayer(Walk.X,Walk.Y,MapField.Lhx,Player) then
+              Field.SetExplored(Player,False);
     end;
     WalkToNextHN(Walk);
   end;
@@ -1197,7 +1207,7 @@ begin
 end;
 function TAbstractUnit.MovePointCost(TerrainType, OverlayType: Shortint): Integer;
 var
-  Table: TP2MovePointTable;
+  Table: TMovePointTable;
 begin
   CreateMovePointTable(Table);
   Result := Table[TerrainType,OverlayType];
@@ -1223,14 +1233,14 @@ begin
 end;
 procedure TAbstractUnit.Resurrect;
 begin
-  TP2OwnerCalls(Self).Expand(128);
+  ExpandAbility(128);
   FUnitStatus := FUnitStatus - [usKilled];
   SetHitPoints(1);
   SetPlayer(0);
 end;
 procedure TAbstractUnit.Animate;
 begin
-  TP2OwnerCalls(Self).Expand(129);
+  ExpandAbility(129);
   FUnitStatus := FUnitStatus - [usKilled];
   SetHitPoints(1);
   SetPlayer(0);
@@ -1245,15 +1255,16 @@ end;
 
 procedure TAbstractUnit.SetEarthMasteryStoneSkin;
 var
-  Enchantment: TP2EnchantmentCalls;
+  Enchantment: TUnitEnchantment;
 begin
   if (GetUnitType <> utMachine) and not GetAbilityEnabled(153) then
-    if TP2OwnerCalls(Self).Expand(153) then
+    if ExpandAbility(153) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(153)).FEnchantment);
+      Enchantment := TUnitEnchantmentAbilityData(GetAbilityData(153)).FEnchantment;
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
-      Enchantment.Duration := TP2SpellFields(TSpellControl(AoWHSSet.FSpellControl).GetSpell(17)).Duration;
+      Enchantment.FDispelResistance :=
+        TUnitSpell(TSpellControl(AoWHSSet.FSpellControl).GetSpell(17)).FUnitDispelResistance;
     end;
 end;
 procedure TAbstractUnit.ResetFireMasteryProtection;
@@ -1264,15 +1275,15 @@ begin
 end;
 procedure TAbstractUnit.SetFireMasteryProtection;
 var
-  Enchantment: TP2EnchantmentCalls;
+  Enchantment: TUnitEnchantment;
 begin
   if not GetAbilityEnabled(71) and not GetAbilityEnabled(167) then
-    if TP2OwnerCalls(Self).Expand(167) then
+    if ExpandAbility(167) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(167)).FEnchantment);
+      Enchantment := TUnitEnchantmentAbilityData(GetAbilityData(167)).FEnchantment;
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
-      Enchantment.Duration := 7;
+      Enchantment.FDispelResistance := 7;
     end;
 end;
 procedure TAbstractUnit.ResetLifeMasteryBlessing;
@@ -1283,15 +1294,16 @@ begin
 end;
 procedure TAbstractUnit.SetLifeMasteryBlessing;
 var
-  Enchantment: TP2EnchantmentCalls;
+  Enchantment: TUnitEnchantment;
 begin
   if not GetAbilityEnabled(158) then
-    if TP2OwnerCalls(Self).Expand(158) then
+    if ExpandAbility(158) then
     begin
-      Enchantment := TP2EnchantmentCalls(TUnitEnchantmentAbilityData(GetAbilityData(158)).FEnchantment);
+      Enchantment := TUnitEnchantmentAbilityData(GetAbilityData(158)).FEnchantment;
       Enchantment.SetUpkeep(0);
       Enchantment.SetSource(-2);
-      Enchantment.Duration := TP2SpellFields(TSpellControl(AoWHSSet.FSpellControl).GetSpell(56)).Duration;
+      Enchantment.FDispelResistance :=
+        TUnitSpell(TSpellControl(AoWHSSet.FSpellControl).GetSpell(56)).FUnitDispelResistance;
     end;
 end;
 procedure TAbstractUnit.ResetLifeMasteryFear;
@@ -1307,9 +1319,9 @@ var
   Data: TDurationAbilityData;
 begin
   if not GetAbilityEnabled(53) and (GetAlignment in [alEvil,alPureEvil]) and
-     not GetAbilityEnabled(67) and not GetAbilityEnabled(46) and
-     HitRole(4 - GetResistance) then
-    if TP2OwnerCalls(Self).Expand(53) then
+    not GetAbilityEnabled(67) and not GetAbilityEnabled(46) and
+    HitRole(4 - GetResistance) then
+    if ExpandAbility(53) then
     begin
       Data := TDurationAbilityData(GetAbilityData(53));
       Data.FSource := 1;
@@ -1334,8 +1346,8 @@ var
   Data: TDurationAbilityData;
 begin
   if not GetAbilityEnabled(93) and (GetAlignment in [alPureGood,alGood]) and
-     HitRole(6 - GetResistance) then
-    if TP2OwnerCalls(Self).Expand(93) then
+    HitRole(6 - GetResistance) then
+    if ExpandAbility(93) then
     begin
       Data := TDurationAbilityData(GetAbilityData(93));
       Data.FSource := 1;
@@ -1435,14 +1447,16 @@ begin
   begin
     Field := TAoWMapField(AoWHSMap.MapContainer.GetField(X,Y,L));
     FieldPlayer := Field.GetPlayer;
-    if (pmNeglectEmptyPlayerLocation in Mode) or (FieldPlayer = Player) or (FieldPlayer = -1) or (Player = -1) then
+    if (pmNeglectEmptyPlayerLocation in Mode) or (FieldPlayer = Player) or (FieldPlayer = -1) or
+      (Player = -1) then
     begin
       ArmyHS := TArmyHS(AoWHSMap.MapContainer.GetField(X,Y,L).FindOwnedChild($20217));
       if ArmyHS <> nil then
       begin
         if (pmCreateNewArmy in Mode) or
-           ((Player <> -1) and (Shortint(ArmyHS.FArmy.FPlayer) <> Player)) or
-           not TP2AbilityCalls(ArmyHS.FArmy).CanAddUnit(Self) then Result := False
+          ((Player <> -1) and (Shortint(ArmyHS.FArmy.FPlayer) <> Player)) or
+          not ArmyHS.FArmy.CanAddUnit(Self) then
+          Result := False
         else Result := True;
       end
       else Result := ValidTerrain(Field.TerrainType,Field.OverlayType);
@@ -1467,11 +1481,14 @@ begin
       begin
         ArmyHS := TArmyHS.Create(nil);
         if Player <> -1 then ArmyHS.FArmy.SetPlayer(Player);
-        if not TP2AbilityCalls(ArmyHS.FArmy).AddUnit(Self) or not AoWHSMap.PlaceHX(ArmyHS,Walk.X,Walk.Y,L) then
-        begin ArmyHS.Free; ArmyHS := nil; end;
+        if not ArmyHS.FArmy.AddUnit(Self) or not AoWHSMap.PlaceHX(ArmyHS,Walk.X,Walk.Y,L) then
+        begin
+          ArmyHS.Free;
+          ArmyHS := nil;
+        end;
         Result := ArmyHS;
       end
-      else if TP2AbilityCalls(ArmyHS.FArmy).AddUnit(Self) then Result := ArmyHS
+      else if ArmyHS.FArmy.AddUnit(Self) then Result := ArmyHS
       else Result := nil;
     end;
     if Result = nil then WalkToNextHN(Walk);
@@ -1487,10 +1504,12 @@ procedure TAbstractUnit.ValidateCrusader; { Retain the identity Self cast for al
 var
   Data: TDurationAbilityData;
 begin
-  Self := TAbstractUnit(Pointer(Self)); Data := TDurationAbilityData(GetAbilityData(101));
+  Self := TAbstractUnit(Self);
+  Data := TDurationAbilityData(GetAbilityData(101));
   if Data <> nil then
     if Data.FDuration <= 0 then Killed;
-end; type TUnitTurnView = class(TAbstractUnit) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure NewTurn(Player: Shortint); override; abstract; procedure NewTurnDone(Player: Shortint); override; abstract; procedure NewDay; override; abstract; end; { K81: never instantiated; 50 unused byte fields before the overrides give the original registers for the same turn calls }
+end;
+type TUnitTurnView = class(TAbstractUnit) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure NewTurn(Player: Shortint); override; abstract; procedure NewTurnDone(Player: Shortint); override; abstract; procedure NewDay; override; abstract; end; { Never instantiated; 50 unused byte fields before the overrides give the original registers for the same turn calls }
 procedure TAbstractUnit.MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject);
 begin
   inherited MsgProc(Msg,Sender);
@@ -1514,8 +1533,8 @@ begin
 end;
 
 
-type TUnitDrawView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Show call }
-  public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+
+
 function TAbstractUnit.ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer;
 var
   Sequence: TImageSequence;
@@ -1526,7 +1545,9 @@ begin
   TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).AddRef;
   if Info.Animation <> uaNone then
   begin
-    Sequence := TImageSequence(TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).FSequences.List^[Ord(Info.Animation) * 6 + Info.Direction - 1]);
+    Sequence :=
+      TImageSequence(TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).FSequences.List^[Ord(Info.Animation)
+      * 6 + Info.Direction - 1]);
     if Sequence <> nil then
     begin
       if not Info.Looped then
@@ -1534,16 +1555,17 @@ begin
         TotalFrames := Sequence.GetTotalSequenceFrames;
         Frame := Sequence.GetUnloopedFrameIndex(Info.Frame);
         if Frame >= 0 then
-          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD)
+          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD)
         else
-          TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).Show(Info.Direction,X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
+          TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(ResourceIndex).Show(Info.Direction,X
+            + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         if TotalFrames - Info.Frame > Result then Result := TotalFrames - Info.Frame;
       end
       else
       begin
         Frame := Sequence.GetFrameIndex(Info.Frame,(Integer(Self) shr 2) and $FFFF);
         if Frame >= 0 then
-          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
+          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         Result := 1;
       end;
       Sequence := Sequence.Next;
@@ -1551,7 +1573,7 @@ begin
       begin
         Frame := Sequence.GetFrameIndex(Info.Frame,0);
         if Frame >= 0 then
-          TUnitDrawView(Sequence.ImageLibrary[Frame]).Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
+          Sequence.ImageLibrary[Frame].Show(X + Sequence.dXshift + 16,Y + Sequence.dYshift + 20,SD);
         Sequence := Sequence.Next;
       end;
     end
@@ -1702,45 +1724,50 @@ var
 begin
   Result := [];
   Active := DamageTypes - GetImmunityTypes;
-  Active := Active; { Preserve EBX allocation and byte membership tests. } if Active <> [] then
+  if Active <> [] then
   begin
-    if (dtPoison in Active) and TP2OwnerCalls(Self).Expand(96) then
+    if (dtPoison in Active) and ExpandAbility(96) then
       Result := Result + [dtPoison];
-    if (dtDeath in Active) and TP2OwnerCalls(Self).Expand(93) then
+    if (dtDeath in Active) and ExpandAbility(93) then
       Result := Result + [dtDeath];
-    if (dtHoly in Active) and TP2OwnerCalls(Self).Expand(98) then
-      Result := Result + [dtHoly];
+    if dtHoly in Active then
+      if ExpandAbility(98) then
+        Result := Result + [dtHoly];
   end;
 end;
-function TAbstractUnit.ExecuteCombatDamageEffects(Combat: TCombat; DamageTypes: TDamageTypes): TDamageTypes; { Retain the eliminated Active assignment for allocation. }
+function TAbstractUnit.ExecuteCombatDamageEffects(Combat: TCombat; DamageTypes: TDamageTypes): TDamageTypes;
 var
   Active: TDamageTypes;
   Data: TUnitEnchantmentAbilityData;
 begin
   Result := [];
   Active := DamageTypes - GetImmunityTypes;
-  Active := Active; if Active <> [] then
+  Active := Active; { The self-assignment only sets the register use. }
+  if Active <> [] then
   begin
-    if (dtFire in Active) and TP2OwnerCalls(Self).Expand(127) then
-    begin RemoveAbility(95); Result := Result + [dtFire]; end;
-    if (dtCold in Active) and TP2OwnerCalls(Self).Expand(95) then
+    if (dtFire in Active) and ExpandAbility(127) then
+    begin
+      RemoveAbility(95);
+      Result := Result + [dtFire];
+    end;
+    if (dtCold in Active) and ExpandAbility(95) then
     begin
       Data := TUnitEnchantmentAbilityData(GetAbilityData(95));
-      if Data <> nil then Data.FEnchantmentPlayerIndex := TP2CombatTurnFields(Combat.FCombatData).Turn;
+      if Data <> nil then Data.FEnchantmentPlayerIndex := Combat.FCombatData.FCurrentPlayer;
       RemoveAbility(127);
       Result := Result + [dtCold];
     end;
-    if (dtLightning in Active) and TP2OwnerCalls(Self).Expand(92) then
+    if (dtLightning in Active) and ExpandAbility(92) then
     begin
       Data := TUnitEnchantmentAbilityData(GetAbilityData(92));
-      if Data <> nil then TDurationAbilityData(Data).FPlayerIndex := TP2CombatTurnFields(Combat.FCombatData).Turn;
+      if Data <> nil then TDurationAbilityData(Data).FPlayerIndex := Combat.FCombatData.FCurrentPlayer;
       Result := Result + [dtLightning];
     end;
-    if (dtPoison in Active) and TP2OwnerCalls(Self).Expand(96) then
+    if (dtPoison in Active) and ExpandAbility(96) then
       Result := Result + [dtPoison];
-    if (dtDeath in Active) and TP2OwnerCalls(Self).Expand(93) then
+    if (dtDeath in Active) and ExpandAbility(93) then
       Result := Result + [dtDeath];
-    if (dtHoly in Active) and TP2OwnerCalls(Self).Expand(98) then
+    if (dtHoly in Active) and ExpandAbility(98) then
       Result := Result + [dtHoly];
   end;
 end;
@@ -1773,20 +1800,13 @@ begin
     try
       Legacy := nil;
       Stream.rwCreateEObject(Legacy,nil,48);
-      if Legacy <> nil then F_AbstractUnit_38 := TP2LegacyBehaviorCalls(Legacy).Behavior
+      if Legacy <> nil then F_AbstractUnit_38 := Byte(TGroupControl(Legacy).Behavior)
       else F_AbstractUnit_38 := 0;
-      { Original retains the obsolete object loaded for behavior conversion. }
-    except
+    except { Original retains the obsolete object loaded for behavior conversion. }
     end;
   end
   else F_AbstractUnit_38 := 0;
 end;
-
-
-
-
-
-
 
 
 
@@ -1837,7 +1857,7 @@ var
   Group: TUnitUserList;
 begin
   Group := FGroup;
-  if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) then Result := 0
+  if (Group <> nil) and (TAIGroup(Group).Behavior = gbRefuge) then Result := 0
   else Result := Round(GetObtainValue * 0.75);
 end;
 function TAbstractUnit.OfferToJoin(Player: Shortint): Boolean;
@@ -1851,23 +1871,19 @@ begin
     else
     begin
       Group := FGroup;
-      if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) then
+      if (Group <> nil) and (TAIGroup(Group).Behavior = gbRefuge) then
       begin
         Alignment := TRaceResourceList(AoWHSSet.FRaceResources).GetRaceResource(
-        Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment;
+          Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerRace)).GetAlignment;
         if ((GetAlignment <> alNone) or (GetUnitType = utMachine)) and
-          (dAlignmentToDiplomaticRelation(GetAlignment, Alignment) <> drPeace) then Result := False
+          (dAlignmentToDiplomaticRelation(GetAlignment, Alignment) <> drPeace) then
+          Result := False
         else Result := True;
       end
       else Result := False;
     end
   else Result := False;
 end;
-
-
-
-
-
 
 procedure TAbstractUnit.GetJoinMessage(Player: Shortint; Count, Amount: Integer; Mode: TJoinMode; Messages: TStrings);
 var
@@ -1878,23 +1894,21 @@ begin
     jmDefault:
       begin
         Group := FGroup;
-        if (Group <> nil) and (TP2AbilityCalls(Group).GroupBehavior = gbRefuge) and (Amount = 0) then
+        if (Group <> nil) and (TAIGroup(Group).Behavior = gbRefuge) and (Amount = 0) then
           if Count = 0 then Messages.Text := TranslateRStr(RefugeJoinRStr)
           else Messages.Text := TranslateRStr(RefugeesJoinRStr)
-        else
-          if Count = 0 then Messages.Text := Format(TranslateRStr(BribeUnitJoinRStr),[IntToStr(Amount)])
-          else Messages.Text := Format(TranslateRStr(BribeUnitsJoinRStr),[IntToStr(Amount)]);
+        else if Count = 0 then
+          Messages.Text := Format(TranslateRStr(BribeUnitJoinRStr),[IntToStr(Amount)])
+        else Messages.Text := Format(TranslateRStr(BribeUnitsJoinRStr),[IntToStr(Amount)]);
       end;
   end;
 end;
 function TAbstractUnit.CanDisband(var Reason: string): Boolean;
 begin
-  Result := TP2MapPlayerFields(AoWHSMap).Player = FPlayer;
+  Result := AoWHSMap.FSeatedPlayer = FPlayer;
   if Result and GetTransporter and (Owner is TArmy) then
     Result := TArmy(Owner).UnitsInTransporter = 0;
 end;
-
-
 
 function TAbstractUnit.Disband: Boolean;
 var
@@ -1966,19 +1980,18 @@ end;
 procedure TUnit.UnitKilled;
 begin end;
 
-
-
-
 function TUnit.GetFace: TLibraryImage;
 var
   FaceIndex: Integer;
 begin
   if not GetAbilityEnabled(126) then
   begin
-    Result := TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(FUnitResource.FUnitGFXResourceIndex).GetFaceImage;
+    Result :=
+      TUnitGFXResourceList(AoWHSSet.FUnitGFXResources).GetUnitGFXResource(FUnitResource.FUnitGFXResourceIndex).GetFaceImage;
     Exit;
   end;
-  FaceIndex := TP2FaceEnchantmentFields(TUnitEnchantmentAbilityData(GetAbilityData(126)).FEnchantment).FaceIndex;
+  FaceIndex :=
+    TCosmeticSurgeryEnchantment(TUnitEnchantmentAbilityData(GetAbilityData(126)).FEnchantment).FFaceIndex;
   if TFaceResourceList(AoWHSSet.FFaceResources).GetFaceResource(FaceIndex) <> nil then
     Result := TFaceResourceList(AoWHSSet.FFaceResources).GetFaceResource(FaceIndex).GetCellImage
   else Result := nil;
@@ -2054,15 +2067,6 @@ begin
   if Smallint(Result) < 1 then Result := 1;
   if Smallint(Result) > 10 then Result := 10;
 end;
-
-
-
-
-
-
-
-
-
 
 procedure TUnit.Changed;
 begin
@@ -2492,17 +2496,13 @@ begin
   Result := Index;
 end;
 procedure TWallUnit.SetWallType(Value: TWallType);
-var
-  WallType: TWallType;
 begin
-  WallType := Value;
   FWallType := Value;
-  if FWallType = wtStone then FHits := 10 else FHits := 5;
+  if FWallType = wtStone then FHits := 10
+  else FHits := 5;
   FHitPoints := FHits;
 end;
 function TWallUnit.GetImmunityTypes: TDamageTypes;
-
-
 
 begin
   Result := dtAll - [dtWall];

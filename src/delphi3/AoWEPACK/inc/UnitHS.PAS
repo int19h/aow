@@ -582,11 +582,12 @@ begin
 end;
 
 function TUnitHS.GetUnitGFXResourceIndex: Integer;
-var
-  Resource: TUnitGFXResource;
 begin
-  Resource := FUnitGFXResource;
-  if FUnitGFXResource <> nil then begin Result := FUnitGFXResource.GetIndex; Exit; end;
+  if FUnitGFXResource <> nil then
+  begin
+    Result := FUnitGFXResource.GetIndex;
+    Exit;
+  end;
   Result := -1;
 end;
 
@@ -841,7 +842,6 @@ begin
     Sequence := Sequence.Next;
   end;
 end;
-
 
 procedure TUnitHS.Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 var

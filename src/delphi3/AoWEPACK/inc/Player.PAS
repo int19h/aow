@@ -512,10 +512,10 @@ begin
   else Result := False;
 end;
 
-function TPlayer.Validate(Errors: TStrings): Boolean; { Match: the addressable Errors parameter uses the original stack slot. }
+function TPlayer.Validate(Errors: TStrings): Boolean;
 var
   S, LeaderName: string; ErrorAddress: Pointer;
-begin ErrorAddress := @Errors;
+begin ErrorAddress := @Errors; { ErrorAddress is not used; it only sets the stack and register use. }
   if FPlayerIndex > 0 then
   begin
     Result := True;
@@ -955,11 +955,10 @@ end;
 procedure TPlayer.UpdateAlliedPlayersSeen;
 var
   I: Integer;
-begin Self := Self;
+begin
   for I := 1 to AoWHSMap.FPlayers.Count - 1 do
-    if I <> FPlayerIndex then
-      if AoWHSMap.FPlayers.GetDiplomaticRelation(FPlayerIndex, I) = drAlliance then
-        PlayerSeen(I);
+    if (I <> FPlayerIndex) and (AoWHSMap.FPlayers.GetDiplomaticRelation(FPlayerIndex, I) = drAlliance) then
+      PlayerSeen(I);
 end;
 
 procedure TPlayer.SetupAIValidAttackPlayers;
@@ -1147,12 +1146,10 @@ end;
 
 
 function TPlayer.GetLocal: Boolean;
-var
-  Control: TPlayerCommunicationControl;
-begin Self := Self;
-  Control := AoWHSMap.FPlayerCommunicator.PCC;
-  if Control <> nil then
-    Result := Control.GetPlayers(FPlayerIndex).ConnectionMode in [cmLocal, cmGlobal]
+begin
+  if AoWHSMap.FPlayerCommunicator.PCC <> nil then
+    Result := AoWHSMap.FPlayerCommunicator.PCC.GetPlayers(FPlayerIndex).ConnectionMode in [cmLocal,
+      cmGlobal]
   else Result := True;
 end;
 
@@ -1344,6 +1341,9 @@ begin
   end
   else Count := 0; Result := Count;
 end;
+
+
+
 
 
 
@@ -1659,7 +1659,7 @@ var
   Available, Invalid: TIntegerList;
   I, Index, DefaultRace: Integer;
 begin
-  Races := Races; Races := Races; Available := TIntegerList.Create;
+  Available := TIntegerList.Create;
   Invalid := TIntegerList.Create;
   for I := 0 to Races.Count - 1 do
     if Races.GetRace(I).FEnabled then Available.Add(I);
@@ -1673,8 +1673,9 @@ begin
   DefaultRace := -1;
   while (I <> AoWHSSet.FRaceResources.Count) and (DefaultRace = -1) do
   begin
-    if AoWHSSet.FRaceResources.GetRaceResource(I) <> nil then
-      if (Races = nil) or Races.GetRace(I).FEnabled then DefaultRace := I;
+    if (AoWHSSet.FRaceResources.GetRaceResource(I) <> nil) and
+      ((Races = nil) or Races.GetRace(I).FEnabled) then
+      DefaultRace := I;
     Inc(I);
   end;
   for I := 0 to Invalid.Count - 1 do
@@ -1789,4 +1790,3 @@ begin
   if Assigned(FOnDone) then FOnDone(Self);
   Result := True;
 end;
-

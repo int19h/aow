@@ -219,7 +219,7 @@ begin
   FDone := False;
   FImage := AImage;
   FImageLibrary := TImageLibrary.Create(nil);
-  Stream := TMemoryStream.Create; Stream := Stream;
+  Stream := TMemoryStream.Create; Stream := Stream; { The self-assignment only sets the register use. }
   FImage.SaveToStream(Stream);
   N := $40000 div Stream.Position;
   Stream.Free;

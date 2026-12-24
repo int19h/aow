@@ -49,41 +49,14 @@ implementation
 type TItemAvailabilityNames = array[TItemAvailability] of string;
 
 
-
-
 type
   { needs: TItemList.GetItem returns TItem at VMT +$8C. This ABI view
     supplies the typed virtual slot without editing the foreign declaration. }
   TEObjectEditorClass = class of TEObjectEditor;
-  TItemListView = class(TEChangeNotifyNode)
-    function GetItem(Index: Integer): TItem; virtual; abstract;
-  end;
+
+
   PItemStatus = ^TItemStatus;
   TItemStatus = record Reserved: array[0..$1B] of Byte; Status: Byte; end;
-  TRawView = record Fields: array[0..511] of Pointer; end;
-  PNodeView = ^TNodeView;
-  TNodeView = record Reserved: array[0..7] of Byte; Children: TList; end;
-  PEngineView = ^TEngineView;
-  TEngineView = record Reserved: array[0..$2F] of Byte; Status: Byte; end;
-  PHeroView = ^THeroView;
-  THeroView = record
-    Reserved00: array[0..$5F] of Byte;
-    Name: string;
-    Reserved64: array[0..3] of Byte;
-    Race: Byte;
-    Reserved69: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-  PItemView = ^TItemView;
-  TItemView = record
-    Reserved00: array[0..$17] of Byte;
-    Name: string;
-    Reserved1C: array[0..$17] of Byte;
-    Kind: Byte;
-    Reserved35: array[0..$E] of Byte;
-    Hidden: Boolean;
-  end;
-
 
 
 constructor TItemGrid.Create(AOwner: Classes.TComponent);
@@ -113,17 +86,16 @@ end;
 function TItemGrid.GetSelectedItem: TItem;
 var
   Index: Integer;
-
 begin
   Index := ImageIndex(Col, Row);
-  if Index < FIndices.Count then Result := TItemListView(FItems).GetItem(FIndices[Index])
+  if Index < FIndices.Count then Result := FItems.GetItem(FIndices[Index])
   else Result := nil;
 end;
 
 function TItemGrid.GetItem(Index: Integer): TItem;
 begin
   { Original checks only the upper bound. }
-  if Index < FIndices.Count then Result := TItemListView(FItems).GetItem(FIndices[Index])
+  if Index < FIndices.Count then Result := FItems.GetItem(FIndices[Index])
   else Result := nil;
 end;
 
@@ -148,7 +120,8 @@ begin
         0: FItems.SortOnName;
       end;
       for I := 0 to FItems.Count - 1 do
-        if ((PEngineView(AoWEngine)^.Status and 2) <> 0) or not PItemView(TItemListView(FItems).GetItem(I))^.Hidden then FIndices.Add(I);
+        if (euDesigner in AoWEngine.FUser) or not FItems.GetItem(I).FHidden then
+          FIndices.Add(I);
     end
     else
       for I := 0 to FItems.Count - 1 do FIndices.Add(I);
@@ -249,15 +222,18 @@ begin
   begin
     if csArrayMode in FItems.GetControlStyle then
     begin
-      if TItemListView(FItems).GetItem(ImageIndex(Col, Row)) = nil then
+      if FItems.GetItem(ImageIndex(Col, Row)) = nil then
         Item.SetArrayOwner(FItems, ImageIndex(Col, Row));
-    end else Item.SetOwner(FItems);
+    end
+    else Item.SetOwner(FItems);
     UpdateItems;
   end;
 end;
 
 procedure TItemGrid.DeleteItem;
-var X, Y, I: Integer; Item: TItem;
+var
+  X, Y, I: Integer;
+  Item: TItem;
 begin
   if GetSelectedItem <> nil then
   begin
@@ -265,7 +241,7 @@ begin
       for X := Selection.Right downto Selection.Left do
       begin
         I := ImageIndex(X, Y);
-        Item := TItemListView(FItems).GetItem(FIndices[I]);
+        Item := FItems.GetItem(FIndices[I]);
         if Item <> nil then
           if (PItemStatus(Item)^.Status and 2) <> 0 then Item.SetOwner(nil)
           else Item.Free;

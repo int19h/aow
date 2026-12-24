@@ -134,28 +134,32 @@ begin
     end;
 end;
 
-function TArena.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; { Taking Self's address and the empty repeat fix the frame and register choices. }
-var SelfAddr: Pointer; I: Integer; AUnit: TAbstractUnit; ErrorText: string;
-begin SelfAddr := @Self;
+function TArena.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+var
+  I: Integer;
+  AUnit: TAbstractUnit;
+  ErrorText: string;
+begin
   Result := inherited ExecuteTE(A1, Executer);
-  if A1.FAction = 1 then
-    if CanTrainUnits(A1.FParam, TArenaTE(A1).FUnitIDs, ErrorText) then
+  if (A1.FAction = 1) and CanTrainUnits(A1.FParam, TArenaTE(A1).FUnitIDs, ErrorText) then
+  begin
+    for I := 0 to TArenaTE(A1).FUnitIDs.Count - 1 do
     begin
-      repeat until True; for I := 0 to TArenaTE(A1).FUnitIDs.Count - 1 do
+      AUnit := AoWHSMap.FUnitControl.FindUnit(TArenaTE(A1).FUnitIDs[I]);
+      if AUnit <> nil then
       begin
-        AUnit := AoWHSMap.FUnitControl.FindUnit(TArenaTE(A1).FUnitIDs[I]);
-        if AUnit <> nil then
-        begin
-          AoWHSMap.FPlayers.GetPlayers(A1.FParam).SetGems(
-            AoWHSMap.FPlayers.GetPlayers(A1.FParam).FGems - UnitTrainCost(AUnit));
-          ExecuteTrainUnit(AUnit);
-        end;
+        AoWHSMap.FPlayers.GetPlayers(A1.FParam).SetGems(
+          AoWHSMap.FPlayers.GetPlayers(A1.FParam).FGems - UnitTrainCost(AUnit));
+        ExecuteTrainUnit(AUnit);
       end;
-      if AoWHSMap.FSeatedPlayer = A1.FParam then
-        with TArenaTE(A1) do
-          if FUnitIDs.Count = 1 then AoWHSMap.ShowMessage(TranslateRStr(OneUnitTrainedRStr))
-          else AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(XUnitsTrainedRStr), [IntToStr(FUnitIDs.Count)]));
     end;
+    if AoWHSMap.FSeatedPlayer = A1.FParam then
+      with TArenaTE(A1) do
+        if FUnitIDs.Count = 1 then AoWHSMap.ShowMessage(TranslateRStr(OneUnitTrainedRStr))
+        else
+          AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(XUnitsTrainedRStr),
+            [IntToStr(FUnitIDs.Count)]));
+  end;
 end;
 
 function TArena.CanTrainUnits(Player: Shortint; Units: TIntegerList; var ErrorText: string): Boolean;

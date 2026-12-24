@@ -62,8 +62,11 @@ begin
 end;
 
 procedure TTextControlEditForm.SetText(Item: TTextControlItem);
-var ItemPtr: Pointer; Saved: TTextControlItem; begin ItemPtr := @Item; { Keep Item in its original stack slot. }
-  Saved := Item; FText := Saved;
+var
+  Saved: TTextControlItem;
+begin
+  Saved := Item;
+  FText := Saved;
   with Saved do
     if Saved <> nil then
     begin

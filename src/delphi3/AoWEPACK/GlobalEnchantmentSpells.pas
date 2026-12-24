@@ -355,9 +355,6 @@ type
   PAoWEngine = ^TAoWEngine;
 
 
-
-
-
 procedure NotifySpellSphere(Player: Shortint; Sphere: TMagicSphere);
 var
   Msg: TEMsg;
@@ -601,7 +598,7 @@ begin
   end;
   if Anim.FFrameCounter = 50 then Anim.Destroy;
 end;
-type TAnimView=class(TAnimation) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure Activate; override; abstract; end; { implementation-only cast view; its override position steers register allocation }
+
 function TEnchantedRoads.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
@@ -615,7 +612,7 @@ begin
   Anim.FAnimationLevel := 27;
   Anim.FOnShow := ShowAnimation;
   Anim.FAnimationMap := AoWE.AoWHSMap;
-  TAnimView(Anim).Activate;
+  Anim.Activate;
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(44).FCastImages.ImageSequences[0],
     [tmRotate], 50, 64, 50, 30);
@@ -730,7 +727,7 @@ begin
   Anim.FOnShow := ShowAnimation;
   Anim.FAnimationMap := AoWE.AoWHSMap;
   Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
-  TAnimView(Anim).Activate;
+  Anim.Activate;
   AoWE.AoWHSSet.FSpellControl.GetSpell(60).FCastSounds.Play(0);
   CastingDone(A2, A1.FEventMana);
   Result := False;
@@ -1271,7 +1268,7 @@ begin
   else Result := 0;
 end;
 
-procedure TFloodEnchantment.NewTurn; { Unmatched: tried stage play mode and independent turn-count reloads; stage first mode read and retain second map-field expression. }
+procedure TFloodEnchantment.NewTurn;
 begin
   if not FRemoved then
   begin
@@ -1279,13 +1276,13 @@ begin
     if AoWE.AoWHSMap.FPlayMode = pmSimultaneous then
     begin
       if (FTurnsActive > 1) and (FTurnsActive < 4) then FFloodControl.Flood
-      else if TFloodEnchantment(Pointer(Self)).FTurnsActive = 4 then
+      else if TFloodEnchantment(Self).FTurnsActive = 4 then
         if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end
     else if AoWE.AoWHSMap.FPlayMode = pmTurn then
     begin
       if FTurnsActive < 3 then FFloodControl.Flood
-      else if TFloodEnchantment(Pointer(Self)).FTurnsActive = 3 then
+      else if TFloodEnchantment(Self).FTurnsActive = 3 then
         if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end;
   end;
@@ -1416,7 +1413,7 @@ begin
       APlayer.FArmies.GetArmy(I).GetUnit(J).SetLifeMasteryBlessing;
   Result := True;
 end;
-type TMsgView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the final SendMsg in both Deactivate methods }
+
 function TLifeMasteryEnchantment.Deactivate(Player: Byte): Boolean;
 var
   Msg: TEMsg;
@@ -1426,7 +1423,7 @@ begin
   AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
     AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petLifeMastery]);
   InitMsg(Msg, $20020100, Self);
-  TMsgView(AoWE.AoWHSMap).SendMsg(Msg, Self);
+  AoWE.AoWHSMap.SendMsg(Msg, Self);
   Result := True;
 end;
 
@@ -1507,7 +1504,7 @@ begin
   AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.SetActiveEnchantments(
     AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayerIndex).FMagicControl.FActiveEnchantments - [petDeathMastery]);
   InitMsg(Msg, $20020101, Self);
-  TMsgView(AoWE.AoWHSMap).SendMsg(Msg, Self);
+  AoWE.AoWHSMap.SendMsg(Msg, Self);
   Result := True;
 end;
 
@@ -1584,13 +1581,14 @@ begin Result := TDeathMasteryEnchantment.Create(nil); end;
 
 procedure TDeathMastery.ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
-  I, Count, X, Y, Speed, D, Image: Integer;
+  I, Count, X, Y, Speed, Image: Integer;
 begin
   RandSeed := AoWE.AoWHSMap.Frame - Anim.FFrameCounter;
   case AoWE.AoWEngine.FAnimationDetail of
     0: Count := 5;
     2: Count := 20;
-  else Count := 10;
+  else
+    Count := 10;
   end;
   for I := 0 to Count - 1 do
   begin
@@ -1598,10 +1596,8 @@ begin
     Y := Random(Cardinal(Anim.FTag) shr 16);
     Speed := Random(15) + 5;
     Image := Random(3);
-    Image := Image; { Preserve the original image/displacement register lifetimes. }
-    D := (Anim.FFrameCounter - 45) * Speed;
-    Dec(X, D * 2);
-    Inc(Y, D);
+    Dec(X, ((Anim.FFrameCounter - 45) * Speed) * 2);
+    Inc(Y, ((Anim.FFrameCounter - 45) * Speed));
     FCastImages.Show(Image, SurfaceDesc.ClipRect.Left + X, SurfaceDesc.ClipRect.Top + Y, 0, SurfaceDesc);
   end;
   if Anim.FFrameCounter = 90 then Anim.Destroy;
@@ -1615,7 +1611,7 @@ begin
   NotifySpellSphere(A2.FPlayer, msDeath);
   A2.GetLocation(X, Y, L);
   AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  with TAnimView(TAnimation.Create(nil)) do
+  with TAnimation.Create(nil) do
   begin
     FAnimationLevel := 28;
     FOnShow := ShowAnimation;
@@ -1790,7 +1786,7 @@ begin
     A2.GetLocation(X, Y, L);
     NotifySpellSphere(A2.FPlayer, msFire);
     AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-    with TAnimView(TAnimation.Create(nil)) do
+    with TAnimation.Create(nil) do
     begin
       FAnimationLevel := 27;
       FOnShow := ShowAnimation;

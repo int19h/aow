@@ -65,17 +65,8 @@ procedure RegisterItemExplorationSite(Engine: TEngine);
 implementation
 
 
-
-
-
-
 type
   PAoWMap = ^TAoWHSMap;
-
-
-
-
-
 
 
 destructor TExplorationSiteItemList.Destroy;
@@ -125,7 +116,7 @@ begin
   Result := FItems.Count = 0;
 end;
 
-procedure TItemExplorationSite.Generate; { Unmatched: tried Pointer cast map receiver; untyped pointer-cell view for item-type set. }
+procedure TItemExplorationSite.Generate;
 var I: Byte; Item: TItem;
 begin
   if FItemCount <> 0 then
@@ -147,7 +138,7 @@ begin
   A1.FItems := FItems;
 end;
 
-procedure TItemExplorationSite.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); { Unmatched: tried Pointer cast map receiver; untyped pointer-cell view for map argument. }
+procedure TItemExplorationSite.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult);
 var
   Army: TArmyHS;
   Log: TItemExplorationSiteEventLog;
@@ -216,7 +207,6 @@ begin
 end;
 
 initialization
-
 
 
 finalization

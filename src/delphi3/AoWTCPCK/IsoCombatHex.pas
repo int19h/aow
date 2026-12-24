@@ -81,7 +81,7 @@ begin
         if FOpenSides and 2 <> 0 then
           IL[16].Show(Xhp - 19 + 16 + 16, Yhp - 16, SurfaceDesc)
         else
-          IL[Variant + 0].Show(Xhp - 19 + 16 + 16, Yhp - 16, SurfaceDesc);
+          IL[Variant + 0].Show(Xhp - 19 + 16 + 16, Yhp - 16, SurfaceDesc); { The zero only sets the register use. }
       if FOpenSides and $14 = $14 then
         IL[13].Show(Xhp - 19, Yhp, SurfaceDesc)
       else if FOpenSides and $14 = 0 then

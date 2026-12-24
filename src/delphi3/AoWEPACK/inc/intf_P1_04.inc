@@ -19,14 +19,14 @@
   public
     FExitCallBack: TExitGameCallBack; { $08 }
     FExitMode: TExitGameMode; { $10 }
-    F_PlayerControl_11: array[0..2] of Byte;
     FPassword: string; { $14 }
     FDisconnectedPlayers: TDoubleItemList; { $18 }
     FOutOfSyncShown: Boolean; { $1C }
-    F_PlayerControl_1D: array[0..2] of Byte;
-    destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
+    destructor Destroy; override;
     procedure NewFrame; virtual;
+    procedure GetSyncValue(var Value: Integer);
+    procedure OutOfSync(Sender: TObject);
     procedure NewDay; virtual;
     procedure NewTurn(Player: Shortint); virtual;
     procedure AutoSave; virtual;
@@ -39,23 +39,23 @@
     procedure SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus); virtual;
     procedure GameOver(Player: Shortint; Status: TGameOverStatus); virtual;
     procedure GameOverEventHandled(Player: Shortint); virtual;
-    procedure ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack); virtual; { $80 }
-    procedure EndTurn(Player: Shortint); virtual;
-    procedure SetSeatedPlayer(Player: Shortint); virtual;
-    procedure ValidateDisconnectedPlayers; virtual;
-    procedure ConnectionLost; virtual;
-    function LockAI: Boolean; virtual;
-    procedure GetSyncValue(var Value: Integer);
-    procedure OutOfSync(Sender: TObject);
     procedure ListPlayerInfo(Strings: TStrings);
     procedure ExitSaveGameCallBack(Log: TEventLog);
     procedure SaveGameOnExitCallBack(Log: TEventLog);
     procedure ExitNetworkGameCallBack(Log: TEventLog);
+    procedure ExitGame(Mode: TExitGameMode; Done: TExitGameCallBack); virtual; { $80 }
+    procedure EndTurn(Player: Shortint); virtual;
+    procedure SetSeatedPlayer(Player: Shortint); virtual;
     procedure PasswordTryAgainCallBack(Log: TEventLog);
     procedure ValidatePasswordCallBack(Log: TEventLog);
     procedure ValidatePassword(const Password: string);
+    procedure ValidateDisconnectedPlayers; virtual;
+    procedure ConnectionLost; virtual;
     procedure PlayerDisconnected(Player: Shortint);
-  private FHashFit_h8YKUYKOZ: THashFit; public property HashFit: THashFit read FHashFit_h8YKUYKOZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+    function LockAI: Boolean; virtual;
+
+
+  private FHashFit_h9TZNWQXZ: THashFit; public property HashFit: THashFit read FHashFit_h9TZNWQXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTextControlItem (instance size 20, VMT 5570D198) }
   { TTextControlItem: instance size $14; +$08 ID, +$0C Text, +$10 Name. }

@@ -400,13 +400,14 @@ begin
   Result := -1;
 end;
 
-{ Abstract view of the map; the call goes through the TriggerExecuteEventLog slot declared first. } type TExecuteLogMapView = class(TAoWHSMap) public procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); override; abstract; end; function TEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
+
+function TEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
 begin
   if (Trigger = etUser) or
     (((Trigger = etEvent) or ((Trigger = etNewTurn) and AoWHSMap.FRequestCombatType)) and
     (AoWHSMap.FSeatedPlayer = FPlayer)) then
   begin
-    TExecuteLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done);
+    AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done);
     Result := True;
   end
   else
@@ -698,7 +699,6 @@ end;
 
 
 
-
 procedure TEventLogbook.AddEvent(Event: TEventLog);
 begin
   Assert(AoWHSMap.GetSynchronised);
@@ -791,17 +791,18 @@ end;
 procedure TGameOverEventLog.Handled;
 begin AoWHSMap.GameOverEventHandled(FPlayer); end;
 
-{ Abstract map view: each call goes through the TriggerExecuteEventLog slot it declares. } type TLogMapView=class(TAoWHSMap) public procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); override; abstract; end; function TGameOverEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
+
+function TGameOverEventLog.Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean;
 begin
   case Trigger of
     etUser:
       if AoWHSMap.FSeatedPlayer <> FPlayer then
-      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end
+      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end
       else Result := False;
     etEvent:
-      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
+      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
     etNewTurn:
-      begin TLogMapView(AoWHSMap).TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
+      begin AoWHSMap.TriggerExecuteEventLog(Self, Mode, Done); Result := True; end;
   else Result := False;
   end;
 end;

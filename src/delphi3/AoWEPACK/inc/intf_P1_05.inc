@@ -236,11 +236,7 @@
     FKeyboard: TAoWHSMapKeyboard; { $134; 5576374C }
     FUnlimitedMoves: Boolean; { $138 }
     FRequestCombatType: Boolean; { $139 }
-    { conflict: FGameMode: Byte; }
-    { conflict: FTacticalCombatEnabled: Boolean; }
     FConnectionType: TPlayerConnectionType; { $13A }
-    { conflict: FStreamMode: Byte; }
-    { conflict: FTacticalCombatAvailability: TTacticalCombatAvailability; }
     F_AoWHSMap_13B: array[0..0] of Byte;
     FTextControl: TTextControl; { $13C }
     FPlayers: TPlayerList;  { $140 }
@@ -269,7 +265,6 @@
     F_AoWHSMap_181: array[0..2] of Byte;
     FMoveControl: TMoveControl;  { $184 }
     FGlobalMagicControl: TGlobalMagicControl; { $188 }
-    { conflict: FPlayerControl: TPlayerControl; }
     FCampaignSettings: TAoWMapCampaignSettings; { $18C }
     FEditorPlayer: Shortint;  { $190, read at $55784FB4 }
     FShowAllPlayers: Boolean; { $191 }
@@ -315,14 +310,12 @@
     FCombatMapCreatedEvents: TEventList; { $224 }
     FCombatMapDestroyedEvents: TEventList; { $228 }
     FInitialRandomSeed: Integer; { $22C }
-    { conflict: FRandomSeed: Integer; }
     FDefendersSeed: Integer; { $230 }
     FSynchroniseCount: Integer; { $234 }
     FDebugSave: Boolean; { $238 }
     FPlayMode: TPlayMode; { $239 }
     F_AoWHSMap_23A: array[0..1] of Byte;
     FTokenManager: TTokenManager; { $23C }
-    { conflict: FTokenManager: TAoWTokenManager; }
     FPlayerCommunicator: TPlayerCommunicator; { $240 }
     FPlayerControl: TPlayerControl; { $244 }
     FUseTurnTimer: Boolean; { $248 }
@@ -336,25 +329,24 @@
     procedure MainReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     function CreateMouse: HSEngine.THSMapMouse; override;
     procedure NotifyProgress(const Progress: HSEngine.TMapProgress); override;
-    procedure InitializeNewMap; override;
-    function AddMapLevel: Boolean; override;
-    procedure Activate; override;
-    function CreateNewMap(Settings: HSEngine.TNewHSMapSettings): Boolean; override;
-    function ChangeTerrain(MO: Engine.TEObject; X, Y, L, Radius, TerrainType: Integer): Integer; override;
-    function ChangeTerrainEx(MO: Engine.TEObject; X, Y, L, Radius: Integer; ChangeTerrainProc: HSEngine.TChangeTerrainProc; TerrainChangedProc: HSEngine.TTerrainChangedProc): Integer; override;
-    procedure DrawDynamicScene(var SD: GFXE.TSurfaceDesc); override;
-    procedure NewFrame; override;
-    procedure SetSeatedPlayer(A1: Shortint); override;
     procedure TriggerCombatEvent(Combat: TCombat); virtual;
     procedure TriggerGameTerminatedEvent; virtual;  { +11C draft }
     procedure TriggerPlayerTerminatedEvent(Player: Integer); virtual; { $120 }
     procedure StartNewMap; virtual;  { +124 draft }
     procedure StartLoadedMap; virtual;  { +128 draft }
     procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); virtual;
+    procedure InitializeNewMap; override;
+    function AddMapLevel: Boolean; override;
+    function CreateNewMap(Settings: HSEngine.TNewHSMapSettings): Boolean; override;
+    procedure NewFrame; override;
+    procedure Activate; override;
+    procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+    procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
+    procedure DrawDynamicScene(var SD: GFXE.TSurfaceDesc); override;
+    function ChangeTerrain(MO: Engine.TEObject; X, Y, L, Radius, TerrainType: Integer): Integer; override;
+    function ChangeTerrainEx(MO: Engine.TEObject; X, Y, L, Radius: Integer; ChangeTerrainProc: HSEngine.TChangeTerrainProc; TerrainChangedProc: HSEngine.TTerrainChangedProc): Integer; override;
     procedure StartTokenEventLogging;
     procedure StopTokenEventLogging;
     procedure SynchroniseBegin;
@@ -366,6 +358,7 @@
     procedure OnTokenManagerMessage(Manager: TTokenManager; const Msg: string);
     function GetIndependentAIMode: TIndependentAIMode;
     function SaveGame(FileName: string): Boolean;
+    procedure SetSeatedPlayer(A1: Shortint); override;
     function TerrainVisible(X, Y, L: Shortint; Radius: Integer): Boolean;
     function Visible(X, Y, L: Shortint; Radius: Integer): Boolean;
     function WatchingTerrain(X, Y, L: Shortint; Radius: Integer): Boolean;
@@ -385,7 +378,6 @@
     procedure EndArmyUpdate;
     procedure ArmyChanged(Army: TArmy);
     procedure ArmyDestroyed(Army: TArmy);
-    { TArmy.Destroy passes TArmy at 5578C1C9. }
     procedure BeginStructureUpdate;
     procedure EndStructureUpdate;
     procedure StructureChanged(Structure: TStructure);
@@ -405,7 +397,6 @@
     procedure UnlockGameOverEvent;
     procedure LockGameOverEvent;
     procedure GameOver(Player: Shortint; Status: TGameOverStatus);
-    { conflict: procedure GameOver(A1: Byte; A2: TGameOverStatus); }
     procedure VerifyAddOnPacks;  { draft }
     function ValidateMap(Messages: TStrings): Boolean;
     procedure OnStreamError(Stream: TEStorageStream; const Message: string; var Handled: Boolean);
@@ -452,4 +443,13 @@
     procedure PlaceTerrain(X, Y, L, TerrainType, OverlayType: Shortint);
     procedure UpdateEffects;  { draft }
     function AddEffect(EffectType: TworldFXType): TWorldFXHS; { 557ED3A5 }
-  private FHashFit_h7JKUVNWZ: THashFit; public property HashFit: THashFit read FHashFit_h7JKUVNWZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+    { conflict: FGameMode: Byte; }
+    { conflict: FTacticalCombatEnabled: Boolean; }
+    { conflict: FStreamMode: Byte; }
+    { conflict: FTacticalCombatAvailability: TTacticalCombatAvailability; }
+    { conflict: FPlayerControl: TPlayerControl; }
+    { conflict: FRandomSeed: Integer; }
+    { conflict: FTokenManager: TAoWTokenManager; }
+    { TArmy.Destroy passes TArmy at 5578C1C9. }
+    { conflict: procedure GameOver(A1: Byte; A2: TGameOverStatus); }
+  private FHashFit_h2NSPXYNX: THashFit; public property HashFit: THashFit read FHashFit_h2NSPXYNX; end; { Name suffix fitted to the export hash: the original declaration is not known. }

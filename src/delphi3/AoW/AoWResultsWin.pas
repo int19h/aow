@@ -193,7 +193,7 @@ begin
     for I := 1 to Values.Count - 1 do
     begin
       NextY := Values[I];
-      X1 := Round((I - 1) * XStep); X1 := X1;
+      X1 := Round((I - 1) * XStep); X1 := X1; { The self-assignment only sets the register use. }
       Y1 := Round(LastY * YStep);
       X2 := Round(X1 + XStep); { Original advances from the rounded previous x coordinate. }
       Y2 := Round(NextY * YStep);

@@ -58,7 +58,7 @@
     "TNewFrameAnimationEvent",
     "TShowAnimationEvent"
    ],
-   "name": "FHashFit_h0NSYSUJR",
+   "name": "FHashFit_h0NNLXMQP",
    "reason": "recursive group: one equation for 4 types"
   },
   "Animation.TImageSequenceAnimation": {
@@ -208,7 +208,7 @@
     "TUnitList",
     "TUnitUserList"
    ],
-   "name": "FHashFit_h7NQPOXPK",
+   "name": "FHashFit_h8KNSKTWN",
    "reason": "recursive group: one equation for 67 types"
   },
   "AoWE.TAIGroupCooperationControl": {
@@ -335,7 +335,7 @@
    "tried": 55605369
   },
   "AoWE.TAoWHSMap": {
-   "name": "FHashFit_h7JKUVNWZ",
+   "name": "FHashFit_h2NSPXYNX",
    "reason": "too many declarations fit the evidence",
    "tried": 452404902
   },
@@ -730,7 +730,7 @@
    "tried": 551150570
   },
   "AoWE.TMoveTarget": {
-   "name": "FHashFit_h0QZOVWPJ",
+   "name": "FHashFit_h8TMOOXMY",
    "reason": "no declaration of the usual forms has this hash"
   },
   "AoWE.TMoveTargetList": {
@@ -781,7 +781,7 @@
    "reason": "no declaration of the usual forms has this hash"
   },
   "AoWE.TPlayerControl": {
-   "name": "FHashFit_h8YKUYKOZ",
+   "name": "FHashFit_h9TZNWQXZ",
    "reason": "too many declarations fit the evidence",
    "tried": 34244316
   },
@@ -925,7 +925,7 @@
     "TStructure",
     "TStructureShadow"
    ],
-   "name": "FHashFit_h5JLRRXSV",
+   "name": "FHashFit_h3VKVPZVY",
    "reason": "recursive group: one equation for 2 types"
   },
   "AoWE.TStructureControl": {
@@ -1188,7 +1188,7 @@
    "tried": 16238040
   },
   "AoWTC.TAoWCombatMap": {
-   "name": "FHashFit_h1PNMNXQR",
+   "name": "FHashFit_h6JSJUKXZ",
    "reason": "too many declarations fit the evidence",
    "tried": 7236065232
   },
@@ -1347,7 +1347,7 @@
     "TCityOverlayHS",
     "TCityProductionControl"
    ],
-   "name": "FHashFit_h0VNVQVNW",
+   "name": "FHashFit_h3SWWZRQV",
    "reason": "recursive group: one equation for 4 types"
   },
   "City.TCityAIPA": {
@@ -2124,7 +2124,7 @@
     "TMapObjectResourceList",
     "TTerrainChangedProc"
    ],
-   "name": "FHashFit_h0QPTYXJS",
+   "name": "FHashFit_h6RKPKLTU",
    "reason": "recursive group: one equation for 20 types"
   },
   "HSEngine.THSMapViewer": {
@@ -2289,7 +2289,7 @@
    "reason": "no declaration of the usual forms has this hash"
   },
   "ImageLib.TCustomImageDrawGrid": {
-   "name": "FHashFit_h6LTZOPSV",
+   "name": "FHashFit_h3SSNPXQX",
    "reason": "too many declarations fit the evidence",
    "tried": 6018789377
   },
@@ -2302,7 +2302,7 @@
     "TImagesGrabbedEvent",
     "TLibraryImage"
    ],
-   "name": "FHashFit_h7JXSKULT",
+   "name": "FHashFit_h6QUJUNPS",
    "reason": "recursive group: one equation for 6 types"
   },
   "ImageLib.TCustomImageLibraryGrid": {
@@ -2519,7 +2519,7 @@
    "reason": "no declaration of the usual forms has this hash"
   },
   "MoveOnEvents.TMoveOnEvent": {
-   "name": "FHashFit_h3ZPNZMRT",
+   "name": "FHashFit_h0VXKTZJX",
    "reason": "too many declarations fit the evidence",
    "tried": 1243673948
   },

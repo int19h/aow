@@ -46,39 +46,34 @@ implementation
 uses AOWWinManager, SysUtils, AOWMWindow, AoWSWindow, AoWWinMan, AoWInfoWin;
 
 
-
 procedure ShowTargetSelection(Dialog: TTargetSelectionDlg; Control: TTargetSelectionControl; Change: TTargetSelectionChange);
-var P: Pointer; W: TAOWWindow;
 begin
   with Dialog do
-    case Change of tscActivated:
-    begin
-      repeat Dialog := Dialog until True;
-      HeaderLbl.Text := Control.FTitle;
-      MainBtn.Text := Control.FCancelText;
-      DefaultMemo.Items.Assign(Control.FText);
-      Dlg.Visible := True;
-      if tmValidateDistance in Control.FTargetMode then TargetLbl.Text := IntToStr(Control.FRange) else TargetLbl.Text := LowerCase(TranslateRStr(UnlimitedRStr));
-      BorderImage.ImageTop := Control.FSourceImage;
-      BorderImage.ImageMiddle := Control.FValidTargetImage;
-      BorderImage.ImageBottom := Control.FInvalidTargetImage;
-      General.Manager.OverlayPriority := 49;
-      W := MWindow.MapWindow;
-      W.FModal := True;
-      P := @MWindow;
-      repeat Control := Control; P := P until True;
-      TAOWWindow(Integer(W) + 0).Priority := 500;
-      repeat W := W; Control := Control until True;
-      SWindow.ScannerWindow.Priority := Dlg.Priority;
-    end
-    ; tscDeactivated:
-    begin
-      Dlg.Visible := False;
-      MWindow.MapWindow.Priority := 0;
-      MWindow.MapWindow.FModal := False;
-      SWindow.ScannerWindow.Priority := 10;
-      General.Manager.OverlayPriority := 0;
-    end;
+    case Change of
+      tscActivated:
+        begin
+          HeaderLbl.Text := Control.FTitle;
+          MainBtn.Text := Control.FCancelText;
+          DefaultMemo.Items.Assign(Control.FText);
+          Dlg.Visible := True;
+          if tmValidateDistance in Control.FTargetMode then TargetLbl.Text := IntToStr(Control.FRange)
+          else TargetLbl.Text := LowerCase(TranslateRStr(UnlimitedRStr));
+          BorderImage.ImageTop := Control.FSourceImage;
+          BorderImage.ImageMiddle := Control.FValidTargetImage;
+          BorderImage.ImageBottom := Control.FInvalidTargetImage;
+          General.Manager.OverlayPriority := 49;
+          MWindow.MapWindow.FModal := True;
+          TAOWWindow(MWindow.MapWindow).Priority := 500;
+          SWindow.ScannerWindow.Priority := Dlg.Priority;
+        end;
+      tscDeactivated:
+        begin
+          Dlg.Visible := False;
+          MWindow.MapWindow.Priority := 0;
+          MWindow.MapWindow.FModal := False;
+          SWindow.ScannerWindow.Priority := 10;
+          General.Manager.OverlayPriority := 0;
+        end;
     end;
 end;
 procedure TTargetSelectionDlg.CloseClick;

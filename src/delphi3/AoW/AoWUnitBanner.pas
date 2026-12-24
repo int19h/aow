@@ -83,16 +83,10 @@ begin
 end;
 
 procedure TUnitBanner.AbLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  L: TAOWListBox;
-  N: Integer;
 begin
   if General.FSelectedUnit <> nil then
   begin
-    L := AbLB;
-    N := L.F188;
-    if N >= General.FActiveAbilityCount then L.F188 := -1;
-    repeat Self := Self until True;
+    if AbLB.F188 >= General.FActiveAbilityCount then AbLB.F188 := -1;
   end;
 end;
 

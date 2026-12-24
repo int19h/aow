@@ -389,13 +389,6 @@ type
     function Find(Name: string): TSampleData;
   end;
 
-  { TENode keeps its child list private in Engine.pas: the sequences and the library reach it
-    through this copy of TENode's layout (+8 FChildren). The code is the same as with a
-    protected FChildren, which is probably what the original Engine unit had. }
-  TENodeAccess = class(TECustomNode)
-  private
-    FChildren: TEObjectList;
-  end;
 
   { Sound.TSoundSystemList (instance size 16): the registered sound system classes }
   TSoundSystemList = class(TList)
@@ -1058,7 +1051,7 @@ end;
 
 function TSFXSequence.GetSFX(Index: Integer): TSFX;
 begin
-  Result := TENodeAccess(Self).FChildren.List^[Index];
+  Result := FChildren.List^[Index];
 end;
 
 procedure TSFXSequence.ReadWrite(Stream: TEStorageStream);
@@ -1069,20 +1062,20 @@ end;
 
 function TSFXSequence.Play: TSample;
 begin
-  if TENodeAccess(Self).FChildren.Count <> 0 then
-    Result := TSFX(TENodeAccess(Self).FChildren.List^[Random(TENodeAccess(Self).FChildren.Count)]).Play
-    else
-      Result := nil;
+  if FChildren.Count <> 0 then
+    Result := TSFX(FChildren.List^[Random(FChildren.Count)]).Play
+  else
+    Result := nil;
 end;
 
 function TSFXSequence.PlayEx(Volume: Integer; Looped: Boolean; Delay: Integer;
   Panning: TSamplePanning; CallBack: TSampleCallBack): TSample;
 begin
-  if TENodeAccess(Self).FChildren.Count <> 0 then
-    Result := TSFX(TENodeAccess(Self).FChildren.List^[Random(TENodeAccess(Self).FChildren.Count)]).
+  if FChildren.Count <> 0 then
+    Result := TSFX(FChildren.List^[Random(FChildren.Count)]).
       PlayEx(Volume, Looped, Delay, Panning, CallBack)
-    else
-      Result := nil;
+  else
+    Result := nil;
 end;
 
 { TSFXLibrary }
@@ -1094,8 +1087,8 @@ end;
 
 function TSFXLibrary.GetSFXSequence(Index: Integer): TSFXSequence;
 begin
-  if (Index >= 0) and (Index < TENodeAccess(Self).FChildren.Count) then
-    Result := TENodeAccess(Self).FChildren.List^[Index]
+  if (Index >= 0) and (Index < FChildren.Count) then
+    Result := FChildren.List^[Index]
   else
     Result := nil;
 end;
@@ -1129,10 +1122,10 @@ var
 begin
   I := 0;
   Result := nil;
-  while (I <> TENodeAccess(Self).FChildren.Count) and (Result = nil) do
+  while (I <> FChildren.Count) and (Result = nil) do
   begin
-    if TSFXSequence(TENodeAccess(Self).FChildren.List^[I]).FID = ID then
-      Result := TSFXSequence(TENodeAccess(Self).FChildren.List^[I]);
+    if TSFXSequence(FChildren.List^[I]).FID = ID then
+      Result := TSFXSequence(FChildren.List^[I]);
     Inc(I);
   end;
 end;
@@ -1146,9 +1139,9 @@ begin
   Result := -1;
   while (Result = -1) and (I <> Count) do
   begin
-    ID := TSFXSequence(TENodeAccess(Self).FChildren.List^[I]).FID;
+    ID := TSFXSequence(FChildren.List^[I]).FID;
     for J := I + 1 to Count - 1 do
-      if ID = TSFXSequence(TENodeAccess(Self).FChildren.List^[J]).FID then
+      if ID = TSFXSequence(FChildren.List^[J]).FID then
         Result := ID;
     Inc(I);
   end;

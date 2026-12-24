@@ -279,7 +279,6 @@ begin
 end;
 
 
-
 procedure TMagicWin.EnchantmentListDoubleClick;
 begin
   if (EnchantmentList.Selected >= 0) and (EnchantmentList.Selected < EnchantmentList.Items.Count) then
@@ -443,7 +442,7 @@ begin
       L := PowerSourceList;
       if L.Items.Count > L.Selected then
       begin
-        repeat Button := Button until True;
+        repeat Button := Button until True; { Runs once; it only sets the register use. }
         L := PowerSourceList;
         repeat L := L until True;
         TPowerSource(L.Items.Objects[L.Selected]).CenterToLocation;

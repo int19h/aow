@@ -107,7 +107,7 @@ begin
     UnitWindow.UnitWin.Visible := False;
   end;
   Done := FDone;
-  Event := FJoinEvent; Event := Event; Event := Event; Event := Event;
+  Event := FJoinEvent;
   FDone := nil;
   FJoinEvent := nil;
   if Assigned(Done) then Done(Event);
@@ -270,7 +270,7 @@ begin
 end;
 
 procedure TPartyJoinDlg.U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin repeat Sender := Sender; until True;
+begin
   if ValidateJoin then
     if Sender.Tag < FUnits.GetCount then
     begin
@@ -293,7 +293,6 @@ procedure TPartyJoinDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShift
 begin
   if Key = 27 then Dlg.Visible := False;
 end;
-
 
 
 end.

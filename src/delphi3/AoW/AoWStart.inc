@@ -1,5 +1,5 @@
-{ The start-up checks of AoW.dpr, in the original's address order. AoW.dpr and the match host
-  matchtest.dpr both include this file; the host needs Windows, Dialogs, AoWE and AoWReg. }
+{ The start-up checks of AoW.dpr, in the original's address order. AoW.dpr includes this file
+  and needs Windows, Dialogs, AoWE and AoWReg. }
 
 function CheckSystemMemory: Boolean;
 var

@@ -8,13 +8,13 @@
       "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
       "source": [
         {
-          "line": 424,
+          "line": 423,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "TAoWRegistry.GetLanguage",
           "text": "Result := alEnglish;"
         },
         {
-          "line": 425,
+          "line": 424,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "TAoWRegistry.GetLanguage",
           "text": "asm NOP end;"
@@ -37,13 +37,13 @@
       "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
       "source": [
         {
-          "line": 5781,
+          "line": 5782,
           "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
           "routine": "TAoWEngine.Create",
           "text": "alAuto: asm or edx,1;"
         },
         {
-          "line": 5786,
+          "line": 5787,
           "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
           "routine": "TAoWEngine.Create",
           "text": "alSpanish: FDictionary.SetLanguage(1);"
@@ -146,13 +146,13 @@
       "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
       "source": [
         {
-          "line": 824,
+          "line": 823,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "AoWCDInserted",
           "text": "function AoWCDInserted: Char;"
         },
         {
-          "line": 843,
+          "line": 842,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "AoWCDInserted",
           "text": "end;"

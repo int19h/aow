@@ -118,11 +118,11 @@ begin
   FImages.Free;
   inherited Destroy;
 end;
-{ Implementation-only view of the memo for the redraw call; never instantiated. } type TMemoDrawView = class(TaowHTMLMemo) public procedure AddDrawRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
+
 procedure TaowHTMLMemo.InvalidateRect(Index: Integer; var ARect: TRect; Sender: TAoWComponent);
 begin
   if FValid and FVisible then
-    TMemoDrawView(Self).AddDrawRect(ARect, Sender);
+    AddDrawRect(ARect, Sender);
 end;
 
 procedure TaowHTMLMemo.SetOwner(Value: TAoWComponent);
@@ -143,12 +143,11 @@ begin
 end;
 
 procedure TaowHTMLMemo.SetVScroll(Value: TAOWVScrollBar);
-var Bar: TAOWVScrollBar; begin { Bar keeps the scrollbar in the second saved register; the repeat keeps Bar and Self live. }
+begin
   if Value <> FVScrollBar then
-  begin Bar := Value;
-    FVScrollBar := Bar;
-    if Bar <> nil then
-      Bar.Priority := FPriority; repeat Bar := Bar; Self := Self; until True;
+  begin
+    FVScrollBar := Value;
+    if FVScrollBar <> nil then FVScrollBar.Priority := FPriority;
     FSized := False;
   end;
 end;
@@ -183,7 +182,7 @@ function TaowHTMLMemo.LoadFont(FileName: string): Boolean;
 var
   Font: TImageLibraryFont;
   I: Integer;
-begin Self := TaowHTMLMemo(Pointer(Self));
+begin
   FileName := ExtractFilePath(Application.ExeName) + FileName;
   Font := nil;
   I := 0;
@@ -193,13 +192,14 @@ begin Self := TaowHTMLMemo(Pointer(Self));
       Font := FFonts[I];
     Inc(I);
   end;
-  if (Font = nil) and FileExists(FileName) then
-  begin
-    Font := TImageLibraryFont.Create(Self);
-    Font.FontColorPaletteIndex := 1;
-    Font.LoadFromFile(FileName);
-    FFonts.Add(Font);
-  end;
+  if Font = nil then
+    if FileExists(FileName) then
+    begin
+      Font := TImageLibraryFont.Create(Self);
+      Font.FontColorPaletteIndex := 1;
+      Font.LoadFromFile(FileName);
+      FFonts.Add(Font);
+    end;
   if Font <> nil then
     FAOWFont := Font;
   Result := Font <> nil;
@@ -742,7 +742,7 @@ begin D2 := @Pos; { The unused address copy and the offset Self cast below place
     MessageBox(0, 'Exception during Draw', Pointer('Error - ' + Name), 0);
   end;
 end;
-{ Implementation-only view of the owner for the redraw call; never instantiated, fields never accessed. } type TOwnerRectView = class(TAoWComponent) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; public procedure AddDrawRect(var ARect: TRect; Sender: TAoWComponent); override; abstract; end;
+
 { Update follows the scroll bar; a masked memo asks its owner to redraw it under the text }
 procedure TaowHTMLMemo.Update;
 var
@@ -765,7 +765,7 @@ begin
     else
       R := Rect(FAOWOwner.FWinLeft + FWinLeft, FAOWOwner.FWinTop + FWinTop,
         FAOWOwner.FWinLeft + FWinLeft + FWinWidth - 1, FAOWOwner.FWinTop + FWinTop + FWinHeight - 1);
-    TOwnerRectView(FAOWOwner).AddDrawRect(R, Self);
+    FAOWOwner.AddDrawRect(R, Self);
   end;
 end;
 

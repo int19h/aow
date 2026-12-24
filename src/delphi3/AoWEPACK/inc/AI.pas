@@ -201,10 +201,7 @@ begin
 end;
 
 function TAIPlayerControl.GetRandomGroupBehavior: TGroupBehavior;
-var
-  Player: TPlayer;
 begin
-  Player := FPlayer;
   if FPlayer.FPlayerIndex = 0 then
     Result := IndependentGroupBehaviorTable[AoWHSMap.GetIndependentAIMode, Random(10)]
   else Result := Player2GroupBehaviorTable[FPlayer.FBehavior, Random(10)];
@@ -290,9 +287,9 @@ end;
 procedure TAIPlayerControl.ListPeaceWarUnknownPlayers(Peace, War, Unknown: TByteList); { Keep the relation snapshot addressable. }
 var
   I: Integer;
-  Relation: TDiplomaticRelation; Spill: Pointer;
+  Relation: TDiplomaticRelation;
 begin
-  Spill := @Relation; Peace.Clear;
+  Peace.Clear;
   War.Clear;
   Peace.Add(FPlayer.FPlayerIndex);
   for I := 1 to AoWHSMap.FPlayers.Count - 1 do
@@ -302,8 +299,7 @@ begin
         Relation := AoWHSMap.FPlayers.GetDiplomaticRelation(FPlayer.FPlayerIndex, I);
         if Relation in [drPeace, drAlliance] then Peace.Add(I)
         else if Relation = drWar then War.Add(I)
-        else if Relation = drUnknown then
-          if FPlayer.GetFirstDaySeen(I) <> -1 then Unknown.Add(I);
+        else if (Relation = drUnknown) and (FPlayer.GetFirstDaySeen(I) <> -1) then Unknown.Add(I);
       end;
   { Original checks player status at $45; Unknown is not cleared before appending. }
 end;
@@ -926,6 +922,10 @@ end;
 
 
 
+
+
+
+
 procedure TAIExecuter.Unlock;
 begin
   Assert(FLockCount <> 0);
@@ -1067,14 +1067,14 @@ begin
   FGroupControl.Activate;
 end;
 
-type TControlView = class(TAIGroupControl) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Deactivate call }
-  public procedure Deactivate; override; abstract; end;
 procedure TGroupControlAIPA.DeactivateGroupControl;
-var Control: TAIGroupControl;
+var
+  Control: TAIGroupControl;
 begin
   Control := FGroupControl;
-  if Control <> nil then begin
-    TControlView(Control).Deactivate;
+  if Control <> nil then
+  begin
+    Control.Deactivate;
     FGroupControl.Free;
     FGroupControl := nil;
   end;
@@ -1140,14 +1140,14 @@ begin
   FGroupControl.Activate;
 end;
 
-procedure TGroupControlLoopAIPA.DeactivateGroupControl; { K81: see TControlView above }
+procedure TGroupControlLoopAIPA.DeactivateGroupControl;
 var
   Control: TAIGroupControl;
 begin
   Control := FGroupControl;
   if Control <> nil then
   begin
-    TControlView(Control).Deactivate;
+    Control.Deactivate;
     FGroupControl.Free;
     FGroupControl := nil;
   end;

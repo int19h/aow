@@ -189,7 +189,7 @@ begin
         begin
           N := FUnit.GetMoves;
           P := @General;
-          repeat N := N; P := P until True;
+          repeat N := N; P := P until True; { Runs once; it only sets the register use. }
           if N <= FMovePoints then Exit;
         end;
     end;

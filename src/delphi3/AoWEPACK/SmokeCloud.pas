@@ -84,10 +84,6 @@ type
   TCloudEnchantmentOptions = set of (ce0, ce1, ce2, ce3, ce4, ce5, ce6, ce7);
 
 
-
-
-
-
 constructor TSmokeCloudEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -182,12 +178,13 @@ begin
 end;
 procedure TSmokeCloud.UpdateConcealment(Xhx, Yhx, Lhx: Shortint); { Original reloads TerrainList after Army.Update callbacks can replace the resource. }
 var
-  D: Pointer; Level: TMapLevel;
-  Walk: THNWalkData; X: Integer;
+  Level: TMapLevel;
+  Walk: THNWalkData;
+  X: Integer;
   MapField: TAoWMapField;
   ArmyHS: TArmyHS;
 begin
-  D := @Level; Level := AoWE.AoWHSMap.MapContainer.MapLevels[Lhx];
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[Lhx];
   InitHNWalk(Walk, Xhx, Yhx, 0);
   while FResource.TerrainList.Count > Walk.HN do
   begin

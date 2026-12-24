@@ -48,8 +48,6 @@ var HelpWindow: THelpWindow; procedure ShowHelp(HelpID: Integer); { 0040471C }
 implementation uses AoWHTMLMemo, AoWE, AoWComp;
 
 
-
-
 procedure THelpWindow.FinishDialog;
 var
   Done: TExecuteDoneEvent;
@@ -69,9 +67,9 @@ begin
   FHelpEvent := Event;
   FHelpEvent.AddRef;
   HeaderMemo.Items.Clear;
-  if Event.FMessage.Count > 0 then HeaderMemo.Items.Add(THelpMessageEventLog(Pointer(Event)).FMessage[0]);
+  if Event.FMessage.Count > 0 then HeaderMemo.Items.Add(THelpMessageEventLog(Event).FMessage[0]);
   HelpMemo.Items.Clear;
-  HelpMemo.Items.AddStrings(THelpMessageEventLog(Pointer(Event)).FMessage);
+  HelpMemo.Items.AddStrings(THelpMessageEventLog(Event).FMessage);
   if HelpMemo.Items.Count > 0 then HelpMemo.Items.Delete(0);
   if (HelpMemo.Items.Count > 0) and (HelpMemo.Items[0] = '') then HelpMemo.Items.Delete(0);
   if Event.FMode <> 0 then FDone := Done

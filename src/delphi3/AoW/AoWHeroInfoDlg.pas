@@ -65,7 +65,7 @@ begin
     UnitWindow.UnitWin.Visible := False;
   end;
   Done := FDone;
-  Event := FArmyInfo; Event := Event; Event := Event;
+  Event := FArmyInfo;
   FDone := nil;
   FArmyInfo := nil;
   if Assigned(Done) then Done(Event);
@@ -168,7 +168,7 @@ begin
 end;
 
 procedure THeroInfoDlg.U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin Sender := TObject(Pointer(Sender));
+begin
   if TAoWComponent(Sender).Tag < FArmyInfo.FArmyView.GetCount then
   begin
     General.FSelectedUnit := FArmyInfo.FArmyView.GetUnit(TAoWComponent(Sender).Tag);
@@ -190,25 +190,6 @@ procedure THeroInfoDlg.DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftS
 begin
   if (Key = 27) or (Key = 32) then Dlg.Visible := False;
 end;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 end.

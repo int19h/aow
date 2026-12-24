@@ -840,13 +840,13 @@ begin
 end;
 
 procedure TUnitSelectionControl.UpdateSelection;
-var D: Pointer;
+var
   Index: Integer;
   Resources: TUnitResourceList;
   I, J: Integer;
   Resource: TUnitResource;
   UnitType_: Integer;
-begin D := @Index; D := @Resources;
+begin
   FRaceUnits.Clear;
   FTypeUnits.Clear;
   FAllUnits.Clear;
@@ -859,7 +859,8 @@ begin D := @Index; D := @Resources;
         Resource := Resources.GetUnitResource(J);
         if (Smallint(Shortint(Resource.FLevel)) >= Smallint(FMinimumLevel)) and
           (Smallint(Shortint(Resource.FLevel)) <= Smallint(FMaximumLevel)) and
-          (FAlignments * FAlignments <> []) then FAllUnits.Add(J);
+          (FAlignments * FAlignments <> []) then
+          FAllUnits.Add(J);
       end;
   if FShowTypeCategories then
     for J := 0 to Resources.GetCount - 1 do
@@ -868,7 +869,8 @@ begin D := @Index; D := @Resources;
         Resource := Resources.GetUnitResource(J);
         if (Smallint(Shortint(Resource.FLevel)) >= Smallint(FMinimumLevel)) and
           (Smallint(Shortint(Resource.FLevel)) <= Smallint(FMaximumLevel)) and
-          (FAlignments * FAlignments <> []) then FTypeUnits.AddUnit(Integer(Resource.FUnitType), J);
+          (FAlignments * FAlignments <> []) then
+          FTypeUnits.AddUnit(Integer(Resource.FUnitType), J);
       end;
   if FShowRaceCategories then
     { Original bounds this race loop by the unit-resource count. }
@@ -880,9 +882,10 @@ begin D := @Index; D := @Resources;
           if Index <> -1 then
           begin
             with Resources.GetUnitResource(Index) do
-            if (Smallint(Shortint(FLevel)) >= Smallint(FMinimumLevel)) and
-              (Smallint(Shortint(FLevel)) <= Smallint(FMaximumLevel)) and
-              (FAlignments * FAlignments <> []) then FRaceUnits.AddUnit(I, Index);
+              if (Smallint(Shortint(FLevel)) >= Smallint(FMinimumLevel)) and
+                (Smallint(Shortint(FLevel)) <= Smallint(FMaximumLevel)) and
+                (FAlignments * FAlignments <> []) then
+                FRaceUnits.AddUnit(I, Index);
           end;
         end;
   FTypeUnits.SortUnits;
@@ -977,9 +980,6 @@ asm
   MOV AL,0
   AND EAX,1
 end;
-
-
-
 
 
 
@@ -1275,25 +1275,19 @@ begin
 end;
 procedure TAbility.GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues);
 begin
-  with PP1DamageValues(@A4)^ do
-  begin
-    Damage := 0;
-    Experience := 0;
-    CounterDamage := 0;
-    CounterExperience := 0;
-    { Original leaves Reserved untouched. }
-  end;
+  A4.SourceDamage := 0;
+  A4.TargetDamage := 0;
+  A4.SourceCost := 0;
+  A4.TargetCost := 0;
+  { Original leaves Reserved untouched. }
 end;
 procedure TAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
 begin
-  with PP1DamageValues(@A4)^ do
-  begin
-    Damage := 0;
-    Experience := 0;
-    CounterDamage := 0;
-    CounterExperience := 0;
-    { Original leaves Reserved untouched. }
-  end;
+  A4.SourceDamage := 0;
+  A4.TargetDamage := 0;
+  A4.SourceCost := 0;
+  A4.TargetCost := 0;
+  { Original leaves Reserved untouched. }
 end;
 function TAbility.fcValidRoundDistance(A1, A2: TCombatObject): Boolean;
 var
@@ -1323,10 +1317,10 @@ begin
 end;
 function TAbility.tcGetDamageValue(Source, Target: TCombatObject): Integer;
 var
-  Values: TP1DamageValues;
+  Values: TAbilityDamageValues;
 begin
-  TP1AbilityView(Self).tcGetDamageValueEx(Source, Target, Values);
-  Result := Values.Damage;
+  tcGetDamageValueEx(Source, Target, Values);
+  Result := Values.SourceDamage;
 end;
 procedure TAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
 begin
@@ -1591,7 +1585,7 @@ function TAbility.ActivateCombat(Owner: TAbilityOwner; var Reason: string): Bool
 var
   Info: TActivateAbilityInfo;
 begin
-  if TP1AbilityView(Self).CanActivateCombat(Owner, Reason) then
+  if CanActivateCombat(Owner, Reason) then
   begin
     Info := TActivateAbilityInfo.Create(nil);
     Info.FAbilityID := FAbilityID;
@@ -2015,6 +2009,12 @@ function TAbilityControl.GetCount: Integer;
 begin
   Result := FAbilities.Count;
 end;
+
+
+
+
+
+
 
 
 

@@ -120,26 +120,19 @@ type
   public
     FMode: TCityMode; { $44 }
     FRace: Shortint; { $45 }
-    F_City_46: array[0..1] of Byte;
     FName: string; { $48 }
     FWallType: Byte; { $4C }
     FUpgradeLevel: Byte; { $4D }
-    F_City_4E: array[0..1] of Byte;
     FProduction: TCityProductionControl; { $50 }
     FFlagID: Byte; { $54 }
-    F_City_55: array[0..2] of Byte;
     FEnchantmentList: TGlobalEnchantmentList; { $58 }
     FEnchantments: TCityEnchantmentIDs; { $5C }
-    { conflict: FEnchantmentIDs: TCityEnchantmentIDs; }
-    F_City_5D: array[0..2] of Byte;
     FOverlay: TCityOverlayHS; { $60 }
     FEnchantmentsVisible: Boolean; { $64 }
-    F_City_65: array[0..2] of Byte;
     FWallBackImage: TLibraryImage; { $68 }
     FWallFrontImage: TLibraryImage; { $6C }
     FCityImage: TLibraryImage; { $70 }
     FDefendersMode: TDefendersGenerateMode; { $74 }
-    F_City_75: array[0..2] of Byte;
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -259,7 +252,12 @@ type
     function GetTopCityActionImage(Action: TCityAction): TLibraryImage;
     function GetMiddleCityActionImage(Action: TCityAction): TLibraryImage;
     function GetBottomCityActionImage(Action: TCityAction): TLibraryImage;
-  private FHashFit_h0VNVQVNW: THashFit; public property HashFit: THashFit read FHashFit_h0VNVQVNW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
+
+
+    { conflict: FEnchantmentIDs: TCityEnchantmentIDs; }
+
+
+  private FHashFit_h3SWWZRQV: THashFit; public property HashFit: THashFit read FHashFit_h3SWWZRQV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCityResource (instance size 124, VMT 557A76AC): $78 FSize. }
   TCityResource = class(TPlayerCropStructureResource)
@@ -617,10 +615,10 @@ begin
 end;
 
 procedure TCityProductionControl.Update;
-begin repeat { one-pass repeat gives the original register homes }
+begin
   inherited Update;
   if FUpdateCount = 0 then FCity.Update;
-until True; end;
+end;
 
 procedure TCityProductionControl.GetLocation(var X, Y, L: Shortint);
 begin
@@ -1208,7 +1206,7 @@ var
 begin
   Result := True;
   Count := GetTerrainCount;
-  MapLevel := TMapLevel(Owner.Owner); MapLevel := MapLevel; { This eliminated copy preserves the original saved registers. }
+  MapLevel := TMapLevel(Owner.Owner);
   InitHNWalk(Walk, FXhx, FYhx, 0);
   while (Walk.HN < Count) and Result do
   begin
@@ -1216,8 +1214,9 @@ begin
       (Walk.X < MapLevel.Width) and (Walk.Y < MapLevel.Height) then
     begin
       Army := TArmyHS(MapLevel.GetField(Walk.X, Walk.Y).FindOwnedChild($20217));
-      if (Army <> nil) and (not (msSkipOwnPlayer in Selection) or (Army.FArmy.FPlayer <> FPlayer)) then
-        Result := Army.PlaceEx(Walk.X, Walk.Y, GetLhx, [apSafe, apScanArea]);
+      if Army <> nil then
+        if not (msSkipOwnPlayer in Selection) or (Army.FArmy.FPlayer <> FPlayer) then
+          Result := Army.PlaceEx(Walk.X, Walk.Y, GetLhx, [apSafe, apScanArea]);
     end;
     WalkToNextHN(Walk);
   end;
@@ -1308,7 +1307,7 @@ begin
     Update;
   end
   else if Player <> -1 then SetPlayer(Player);
-  repeat MapLevel := MapLevel until True;
+  repeat MapLevel := MapLevel until True; { Runs once; it only sets the register use. }
   end;
   Result := True;
 end;
@@ -1523,7 +1522,8 @@ begin
 end;
 
 function TCity.CanMigrate(Race: Shortint; var Reason: string): Boolean;
-var I: Integer; Player: Shortint;
+var
+  I: Integer;
 begin
   if FRace <> Race then
   begin
@@ -1532,11 +1532,11 @@ begin
     while (I <> 1) and not Result do
     begin
       Dec(I);
-      Player := I;
-      Result := (AoWE.AoWHSMap.FPlayers.GetDiplomaticRelation(Player shl 0, FPlayer) = drAlliance) and
-        RaceInCity(Race, Player);
+      Result := (AoWE.AoWHSMap.FPlayers.GetDiplomaticRelation(I, FPlayer) = drAlliance) and
+        RaceInCity(Race, I);
     end;
-  end else Result := False;
+  end
+  else Result := False;
 end;
 
 function TCity.Migrate(Race: Shortint): Boolean;
@@ -1718,7 +1718,7 @@ begin
   CheckRebellion;
   if FOverlay.FMode = omShowRazeAnimation then FOverlay.SetMode(omIdle);
 end;
-{ Implementation-only view of the city for the income call; never instantiated, fields never accessed. } type TCropView = class(TCity) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public function GetEditMode: Boolean; override; abstract; function GetRazed: Boolean; override; abstract; procedure UpdateIncome; override; abstract; end;
+
 procedure TCity.UpdateCrops;
 var Count: Integer;
 begin
@@ -1729,7 +1729,7 @@ begin
     else Count := -1;
     if Count <> -1 then SetCropCount(Count);
     UpdateCropSettings;
-    TCropView(Self).UpdateIncome;
+    UpdateIncome;
   end;
 end;
 
@@ -1990,16 +1990,6 @@ var
 function CompareCityProductions(Item1, Item2: TUnitProduction): Integer;
 
 
-
-
-
-
-
-
-
-
-
-
 var
   Value1, Value2: Integer;
 begin
@@ -2077,10 +2067,10 @@ begin
 end;
 
 procedure TCity.SetName(Name: string);
-begin repeat { one-pass repeat gives the original register homes }
+begin
   FName := Name;
   Update;
-until True; end;
+end;
 
 procedure TCity.SetWallType(WallType: Byte);
 begin
@@ -2216,11 +2206,12 @@ begin
       Result := SysUtils.Format(TranslateRStr(AoWE.CityBattleDrawnRStr), [GetName]);
 end;
 
-type TCityView=class(TCity) public procedure SetPlayer(Player:Shortint); override; abstract; end; procedure TCity.FinalizeCombat(Combat: TCombat); { Abstract view call and final identity loop keep the allocator order. }
+
+procedure TCity.FinalizeCombat(Combat: TCombat); { Abstract view call and final identity loop keep the allocator order. }
 begin
   if (Combat.FCombatResult = crVictory) or (Combat.FCombatResult = crNoDefenders) then
   begin
-    with Combat.FCombatData do TCityView(Self).SetPlayer(FPlayers.GetPlayers(FAttackerPlayer).FPlayer);
+    with Combat.FCombatData do SetPlayer(FPlayers.GetPlayers(FAttackerPlayer).FPlayer);
     UpdatePlayer;
   end;
 repeat Combat:=Combat; until True; end;
@@ -2413,22 +2404,24 @@ begin
   end;
 end;
 
-function TCity.GetTopBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
-var Index: Integer;
+function TCity.GetTopBorderImage: TLibraryImage;
+var
+  Index: Integer;
 begin
   Result := GetTopCityActionImage(GetActiveAction);
   if Result = nil then
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(40)
-    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(43);
+      if GetLhx = 0 then
+        Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(40)
+      else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(43);
     end
     else Result := nil;
   end;
   if cmRazed in FMode then
   begin
-    Index := 42; Index := Index; Index := Index;
+    Index := 42;
     { The sequence list is read again rather than kept in a local. }
     if FResource.ImageSequenceList <> nil then
     begin
@@ -2440,22 +2433,24 @@ begin
   end;
 end;
 
-function TCity.GetMiddleBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
-var Index: Integer;
+function TCity.GetMiddleBorderImage: TLibraryImage;
+var
+  Index: Integer;
 begin
   Result := GetMiddleCityActionImage(GetActiveAction);
   if Result = nil then
   begin
     if FRace <> -1 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(41)
-    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(44);
+      if GetLhx = 0 then
+        Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(41)
+      else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(44);
     end
     else Result := nil;
   end;
   if cmRazed in FMode then
   begin
-    Index := 43; Index := Index; Index := Index;
+    Index := 43;
     { The sequence list is read again rather than kept in a local. }
     if FResource.ImageSequenceList <> nil then
     begin
@@ -2467,22 +2462,24 @@ begin
   end;
 end;
 
-function TCity.GetBottomBorderImage: TLibraryImage; { Index identities and direct ImageSequenceList reads keep the original ESI/EDI allocation. }
-var Index: Integer;
+function TCity.GetBottomBorderImage: TLibraryImage;
+var
+  Index: Integer;
 begin
   Result := GetBottomCityActionImage(GetActiveAction);
   if Result = nil then
   begin
     if FRace >= 0 then
     begin
-      if GetLhx = 0 then Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(42)
-    else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(45);
+      if GetLhx = 0 then
+        Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(42)
+      else Result := AoWE.AoWHSSet.FRaceResources.RaceResource[FRace].FImageLibrary.GetSafe(45);
     end
     else Result := nil;
   end;
   if cmRazed in FMode then
   begin
-    Index := 44; Index := Index; Index := Index;
+    Index := 44;
     { The sequence list is read again rather than kept in a local. }
     if FResource.ImageSequenceList <> nil then
     begin
@@ -2637,20 +2634,16 @@ end;
 procedure TCityResource.ShowCity(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; City: TCity);
 var
   dX, dY: Integer;
-  Image: TLibraryImage;
 begin
   dX := FdXImage + X;
-  dY := (Y - 0) + FdYImage;
-  Image := City.FWallBackImage;
-  repeat dY := dY; dX := dX until True;
-  if Image <> nil then Image.Show(dX, dY, SurfaceDesc);
+  dY := Y + FdYImage;
+  if City.FWallBackImage <> nil then City.FWallBackImage.Show(dX, dY, SurfaceDesc);
   if City.FCityImage <> nil then
-    if City.GetSelected and (AoWE.AoWHSMap.Frame and 6 = 6) { Original blinks the selected city from frame bits. } then
-      City.FCityImage.ShowTransparent(dX - 0, dY - 0, SurfaceDesc)
-    else City.FCityImage.Show(dX - 0, dY - 0, SurfaceDesc);
-  Image := City.FWallFrontImage;
-  repeat dY := dY; dX := dX until True;
-  if Image <> nil then Image.Show(dX, dY, SurfaceDesc);
+    if City.GetSelected and
+      (AoWE.AoWHSMap.Frame and 6 = 6) { Original blinks the selected city from frame bits. } then
+      City.FCityImage.ShowTransparent(dX, dY, SurfaceDesc)
+    else City.FCityImage.Show(dX, dY, SurfaceDesc);
+  if City.FWallFrontImage <> nil then City.FWallFrontImage.Show(dX, dY, SurfaceDesc);
 end;
 
 procedure TCityResource.ActivateMsg;

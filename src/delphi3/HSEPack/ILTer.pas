@@ -91,11 +91,10 @@ function TILTerrainMO.ValidTerrainType(TerrainType: Integer): Boolean;
 var
   Index: Integer;
   { The sequence list is read twice in place of a local. }
-begin { A one-pass repeat of identities keeps the original ESI/EDI allocation. }
+begin
   if TerrainType >= 0 then
   begin
-    Index := GetTerrainTypeImage(TerrainType); repeat Index:=Index; Self:=Self; Self:=Self; until True;
-    { Assignments above are allocator identities only. }
+    Index := GetTerrainTypeImage(TerrainType);
     if FResource.ImageSequenceList = nil then
       Result := FResource.ImageLibrary.ImageExist(Index)
     else
@@ -175,6 +174,7 @@ begin
   HXtoHP(FXhx, FYhx, Xhp, Yhp);
   with FResource do
     if ImageSequenceList = nil then
+      { The zero only sets the register use. }
       TImageLibrary(Integer(ImageLibrary) + 0)[FImageIndex].Show(
         Xhp - XhpSurf + TMultiHexMOR(Self.FResource).dXImage,
         Yhp - YhpSurf + TMultiHexMOR(Self.FResource).dYImage, SurfaceDesc)

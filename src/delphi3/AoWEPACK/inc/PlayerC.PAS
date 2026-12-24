@@ -173,11 +173,11 @@ begin
   AoWHSMap.UnlockRelationsChanged;
   AoWHSMap.TriggerRelationsChanged;
 end;
-type TNewTurnMapView = class(TAoWHSMap) public procedure SendMsg(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override; abstract; end;
+
 procedure TPlayerControl.NewTurn(Player: Shortint); { SendMsg through a view whose override comes first in its class; the identity loop sets the register allocation }
 var
   Msg: TEMsg;
-begin repeat Player := Player; until True;
+begin
   if AoWHSMap.FDay <> 1 then
   begin
     AoWHSMap.FPlayers.GetPlayers(Player).SetGems(
@@ -198,11 +198,11 @@ begin repeat Player := Player; until True;
   AoWHSMap.LockUpdateVisibility;
   InitMsg(Msg, $20020002, Self);
   Msg.Value := Player;
-  TNewTurnMapView(AoWHSMap).SendMsg(Msg, Self);
-  AoWHSMap.FNewTurnEvents.TriggerNotifyEvents(TObject(Integer(Player)));
+  AoWHSMap.SendMsg(Msg, Self);
+  AoWHSMap.FNewTurnEvents.TriggerNotifyEvents(TObject(Player));
   InitMsg(Msg, $20020003, Self);
   Msg.Value := Player;
-  TNewTurnMapView(AoWHSMap).SendMsg(Msg, Self);
+  AoWHSMap.SendMsg(Msg, Self);
   AoWHSMap.UnLockUpdateVisibility;
   if AoWHSMap.FDebugSave then
     try
@@ -852,11 +852,16 @@ begin
 end;
 
 procedure TTurnPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus);
-var D:Pointer; I:Integer; begin D:=@Player; { Address-taken Player and I local keep the allocator order. }
+var
+  D:Pointer;
+  I:Integer;
+begin
+  D:=@Player; { Address-taken Player and I local keep the allocator order. }
   inherited SetPlayerGameOverStatus(Player, Status);
   if not AoWHSMap.FRequestCombatType or (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman) then
   begin
-    I:=Player; AoWHSMap.FPlayers.GetPlayers(I shl 0).FStatus := psTerminated;
+    I:=Player;
+    AoWHSMap.FPlayers.GetPlayers(Ord(I)).FStatus := psTerminated;
     AoWHSMap.FPlayers.Update;
     AoWHSMap.TriggerPlayerTerminatedEvent(I);
     if (AoWHSMap.FCurrentPlayer = Player) and AoWHSMap.FPlayers.GetPlayers(Player).GetLocal then
@@ -1271,10 +1276,13 @@ begin
           AoWHSMap.TriggerExecuteEventLog(Log, False, nil);
           Log.Release;
         end;
-        Index := Player; if AoWHSMap.FPlayers.GetPlayers(Index - 0).FMagicControl.FResearchSpellID = 0 then
+        Index := Player;
+        if AoWHSMap.FPlayers.GetPlayers(Ord(Index)).FMagicControl.FResearchSpellID = 0 then
         begin
-          Spells := TSpellList.Create; repeat Index := Index until True;
-          AoWHSMap.FPlayers.GetPlayers(Index - 0).FMagicControl.ListResearchSpells(Spells, [stCombat, stUnit, stGlobal]);
+          Spells := TSpellList.Create;
+          Index := Index; { The self-assignment only sets the register use. }
+          AoWHSMap.FPlayers.GetPlayers(Ord(Index)).FMagicControl.ListResearchSpells(Spells,
+            [stCombat, stUnit, stGlobal]);
           if Spells.GetCount > 0 then
           begin
             Log := TPlayerMagicEventLog.Create(nil);
@@ -1293,7 +1301,8 @@ begin
     end;
   inherited NewTurn(Player);
   if AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman then
-    if AoWHSMap.FPlayers.GetPlayers(Player).FStatus = psPlaying then AoWHSMap.FAIExecuter.ActivatePlayer(Player);
+    if AoWHSMap.FPlayers.GetPlayers(Player).FStatus = psPlaying then
+      AoWHSMap.FAIExecuter.ActivatePlayer(Player);
 end;
 
 procedure TSimultaniousPlayerControl.Setup;
@@ -1360,15 +1369,6 @@ begin
     AoWHSMap.EnableTurnTimer;
   end;
 end;
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1649,7 +1649,8 @@ begin
   AoWHSMap.TriggerGameTerminatedEvent;
 end;
 
-procedure TSimultaniousPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus); { Match: preserve the original Status parameter slot. }
+procedure TSimultaniousPlayerControl.SetPlayerGameOverStatus(Player: Shortint; Status: TGameOverStatus);
+{ StatusAddress is not used; it only sets the stack and register use. }
 var StatusAddress: Pointer; begin StatusAddress := @Status;
   inherited SetPlayerGameOverStatus(Player, Status);
   AoWHSMap.FPlayers.GetPlayers(Player).FStatus := psTerminated;
@@ -2023,8 +2024,8 @@ begin
 end;
 
 
-procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType); { Show through a view with 50 fields before its override; taking the address of DamageType keeps it on the stack }
-var D: Pointer; begin D := @DamageType;
+procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType);
+begin
   if DamageType <> dtNone then
   begin
     AoWHSSet.FCombatImages[Ord(DamageType) + 10].Show(X + 15, Y + 10, Surface);
@@ -2416,7 +2417,6 @@ begin
   else if (A = alPureNeutral) and (B = alPureNeutral) then Result := drPeace
   else Result := drUnknown;
 end;
-
 
 function StatusToDiplomaticRelation(Status: TStatus): TDiplomaticRelation;
 begin

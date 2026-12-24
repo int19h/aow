@@ -51,9 +51,6 @@ procedure RegisterTerrain(Engine: TEngine);
 
 implementation
 
-type
-  { the resource list's children (TENode.FChildren is protected) }
-  TENodeAccess = class(TENode);
 
 { TTerrainMO }
 
@@ -75,12 +72,12 @@ var
   R: TTerrainMOR;
 begin
   Candidates := TList.Create;
-  Resources := TENodeAccess(GetResourceList(FResource.Engine)).FChildren;
+  Resources := GetResourceList(FResource.Engine).FChildren;
   for I := 0 to Resources.Count - 1 do
   begin
     R := TTerrainMOR(Resources.List^[I]);
     if (R.ClassID = FResource.ClassID) and
-      (TTerrainMOR(Pointer(R)).FTerrainType = TTerrainMOR(FResource).FTerrainType) and
+      (TTerrainMOR(R).FTerrainType = TTerrainMOR(FResource).FTerrainType) and
       (R.FDecorationType = DecorationType) and (R <> FResource) and
       R.TerrainList.CompareTerrain(FResource.TerrainList, [cmSameOverlayType]) then
       Candidates.Add(R);
@@ -100,12 +97,12 @@ var
   R: TTerrainMOR;
 begin
   Candidates := TList.Create;
-  Resources := TENodeAccess(GetResourceList(FResource.Engine)).FChildren;
+  Resources := GetResourceList(FResource.Engine).FChildren;
   for I := 0 to Resources.Count - 1 do
   begin
     R := TTerrainMOR(Resources.List^[I]);
     if (R.ClassID = FResource.ClassID) and
-      (TTerrainMOR(Pointer(R)).FDecorationType = TTerrainMOR(FResource).FDecorationType) and
+      (TTerrainMOR(R).FDecorationType = TTerrainMOR(FResource).FDecorationType) and
       (R.FTerrainType = TerrainType) and (R <> FResource) and
       R.TerrainList.CompareTerrain(FResource.TerrainList, [cmSameOverlayType]) then
       Candidates.Add(R);
@@ -129,7 +126,7 @@ var
   HexOverlay: ShortInt;
 begin
   Candidates := TList.Create;
-  Resources := TENodeAccess(GetResourceList(FResource.Engine)).FChildren;
+  Resources := GetResourceList(FResource.Engine).FChildren;
   for I := 0 to Resources.Count - 1 do
   begin
     R := TTerrainMOR(Resources.List^[I]);
@@ -237,7 +234,7 @@ begin
   if FResource.TerrainList.UsedTerrain > 1 then
   begin
     R := nil;
-    Resources := TENodeAccess(GetResourceList(FResource.Engine)).FChildren;
+    Resources := GetResourceList(FResource.Engine).FChildren;
     I := Resources.Count;
     Found := False;
     while not Found and (I <> 0) do
@@ -245,8 +242,8 @@ begin
       Dec(I);
       R := TTerrainMOR(Resources.List^[I]);
       Found := (R.ClassID = FResource.ClassID) and
-        (TTerrainMOR(Pointer(R)).FDecorationType = TTerrainMOR(FResource).FDecorationType) and
-        (TTerrainMOR(Pointer(R)).FTerrainType = TTerrainMOR(FResource).FTerrainType) and
+        (TTerrainMOR(R).FDecorationType = TTerrainMOR(FResource).FDecorationType) and
+        (TTerrainMOR(R).FTerrainType = TTerrainMOR(FResource).FTerrainType) and
         (R.TerrainList.UsedTerrain = 1) and (R.TerrainList.GetTerrain(0) >= 0) and
         (GetOverlay(0) = R.TerrainList.GetOverlay(0));
     end;

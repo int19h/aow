@@ -202,9 +202,10 @@ begin
   else HeroResourceComboBox.ItemIndex := Index;
 end;
 
-{ Implementation-only view of a hero for the activation calls; never instantiated. } type THeroActivationView = class(THero) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end; function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
+
+function THeroEditForm.EditLibraryHero(Hero: THero): Boolean;
 var Active: Boolean;
-begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
+begin { Result holds the modal outcome and the casts give the original BL result register. }
   MainPageControl.ActivePage := GeneralSheet;
   if usActivated in Hero.FUnitStatus then
   begin
@@ -223,16 +224,16 @@ begin { K81: Result holds the modal outcome and the casts give the original BL r
   if not Result then
   begin
     Active := usActivated in Hero.FUnitStatus;
-    if Active then THeroActivationView(Hero).Deactivate;
+    if Active then Hero.Deactivate;
     Hero.Assign(FSavedHero, AoWEngine);
-    if Active then THeroActivationView(Hero).Activate;
+    if Active then Hero.Activate;
   end;
   { Result already holds the outcome. }
 end;
 
 function THeroEditForm.EditHero(Hero: THero): Boolean;
 var Active: Boolean;
-begin { K81: Result holds the modal outcome and the casts give the original BL result register. }
+begin { Result holds the modal outcome and the casts give the original BL result register. }
   MainPageControl.ActivePage := GeneralSheet;
   CancelBtn.Caption := TranslateRStr(CancelRStr);
   OKBtn.Visible := True;
@@ -243,9 +244,9 @@ begin { K81: Result holds the modal outcome and the casts give the original BL r
   if not Result then
   begin
     Active := usActivated in Hero.FUnitStatus;
-    if Active then THeroActivationView(Hero).Deactivate;
+    if Active then Hero.Deactivate;
     Hero.Assign(FSavedHero, AoWEngine);
-    if Active then THeroActivationView(Hero).Activate;
+    if Active then Hero.Activate;
   end;
   { Result already holds the outcome. }
 end;
@@ -521,10 +522,10 @@ begin
       BltLibraryImage(Canvas, AoWHSSet.FFaceResources.FaceResource[FHero.FFaceIndex].GetCellImage,
         R, bmCenter, 100, 100, 0, Color, False);
 end;
-type THeroView=class(THero) public procedure SetNickname(Value:string); override; abstract; end; { K81: cast-only view, never instantiated; its SetNickname declaration gives the original Self/hero registers }
+
 procedure THeroEditForm.OKBtnClick;
 begin
-  with THeroView(FHero) do
+  with FHero do
   begin
     FHeroName := NameEdit.Text;
     FGender := TUnitGender(GenderBox.ItemIndex);
@@ -712,7 +713,6 @@ begin
   else if TSpin(Sender).Value < Picks then TLeader(FHero).DeleteSphere(Sphere);
   TSpin(Sender).Value := TLeader(FHero).GetSpherePicks(Sphere);
 end;
-
 
 
 end.

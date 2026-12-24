@@ -8,100 +8,95 @@
 
 
 type
-  PP1Pointer = ^Pointer;
-  PP1DamageValues = ^TP1DamageValues;
-  TP1DamageValues = record
-    Damage, CounterDamage, Experience, CounterExperience, Reserved: Integer;
-  end;
-  PP1CombatInfo = ^TP1CombatInfo;
-  TP1CombatInfo = packed record
-    Kind: Byte;
-    Attack, Damage: Shortint;
-    Types: TDamageTypes;
-    RepeatCount: Shortint;
-  end;
-  TP1OwnerView = class(TEObject)
-    function HasAbility(Index: Integer): Boolean; virtual; abstract;
-    procedure SetAbility(Index: Integer; Value: Byte); virtual; abstract;
-    procedure Slot54; virtual; abstract;
-    procedure Slot58; virtual; abstract;
-    procedure Slot5C; virtual; abstract;
-    function OwnerName: string; virtual; abstract;
-    procedure Slot64; virtual; abstract;
-    procedure Slot68; virtual; abstract;
-    procedure Slot6C; virtual; abstract;
-    procedure Slot70; virtual; abstract;
-    procedure Slot74; virtual; abstract;
-    procedure Slot78; virtual; abstract;
-    procedure Slot7C; virtual; abstract;
-    procedure Slot80; virtual; abstract;
-    procedure Slot84; virtual; abstract;
-    procedure Slot88; virtual; abstract;
-    function SelectionTypes: TAbilitySelectionTypes; virtual; abstract;
-  end;
-  TP1AbilityView = class(TEObject)
-    procedure Execute; virtual; abstract;
-    function GetHidden: Boolean; virtual; abstract;
-    function GetAbilityType: TAbilityType; virtual; abstract;
-    function GetName(Owner: TAbilityOwner): string; virtual; abstract;
-    function GetAttack(Owner: TAbilityOwner): Shortint; virtual; abstract;
-    function GetDefense(Owner: TAbilityOwner): Shortint; virtual; abstract;
-    function GetResistance(Owner: TAbilityOwner): Shortint; virtual; abstract;
-    function GetDamage(Owner: TAbilityOwner): Shortint; virtual; abstract;
-    function GetMoveTypes(Owner: TAbilityOwner): TMoveTypes; virtual; abstract;
-    function GetLevel(Owner: TAbilityOwner): Shortint; virtual; abstract;
-    function GetEnabled(Owner: TAbilityOwner): Boolean; virtual; abstract;
-    function GetImmunityTypes(Owner: TAbilityOwner): TDamageTypes; virtual; abstract;
-    function GetProtectionTypes(Owner: TAbilityOwner): TDamageTypes; virtual; abstract;
-    function GetSkillPoints(Owner: TAbilityOwner): Integer; virtual; abstract;
-    function GetCombatMode(Owner: TAbilityOwner): TCombatMode; virtual; abstract;
-    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; virtual; abstract;
-    function GetSourceName(Owner: TAbilityOwner): string; virtual; abstract;
-    function GetInherent(Owner: TAbilityOwner): Boolean; virtual; abstract;
-    function GetInherentLevel(Owner: TAbilityOwner): Integer; virtual; abstract;
-    function GetControlType(Owner: TAbilityOwner): TAbilityControlType; virtual; abstract;
-    function fcValidRoundDistance(Source, Target: TCombatObject): Boolean; virtual; abstract;
-    procedure fcPrefetchCombatCommands(Owner: TAbilityOwner); virtual; abstract;
-    function fcExecuteCombatCommand(Owner: TAbilityOwner; Command: Pointer): Boolean; virtual; abstract;
-    procedure NewDay(Owner: TAbilityOwner); virtual; abstract;
-    procedure NewTurn(Owner: TAbilityOwner; Info: Pointer); virtual; abstract;
-    function CanActivate(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; abstract;
-    function Activate(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; abstract;
-    function CanActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; abstract;
-    function ActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; abstract;
-    procedure ListSpells; virtual; abstract;
-    function CanExpand(Owner: TAbilityOwner): Boolean; virtual; abstract;
-    function ExpandCost: Integer; virtual; abstract;
-    function ExpandName(Owner: TAbilityOwner): string; virtual; abstract;
-    function Expand(Owner: TAbilityOwner): Boolean; virtual; abstract;
-    function Remove(Owner: TAbilityOwner): Boolean; virtual; abstract;
-    function GetDamageValue(Source, Target: TCombatObject): Integer; virtual; abstract;
-    procedure GetDamageValueEx(Source, Target: TCombatObject; Defensive: Boolean; var Values: TP1DamageValues); virtual; abstract;
-    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); virtual; abstract;
-    procedure fcGetDamageValueEx(Source, Target: TCombatObject; Defensive: Boolean; var Values: TP1DamageValues); virtual; abstract;
-    function fcGetDamageValue(Source, Target: TCombatObject; Defensive: Boolean): Integer; virtual; abstract;
-    procedure tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TP1DamageValues); virtual; abstract;
-    function tcGetDamageValue(Source, Target: TCombatObject): Integer; virtual; abstract;
-    procedure CombatObjectDestroyed(Obj: TCombatObject); virtual; abstract;
-    procedure NewCombatTurn(Owner: TAbilityOwner; Info: Pointer); virtual; abstract;
-    procedure CombatDone(Owner: TAbilityOwner); virtual; abstract;
-    procedure ListInfo(Strings: TStrings; Mode: Byte); virtual; abstract;
-    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TP1CombatInfo); virtual; abstract;
-    function AbilityDataClass: TClass; virtual; abstract;
-  end;
-  { TAbility name-return ABI at VMT +$58; declarations in other packages remain unchanged. }
-  TP1AbilityNameView = class(TEObject)
-    procedure Execute; virtual; abstract;
-    function GetHidden: Boolean; virtual; abstract;
-    procedure GetAbilityType; virtual; abstract;
-    function GetName(Owner: Pointer): string; virtual; abstract;
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   TP1AbilityKinds = set of 0..15;
-  { ABI-only view of TUnitSelector: Boolean CanSelectUnit at VMT +$04. }
-  TSelectorView = class(TObject)
-    procedure SetSelection; virtual; abstract;
-    function CanSelectUnit(Unit_: TUnit): Boolean; virtual; abstract;
-  end;
 
 
 
@@ -214,64 +209,69 @@ type
 
 
 
-type
-  TP1DistanceCombatView = class(TObject)
-    procedure DistanceSlot00; virtual; abstract;
-    procedure DistanceSlot04; virtual; abstract;
-    procedure DistanceSlot08; virtual; abstract;
-    procedure DistanceSlot0C; virtual; abstract;
-    procedure DistanceSlot10; virtual; abstract;
-    procedure DistanceSlot14; virtual; abstract;
-    procedure DistanceSlot18; virtual; abstract;
-    procedure DistanceSlot1C; virtual; abstract;
-    procedure DistanceSlot20; virtual; abstract;
-    procedure DistanceSlot24; virtual; abstract;
-    procedure DistanceSlot28; virtual; abstract;
-    procedure DistanceSlot2C; virtual; abstract;
-    procedure DistanceSlot30; virtual; abstract;
-    procedure DistanceSlot34; virtual; abstract;
-    procedure DistanceSlot38; virtual; abstract;
-    procedure DistanceSlot3C; virtual; abstract;
-    procedure DistanceSlot40; virtual; abstract;
-    procedure DistanceSlot44; virtual; abstract;
-    procedure DistanceSlot48; virtual; abstract;
-    procedure DistanceSlot4C; virtual; abstract;
-    procedure DistanceSlot50; virtual; abstract;
-    procedure DistanceSlot54; virtual; abstract;
-    procedure DistanceSlot58; virtual; abstract;
-    procedure DistanceSlot5C; virtual; abstract;
-    procedure DistanceSlot60; virtual; abstract;
-    procedure DistanceSlot64; virtual; abstract;
-    procedure DistanceSlot68; virtual; abstract;
-    procedure DistanceSlot6C; virtual; abstract;
-    procedure DistanceSlot70; virtual; abstract;
-    procedure DistanceSlot74; virtual; abstract;
-    procedure DistanceSlot78; virtual; abstract;
-    procedure DistanceSlot7C; virtual; abstract;
-    procedure DistanceSlot80; virtual; abstract;
-    procedure DistanceSlot84; virtual; abstract;
-    procedure DistanceSlot88; virtual; abstract;
-    procedure DistanceSlot8C; virtual; abstract;
-    procedure DistanceSlot90; virtual; abstract;
-    function Speed: Integer; virtual; abstract;
-    procedure DistanceSlot98; virtual; abstract;
-    procedure DistanceSlot9C; virtual; abstract;
-    procedure DistanceSlotA0; virtual; abstract;
-    procedure DistanceSlotA4; virtual; abstract;
-    procedure DistanceSlotA8; virtual; abstract;
-    procedure DistanceSlotAC; virtual; abstract;
-    procedure DistanceSlotB0; virtual; abstract;
-    procedure DistanceSlotB4; virtual; abstract;
-    procedure DistanceSlotB8; virtual; abstract;
-    procedure DistanceSlotBC; virtual; abstract;
-    procedure DistanceSlotC0; virtual; abstract;
-    procedure DistanceSlotC4; virtual; abstract;
-    procedure DistanceSlotC8; virtual; abstract;
-    procedure DistanceSlotCC; virtual; abstract;
-    procedure DistanceSlotD0; virtual; abstract;
-    function LastRound: Integer; virtual; abstract;
-  end;
-  TP1FastRound = function(Combat: TFastCombat): Integer;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -330,89 +330,22 @@ type
 
 
 
-type
-  { Local views of unmarked foreign fields; no foreign layout is changed. }
-  TP2NodeFields = class(TObject)
-    Owner: Pointer;
-    Children: TList;
-  end;
-  TP2AbilityControlFields = class(TObject)
-    Reserved: array[4..23] of Byte;
-    CombatAbilities: TAbilityTypeList;
-    Enchantments: TAbilityTypeList;
-  end;
 
-type
+
+
+
+
+
+
+
+
+
+
+
+
   { Local VMT view while foreign draft result types remain undeclared.
     Offsets proved by calls 5577F57C, 5577F599, 5577F5D1, 5577F60C, 5577F651. }
   { Damage-value record, five dwords at 5577F9FF..5577FA24. }
-  TP2DamageValue = record
-    Damage, Reserved, Cost, Reserved2, Reserved3: Integer;
-  end;
-  TP2AbilityCalls = class(TObject)
-    ReservedFields: array[4..11] of Byte;
-    AbilityID: Integer;
-    procedure Slot00; virtual; abstract;
-    procedure Slot04; virtual; abstract;
-    procedure Slot08; virtual; abstract;
-    procedure Slot0C; virtual; abstract;
-    procedure Slot10; virtual; abstract;
-    procedure Slot14; virtual; abstract;
-    procedure Slot18; virtual; abstract;
-    procedure Slot1C; virtual; abstract;
-    procedure Slot20; virtual; abstract;
-    procedure Slot24; virtual; abstract;
-    procedure Slot28; virtual; abstract;
-    procedure Slot2C; virtual; abstract;
-    procedure Slot30; virtual; abstract;
-    procedure Slot34; virtual; abstract;
-    procedure Slot38; virtual; abstract;
-    procedure Slot3C; virtual; abstract;
-    procedure Slot40; virtual; abstract;
-    procedure Slot44; virtual; abstract;
-    procedure Slot48; virtual; abstract;
-    function GetAbSet(Index: Integer): Boolean; virtual; abstract;
-    procedure Slot50; virtual; abstract;
-    function AbilityType: TAbilityType; virtual; abstract;
-    function AbilityName(AOwner: TAbilityOwner): string; virtual; abstract;
-    procedure Slot5C; virtual; abstract;
-    procedure Slot60; virtual; abstract;
-    procedure Slot64; virtual; abstract;
-    procedure Slot68; virtual; abstract;
-    procedure Slot6C; virtual; abstract;
-    function AbilityLevel(AOwner: TAbilityOwner): Integer; virtual; abstract;
-    function AbilityEnabled(AOwner: TAbilityOwner): Boolean; virtual; abstract;
-    procedure Slot78; virtual; abstract;
-    procedure Slot7C; virtual; abstract;
-    procedure Slot80; virtual; abstract;
-    procedure Slot84; virtual; abstract;
-    procedure Slot88; virtual; abstract;
-    function SourceName(AOwner: TAbilityOwner): string; virtual; abstract;
-    function AbilityInherent(AOwner: TAbilityOwner): Boolean; virtual; abstract;
-    function AbilityInherentLevel(AOwner: TAbilityOwner): Integer; virtual; abstract;
-    procedure Slot98; virtual; abstract;
-    procedure Slot9C; virtual; abstract;
-    procedure SlotA0; virtual; abstract;
-    function CanAddUnit(AUnit: TAbstractUnit): Boolean; virtual; abstract;
-    procedure SlotA8; virtual; abstract;
-    function AddUnit(AUnit: TAbstractUnit): Boolean; virtual; abstract;
-    procedure SlotB0; virtual; abstract;
-    procedure SlotB4; virtual; abstract;
-    procedure SlotB8; virtual; abstract;
-    procedure SlotBC; virtual; abstract;
-    procedure SlotC0; virtual; abstract;
-    procedure SlotC4; virtual; abstract;
-    procedure SlotC8; virtual; abstract;
-    procedure SlotCC; virtual; abstract;
-    class function GroupBehavior: TGroupBehavior; virtual; abstract;
-    procedure SlotD4; virtual; abstract;
-    procedure SlotD8; virtual; abstract;
-    procedure DamageValueEx(AOwner: TAbilityOwner; Target: TAbstractUnit;
-      Mode: Byte; var Info: TP2DamageValue); virtual; abstract;
-    procedure OffensiveStrength(AOwner: TAbilityOwner; var Strength: Integer;
-      var DamageTypes: TDamageTypes); virtual; abstract;
-  end;
-  TP2PString = ^string;
 
 
 
@@ -423,111 +356,178 @@ type
 
 
 
-type
-  { VMT +94 is ExpandAbility for an owner; +54/+58 are enchantment setters. }
-  TP2OwnerCalls = class(TObject)
-    procedure Slot00; virtual; abstract;
-    procedure Slot04; virtual; abstract;
-    procedure Slot08; virtual; abstract;
-    procedure Slot0C; virtual; abstract;
-    procedure Slot10; virtual; abstract;
-    procedure Slot14; virtual; abstract;
-    procedure Slot18; virtual; abstract;
-    procedure Slot1C; virtual; abstract;
-    procedure Slot20; virtual; abstract;
-    procedure Slot24; virtual; abstract;
-    procedure Slot28; virtual; abstract;
-    procedure Slot2C; virtual; abstract;
-    procedure Slot30; virtual; abstract;
-    procedure Slot34; virtual; abstract;
-    procedure Slot38; virtual; abstract;
-    procedure Slot3C; virtual; abstract;
-    procedure Slot40; virtual; abstract;
-    procedure Slot44; virtual; abstract;
-    procedure Slot48; virtual; abstract;
-    procedure Slot4C; virtual; abstract;
-    procedure Slot50; virtual; abstract;
-    procedure Slot54; virtual; abstract;
-    procedure Slot58; virtual; abstract;
-    procedure Slot5C; virtual; abstract;
-    procedure Slot60; virtual; abstract;
-    procedure Slot64; virtual; abstract;
-    procedure Slot68; virtual; abstract;
-    procedure Slot6C; virtual; abstract;
-    procedure Slot70; virtual; abstract;
-    procedure Slot74; virtual; abstract;
-    procedure Slot78; virtual; abstract;
-    procedure Slot7C; virtual; abstract;
-    procedure Slot80; virtual; abstract;
-    procedure Slot84; virtual; abstract;
-    procedure Slot88; virtual; abstract;
-    procedure Slot8C; virtual; abstract;
-    procedure Slot90; virtual; abstract;
-    function Expand(ID: Integer): Boolean; virtual; abstract;
-  end;
-  TP2EnchantmentCalls = class(TObject)
-    Reserved: array[4..19] of Byte;
-    Duration: Byte;
-    procedure Slot00; virtual; abstract;
-    procedure Slot04; virtual; abstract;
-    procedure Slot08; virtual; abstract;
-    procedure Slot0C; virtual; abstract;
-    procedure Slot10; virtual; abstract;
-    procedure Slot14; virtual; abstract;
-    procedure Slot18; virtual; abstract;
-    procedure Slot1C; virtual; abstract;
-    procedure Slot20; virtual; abstract;
-    procedure Slot24; virtual; abstract;
-    procedure Slot28; virtual; abstract;
-    procedure Slot2C; virtual; abstract;
-    procedure Slot30; virtual; abstract;
-    procedure Slot34; virtual; abstract;
-    procedure Slot38; virtual; abstract;
-    procedure Slot3C; virtual; abstract;
-    procedure Slot40; virtual; abstract;
-    procedure Slot44; virtual; abstract;
-    procedure Slot48; virtual; abstract;
-    procedure Slot4C; virtual; abstract;
-    procedure Slot50; virtual; abstract;
-    procedure SetUpkeep(Value: Integer); virtual; abstract;
-    procedure SetSource(Player: Shortint); virtual; abstract;
-  end;
-  TP2SpellFields = class(TObject)
-    Reserved: array[4..59] of Byte;
-    Duration: Byte;
-  end;
 
 
 
 
-type
-  TP2CombatTurnFields = class(TObject)
-    Reserved: array[4..48] of Byte;
-    Turn: Byte;
-  end;
-  { Obsolete serialized behavior object, VMT +4C read at 55782176. }
-  TP2LegacyBehaviorCalls = class(TObject)
-    procedure Slot00; virtual; abstract;
-    procedure Slot04; virtual; abstract;
-    procedure Slot08; virtual; abstract;
-    procedure Slot0C; virtual; abstract;
-    procedure Slot10; virtual; abstract;
-    procedure Slot14; virtual; abstract;
-    procedure Slot18; virtual; abstract;
-    procedure Slot1C; virtual; abstract;
-    procedure Slot20; virtual; abstract;
-    procedure Slot24; virtual; abstract;
-    procedure Slot28; virtual; abstract;
-    procedure Slot2C; virtual; abstract;
-    procedure Slot30; virtual; abstract;
-    procedure Slot34; virtual; abstract;
-    procedure Slot38; virtual; abstract;
-    procedure Slot3C; virtual; abstract;
-    procedure Slot40; virtual; abstract;
-    procedure Slot44; virtual; abstract;
-    procedure Slot48; virtual; abstract;
-    class function Behavior: Byte; virtual; abstract; { Class call at 55782176. }
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -536,10 +536,10 @@ type
 
 
 type TP2ShortintPointer = ^Shortint;
-  TP2MapPlayerFields = class(TObject)
-    Reserved: array[4..164] of Byte;
-    Player: Shortint;
-  end;
+
+
+
+
 
 { Rank and morale tables read at 557829DD..55782B75. }
 
@@ -551,11 +551,11 @@ type TP2ShortintPointer = ^Shortint;
 
 
 
-type
-  TP2FaceEnchantmentFields = class(TObject)
-    Reserved: array[4..31] of Byte;
-    FaceIndex: Integer;
-  end;
+
+
+
+
+
 
 
 
@@ -787,12 +787,12 @@ const
 
 
 
-type
-  PP3String = ^string;
-  TP3NodeAccess = class(TENode)
-  public
-    property ChildrenList: TEObjectList read FChildren;
-  end;
+
+
+
+
+
+
 var
   P3HitProbabilities: array[0..19] of Single;
 
@@ -813,8 +813,8 @@ var
   adapters never create instances of their declaration-only views. }
 
 type
-  P4LongString = ^string;
-  P4ShortInt = ^ShortInt;
+
+
   TUnitControlCallViewP4 = class(TUnitControl)
 
   end;
@@ -824,48 +824,48 @@ type
     UnitControl: TUnitControlCallViewP4;
   end;
   PP4MapUnitControl = ^TP4MapUnitControl;
-  TSpellTECallViewP4 = class(TTokenEvent)
-    function ValidateValue(Source: TAbstractUnit): Boolean; virtual; abstract;
-    function ProcessValue(Source: TAbstractUnit; Pass: Integer): Boolean; virtual; abstract;
-  end;
-  TP4TokenExecuterState = record
-    Reserved: array[0..$1F] of Byte;
-    ExecuteCount: Integer;
-  end;
-  PP4TokenExecuterState = ^TP4TokenExecuterState;
-  THeroCastingViewP4 = class(THero)
 
-  end;
-  TP4DamageValue = record
-    V0, V1, V2, V3: Integer;
-    DamageTypes: TDamageTypes;
-  end;
-  PP4DamageValue = ^TP4DamageValue;
-  TP4CombatInfo = record
-    V0, V1: Byte;
-    DamageTypes: TDamageTypes;
-    V4, V5, V6: Byte;
-    Modes: TCombatModes;
-  end;
-  PP4CombatInfo = ^TP4CombatInfo;
-  { Temporary declaration views: no instances are created. }
-  TDurationReturnView = class(TAbility)
-    function GetDuration(AbilityOwner: TAbilityOwner): Byte; virtual; abstract;
-    function GetTotalDuration: Integer; virtual; abstract;
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   { needs: P3 TCombatObject.GetAbilityOwner: TAbilityOwner at VMT $B8.
     This declaration-only view preserves TEObject's slots through $48 and
     the TCombatObject slots $4C..$B8; no instances are created. }
-  { Only VMT $128/$12C are called; this view is never instantiated. }
-  TCastingPointsReturnViewP4 = class(TDurationReturnView)
-    procedure Slot114; virtual; abstract;
-    procedure Slot118; virtual; abstract;
-    procedure Slot11C; virtual; abstract;
-    procedure Slot120; virtual; abstract;
-    procedure Slot124; virtual; abstract;
-    function CastingPointsMax: ShortInt; virtual; abstract;
-    function CastingPoints: ShortInt; virtual; abstract;
-  end;
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -943,23 +943,23 @@ type
 
 { P5: AI, diplomacy, campaign and turn movement. }
 
-type
-  { ABI views for the still-unmarked EventLog/P2 override declarations.
-    Never instantiated; EventLog size $18, JoinEventLog size $3C. }
-  TP5EventLogABI = class(TEObject)
-    FReserved: array[0..15] of Byte;
-    procedure Slot4C; virtual; abstract;
-    procedure Slot50; virtual; abstract;
-    procedure Slot54; virtual; abstract;
-    procedure Slot58; virtual; abstract;
-    procedure Slot5C; virtual; abstract;
-    procedure Slot60; virtual; abstract;
-    procedure Slot64; virtual; abstract;
-    procedure Slot68; virtual; abstract;
-    procedure Slot6C; virtual; abstract;
-    function Execute(Immediate, Auto: Boolean; Data, Done: Pointer): Boolean;
-      virtual; abstract; { $70 }
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 { TMPDID is declared with the shared engine globals. }
@@ -1198,21 +1198,27 @@ end;
 
 procedure TCombatUnit.Finalize(A1: TFinalizeMode);
 var Party: TCombatParty; Placed: TArmyHS;
-begin repeat A1 := A1; until True;
-  if not (csDestroyed in FStatus) and not FUnit.GetAbilityEnabled($82) and not FUnit.GetAbilityEnabled($83) then
+begin
+  A1 := A1; { The self-assignment only sets the register use. }
+  if not (csDestroyed in FStatus) and not FUnit.GetAbilityEnabled($82) and
+    not FUnit.GetAbilityEnabled($83) then
   begin
     if A1 <> fmAll then
     begin
       if FPosition and $F <= 7 then
       begin
-        Party := TCombatPartyList(TCombatData(TCombat(FCombat).FCombatData).FParties).GetParty(FPosition shr 4);
+        Party := TCombatPartyList(TCombatData(TCombat(FCombat).FCombatData).FParties).GetParty(FPosition
+          shr 4);
         if (Party <> nil) and (Shortint(Party.FPlayerIndex) = FCombatPlayer) then
         begin
           if AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGameOverStatus = goLost then
           begin
-            Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14, 0, [pmNeglectEmptyPlayerLocation]);
+            Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14,
+              0, [pmNeglectEmptyPlayerLocation]);
           end
-          else Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14, GetPlayer, [pmNeglectEmptyPlayerLocation]);
+          else
+            Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14,
+              GetPlayer, [pmNeglectEmptyPlayerLocation]);
           if Placed <> nil then Destroy;
         end;
       end;
@@ -1220,7 +1226,8 @@ begin repeat A1 := A1; until True;
     else
     begin
       if FPosition and $F <= 7 then
-        Party := TCombatPartyList(TCombatData(TCombat(FCombat).FCombatData).FParties).GetParty(FPosition shr 4)
+        Party := TCombatPartyList(TCombatData(TCombat(FCombat).FCombatData).FParties).GetParty(FPosition
+          shr 4)
       else Party := nil;
       if (Party = nil) or (Party.F_CombatParty_0C <> -1) then
       begin
@@ -1394,7 +1401,7 @@ end;
 
 procedure TCombatUnit.ObjectDestroyed(A1: TCombatObject);
 var U: TAbstractUnit; C: TCombatUnit;
-begin repeat
+begin repeat { Runs once; it only sets the register use. }
   inherited ObjectDestroyed(A1);
   if FDisabled and (A1 is TCombatUnit) then
   begin
@@ -1522,8 +1529,10 @@ procedure TCombatUnit.KillUnit;
 begin FUnit.Killed; end;
 
 procedure TCombatUnit.DestroyObject;
-var U: TAbstractUnit; I: Integer;
-begin repeat
+var
+  U: TAbstractUnit;
+  I: Integer;
+begin
   if GetHitPoints <> 0 then SetHitPoints(0);
   FStatus := FStatus + [csDestroyed];
   U := FUnit;
@@ -1534,21 +1543,23 @@ begin repeat
   if csDestroyed in FStatus then
   begin
     ResetTargets;
-    if FUnit is TLeader then TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
+    if FUnit is TLeader then
+      TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
     TCombat(FCombat).ObjectDestroyed(Self);
     if FUnit <> nil then KillUnit;
   end;
-until True; end;
+end;
 
 procedure TCombatUnit.Surrender;
-begin repeat
+begin
   if GetHitPoints <> 0 then SetHitPoints(0);
   FStatus := FStatus + [csDestroyed];
   ResetTargets;
-  if FUnit is TLeader then TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
+  if FUnit is TLeader then
+    TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
   TCombat(FCombat).ObjectDestroyed(Self);
   if FUnit <> nil then KillUnit;
-until True; end;
+end;
 
 function TCombatUnit.GetTargetPriority: Integer;
 begin
@@ -1625,8 +1636,9 @@ begin
 end;
 
 function TCombatUnit.ShowAttackAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer;
-var Info: TP2UnitShowInfo; DirectionAddress: Pointer;
-begin DirectionAddress := @Direction;
+var
+  Info: TP2UnitShowInfo;
+begin
   { Direct field receiver. }
   if FUnit <> nil then
   begin
@@ -1641,8 +1653,9 @@ begin DirectionAddress := @Direction;
 end;
 
 function TCombatUnit.ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer;
-var Info: TP2UnitShowInfo; DirectionAddress: Pointer;
-begin DirectionAddress := @Direction;
+var
+  Info: TP2UnitShowInfo;
+begin
   { Direct field receiver. }
   if FUnit <> nil then
   begin
@@ -1900,7 +1913,7 @@ function StatisticsToLimitedDV(Attack, Damage: Integer; DamageTypes: TDamageType
 var
   Limit, Limit100: Integer;
 begin
-  Limit := Maximum; Damage := Damage;
+  Limit := Maximum; Damage := Damage; { The self-assignment only sets the register use. }
   DamageTypes := DamageTypes - ImmunityTypes;
   if DamageTypes <> [] then
   begin
@@ -1936,19 +1949,6 @@ end;
 
 procedure TCombatObject.TargetsChanged;
 begin FTargetPriorityInvalid := True; FTargetStrengthInvalid := True; end;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5866,7 +5866,7 @@ function TCombatObject.ExecuteDamageEffectsRole(A1: TDamageTypes): TDamageTypes;
 begin Result := []; end;
 
 function TCombatObject.DoDamage(A1: TCombatObject; A2: Integer): Integer;
-begin A2 := A2;
+begin A2 := A2; { The self-assignment only sets the register use. }
   if (A2 <> 0) and A1.GetEnabled then
   begin
     Result := A1.ExecuteDamage(A2);
@@ -6301,17 +6301,24 @@ begin
 end;
 
 function TCombat.AddArmy(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer): TCombatParty;
-var Party: TCombatParty; Valid, Transport: Boolean; Player, Position: Byte;
-    Index, I: Integer; UnitObj: TCombatUnit; Msg: TMapFieldMsg; Data: TCombatData;
+var
+  Party: TCombatParty;
+  Valid, Transport: Boolean;
+  Player, Position: Byte;
+    Index, I: Integer;
+  UnitObj: TCombatUnit;
+  Msg: TMapFieldMsg;
     Transporter: TAbstractUnit;
-begin repeat
+begin
   A1.BeginUpdate;
   Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1.FPlayer, A1.FIndependentRelation);
   if Player = $FF then Player := AddCombatPlayer(A1.FPlayer, A1.FIndependentRelation, A2);
   Position := GetPartyPosition(A3, A4, A5);
-  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, A3, A4, A5, Integer(A1));
+  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, A3, A4, A5,
+    Integer(A1));
   Transporter := A1.Transporter($FF);
-  Transport := (Transporter <> nil) and Transporter.ValidTerrain(FCombatData.F_CombatData_20[0], FCombatData.F_CombatData_20[1]);
+  Transport := (Transporter <> nil) and
+    Transporter.ValidTerrain(FCombatData.F_CombatData_20[0], FCombatData.F_CombatData_20[1]);
   Index := 0;
   for I := A1.Count - 1 downto 0 do
   begin
@@ -6334,21 +6341,25 @@ begin repeat
     Msg.MsgID := $1123;
     Msg.Param[0] := Integer(AoWHSMap.MapContainer.GetField(A3, A4, A5));
     Msg.Result := 0;
-    Data := FCombatData;
-    AoWHSMap.MapContainer.GetField(Data.FX, Data.FY, Data.FL).SendMapFieldMsg(Msg);
+    AoWHSMap.MapContainer.GetField(FCombatData.FX, FCombatData.FY, FCombatData.FL).SendMapFieldMsg(Msg);
     if Msg.Result <> 0 then Party.FWall := Msg.Result;
   end;
   A1.EndUpdate;
   Result := Party;
-until True; end;
+end;
 
 function TCombat.AddArmyEx(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer; A6: Byte): TCombatParty;
-var Party: TCombatParty; Player: Byte; Index, I: Integer; UnitObj: TCombatUnit;
+var
+  Party: TCombatParty;
+  Player: Byte;
+  Index, I: Integer;
+  UnitObj: TCombatUnit;
 begin
   A1.BeginUpdate;
   Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1.FPlayer, A1.FIndependentRelation);
   if Player = $FF then Player := AddCombatPlayer(A1.FPlayer, A1.FIndependentRelation, A2);
-  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Byte(A6 shl 0), Player, A3, A4, A5, Integer(A1));
+  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Ord(A6), Player, A3, A4, A5,
+    Integer(A1));
   Index := 0;
   for I := A1.Count - 1 downto 0 do
   begin
@@ -6442,17 +6453,6 @@ begin
   for I := FCombatData.GetCount - 1 downto 0 do FCombatData.GetObjects(I).Initialize(Integer(Self));
   FLogbook.SetInitialData(FCombatData);
 end;
-
-
-
-
-
-
-
-
-
-
-
 
 
 

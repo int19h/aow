@@ -188,7 +188,6 @@ type
     through its XYL variant, and THNWalkData of InitHNWalk; the brush sprites are TLibraryHS
     of HSLib) }
 
-
 { THSMEditControl }
 
 destructor THSMEditControl.Destroy;
@@ -417,15 +416,18 @@ function THSMEdit.CopyHS: Boolean;
 var
   Selection: THexagonSpriteSelection;
   I: Integer; H: THexagonSprite;
-begin { Self-assigning repeat blocks and the sprite local fix the register and stack slot choices. }
-  Result := False; repeat Result := Result; until True;
-  Selection := FHSEngine.HSMap.Selection; repeat Selection := Selection; until True;
+begin
+  Result := False;
+  Selection := FHSEngine.HSMap.Selection;
   if Selection.GetCount <> 0 then
   begin
     with TECopyComponent.Create(Self) do
     begin
       for I := Selection.GetCount - 1 downto 0 do
-        begin H := Selection.GetHS(I); EObjectList.Add(H); end;
+      begin
+        H := Selection.GetHS(I);
+        EObjectList.Add(H);
+      end;
       if Count <> 0 then
       begin
         CopyToClipboard(FHSEngine, GetCopyPasteHSIDstring);
@@ -653,10 +655,8 @@ end;
 
 function THSMEdit.GetRoadControl: TMORTerrainControl;
 begin Result := FPlaceControl.FRoadControl; end;
-
 procedure THSMEdit.SetRoadControl(Value: TMORTerrainControl);
 begin FPlaceControl.FRoadControl := Value; end;
-
 procedure THSMEdit.SelectPlaceHS(AHSPlaceControl: TEObject; APlaceHS: THexagonSprite;
   AOptions, ADX, ADY: Integer);
 var
@@ -907,11 +907,12 @@ var
   SurfaceDesc: TSurfaceDesc;
   HSMap, MP: THSMap;
   T: Integer;
-begin { Keep a typed snapshot of the map for the dynamic-scene calls. }
+begin
   if FActivated then
   begin
-    MP := FHSEngine.HSMap; HSMap := MP; repeat HSMap := HSMap until True;
-    MP.NewFrame; repeat MP := MP until True;
+    MP := FHSEngine.HSMap;
+    HSMap := MP;
+    MP.NewFrame;
     if HSMap.StaticSceneInvalid then
       BuildStaticScene;
     T := timeGetTime;
@@ -1005,8 +1006,8 @@ end;
 procedure THSMEdit.UpdateMouseCoordinates;
 var
   X, Y: Integer;
-  Shift: TShiftState; ShiftAddr: Pointer;
-begin ShiftAddr := @Shift; { Taking Shift's address and calling through a padded DC view give the original register and stack allocation. }
+  Shift: TShiftState;
+begin
   if ActiveDC <> nil then
   begin
     ActiveDC.GetMousePos(X, Y);
@@ -1018,21 +1019,22 @@ end;
 
 procedure THSMEdit.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  HSMap: THSMap; MapPtr: Pointer;
+  HSMap: THSMap;
 begin
   inherited MouseDown(Button, Shift, X, Y);
   if not FIgnoreMouseDown and (FViewMode = hvmDefault) and FActivated then
   begin
-    MapPtr := @HSMap; HSMap := FHSEngine.HSMap; { Keep the original stack slot. }
+    HSMap := FHSEngine.HSMap;
     HSMap.Mouse.Down(Button, Shift, X, Y);
-    if (HSMap.Mouse.GetXhx <> -1) and (Button = mbLeft) and (FHSPlaceControl <> nil) and
-      (HSMap.Engine.HSMap.Mouse.Capture = Self) then
-      if DropSelectedPlaceHS(HSMap.Mouse.GetXhp, HSMap.Mouse.GetYhp,
-        HSMap.Engine.HSMap.ViewL) <> 0 then
-      begin
-        ShowMsg(HSMap.Engine.TranslateText(InvalidPlaceMentStr));
-        Beep;
-      end;
+    if HSMap.Mouse.GetXhx <> -1 then
+      if (Button = mbLeft) and (FHSPlaceControl <> nil) and
+        (HSMap.Engine.HSMap.Mouse.Capture = Self) then
+        if DropSelectedPlaceHS(HSMap.Mouse.GetXhp, HSMap.Mouse.GetYhp,
+          HSMap.Engine.HSMap.ViewL) <> 0 then
+        begin
+          ShowMsg(HSMap.Engine.TranslateText(InvalidPlaceMentStr));
+          Beep;
+        end;
     if Button = mbRight then
       if FHSPlaceControl = nil then
         ShowPopupMenu(ClientOrigin.X + X, ClientOrigin.Y + Y)
@@ -1312,17 +1314,12 @@ end;
 function THSMEdit.CanCloseMap: Boolean;
 var
   R: Integer;
-  D: Pointer;
-  E, Temp, Saved: THSEngine;
+  Temp, Saved: THSEngine;
 begin
-  D := @Result;
-  D := @Saved;
-  E := FHSEngine;
-  Temp := E;
-  repeat Temp := Temp until True;
+  Temp := FHSEngine;
   if Temp.HSMap <> nil then
   begin
-    Saved := E;
+    Saved := FHSEngine;
     with Saved do
     begin
       PauseFrameUpdateLoop;
@@ -1337,9 +1334,8 @@ begin
           FHSEngine.SaveHSM(FHSMapFileName, ProgressEvent);
           HSMap.ResetModified;
         end
-        else
-          if not SaveAs then
-            R := mrCancel;
+        else if not SaveAs then
+          R := mrCancel;
       Result := R <> mrCancel;
       ResumeFrameUpdateLoop;
     end;
@@ -1357,7 +1353,7 @@ begin
     FProgressDlg.ProgressPanel.Repaint;
   end;
 end;
-type { TMapView: implementation-only view of THSMap for the editor's map activation calls; never instantiated. } TMapView = class(THSMap) public procedure Activate; override; abstract; procedure Deactivate; override; abstract; end;
+
 function THSMEdit.LoadHSM(const FileName: string): Boolean;
 begin
   FHSMapFileName := FileName;
@@ -1371,7 +1367,7 @@ begin
   FProgressDlg.Free;
   if FHSEngine.HSMap <> nil then
   begin
-    TMapView(FHSEngine.HSMap).Activate;
+    FHSEngine.HSMap.Activate;
     FHSEngine.HSMap.ResetModified;
     Result := True;
   end
@@ -1405,7 +1401,7 @@ begin
   if Result and (FHSEngine.HSMap <> nil) then
   begin
     if msActivated in FHSEngine.HSMap.Status then
-      TMapView(FHSEngine.HSMap).Deactivate;
+      FHSEngine.HSMap.Deactivate;
     DeActivate;
     FHSEngine.CloseHSM(nil);
     FHSMapFileName := 'noname.hsm';
