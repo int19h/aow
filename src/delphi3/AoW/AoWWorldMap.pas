@@ -135,7 +135,7 @@ procedure ShowCampaignMap(Dialog: TWorldMap);
 
 implementation
 
-uses Windows, SysUtils, ImageLib, Sound, AoWE, PageTurnCtrl, AOWWinManager, AoWBaseWin, AoWProgressDialog, AoWCampaignSettings, AoWIntStr, aowIntGfxMod, AoWLeaderSetup, AOWTitleWindow, AOWDialogWin, AoWWinMan, AoWTBWindow, AoWTitleScene, AoWCampaignTransferDlg;
+uses Windows, SysUtils, ImageLib, Sound, AoWE, PageTurnCtrl, AOWWinManager, AoWBaseWin, AoWIntStr, aowIntGfxMod, AOWTitleWindow, AOWDialogWin, AoWWinMan, AoWTBWindow, AoWCampaignTransferDlg, AoWTitleScene, AoWCampaignSettings, AoWLeaderSetup;
 
 function TWorldMap.GetCampaign: TWMCampaign;
 begin

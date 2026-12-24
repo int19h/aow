@@ -7,7 +7,7 @@ unit AoWUnitBanner;
 interface
 
 uses
-  Classes, Controls, Forms, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll;
+  Classes, Controls, Forms, AOWMenu, AoWImage, AoWLabel, AoWListBox, AoWVScroll, AoWLenLine;
 
 type
   TUnitBanner = class;

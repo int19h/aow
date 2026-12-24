@@ -6,8 +6,8 @@ unit AoWRealm;
 
 interface
 
-uses
-  AoWProdScreen, AoWInfoWin, AoWTargetSelection, AoWUnitSelDlg, AoWDeformFaceDlg, AoWHeroUpgradeDlg, AoWArmyInfoDlg, AoWHeroInfoDlg, AoWArenaDlg, AoWWizardsTowerDlg, Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+uses Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow, AoWConstructDlg, AoWCastUnitSpellDlg, AoWDisjunctionDlg, FastCombatWin,
+  AoWArmyEventDlg, AoWCityRebelDlg, AoWCityJoinDlg, AoWHeroJoinDlg, AoWMsgReceiveDlg, AoWNewTurnDialog, TCFCDlg, AoWTargetSelection, AoWUnitSelDlg, AoWDeformFaceDlg, AoWProdScreen, aowHelpWin, aowIntGfxMod, AoWHTMLMemo, AoWMemo; { Some entries only set the unit order: doc/unit-order.md. }
 
 type
   TRealmWin = class;
@@ -173,7 +173,7 @@ var
 
 implementation
 
-uses SysUtils, ImageLib, HSEngine, AoWE, PrdPlace, City, Farm, Mine, BldGuild, AoWWinGeneric, AoWBaseWin, AoWWinControl, aowIntGfxMod, AoWUnitBanner, aowHelpWin, AoWUnitWindow, AoWCityScreen, AoWWinMan;
+uses SysUtils, ImageLib, HSEngine, AoWE, PrdPlace, City, Farm, Mine, BldGuild, AoWWinGeneric, AoWBaseWin, AoWWinControl, AoWUnitBanner, AoWUnitWindow, AoWCityScreen, AoWWinMan, AoWHeroUpgradeDlg, AoWArmyInfoDlg, AoWHeroInfoDlg, AoWWizardsTowerDlg;
 
 
 procedure TRealmWin.UpdateIncome;

@@ -119,7 +119,7 @@ var
 
 implementation
 
-uses SysUtils, AOWWinManager, AoWVScroll, aowIntGfxMod, AoWWinMan;
+uses SysUtils, AOWWinManager, AoWVScroll, aowIntGfxMod, AoWWinMan, AoWTCUnit;
 
 
 

@@ -134,7 +134,7 @@ procedure HideItemSelection(Window: TIWindow);
 
 implementation
 
-uses SysUtils, Engine, ImageLib, HSEngine, Mine, PowerNode, Farm, Tower, Sign, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, AoWTabPanel, aowIntGfxMod, aowHelpWin, AoWWinMan, AoWUnitWindow, AoWTBWindow, AoWProdScreen, AoWCityScreen;
+uses SysUtils, Engine, ImageLib, HSEngine, Mine, PowerNode, Farm, Tower, Sign, City, PrdPlace, Cave, Teleport, ExploreS, WizardsTower, Arena, Altar, AoWTabPanel, aowIntGfxMod, aowHelpWin, AoWWinMan, AoWUnitWindow, AoWTBWindow, AoWCityScreen, AoWProdScreen;
 
 procedure TIWindow.InfoWinResize;
 begin

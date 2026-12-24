@@ -2,7 +2,7 @@ unit msmsgcls;
 
 { Link-only IMS declarations. The header is an opaque memory view used by the game. }
 interface
-uses Classes;
+uses Classes, msCls;
 type
   TmsMessageHeader = class(TObject)
   public
@@ -23,11 +23,11 @@ type
     procedure Clear;
     procedure AddFile(const FileName: string);
   end;
-implementation
-procedure TmsAddressList.Clear; begin end;
+implementation uses msaddred;
 procedure TmsAddressList.AddAddress(const Address, Name: string); begin end;
-procedure TmsAttList.Clear; begin end;
+procedure TmsAddressList.Clear; begin end;
 procedure TmsAttList.AddFile(const FileName: string); begin end;
+procedure TmsAttList.Clear; begin end;
 initialization
 finalization
 end.

@@ -57,8 +57,8 @@ function StartLobby(Events: TSetupEvents): Boolean;
 
 implementation
 
-uses
-  SysUtils, Engine, Sound, NetworkE, HSEngine, AoWE, AoWReg, AoWEdit, AoWListBox, AoWLabel, AOWGauge, EventLog, AOWWinManager, AoWSyncDlg, AoWMessageDlg, AoWUnit, AoWProgressDialog, AOWMultiWin, AoWLeaderSetup, AoWWinMan, AoWTBWindow, AOWChatWin, AoWScenSetup;
+uses SysUtils, Engine, Sound, NetworkE, HSEngine, AoWE, AoWReg, AoWEdit, AoWListBox, AoWLabel, AOWGauge, EventLog, AOWWinManager,
+  AoWMessageDlg, AoWUnit, AoWLeaderSetup, AoWWinMan, AoWTBWindow, AoWScenSetup, AOWChatWin, AoWProgressDialog, AoWSyncDlg, AOWMultiWin;
 
 procedure TSetupEvents.SetupControlStart;
 begin

@@ -7,7 +7,7 @@ unit AoWVideoDlg;
 interface
 
 uses
-  PageTurnCtrl, AoWBookWindow, AoWSWindow, Classes, Forms, GFXE, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Classes, Forms, GFXE, IvMulti, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TVideoDialog = class; TScreenMode = (scmWindowed, scmGame, scmTitle); { 0040B034 }
@@ -68,7 +68,7 @@ procedure SetVideoSize(Dialog: TVideoDialog; Width, Height: Integer);
 
 implementation
 
-uses Windows, SysUtils, DisplayC, HSEngine, AoWE, AoWReg, AoWUnit, AoWWinMan, AOWMWindow;
+uses Windows, SysUtils, DisplayC, HSEngine, AoWE, AoWReg, AoWUnit, AoWWinMan, AOWMWindow, AoWSWindow;
 
 procedure TVideoDialog.VideoDlgWindowCreate;
 begin

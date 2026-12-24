@@ -263,7 +263,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, Engine, AoWBaseWin, aowSetupEvents, AoWInfoBanner, aowIntGfxMod, AOWTitleWindow, AoWWinMan, AoWMessageDlg;
+uses Windows, SysUtils, Engine, AoWBaseWin, AoWInfoBanner, aowIntGfxMod, AOWTitleWindow, AoWWinMan, AoWMessageDlg, aowSetupEvents;
 
 
 procedure TLeaderSetupWin.LeaderSetupWinCreate;

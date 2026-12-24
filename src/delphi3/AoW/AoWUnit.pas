@@ -65,8 +65,8 @@ procedure SetMainCursor(Form: TMainForm; Cursor: TCursor);
 
 implementation
 
-uses
-  AoWSWindow, ProgDlg, AoWTutorialWin, AoWScenSetup, AoWSoundDlg, VFW, Video, DSound, AoWIntroScene, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AOWPyreScrn, AoWTCReg, SysUtils, Dialogs, Engine, Sound, HSEngine, AoWReg, Scanner, AoWSetup, aowDPlayComp, AoWLabel, AoWVScroll, AoWEdit, AOWWinManager, IvAMulti, IvDictio, AoWIntStr, aowIntGfxMod, FontMod, AOWTitleWindow, AoWTitleScene, AoWFileDialog, AOWMWindow, AoWVideoDlg, AOWMultiWin, aowSetupEvents, AOWDialogWin, AoWWinMan, AoWTBWindow;
+uses AoWTCReg, SysUtils, Dialogs, Engine, Sound, HSEngine, AoWReg, Scanner, AoWSetup, aowDPlayComp, AoWLabel, AoWVScroll, AoWEdit, AOWWinManager, IvAMulti, IvDictio, AoWIntStr, AoWWinMan, AoWTBWindow, FontMod, AoWSWindow, ProgDlg,
+  AoWSoundDlg, AOWPyreScrn, AoWInfoWin, AoWTCScanner, AoWTCUnit, AoWIntroScene, AoWScenSetup, AoWTutorialWin, aowIntGfxMod, AOWTitleWindow, AoWTitleScene, AoWFileDialog, AOWMWindow, AoWVideoDlg, AOWMultiWin, aowSetupEvents, AOWDialogWin; { Some entries only set the unit order: doc/unit-order.md. }
 
 var
   AoWDictionary: TAoWDictionary;

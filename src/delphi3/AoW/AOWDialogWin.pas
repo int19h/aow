@@ -58,7 +58,7 @@ var
 
 implementation
 
-uses Windows, AoWE, AoWTC, City, AoWRealm, AoWSendEmailGameDlg, AoWWorldMap, AoWItemBanner, AoWWizardsTowerDlg, AoWUnitBanner, AoWWinMan, aowMapEvents, AoWUnitWindow;
+uses Windows, AoWE, AoWTC, City, AoWWinMan, AoWUnitWindow, aowMapEvents, AoWSendEmailGameDlg, AoWPasswordDlg, AoWWorldMap;
 
 
 

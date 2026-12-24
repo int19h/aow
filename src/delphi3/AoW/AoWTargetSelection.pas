@@ -43,7 +43,7 @@ procedure ShowTargetSelection(Dialog: TTargetSelectionDlg; Control: TTargetSelec
 
 implementation
 
-uses AOWWinManager, SysUtils, AOWMWindow, AoWSWindow, AoWWinMan;
+uses AOWWinManager, SysUtils, AOWMWindow, AoWSWindow, AoWWinMan, AoWInfoWin;
 
 
 

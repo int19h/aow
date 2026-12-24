@@ -240,7 +240,7 @@ var
 
 implementation
 
-uses OverviewUnit, Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, aowIntGfxMod, AoWWinMan, AoWInfoBanner;
+uses OverviewUnit, Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, aowIntGfxMod, AoWWinMan, AoWInfoBanner, AOWChatWin;
 
 procedure TCityScreen.CityScreenCreate;
 begin

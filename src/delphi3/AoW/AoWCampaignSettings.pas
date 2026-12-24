@@ -43,7 +43,7 @@ type
 var
   CampaignSettingsDlg: TCampaignSettingsDlg;
 
-implementation uses AoWE, AoWLeaderSetup, AoWTitleScene, AoWWinMan;
+implementation uses AoWE;
 
 procedure TCampaignSettingsDlg.DlgShow(Sender: TObject);
 var

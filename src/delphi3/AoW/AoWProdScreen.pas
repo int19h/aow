@@ -7,7 +7,7 @@ unit AoWProdScreen;
 interface
 
 uses
-  AoWInfoBanner, AoWVideoDlg, FileCtrl, WMCampaign, AOWMultiWin, AoWPowerDlg, AoWSpellBook, AoWConstructDlg, AoWCastUnitSpellDlg, AoWDisjunctionDlg, AoWTCUnit, FastCombatWin, AoWArmyEventDlg, AoWCityRebelDlg, AoWCityJoinDlg, AoWPartyJoin, AoWHeroJoinDlg, AoWMsgReceiveDlg, AoWNewTurnDialog, TCFCDlg, AoWCityScreen, Classes, Controls, Forms, Engine, GFXE, IvMulti, PrdPlace, AoWE, AoWTC, AoWComp, AOWGauge, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox;
+  Classes, Controls, Forms, Engine, GFXE, IvMulti, PrdPlace, AoWE, AoWTC, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWListBox, AoWMemo, AoWPanel, AoWVScroll, AoWWindow, aowUserDrawBox, AoWInfoBanner, AOWGauge;
 
 type
   TProductionScreen = class;

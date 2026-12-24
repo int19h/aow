@@ -2,7 +2,7 @@ unit IvStamp;
 
 { Link-only interface for the original package initialization/finalization. }
 
-interface
+interface uses Registry;
 
 implementation
 

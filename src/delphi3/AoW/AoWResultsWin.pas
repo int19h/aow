@@ -7,7 +7,7 @@ unit AoWResultsWin;
 interface
 
 uses
-  AoWTitleScene, Windows, Classes, Forms, Engine, GFXE, ImageLib, IvMulti, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWMemo, AoWPanel;
+  Windows, Classes, Forms, Engine, GFXE, ImageLib, IvMulti, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWPWindows;
 
 type
   TResultsWin = class;
@@ -87,7 +87,7 @@ var
 procedure ShowResults(Window: TResultsWin);
 implementation
 
-uses SysUtils, Sound, AoWE, AoWComp, AoWPWindows, aowIntGfxMod, AoWSoundDlg, AOWPyreScrn, AOWTitleWindow, AoWVideoDlg, AoWWorldMap, AoWWinMan;
+uses SysUtils, Sound, AoWE, AoWComp, aowIntGfxMod, AoWSoundDlg, AOWPyreScrn, AOWTitleWindow, AoWVideoDlg, AoWWorldMap, AoWWinMan;
 
 
 procedure TResultsWin.ResultsWinCreate;

@@ -4,7 +4,7 @@ unit agRasCmp;
 
 interface
 
-implementation
+implementation uses agrasAPI;
 
 initialization
 finalization

@@ -48,7 +48,7 @@ var
 
 implementation
 
-uses AoWE, AoWTC, AoWBaseWin, AoWWinGeneric, Scanner, AoWTabPanel, AoWReg, AOWDialogWin, AoWFileDialog, aowIntGfxMod, AoWTCScanner, AoWUnit, AoWWinMan, AoWSWindow;
+uses AoWE, AoWTC, AoWBaseWin, AoWWinGeneric, Scanner, AoWTabPanel, AoWReg, AoWUnit, AoWWinMan, AoWSWindow, AoWTCScanner, AoWFileDialog, aowIntGfxMod;
 
 procedure TMWindow.MWindowCreate;
 begin

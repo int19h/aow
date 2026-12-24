@@ -195,7 +195,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, ImageLib, Sound, AoWTC, PageTurnCtrl, AOWWinManager, AoWPowerDlg, AoWMagic, AoWUnit, AoWWinMan, AOWMultiWin;
+uses Windows, SysUtils, ImageLib, Sound, AoWTC, PageTurnCtrl, AOWWinManager, AoWUnit, AoWWinMan, AOWMultiWin, AoWMagic;
 
 procedure TSpellBook.SpellBookCreate;
 var Defaults: TDoubleItem;

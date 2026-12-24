@@ -10,6 +10,17 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, Animation, AoWReg, AoWE, Crops;
 
 type
+  TCivilStatus = (csUnruly, csUnrest, csStable, csContent, csCheerful, csOppressed, csSlavery);  { ot=1 }
+  TCityEnchantmentID = (ceiFountainOfLife, ceiGoldRush, ceiAntiMagicShell, ceiWarmonger);  { ot=1 }
+  TCityEnchantmentIDs = set of TCityEnchantmentID; { ot=1 }
+  TCityAction = (caNone, caTrade, caUpgrade, caFortify, caMigrate, caLoot, caRaze, caResearch, caProduce);  { ot=1 }
+  TCityMode = set of (cmWarmode, cmRazed, cmTownQuake, cmAnarchy); { ot=1 }
+const
+  CityUpgradeCost: array[1..4] of Byte = (250, 250, 250, 250);
+  CityUpgradeStoneWallCost: array[1..4] of Byte = (20, 40, 60, 80);
+  CityUpgradeWoodenWallCost: array[1..4] of Byte = (20, 40, 60, 80);
+  TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
+type
   TCityProductionControl = class;
   TCityOverlayHS = class;
   TMigrationItem = class;
@@ -23,12 +34,6 @@ type
   TAICityFortifyBudget = class;
   TCityAIPA = class;
   TCityProductionEventLog = class;
-
-  TCivilStatus = (csUnruly, csUnrest, csStable, csContent, csCheerful, csOppressed, csSlavery);  { ot=1 }
-  TCityEnchantmentID = (ceiFountainOfLife, ceiGoldRush, ceiAntiMagicShell, ceiWarmonger);  { ot=1 }
-  TCityEnchantmentIDs = set of TCityEnchantmentID; { ot=1 }
-  TCityAction = (caNone, caTrade, caUpgrade, caFortify, caMigrate, caLoot, caRaze, caResearch, caProduce);  { ot=1 }
-  TCityMode = set of (cmWarmode, cmRazed, cmTownQuake, cmAnarchy); { ot=1 }
 
   { TCityProductionControl (instance size 44, VMT 557A6D34): $28 FCity. }
   TCityProductionControl = class(TProductionControl)
@@ -340,11 +345,6 @@ function RaceInCity(Race, Player: Shortint): Boolean;
 function UnitLevelToCityLevel(Level, Size: Integer): Integer;
 function PlayerCities(Player: Shortint): Integer;
 function CityIncome(Player: Shortint): Integer;
-const
-  CityUpgradeCost: array[1..4] of Byte = (250, 250, 250, 250);
-  CityUpgradeStoneWallCost: array[1..4] of Byte = (20, 40, 60, 80);
-  CityUpgradeWoodenWallCost: array[1..4] of Byte = (20, 40, 60, 80);
-  TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
 
 implementation uses Pad;
 

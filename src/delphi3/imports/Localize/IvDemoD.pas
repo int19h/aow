@@ -2,7 +2,7 @@ unit IvDemoD;
 
 { Link-only interface for the original package initialization/finalization. }
 
-interface
+interface uses Buttons;
 
 implementation
 

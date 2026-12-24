@@ -7,8 +7,8 @@ interface
 
 
 uses
-  Forms, HSEngine, MapCtrl, AoWE, EventLog, City,
-  WizardsTower, FlagEvents, Dungeon, ItemExpS, Classes;
+  Forms, HSEngine, MapCtrl, AoWE, EventLog, City, WizardsTower, FlagEvents, Dungeon, ItemExpS,
+  Classes, AoWWizardsTowerDlg, AoWItemsFoundDlg, AoWSMTPDlg;
 
 type
   TMapEvents = class;
@@ -62,7 +62,7 @@ var
 
 implementation
 
-uses AoWTutorialWin, AoWPasswordDlg, AoWSMTPDlg, AoWSendEmailGameDlg, AoWItemsFoundDlg, AoWArenaDlg, AoWWizardsTowerDlg, AoWRealm, Dialogs, SysUtils, Arena, PrdPlace, GlobalSpells, UnitSpells, AoWLabel, aowDPlayComp, Scanner, AOWWinManager, TurnButton, AoWEdit, Sign, AoWUnitBanner, aowHelpWin, AOWControlWin, AoWUnitWindow, AoWMessageDlg, aowSetupEvents, AoWWorldMap, AoWFileDialog, AoWPInfoWin, AOWPyreScrn, AoWMagic, AoWCityScreen, AoWProdScreen, AOWMWindow, AoWSWindow, AoWUnit, AoWWinMan, AoWTBWindow, AoWHeroInfoDlg, AoWArmyInfoDlg, AoWHeroUpgradeDlg, AoWDeformFaceDlg, AoWUnitSelDlg, AoWTargetSelection, AoWInfoWin, TCFCDlg, AoWNewTurnDialog, AoWMsgReceiveDlg, AoWHeroJoinDlg, AoWPartyJoin, AoWCityJoinDlg, AoWRelations, AoWCityRebelDlg, AoWArmyEventDlg, FastCombatWin, AoWTCUnit, AoWDisjunctionDlg, AoWCastUnitSpellDlg, AoWConstructDlg, AoWSpellBook;
+uses Dialogs, SysUtils, Arena, PrdPlace, GlobalSpells, UnitSpells, AoWLabel, aowDPlayComp, Scanner, AOWWinManager, TurnButton, AoWEdit, Sign, aowHelpWin, AOWControlWin, AoWUnitWindow, AoWUnit, AoWWinMan, AoWTBWindow, AoWSpellBook, AoWMessageDlg, aowSetupEvents, AoWWorldMap, AoWFileDialog, AOWPyreScrn, AoWMagic, AOWMWindow, AoWSWindow, AoWConstructDlg, AoWCastUnitSpellDlg, AoWDisjunctionDlg, AoWTCUnit, FastCombatWin, AoWArmyEventDlg, AoWCityRebelDlg, AoWRelations, AoWPInfoWin, AoWCityJoinDlg, AoWPartyJoin, AoWHeroJoinDlg, AoWMsgReceiveDlg, AoWNewTurnDialog, TCFCDlg, AoWInfoWin, AoWCityScreen, AoWProdScreen, AoWTargetSelection, AoWUnitSelDlg, AoWDeformFaceDlg, AoWHeroUpgradeDlg, AoWArmyInfoDlg, AoWHeroInfoDlg, AoWRealm, AoWArenaDlg, AoWSendEmailGameDlg, AoWPasswordDlg, AoWTutorialWin, AoWUnitBanner;
 
 procedure TMapEvents.TheMapActivateAbility(Request: TActivateAbilityInfo);
 begin

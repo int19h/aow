@@ -72,7 +72,7 @@ var
 
 implementation
 
-uses Engine, ImageLib, SysUtils, aowIntGfxMod, AOWControlWin, AoWUnitWindow, AoWWinMan;
+uses Engine, ImageLib, SysUtils, aowIntGfxMod, AOWControlWin, AoWUnitWindow, AoWWinMan, AoWPartyJoin;
 
 procedure THeroJoinDlg.HeroJoinDlgCreate;
 begin

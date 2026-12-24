@@ -40,7 +40,7 @@ var
 
 implementation
 
-uses ImageLib, Sound, AoWBaseWin, AoWResultsWin, AoWSelFactionWin, aowIntGfxMod, AoWUnit, AoWTitleScene, AoWVideoDlg;
+uses ImageLib, Sound, AoWBaseWin, aowIntGfxMod, AoWUnit, AoWVideoDlg, FileCtrl, AoWFileDialog, AoWSelFactionWin, AoWTitleScene, AoWSoundDlg, AOWPyreScrn, AoWResultsWin; { Some entries only set the unit order: doc/unit-order.md. }
 
 procedure TTitleWindow.TitleWinDrawSurface(Sender: TObject; Surface: TSurface; X, Y: Integer);
 var

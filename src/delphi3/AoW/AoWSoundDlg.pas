@@ -105,7 +105,7 @@ var
 
 implementation
 
-uses SysUtils, Engine, ImageLib, AoWE, AoWTitleScene, aowIntGfxMod, AoWWinMan;
+uses SysUtils, Engine, ImageLib, AoWE, aowIntGfxMod, AoWWinMan;
 
 var
   SongFiles: TStringList;

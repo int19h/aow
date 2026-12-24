@@ -7,7 +7,7 @@ unit AoWTitleScene;
 interface
 
 uses
-  AOWTitleWindow, AOWPyreScrn, AoWSoundDlg, AoWFileDialog, AoWCampaignTransferDlg, AowUserWindow, Windows, Classes, Controls, Forms, GFXE, ImageLib, AoWLabel, AoWMemo;
+  AOWTitleWindow, AoWFileDialog, AowUserWindow, Windows, Classes, Controls, Forms, GFXE, ImageLib, AoWLabel, AoWMemo;
 
 type
   TTitleScene = class;
@@ -64,7 +64,7 @@ var
 
 implementation
 
-uses SysUtils, Sound, AoWE, AOWWinManager, AoWMessageDlg, AoWEmailSettingsDlg, AoWEmailGameSettingsDlg, AoWLeaderSetup, FontMod, AoWVideoDlg, AoWProgressDialog, AOWMultiWin, AoWUnit, AoWWinMan, AoWSelFactionWin;
+uses SysUtils, Sound, AoWE, AOWWinManager, FontMod, AoWVideoDlg, AOWMultiWin, AoWUnit, AoWWinMan, AoWSelFactionWin, AoWMessageDlg, AoWProgressDialog;
 
 
 const

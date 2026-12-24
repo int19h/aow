@@ -4,7 +4,7 @@ unit agtypes;
 
 interface
 
-implementation
+implementation uses agConst;
 
 initialization
 finalization

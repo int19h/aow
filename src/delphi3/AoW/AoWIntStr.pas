@@ -54,6 +54,6 @@ resourcestring
   BerserkRStr = 'Berserk';
   WanderingRStr = 'Wandering';
 
-implementation uses imm, Messages, ActiveX, SysUtils, CommCtrl, typinfo, consts, Classes, Graphics, winspool, printers, StdCtrls, commdlg, dlgs, ExtCtrls, Dialogs, Registry, dsgnintf, MMSystem, clipbrd, mask, Grids, GFXDiag, GFXE, IniFiles, HashTabU, Buttons, PerfDlg, FMemStr, zlib, Engine, Galaxy, GalSndS, EList, HSEngine, ILTer, NetworkE, AoWReg, IvCommon, IvParser, IvDemoD, IvStamp, IvDictio, IvAMulti, IvMLDFil, IvReader, IvMlRead, IvBinDic, Math, aowFX, Terrain, Hexagon, RndHex, EventLog, LicenseF, DisplayC, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWDialogForm, AOWWinManager, AoWBaseWin, AoWWinGeneric, AoWWindow, AOWToolTip, AoWControl, AoWVScroll, AoWTabPanel, AoWImage, AOWMenuBar, AOWMenu, AoWButton, AoWLabel, AoWEdit, TurnButton, MapCtrl, AoWPanel, AoWFrame, CombatHex, AoWCheckBox;
+implementation
 
 end.

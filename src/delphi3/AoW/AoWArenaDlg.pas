@@ -7,7 +7,7 @@ unit AoWArenaDlg;
 interface
 
 uses
-  Classes, Forms, GFXE, IvMulti, AoWComp, Arena, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox;
+  Classes, Forms, GFXE, IvMulti, AoWComp, Arena, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWWindow, aowUserDrawBox, AOWDialogWin;
 
 type
   TArenaDlg = class;
@@ -66,7 +66,7 @@ procedure ResetArena(Dialog: TArenaDlg);
 var
   ArenaDlg: TArenaDlg;
 implementation
-uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, AoWRealm, AOWDialogWin, aowIntGfxMod, FontMod, AoWWinMan;
+uses Windows, SysUtils, ImageLib, HSEngine, AoWE, AOWWinManager, aowIntGfxMod, FontMod, AoWWinMan, AoWItemsFoundDlg;
 procedure ResetArena(Dialog: TArenaDlg);
 begin
   with Dialog do

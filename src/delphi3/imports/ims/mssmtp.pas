@@ -2,7 +2,7 @@ unit mssmtp;
 
 { Link-only SMTP layout ($27C bytes); the original VMT and implementation load at runtime. }
 interface
-uses Classes, msmb, msmsg;
+uses Classes, msmb, msmsg, mspop3;
 type
   TmsSMTP = class(TmsMailBase)
   public

@@ -19,7 +19,7 @@ type
     FRecipients: TmsAddressList;
     FReserved240: array[0..11] of Byte;
   end;
-implementation
+implementation uses mspars;
 procedure TmsCustomMessage.SetBody(Value: TStrings); begin end;
 initialization
 finalization

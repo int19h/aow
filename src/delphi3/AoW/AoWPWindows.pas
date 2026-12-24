@@ -5,7 +5,7 @@ unit AoWPWindows;
 interface
 
 uses
-  AoWUnit, AoWSoundDlg, StartMenu, Forms, IvMulti, AOWMenu, Classes;
+  AoWSoundDlg, AoWUnit, StartMenu, Forms, IvMulti, AOWMenu, Classes;
 
 type
   TPopupWindows = class;
@@ -44,8 +44,8 @@ var
 implementation
 
 uses
-  AoWE, ShellAPI, AoWGamePlayDlg, AoWRelations, AoWFileDialog, AoWVideoDlg, aowHelpWin,
-  AoWEmailSettingsDlg, AoWWorldMap, AoWWinMan, AOWTitleWindow, AOWDialogWin, AoWIntStr;
+  AoWE, ShellAPI, AoWWinMan, AOWDialogWin, AoWGamePlayDlg, AoWRelations, AoWFileDialog, AoWVideoDlg,
+  aowHelpWin, AoWEmailSettingsDlg, AoWWorldMap, AOWTitleWindow, AoWIntStr;
 
 procedure TPopupWindows.SettingsMenuSelect(Sender: TAOWMenu);
 begin

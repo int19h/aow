@@ -7,7 +7,7 @@ unit AoWUnitWindow;
 interface
 
 uses
-  AoWItemsFoundDlg, aowMapEvents, AoWListBox, AoWMemo, Windows, Classes, Controls, Forms, GFXE, ImageLib, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow;
+  AoWListBox, AoWMemo, Windows, Classes, Controls, Forms, GFXE, ImageLib, IvMulti, AoWE, AoWComp, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWTabPanel, AoWVScroll, AoWWindow, AoWHScroll;
 
 type
   TUnitWindow = class;
@@ -195,7 +195,7 @@ var
 
 implementation
 
-uses SysUtils, Engine, Sound, AoWTC, AoWWinGeneric, AoWIntStr, aowIntGfxMod, AOWDialogWin, AoWUnit, AoWWinMan, AoWInfoBanner, AoWItemBanner, AOWControlWin;
+uses SysUtils, Engine, Sound, AoWTC, AoWWinGeneric, AoWIntStr, AOWDialogWin, AoWUnit, AoWWinMan, AOWControlWin, aowIntGfxMod, AoWItemBanner, AoWInfoBanner;
 
 
 

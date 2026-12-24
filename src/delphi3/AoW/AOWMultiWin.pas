@@ -98,7 +98,7 @@ var
 
 implementation
 
-uses Windows, SysUtils, Sound, AoWE, AoWSetup, AoWReg, AoWPOP3Dlg, AoWEmailSettingsDlg, AoWMessageDlg, AoWScenSetup, AoWTitleScene, AoWFileDialog, AoWVideoDlg, aowSetupEvents, AoWWinMan, AOWTitleWindow, ShellAPI;
+uses Windows, SysUtils, Sound, AoWE, AoWSetup, AoWReg, AoWWinMan, AOWTitleWindow, AoWPOP3Dlg, AoWEmailSettingsDlg, AoWMessageDlg, AoWScenSetup, AoWTitleScene, AoWFileDialog, aowSetupEvents, ShellAPI, mssmtp, AoWVideoDlg;
 
 var
   SessionRefreshDelay: Integer; { $45B170 }

@@ -1,6 +1,6 @@
 unit msmb;
 interface
-uses agsocket;
+uses Classes, agsocket, msmsg;
 type
   TmsMailBase = class(TagSocket);
 implementation

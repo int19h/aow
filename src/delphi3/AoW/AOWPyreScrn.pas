@@ -45,7 +45,7 @@ procedure FinishPyre(Dialog: TPyreScreen);
 
 implementation
 
-uses Windows, SysUtils, ImageLib, AoWE, AOWWinManager, AoWTitleScene, AoWResultsWin, aowIntGfxMod, FontMod, AoWSoundDlg, AOWTitleWindow, AoWVideoDlg, AoWWinMan;
+uses Windows, SysUtils, ImageLib, AoWE, AOWWinManager, AoWResultsWin, aowIntGfxMod, FontMod, AoWSoundDlg, AOWTitleWindow, AoWVideoDlg, AoWWinMan;
 
 
 procedure TPyreScreen.ShowGameOver(Event: TGameOverEventLog; Done: TExecuteDoneEvent);

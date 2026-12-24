@@ -7,7 +7,7 @@ unit AoWTBWindow;
 interface
 
 uses
-  AoWIntStr, CheckLst, IvMulti, GFXE, AOWWinManager, AoWWindow, AOWMenuBar, AoWButton, AoWCheckBox, AoWTC, AoWFrame, AoWPanel, TurnButton, AoWEdit, AoWLabel, AoWImage, Forms, Classes;
+  GFXE, Forms, Classes, AoWVScroll, AoWWindow, AoWTabPanel, AoWImage, AoWButton, AOWMenuBar, AoWLabel, AoWEdit, TurnButton, MapCtrl, AoWPanel, AoWFrame, AoWTC, AoWCheckBox, AOWWinManager, AoWIntStr, IvMulti; { Some entries only set the unit order: doc/unit-order.md. }
 
 type
   TTBWindow = class;
@@ -120,7 +120,7 @@ var
 
 implementation
 
-uses AoWRealm, aowIntGfxMod, AoWPInfoWin, AoWMagic, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AoWRelations, AoWSWindow, aowMapEvents, AoWWinMan, AoWUnitWindow, AOWControlWin, AoWPWindows, FontMod, SysUtils, Engine, ImageLib, AoWE;
+uses AoWWinMan, FontMod, AoWPWindows, aowIntGfxMod, AoWPInfoWin, AoWMagic, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AoWRelations, AoWSWindow, AoWUnitWindow, AOWControlWin, AoWRealm, SysUtils, Engine, ImageLib, AoWE;
 
 procedure TTBWindow.TurnButtonAnimDone;
 begin

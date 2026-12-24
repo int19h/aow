@@ -2,9 +2,9 @@ unit mspars;
 
 { Link-only interface for the original package initialization/finalization. }
 
-interface
+interface uses msnwscls;
 
-implementation
+implementation uses msconst, msuucode;
 
 initialization
 finalization

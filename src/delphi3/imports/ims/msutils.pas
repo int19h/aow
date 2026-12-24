@@ -4,7 +4,7 @@ unit msutils;
 
 interface
 
-implementation
+implementation uses msaddred;
 
 initialization
 finalization

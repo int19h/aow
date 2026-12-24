@@ -7,7 +7,7 @@ unit AoWWinMan;
 interface
 
 uses
-  Classes, Forms, Engine, AoWE, AoWWindow, AoWTC, City, PrdPlace, Sign, AOWToolTip, AOWWinManager;
+  Classes, Forms, Engine, AoWE, AoWWindow, AoWTC, City, PrdPlace, Sign, AOWToolTip, AOWWinManager, aowDPlayComp, AoWListBox, CMapCtrl; { Some entries only set the unit order: doc/unit-order.md. }
 
 type
   TGeneral = class;
@@ -79,7 +79,7 @@ procedure RestoreWindowLayout(Controller: TObject);
 
 implementation
 
-uses AoWRealm, AoWMemo, AoWHTMLMemo, aowIntGfxMod, aowHelpWin, AOWGauge, AoWHScroll, AoWListBox, aowUserDrawBox, CMapCtrl, aowDPlayComp, Scanner, AoWComboBox, AoWBookWindow, WMCampaign, FileCtrl, AowUserWindow, StartMenu, FontMod, AoWEmailSettingsDlg, AoWArnoLine, AoWLenLine, AoWPInfoWin, CenterViewLoc, CombatStructure, MainStructure, SingleCombatHex, House, Townhall, IsoCombatHex, WorkShop, AoWArenaDlg, AoWIntStr, AoWSoundDlg, AoWMagic, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AoWPWindows, AOWTitleWindow, AoWProgressDialog, AoWTitleScene, AOWMWindow, AoWSWindow, AoWVideoDlg, aowSetupEvents, AoWWorldMap, AoWUnitBanner, aowMapEvents, AOWDialogWin, AoWUnitWindow, AOWControlWin, AoWInfoBanner, AoWTBWindow, Windows, SysUtils, AoWReg, Sound, HSEngine, AoWComp, AoWLabel, AOWMenu, AoWWinGeneric, AoWTabPanel, TurnButton, AoWTargetSelection, AoWUnit;
+uses Scanner, AoWMemo, AoWIntStr, Windows, SysUtils, AoWReg, Sound, HSEngine, AoWComp, AoWLabel, AOWMenu, AoWWinGeneric, AoWTabPanel, TurnButton, AoWUnit, AoWRealm, AOWGauge, AoWSoundDlg, AoWMagic, AoWTCUnit, AoWTCScanner, AOWChatWin, AoWInfoWin, AoWPWindows, AOWTitleWindow, AoWProgressDialog, AoWTitleScene, AOWMWindow, AoWSWindow, AoWVideoDlg, aowSetupEvents, AoWWorldMap, AoWUnitBanner, aowMapEvents, AOWDialogWin, AoWUnitWindow, AOWControlWin, AoWInfoBanner, AoWTBWindow, AoWTargetSelection, AoWArenaDlg, AoWPInfoWin;
 
 function TGeneral.IndexOfUnit(U: TAbstractUnit): Integer;
 var

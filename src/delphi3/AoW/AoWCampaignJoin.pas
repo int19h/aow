@@ -57,7 +57,7 @@ var
 
 implementation
 
-uses Windows, Engine, ImageLib, AoWBaseWin, aowIntGfxMod, WMCampaign, FontMod, AOWTitleWindow, AoWWorldMap, AoWLeaderSetup;
+uses Windows, Engine, ImageLib, AoWBaseWin, aowIntGfxMod, FontMod, AOWTitleWindow, AoWWorldMap, AoWLeaderSetup, WMCampaign;
 
 
 procedure TCampaignJoinDlg.CampaignJoinDlgCreate;

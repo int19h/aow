@@ -5,9 +5,9 @@ unit AoWEReg;
 interface
 
 implementation
-uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE, HxBridge, AoWHex, RndHex, AoWRoad, AoWTer, Mountain, Bridge, Spring, Sign, Teleport, City, CitySpells, Farm, Cave, Mine, ManaCrystals, FireNode, EarthNode, DeathNode, LifeNode, WaterNode, AirNode, ExploreS, MonsterL, Tower, PoisonP, Gems, Dungeon, Crypt, Ruin,
-  Pyramid, Shipyard, HolyG, UnHolyG, Merchant, PrdPlace, BldGuild, AltFire, AltIce, PowerNode, FlagEvents, AltLight, AltLife, AltDeath, AltPest, MoveOnEvents, OverlayObject, MagicSanctuary, ReflectingPool, WizardsTower, Arena, Crops, Pad, IndependentAG, MainAG, BehaviorAG, AoWSetup, ItemExpS, BloodShrine, Storms, PoisonC, SummonSpells, UnitSpells, GlobalSpells, SmokeCloud, GlobalTargetSpells, GlobalEnchantmentSpells, CombatSpells, PassiveAb;
+uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, AoWE, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, HxBridge, AoWHex, RndHex, AoWRoad, AoWTer, Mountain, Bridge, Spring, Sign, Teleport, City, CitySpells, Farm, Cave, Mine,
+  ManaCrystals, FireNode, EarthNode, DeathNode, LifeNode, WaterNode, AirNode, ExploreS, MonsterL, Tower, PoisonP, Gems, Dungeon, Crypt, Ruin, Pyramid, Shipyard, HolyG, UnHolyG, Merchant, PrdPlace, BldGuild, AltFire, AltIce, PowerNode, FlagEvents, AltLight, AltLife, AltDeath, AltPest, MoveOnEvents, OverlayObject,
+  MagicSanctuary, ReflectingPool, WizardsTower, Arena, Crops, Pad, IndependentAG, MainAG, BehaviorAG, AoWSetup, ItemExpS, BloodShrine, Storms, PoisonC, SummonSpells, UnitSpells, GlobalSpells, SmokeCloud, GlobalTargetSpells, GlobalEnchantmentSpells, CombatSpells, PassiveAb;
 
 
 

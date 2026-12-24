@@ -2,7 +2,7 @@ unit IvMLDFil;
 
 { Link-only interface for the original package initialization/finalization. }
 
-interface
+interface uses IvAMulti;
 
 implementation
 

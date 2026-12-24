@@ -43,7 +43,7 @@ procedure ShowPasswordEvent(Dialog: TPasswordDlg; Event: TPasswordEventLog; Done
 var
   PasswordDlg: TPasswordDlg;
 
-implementation uses Windows, AoWWorldMap, AoWSendEmailGameDlg;
+implementation uses Windows;
 procedure TPasswordDlg.Finish;
 var
   Done: TExecuteDoneEvent;

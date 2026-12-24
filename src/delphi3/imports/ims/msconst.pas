@@ -4,7 +4,7 @@ unit msconst;
 
 interface
 
-implementation
+implementation uses agsocket;
 
 initialization
 finalization

@@ -79,7 +79,7 @@ function GetCampaignScenario(Campaign: TWMCampaign; Index: Integer): TWMCampaign
 procedure SelectCampaignPath(Campaign: TWMCampaign; Index: Integer);
 procedure RegisterWorldMapCampaign(AEngine: TEngine);
 
-implementation
+implementation uses AoWBookWindow;
 
 constructor TWMCampaignScenarioPage.Create(AOwner: Engine.TECustomNode);
 begin

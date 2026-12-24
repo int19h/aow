@@ -124,7 +124,7 @@ procedure OpenSelectedGame(Dialog: TFileDlgWindow);
 
 implementation
 
-uses SysUtils, Engine, ImageLib, AoWTitleScene, aowIntGfxMod, AoWScenSetup, AoWUnit, AOWMultiWin, AoWWinMan, AoWTBWindow, AoWWorldMap;
+uses SysUtils, Engine, ImageLib, aowIntGfxMod, AoWUnit, AOWMultiWin, AoWWinMan, AoWTBWindow, AoWWorldMap, AoWScenSetup, AoWTitleScene, AoWTCReg;
 
 var
   Drives, Directories, Files: TStringList;

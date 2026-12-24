@@ -20,7 +20,7 @@ unit aowFX;
 interface
 
 uses
-  Classes, ImageLib, Math;
+  Classes, ImageLib, GFXE, Math;
 
 type
   TCircleDir = (dirClockwise, dirCounter);

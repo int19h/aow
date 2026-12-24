@@ -54,7 +54,7 @@ var
 
 implementation
 
-uses Windows, ImageLib, AoWE, SysUtils, AoWRealm, AoWWinMan;
+uses Windows, ImageLib, AoWE, SysUtils, AoWWinMan, AoWSpellBook, AoWRealm;
 
 procedure TWizardsTowerDlg.ClearEvent;
 var

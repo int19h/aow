@@ -45,7 +45,7 @@ var
 
 implementation
 
-uses NetworkE, AoWE, AoWComp, aowDPlayComp, AoWScenSetup, aowSetupEvents, AoWWinMan;
+uses NetworkE, AoWE, AoWComp, aowDPlayComp, aowSetupEvents, AoWWinMan;
 
 procedure TChatWindow.MinClick;
 begin

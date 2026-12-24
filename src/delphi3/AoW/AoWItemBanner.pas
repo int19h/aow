@@ -41,7 +41,7 @@ var
   ItemBanner: TItemBanner;
   ItemID: Integer;
 
-implementation uses SysUtils, Engine, AoWE;
+implementation uses SysUtils, Engine, AoWE, AoWWinMan;
 
 procedure TItemBanner.IBannerPopupShow(Sender: TObject);
 var

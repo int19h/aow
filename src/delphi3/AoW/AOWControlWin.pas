@@ -123,7 +123,7 @@ var
 
 implementation
 
-uses SysUtils, Engine, ImageLib, HSEngine, AoWE, AoWIntStr, AoWWinMan, AoWTBWindow, aowHelpWin, aowIntGfxMod, AoWUnitBanner;
+uses SysUtils, Engine, ImageLib, HSEngine, AoWE, AoWIntStr, AoWWinMan, AoWTBWindow, AoWUnitBanner, aowHelpWin, aowIntGfxMod;
 
 
 procedure TControlWin.UpdateArmy;

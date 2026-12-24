@@ -4,7 +4,7 @@ unit mspop3cl;
 
 interface
 
-implementation
+implementation uses msconst;
 
 initialization
 finalization

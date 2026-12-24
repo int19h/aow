@@ -7,7 +7,7 @@ unit AoWPInfoWin;
 interface
 
 uses
-  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow;
+  Windows, Classes, Controls, Forms, GFXE, IvMulti, AoWComp, AoWButton, AoWCheckBox, AoWImage, AoWLabel, AoWListBox, AoWPanel, AoWVScroll, AoWWindow, Scanner;
 
 type
   TPInfoW = class;
@@ -62,7 +62,7 @@ var
 
 implementation
 
-uses AoWUnitWindow, aowIntGfxMod, aowHelpWin, AoWWinMan, SysUtils, ImageLib, AoWE, EventLog;
+uses AoWUnitWindow, aowIntGfxMod, aowHelpWin, AoWWinMan, SysUtils, ImageLib, AoWE, EventLog, AoWLenLine, AoWArnoLine, AoWEmailSettingsDlg, FontMod, StartMenu, AowUserWindow, FileCtrl, WMCampaign, AoWComboBox; { Some entries only set the unit order: doc/unit-order.md. }
 
 procedure TPInfoW.UpdatePlayer;
 var

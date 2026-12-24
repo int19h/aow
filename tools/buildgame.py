@@ -275,7 +275,7 @@ SINGLE_STAGE_RECIPE = 'single_stage_v1'
 # Modules linked by a second compile of the project in one compiler process, with every unit built before
 # (doc/unit-order.md). A unit that is in the compiler's memory gets another place in the image than one that
 # is compiled or loaded for the first time.
-WARM_LINK_MODULES = set()
+WARM_LINK_MODULES = {'AoW'}
 WARM_LINK_RECIPE = 'warm_link_v1'
 _INTERNAL_OUT_DIRS = {'seeds', 'isolated-dcp', 'variants'}
 # Modules that the original linked against another version of a package that they require

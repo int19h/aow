@@ -36,7 +36,7 @@ var
 
 implementation
 
-uses HSEngine, AoWE, AOWMWindow, AoWWinMan;
+uses HSEngine, AoWE, AOWMWindow, AoWWinMan, AOWDialogWin;
 
 procedure TTCScanner.ScannerChangeTileBox;
 begin

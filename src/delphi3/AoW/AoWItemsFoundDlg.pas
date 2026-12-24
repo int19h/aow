@@ -6,7 +6,7 @@ unit AoWItemsFoundDlg;
 interface
 
 uses
-  AoWWinMan, DPlay, DPLobby, aowDPlayComp, AoWListBox, CMapCtrl, Scanner, AoWMemo, DebMDlg, CombatStructure, WorkShop, IsoCombatHex, Townhall, House, SingleCombatHex, MainStructure, CenterViewLoc, AoWTCReg, FontMod, AoWComboBox, AoWHScroll, AOWGauge, AoWLenLine, aowIntGfxMod, AoWUnitBanner, AoWHTMLMemo, aowHelpWin, AoWUnit, aowMapEvents, Classes, Controls, Forms, GFXE, IvMulti, AoWE, ItemExpS, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWVScroll, AoWWindow;
+  AoWWinMan, AoWMemo, Classes, Controls, Forms, GFXE, IvMulti, AoWE, ItemExpS, EventLog, AoWButton, AoWCheckBox, AoWFrame, AoWImage, AoWLabel, AoWPanel, AoWVScroll, AoWWindow;
 
 type
   TItemsFoundDlg = class;
@@ -63,7 +63,7 @@ var
 
 implementation
 
-uses Windows, Engine, HSEngine, AoWComp, AoWTabPanel, AoWRealm, AoWItemBanner, AoWUnitWindow;
+uses Windows, Engine, HSEngine, AoWComp, AoWTabPanel, AoWItemBanner, AoWUnitWindow, AoWArenaDlg;
 
 procedure TItemsFoundDlg.Finish;
 var

@@ -7,7 +7,7 @@ unit AoWSMTPDlg;
 interface
 
 uses
-  AoWPasswordDlg, agConst, agtypes, msmime, msaddred, msutils, msCls, msmsgcls, agrasAPI, msmsg, agwsock, agsocket, msmb, mssmtp, Classes, Forms, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog;
+  msmsgcls, msmsg, agsocket, mssmtp, Classes, Forms, IvMulti, AOWGauge, AoWButton, AoWFrame, AoWImage, AoWLabel, AoWMemo, AoWPanel, AoWWindow, AoWE, EventLog;
 
 type
 {$IFDEF RUNTIME_PACKAGES}
