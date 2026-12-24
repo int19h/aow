@@ -102,15 +102,15 @@ begin
   if Index = 0 then Result := FTerrain else Result := -2;
 end;
 
-function THexagonBridge.GetShowPriority: Integer; { Unmatched: tried name the map-field receiver; Pointer cast owner receiver; typed Self owner access. }
+function THexagonBridge.GetShowPriority: Integer;
+
+
 var
   Xhp, Yhp: Integer;
 begin
-  with TMapField(Owner) do
-  begin
-    Xhp := Xhx * 32 + 8;
-    Yhp := (Xhx and 1) * 16 + Yhx * 32;
-  end;
+  Xhp := TMapField(Owner).Xhx * 32 + 8;
+  Yhp := (TMapField(Owner).Xhx and 1) * 16 + TMapField(Owner).Yhx * 32;
+
   Result := $68000000 + Yhp shl 13 + (Xhp + 8);
 end;
 

@@ -65,7 +65,7 @@ type
 
   { TNormalAGC (instance size 372, VMT 557DC8E0) }
   TNormalAGC = class(TAbstractBehaviorAGC)
-  public
+  protected
     procedure ProcessStates; override;
   end;
 
@@ -80,7 +80,7 @@ type
 
   { TDefenderAGC (instance size 372, VMT 557DCB28) }
   TDefenderAGC = class(TAbstractBehaviorAGC)
-  public
+  protected
     procedure ProcessStates; override;
   end;
 
@@ -95,7 +95,7 @@ type
 
   { TAggressorAGC (instance size 372, VMT 557DCD80) }
   TAggressorAGC = class(TAbstractBehaviorAGC)
-  public
+  protected
     procedure ProcessStates; override;
   end;
 
@@ -110,7 +110,7 @@ type
 
   { TExpanderAGC (instance size 372, VMT 557DCFD0) }
   TExpanderAGC = class(TAbstractBehaviorAGC)
-  public
+  protected
     procedure ProcessStates; override;
   end;
 
@@ -125,7 +125,7 @@ type
 
   { TScorcherAGC (instance size 372, VMT 557DD220) }
   TScorcherAGC = class(TAbstractBehaviorAGC)
-  public
+  protected
     procedure ProcessStates; override;
   end;
 
@@ -133,7 +133,6 @@ type
 implementation
 
 uses AGCPlugins;
-type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); end;
 function TAbstractBehaviorAG.CooperateWithGroup(Group: TAIGroup; Target: TAIGroupControlTarget): Boolean;
 { conflict: function TAbstractBehaviorAG.CooperateWithGroup(Group: TAIGroup): Boolean; }
 begin
@@ -785,6 +784,7 @@ begin
 end;
 
 
+type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); end;
 initialization if ValidateAoWEngine then begin AoWEngine.RegisterEClasses([TDefenderAG, TAggressorAG, TExpanderAG, TScorcherAG, TNormalAG, TSkirmishAG]); AoWEngine.OnHSMLoaded.Add(TRegistrator.MapLoaded); end;
 finalization if AoWEngine <> nil then AoWEngine.OnHSMLoaded.Remove(TRegistrator.MapLoaded);
 

@@ -88,17 +88,6 @@ type
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
 
-function ItemControlCompareName(A, B: Integer): Integer;
-begin
-  Result := CompareText(PItemView(AoWHSMap.FItemControl.GetItem(A))^.Name,
-    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Name);
-end;
-function ItemControlCompareType(A, B: Integer): Integer;
-begin
-  Result := PItemView(AoWHSMap.FItemControl.GetItem(A))^.Kind -
-    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Kind;
-end;
-
 constructor TItemControlGrid.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);
@@ -161,6 +150,17 @@ begin
     end;
     UpdateItems;
   end;
+end;
+
+function ItemControlCompareName(A, B: Integer): Integer;
+begin
+  Result := CompareText(PItemView(AoWHSMap.FItemControl.GetItem(A))^.Name,
+    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Name);
+end;
+function ItemControlCompareType(A, B: Integer): Integer;
+begin
+  Result := PItemView(AoWHSMap.FItemControl.GetItem(A))^.Kind -
+    PItemView(AoWHSMap.FItemControl.GetItem(B))^.Kind;
 end;
 
 procedure TItemControlGrid.SortOnName;
@@ -383,7 +383,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [TItemControlGrid]); end;
+begin RegisterComponents('AoWEngine', [TItemControlGrid]); end;
 
 
 initialization

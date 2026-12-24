@@ -2304,7 +2304,12 @@ begin
     end;
   if Success then Result := erDone else Result := erDoneHalt;
 end;
-
+type
+  THeroResourceAbilityOwner = class(TAbilityOwner)
+  public
+    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
+  end;
+function THeroResourceAbilityOwner.GetAbilitySelectionTypes: TAbilitySelectionTypes; begin Result := [astUnit, astEditor]; end;
 constructor THeroResource.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
@@ -2316,19 +2321,14 @@ begin
   FMoves := 28;
   FResistance := 2;
 end;
-
 destructor THeroResource.Destroy;
 begin FAbilities.Free; inherited Destroy; end;
-
 class function THeroResource.ClassID: Integer;
 begin Result := $20231; end;
-
 function THeroResource.ResourceUserClassID: Integer;
 begin Result := $20230; end;
-
 function THeroResource.HeroResourceIndex: Integer;
 begin Result := Owner.FindChildIndex(Self); end;
-
 function THeroResource.UsedSkillPoints: Integer;
 var I: Integer;
 begin
@@ -2751,7 +2751,7 @@ procedure THeroLibraryManager.DeleteLibrary(Index: Integer);
 begin
   if (Index < FLibraries.GetCount) and (Index > 0) then
   begin
-    Windows.DeleteFile(PChar(AoWEngine.StartupDirectory + 'User\' + GetLibrary(Index).GetName + '.ahl'));
+    Windows.DeleteFile(PChar(AoWEngine.StartupDirectory + 'Release\' + GetLibrary(Index).GetName + '.ahl'));
     GetLibrary(Index).Free;
   end;
 end;

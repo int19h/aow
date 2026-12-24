@@ -246,7 +246,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [TLeaderGrid]); end;
+begin RegisterComponents('AoWEngine', [TLeaderGrid]); end;
 
 
 initialization

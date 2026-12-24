@@ -22,8 +22,8 @@ type
   { TCryptResource (instance size 104, no added fields, VMT 557C6740) }
   TCryptResource = class(TItemExplorationSiteResource)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 

@@ -1,4 +1,6 @@
 { Interface declaration run owned by P5. }
+  TMoveOnMovePointProc = function(MapF: TAoWMapField; MoveOverCode: Integer): Integer of object;
+  TMoveMode = set of (mmLogProcessedMapFields, mmExploredTerrainOnly, mmAI, mmIgnoreArmies, mmAvoidArmies, mmSurround); { ot=1 }
   { TSubMove: instance size $14; $08 location, $0C origin, $10 move point lines. }
   TSubMove = class(TEObject)
   public
@@ -9,7 +11,6 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure AddMovePointLine(Direction, Count: Integer);
   end;
-
   { TSubMoveList (instance size 12, VMT 5570CAF8) }
   TSubMoveList = class(TENode)
   public
@@ -18,13 +19,13 @@
     procedure Delete(Index: Integer);
     function IndexOfXYL(Location: Integer): Integer;
   end;
-
   { TMoveControlSettings: instance size $1AC; $08 references, $10 submoves,
     $18 processed fields, $1C row offsets, $20 level data, $24/$44 neighbor offsets,
     $64 points clear, $70/$74/$78 map size, $7C source, $88 destination,
     $98 move limit, $9C army, $A0 selection, $A8 units, $AC move point table. }
   PMovePointLevelArray = ^TMovePointLevelArray;
   TMovePointLevelArray = array[0..16383] of HSEngine.PIntegerArray;
+  TMoveControlSettingsStatus = (mcssIdle, mcssProcessing, mcssProcessed, mcssFailed);  { ot=1 }
   TMoveControlSettings = class(TEObject)
   public
     FRefCount: Integer; { $08 }
@@ -78,7 +79,8 @@
     function GetMovePointsXYL(Location: Integer): Integer;
     procedure SetMovePointsXYL(Location, Value: Integer);
   end;
-
+  TCanMoveMode = set of (mmFast, mmExact); { ot=1 }
+  TMoveControlStatus = set of (mcsActivated); { ot=1 }
   { TMoveControl: instance size $1E0; $04 map, $08 status, $09 player, $0A mode,
     $0C source, $18 destination, $24 map level, $28 processed count, $2C move limit,
     $30 move table, $130 processed fields, $134 army, $138 selection, $13C move data,
@@ -90,7 +92,7 @@
     FStatus: TMoveControlStatus; { $08 }
     FPlayer: Shortint; { $09; 55761458 }
     FMode: TMoveMode; { $0A }
-    F_MoveControl_0B: Byte;
+    { $0B: 1 alignment byte }
     FSourceX: Integer; { $0C }
     FSourceY: Integer; { $10 }
     FSourceL: Integer; { $14 }
@@ -114,9 +116,6 @@
     F_MoveControl_1D4: Integer;
     FExploredMask: Integer; { $1D8 }
     FSettings: TMoveControlSettings; { $1DC }
-    destructor Destroy; override;
-    function SetupMove: Boolean; virtual; { +000 }
-    procedure ProcessMove(A1: TMoveControlSettings); virtual;  { +004 }
     constructor Create(AOwner: THSMap);
     procedure Clear;
     procedure SetMapL(Level: TMapLevel);
@@ -139,10 +138,11 @@
     procedure CalculateGaps(SourceX, SourceY, DestinationX, DestinationY: Integer);
     function CalculateTurnAroundMovePoints(var GapIndex: Integer): Integer;
     function GetMovePointsCostFast(SourceX, SourceY, DestinationX, DestinationY: Integer): Integer;
+    destructor Destroy; override;
+    function SetupMove: Boolean; virtual; { +000 }
+    procedure ProcessMove(A1: TMoveControlSettings); virtual;  { +004 }
   end;
-
   { TAoWTokenManager (instance size 28, VMT 5570CE24) }
   TAoWTokenManager = class(TTokenManager)
   public
   end;
-

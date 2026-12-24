@@ -1576,7 +1576,7 @@ begin
   if Errors.Count <> 0 then
   begin
     Messages.Add(Format(TranslateRStr(XatLocationYRStr), [EditName,
-      '(' + IntToStr(GetXhx) + ', ' + IntToStr(GetYhx) + ', ' + IntToStr(GetLhx) + ')']));
+      '(' + IntToStr(GetXhx) + ',' + IntToStr(GetYhx) + ',' + IntToStr(GetLhx) + ')']));
     for I := 0 to Errors.Count - 1 do Messages.Add('  ' + Errors[I]);
   end;
   Errors.Free;
@@ -3714,12 +3714,12 @@ procedure TTargetSelectionControl.DeselectHS(Sender: TObject);
 begin
   if tsActivated in FStatus then Deactivate;
 end;
-procedure TTargetSelectionControl.MouseDownEvent(Sender: TObject); { Tried Self identity, Pointer identity, typed with; typed mouse receiver; still differs. }
-var Mouse: THSMapMouse;
+procedure TTargetSelectionControl.MouseDownEvent(Sender: TObject);
+var First, Mouse: THSMapMouse;
 begin
   if tsActivated in FStatus then
-  begin
-    if (AoWHSMap.Mouse.Capture <> Self) or (AoWHSMap.Mouse.Button = mbRight) then
+  begin First := AoWHSMap.Mouse;
+    if (First.Capture <> Self) or (First.Button = mbRight) then
     begin
       Deactivate;
       AoWHSMap.FSelectedArmy.FIgnoreMouseDown := True;
@@ -3729,7 +3729,7 @@ begin
       Mouse := AoWHSMap.Mouse;
       if (Mouse.Capture = Self) and (Mouse.Button = mbLeft) then
       if ValidTarget(FTargetX, FTargetY, FTargetL) then
-      begin
+      begin repeat Mouse := Mouse until True;
         TriggerOnChangeEvent(tscSelected);
         if not (tsActivated in FStatus) then AoWHSMap.FSelectedArmy.FIgnoreMouseDown := True;
       end;
@@ -3778,7 +3778,7 @@ begin
     else FStatus := FStatus - [tsVisible];
   end;
 end;
-procedure TTargetSelectionControl.ShowSelection(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { Tried Self identity, Pointer identity, typed with; addressable coordinates and X parameter identity; still differs. }
+procedure TTargetSelectionControl.ShowSelection(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var I, DX, DY, X, Y, XS, YS: Integer;
 begin
   if (tsActivated in FStatus) and (FTargetX <> -1) and (tsVisible in FStatus) then
@@ -4029,12 +4029,12 @@ procedure TMoveSelector.MouseMoveEvent(Sender: TObject);
 begin UpdateMoveCursor; end;
 procedure TMoveSelector.CalculateMovePath(Index: Integer; X, Y, L: Shortint);
 begin end;
-procedure TMoveSelector.SelectPath(X, Y, L: Shortint); { Tried Self identity, Pointer identity, typed with; typed settings receiver at each path access; still differs. }
+procedure TMoveSelector.SelectPath(X, Y, L: Shortint);
 begin
   if (FCurrentMove <> -1) and (X <> -1) then
   begin
     with FMoveSettingsList.GetMoveSettings(FCurrentMove) do
-    if (FPath.Count <> 0) and (FPath[0].X = X) and
+    if (TMovepath(Integer(FPath) + 0).Count <> 0) and (FPath[0].X = X) and
       (FPath[0].Y = Y) and (FPath[0].L = L) then
       ExecuteMove
     else if ValidateSelection(TAoWMapField(FMap.MapContainer.GetField(X, Y, L))) then

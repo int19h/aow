@@ -106,19 +106,6 @@ type
 
 implementation
 
-type
-  { TRegistrator (instance size 4): no fields; map-load registration callback. }
-  TRegistrator = class(TObject)
-    class procedure MapLoaded(Sender: TObject);
-  end;
-
-class procedure TRegistrator.MapLoaded(Sender: TObject);
-begin
-  if Sender = AoWHSMap then
-    AoWHSMap.FAIGroupManager.RegisterAIGroupClasses(
-      [TPassiveAG, TSuicidalAG, TFortifyAG, TTransportAG]);
-end;
-
 constructor TPassiveAG.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -312,25 +299,27 @@ begin
   Settings.Release;
 end;
 
-procedure TFortifyAGC.UpdateRequiredStrength; { Unmatched: tried retain enemy strength and stage day for scaling; separate short-lived strength limits and retain enemy/day operands. }
+procedure TFortifyAGC.UpdateRequiredStrength;
+
 var
-  Strength: Integer;
+  Strength, First, Half: Integer;
   Statistics: TPlayerStatistics;
 begin
   FRequiredStrength := FEnemyStrength;
   if AoWHSMap.FDay > 5 then
   begin
-    Strength := (AoWHSMap.FDay div 5) * 5000;
-    if Strength > 50000 then Strength := 50000;
-    if Strength > FEnemyStrength then FRequiredStrength := Strength;
+    First := (AoWHSMap.FDay div 5) * 5000;
+    if First > 50000 then First := 50000;
+    if FRequiredStrength < First then FRequiredStrength := First;
   end;
-  if (FRequiredStrength > 0) and (AoWHSMap.FDay < 10) then
-    FRequiredStrength := Round(FRequiredStrength * AoWHSMap.FDay * 0.1);
+  if FRequiredStrength > 0 then
+    if AoWHSMap.FDay < 10 then
+      FRequiredStrength := Round(FRequiredStrength * AoWHSMap.FDay * 0.1);
   Statistics := AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer).FStatistics;
   if Statistics.FTurnInfo.Count > 0 then
   begin
-    Strength := Statistics.FTurnInfo.GetTurnInfo(Statistics.FTurnInfo.Count - 1).FArmyStrength shr 1;
-    if Strength < FRequiredStrength then FRequiredStrength := Strength;
+    Half := Statistics.FTurnInfo.GetTurnInfo(Statistics.FTurnInfo.Count - 1).FArmyStrength shr 1;
+    if Half < FRequiredStrength then FRequiredStrength := Half;
     Strength := Round(Statistics.FTurnInfo.GetTurnInfo(Statistics.FTurnInfo.Count - 1).FArmyStrength * 0.1);
     if Strength > 50000 then Strength := 50000;
     if AoWHSMap.FDay < 10 then Strength := Round(Strength * AoWHSMap.FDay * 0.1);
@@ -404,7 +393,7 @@ begin
   end;
 end;
 
-procedure TFortifyAGC.ProcessStates; { Unmatched: swapped current/new target declarations; original signature ends inside the jump table. }
+procedure TFortifyAGC.ProcessStates;
 var
   Finder: TAIGroupTargetFinder;
   Recruitment: TAIRecruitmentGroupFinder;
@@ -412,8 +401,8 @@ var
   Recruit: TAIGroupRecruitControl;
   Produce: TAIGroupProductionControl;
   Defense: TAIGroupDefenseControl;
-  CurrentTarget, NewTarget: TAIGroupControlTarget;
-  I, Excess: Integer;
+  NewTarget, CurrentTarget: TAIGroupControlTarget;
+  I, Index, Excess: Integer;
   Army: TArmyHS;
   ACity: TCity;
 begin
@@ -444,13 +433,13 @@ begin
       begin
         FTargets.Validate;
         NewTarget := nil;
-        I := FTargets.IndexOfXYL(FLocation.XYL);
-        if I = -1 then CurrentTarget := nil
-        else CurrentTarget := FTargets.GetTargets(I);
+        Index := FTargets.IndexOfXYL(FLocation.XYL);
+        if Index <> -1 then CurrentTarget := FTargets.GetTargets(Index)
+        else CurrentTarget := nil;
         for I := 0 to FTargets.Count - 1 do
         begin
-          FTargets.GetTargets(I).FDataB := FTargets.GetTargets(I).FData.Priority * 10 +
-            FTargets.GetTargets(I).FMovePoints * -2;
+          FTargets.GetTargets(I).FDataB := FTargets.GetTargets(I).FData.Priority * 10 -
+            FTargets.GetTargets(I).FMovePoints * 2;
           Excess := FTargets.GetTargets(I).FDataA - FStrengthMax;
           if Excess > 0 then Dec(FTargets.GetTargets(I).FDataB, Excess shr 4);
           Excess := FTargets.GetTargets(I).FPathStrength;
@@ -477,9 +466,9 @@ begin
       end;
     3:
       begin
-        if FFortifyLocation.XYL = $FFFFFF then
-          FEnemyStrength := GetSurroundingEnemyStrength(FLocation, 70)
-        else FEnemyStrength := GetSurroundingEnemyStrength(FFortifyLocation, 70);
+        if FFortifyLocation.XYL <> $FFFFFF then
+          FEnemyStrength := GetSurroundingEnemyStrength(FFortifyLocation, 70)
+        else FEnemyStrength := GetSurroundingEnemyStrength(FLocation, 70);
         UpdateRequiredStrength;
         Inc(FState);
       end;
@@ -516,7 +505,7 @@ begin
     7:
       begin
         FRecruitmentGroups.Validate(Self);
-        if (FStrengthMax < FRequiredStrength) and (FRecruitmentGroups.Count <> 0) then
+        if (FRequiredStrength > FStrengthMax) and (FRecruitmentGroups.Count <> 0) then
         begin
           Recruit := TAIGroupRecruitControl.Create(nil);
           Recruit.Setup(Self);
@@ -535,18 +524,18 @@ begin
         Finder.Setup(Self);
         Finder.FSelector.FTargetInfo.Mode := tmAttackArmies;
         Finder.FSelector.FMovePointsMax := 55;
-        if FFortifyLocation.XYL = $FFFFFF then Finder.FSelector.FSourceLocation := FLocation
-        else Finder.FSelector.FSourceLocation := FFortifyLocation;
+        if FFortifyLocation.XYL <> $FFFFFF then Finder.FSelector.FSourceLocation := FFortifyLocation
+        else Finder.FSelector.FSourceLocation := FLocation;
         Finder.FMode := Finder.FMode + [tfmCalculateMovepathBFS];
         Finder.FRange := 12;
         ActivatePlugin(Finder);
         Finder.Release;
         Inc(FState);
       end
-      else if FStrengthMax < FEnemyStrength then FState := 18
-      else FState := 17;
+      else if FStrengthMax >= FEnemyStrength then FState := 17
+      else FState := 18;
     11:
-      if FTargets.Count >= 1 then
+      if FTargets.Count > 0 then
       begin
         if (FTargets.Count = 1) or (FortifyCity = nil) or CanBreachWall then
         begin
@@ -563,8 +552,7 @@ begin
       end
       else FState := 13;
     12:
-      if FTargetSelector.FTargetStatus = tssTargetConquered then FState := 10
-      else
+      if FTargetSelector.FTargetStatus <> tssTargetConquered then
       begin
         if FFortifyLocation.XYL <> $FFFFFF then
         begin
@@ -572,7 +560,8 @@ begin
           ExecuteME(FFortifyLocation.X, FFortifyLocation.Y, FFortifyLocation.L);
         end;
         FState := 20;
-      end;
+      end
+      else FState := 10;
     13:
       begin
         ACity := TCity(AoWHSMap.MapContainer.GetFieldXYL(FLocation.XYL).FindNoneTransparentHS(TCity));
@@ -593,8 +582,8 @@ begin
         Finder.Setup(Self);
         Finder.FSelector.FTargetInfo.Mode := tmAttack;
         Finder.FSelector.FMovePointsMax := 55;
-        if FFortifyLocation.XYL = $FFFFFF then Finder.FSelector.FSourceLocation := FLocation
-        else Finder.FSelector.FSourceLocation := FFortifyLocation;
+        if FFortifyLocation.XYL <> $FFFFFF then Finder.FSelector.FSourceLocation := FFortifyLocation
+        else Finder.FSelector.FSourceLocation := FLocation;
         Finder.FMode := Finder.FMode + [tfmCalculateMovepathBFS];
         Finder.FRange := 12;
         ActivatePlugin(Finder);
@@ -602,7 +591,7 @@ begin
         Inc(FState);
       end;
     15:
-      if FTargets.Count >= 1 then
+      if FTargets.Count > 0 then
       begin
         FTargetSelector.Setup(Self);
         FTargetSelector.FPathStrengthFactor := 1.5;
@@ -615,8 +604,7 @@ begin
       end
       else FState := 18;
     16:
-      if FTargetSelector.FTargetStatus = tssTargetConquered then FState := 13
-      else
+      if FTargetSelector.FTargetStatus <> tssTargetConquered then
       begin
         if (FFortifyLocation.XYL <> $FFFFFF) and
           not (FTargetSelector.FTargetStatus in [tssSettingupTarget, tssExecutingTarget]) then
@@ -625,7 +613,8 @@ begin
           ExecuteME(FFortifyLocation.X, FFortifyLocation.Y, FFortifyLocation.L);
         end;
         FState := 20;
-      end;
+      end
+      else FState := 13;
     17:
       begin
         if FStrengthMax >= FEnemyStrength then
@@ -644,15 +633,15 @@ begin
       end;
     18:
       begin
-        if FFortifyLocation.XYL = $FFFFFF then
+        if FFortifyLocation.XYL <> $FFFFFF then
         begin
           SetupME;
-          ExecuteME(FLocation.X, FLocation.Y, FLocation.L);
+          ExecuteME(FFortifyLocation.X, FFortifyLocation.Y, FFortifyLocation.L);
         end
         else
         begin
           SetupME;
-          ExecuteME(FFortifyLocation.X, FFortifyLocation.Y, FFortifyLocation.L);
+          ExecuteME(FLocation.X, FLocation.Y, FLocation.L);
         end;
         FState := 20;
       end;
@@ -663,8 +652,8 @@ begin
         FState := 20;
       end;
     20:
-      if FortifyCity <> nil then FState := 21
-      else Done;
+      if FortifyCity = nil then Done
+      else FState := 21;
     21:
       begin
         ACity := FortifyCity;
@@ -676,7 +665,7 @@ begin
               if ACity.Fortify(False) then
                 AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer).FAIBudget.ExpenseMade(ACity.FortifyCost, 0);
           end
-          else if (ACity.FWallType = 1) and (AoWHSMap.FDay > 29) then
+          else if (ACity.FWallType = 1) and (AoWHSMap.FDay >= 30) then
             if AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer).FAIBudget.RequestExpense(ACity.FortifyCost, 0) then
               if ACity.Fortify(False) then
                 AoWHSMap.FPlayers.GetPlayers(FGroup.FPlayer).FAIBudget.ExpenseMade(ACity.FortifyCost, 0);
@@ -710,9 +699,9 @@ begin
       end;
     24:
       begin
-        case FGroup.FTargetType of
-          gtsNone, gtsIdle: MakeUselessUnitsPassive;
-        end;
+        if FGroup.FTargetType in [gtsNone, gtsIdle] then
+          MakeUselessUnitsPassive;
+
         Inc(FState);
       end;
     25: Done;
@@ -887,6 +876,19 @@ begin
   end;
 end;
 
+
+type
+  { TRegistrator (instance size 4): no fields; map-load registration callback. }
+  TRegistrator = class(TObject)
+    class procedure MapLoaded(Sender: TObject);
+  end;
+
+class procedure TRegistrator.MapLoaded(Sender: TObject);
+begin
+  if Sender = AoWHSMap then
+    AoWHSMap.FAIGroupManager.RegisterAIGroupClasses(
+      [TPassiveAG, TSuicidalAG, TFortifyAG, TTransportAG]);
+end;
 
 initialization
   if ValidateAoWEngine then

@@ -20,14 +20,6 @@ type
   TSetupControl = class;
   TSetupStatus = set of (ssBusy, ssAborted, ssRemote); { ot=1 }
   TSetupPhase = (spIdle, spSetupPlayers, spCustomizeLeaders, spSendMap, spLoadMap, spSynchronize, spSetupMap);  { ot=1 }
-  TMapValidationInfo = (mviUnknown, mviInvalid, mviInvalidMap, mviValid);  { ot=1 }
-  TPlayerSetupStatus = set of (pssFixed, pssForced, pssLeaderCustomized, pssLoaded); { ot=1 }
-  TSetupControlEvent = procedure(SetupControl: TSetupControl) of object;
-  TCustomizeLeaderEvent = procedure(SetupControl: TSetupControl; CLC: TCustomizeLeaderControl) of object;
-  TLoadMapEvent = procedure(SetupControl: TSetupControl; const Filename: String) of object;
-  TEjectPlayerEvent = procedure(SetupControl: TSetupControl; RemoteID: Integer) of object;
-  TIncompatibleVersionEvent = procedure(SetupControl: TSetupControl; MajorVersion: Integer; MinorVersion: Integer) of object;
-  TSendMapEvent = procedure(SetupControl: TSetupControl; Data: Pointer; Size: Integer; Recipient: Integer) of object;
   { TSetupPackage (instance size 24, VMT 557DE814) }
   TSetupPackage = class(TEObject)
   public
@@ -40,6 +32,7 @@ type
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
   end;
+  TMapValidationInfo = (mviUnknown, mviInvalid, mviInvalidMap, mviValid);  { ot=1 }
   { TRemotePlayer (instance size 24, VMT 557DE92C) }
   TRemotePlayer = class(TEObject)
   public
@@ -58,6 +51,7 @@ type
     function GetPlayers(Index: Integer): TRemotePlayer;
     function IndexOfRemoteID(RemoteID: Integer): Integer;
   end;
+  TPlayerSetupStatus = set of (pssFixed, pssForced, pssLeaderCustomized, pssLoaded); { ot=1 }
   { TPlayerSetupSettings (instance size 40, VMT 557DEB70); $08/$10 behaviors, $18 race, $19 status, $1C leader, $20 player, $21 behavior, $24 email. }
   TPlayerSetupSettings = class(TEObject)
   public
@@ -119,6 +113,12 @@ type
     FPlayerIndex: Integer; { +$2C }
     function Done: Boolean; override;
   end;
+  TSetupControlEvent = procedure(SetupControl: TSetupControl) of object;
+  TCustomizeLeaderEvent = procedure(SetupControl: TSetupControl; CLC: TCustomizeLeaderControl) of object;
+  TLoadMapEvent = procedure(SetupControl: TSetupControl; const Filename: String) of object;
+  TEjectPlayerEvent = procedure(SetupControl: TSetupControl; RemoteID: Integer) of object;
+  TIncompatibleVersionEvent = procedure(SetupControl: TSetupControl; MajorVersion: Integer; MinorVersion: Integer) of object;
+  TSendMapEvent = procedure(SetupControl: TSetupControl; Data: Pointer; Size: Integer; Recipient: Integer) of object;
   { TSetupControl (instance size 160, VMT 557DF040) }
   TSetupControl = class(TComponent)
   public
@@ -941,6 +941,396 @@ begin
     SendHostMessage(3, FRemotePlayer, 0, 0);
   end;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+procedure TSetupControl.ResetPlayerSettings(Index: Integer);
+begin
+  Assert(GetHost);
+  if not GetRemote then
+    if FSettings.GetSettings(Index).FOriginalBehavior.PlayerType <> ptHuman then
+      FSettings.GetSettings(Index).FBehavior := FSettings.GetSettings(Index).FOriginalBehavior
+    else FSettings.GetSettings(Index).FBehavior := pidCPU1
+  else FSettings.GetSettings(Index).FBehavior := pidFree;
+  FSettings.GetSettings(Index).FStatus := FSettings.GetSettings(Index).FStatus - [pssForced];
+end;
+
+
+
+function TSetupControl.UpdatePreferredRaces: Boolean;
+var I, Target, Old, Race: Integer; Again: Boolean;
+begin
+  Assert(GetHost);
+  Again := True;
+  Result := False;
+  while Again do
+  begin
+    Again := False;
+    for I := 0 to FSettings.FRemotePlayers.Count - 1 do
+    begin
+      Race := Shortint(FSettings.FRemotePlayers.GetPlayers(I).FPreferredRace);
+      if Race <> -1 then
+      begin
+        Target := FSettings.IndexOfRace(Race);
+        if (Target <> -1) and (FSettings.GetSettings(Target).FBehavior.Flags = 0) and
+          ((FSettings.GetSettings(Target).FStatus * [pssFixed, pssForced]) = []) then
+        begin
+          Old := FSettings.IndexOfRemoteID(FSettings.FRemotePlayers.GetPlayers(I).FRemoteID);
+          if (Old = -1) or not (pssForced in FSettings.GetSettings(Old).FStatus) then
+          begin
+            if Old <> -1 then
+            begin
+              ResetPlayerSettings(Old);
+              Again := True;
+            end;
+            FSettings.GetSettings(Target).FBehavior.PlayerType := ptHuman;
+            FSettings.GetSettings(Target).FBehavior.Flags := FSettings.FRemotePlayers.GetPlayers(I).FRemoteID;
+            Result := True;
+          end;
+        end;
+      end else
+      begin
+        Old := FSettings.IndexOfRemoteID(FSettings.FRemotePlayers.GetPlayers(I).FRemoteID);
+        if (Old <> -1) and not (pssForced in FSettings.GetSettings(Old).FStatus) then
+        begin
+          ResetPlayerSettings(Old);
+          Again := True;
+        end;
+      end;
+    end;
+  end;
+end;
+
+
 procedure TSetupControl.ListAvailablePlayers(List: TStrings);
 var I: Integer;
 begin
@@ -987,7 +1377,7 @@ begin
       { Original reads the last character without guarding an empty name. }
       if Result[Length(Result)] in ['1'..'8'] then
         Result := Copy(Result, 1, Length(Result) - 1) + IntToStr(Ord(Result[Length(Result)]) + 1 - Ord('0'))
-      else Result := Result + '1'
+      else Result := Result + '2'
     else Done := True;
   end;
   List.Free;
@@ -1273,71 +1663,13 @@ begin
   FPhase := spSetupPlayers;
   Result := True;
 end;
-procedure TSetupControl.ResetPlayerSettings(Index: Integer);
-begin
-  Assert(GetHost);
-  if not GetRemote then
-    if FSettings.GetSettings(Index).FOriginalBehavior.PlayerType <> ptHuman then
-      FSettings.GetSettings(Index).FBehavior := FSettings.GetSettings(Index).FOriginalBehavior
-    else FSettings.GetSettings(Index).FBehavior := pidCPU1
-  else FSettings.GetSettings(Index).FBehavior := pidFree;
-  FSettings.GetSettings(Index).FStatus := FSettings.GetSettings(Index).FStatus - [pssForced];
-end;
-
-
-
-function TSetupControl.UpdatePreferredRaces: Boolean;
-var I, Target, Old, Race: Integer; Again: Boolean;
-begin
-  Assert(GetHost);
-  Again := True;
-  Result := False;
-  while Again do
-  begin
-    Again := False;
-    for I := 0 to FSettings.FRemotePlayers.Count - 1 do
-    begin
-      Race := Shortint(FSettings.FRemotePlayers.GetPlayers(I).FPreferredRace);
-      if Race <> -1 then
-      begin
-        Target := FSettings.IndexOfRace(Race);
-        if (Target <> -1) and (FSettings.GetSettings(Target).FBehavior.Flags = 0) and
-          ((FSettings.GetSettings(Target).FStatus * [pssFixed, pssForced]) = []) then
-        begin
-          Old := FSettings.IndexOfRemoteID(FSettings.FRemotePlayers.GetPlayers(I).FRemoteID);
-          if (Old = -1) or not (pssForced in FSettings.GetSettings(Old).FStatus) then
-          begin
-            if Old <> -1 then
-            begin
-              ResetPlayerSettings(Old);
-              Again := True;
-            end;
-            FSettings.GetSettings(Target).FBehavior.PlayerType := ptHuman;
-            FSettings.GetSettings(Target).FBehavior.Flags := FSettings.FRemotePlayers.GetPlayers(I).FRemoteID;
-            Result := True;
-          end;
-        end;
-      end else
-      begin
-        Old := FSettings.IndexOfRemoteID(FSettings.FRemotePlayers.GetPlayers(I).FRemoteID);
-        if (Old <> -1) and not (pssForced in FSettings.GetSettings(Old).FStatus) then
-        begin
-          ResetPlayerSettings(Old);
-          Again := True;
-        end;
-      end;
-    end;
-  end;
-end;
-
-
 procedure RegisterSetupClasses(AEngine: TEngine);
 begin
   AEngine.RegisterEClasses([TSetupSettings, TPlayerSetupSettings, TSetupPackage, TRemotePlayer]);
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [TSetupControl]); end;
+begin RegisterComponents('AoWEngine', [TSetupControl]); end;
 
 
 initialization

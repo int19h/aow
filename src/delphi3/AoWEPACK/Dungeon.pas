@@ -14,13 +14,13 @@ type
   TDungeonResource = class;
   TPrisonersJoinEventLog = class;
 
-  TPrisonersMode = (pmUserDefined, pmLow, pmNormal, pmHigh, pmRandom);  { ot=1 }
-
   { TPrisonersArmy (instance size 44, VMT 557C53F4) }
   TPrisonersArmy = class(TArmy)
   public
     function CanAddUnit(AUnit: TAbstractUnit): Boolean; override;
   end;
+
+  TPrisonersMode = (pmUserDefined, pmLow, pmNormal, pmHigh, pmRandom);  { ot=1 }
 
   { TDungeon (instance size 64, VMT 557C557C): $38 FPrisoners, $3C FPrisonersMode. }
   TDungeon = class(TExplorationSite)

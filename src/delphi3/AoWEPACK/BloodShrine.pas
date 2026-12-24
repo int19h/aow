@@ -16,8 +16,8 @@ type
   { TBloodShrineAnimation: size $3C, VMT 557E26D0; no additional fields. }
   TBloodShrineAnimation = class(TAnimation)
   public
-    class function AnimationControlMode: TAnimationControlMode; override;
-    procedure NewFrame; override;
+  protected class function AnimationControlMode: TAnimationControlMode; override;
+  public procedure NewFrame; override;
   end;
 
   { TBloodShrine: size $30, VMT 557E2880; no additional fields. }

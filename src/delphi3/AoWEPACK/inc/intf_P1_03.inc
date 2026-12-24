@@ -84,6 +84,8 @@
     procedure ValidateHistory;
   end;
 
+  TLeaderSetupMode = set of (lsmLook, lsmSettings, lsmSpheres, lsmCampaign); { ot=1 }
+  TLeaderSetupStatus = (lssNone, lssBusy, lssDone, lssCanceled);  { ot=1 }
   { TLeaderSetupControl: size $28; $08 references, $0C leader, $10 mode, $14 original leader, $18 items, $20 done event. VMT 5570BE8C. }
   TLeaderSetupControl = class(TEObject)
   public
@@ -148,6 +150,7 @@
     function GetItems(Index: Integer): TIncomeSource;
   end;
 
+  TPBEMPlayerStatus = set of (pbsNewTurn, pbsPlaying, pbsTurnDone); { ot=1 }
   { TPBEMPlayerSettings: size $10; $08 status, $0C email game }
   TPBEMPlayerSettings = class(TEObject)
   public
@@ -161,6 +164,7 @@
     procedure SetGame(Game: TEObject);
   end;
 
+  THeroEmergeMode = (hemNormal, hemFirstHero);  { ot=1 }
   { TPlayer: size $DC; $08 update count, $0C..$18 events, $1C structures,
     $20 victory locations, $28 armies, $34 messages, $38/$3C legacy relations,
     $40 diplomacy, $44 game over, $45 player status, $48 busy count, $50 morale, $58 leader setup,
@@ -339,13 +343,11 @@
     function GetSuperiorPlayer: Shortint;
     function IndexOfPlayerType(PlayerType: TPlayerType): Integer;
   end;
-
   { TAoWNewHSMapSettings: size $20; inherited $14 map and $1C level class IDs. VMT 5570C6E0. }
   TAoWNewHSMapSettings = class(TNewHSMapSettings)
   public
     constructor Create;
   end;
-
   { TAoWMapField (instance size 28, VMT 5570C764) }
   { TAoWMapField: size $1C; +$18 flags, byte +$1A fog count, bit $02000000 owner query. }
   TAoWMapField = class(TMapField)
@@ -377,7 +379,6 @@
     function GetArmyHS: TArmyHS;
     procedure RestoreTerrain;
   end;
-
   { TAoWMapLevel (instance size 128, VMT 5570C864) }
   { TAoWMapLevel: size $80; inherited field table and coordinate offsets, reserved +$7C. }
   TAoWMapLevel = class(TMapLevel)
@@ -393,4 +394,3 @@
     procedure ResetUnFog;
     procedure Reset;
   end;
-

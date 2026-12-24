@@ -19,6 +19,7 @@
     function Release: Integer; override;
   end;
 
+  TAbilityInfoMode = set of (aimID, aimDescription, aimStatistics, aimStrength); { ot=1 }
   { TAbility: size $24; $08 name, $0C ID, $10 description, $14 cost,
     $18 SFX library, $1C image sequences, $20 selection types.
     Procedure return-ABI adapters preserve unmarked overrides in other packages. }
@@ -185,4 +186,3 @@
     procedure ListAbilities(Text: TStrings; Types: TAbilitySelectionTypes);
     procedure ListAbilityInfo(Text: TStrings; SortByName: Boolean; Mode: TAbilityInfoMode);
   end;
-

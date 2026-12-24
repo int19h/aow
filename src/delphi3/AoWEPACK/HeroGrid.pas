@@ -78,18 +78,6 @@ asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
 
 var SortHeroList: THeroList;
 
-function HeroGridCompareName(A, B: Integer): Integer;
-begin
-  Result := CompareText(PHeroView(SortHeroList.GetHero(A))^.Name, PHeroView(SortHeroList.GetHero(B))^.Name);
-  { Original uses object addresses to break ties. }
-  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
-end;
-function HeroGridCompareLevel(A, B: Integer): Integer;
-begin
-  Result := (SortHeroList.GetHero(A)).GetLevel - (SortHeroList.GetHero(B)).GetLevel;
-  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
-end;
-
 constructor THeroGrid.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);
@@ -149,12 +137,25 @@ begin
 end;
 
 procedure THeroGrid.SortHeroes(Mode: THeroSortMode);
+function HeroGridCompareName(A, B: Integer): Integer;
+begin
+  Result := CompareText(PHeroView(SortHeroList.GetHero(A))^.Name, PHeroView(SortHeroList.GetHero(B))^.Name);
+  { Original uses object addresses to break ties. }
+  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
+end;
+
+function HeroGridCompareLevel(A, B: Integer): Integer;
+begin
+  Result := (SortHeroList.GetHero(A)).GetLevel - (SortHeroList.GetHero(B)).GetLevel;
+  if Result = 0 then Result := Integer(SortHeroList.GetHero(A)) - Integer(SortHeroList.GetHero(B));
+end;
+
 begin
   FSort := Mode;
   SortHeroList := FHeroes;
   case Byte(FSort) of
-    0: FIndices.Sort(HeroGridCompareName);
-    1: FIndices.Sort(HeroGridCompareLevel);
+    0: FIndices.Sort(@HeroGridCompareName);
+    1: FIndices.Sort(@HeroGridCompareLevel);
   end;
   Invalidate;
 end;
@@ -302,7 +303,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [THeroGrid]); end;
+begin RegisterComponents('AoWEngine', [THeroGrid]); end;
 
 
 initialization

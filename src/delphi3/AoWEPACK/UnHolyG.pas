@@ -45,8 +45,8 @@ type
   { TUnHolyGroundResource (instance size 68, VMT 557C8CC0) }
   TUnHolyGroundResource = class(TILTerrainMOR)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
@@ -290,7 +290,10 @@ begin
   Result := $21307;
 end;
 
-procedure TUnholyGroundSpellTE.CreateUnholyGround(Source: TAbstractUnit); { Unmatched: tried make source parameter addressable. }
+procedure TUnholyGroundSpellTE.CreateUnholyGround(Source: TAbstractUnit);
+
+
+
 var
   Level: TMapLevel;
   Walk: THNWalkData;
@@ -299,41 +302,38 @@ var
   Ground: TUnHolyGround;
   Anim: TImageSequenceAnimation;
 begin
-  with THNWalkData(Pointer(@Walk)^) do
+  Level := AoWE.AoWHSMap.MapContainer.MapLevels[FLocation.L];
+  InitHNWalk(Walk, FLocation.X, FLocation.Y, 0);
+  Resource := TUnHolyGroundResource(AoWE.AoWHSSet.MapObjectResourceList.FindChild($20392));
+  while Walk.Radius <= 1 do
   begin
-    Level := AoWE.AoWHSMap.MapContainer.MapLevels[FLocation.L];
-    InitHNWalk(Walk, FLocation.X, FLocation.Y, 0);
-    Resource := TUnHolyGroundResource(AoWE.AoWHSSet.MapObjectResourceList.FindChild($20392));
-    while Radius <= 1 do
+    if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
     begin
-      if (X >= 0) and (Y >= 0) and (X < Level.Width) and (Y < Level.Height) then
+      MapF := TAoWMapField(Level.GetField(Walk.X, Walk.Y));
+      if TGlobalTargetSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(14)).ValidTargetMapF(MapF) then
+        if MapF.GetArmyHS = nil then
       begin
-        MapF := TAoWMapField(Level.GetField(X, Y));
-        if TGlobalTargetSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(14)).ValidTargetMapF(MapF) and
-          (MapF.GetArmyHS = nil) then
+        MapF.RestoreTerrain;
+        Ground := TUnHolyGround(Resource.CreateResourceUser);
+        Ground.FDuration := 3 + (AoWE.AoWHSMap.Random(11) - 5) div 5;
+        Ground.FPlayer := Source.FPlayer;
+        Ground.FOriginalOverlay := MapF.OverlayType;
+        AoWE.AoWHSMap.ClearTerrain(Walk.X, Walk.Y, FLocation.L, 0, -1);
+        if AoWE.AoWHSMap.PlaceHX(Ground, Walk.X, Walk.Y, FLocation.L) then
         begin
-          MapF.RestoreTerrain;
-          Ground := TUnHolyGround(Resource.CreateResourceUser);
-          Ground.FDuration := 3 + (AoWE.AoWHSMap.Random(11) - 5) div 5;
-          Ground.FPlayer := Source.FPlayer;
-          Ground.FOriginalOverlay := MapF.OverlayType;
-          AoWE.AoWHSMap.ClearTerrain(X, Y, FLocation.L, 0, -1);
-          if AoWE.AoWHSMap.PlaceHX(Ground, X, Y, FLocation.L) then
-          begin
-            Ground.FMode := [ugmHide];
-            Anim := TImageSequenceAnimation.Create(nil);
-            Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(14).FCastImages.ImageSequences[0]);
-            Anim.FOnShow := Ground.ShowSummonAnimation;
-            Anim.FOnNewFrame := Ground.NewFrameSummonAnimation;
-            Anim.FFrameCounter := -AoWE.AoWHSMap.Random(15);
-            Anim.FTag := Source.FPlayer;
-            AoWE.AoWHSMap.PlaceHX(Anim, X, Y, FLocation.L);
-          end
-          else Ground.Free;
-        end;
+          Ground.FMode := [ugmHide];
+          Anim := TImageSequenceAnimation.Create(nil);
+          Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(14).FCastImages.ImageSequences[0]);
+          Anim.FOnShow := Ground.ShowSummonAnimation;
+          Anim.FOnNewFrame := Ground.NewFrameSummonAnimation;
+          Anim.FFrameCounter := -AoWE.AoWHSMap.Random(15);
+          Anim.FTag := Source.FPlayer;
+          AoWE.AoWHSMap.PlaceHX(Anim, Walk.X, Walk.Y, FLocation.L);
+        end
+        else Ground.Free;
       end;
-      WalkToNextHN(Walk);
     end;
+    WalkToNextHN(Walk);
   end;
 end;
 

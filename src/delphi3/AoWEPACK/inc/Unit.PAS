@@ -169,13 +169,13 @@ begin
     ObtainValue := 0;
 end;
 function TAbstractUnit.GetAbilitySelectionTypes: TAbilitySelectionTypes;
-const
-  SelectionTypes: TAbilitySelectionTypes = [astUnit];
-asm
-  { needs: P1 TAbilityOwner.GetAbilitySelectionTypes: TAbilitySelectionTypes;
-    original 5577ECC0 takes no arguments and returns the set in AX. }
-  MOV AX, SelectionTypes
+begin
+  Result := [astUnit];
 end;
+
+
+
+
 function TAbstractUnit.GetWallCombatFeatures: TWallCombatFeatures;
 begin
   Result := [];
@@ -278,7 +278,7 @@ begin
       begin
         RawTerrain := AoWHSMap.MapContainer.GetField(Xhx, Yhx, Lhx).TerrainType; RaceIndex := Race; TerrainType := TAoWTerrainType(RawTerrain);
         if TerrainType in RaceTerrain[RaceIndex].Penalty then Dec(Morale, 10); { Read the original shared table, not the private copy. }
-        if TerrainType in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
+        repeat RawTerrain := RawTerrain until True; if TerrainType in RaceTerrain[RaceIndex].Bonus then Inc(Morale, 10);
       end;
     end;
     if GetAbilityEnabled(53) then Dec(Morale, 40);

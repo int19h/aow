@@ -32,9 +32,6 @@ procedure Register;
 
 implementation
 
-const
-  NoneRStr: string = 'None'; { needs: missing AoWE.NoneRStr }
-
 
 
 
@@ -115,7 +112,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [TAlignmentBox]); end;
+begin RegisterComponents('AoWEngine', [TAlignmentBox]); end;
 
 initialization
 finalization

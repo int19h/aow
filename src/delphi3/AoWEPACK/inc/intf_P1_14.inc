@@ -3,7 +3,6 @@ var
   AoWHSMap: TAoWHSMap; AoWHSSet: TAoWHSSet; AoWEngine: TAoWEngine;
   CombatDID, AIDID, TMPDID, MAGICDID: Integer;
 const
-  ExplosionSFX: array[0..1] of string = ('SFX\ATTACK\STORM.WAV', 'SFX\ATTACK\EXPLOD1.WAV');
   htAll: THeroTypes = [htHero..htMerchant];
   itAll: TItemTypes = [itHead..itRing, itUse];
   cmAll: TCombatModes = [cmMelee..cmLongRange];
@@ -54,39 +53,3 @@ const
   dAlignmentToStatusValue: array[TAlignment, TAlignment] of Shortint = ((100,90,30,40,10,0,50), (90,90,40,50,10,10,50), (30,40,70,50,40,30,50), (40,50,50,50,50,40,50), (10,10,40,50,90,90,50), (0,10,30,40,90,100,50), (50,50,50,50,50,50,50));
   HeroExperienceTable: array[0..5] of THeroExperienceRec = ((DailyExperience: 1; Experience: 15), (DailyExperience: 1; Experience: 15), (DailyExperience: 1; Experience: 20), (DailyExperience: 1; Experience: 20), (DailyExperience: 1; Experience: 25), (DailyExperience: 1; Experience: 25));
   CommandAbilityIDs: array[0..2] of Integer = (29, 28, 148);
-
-resourcestring PoisonedRStr = 'Poisoned';
-  WebbedRStr = 'Webbed';
-  VertigoRStr = 'Vertigo';
-  NaturesBlessingRStr = 'Nature''s Blessing';
-  ChargeRStr = 'Charge';
-
-  DragonSlayingRStr = 'Dragon Slaying';
-  ParryRStr = 'Parry';
-  RoundAttackRStr = 'Round Attack';
-  ExtraStrikeRStr = 'Extra Strike';
-  FirstStrikeRStr = 'First Strike';
-  WallCrushingRStr = 'Wall Crushing';
-  LifeStealingRStr = 'Life Stealing';
-  StunnedRStr = 'Stunned';
-  BlackCurseRStr = 'Black Curse';
-  DispelMagicRStr = 'Dispel Magic';
-  UndergroundConcealmentRStr = 'Underground Concealment';
-  SteppeConcealmentRStr = 'Steppe Concealment';
-  GrassConcealmentRStr = 'Grass Concealment';
-  SnowConcealmentRStr = 'Snow Concealment';
-  DesertConcealmentRStr = 'Desert Concealment';
-  WastelandConcealmentRStr = 'Wasteland Concealment';
-  WaterConcealmentRStr = 'Water Concealment';
-
-  CharmedRStr = 'Charmed';
-  DominatedRStr = 'Dominated';
-  PossessRStr = 'Possess';
-  PossessedRStr = 'Possessed';
-  HasteRStr = 'Haste';
-  StoneSkinRStr = 'Stone Skin';
-  EnchantedWeaponRStr = 'Enchanted Weapon';
-  FireAuraRStr = 'Fire Halo';
-
-  WaterWalkingRStr = 'Water Walking';
-  WindWalkingRStr = 'Wind Walking';

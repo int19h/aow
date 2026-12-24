@@ -13,13 +13,13 @@ type
   TExplorationSite = class;
   TExplorationSiteResource = class;
 
-  TDefendersMode = (dmUserDefined, dmLow, dmNormal, dmHigh, dmRandom);  { ot=1 }
-
   { TDefendersArmy (instance size 44, VMT 557C12B4): no additional fields. }
   TDefendersArmy = class(TArmy)
   public
     function CanAddUnit(AUnit: TAbstractUnit): Boolean; override;
   end;
+
+  TDefendersMode = (dmUserDefined, dmLow, dmNormal, dmHigh, dmRandom);  { ot=1 }
 
   { TExplorationSite (instance size 56, VMT 557C1440):
     $30 FDefendersMode, $34 FDefenders. }
@@ -110,7 +110,7 @@ end;
 procedure TExplorationSite.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult);
 begin end;
 
-procedure TExplorationSite.CombatExecuted(A1: TCombat); { Unmatched: tried move loop index before object locals. }
+procedure TExplorationSite.CombatExecuted(A1: TCombat);
 var
   Data: TCombatData;
   Obj: TCombatObject;
@@ -124,14 +124,14 @@ begin
     if (Obj is TCombatUnit) and (Obj.GetPlayer = 0) then
     begin
       AUnit := TCombatUnit(Obj).FUnit;
+      { The reference keeps the unit while the combat object lets it go. }
       AUnit.AddRef;
       TCombatUnit(Obj).SetUnit(nil);
       FDefenders.AddUnit(AUnit);
       AUnit.Release;
     end;
   end;
-  if A1 is TFastCombat then
-    ExecuteSearchDone(ctFast, A1.FCombatResult)
+  if A1 is TFastCombat then ExecuteSearchDone(ctFast, A1.FCombatResult)
   else ExecuteSearchDone(ctTactical, A1.FCombatResult);
 end;
 

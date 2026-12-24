@@ -1271,13 +1271,13 @@ begin
     if AoWE.AoWHSMap.FPlayMode = pmSimultaneous then
     begin
       if (FTurnsActive > 1) and (FTurnsActive < 4) then FFloodControl.Flood
-      else if FTurnsActive = 4 then
+      else if TFloodEnchantment(Pointer(Self)).FTurnsActive = 4 then
         if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end
     else if AoWE.AoWHSMap.FPlayMode = pmTurn then
     begin
       if FTurnsActive < 3 then FFloodControl.Flood
-      else if FTurnsActive = 3 then
+      else if TFloodEnchantment(Pointer(Self)).FTurnsActive = 3 then
         if AoWE.AoWHSMap.Random(2) = 1 then FFloodControl.Flood;
     end;
   end;

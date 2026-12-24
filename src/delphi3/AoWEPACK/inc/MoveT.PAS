@@ -1,3 +1,7 @@
+procedure P2InitializeMovePoints; { Matches: one typed constant per movement type and this local order. } var Moves: TMoveTypes; Mask, Overlay, Terrain: Integer; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
+  if mtWalking in Moves then begin P := P2Move0[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := P2Move1[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := P2Move2[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := P2Move3[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
+  if mtCaveCrawling in Moves then begin P := P2Move4[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := P2Move5[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := P2Move6[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := P2Move7[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
+  if Points = 127 then MovePointTables[Mask,Terrain,Overlay] := -1 else MovePointTables[Mask,Terrain,Overlay] := Points; end; end; end;
 procedure MaximizeMovePointTable(var Table; const Other);
 type
   TMoveTable = array[0..15, 0..15] of Shortint;
@@ -16,7 +20,6 @@ begin
         TMoveTable(Table)[J, I] := Value;
     end;
 end;
-
 constructor TSubMove.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -24,18 +27,15 @@ begin
   FOrigin.XYL := $FFFFFF;
   FLocation.XYL := $FFFFFF;
 end;
-
 destructor TSubMove.Destroy;
 begin
   FMovePointLines.Free;
   inherited Destroy;
 end;
-
 procedure TSubMove.AddMovePointLine(Direction, Count: Integer);
 begin
   FMovePointLines.AddAB(Direction, Count);
 end;
-
 function TSubMoveList.GetSubMove(Index: Integer): TSubMove;
 begin
   Result := FChildren.List^[Index];
@@ -382,7 +382,7 @@ begin
   Result := Count;
 end;
 
-procedure TMoveControl.ProcessHexagon(MapF: TAoWMapField; Direction, Count: Integer); { Tried local order, direction copy and hex-type address-taking; still differs. }
+procedure TMoveControl.ProcessHexagon(MapF: TAoWMapField; Direction, Count: Integer);
 var
   LeftCount, RightCount, OverCode, HT: Integer;
   Next: TAoWMapField;
@@ -395,43 +395,49 @@ begin
   if Count and $FF <> 0 then
   begin
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, Direction] + Integer(MapF));
-    if OverCode = 2 then ProcessHexagon(Next, Direction, Count + $FF)
+    if OverCode = 2 then ProcessHexagon(Next, Direction, Count - 1 + $100)
     else ProcessHexagon(Next, Direction, Count - 1);
   end;
   if LeftCount <> 0 then
   begin
     HT := P5SideDirections[Direction, 0];
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
-    if OverCode = 2 then ProcessHexagon(Next, HT, LeftCount + $FF)
+    if OverCode = 2 then ProcessHexagon(Next, HT, LeftCount - 1 + $100)
     else ProcessHexagon(Next, HT, LeftCount - 1);
   end;
   if RightCount <> 0 then
   begin
     HT := P5SideDirections[Direction, 1];
     Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
-    if OverCode = 2 then ProcessHexagon(Next, HT, RightCount + $FF)
+    if OverCode = 2 then ProcessHexagon(Next, HT, RightCount - 1 + $100)
     else ProcessHexagon(Next, HT, RightCount - 1);
   end;
   if Count and $100 <> 0 then
   begin
-    HT := P5OppositeDirections[Direction];
-    LeftCount := CalculateMovePointLine(MapF, P5SideDirections[HT, 0], OverCode);
-    RightCount := CalculateMovePointLine(MapF, P5SideDirections[HT, 1], OverCode);
+    Direction := P5OppositeDirections[Direction];
+    LeftCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 0], OverCode);
+    RightCount := CalculateMovePointLine(MapF, P5SideDirections[Direction, 1], OverCode);
     if LeftCount <> 0 then
-      ProcessHexagon(TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, P5SideDirections[HT, 0]] + Integer(MapF)),
-        P5SideDirections[HT, 0], LeftCount - 1);
+    begin
+      HT := P5SideDirections[Direction, 0];
+      Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
+      ProcessHexagon(Next, HT, LeftCount - 1);
+    end;
     if RightCount <> 0 then
-      ProcessHexagon(TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, P5SideDirections[HT, 1]] + Integer(MapF)),
-        P5SideDirections[HT, 1], RightCount - 1);
+    begin
+      HT := P5SideDirections[Direction, 1];
+      Next := TAoWMapField(FFieldOffsets[Integer(MapF.Xhx) and 1, HT] + Integer(MapF));
+      ProcessHexagon(Next, HT, RightCount - 1);
+    end;
   end;
   if MapF.FFieldFlags and $8000 <> 0 then MapF.MoveExclusive(Self);
 end;
 
-function TMoveControl.ValidLocation(X, Y, L: Integer): Boolean; { Tried pointer local, direct callback expression and field pointer cast; still differs. }
-var Field: TAoWMapField;
+function TMoveControl.ValidLocation(X, Y, L: Integer): Boolean;
+var Field: TAoWMapField; Points: Integer;
 begin
   Field := TAoWMapField(FMap.MapContainer.GetField(X, Y, L));
-  Result := FOnMovePoint(Field, 1) >= 0;
+  Points := FOnMovePoint(Field, 1); Result := Points >= 0;
 end;
 
 procedure TMoveControl.ExecuteExternalMove(Source, Target: TAoWMapField; MovePoints: Integer);
@@ -1199,30 +1205,25 @@ end;
 
 
 
-
-
-
-
-
-
-function TMoveControl.SetupMove: Boolean; { Tried assert address forms, field/receiver staging and local layout; still differs. }
-var
-  Field: TAoWMapField;
-  SubMove: TSubMove;
+function TMoveControl.SetupMove: Boolean;
+{$IFOPT C+}label ValidSource;{$ENDIF}
+var Field: TAoWMapField; SubMove: TSubMove; {$IFOPT C+}X: Integer;{$ENDIF}
 begin
   FProcessedCount := 0;
-  FSettings.ClearMovePoints;
-  FSettings.FSubMoves.Clear;
+  FSettings.ClearMovePoints; FSettings.FSubMoves.Clear;
   FSettings.FSubMoveIndex := 0;
   FSettings.FPath.Clear;
-  if mmLogProcessedMapFields in FMode then
-  begin
+  if mmLogProcessedMapFields in FMode then begin
     FSettings.FProcessedMapFields.Count := 0;
     FSettings.FProcessedMapFields.Capacity := $1000;
   end;
-  { Original bug: the Y bound also uses the map width. }
-  Assert((FMapLevel <> nil) and (FSourceX >= 0) and (FSourceX < FMapLevel.Width) and
-    (FSourceY >= 0) and (FSourceY < FMapLevel.Width), 'Invalid settings (TMoveControl)');
+  {$IFOPT C+}if FMapLevel <> nil then begin
+    X := FSourceX;
+    if (X >= 0) and (X < FMapLevel.Width) and
+      (FSourceY >= 0) and (FSourceY < FMapLevel.Width) then goto ValidSource; { Original bug: the Y bound also uses the map width. }
+  end;
+  Assert(False, 'Invalid settings (TMoveControl)');
+ValidSource: {$ENDIF}
   if ((FSettings.FSourceX <> FSettings.FDestinationX) or
     (FSettings.FSourceY <> FSettings.FDestinationY) or
     (FSettings.FSourceL <> FSettings.FDestinationL)) and
@@ -1249,8 +1250,7 @@ begin
   begin
     FSettings.SetupLevel(FSettings.FSourceL);
     FSettings.SetMovePoints(FSourceX, FSourceY, FSourceL, 0);
-    FSettings.FStatus := mcssProcessed;
-  end;
+    FSettings.FStatus := mcssProcessed; end;
   Result := True;
 end;
 
@@ -1364,11 +1364,11 @@ end;
 
 
 
-procedure TMoveControl.CalculatePathEx(Path: TMovepath; X, Y, L: Shortint); { Tried assert address forms, field/receiver staging and local layout; still differs. }
-var
-  Field, Previous, Neighbor: TAoWMapField;
-  Points, Cost, OverCode, Parity, Direction: Integer;
-  Failed, Found: Boolean;
+procedure TMoveControl.CalculatePathEx(Path: TMovepath; X, Y, L: Shortint);
+type TOffsets = array[0..7] of Integer;
+var Field, Neighbor: TAoWMapField; Offsets: ^TOffsets;
+  Cost, OverCode, Required: Integer; Previous: TAoWMapField;
+  Points, Direction: Integer; Found, Failed: Boolean;
 begin
   Assert(mcsActivated in FStatus);
   Path.Clear;
@@ -1385,15 +1385,17 @@ begin
         ((Field.Xhx <> FSourceX) or (Field.Yhx <> FSourceY) or (Field.Lhx <> FSourceL)) and not Failed do
       begin
         Path.AddXYL(Field.Xhx, Field.Yhx, Field.Lhx);
-        Parity := Field.Xhx and 1;
+        Offsets := @FFieldOffsets[Field.Xhx and 1];
         Cost := FOnMovePoint(Field, 1);
+        Required := Points - Cost;
+        Previous := Field;
         Found := False;
         Direction := 0;
         while not Found and (Direction <> 6) do
         begin
           Inc(Direction);
-          Neighbor := TAoWMapField(FFieldOffsets[Parity, Direction] + Integer(Field));
-          if FSettings.GetMovePoints(Neighbor.Xhx, Neighbor.Yhx, Neighbor.Lhx) = Points - Cost then
+          Neighbor := TAoWMapField(Offsets^[Direction] + Integer(Field));
+          if FSettings.GetMovePoints(Neighbor.Xhx, Neighbor.Yhx, Neighbor.Lhx) = Required then
           begin
             if (Neighbor.Xhx = FSourceX) and (Neighbor.Yhx = FSourceY) and
               (Neighbor.Lhx = FSourceL) then OverCode := 1
@@ -1403,32 +1405,30 @@ begin
               (Field.CanMoveOn(Self, Cost, OverCode) <> -1)) then Found := True;
           end;
         end;
-        if Found then
-        begin
-          Points := FSettings.GetMovePoints(Neighbor.Xhx, Neighbor.Yhx, Neighbor.Lhx);
-          Previous := Neighbor;
-        end
-        else
-        begin
-          Previous := FindSubMoveOrigin(Field);
-          if Previous <> nil then
-            if Path.IndexOfXYL(Previous.Xhx, Previous.Yhx, Previous.Lhx) = -1 then
+        if Found then begin
+          Field := Neighbor;
+          Points := FSettings.GetMovePoints(Field.Xhx, Field.Yhx, Field.Lhx);
+        end;
+        if not Found then begin
+          Field := FindSubMoveOrigin(Field);
+          if Field <> nil then if Path.IndexOfXYL(Field.Xhx, Field.Yhx, Field.Lhx) = -1 then
             begin
-              Points := FSettings.GetMovePoints(Previous.Xhx, Previous.Yhx, Previous.Lhx);
-              SetMapL(TMapLevel(Previous.Owner));
+              Points := FSettings.GetMovePoints(Field.Xhx, Field.Yhx, Field.Lhx);
+              SetMapL(TMapLevel(Field.Owner));
               Found := True;
             end;
         end;
-        if (Previous <> nil) and Found then
+        if (Field <> nil) and Found then
           Path.List^[Path.Count - 1].Flag :=
-            FSettings.GetMovePoints(Field.Xhx, Field.Yhx, Field.Lhx) - Points;
-        Field := Previous;
+            FSettings.GetMovePoints(Previous.Xhx, Previous.Yhx, Previous.Lhx) - Points;
         if not Found then Failed := True;
       end;
     end
     else Failed := True;
-    if Failed then Path.Clear
-    else if (Field <> nil) and (Points = 0) then Path.AddXYL(Field.Xhx, Field.Yhx, Field.Lhx);
+    if not Failed then begin
+      if (Field <> nil) and (Points = 0) then Path.AddXYL(Field.Xhx, Field.Yhx, Field.Lhx);
+    end
+    else Path.Clear;
     if aesExecuting in AoWHSMap.FAIExecuter.FStatus then AoWHSMap.FAIExecuter.UseProcessTime(Path.Count);
   end;
 end;
@@ -1542,6 +1542,10 @@ begin
       repeat until not Process;
       if FDestinationX <> -1 then
       begin
+
+
+
+
         CalculatePathEx(A1.FPath, FDestinationX, FDestinationY, FDestinationL);
         if A1.FPath.Count = 0 then A1.FStatus := mcssFailed;
       end;
@@ -1947,6 +1951,32 @@ begin
   Result := True;
 end;
 
+function TryEndPlayerTurn(Player: Shortint): Boolean;
+begin
+  if (Player <> -1) and not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy and
+    not AoWHSMap.FPlayers.GetPlayers(Player).FSingleProcessCycle then Result := EndPlayerTurn(Player)
+  else Result := False;
+end;
+
+function CancelPlayerTurn(Player: Shortint): Boolean;
+var
+  Event: TEndTurnTE;
+begin
+  if not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy and
+    AoWHSMap.FPlayers.GetPlayers(Player).FSingleProcessCycle then
+  begin
+    Event := TEndTurnTE.Create(nil);
+    Event.FPlayer := Player;
+    Event.FDay := AoWHSMap.FDay;
+    Event.FMode := emCancelEndTurn;
+    AoWHSMap.FTokenManager.GetTokenControl(Player).AddEvent(Event);
+    Event.Release;
+    Result := True;
+  end
+  else Result := False;
+end;
+
+
 constructor TMoveTE.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
@@ -2089,7 +2119,7 @@ begin
     end;
   end;
 end;
-
+function ConstructRoad(Player: Shortint; Field: TAoWMapField): Boolean; forward;
 procedure TMoveArmyTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -2104,7 +2134,7 @@ begin
   Stream.rwByte(Byte(FDestinationY), $26);
   Stream.rwByte(Byte(FDestinationL), $27);
 end;
-
+function RoadConstructionCost(Player: Shortint; Path: TMovepath; MovePoints: Integer): Integer; forward;
 function TMoveArmyTE.Setup(ArmyHS: TArmyHS; Selection: Byte; Path: TMovepath; Mode: TArmyMoveMode): Boolean;
 var
   First, Last, I: Integer;
@@ -2134,20 +2164,21 @@ begin
   else Result := False;
 end;
 
-function TMoveArmyTE.Validate: Boolean; { Tried set-union flags, path with and receiver identity cast; still differs. }
+function TMoveArmyTE.Validate: Boolean;
 var
+  LastMap: TAoWMapField;
   I, UnitIndex: Integer;
   Settings: TMoveControlSettings;
-  TargetPlayer: Shortint;
+  TargetPlayer: Integer;
 begin
   I := FPath.Count - 1;
   Result := True;
-  if I < 1 then Result := False
-  else
+  if I > 0 then
   begin
-    FArmyHS := TArmyHS(GetMapF(FPath[I]).FindOwnedChild($20217));
-    if FArmyHS = nil then Result := False
-    else
+    Result := Result;
+    LastMap := GetMapF(FPath[I]);
+    FArmyHS := TArmyHS(LastMap.FindOwnedChild($20217));
+    if FArmyHS <> nil then
     begin
       I := FUnitIDs.Count;
       FSelection := 0;
@@ -2160,9 +2191,10 @@ begin
       end;
       Settings := TMoveControlSettings.Create(nil);
       Settings.SetupArmy(FArmyHS, FSelection);
-      Include(Settings.FMode, mmAI);
+      Settings.FMode := Settings.FMode + [mmAI];
       if (AoWHSMap.FPlayers.GetPlayers(FArmyHS.FArmy.FPlayer).FPlayerType = ptHuman)
-        and AoWHSMap.FExplorationEnabled then Include(Settings.FMode, mmExploredTerrainOnly);
+        and AoWHSMap.FExplorationEnabled then
+        Settings.FMode := Settings.FMode + [mmExploredTerrainOnly];
       Result := Result and AoWHSMap.FMoveControl.ValidPath(Settings, FPath);
       Result := Result and (FArmyHS.FArmy.FPlayer = FPlayer);
       TargetPlayer := TAoWMapField(AoWHSMap.MapContainer.GetField(
@@ -2173,17 +2205,20 @@ begin
         Result := Result and (RoadConstructionCost(FPlayer, FPath,
           FArmyHS.FArmy.MovePoints(FSelection)) <= AoWHSMap.FPlayers.GetPlayers(FPlayer).FGems);
       Settings.Release;
-    end;
-  end;
+    end
+    else Result := False;
+  end
+  else Result := False;
   if not Result and (AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerType <> ptHuman) and
     (AoWHSMap.FPlayers.GetPlayers(FPlayer).FAIControl.FMoveExecuter.FStatus = mesBusy) then
     AoWHSMap.FPlayers.GetPlayers(FPlayer).FAIControl.FMoveExecuter.InvalidateMove(FArmyHS, FSelection);
 end;
 
-procedure TMoveArmyTE.InitializeMove; { Tried set-union flag and army/owner copies, casts and with lifetimes; still differs. }
+procedure TMoveArmyTE.InitializeMove;
 var
   Last: Integer;
   ArmyHS: TArmyHS;
+  A: TArmyHS;
 begin
   inherited InitializeMove;
   FAnimate := False;
@@ -2209,15 +2244,16 @@ begin
   begin
     if FArmyHS.GetSelected then AoWHSMap.FSelectedArmy.DeactivateMoveSelection;
   end;
-  with FArmyHS.FArmy do
+  A := FArmyHS;
+  with A.FArmy do
   begin
-    Include(FMode, amMoving);
+    FMode := [amMoving] + FMode;
     FDestinationX := Self.FDestinationX;
     FDestinationY := Self.FDestinationY;
     FDestinationL := Self.FDestinationL;
   end;
+  repeat A := A until True;
 end;
-
 procedure TMoveArmyTE.FinishMove;
 var
   Selected: Boolean;
@@ -2255,7 +2291,6 @@ begin
     end;
   end;
 end;
-
 function TMoveArmyTE.ObserveMove(Index: Integer): Boolean; { Match: Boolean stages and event local preserve the original lifetimes. }
 var Visible: Boolean; Event: TMultiMoveTE; begin
   Visible := MoveVisible(Index); Result := Visible and AoWHSMap.FShowIndependentMoves and
@@ -2265,7 +2300,6 @@ var Visible: Boolean; Event: TMultiMoveTE; begin
     TMultiMoveTE(AoWHSMap.FTokenManager.TokenExecuter.GetExecutingTokenEvent).FSimultaneous then
     begin Event := TMultiMoveTE(AoWHSMap.FTokenManager.TokenExecuter.GetExecutingTokenEvent); Visible := Self = Event.FEvents[0]; Result := Visible; end;
 end;
-
 function TMoveArmyTE.MoveVisible(Index: Integer): Boolean;
 begin
   if AoWHSMap.FSeatedPlayer <> -1 then
@@ -2275,7 +2309,6 @@ begin
   end
   else Result := False;
 end;
-
 function TMoveArmyTE.ExecuteMove: TMoveStatus;
 var
   Field: TAoWMapField;
@@ -2300,15 +2333,12 @@ begin
     Result := msDone;
   end;
 end;
-
 function TMoveArmyTE.Animating: Boolean;
 begin
   Result := (FArmyHS.GetMoveStatus < 100) and (FArmyHS.GetMoveStatus <> -1);
 end;
-
 procedure TMoveArmyTE.UpdateAnimation;
 begin FArmyHS.MoveNext; end;
-
 function TMoveArmyTE.CanMoveNext: Boolean;
 var
   Stop: Boolean;
@@ -2522,7 +2552,7 @@ begin Result := inherited Validate; end;
 procedure TArmyCombatMoveTE.InitializeMove;
 begin inherited InitializeMove; end;
 
-procedure TArmyCombatMoveTE.RequestCombatTypeCallBack(Log: TEventLog); { Review fix: the new attack move has an empty move-mode set; registers still differ. Tried local order and log/request identity casts; still differs. }
+procedure TArmyCombatMoveTE.RequestCombatTypeCallBack(Log: TEventLog);
 var
   Flow: TCombatFlowControlTE;
   Request: TCombatTypeRequestEventLog;
@@ -2536,10 +2566,10 @@ begin
     Flow := TCombatFlowControlTE.Create(nil);
     Flow.FMode := [cfmUnlockAIExecuter, cfmActivateTC, cfmEnableTurnTimer];
     if AoWHSMap.FPlayMode = pmSimultaneous then Flow.FMode := Flow.FMode + [cfmSetAutoSwitch];
-    Flow.FPlayer := Request.FPlayer;
+    repeat Log := Log until True; Flow.FPlayer := Request.FPlayer;
     AoWHSMap.FTokenManager.GetTokenControl(AoWHSMap.FSeatedPlayer).AddEvent(Flow);
     Flow.Release;
-    if Request.FArmyID.RetrieveArmy(FArmyHS, FSelection) then
+    repeat Log := Log until True; if Request.FArmyID.RetrieveArmy(FArmyHS, FSelection) then
     begin
       while FPath.Count > 2 do FPath.Delete(2);
       if FPath.Count = 2 then FPath.List^[1].Flag := 0;
@@ -2798,14 +2828,14 @@ begin
   end;
 end;
 
-procedure TArmyCombatMoveTE.CombatExecuted(Combat: TCombat); { Tried owner branch/operand order and field pointer cast; still differs. }
+procedure TArmyCombatMoveTE.CombatExecuted(Combat: TCombat);
 var
   ArmyHS: TArmyHS;
   Army: TArmy;
   I: Integer;
   Selection: Byte;
-  Move: TMoveArmyTE;
-  Field: TAoWMapField;
+  Move: TArmyCombatMoveTE;
+
 begin
   if not (Combat is TFastCombat) then
   begin
@@ -2828,17 +2858,17 @@ begin
         end;
         if Selection <> 0 then
         begin
-          Field := TAoWMapField(AoWHSMap.MapContainer.GetField(
-            Combat.FCombatData.FX, Combat.FCombatData.FY, Combat.FCombatData.FL));
-          if Field.GetPlayer = ArmyHS.FArmy.FPlayer then
-            Move := CreateArmyMoveXYLTE(ArmyHS, Selection, Combat.FCombatData.FX,
-              Combat.FCombatData.FY, Combat.FCombatData.FL, maNormal, [])
-          else
+          if TAoWMapField(AoWHSMap.MapContainer.GetField(
+            Combat.FCombatData.FX, Combat.FCombatData.FY, Combat.FCombatData.FL)).GetPlayer <> ArmyHS.FArmy.FPlayer then
           begin
-            Move := CreateArmyMoveXYLTE(ArmyHS, Selection, Combat.FCombatData.FX,
-              Combat.FCombatData.FY, Combat.FCombatData.FL, maAttack, []);
-            if Move <> nil then TArmyCombatMoveTE(Move).FIgnoreDefenders := True;
-          end;
+            Move := TArmyCombatMoveTE(CreateArmyMoveXYLTE(ArmyHS, Selection, Combat.FCombatData.FX,
+              Combat.FCombatData.FY, Combat.FCombatData.FL, maAttack, []));
+            if Move <> nil then Move.FIgnoreDefenders := True;
+          end
+          else
+            Move := TArmyCombatMoveTE(CreateArmyMoveXYLTE(ArmyHS, Selection, Combat.FCombatData.FX,
+              Combat.FCombatData.FY, Combat.FCombatData.FL, maNormal, []));
+
           if Move <> nil then
           begin
             AoWHSMap.FTokenManager.TokenExecuter.AddSystemEvent(Move);
@@ -3143,7 +3173,7 @@ begin
   Settings.Release;
 end;
 
-function MoveArmyEx(Army: TArmyHS; Selection: Byte; Path: TMovepath; Mode: TArmyMoveMode; Force: Boolean): Boolean; { Tried Boolean local before other locals; parameter spill or local lifetime/receiver staging; still differs. }
+function MoveArmyEx(Army: TArmyHS; Selection: Byte; Path: TMovepath; Mode: TArmyMoveMode; Force: Boolean): Boolean;
 var
   Pos: Integer;
   Move: TMoveArmyTE;
@@ -3162,6 +3192,7 @@ begin
         (AoWHSMap.FPlayers.GetPlayers(Army.FArmy.FPlayer).FPlayerType = ptHuman) and
         not AoWHSMap.VisibleForPlayer(Path[0].X, Path[0].Y, Path[0].L, Army.FArmy.FPlayer) then
         Action := maNormal;
+      repeat Action := Action until True;
       Move := CreateArmyMoveTE(Army, Selection, Path, Action, Mode);
       if Move <> nil then
       begin
@@ -3172,7 +3203,6 @@ begin
     end;
   Result := Moved;
 end;
-
 function MoveArmy(Army: TArmyHS; Selection: Byte; Path: TMovepath): Boolean;
 begin
   Result := MoveArmyEx(Army, Selection, Path, [mmSelectEndLocation], False);
@@ -3245,13 +3275,11 @@ end;
 
 class function TTerminatePlayerTE.ClassID: Integer;
 begin Result := $202FC; end;
-
 procedure TTerminatePlayerTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwByte(Byte(FPlayer), $14);
 end;
-
 function TTerminatePlayerTE.Execute(TE: TTokenExecuter): TExecuteResult;
 var
   Log: TMessageEventLog;
@@ -3282,30 +3310,25 @@ begin
   end;
   Result := erDone;
 end;
-
 constructor TMultiMoveTE.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
   FEvents := TTokenEventList.Create(nil);
   FSimultaneous := True;
 end;
-
 destructor TMultiMoveTE.Destroy;
 begin
   FEvents.Free;
   inherited Destroy;
 end;
-
 class function TMultiMoveTE.ClassID: Integer;
 begin Result := $21112; end;
-
 procedure TMultiMoveTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwEObject(FEvents, $14);
   Stream.rwBool(FSimultaneous, $15);
 end;
-
 function TMultiMoveTE.Execute(TE: TTokenExecuter): TExecuteResult;
 var
   Events: TTokenEventList;
@@ -3349,7 +3372,6 @@ begin
   if not Valid or (FEvents.Count = 0) then MoveResult := erDone
   else MoveResult := erRetry; Result := MoveResult;
 end;
-
 function ValidateMultiArmyMove(Moves: TMoveSettingsList; Index: Integer): Boolean;
 var
   UnitCount, Transporters, Capacity: Integer;
@@ -3360,7 +3382,6 @@ var
   OwnerPlayer: Shortint;
   Location: TXYL;
   ArmyHS: TArmyHS;
-
   procedure AddArmy(ArmyHS: TArmyHS; Selection: Byte);
   var Transporter: TAbstractUnit;
   begin
@@ -3373,7 +3394,6 @@ var
         Capacity := Transporter.GetTransportCapacity + 1;
     end;
   end;
-
 begin
   Result := True;
   Player := TArmyHS(Moves.GetMoveSettings(Index).FMoveObject).FArmy.FPlayer;
@@ -3409,7 +3429,6 @@ begin
     Result := (UnitCount <= Capacity) and (Transporters <= 1);
   end;
 end;
-
 function ExecuteMultiArmyMove(Moves: TMoveSettingsList): Boolean;
 var
   Multi: TMultiMoveTE;
@@ -3452,18 +3471,14 @@ begin
   end
   else Result := False;
 end;
-
-
 class function TCheatTE.ClassID: Integer;
 begin Result := $202F5; end;
-
 procedure TCheatTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwByte(Byte(FPlayer), $14);
   Stream.rwInteger(FCheatID, $15);
 end;
-
 function TCheatTE.Execute(TE: TTokenExecuter): TExecuteResult;
 var
   I, J: Integer;
@@ -3525,17 +3540,14 @@ begin
   PlaySample('SFX\ATTACK\MAGICB01.WAV');
   Result := erDone;
 end;
-
 class function TDisbandUnitTE.ClassID: Integer;
 begin Result := $21117; end;
-
 procedure TDisbandUnitTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwByte(Byte(FPlayer), $14);
   Stream.rwInteger(FUnitID, $15);
 end;
-
 function TDisbandUnitTE.Execute(TE: TTokenExecuter): TExecuteResult;
 var
   AUnit: TAbstractUnit;
@@ -3589,17 +3601,14 @@ begin
   end;
   Result := erDone;
 end;
-
 class function TCombatFlowControlTE.ClassID: Integer;
 begin Result := $21118; end;
-
 procedure TCombatFlowControlTE.ReadWrite(Stream: TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwData(FMode, SizeOf(FMode), $1E);
   Stream.rwInteger(FPlayer, $1F);
 end;
-
 function TCombatFlowControlTE.Execute(TE: TTokenExecuter): TExecuteResult;
 begin
   if cfmSetAutoSwitch in FMode then AoWHSMap.FTokenManager.TokenExecuter.HoldTC := False;
@@ -3610,7 +3619,7 @@ begin
   if cfmDisableTurnTimer in FMode then AoWHSMap.DisableTurnTimer;
   Result := erDone;
 end;
-
+procedure P2RegisterMoveEvents(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TEndTurnTE, TGameOverTE, TMultiMoveTE, TCheatTE, TDisbandUnitTE, TChangePlayerSettingsTE, TCombatFlowControlTE, TTerminatePlayerTE]); end;
 constructor TPadControl.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
@@ -3618,36 +3627,30 @@ begin
   FPadResources := TList.Create;
   SetControlStyle([csFixedChild]);
 end;
-
 destructor TPadControl.Destroy;
 begin
   FTerrainTypes.Free;
   FPadResources.Free;
   inherited Destroy;
 end;
-
 function TPadControl.GetPadResource(Size: Integer): TMapObjectResource;
 begin
   if Size < FPadResources.Count then Result := FPadResources.List^[Size]
   else Result := nil;
 end;
-
 procedure TPadControl.SetPadResource(Size: Integer; Resource: TMapObjectResource);
 begin
   while FPadResources.Count <= Size do FPadResources.Add(nil);
   FPadResources.List^[Size] := Resource;
 end;
-
 procedure TPadControl.RegisterPadResource(Resource: TMapObjectResource; Size: Integer);
 begin
   if GetPadResource(Size) = nil then SetPadResource(Size, Resource);
 end;
-
 procedure TPadControl.UnregisterPadResource(Resource: TMapObjectResource; Size: Integer);
 begin
   if Resource = GetPadResource(Size) then SetPadResource(Size, nil);
 end;
-
 function TPadControl.CanPlacePad(X, Y, L: Shortint; Size: Integer): Boolean;
 var
   Resource: TMapObjectResource;
@@ -3662,7 +3665,6 @@ begin
   end
   else Result := False;
 end;
-
 function TPadControl.PlacePad(X, Y, L: Shortint; Size: Integer): TILTerrainMO;
 var Resource: TMapObjectResource;
 begin
@@ -3670,4 +3672,3 @@ begin
   if Resource <> nil then Result := TILTerrainMO(Resource.PlaceResourceUser(AoWHSMap, X, Y, L))
   else Result := nil;
 end;
-

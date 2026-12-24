@@ -105,6 +105,7 @@
     function CreateUniqueID: Integer;
   end;
 
+  TAIGroupControlTargetStatus = set of (gtsDone, gtsValid, gtsRecruit, gtsProduce, gtsCooperate, gtsReady); { ot=1 }
   { TAIGroupControlTarget (instance size $4C, VMT 5571A280).
     $08 references; $0C info; $18 data; $30 location; $34 moves; $38 transporter;
     $3C status; $40 path strength; $44 data A; $48 data B. }
@@ -205,6 +206,7 @@
     function Validate(Control: TAIGroupControl): Boolean;
   end;
 
+  TAIGroupControlPluginStatus = set of (gpsActivated); { ot=1 }
   { TAIGroupControlPlugin (instance size $1C, VMT 5571A894).
     $08 references, $0C cycles, $10 control, $14 status, $18 state. }
   TAIGroupControlPlugin = class(TEObject)
@@ -237,24 +239,36 @@
     FProcessCycles: Integer; { $08 }
     FGroup: TAIGroup; { $0C }
     FStatus: TAIGroupControlStatus; { $10 }
-    F_AIGroupControl_11: array[0..2] of Byte;
+    { $11: 3 alignment bytes }
     FLocation: TXYL; { $14; 557D74F8 }
     FArmy: TArmy; { $18 }
     FArmyHS: TArmyHS; { $1C; 557D7B43 }
     FSelection: Byte; { $20; 557D7B4C }
-    F_AIGroupControl_21: array[0..2] of Byte;
+    { $21: 3 alignment bytes }
     FTargets: TAIGroupControlTargetList; { $24; 5573A36F }
     FStrength: array[TDamageType] of Integer; { $28 }
     FStrengthMax: Integer; { $50; 557D7805 }
     FMovePointTable: TMovePointTable; { $54; 557D7845 }
     FImmunityTypes: TDamageTypes; { $154 }
-    F_AIGroupControl_156: array[0..1] of Byte;
+    { $156: 2 alignment bytes }
     FCombatPredictor: TCombatPredictor; { $158; 5573A7F5 }
     FMoveExecuter: TAIMoveExecuter; { $15C; 557D7974 }
     FRecruitmentGroups: TAIRecruitmentGroupList; { $160; 5573A6F4 }
     FProductionLocations: TAIGroupProductionLocationList; { $164; 5573ACC0 }
     FPlugin: TAIGroupControlPlugin; { $168 }
     FState: Integer; { $16C }
+    procedure Done;
+    function GetStrengthMax(DamageTypes: TDamageTypes): Integer;
+    procedure UpdateGroupChanges;
+    function RetrieveGroupArmy(X, Y, L: Shortint; var Army: TArmy; var Selection: Byte): Boolean;
+    procedure CombineIdleGroups;
+    procedure ResetCP;
+    procedure SetupCP(Target: TAIGroupControlTarget);
+    procedure ActivatePlugin(Plugin: TAIGroupControlPlugin);
+    procedure DeactivatePlugin;
+    procedure MainProcessStates(Looped: Boolean);
+    function Process(Looped: Boolean): Boolean;
+    function FindAvailableTransporter: TAbstractUnit;
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure MoveExecuterDone(Sender: TObject); virtual;  { $4C }
@@ -270,20 +284,9 @@
     procedure ResetME; virtual;  { +074 }
     procedure SetupME; virtual; { +078 }
     procedure ExecuteME(X, Y, L: Shortint); virtual; { +07C }
-    procedure Done;
-    function GetStrengthMax(DamageTypes: TDamageTypes): Integer;
-    procedure UpdateGroupChanges;
-    function RetrieveGroupArmy(X, Y, L: Shortint; var Army: TArmy; var Selection: Byte): Boolean;
-    procedure CombineIdleGroups;
-    procedure ResetCP;
-    procedure SetupCP(Target: TAIGroupControlTarget);
-    procedure ActivatePlugin(Plugin: TAIGroupControlPlugin);
-    procedure DeactivatePlugin;
-    procedure MainProcessStates(Looped: Boolean);
-    function Process(Looped: Boolean): Boolean;
-    function FindAvailableTransporter: TAbstractUnit;
   end;
 
+  TAIGroupTargetFinderMode = set of (tfmCalculateMovepathBFS); { ot=1 }
   { TAIGroupTargetFinder (instance size 56, VMT 5571AAC4).
     $1C control, $20 selector, $24 mode, $28/$2C ranges, $30 step, $34 damage types. }
   TAIGroupTargetFinder = class(TAIGroupControlPlugin)
@@ -325,6 +328,8 @@
     function Execute(Group: TAIGroup; X, Y, L: Shortint; Units: TUnitList): Boolean;
   end;
 
+  TGroupDefendMode = (gdmSplit, gdmWait, gdmCustom);  { ot=1 }
+  TGroupDefenseControlMode = set of (gdmProduce, gdmRecruit, gdmOptimizeLocation); { ot=1 }
   { TAIGroupDefenseControl: instance size $28, VMT 5571ACDC.
     $1C selector, $20 custom state, $24 mode, $25 defend mode. }
   TAIGroupDefenseControl = class(TAIGroupControlPlugin)
@@ -341,6 +346,7 @@
     function Process: Boolean; override;
   end;
 
+  TAIRecruitmentGroupFinderMode = set of (rfmCalculateMovepathBFS); { ot=1 }
   { TAIRecruitmentGroupFinder (instance size 52, VMT 5571AE1C).
     $1C control, $20 selector, $24 range, $28 step, $2C target range, $30 mode. }
   TAIRecruitmentGroupFinder = class(TAIGroupControlPlugin)
@@ -362,6 +368,7 @@
     procedure Reset;
   end;
 
+  TAIGroupRecruitControlMode = (rcmNone, rcmAutoRecruit, rcmCompleteRecruitOnly, rcmForceRecruit);  { ot=1 }
   { TAIGroupRecruitControl: instance size $98, VMT 5571AF78.
     $1C mode, $20 control, $24 completion, $28 units, $2C remaining strengths,
     $54 remaining maximum, $58 requested maximum, $5C damage types,
@@ -406,6 +413,7 @@
     procedure Reset;
   end;
 
+  TAIGroupCooperateControlMode = (ccmNone, ccmAutoCooperate, ccmCompleteCooperateOnly);  { ot=1 }
   { TAIGroupCooperationControl: instance size $94, VMT 5571B0C8.
     $1C completion, $20 control, $24 groups, $28 mode, $2C remaining strength,
     $30 remaining strengths, $58 path factor, $5C target, $60 strength,
@@ -444,6 +452,7 @@
     procedure ExecuteCooperation;
   end;
 
+  TAIProductionLocationFinderMode = set of (pfmCalculateMovepathBFS); { ot=1 }
   { TAIProductionLocationFinder: instance size $34, VMT 5571B218.
     $1C control, $20 selector, $24 mode, $28 range, $2C step, $30 target range. }
   TAIProductionLocationFinder = class(TAIGroupControlPlugin)
@@ -465,6 +474,7 @@
     procedure Reset;
   end;
 
+  TAIGroupProductionControlMode = (pcmNone, pcmAutoProduce, pcmCompleteProduceOnly);  { ot=1 }
   { TAIGroupUnitProduction: instance size $30, VMT 5571B36C.
     $08 references, $0C unit, $10 production location, $14 gold, $18 mana,
     $1C/$20 upkeep, $24 production time, $28 priority, $2C research. }
@@ -555,6 +565,8 @@
     procedure UpdateProduceableUnits;
   end;
 
+  TAIGroupTargetSelectorMode = set of (tsmMultiTargets, tsmCooperate, tsmRecruit, tsmProduce); { ot=1 }
+  TAIGroupTargetSelectorStatus = (tssIdle, tssBusy, tssSettingupTarget, tssExecutingTarget, tssNoTargetsFound, tssTargetConquered, tssFailed);  { ot=1 }
   { TAIGroupTargetPrioritySettings: instance size $3C, VMT 5571B750.
     $04 target factor, $08 immediate bonus, $0C transport penalty,
     $10/$14 overlap penalties, $18/$1C existing-target bonuses,
@@ -726,6 +738,7 @@
     function Behavior: TGroupBehavior; override;
   end;
 
+  TEndTurnMode = (emEndTurn, emCancelEndTurn);  { ot=1 }
   { TEndTurnTE (instance size $1C, VMT 5571C138).
     $10 player, $14 day, $18 end-turn mode. }
   TEndTurnTE = class(TTokenEvent)
@@ -739,7 +752,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TChangePlayerSettingsTE (instance size 24, VMT 5571C1F8) }
   { TChangePlayerSettingsTE: $10 player, $14 settings string; size $18. }
   TChangePlayerSettingsTE = class(TTokenEvent)
@@ -751,8 +763,8 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TMoveTE (instance size 28, VMT 5571C330) }
+  TMoveStatus = (msIdle, msMoving, msFailed, msDone, msFinished);  { ot=1 }
   { TMoveTE: $10 status, $14 path, $18 move index; size $1C. }
   TMoveTE = class(TTokenEvent)
   public
@@ -775,7 +787,6 @@
     function GetDirection(Index: Integer): Integer;
     function GetHT(Index: Integer): Integer;
   end;
-
   { TMultiMoveTE (instance size 24, VMT 5571C408) }
   { TMultiMoveTE: $10 events, $14 simultaneous; size $18. }
   TMultiMoveTE = class(TTokenEvent)
@@ -789,8 +800,8 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TMoveArmyTE (instance size 56, VMT 5571C52C) }
+  TArmyMoveMode = set of (mmSelectEndLocation, mmBuildRoads, mmDontNegotiate); { ot=1 }
   { TMoveArmyTE: $1C mode, $20 unit IDs, $24 selection, $28 army sprite,
     $2C/$2D moving/target player, $2E..$30 target, $31..$33 destination, $34 animate; size $38. }
   TMoveArmyTE = class(TMoveTE)
@@ -829,24 +840,21 @@
     function ObserveMove(Index: Integer): Boolean;
     function MoveVisible(Index: Integer): Boolean;
   end;
-
   { TArmyDefaultMoveTE (instance size 56, VMT 5571C624) }
   TArmyDefaultMoveTE = class(TMoveArmyTE)
   public
     class function ClassID: Integer; override;
     function Setup(ArmyHS: TArmyHS; Selection: Byte; Path: TMovepath; Mode: TArmyMoveMode): Boolean; override;
   end;
-
   { TArmyNegotiateMoveTE (instance size 56, VMT 5571C72C) }
   TArmyNegotiateMoveTE = class(TMoveArmyTE)
   public
     class function ClassID: Integer; override;
     function Validate: Boolean; override;
+    function ExecuteMove: TMoveStatus; override;
     function Animating: Boolean; override;
     function CanMoveNext: Boolean; override;
-    function ExecuteMove: TMoveStatus; override;
   end;
-
   { TArmyCombineMoveTE (instance size 56, VMT 5571C838) }
   TArmyCombineMoveTE = class(TMoveArmyTE)
   public
@@ -854,8 +862,8 @@
     function CanMoveNext: Boolean; override;
     procedure ShowCombineFailure(Reason: TAddUnitsResult);
   end;
-
   { TArmyCombatMoveTE (instance size 60, VMT 5571C9D4) }
+  TCombatMoveMode = (cmMoving, cmRequestingCombatType, cmSetupReady, cmCombatExecuted, cmCancelCombat, cmSetupHotseat, cmRestoringHotseat);  { ot=1 }
   { TArmyCombatMoveTE: $38 combat mode, $39 combat type, $3A ignore defenders; size $3C. }
   TArmyCombatMoveTE = class(TMoveArmyTE)
   public
@@ -881,7 +889,6 @@
     procedure ExecuteCombat;
     function ExecuteLastMove: TMoveStatus;
   end;
-
   { TCombatRestoreHotseatEventLog (instance size 28, VMT 5571CAD8) }
   { TCombatRestoreHotseatEventLog: $18 combat-move token; size $1C. }
   TCombatRestoreHotseatEventLog = class(TEventLog)
@@ -889,7 +896,10 @@
     FCombatMove: TArmyCombatMoveTE; { $18 }
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
   end;
-
+  TNegotiateOffer = (noOfferBribe, noForceOffer);  { ot=1 }
+  TNegotiateObject = (noHero, noCity, noArmy);  { ot=1 }
+  TNegotiateMode = set of (nmAttackOnReject, nmMoveOnAccept, nmPrisonerJoin); { ot=1 }
+  TNegotiateResult = (nrUnknown, nrAccept, nrReject);  { ot=1 }
   { TNegotiateTE (instance size $3C, VMT 5571CCFC).
     $10 Gold, $14 Offer, $15/$16/$17 X/Y/L, $18 ArmyID,
     $1C Player, $1D OwnerPlayer, $20 ArmyHS, $24 Object, $28 MovePoints,
@@ -925,7 +935,6 @@
     procedure Accept; virtual;  { +054 }
     procedure Reject; virtual;  { +058 }
   end;
-
   { TNegotiateRequestEventLog (instance size $54, VMT 5571CDCC).
     $3C/$3D/$3E X/Y/L, $40 MovePoints, $44 ArmyID, $48 Object,
     $4C/$50 Data1/Data2; inherited join fields $18..$3B. }
@@ -951,7 +960,6 @@
     function Reject(var ErrorText: string): Boolean; override;
     function CreateNegotiateTE: TNegotiateTE; virtual;  { +08C }
   end;
-
   { TGameOverTE (instance size 20, VMT 5571CEE8) }
   TGameOverTE = class(TTokenEvent)
   public
@@ -962,7 +970,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TSaveGameTE (instance size 20, VMT 5571CFA8) }
   { TSaveGameTE: instance size $14; $10 save filename. }
   TSaveGameTE = class(TTokenEvent)
@@ -972,7 +979,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TCheatTE (instance size 24, VMT 5571D07C) }
   TCheatTE = class(TTokenEvent)
   public
@@ -983,7 +989,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TDisbandUnitTE (instance size 24, VMT 5571D138) }
   { TDisbandUnitTE: $10 unit ID, $14 player; size $18. }
   TDisbandUnitTE = class(TTokenEvent)
@@ -995,8 +1000,8 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TCombatFlowControlTE (instance size 24, VMT 5571D2A8) }
+  TCombatFlowControlMode = set of (cfmSetAutoSwitch, cfmLockAIExecuter, cfmUnlockAIExecuter, cfmActivateTC, cfmEnableTurnTimer, cfmDisableTurnTimer); { ot=1 }
   { TCombatFlowControlTE: $10 flow mode, $14 player; size $18. }
   TCombatFlowControlTE = class(TTokenEvent)
   public
@@ -1007,7 +1012,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TTerminatePlayerTE (instance size 32, VMT 5571D37C) }
   TTerminatePlayerTE = class(TTokenEvent)
   public
@@ -1020,7 +1024,7 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
+  TFastCombatUnitState = set of (fsOutsideWall, fsWallSiegeObjectRegistered, fsVulnerable); { ot=1 }
   { TFastCombatUnit (instance size $64, VMT 5571D4BC). $5C round distance, $60 state. }
   TFastCombatUnit = class(TCombatUnit)
   public
@@ -1051,19 +1055,16 @@
     function CanCastWallSiegeSpell: Boolean;
     procedure UpdateWallSiegeObjectRegistration;
   end;
-
   { TFastCombatParty (instance size 28, VMT 5571D670) }
   TFastCombatParty = class(TCombatParty)
   public
   end;
-
   { TCombatObjectList (instance size 16, VMT 5571D738) }
   { TCombatObjectList: instance size $10; inherited $04 list, $08 count. }
   TCombatObjectList = class(TList)
   public
     function GetObject(Index: Integer): TCombatObject;
   end;
-
   { TFastCombat (instance size 80, VMT 5571D7BC) }
   { TFastCombat: instance size $50; $4C wall siege object count. }
   TFastCombat = class(TCombat)
@@ -1088,4 +1089,3 @@
     function ValidateWallBreaching: Boolean;
     procedure ExecuteCombatRound;
   end;
-

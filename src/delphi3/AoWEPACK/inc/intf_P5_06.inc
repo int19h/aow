@@ -1,4 +1,6 @@
 { Interface declaration run owned by P5. }
+  TAIPlayerProcessPhase = (appNone, appMain, appLoop);  { ot=1 }
+  TAIPlayerProcessPhases = set of TAIPlayerProcessPhase; { ot=1 }
   { TAIPlayerAction (instance size $14, VMT 55717458).
     $08 process cycles, $0C player control, $10 phase. }
   TAIPlayerAction = class(TEObject)
@@ -83,6 +85,8 @@
     function Process(Executer: TAIExecuter; TokenControlDone: Boolean): Boolean;
   end;
 
+  TProcessTimeMode = (ptmStatic, ptmDynamic);  { ot=1 }
+  TAIExecuterStatus = set of (aesEnabled, aesTokenLocked, aesExecuting); { ot=1 }
   { TAIExecuter (instance size $34, VMT 55717968).
     $08 cycles, $0C players, $10 current player, $14 player cycles, $18 status,
     $19 token done, $1A time mode, $1C time, $20 used time, $24 start,
@@ -120,6 +124,7 @@
     procedure Process;
   end;
 
+  TAIMoveControlStatus = (amsIdle, amsProcessing, amsDone, amsCanceled);  { ot=1 }
   { TAIMoveControlSettings: instance size $168, VMT 55717A78.
     $08 references, $0C player, $10..$18 source, $1C..$24 destination,
     $28 move table, $128 completion event, $130 transporter,
@@ -160,6 +165,7 @@
     procedure Setup(Army: TArmyHS; Selection: Byte; X, Y, L: Integer);
   end;
 
+  TAIMoveControlMode = (mcsCanMove, mcsTransporterCanMove);  { ot=1 }
   { TAIMoveControl: instance size $220; $08 status, $0C settings, $10 cycles,
     $14 army table, $114 transporter table, $214 multiple gaps, $215 mode,
     $218 search state, $21C path settings. }
@@ -215,6 +221,9 @@
     procedure SortOnMovePoints;
   end;
 
+  TMoveTargetFoundEvent = procedure(Target: TMoveTarget; var SearchDone: Boolean) of object;
+  TAIMoveTargetSelectorStatus = (atsIdle, atsSearching, atsDone, atsFailed, atsInvalidated);  { ot=1 }
+  TAIMoveTargetSelectorMode = set of (tsmCreateMovepaths); { ot=1 }
   { TAIMoveTargetSelector (instance size $250). $08 state, $0C targets,
     $14 settings, $1C buffer, $2C transporter movement table, $244 transporter, $24C control. }
   TAIMoveTargetSelector = class(TEObject)
@@ -253,6 +262,11 @@
     function Search(Control: TAIGroupControl): Boolean;
   end;
 
+  TAIMoveResult = (mrNone, mrSuccessfull, mrDone, mrFailed);  { ot=1 }
+  TAIMoveExecuterMode = set of (memAdjacent, memSimultaneous, memAttack); { ot=1 }
+  TAIMoveExecuterUnitStatus = (esIdle, esReady, esQueued, esMoving, esDone, esLost, esFailed);  { ot=1 }
+  TAIMoveExecuterUnitStatusSet = set of TAIMoveExecuterUnitStatus; { ot=1 }
+  TAIMoveExecuterTransportStatus = (mtsIdle, mtsBoarding, mtsTransporting, mtsArriving, mtsGuarding, mtsDumping, mtsDumped, mtsDone);  { ot=1 }
   { TAIMoveExecuterUnit: instance size $38; $08 unit, $0C ID, $10 location,
     $14 origin, $18 destination, $1C transporter ID, $20 transport status,
     $24..$30 transport points, $34 status, $35 move result. }
@@ -359,6 +373,8 @@
     procedure Reset;
   end;
 
+  TCreateMoveResult = (cmrOutOfMovePoints, cmrCannotMoveCloser, cmrDone, cmrFailed);  { ot=1 }
+  TCreateMoveMode = set of (cmmDontQueue, cmmSurround, cmmSurroundEx); { ot=1 }
   { TAIMoveExecuterControl: instance size $14; $08 move control, $0C executer, $10 state. }
   TAIMoveExecuterControl = class(TEObject)
   public
@@ -378,7 +394,7 @@
 
   { TDefaultMEC: instance size $14; inherited move control, executer and state. }
   TDefaultMEC = class(TAIMoveExecuterControl)
-  public
+  protected
     procedure CalculateMoves; override;
   end;
 
@@ -403,7 +419,6 @@
     function GetSlowestArmy: Integer;
     function GetAdjacent: Boolean;
   end;
-
   { TAdjacentMEC: instance size $1C; $14 meeting point, $18 adjacent armies. }
   TAdjacentMEC = class(TAIMoveExecuterControl)
   public
@@ -416,7 +431,6 @@
     function CalculateMeetingPoint: Integer;
     function ExecuteMeetingPointMove: Boolean;
   end;
-
   { TTransportMEC (instance size $18, VMT 55718CD0). $14 meeting point. }
   TTransportMEC = class(TAIMoveExecuterControl)
   public
@@ -429,10 +443,8 @@
     procedure UpdateTransportMeetingPoint;
     procedure CalculateTransportPathCallBack(Sender: TObject);
   end;
-
-
   TAIMoveExecuterControlClass = class of TAIMoveExecuterControl;
-
+  TAIMoveExecuterStatus = (mesIdle, mesBusy, mesFailed, mesDone, mesOutOfMovePoints, mesInvalidated);  { ot=1 }
   { TAIMoveExecuter (instance size $3C, VMT 55718E18).
     $08 destination, $0C control, $10 control queue, $14 moves, $18 units,
     $1C transporter, $20 move limit, $24 mode, $28 state, $2C status,
@@ -479,22 +491,19 @@
     procedure SetupTransporter;
     function ExecuteMove(X, Y, L: Shortint): Boolean;
   end;
-
   { TEndTurnAIPA (instance size 20, VMT 55718EDC) }
   TEndTurnAIPA = class(TAIPlayerAction)
   public
-    destructor Destroy; override;
     class function Priority: Integer; override;
     function Process: Boolean; override;
+    destructor Destroy; override;
   end;
-
   { TInitializeAIPA (instance size 20, VMT 55718FB4) }
   TInitializeAIPA = class(TAIPlayerAction)
   public
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;
-
   { TGroupControlAIPA (instance size $1C). $14 group cycles, $18 group control. }
   TGroupControlAIPA = class(TAIPlayerAction)
   public
@@ -507,7 +516,6 @@
     procedure ActivateGroupControl(Group: TAIGroup);
     procedure DeactivateGroupControl;
   end;
-
   { TGroupControlLoopAIPA (instance size $1C). $14 group cycles, $18 group control. }
   TGroupControlLoopAIPA = class(TAIPlayerAction)
   public
@@ -522,7 +530,6 @@
     procedure ActivateGroupControl(Group: TAIGroup);
     procedure DeactivateGroupControl;
   end;
-
   { TAIBudget (instance size $38, VMT 55719258).
     $08 priority, $0C/$10 required gold/mana, $14/$18 upkeep, $1C days,
     $20/$24 daily limits, $28/$2C daily requirements, $30/$34 gold/mana. }
@@ -548,27 +555,24 @@
     procedure Done; virtual; { $54 }
     procedure UpdateDayRequirements; virtual; { $58 }
   end;
-
   { TAISavingsBudget (instance size $38, VMT 55719320). Uses TAIBudget fields. }
   TAISavingsBudget = class(TAIBudget)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
   end;
-
   { TAITransporterBudget (instance size $38, VMT 557193F8). Uses TAIBudget fields. }
   TAITransporterBudget = class(TAIBudget)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
   end;
-
   { TAIBudgetList (instance size 12, VMT 557194D8) }
   TAIBudgetList = class(TENode)
   public
     function GetBudgets(Index: Integer): TAIBudget;
   end;
-
+  TBudgetExpenseMode = (bemBudget, bemBudgetThenPool, bemPoolThenBudget);  { ot=1 }
   { TAIBudgetManager (instance size $3C, VMT 55719628). $08 player, $0C budgets,
     $10..$1C income/reserve factors, $20/$24 production upkeep,
     $28/$2C available upkeep, $30/$34 pool, $38 savings budget. }
@@ -619,7 +623,6 @@
     function ExpenseMade(Gold, Mana: Integer): Boolean;
     function ReturnExpense(Gold, Mana: Integer): Boolean;
   end;
-
   { TBudgetManagerAIPA (instance size $14, VMT 557196F0). No new fields. }
   TBudgetManagerAIPA = class(TAIPlayerAction)
   public
@@ -628,7 +631,6 @@
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;
-
   { TAutoProduceAIPA (instance size $28, VMT 557197D4).
     $14 production index, $18 state, $1C gold upkeep, $20 mana upkeep, $24 productions. }
   TAutoProduceAIPA = class(TAIPlayerAction)
@@ -653,7 +655,6 @@
     function ProducingTransporter: Boolean;
     function ResearchingTransporter: Boolean;
   end;
-
   { TProcessEventlogAIPA (instance size $18, VMT 557198B4). $14 log index. }
   TProcessEventlogAIPA = class(TAIPlayerAction)
   public
@@ -663,4 +664,3 @@
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;
-

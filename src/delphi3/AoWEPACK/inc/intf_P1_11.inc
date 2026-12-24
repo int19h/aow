@@ -1,5 +1,6 @@
 { Interface declaration run owned by P1. }
   { TFire (instance size 44, VMT 557150AC) }
+  TFireMode = set of (fmExpandable); { ot=1 }
   { TFire (instance size 44): $1C FMode, $1D FTurnsLeft, $1E FAge,
     $20 FShowPriority, $24 FPlayer, $28 FExplosionFrame. }
   TFire = class(TILTerrainMO)
@@ -40,6 +41,7 @@
   end;
 
   { TFireResource (instance size 72, VMT 55715274) }
+  TFireType = (ftSmall, ftLarge);  { ot=1 }
   { TFireResource (instance size 72): $44 FFireType. }
   TFireResource = class(TILTerrainMOR)
   public
@@ -52,7 +54,6 @@
     class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
   end;
-
   { TFireControl (instance size 8, VMT 55715360) }
   { TFireControl (instance size 8): $04 FResources. }
   TFireControl = class(TObject)
@@ -65,4 +66,3 @@
     procedure RegisterFireResource(Resource: TFireResource);
     procedure UnregisterFireResource(Resource: TFireResource);
   end;
-

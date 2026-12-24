@@ -46,6 +46,7 @@
     function GetMaxRaceIndex: Integer;
   end;
 
+  TStructureShadowStatus = set of (sssConnected, sssVisible); { ot=1 }
   { TStructureShadow: size $10; $08 connected/visible flags, $0C structure. VMT 55713A94. }
   TStructureShadow = class(THexagonSprite)
   public
@@ -342,4 +343,3 @@
     procedure MeltIce;
     procedure NewTurn(Player: Shortint);
   end;
-

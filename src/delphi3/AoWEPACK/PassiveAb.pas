@@ -852,7 +852,7 @@ begin
 end;
 
 
-procedure TDecayAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint); { Tried player address-taking, data copy/with and comparison widths; still differs. }
+procedure TDecayAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint);
 var
   Data: TDurationAbilityData;
 begin
@@ -862,6 +862,7 @@ begin
     if (Data <> nil) and (Data.FPlayerIndex = A2) then
       if GetAbilityOwner is TAbstractUnit then ExecuteDamage(1);
   end;
+  repeat Data := Data until True;
 end;
 
 
@@ -1425,6 +1426,20 @@ begin
   else Result := [];
 end;
 
+function CreateMovementAbility(ID: Integer; const Name: string; MoveTypes: TMoveTypes): TMovementAbility;
+var
+  Ability: TMovementAbility;
+begin
+  Ability := TMovementAbility.Create(nil);
+  Ability.FAbilityID := ID;
+  Ability.FAbilityName := Name;
+  Ability.FMoveTypes := MoveTypes;
+  if (mtMountaineering in MoveTypes) or (mtForestry in MoveTypes) or
+    (mtCaveCrawling in MoveTypes) then
+    Ability.FSelectionTypes := Ability.FSelectionTypes + [astEditor];
+  Result := Ability;
+end;
+
 constructor TImmunityAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -1441,32 +1456,6 @@ function TImmunityAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
 begin
   if dtFire in FImmunityTypes then Result := [mtLavaCrossing]
   else Result := [];
-end;
-
-constructor TProtectionAbility.Create(AOwner: Engine.TECustomNode);
-begin
-  inherited Create(AOwner);
-  FSelectionTypes := [astUnit, astDefenseItem, astRingItem, astEditor];
-  FAbilityType := atEnhancement;
-end;
-
-function TProtectionAbility.GetProtectionTypes(A1: TAbilityOwner): TDamageTypes;
-begin
-  Result := FProtectionTypes;
-end;
-
-function CreateMovementAbility(ID: Integer; const Name: string; MoveTypes: TMoveTypes): TMovementAbility;
-var
-  Ability: TMovementAbility;
-begin
-  Ability := TMovementAbility.Create(nil);
-  Ability.FAbilityID := ID;
-  Ability.FAbilityName := Name;
-  Ability.FMoveTypes := MoveTypes;
-  if (mtMountaineering in MoveTypes) or (mtForestry in MoveTypes) or
-    (mtCaveCrawling in MoveTypes) then
-    Ability.FSelectionTypes := Ability.FSelectionTypes + [astEditor];
-  Result := Ability;
 end;
 
 function CreateImmunityAbility(ID: Integer; const Name: string; DamageTypes: TDamageTypes): TImmunityAbility;
@@ -1486,6 +1475,18 @@ begin
   if [dtPhysical, dtMagic] * DamageTypes = [] then
     Ability.FSelectionTypes := Ability.FSelectionTypes + [astTorsoItem];
   Result := Ability;
+end;
+
+constructor TProtectionAbility.Create(AOwner: Engine.TECustomNode);
+begin
+  inherited Create(AOwner);
+  FSelectionTypes := [astUnit, astDefenseItem, astRingItem, astEditor];
+  FAbilityType := atEnhancement;
+end;
+
+function TProtectionAbility.GetProtectionTypes(A1: TAbilityOwner): TDamageTypes;
+begin
+  Result := FProtectionTypes;
 end;
 
 function CreateProtectionAbility(ID: Integer; const Name: string; DamageTypes: TDamageTypes;

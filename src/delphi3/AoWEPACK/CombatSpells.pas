@@ -509,14 +509,14 @@ begin
   Stream.rwInteger(FSpellID, 24);
 end;
 
-procedure TExclusiveCombatSpellCA.Execute(A1: TCombat); { Tried combat casts, named combat/source copies and with; still differs. }
+procedure TExclusiveCombatSpellCA.Execute(A1: TCombat);
+
 var
-  Source: TCombatObject;
+  Source: TCombatUnit;
 begin
-  with A1 do
-  if (FManaCost <> 0) and (cExecuting in FStatus) then
+  if (FManaCost <> 0) and (cExecuting in A1.FStatus) then
   begin
-    Source := FCombatData.FindID(FSourceID);
+    Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
     AoWHSSet.FSpellControl.GetSpell(FSpellID).CombatCastingDone(Source, FManaCost);
   end;
 end;
@@ -690,10 +690,11 @@ begin
   A3.TargetCost := 0;
 end;
 
-procedure TCombatSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); { Tried target, defense and damage-set address-taking; still differs. }
+procedure TCombatSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+
 var
-  DamageTypes, Protection, Immunity: TDamageTypes;
   Count, I, Distance: Integer;
+  DamageTypes, Protection, Immunity: TDamageTypes;
   Other: TCombatObject;
   Combat: TFastCombat;
   Damage, Defense: Integer;
@@ -728,8 +729,8 @@ begin
         for I := Combat.FSides[GetSide].GetCount - 1 downto 0 do
         begin
           Other := Combat.FSides[GetSide].GetObjects(I);
-          if (A2 <> Other) and Other.GetEnabled and
-            (Other.FPosition shr 4 = FPosition shr 4) and
+          if (A2 <> Other) and Other.GetEnabled then
+            if (Other.FPosition shr 4 = FPosition shr 4) and
             (Other.fcRoundDistance <= Distance) and
             (DamageTypes - Other.GetImmunityTypes <> []) then Inc(Count);
         end;

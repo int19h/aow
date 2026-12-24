@@ -39,6 +39,7 @@
     function FindItemTypeGFX(ItemType: TItemType): Integer;
   end;
 
+  TItemTokenEventMode = (itmUse);  { ot=1 }
   { TItemTE (instance size $1C): $10 item ID, $14 action, $18 hero ID. }
   TItemTE = class(TTokenEvent)
   public
@@ -51,6 +52,7 @@
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
 
+  TItemStatus = set of (isActivated, isRegistered, isReadonly); { ot=1 }
   { TItem (instance size $4C): $14 ID, $18 owner name, $1C status, $20 references,
     $24 library ID, $28 library name, $2C value, $30 name, $34 type, $38 spell ID,
     $3C description, $40 graphics index, $44 hidden, $45 availability,
@@ -60,14 +62,14 @@
     FItemID: Integer; { $14 }
     FOwnerName: string; { $18 }
     FStatus: TItemStatus; { $1C }
-    F_Item_1D: array[0..2] of Byte;
+    { $1D: 3 alignment bytes }
     FRefCount: Integer; { $20 }
     FLibraryID: Integer; { $24 }
     FLibraryName: string; { $28 }
     FObtainValue: Integer; { $2C }
     FName: string; { $30 }
     FItemType: TItemType;  { $34 }
-    F_Item_35: array[0..2] of Byte;
+    { $35: 3 alignment bytes }
     FSpellID: Integer; { $38 }
     FDescription: TStringList; { $3C }
     FItemGFXIndex: Integer; { $40 }
@@ -77,7 +79,10 @@
     FDefense: Shortint;  { $47 }
     FDamage: Shortint;  { $48 }
     FResistance: Shortint;  { $49 }
-    F_Item_4A: array[0..1] of Byte;
+    { $4A: 2 alignment bytes }
+    procedure GetLocation(var X, Y, L: Shortint);
+    function GetCampaignTransferPoints: Integer;
+    function GetImage: TLibraryImage;
     destructor Destroy; override;
     procedure SetOwner(AOwner: Engine.TECustomNode); override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
@@ -93,18 +98,15 @@
     function CanUse(Hero: THero; var Reason: string): Boolean; virtual; { $09C }
     function Use(Hero: THero): Boolean; virtual; { $0A0 }
     function ExecuteUse(Hero: THero): Boolean; virtual; { $A4 }
-    procedure Show(X, Y: Integer; const Surface: TSurfaceDesc); virtual; { $A8 }
-    procedure Activate; virtual;  { +0AC draft }
-    procedure Deactivate; virtual;  { +0B0 draft }
-    procedure GetLocation(var X, Y, L: Shortint);
-    function GetCampaignTransferPoints: Integer;
-    function GetImage: TLibraryImage;
     function GetLibraryItem: Boolean;
     function GetLibraryName: string;
     procedure UpdateFromLibrary;  { draft }
     procedure SetItemGFXIndex(A1: Integer);  { draft }
     procedure SetItemType(Value: TItemType);
     function GetObtainValue: Integer;
+    procedure Show(X, Y: Integer; const Surface: TSurfaceDesc); virtual; { $A8 }
+    procedure Activate; virtual;  { +0AC draft }
+    procedure Deactivate; virtual;  { +0B0 draft }
     function PlaceOnMap(Map: TAbstractAoWHSMap; X, Y, L: Shortint): Boolean;
     procedure EditDropMsg(var Msg: TItemDropMsg);
   end;
@@ -165,7 +167,7 @@
     function CreateLibrary(const Name: string): TItemLibrary;
     procedure DeleteLibrary(Index: Integer);
   end;
-
+  TItemControlStatus = set of (icsActivated); { ot=1 }
   { TItemControl (instance size $20): $08 items, $0C change events,
     $10 update lock, $14 item change events, $18 last ID, $1C status. }
   TItemControl = class(TEObject)
@@ -197,14 +199,13 @@
     procedure Activate;
     procedure Deactivate;
   end;
-
   { TItemHSList (instance size $18): inherited $08 children, $0C update lock, $10 change event. }
   TItemHSList = class(TItemList)
   public
     procedure SetOwner(AOwner: Engine.TECustomNode); override;
     procedure GetLocation(var X, Y, L: Shortint); override;
   end;
-
+  TItemGenerateMode = (igUserDefined, igLow, igAverage, igHigh, igRandom);  { ot=1 }
   { TItemHS (instance size $14): $0C items, $10 generation mode. }
   TItemHS = class(TSingleHS)
   public
@@ -227,4 +228,3 @@
     procedure ItemsChanged(Sender: TObject);
     procedure GenerateItems;
   end;
-

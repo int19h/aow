@@ -790,7 +790,7 @@ begin
 end;
 
 
-function TUnitHS.PlaceHX(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean; { Tried addressable result with untyped field pointer; addressable result and deferred typed field cast; still differs. }
+function TUnitHS.PlaceHX(Map: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   Field: TMapField;
   Success: Boolean;

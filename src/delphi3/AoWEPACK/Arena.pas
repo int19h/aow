@@ -113,11 +113,11 @@ begin
   else Result := -1;
 end;
 
-procedure TArena.ExecuteTrainUnit(AUnit: TAbstractUnit); { Unmatched: tried Pointer identity assignment to unit; Pointer cast branch receivers; explicit incoming unit local. }
+procedure TArena.ExecuteTrainUnit(AUnit: TAbstractUnit);
 begin
   if AUnit is THero then
   begin
-    with THero(AUnit) do
+    with TAbstractUnit(AUnit) do
     begin
       SetExperience(GetNextLevelExperience);
       Changed;
@@ -125,7 +125,7 @@ begin
     Exit;
   end;
   if AUnit is TUnit then
-    with TUnit(AUnit) do
+    with TAbstractUnit(AUnit) do
     begin
       SetExperience(GetNextLevelExperience);
       Changed;

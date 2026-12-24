@@ -8,7 +8,7 @@ interface
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine;
 
-const ID_AOWAPP: TGUID = '{3205D060-4FF5-11D3-811F-0050042E6D24}'; type
+const ID_AOWAPP: TGUID = '{3205D060-4FF5-11D3-811F-0050042E6D24}'; resourcestring AgeOfWondersMapStr = 'Age Of Wonders Map'; type
   TAoWRegistry = class;
 
   TDetailLevel = (dtlLow, dtlNormal, dtlHigh);  { ot=1 }
@@ -120,8 +120,8 @@ function ValidAoWCD(Drive: Char): Boolean;
 function AoWCDInserted: Boolean;
 function GuaranteeAoWCD(const FirstMessage, RetryMessage: string): Boolean;
 
-resourcestring
-  AgeOfWondersMapStr = 'Age Of Wonders Map';
+
+
 
 implementation
 

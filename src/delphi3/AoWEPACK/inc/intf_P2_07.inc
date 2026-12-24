@@ -8,6 +8,7 @@
     function ExecuteAI: Boolean;
   end;
 
+  THeroJoinMode = (hjmEmerged, hjmResurrected);  { ot=1 }
   { THeroEmergeEventLog (instance size 44, VMT 55711ED8): +18 FUnitID; +1C FDay;
     +20 FText; +24 FMode; +28 FLocationName. }
   THeroEmergeEventLog = class(TEventLog)
@@ -247,6 +248,8 @@
     procedure ClearSpheres;
   end;
 
+  THeroSortMode = (smName, smLevel);  { ot=1 }
+  THeroesUpdatedEvent = procedure(HeroList: THeroList) of object;
   { THeroList (instance size 12, VMT 557124C8) }
   THeroList = class(TEReferenceNode)
   public
@@ -397,7 +400,9 @@
     function GetUnitType: TUnitType; override;
     procedure SetWallType(Value: TWallType);
   end;
-
+  TArmyStatus = set of (asActivated, asUnfogEnabled, asSelected, asConcealed, asFullyConcealed, asShowCrown); { ot=1 }
+  TAddUnitsResult = (arOK, arInvalidMoveType, arTooManyUnits, arMultipleTransporters);  { ot=1 }
+  TArmyMode = set of (amFixedBehavior, amAIMoveDone, amMoving, amDisableTerrainValidation); { ot=1 }
   { TArmyID (instance size 20, VMT 55712FF4): +08 FUnitIDs; +0C FPlayer; +10 FX, FY, FL. }
   TArmyID = class(TEObject)
   public
@@ -413,7 +418,7 @@
     function Valid: Boolean;
     function RetrieveArmy(var ArmyHS: TArmyHS; var Selection: Byte): Boolean;
   end;
-
+  TArmyUserMode = set of (aumGuard, aumTurnDone); { ot=1 }
   { TArmy (instance size 44, VMT 557130EC): +10 FStatus; +11 FMode; +12 FPlayer;
     +13..15 location; +16 FIndependentRelation; +17 FUnfogRange; +18 FUpkeep; +1C FOnUpdate;
     +24 FOldAIBehavior; +25..27 destination; +28 FUserMode;
@@ -553,7 +558,6 @@
     procedure ResetMoveDone;
     function CanCombine(Army: TArmy; Selection: Byte): Boolean;
   end;
-
   { TArmyView (instance size 96, VMT 55713210): +2C FUnitConcealment;
     +3C FConcealedForPlayers; +40 FMoraleValues. }
   TArmyView = class(TArmy)
@@ -572,7 +576,7 @@
     procedure SetConcealedForPlayer(Player: Shortint; Value: Boolean);
     procedure SetUnitConcealedForPlayer(Index: Integer; Player: Shortint; Value: Boolean);
   end;
-
+  TArmyPlaceMode = set of (apSafe, apScanArea, apEnableOwnPlayerLocation); { ot=1 }
   { TArmyHS (instance size $24, VMT 557133A0): $1C FArmy; $20 FUnitIndex;
     $21 FUnitYOffset; $22 FMoveSteps. }
   TArmyHS = class(TUnitHS)
@@ -619,13 +623,11 @@
     procedure ShowEnchantments(X, Y: Integer; const SurfaceDesc: TSurfaceDesc);
     function PlaceEx(X, Y, L: Shortint; Mode: TArmyPlaceMode): Boolean;
   end;
-
   { TArmyHSList (instance size 20, VMT 5571352C) }
   TArmyHSList = class(TEChangeNotifyEventList)
   public
     function GetArmyHS(Index: Integer): TArmyHS;
   end;
-
   { TArmyEventLog (instance size 52, VMT 55713628): +18 FArmyView; +1C FArmyText;
     +20 FArmyMessages; +24 FArmyIcon; +28 FDamageValues; +2C FDamageTypes; +30 FGameOver. }
   TArmyEventLog = class(TEventLog)
@@ -651,7 +653,6 @@
     function PartyDestroyed: Boolean;
     procedure ValidateGameOver;
   end;
-
   { TArmyInfoEventLog (instance size 52, VMT 55713724): +18 FArmyView; +1C FSelection;
     +20 FMessages; +24 FTitle; +28 FText; +2C FDescription; +30 FTriggers. }
   TArmyInfoEventLog = class(TEventLog)
@@ -674,4 +675,3 @@
     procedure ViewLocation; override;
     procedure SetArmyView(Value: TArmyView);
   end;
-

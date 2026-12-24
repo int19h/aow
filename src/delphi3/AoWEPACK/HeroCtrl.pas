@@ -86,18 +86,6 @@ type
 function ItemAt(List: TItemList; Index: Integer): TItem; assembler;
 asm mov ecx,[eax]; jmp dword ptr [ecx+$8C] end;
 
-function HeroControlCompareName(A, B: Integer): Integer;
-begin
-  Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
-    PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
-end;
-function HeroControlCompareLevel(A, B: Integer): Integer;
-begin
-  Result := THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A).GetLevel -
-    THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B).GetLevel;
-  if Result = 0 then Result := HeroControlCompareName(A, B);
-end;
-
 constructor THeroControlGrid.Create(AOwner: Classes.TComponent);
 begin
   inherited Create(AOwner);
@@ -190,6 +178,21 @@ begin
   end;
 end;
 
+function HeroControlCompareName(A, B: Integer): Integer;
+begin
+  Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
+    PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
+end;
+
+function HeroControlCompareLevel(A, B: Integer): Integer;
+begin
+  Result := THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A).GetLevel -
+    THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B).GetLevel;
+  if Result = 0 then
+    Result := CompareText(PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(A))^.Name,
+      PHeroView(THeroControl(TRawView(Pointer(AoWHSMap)^).Fields[$F8 div 4]).GetHero(B))^.Name);
+end;
+
 procedure THeroControlGrid.Unselect;
 begin
   SelectionEnabled := False;
@@ -201,6 +204,7 @@ var
   I: Integer;
   Hero: THero;
   Map: TAoWHSMap; MapAddress: Pointer;
+
 begin
   FIndices.Clear;
   { Cache the guarded map; the unused address and copy preserve allocation. }
@@ -213,8 +217,8 @@ begin
           if not FUnplacedOnly or (Hero.Owner = nil) then FIndices.Add(I);
     end;
     end; case Byte(FSort) of
-    0: FIndices.Sort(HeroControlCompareName);
-    1: FIndices.Sort(HeroControlCompareLevel);
+    0: FIndices.Sort(@HeroControlCompareName);
+    1: FIndices.Sort(@HeroControlCompareLevel);
   end;
   Count := FIndices.Count;
   Invalidate;
@@ -374,7 +378,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [THeroControlGrid]); end;
+begin RegisterComponents('AoWEngine', [THeroControlGrid]); end;
 
 
 initialization

@@ -67,9 +67,9 @@ type
   { TFlagMessageEventResource (instance size 52, VMT 557D0D9C): no additional fields. }
   TFlagMessageEventResource = class(TFlagEventResource)
   public
-    class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
   end;
 
   { TTutorialMessageEvent (instance size 28, VMT 557D0EA0): +$18 FMessage. }
@@ -86,9 +86,9 @@ type
   { TTutorialMessageEventResource (instance size 52, VMT 557D104C): no additional fields. }
   TTutorialMessageEventResource = class(TFlagEventResource)
   public
-    class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
   end;
 
 procedure RegisterFlagEvents(AEngine: TEngine);

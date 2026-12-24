@@ -1,4 +1,9 @@
 { Interface declaration run owned by P1. }
+  TTargetSelectionStatus = set of (tsActivated, tsVisible); { ot=1 }
+  TTargetSelectionMode = set of (tmOwnerDraw, tmFixedLevel, tmValidateDistance, tmExternalFloater); { ot=1 }
+  TShowTargetSelectionEvent = procedure(TargetSelection: TTargetSelectionControl; HN: Integer; Xs: Integer; Ys: Integer; const SurfaceDesc: TSurfaceDesc) of object;
+  TValidateTargetEvent = procedure(TargetSelection: TTargetSelectionControl; Xt: Shortint; Yt: Shortint; Lt: Shortint; var Valid: Boolean) of object;
+  TTargetSelectionChange = (tscNone, tscActivated, tscSelected, tscDeactivated);  { ot=1 }
   { TTargetSelectionControl (instance size 92, VMT 5570E03C) }
   TTargetSelectionControl = class(TObject)
   public
@@ -43,6 +48,7 @@
     { TNotifyEvent target passed directly at 55774D17. }
   end;
 
+  TAoWHSMapKeyboardMode = (kmDefault, kmCheat);  { ot=1 }
   { TAoWHSMapKeyboard: size $14; $08 cheat text, $0C mode, $10 lock count. VMT 5570E11C. }
   TAoWHSMapKeyboard = class(TEObject)
   public
@@ -56,6 +62,7 @@
     procedure RunDefaultTest;
   end;
 
+  TRectangleSelectEvent = procedure(const SelectionRect: TRect) of object;
   { TAbstractAoWHSMapMouse: size $50; $3C selection rectangle, $4C events. VMT 5570E22C. }
   TAbstractAoWHSMapMouse = class(THSMapMouse)
   public
@@ -72,31 +79,20 @@
     procedure UpdateRectangleSelection(A1: Integer; A2: Integer);
     procedure StopRectangleSelection(A1: Integer; A2: Integer);
   end;
-
   { TAoWHSMapMouse: size $50; no additional fields. VMT 5570E2DC. }
   TAoWHSMapMouse = class(TAbstractAoWHSMapMouse)
   public
-    function GetCursor: Integer; override;
-    procedure Down(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
+  protected function GetCursor: Integer; override;
+  public procedure Down(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
     procedure Up(Button: Controls.TMouseButton; Shift: Classes.TShiftState; X, Y: Integer); override;
     procedure Move(Shift: Classes.TShiftState; X, Y: Integer); override;
     procedure DblClick; override;
   end;
-
   { TAbstractAoWHSMap (instance size 216, VMT 5570E37C) }
   { TAbstractAoWHSMap: size $D8; $A4/$A5 current/seated player, $A8 message events,
     $AC message text, $B0 message frame, $B4 FPS, $B8 map-event lock, $BC map events,
     $C0 scanner events, $C4 scanner lock, $C8/$C9 fog/exploration, $CC/$D0 selectors,
     $D6 selector visibility. }
-  TMapAreaInfo = record
-    Bounds: TRect;
-    Level: Integer;
-    MapLevel: TMapLevel;
-  end; TMapChangedInfo = TMapAreaInfo;
-  TShowMessageInfo = record
-    Text: string;
-    Color: TColor;
-  end;
   TAbstractAoWHSMap = class(THSMap)
   public
     FCurrentPlayer: Shortint;  { $A4 }
@@ -167,7 +163,15 @@
     procedure DrawSelectionRect(XhpSurf, YhpSurf: Integer; const R: TRect; const SurfaceDesc: TSurfaceDesc);
     { conflict: procedure DrawSelectionRect(X, Y: Integer; const R: TRect; const SD: TSurfaceDesc); }
   end;
-
+  TMapAreaInfo = record
+    Bounds: TRect;
+    Level: Integer;
+    MapLevel: TMapLevel;
+  end; TMapChangedInfo = TMapAreaInfo;
+  TShowMessageInfo = record
+    Text: string;
+    Color: TColor;
+  end;
   { TAbstractAoWCombatMap: size $E0; $D8/$DC combat event lists. VMT 5570E548. }
   TAbstractAoWCombatMap = class(TAbstractAoWHSMap)
   public
@@ -176,7 +180,6 @@
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
-
   { TTutorialControl (instance size 12, VMT 5570E6E4) }
   { TTutorialControl: size $0C; +$08 list of shown message IDs. }
   TTutorialControl = class(TEObject)
@@ -187,14 +190,12 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure ShowMessage(ID: Integer; Immediate, OnceOnly: Boolean);
   end;
-
   { TStartupSongList: instance size $10; inherited $08 Songs, $0C SongNames. VMT 5570E7AC. }
   TStartupSongList = class(TSonglist)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure OriginalSongsChanged(Sender: TObject);
   end;
-
   { TAoWHSMap: size $41C; $E4 map name, $F8 heroes, $139 game mode, $13A stream mode,
     $148 fixed leaders, $14B allied victory, $158 day limit, $16C turn order,
     $19C/$1A0 day/turn events, $1D8 event-log locks, $1E8 diplomacy events,
@@ -451,4 +452,3 @@
     procedure UpdateEffects;  { draft }
     function AddEffect(EffectType: TworldFXType): TWorldFXHS; { 557ED3A5 }
   end;
-

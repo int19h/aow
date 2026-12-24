@@ -277,7 +277,7 @@ begin
 end;
 
 procedure Register;
-begin RegisterComponents('AoW', [TItemGrid]); end;
+begin RegisterComponents('AoWEngine', [TItemGrid]); end;
 
 
 initialization

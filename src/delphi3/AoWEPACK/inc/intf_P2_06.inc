@@ -1,4 +1,5 @@
 { Interface declaration run owned by P2. }
+  THeroItemPosition = (ipAttackSlot, ipHeadSlot, ipDefenseSlot, ipLeftRingSlot, ipTorsoSlot, ipRightRingSlot, ipInventorySlot1, ipInventorySlot2, ipInventorySlot3, ipInventorySlot4, ipInventorySlot5, ipInventorySlot6, ipInventorySlot7, ipInventorySlot8, ipGround, ipNone);  { ot=1 }
   { THeroInventory (instance size 24, VMT 5571162C): inherited +04 FOwner is the hero;
     +08 FChildren holds inventory slots. }
   THeroInventory = class(TItemList)
@@ -43,6 +44,9 @@
     function PlaceItem(Item: TItem; Position: THeroItemPosition): Boolean;
   end;
 
+  THeroStatus = set of (hsDied); { ot=1 }
+  THeroMode = set of (hmUpdatingFromLibrary, hmSkipLibraryUpdate); { ot=1 }
+  THeroUpdateMode = (hmPlaceItem, hmSwapItem, hmStartCasting, hmCancelCasting);  { ot=1 }
   { THeroUpgradeTE (instance size 32, VMT 55711920): +10 FUnitID; +14 FPlayer;
     +15..1A statistic upgrades; +1C FAbilities. }
   THeroUpgradeTE = class(TTokenEvent)
@@ -64,7 +68,6 @@
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
     procedure Setup(Hero: THero);
   end;
-
   { THeroUpdateTE (instance size 32, VMT 557119E8): +10 FUnitID;
     +14 FMode; +18 FItemID (also spell ID); +1C FParameter. }
   THeroUpdateTE = class(TTokenEvent)
@@ -78,7 +81,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { THeroPowerSource (instance size 12, VMT 55711AAC): +08 FHero. }
   THeroPowerSource = class(TPowerSource)
   public
@@ -88,7 +90,6 @@
     procedure GetLocation(var A1, A2, A3: Shortint); override;
     procedure Select; override;
   end;
-
   { THeroUpgradeEventLog (instance size 36, VMT 55711B88): +18 FUnitID;
     +1C FOldLevel; +1D FNewLevel; +20 FDay. }
   THeroUpgradeEventLog = class(TEventLog)
@@ -104,4 +105,3 @@
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure ViewLocation; override;
   end;
-

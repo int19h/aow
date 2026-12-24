@@ -23,9 +23,6 @@ type
   TAnarchy = class;
   TAnimateRuins = class;
 
-  TCityTargetMode = set of (ctmOwn, ctmEnemy, ctmSkipSource, ctmRazed); { ot=1 }
-  TCityEnchantmentCastSpellSituation = set of (ccsLeaderInCity, ccs4HexCity, ccs3HexCity); { ot=1 }
-
   { TCityTargetSpellTE (instance size 40, VMT 557AF390):
     $20 packed target coordinates; $24 target owner. }
   TCityTargetSpellTE = class(TSpellTE)
@@ -39,6 +36,8 @@ type
     procedure SetLocation(X, Y, L: Shortint);
     function GetSelectedCity: TCity;
   end;
+
+  TCityTargetMode = set of (ctmOwn, ctmEnemy, ctmSkipSource, ctmRazed); { ot=1 }
 
   { TCityTargetSpell (instance size 60, VMT 557AF4C8):
     $34 source unit ID; $38 city target modes. }
@@ -87,6 +86,8 @@ type
   public
     class function ClassID: Integer; override;
   end;
+
+  TCityEnchantmentCastSpellSituation = set of (ccsLeaderInCity, ccs4HexCity, ccs3HexCity); { ot=1 }
 
   { TCityEnchantmentSpell (instance size 80, VMT 557AF958): $3C enchantment ID,
     $40 enchantment setting, $44 AI priority, $48 AI budget, $4C AI cast situations. }
@@ -212,7 +213,8 @@ begin
   FSpellType := stGlobal;
 end;
 
-procedure TCityTargetSpell.PlayDefaultCityEffects(Source: TAbstractUnit; TargetCity: TCity); { Unmatched: tried swap walk and animation declaration order. }
+procedure TCityTargetSpell.PlayDefaultCityEffects(Source: TAbstractUnit; TargetCity: TCity);
+
 var
   Level: TMapLevel;
   A: TImageSequenceAnimation;
@@ -225,9 +227,8 @@ begin
   while Walk.HN < TStructureResource(TargetCity.Resource).TerrainList.Count do
   begin
     if (Walk.X >= 0) and (Walk.Y >= 0) and
-      (Walk.X < Level.Width) and (Walk.Y < Level.Height) and
-      TStructureResource(TargetCity.Resource).TerrainList.Used[Walk.HN] then
-      if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or
+      (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
+      if TStructureResource(TargetCity.Resource).TerrainList.Used[Walk.HN] then if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or
         AoWHSMap.TerrainVisible(Walk.X, Walk.Y, TargetCity.GetLhx, 0) { Original passes the city layer before the radius. } then
       begin
         A := TImageSequenceAnimation.Create(nil);
@@ -663,9 +664,9 @@ begin
   FEnchantmentSpellID := 50;
 end;
 
-procedure TFountainOfLife.ShowFountain(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc); { Unmatched: tried reorder coordinates and particle locals. }
+procedure TFountainOfLife.ShowFountain(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
 var
-  I, DX, VY, Offset, CY, CX, VX, T, DY: Integer;
+  I, DX, VY, Offset, CX, CY, VX, T, DY, Start: Integer;
 begin
   HXtoHP(Animation.FTag and $FF, Animation.FTag shr 8, CX, CY);
   CX := CX + 10 - X;
@@ -676,10 +677,10 @@ begin
     VX := Random(100) - 50;
     VY := Random(5) + 7;
     Offset := Round(VX * 0.1);
-    T := Random(30);
-    if (T < Animation.FFrameCounter) and (Animation.FFrameCounter - T < 90) then
+    Start := Random(30);
+    if (Start < Animation.FFrameCounter) and (Animation.FFrameCounter - Start < 90) then
     begin
-      T := (Animation.FFrameCounter - T) mod 30;
+      T := (Animation.FFrameCounter - Start) mod 30;
       DX := Round(T * VX / 30);
       DY := VY * T - Round(T * 0.25 * T);
       if T > 0 then
@@ -864,12 +865,12 @@ begin
   else Result := True;
 end;
 
-procedure TAnarchy.ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc); { Unmatched: tried direct sequence receiver and uncast inherited frame field; stage sequence before reading frame counter; stage frame counter before sequence call (5 variants total). }
+procedure TAnarchy.ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
+var Index: Integer;
 begin
-  with TImageSequenceAnimation(Animation) do
-    if (FImageSequence.GetUnloopedFrameIndex(FFrameCounter) = 0) and
-      (Ord(AoWEngine.FAnimationDetail) <> 0) then
-      Sound.PlaySample(ExplosionSFX[Random(2)]);
+  Index := TImageSequenceAnimation(Animation).FImageSequence.GetUnloopedFrameIndex(Animation.FFrameCounter);
+  if (Index = 0) and (Ord(AoWEngine.FAnimationDetail) <> 0) then
+    Sound.PlaySample(ExplosionSFX[Random(2)]);
 end;
 
 function TAnarchy.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
@@ -927,12 +928,12 @@ begin
   Result := Result and TargetCity.GetRazed;
 end;
 
-procedure TAnimateRuins.ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc); { Unmatched: tried direct sequence receiver and uncast inherited frame field; stage sequence before reading frame counter; stage frame counter before sequence call (5 variants total). }
+procedure TAnimateRuins.ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
+var Index: Integer;
 begin
-  with TImageSequenceAnimation(Animation) do
-    if (FImageSequence.GetUnloopedFrameIndex(FFrameCounter) = 0) and
-      (Ord(AoWEngine.FAnimationDetail) <> 0) then
-      Sound.PlaySample(ExplosionSFX[Random(2)]);
+  Index := TImageSequenceAnimation(Animation).FImageSequence.GetUnloopedFrameIndex(Animation.FFrameCounter);
+  if (Index = 0) and (Ord(AoWEngine.FAnimationDetail) <> 0) then
+    Sound.PlaySample(ExplosionSFX[Random(2)]);
 end;
 
 function TAnimateRuins.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;

@@ -53,6 +53,7 @@
     function IndexOf(ID, Parameter, GroupID: Integer): Integer;
   end;
 
+  TProductionControlStatus = (pcsIdle, pcsWaiting, pcsProducing);  { ot=1 }
   { TProductionSettings: size $2C; $08/$0C costs, $10 turns left, $14/$18 upkeep,
     $1C turns total, $1D player, $20 group, $24 unit, $28 unit production. VMT 5570A4B4. }
   TProductionSettings = class(TEObject)
@@ -82,6 +83,7 @@
     class function ClassID: Integer; override;
   end;
 
+  TProductionUpdateMode = (umProduce, umResearch, umCancel);  { ot=1 }
   { TProductionTE: size $28; $10..$13 location/player, $14 command, $18 item,
     $1C queue, $20 index, $24 reserved. VMT 5570A6C0. }
   TProductionTE = class(TTokenEvent)
@@ -174,10 +176,8 @@
     procedure ProductionDone;
     function FindOptimalResearchProduction(Predictor: TCombatPredictor; Gold: Integer): Integer;
   end;
-
   { TProductionControlList: size $10; inherited $04 item array. VMT 5570A8FC. }
   TProductionControlList = class(TList)
   public
     function GetPC(Index: Integer): TProductionControl;
   end;
-

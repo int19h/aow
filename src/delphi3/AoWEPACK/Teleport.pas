@@ -197,14 +197,21 @@ begin
     not (tmRazed in FState) and (FDestinationX > 0);
 end;
 
-function TTeleport.Teleport(Player: Shortint): Boolean; { Unmatched: tried make player parameter addressable. }
+
+
+
+
+
+
+function TTeleport.Teleport(Player: Shortint): Boolean;
 var
+  D: Pointer;
   ArmyHS: TArmyHS;
   Path: TMovepath;
   Field: TAoWMapField;
   Event: TTokenEvent;
-  MessageText: string;
 begin
+  D := @Player;
   if CanTeleport(Player) then
   begin
     ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
@@ -245,9 +252,8 @@ begin
       end
       else
       begin
-        MessageText := SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
-          [TranslateRStr(RaceNamesPluralRStr[TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Field.GetPlayer).FPlayerRace])]);
-        TAbstractAoWHSMap(AoWE.AoWHSMap).ShowMessage(MessageText);
+        AoWE.AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
+          [TranslateRStr(RaceNamesPluralRStr[TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Field.GetPlayer).FPlayerRace])]));
         Result := False;
       end;
       { Original frees the path only on normal completion. }
@@ -257,7 +263,6 @@ begin
   end
   else Result := False;
 end;
-
 function TTeleport.ValidateMap(A1: TStrings): Boolean;
 begin
   if (FDestinationX = 0) or (FDestinationY = 0) then
@@ -268,7 +273,6 @@ begin
   else Result := True;
 
 end;
-
 constructor TTeleportResource.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -289,9 +293,6 @@ begin Result := $20104; end;
 
 procedure RegisterTeleport(AEngine: TEngine);
 begin AEngine.RegisterEClasses([TTeleport, TTeleportResource]); end;
-
-
 initialization
 finalization
-
 end.

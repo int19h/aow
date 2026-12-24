@@ -47,8 +47,8 @@ type
   { TPoisonPlantResource (instance size 68, VMT 557C3C68) }
   TPoisonPlantResource = class(TILTerrainMOR)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
@@ -305,16 +305,18 @@ begin
   Result := $21305;
 end;
 
-procedure TPoisonPlantSpellTE.CreatePoisonPlant(Source: TAbstractUnit); { Unmatched: tried reinterpret walk record in with scope. }
+procedure TPoisonPlantSpellTE.CreatePoisonPlant(Source: TAbstractUnit);
 var
+  D: Pointer;
+  Twinkle: TTwinkleAnimation;
   Level: TMapLevel;
   Walk: THNWalkData;
   Resource: TPoisonPlantResource;
   MapF: TAoWMapField;
   Plant: TPoisonPlant;
   Animation: TImageSequenceAnimation;
-  Twinkle: TTwinkleAnimation;
 begin
+  D := @Plant;
   with Walk do
   begin
     Level := AoWHSMap.MapContainer.MapLevels[FLocation.L];

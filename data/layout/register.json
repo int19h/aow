@@ -8,13 +8,13 @@
       "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
       "source": [
         {
-          "line": 423,
+          "line": 424,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "TAoWRegistry.GetLanguage",
           "text": "Result := alEnglish;"
         },
         {
-          "line": 424,
+          "line": 425,
           "path": "src/delphi3/AoWEPACK/AoWReg.pas",
           "routine": "TAoWRegistry.GetLanguage",
           "text": "asm NOP end;"
@@ -37,13 +37,13 @@
       "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
       "source": [
         {
-          "line": 5782,
+          "line": 5781,
           "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
           "routine": "TAoWEngine.Create",
           "text": "alAuto: asm or edx,1;"
         },
         {
-          "line": 5787,
+          "line": 5786,
           "path": "src/delphi3/AoWEPACK/inc/Army.PAS",
           "routine": "TAoWEngine.Create",
           "text": "alSpanish: FDictionary.SetLanguage(1);"
@@ -132,6 +132,155 @@
           "length": 1,
           "shipped_hex": "01",
           "va": 4359518
+        }
+      ]
+    },
+    {
+      "after_hex": "8bc35a5f5e5bc38d4000",
+      "before_hex": "5356575133db",
+      "delivery": "post_link_patch",
+      "evidence": "AoWCDInserted (entry 55706370) compiles from a reconstructed retail drive scan calling GetLogicalDrives and ValidAoWCD so the linker emits the shipped GetLogicalDrives import stub and entry; buildgame overwrites the 56-byte loop body after linking with MOV BL, 1 and 54 NOPs.",
+      "id": "cd-inserted",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "source": [
+        {
+          "line": 824,
+          "path": "src/delphi3/AoWEPACK/AoWReg.pas",
+          "routine": "AoWCDInserted",
+          "text": "function AoWCDInserted: Boolean;"
+        },
+        {
+          "line": 843,
+          "path": "src/delphi3/AoWEPACK/AoWReg.pas",
+          "routine": "AoWCDInserted",
+          "text": "end;"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 22390,
+          "length": 2,
+          "shipped_hex": "b301",
+          "va": 1433428854
+        },
+        {
+          "file_offset": 22392,
+          "length": 54,
+          "shipped_hex": "909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090",
+          "va": 1433428856
+        }
+      ],
+      "symbol": "AoWCDInserted",
+      "symbol_offset": 6
+    },
+    {
+      "after_hex": "0000",
+      "before_hex": "1000",
+      "delivery": "post_link_patch",
+      "evidence": "CoPublishedByRStr (resource string 64687) has 16 UTF-16 code units in the shipped string table, but all are NUL. The source placeholder preserves the entry length and is blanked after linking; the original text is unknown.",
+      "id": "nul-copublished",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "resource_id": 64687,
+      "source": [
+        {
+          "line": 607,
+          "path": "src/delphi3/AoWEPACK/inc/intf_P1_01.inc",
+          "text": "CoPublishedByRStr = 'XXXXXXXXXXXXXXXX';"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 2707022,
+          "length": 32,
+          "shipped_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "va": 1436195406
+        }
+      ],
+      "symbol": "CoPublishedByRStr",
+      "symbol_offset": 0,
+      "unpatched_hex": "5800580058005800580058005800580058005800580058005800580058005800"
+    },
+    {
+      "after_hex": "0600",
+      "before_hex": "0d00",
+      "delivery": "post_link_patch",
+      "evidence": "NorthAmericaRStr (resource string 64656) has 13 UTF-16 code units in the shipped string table, but all are NUL. The source placeholder preserves the entry length and is blanked after linking; the original text is unknown.",
+      "id": "nul-northamerica",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "resource_id": 64656,
+      "source": [
+        {
+          "line": 608,
+          "path": "src/delphi3/AoWEPACK/inc/intf_P1_01.inc",
+          "text": "NorthAmericaRStr = 'XXXXXXXXXXXXX';"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 2705554,
+          "length": 26,
+          "shipped_hex": "0000000000000000000000000000000000000000000000000000",
+          "va": 1436193938
+        }
+      ],
+      "symbol": "NorthAmericaRStr",
+      "symbol_offset": 0,
+      "unpatched_hex": "5800580058005800580058005800580058005800580058005800"
+    },
+    {
+      "after_hex": "0c00",
+      "before_hex": "0600",
+      "delivery": "post_link_patch",
+      "evidence": "EuropeRStr (resource string 64657) has six UTF-16 code units in the shipped string table, but all are NUL. The source holds 'Europe' to preserve the entry length and is blanked after linking.",
+      "id": "nul-europe",
+      "kind": "shipped_content",
+      "module": "AoWEPACK.dpl",
+      "original_sha256": "58dd81b56fa3e0873bf20a63c40e11f785358767bb261dc8f63a827db12be1cc",
+      "resource_id": 64657,
+      "source": [
+        {
+          "line": 609,
+          "path": "src/delphi3/AoWEPACK/inc/intf_P1_01.inc",
+          "text": "EuropeRStr = 'Europe';"
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 2705582,
+          "length": 12,
+          "shipped_hex": "000000000000000000000000",
+          "va": 1436193966
+        }
+      ],
+      "symbol": "EuropeRStr",
+      "symbol_offset": 0,
+      "unpatched_hex": "4500750072006f0070006500"
+    },
+    {
+      "evidence": "The hash characters of the import name GFXE.DD@AC9CF96C (import cell 004063BC). Shipped Gfxepack exports GFXE.DD@8F53B98C, so the shipped import does not resolve against its own provider. The rebuilt module must import the hash that the rebuilt Gfxepack exports; rebuilt_hex is written once that is 8F53B98C.",
+      "id": "adcpack-gfxe-dd",
+      "kind": "residual",
+      "module": "Adcpack.dpl",
+      "original_sha256": "7f32244942a8a19a83ae4454d8e4ffd18874722491db622e0035d5beab8eaa4a",
+      "source": [
+        {
+          "line": 153,
+          "path": "src/delphi3/Adcpack/AdvancedDisplay.pas",
+          "text": "DD.SetCooperativeLevel("
+        }
+      ],
+      "spans": [
+        {
+          "file_offset": 16196,
+          "length": 8,
+          "shipped_hex": "4143394346393643",
+          "va": 4223812
         }
       ]
     }

@@ -1,4 +1,5 @@
 { Interface declaration run owned by P2. }
+  TSelectedArmyMode = (samDefault, samBuildRoads);  { ot=1 }
   { TSelectedArmy (instance size $28): $18 mode, $1C road builder ID,
     $20 selected graphics references, $24 ignore next mouse-down. }
   TSelectedArmy = class(TMoveSelector)
@@ -44,4 +45,3 @@
     procedure TurnDone;
     procedure ToggleGuard;
   end;
-

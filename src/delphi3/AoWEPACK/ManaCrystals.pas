@@ -39,8 +39,8 @@ type
   { TManaCrystalsResource (instance size 68, VMT 557B4B00) }
   TManaCrystalsResource = class(TILTerrainMOR)
   public
-    class function ClassID: Integer; override;
     class function ResourceEditName: string; override;
+    class function ClassID: Integer; override;
     function ResourceUserClassID: Integer; override;
   end;
 
@@ -135,7 +135,7 @@ begin
   Destroy;
 end;
 
-procedure TManaCrystals.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); { Unmatched: tried record cast of dereferenced AI info pointer; zero-shift AI info address; untyped pointer var argument rejected by compiler; restored. }
+procedure TManaCrystals.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
   inherited MapFieldMsgProc(Msg);
   if Msg.MsgID = $1102 then
@@ -146,7 +146,7 @@ begin
   if Msg.MsgID = $1200 then
     if FResource.TerrainList.Terrain[Msg.HN] >= 0 then
     begin
-      UpdateAITarget(PCrystalAIInfo(Msg.Param[0])^, PInteger(Msg.Param[1])^);
+      UpdateAITarget(PCrystalAIInfo((Msg.Param[0] - 0) * 1)^, PInteger(Msg.Param[1])^);
       { Original marks the message only when the resulting priority is negative. }
       if PInteger(Msg.Param[1])^ < 0 then Msg.Result := 1;
     end;

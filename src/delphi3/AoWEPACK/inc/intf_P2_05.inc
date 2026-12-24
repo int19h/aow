@@ -1,4 +1,9 @@
 { Interface declaration run owned by P2. }
+  TP2MovePointTable = TMovePointTable;
+
+  TUnitPlaceMode = set of (pmScanArea, pmNeglectEmptyPlayerLocation, pmCreateNewArmy); { ot=1 }
+  TUnitOverlayModes = set of (uoHitPoints, uoRank, uoCombat); { ot=1 }
+  TUnitAnimation = (uaStandStill, uaMove, uaAttack, uaHit, uaNone);  { ot=1 }
   TP2UnitShowInfo = record
     Direction: Byte;
     Overlays: TUnitOverlayModes;
@@ -6,8 +11,6 @@
     Frame: Integer;
     Looped: Boolean;
   end;
-
-  TP2MovePointTable = TMovePointTable;
 
   { TUnitControl (instance size 20, VMT 557105E8):
     +08 FNextUnitID; +0C FUnitTable; +10 FUnits. }
@@ -28,6 +31,8 @@
     procedure UnRegisterUnit(AUnit: TAbstractUnit);
   end;
 
+  TUnitStatus = set of (usRegistered, usActivated, usMoving, usMoveDone, usKilled, usEnchanted); { ot=1 }
+  TJoinMode = (jmDefault);  { ot=1 }
   { TAbstractUnit (instance size 60, VMT 55710740):
     +14 FRefCount; +18 FUnitID; +1C FGroupID; +20 FGroup: TAIGroup;
     +25 FUnitStatus.
@@ -260,14 +265,14 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetUnitResource(Index: Integer): TUnitResource;
   end;
-
+  TUnitViewStatus = set of (uvPoisoned); { ot=1 }
   { TUnit (instance size 72, VMT 55710CAC) }
   TUnit = class(TAbstractUnit)
   public
     FExperience: Byte;
     FMovePoints: Shortint;
     FHitPoints: Shortint;
-    F_Unit_3F: array[0..0] of Byte;
+    { $3F: 1 alignment byte }
     FUnitResource: TUnitResource;
     FAbAttack: Shortint;
     FAbDefense: Shortint;
@@ -303,8 +308,8 @@
     function GetUnitType: TUnitType; override;
     function GetUnitGFXResourceIndex: Integer; override;
     procedure NewDay; override;
-    function GetExperience: Integer; override;
     procedure SetExperience(Value: Integer); override;
+    function GetExperience: Integer; override;
     function GetNextLevelExperience: Integer; override;
     function GetDescription: TStrings; override;
     function GetObtainValue: Integer; override;
@@ -317,7 +322,6 @@
     procedure SetRank(Value: TUnitRank);
     procedure SetUnitResource(Resource: TUnitResource);
   end;
-
   { TUnitList (instance size 16, VMT 55710EC8): inherited +08 FChildren,
     +0C UpdateCount. }
   TUnitList = class(TEChangeNotifyNode)
@@ -347,7 +351,6 @@
     function GetUnit(A1: Integer): TAbstractUnit;
     procedure SetUnit(Index: Integer; AUnit: TAbstractUnit);
   end;
-
   { TUnitUserList (instance size 16, VMT 55710FEC): inherited +08 FChildren. }
   TUnitUserList = class(TUnitList)
   public
@@ -356,7 +359,6 @@
     function DeleteUnit(AUnit: TAbstractUnit): Boolean; override;
     procedure AddUnitsEx(Units: TUnitList; Selection: Byte);
   end;
-
   { TUnitIndexList (instance size 20, VMT 55711118): inherited +04 List,
     +08 Count, +10 Default. }
   TUnitIndexList = class(TIntegerList)
@@ -367,7 +369,6 @@
     procedure SetUnitIndex(Index, Value: Integer);
     procedure SortUnits;
   end;
-
   { TUnitIndexListCollection (instance size 12, VMT 557111A4): +04 FCollectionSize; +08 FUnits. }
   TUnitIndexListCollection = class(TObject)
   public
@@ -384,4 +385,3 @@
     procedure DeleteUnit(Collection, Index: Integer);
     function GetRndCollection: Integer;
   end;
-

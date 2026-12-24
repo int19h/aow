@@ -1,7 +1,7 @@
-{ P5 unnamed helper declarations; these must follow the forward class block. }
-procedure NegotiateArmy(Player: Shortint; ArmyHS: TArmyHS; Selection: Byte;
-  X, Y, L: Shortint; MovePoints: Integer);
-procedure BroadcastDiplomaticEvent(Log: TDiplomaticActionEventLog; Exclude: Shortint);
+{ Implementation-only helpers are defined in Diplomacy.pas and AoWAb.PAS. }
 
 
-function ConstructRoad(Player: Shortint; Field: TAoWMapField): Boolean; { $55771068 }
+
+
+
+{ ConstructRoad has a forward declaration in MoveT.PAS. }

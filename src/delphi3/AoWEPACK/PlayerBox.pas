@@ -31,9 +31,6 @@ procedure Register;
 implementation
 uses UnitIGrd;
 
-const
-  PlayerRStr: string = 'Player'; { needs: missing AoWE.PlayerRStr }
-
 type
   TObjectFields = record Fields: array[0..511] of Pointer; end;
   PNameView = ^TNameView;
@@ -83,7 +80,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('AoW', [TPlayerComboBox]);
+  RegisterComponents('AoWEngine', [TPlayerComboBox]);
 end;
 
 initialization

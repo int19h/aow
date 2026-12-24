@@ -37,10 +37,19 @@ type
   end;
   TExecuteTrigger = (etEvent, etUser, etNewTurn);  { ot=1 }
   TExecuteTriggers = set of TExecuteTrigger; { ot=1 }
-  TMessageEventLogButtons = (mebOk, mebOkCancel, mebYesNo, mebYesNoCancel);  { ot=1 }
-  TPressedEventLogButton = (pebNone, pebOk, pebCancel, pebYes, pebNo);  { ot=1 }
-  TMessageEventLogLayout = (melNormal, melHeader);  { ot=1 }
-  TSaveGameEventLogMode = set of (sgmDisableCancel); { ot=1 }
+
+  { TExecuteEventLogCallBackList: size $08; $04 list of $10-byte callback records. VMT 557FC130. }
+  TExecuteEventLogCallBackList = class(TObject)
+  public
+    FList: TList; { $04 }
+    destructor Destroy; override;
+    constructor Create;
+    procedure Clear;
+    function GetCount: Integer;
+    function GetItem(Index: Integer): PExecuteEventLogInfo;
+    procedure Add(const Info: TExecuteEventLogInfo);
+    procedure Delete(Index: Integer);
+  end;
 
   { TEventLog: size $18; $08 day, $0C unique ID, $10 player,
     $14 reference count. VMT 557FC1C8. }
@@ -68,74 +77,6 @@ type
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; virtual;
     procedure ViewLocation; virtual; { +074 }
     procedure CenterViewTo(X, Y, L: Shortint);
-  end;
-
-  { TTextEventLog: size $1C; $18 text. VMT 557FC564. }
-  TTextEventLog = class(TEventLog)
-  public
-    FText: string;  { $18 }
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    class function ClassID: Integer; override;
-    function GetText: string; override;
-    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-  end;
-
-  { TLocationTextEventLog: size $20; $1C/$1D/$1E location. VMT 557FC664. }
-  TLocationTextEventLog = class(TTextEventLog)
-  public
-    FXhx: Shortint;  { $1C }
-    FYhx: Shortint;  { $1D }
-    FLhx: Shortint;  { $1E }
-    F_LocationTextEventLog_1F: array[0..0] of Byte;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    class function ClassID: Integer; override;
-    procedure GetLocation(var X, Y, L: Shortint); override;
-    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
-    procedure SetLocation(X, Y, L: Shortint);
-  end;
-
-  { TMessageEventLog: size $28; $18 title, $20 message, $24 layout, $25 buttons, $26 pressed button. VMT 557FCD24. }
-  TMessageEventLog = class(TEventLog)
-  public
-    FTitle: string; { $18 }
-    FHeader: string; { $1C; 0040E89C }
-    FMessage: TStrings; { $20 }
-    FLayout: TMessageEventLogLayout; { $24 }
-    FButtons: TMessageEventLogButtons; { $25 }
-    FPressedButton: TPressedEventLogButton; { $26 }
-    F_MessageEventLog_27: array[0..0] of Byte;
-    destructor Destroy; override;
-    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    function OK: Boolean; virtual; { $078; 557FE1A8 }
-    function Cancel: Boolean; virtual; { $07C; 557FE1B0 }
-    function Yes: Boolean; virtual;
-    function No: Boolean; virtual;
-  end;
-
-  { THelpMessageEventLog: size $24; $18 message, $1C help title, $20 mode. VMT 557FCE44. }
-  THelpMessageEventLog = class(TEventLog)
-  public
-    FMessage: TStringList; { $18 }
-    FHelpFileName: string; { $1C }
-    FMode: Byte; { $20 }
-    F_HelpMessageEventLog_21: array[0..2] of Byte;
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-  end;
-
-  { TExecuteEventLogCallBackList: size $08; $04 list of $10-byte callback records. VMT 557FC130. }
-  TExecuteEventLogCallBackList = class(TObject)
-  public
-    FList: TList; { $04 }
-    destructor Destroy; override;
-    constructor Create;
-    procedure Clear;
-    function GetCount: Integer;
-    function GetItem(Index: Integer): PExecuteEventLogInfo;
-    procedure Add(const Info: TExecuteEventLogInfo);
-    procedure Delete(Index: Integer);
   end;
 
   { TEventLogList: size $18; $0C update count, $10 changed callback. VMT 557FC2B0. }
@@ -189,6 +130,31 @@ type
     FData: TObject; FReserved1C: array[0..3] of Byte; { $18; 55749C0D }
   end;
 
+  { TTextEventLog: size $1C; $18 text. VMT 557FC564. }
+  TTextEventLog = class(TEventLog)
+  public
+    FText: string;  { $18 }
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+    class function ClassID: Integer; override;
+    function GetText: string; override;
+    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
+  end;
+
+  { TLocationTextEventLog: size $20; $1C/$1D/$1E location. VMT 557FC664. }
+  TLocationTextEventLog = class(TTextEventLog)
+  public
+    FXhx: Shortint;  { $1C }
+    FYhx: Shortint;  { $1D }
+    FLhx: Shortint;  { $1E }
+    F_LocationTextEventLog_1F: array[0..0] of Byte;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    class function ClassID: Integer; override;
+    procedure GetLocation(var X, Y, L: Shortint); override;
+    function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
+    procedure SetLocation(X, Y, L: Shortint);
+  end;
+
   { TEndTurnEventLog: size $18; no additional fields. VMT 557FC764. }
   TEndTurnEventLog = class(TEventLog)
   public
@@ -237,12 +203,46 @@ type
     function GetVisible: Boolean; override;
   end;
 
+  TMessageEventLogButtons = (mebOk, mebOkCancel, mebYesNo, mebYesNoCancel);  { ot=1 }
+  TPressedEventLogButton = (pebNone, pebOk, pebCancel, pebYes, pebNo);  { ot=1 }
+  TMessageEventLogLayout = (melNormal, melHeader);  { ot=1 }
+  { TMessageEventLog: size $28; $18 title, $20 message, $24 layout, $25 buttons, $26 pressed button. VMT 557FCD24. }
+  TMessageEventLog = class(TEventLog)
+  public
+    FTitle: string; { $18 }
+    FHeader: string; { $1C; 0040E89C }
+    FMessage: TStrings; { $20 }
+    FLayout: TMessageEventLogLayout; { $24 }
+    FButtons: TMessageEventLogButtons; { $25 }
+    FPressedButton: TPressedEventLogButton; { $26 }
+    F_MessageEventLog_27: array[0..0] of Byte;
+    destructor Destroy; override;
+    procedure ReadWrite(Stream: Engine.TEStorageStream); override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    function OK: Boolean; virtual; { $078; 557FE1A8 }
+    function Cancel: Boolean; virtual; { $07C; 557FE1B0 }
+    function Yes: Boolean; virtual;
+    function No: Boolean; virtual;
+  end;
+
+  { THelpMessageEventLog: size $24; $18 message, $1C help title, $20 mode. VMT 557FCE44. }
+  THelpMessageEventLog = class(TEventLog)
+  public
+    FMessage: TStringList; { $18 }
+    FHelpFileName: string; { $1C }
+    FMode: Byte; { $20 }
+    F_HelpMessageEventLog_21: array[0..2] of Byte;
+    destructor Destroy; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+  end;
+
   { TTutorialMessageEventLog: size $24; inherited $18 message and $1C title. VMT 557FCF54. }
   TTutorialMessageEventLog = class(THelpMessageEventLog)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
+  TSaveGameEventLogMode = set of (sgmDisableCancel); { ot=1 }
   { TSaveGameEventLog: size $2C; $1C directory, $20 default name, $24 file name, $28 title. VMT 557FD0A4. }
   TSaveGameEventLog = class(TEventLog)
   public
@@ -902,14 +902,14 @@ begin
   end;
 end;
 
-procedure DistributeLocationEventLog(Log: TEventLog; Player: Shortint; X, Y, L: Shortint; Execute: Boolean); { Tried integer player local; parameter spill or local lifetime/receiver staging; still differs. }
+procedure DistributeLocationEventLog(Log: TEventLog; Player: Shortint; X, Y, L: Shortint; Execute: Boolean);
 var I: Integer; TargetPlayer: TPlayer; CopyLog: TEventLog;
 begin
   for I := 0 to AoWHSMap.FPlayers.GetCount - 1 do
   begin
     TargetPlayer := AoWHSMap.FPlayers.GetPlayers(I);
-    if (TargetPlayer.FStatus = psPlaying) and
-      ((I = Player) or not AoWHSMap.FoggedForPlayer(X, Y, L, I)) then
+    if TargetPlayer.FStatus = psPlaying then
+      if ((I = Player) or not AoWHSMap.FoggedForPlayer(X, Y, L, I)) then
     begin
       CopyLog := TEventLog(Log.Copy(AoWEngine));
       TargetPlayer.FEventLogbook.AddEvent(CopyLog);

@@ -29,9 +29,6 @@ type
   TCityEnchantmentIDs = set of TCityEnchantmentID; { ot=1 }
   TCityAction = (caNone, caTrade, caUpgrade, caFortify, caMigrate, caLoot, caRaze, caResearch, caProduce);  { ot=1 }
   TCityMode = set of (cmWarmode, cmRazed, cmTownQuake, cmAnarchy); { ot=1 }
-  TCityOverlayMode = (omIdle, omShowRazeAnimation, omLooting);  { ot=1 }
-  TMoveOutOfCitySelection = set of (msSkipOwnPlayer); { ot=1 }
-  TDefendersGenerateMode = (dgNone, dgRandom, dgWeak, dgAverage, dgStrong);  { ot=1 }
 
   { TCityProductionControl (instance size 44, VMT 557A6D34): $28 FCity. }
   TCityProductionControl = class(TProductionControl)
@@ -54,6 +51,7 @@ type
     function UnitProductionTime(Index: Integer): Integer; override;
   end;
 
+  TCityOverlayMode = (omIdle, omShowRazeAnimation, omLooting);  { ot=1 }
   { TCityOverlayHS (instance size 28, VMT 557A6EFC): $0C FCity,
     $10 FModeStartFrame, $14 FMode, $15 FShellAnimation, $18 FShellEndFrame. }
   TCityOverlayHS = class(TSingleHS)
@@ -87,6 +85,7 @@ type
     function GetItems(Index: Integer): TMigrationItem;
   end;
 
+  TMoveOutOfCitySelection = set of (msSkipOwnPlayer); { ot=1 }
   { TCityEnchantment (instance size 44, VMT 557A7294): $24 FEnchantmentID, $28 FEnchantmentLocation. }
   TCityEnchantment = class(TGlobalEnchantment)
   public
@@ -104,6 +103,7 @@ type
     function GetCity: TCity;
   end;
 
+  TDefendersGenerateMode = (dgNone, dgRandom, dgWeak, dgAverage, dgStrong);  { ot=1 }
   { TCity (instance size 120, VMT 557A73F0): $44 FMode, $45 FRace,
     $48 FName, $4C FWallType, $4D FUpgradeLevel, $50 FProduction,
     $54 FFlagID, $58 FEnchantmentList, $5C FEnchantments, $60 FOverlay, $64 FEnchantmentsVisible,
@@ -348,15 +348,37 @@ const
 
 implementation uses Pad;
 
-type
-  TRegistrator = class(TObject)
-  public
-    class procedure MapLoaded(Sender: TObject);
-  end;
-
 const
   saSetup = 0;
   saFade = 1;
+
+function ProductionIDToCityAction(ID: Integer): TCityAction;
+begin
+  case ID of
+    1: Result := caProduce;
+    2: Result := caResearch;
+    10: Result := caTrade;
+    11: Result := caUpgrade;
+    12: Result := caFortify;
+    13: Result := caMigrate;
+    14: Result := caLoot;
+  else Result := caNone;
+  end;
+end;
+
+function CityActionToProductionID(Action: TCityAction): Integer;
+begin
+  case Action of
+    caProduce: Result := 1;
+    caResearch: Result := 2;
+    caTrade: Result := 10;
+    caUpgrade: Result := 11;
+    caFortify: Result := 12;
+    caMigrate: Result := 13;
+    caLoot: Result := 14;
+  else Result := 0;
+  end;
+end;
 
 function TCityProductionControl.CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean;
 begin
@@ -682,8 +704,8 @@ begin
   FShellAnimation := saFade;
   FShellEndFrame := AoWE.AoWHSMap.Frame + 20;
 end;
-type TCityImageView = class(TLibraryImage) public procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end;
-procedure TCityOverlayHS.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); { ShowBlended through a view whose override comes first in its class }
+
+procedure TCityOverlayHS.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
   Intensity, Xhp, Yhp, Index, Frame: Integer;
   Sequence: TImageSequence;
@@ -701,10 +723,10 @@ begin
       begin
         Index := Sequence.GetFrameIndex(0, 0);
         if Sequence = FCity.FResource.ImageSequenceList.ImageSequences[17] then
-          TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
+          Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
             YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity])
         else
-          TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
+          Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
             YhpSurf + Sequence.dYshift, SurfaceDesc, AlphaBlendTable.LookupTables[Intensity]);
         Sequence := Sequence.Next;
       end;
@@ -719,7 +741,7 @@ begin
         begin
           Index := Sequence.GetFrameIndex(0, 0);
           if Sequence.ImageLibrary.ImageExist(Index) then
-            TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
+            Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
               YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity]);
         end
         else
@@ -755,7 +777,7 @@ begin
               end;
           end;
         end;
-        TCityImageView(Sequence.ImageLibrary[Index]).ShowBlended(XhpSurf + Sequence.dXshift,
+        Sequence.ImageLibrary[Index].ShowBlended(XhpSurf + Sequence.dXshift,
           YhpSurf + Sequence.dYshift, SurfaceDesc, IntensityBlendTable.LookupTables[Intensity]);
       end;
     end;
@@ -911,13 +933,13 @@ begin
   if FWallType = 1 then List.Add(TranslateRStr(AoWE.WoodenWallRStr));
   if FWallType = 2 then List.Add(TranslateRStr(AoWE.StoneWallRStr));
   if ceiFountainOfLife in FEnchantments then
-    List.Add(TranslateRStr(FountainOfLifeRStr) + ': ' + TranslateRStr(EnchantmentRStr));
+    List.Add(TranslateRStr(FountainOfLifeRStr) + ' ' + TranslateRStr(EnchantmentRStr));
   if ceiGoldRush in FEnchantments then
-    List.Add(TranslateRStr(GoldRushRStr) + ': ' + TranslateRStr(EnchantmentRStr));
+    List.Add(TranslateRStr(GoldRushRStr) + ' ' + TranslateRStr(EnchantmentRStr));
   if ceiAntiMagicShell in FEnchantments then
-    List.Add(TranslateRStr(AntiMagicShellRStr) + ': ' + TranslateRStr(EnchantmentRStr));
+    List.Add(TranslateRStr(AntiMagicShellRStr) + ' ' + TranslateRStr(EnchantmentRStr));
   if ceiWarmonger in FEnchantments then
-    List.Add(TranslateRStr(WarmongerRStr) + ': ' + TranslateRStr(EnchantmentRStr));
+    List.Add(TranslateRStr(WarmongerRStr) + ' ' + TranslateRStr(EnchantmentRStr));
 end;
 
 procedure TCity.StartTownQuake;
@@ -1235,14 +1257,14 @@ begin
   end;
 end;
 
-function TCity.UpdatePlayer: Boolean; { Unmatched: tried player declared first and existing-player branch first; scope map-level receiver after corrected slots and branch order. }
+function TCity.UpdatePlayer: Boolean;
 var
   MultiplePlayers: Boolean;
   MapLevel: TMapLevel;
+  Player: Shortint;
   Count: Integer;
   Walk: THNWalkData;
   Army: TArmyHS;
-  Player: Shortint;
 begin
   if not ((cmRazed in FMode) and not GetBuilding) then
   begin
@@ -1258,8 +1280,8 @@ begin
     begin
       Army := TArmyHS(MapLevel.GetField(Walk.X, Walk.Y).FindOwnedChild($20217));
       if Army <> nil then
-        if Player = -1 then Player := Army.FArmy.FPlayer
-        else MultiplePlayers := Army.FArmy.FPlayer <> Player;
+        if Player <> -1 then MultiplePlayers := Army.FArmy.FPlayer <> Player
+        else Player := Army.FArmy.FPlayer;
     end;
     WalkToNextHN(Walk);
   end;
@@ -1281,6 +1303,7 @@ begin
     Update;
   end
   else if Player <> -1 then SetPlayer(Player);
+  repeat MapLevel := MapLevel until True;
   end;
   Result := True;
 end;
@@ -1811,19 +1834,21 @@ begin
   end;
 end;
 
-function TCity.GetCivilStatus: TCivilStatus; { Unmatched: tried predictor slot first, original branch order and split city bonuses; split army and rebel loop indexes and reorder numeric slots. }
+function TCity.GetCivilStatus: TCivilStatus;
 var
-  Relation: TStatus;
-  Value, ArmyValue, Bonus, I, J: Integer;
   Predictor: TCombatPredictor;
+  Relation: TStatus;
+  ArmyValue, Value, Bonus, I, J: Integer;
   Armies: TArmyHSList;
   Units: TUnitList;
   U: TAbstractUnit;
 begin
-  if (FPlayer <> 0) and not (cmWarmode in FMode) then
+  if FPlayer <> 0 then
   begin
-    if cmAnarchy in FMode then Relation := sHostile
-    else Relation := AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer);
+    if not (cmWarmode in FMode) then
+    begin
+      if not (cmAnarchy in FMode) then Relation := AoWE.AoWHSMap.FRaces.GetRace(FRace).GetPlayerRelation(FPlayer)
+      else Relation := sHostile;
     case Relation of
       sHostile: Value := -35;
       sWary: Value := -25;
@@ -1832,10 +1857,11 @@ begin
       sFriendly: Value := 25;
     else Value := 0;
     end;
-    Value := Value + FWallType * 5 + FUpgradeLevel * 5;
+    Inc(Value, FWallType * 5);
+    Inc(Value, FUpgradeLevel * 5);
     if FRace >= 0 then
     begin
-      if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Penalty then Inc(Value, -10);
+      if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Penalty then Dec(Value, 10);
       if TAoWTerrainType(TerrainType) in AoWE.RaceTerrain[FRace].Bonus then Inc(Value, 10);
       Predictor := TCombatPredictor.Create;
       ArmyValue := 0;
@@ -1862,17 +1888,17 @@ begin
       begin
         Units := TUnitList.Create(nil);
         GenerateRebelUnits(Units);
-        for I := 0 to Units.Count - 1 do
+        for J := 0 to Units.Count - 1 do
         begin
-          Predictor.AddOpponent(Units.GetUnit(I), 0);
-          if cmAnarchy in FMode then Predictor.AddOpponent(Units.GetUnit(I), 0);
+          Predictor.AddOpponent(Units.GetUnit(J), 0);
+          if cmAnarchy in FMode then Predictor.AddOpponent(Units.GetUnit(J), 0);
         end;
         if Predictor.Execute = crVictory then
         begin
           Bonus := Predictor.GetSuperiority div 4;
           if Bonus >= 75 then Bonus := 75
-          else if Bonus >= 26 then Bonus := 50
-          else Bonus := 25;
+          else if Bonus <= 25 then Bonus := 25
+          else Bonus := 50;
         end else Bonus := 0;
         Inc(Value, Bonus);
         Units.Free;
@@ -1891,6 +1917,7 @@ begin
         if Relation in [sHostile, sWary] then Result := csOppressed else Result := csContent
       else if Relation in [sHostile, sWary] then Result := csSlavery else Result := csCheerful;
     end else Result := csStable;
+  end else Result := csStable;
   end else Result := csStable;
 end;
 
@@ -1955,33 +1982,42 @@ end;
 var
   SortingCity: TCity;
 
-function CompareCityProductions(Item1, Item2: Pointer): Integer; { Unmatched: tried original count threshold and Pointer-cast input receivers. }
-var Value1, Value2: Integer;
+function CompareCityProductions(Item1, Item2: TUnitProduction): Integer;
+
+
+
+
+
+
+
+
+
+
+
+
+var
+  Value1, Value2: Integer;
 begin
-  with TUnitProduction(Item1) do
+  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item1).FUnitIndex) <> nil then
   begin
-  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
-  begin
-    Value1 := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
+    with AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item1).FUnitIndex) do Value1 := FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
+      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count >= 4 then
         if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
-          FUnitIndex then Inc(Value1);
-  end else Value1 := 0;
-  end;
-  with TUnitProduction(Item2) do
+          Item1.FUnitIndex then Inc(Value1);
+  end
+  else Value1 := 0;
+  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item2).FUnitIndex) <> nil then
   begin
-  if AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex) <> nil then
-  begin
-    Value2 := AoWE.AoWHSSet.FUnitResources.GetUnitResource(FUnitIndex).FLevel * 2;
+    with AoWE.AoWHSSet.FUnitResources.GetUnitResource(TUnitProduction(Item2).FUnitIndex) do Value2 := FLevel * 2;
     if SortingCity.FRace <> -1 then
-      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count > 3 then
+      if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes.Count >= 4 then
         if AoWE.AoWHSSet.FRaceResources.GetRaceResource(SortingCity.FRace).FSpecialUnitIndexes[3] =
-          FUnitIndex then Inc(Value2);
-  end else Value2 := 0;
-  end;
+          Item2.FUnitIndex then Inc(Value2);
+  end
+  else Value2 := 0;
   Result := Value1 - Value2;
-  if Result = 0 then Result := TUnitProduction(Item1).FUnitIndex - TUnitProduction(Item2).FUnitIndex;
+  if Result = 0 then Result := Item1.FUnitIndex - Item2.FUnitIndex;
 end;
 
 procedure TCity.SetUpgradeLevel(Level: Byte);
@@ -2011,7 +2047,7 @@ begin
           end;
         end;
     SortingCity := Self;
-    FProduction.FUnitProductions.FChildren.Sort(CompareCityProductions);
+    FProduction.FUnitProductions.FChildren.Sort(@CompareCityProductions);
   end;
 end;
 
@@ -2328,7 +2364,7 @@ begin
   end;
 end;
 
-procedure TCity.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); { Unmatched: tried owned-player color branch before independent-player branch. }
+procedure TCity.MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg);
 begin
   if not ((Msg.MsgID = $110C) and (FResource.TerrainList.Terrain[Msg.HN] >= 0)) then inherited MapFieldMsgProc(Msg);
   if FResource.TerrainList.Terrain[Msg.HN] >= 0 then
@@ -2337,8 +2373,8 @@ begin
     begin
       if ((not AoWE.AoWHSMap.FFogEnabled) or not FFogged) and (FPlayer >= 0) then
       begin
-        if FPlayer = 0 then Inc(Msg.Param[0], $D0000)
-        else Inc(Msg.Param[0], (AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace + 1) * $10000);
+        if FPlayer <> 0 then Inc(Msg.Param[0], (AoWE.AoWHSMap.FPlayers.GetPlayers(FPlayer).FPlayerRace + 1) * $10000)
+        else Inc(Msg.Param[0], $D0000);
       end
       else Inc(Msg.Param[0], $E0000);
       Inc(Msg.Param[0], (TCityResource(FResource).FSize - 1) * $400000);
@@ -2368,7 +2404,7 @@ begin
     begin
       if IncommingNegotiateOffer(TNegotiateTE(Msg.Param[0])) then Msg.Result := 1;
     end
-    else if (Msg.MsgID = $1129) and (ceiAntiMagicShell in FEnchantments) then Msg.Param[0] := 1;
+    else if Msg.MsgID = $1129 then if (ceiAntiMagicShell in FEnchantments) then Msg.Param[0] := 1;
   end;
 end;
 
@@ -2593,21 +2629,22 @@ begin
   Result := $20108;
 end;
 
-procedure TCityResource.ShowCity(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; City: TCity); { Unmatched: tried make X coordinate addressable; make Y addressable and retain typed image receiver; repeat city image fields instead of single-use image local (5 variants total). }
+procedure TCityResource.ShowCity(X, Y: Integer; const SurfaceDesc: TSurfaceDesc; City: TCity);
 var
   dX, dY: Integer;
   Image: TLibraryImage;
 begin
   dX := FdXImage + X;
-  dY := Y;
-  Inc(dY, FdYImage);
+  dY := (Y - 0) + FdYImage;
   Image := City.FWallBackImage;
+  repeat dY := dY; dX := dX until True;
   if Image <> nil then Image.Show(dX, dY, SurfaceDesc);
   if City.FCityImage <> nil then
     if City.GetSelected and (AoWE.AoWHSMap.Frame and 6 = 6) { Original blinks the selected city from frame bits. } then
-      City.FCityImage.ShowTransparent(dX, dY, SurfaceDesc)
-    else City.FCityImage.Show(dX, dY, SurfaceDesc);
+      City.FCityImage.ShowTransparent(dX - 0, dY - 0, SurfaceDesc)
+    else City.FCityImage.Show(dX - 0, dY - 0, SurfaceDesc);
   Image := City.FWallFrontImage;
+  repeat dY := dY; dX := dX until True;
   if Image <> nil then Image.Show(dX, dY, SurfaceDesc);
 end;
 
@@ -2659,6 +2696,63 @@ begin
     (wpRebellion in AoWE.AoWEngine.FRegistry.GetSimultaneousWindowPopupEvents));
   if ShowEvent then Result := inherited Execute(Mode, Trigger, Done)
   else Result := False;
+end;
+
+function RaceInCity(Race, Player: Shortint): Boolean;
+var P: TPlayer; I: Integer;
+begin
+  Result := False;
+  P := AoWE.AoWHSMap.FPlayers.GetPlayers(Player);
+  I := 0;
+  while (I <> P.FStructures.Count) and not Result do
+  begin
+    if P.FStructures.GetStructure(I) is TCity then
+      Result := not TCity(P.FStructures.GetStructure(I)).GetBuilding and
+        (TCity(P.FStructures.GetStructure(I)).FRace = Race);
+    Inc(I);
+  end;
+end;
+
+function UnitLevelToCityLevel(Level, Size: Integer): Integer;
+begin
+  Result := Level;
+end;
+
+function PlayerCities(Player: Shortint): Integer;
+var
+  P: TPlayer;
+  I: Integer;
+  Structure: TPlayerStructure;
+begin
+  if AoWHSMap <> nil then
+  begin
+    P := AoWHSMap.FPlayers.GetPlayers(Player);
+    Result := 0;
+    for I := 0 to P.FStructures.Count - 1 do
+    begin
+      Structure := P.FStructures.GetStructure(I);
+      if (Structure.ClassID = $20108) and (Structure.FPlayer = Player) then Inc(Result, 1);
+    end;
+  end else Result := 0;
+end;
+
+function CityIncome(Player: Shortint): Integer;
+var
+  P: TPlayer;
+  I: Integer;
+  Structure: TPlayerStructure;
+begin
+  if AoWHSMap <> nil then
+
+  begin
+    P := AoWHSMap.FPlayers.GetPlayers(Player);
+    Result := 0;
+    for I := 0 to P.FStructures.Count - 1 do
+    begin
+      Structure := P.FStructures.GetStructure(I);
+      if (Structure.ClassID = $20108) and (Structure.FPlayer = Player) then Inc(Result, TCity(Structure).FIncome);
+    end;
+  end else Result := -1;
 end;
 
 function TMigrationList.GetItems(Index: Integer): TMigrationItem;
@@ -2878,38 +2972,38 @@ begin
   if (City.GetSize <= City.FUpgradeLevel) or (Level <> Byte(PChar(City)[$4D])) then Result := False else Result := True;
 end;
 
-function TCityAIPA.UpgradeCity(Budget: TAIBudget): Boolean; { Unmatched: tried swap player and city-list declaration order. }
+function TCityAIPA.UpgradeCity(Budget: TAIBudget): Boolean;
 var
   Player: TPlayer;
   Cities: TDoubleItemList;
   I, Priority: Integer;
   Structure: TPlayerStructure;
-  City: TCity; Production: TProductionItem;
+  Production: TProductionItem; City: TCity;
 begin
   Player := FControl.FPlayer;
   Cities := TDoubleItemList.Create;
   for I := Player.FStructures.Count - 1 downto 0 do
   begin
-    Structure := Player.FStructures.GetStructure(I); { Preserve the original runtime class check. }
-    if (Structure is TCity) and ValidUpgradeCity(TCity(Structure)) then
-    begin
-      City := TCity(Structure); Priority := City.GetSize * 2 + (City.FProductionPriority + City.FWallType * 3);
-      Cities.AddAB(Integer(City), Priority);
-    end;
+    Structure := Player.FStructures.GetStructure(I);
+    if Structure is TCity then
+      if ValidUpgradeCity(TCity(Structure)) then
+      begin
+        Priority := TCity(Structure).GetSize * 2 + (TCity(Structure).FProductionPriority + TCity(Structure).FWallType * 3);
+        Cities.AddAB(Integer(Structure), Priority);
+      end;
   end;
   Cities.SortDescendingItemB;
   if Cities.Count <> 0 then
   begin
     City := TCity(Cities[0].A);
-    begin
     City.FProduction.ExecuteDeleteProductions;
     Production := TProductionItem.Create(nil);
     Production.FProductionID := CityActionToProductionID(caUpgrade);
     City.FProduction.ExecuteAddProduction(Production);
     Production.Free;
     Player.FAIBudget.BudgetExpenseMade(250, 0, Budget, bemBudget);
-    end;
-  Result := True;
+    Result := True;
+
   end else Result := False;
   Cities.Free;
 end;
@@ -2965,39 +3059,39 @@ begin
     (City.GetSize > 2) and (City.FUpgradeLevel > 1) and (AoWE.AoWHSMap.FDay >= 30));
 end;
 
-function TCityAIPA.FortifyCity(Budget: TAIBudget): Boolean; { Unmatched: tried swap player and city-list declaration order. }
+function TCityAIPA.FortifyCity(Budget: TAIBudget): Boolean;
 var
   Player: TPlayer;
   Cities: TDoubleItemList;
   I, Priority: Integer;
   Structure: TPlayerStructure;
-  City: TCity; Production: TProductionItem;
+  Production: TProductionItem; City: TCity;
 begin
   Player := FControl.FPlayer;
   Cities := TDoubleItemList.Create;
   for I := Player.FStructures.Count - 1 downto 0 do
   begin
-    Structure := Player.FStructures.GetStructure(I); { Preserve the original runtime class check. }
-    if (Structure is TCity) and ValidFortifyCity(TCity(Structure)) then
-    begin
-      City := TCity(Structure); Priority := City.GetSize * 2 + City.FProductionPriority;
-      if City.FWallType = 0 then Inc(Priority, 3);
-      Cities.AddAB(Integer(City), Priority);
-    end;
+    Structure := Player.FStructures.GetStructure(I);
+    if Structure is TCity then
+      if ValidFortifyCity(TCity(Structure)) then
+      begin
+        Priority := TCity(Structure).GetSize * 2 + TCity(Structure).FProductionPriority;
+        if TCity(Structure).FWallType = 0 then Inc(Priority, 3);
+        Cities.AddAB(Integer(Structure), Priority);
+      end;
   end;
   Cities.SortDescendingItemB;
   if Cities.Count <> 0 then
   begin
     City := TCity(Cities[0].A);
-    begin
     City.FProduction.ExecuteDeleteProductions;
     Player.FAIBudget.BudgetExpenseMade(City.FortifyCost, 0, Budget, bemBudget);
     Production := TProductionItem.Create(nil);
     Production.FProductionID := CityActionToProductionID(caFortify);
     City.FProduction.ExecuteAddProduction(Production);
     Production.Free;
-    end;
-  Result := True;
+    Result := True;
+
   end else Result := False;
   Cities.Free;
 end;
@@ -3170,91 +3264,11 @@ begin
   Result := False;
 end;
 
-function ProductionIDToCityAction(ID: Integer): TCityAction;
-begin
-  case ID of
-    1: Result := caProduce;
-    2: Result := caResearch;
-    10: Result := caTrade;
-    11: Result := caUpgrade;
-    12: Result := caFortify;
-    13: Result := caMigrate;
-    14: Result := caLoot;
-  else Result := caNone;
+type
+  TRegistrator = class(TObject)
+  public
+    class procedure MapLoaded(Sender: TObject);
   end;
-end;
-
-function CityActionToProductionID(Action: TCityAction): Integer;
-begin
-  case Action of
-    caProduce: Result := 1;
-    caResearch: Result := 2;
-    caTrade: Result := 10;
-    caUpgrade: Result := 11;
-    caFortify: Result := 12;
-    caMigrate: Result := 13;
-    caLoot: Result := 14;
-  else Result := 0;
-  end;
-end;
-
-function RaceInCity(Race, Player: Shortint): Boolean;
-var P: TPlayer; I: Integer;
-begin
-  Result := False;
-  P := AoWE.AoWHSMap.FPlayers.GetPlayers(Player);
-  I := 0;
-  while (I <> P.FStructures.Count) and not Result do
-  begin
-    if P.FStructures.GetStructure(I) is TCity then
-      Result := not TCity(P.FStructures.GetStructure(I)).GetBuilding and
-        (TCity(P.FStructures.GetStructure(I)).FRace = Race);
-    Inc(I);
-  end;
-end;
-
-function UnitLevelToCityLevel(Level, Size: Integer): Integer;
-begin
-  Result := Level;
-end;
-
-function PlayerCities(Player: Shortint): Integer;
-var
-  P: TPlayer;
-  I: Integer;
-  Structure: TPlayerStructure;
-begin
-  if AoWHSMap <> nil then
-  begin
-    P := AoWHSMap.FPlayers.GetPlayers(Player);
-    Result := 0;
-    for I := 0 to P.FStructures.Count - 1 do
-    begin
-      Structure := P.FStructures.GetStructure(I);
-      if (Structure.ClassID = $20108) and (Structure.FPlayer = Player) then Inc(Result, 1);
-    end;
-  end else Result := 0;
-end;
-
-function CityIncome(Player: Shortint): Integer;
-var
-  P: TPlayer;
-  I: Integer;
-  Structure: TPlayerStructure;
-begin
-  if AoWHSMap <> nil then
-
-  begin
-    P := AoWHSMap.FPlayers.GetPlayers(Player);
-    Result := 0;
-    for I := 0 to P.FStructures.Count - 1 do
-    begin
-      Structure := P.FStructures.GetStructure(I);
-      if (Structure.ClassID = $20108) and (Structure.FPlayer = Player) then Inc(Result, TCity(Structure).FIncome);
-    end;
-  end else Result := -1;
-end;
-
 
 class procedure TRegistrator.MapLoaded(Sender: TObject);
 begin

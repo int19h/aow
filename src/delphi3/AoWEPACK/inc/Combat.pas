@@ -1,11 +1,11 @@
-const
-  P1EmptySelectionTypes: TAbilitySelectionTypes = [];
 
-const
-  P1EmptyMoveTypes: TMoveTypes = [];
-  P1EmptyDamageTypes: TDamageTypes = [];
-  P1EmptyWallFeatures: TWallCombatFeatures = [];
-  P1EmptyControlType: TAbilityControlType = [];
+
+
+
+
+
+
+
 
 type
   PP1Pointer = ^Pointer;
@@ -199,15 +199,15 @@ type
 
 
 
-type
-  TUnitResourceAbilityOwner = class(TAbilityOwner)
-  public
-    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
-  end;
-  THeroResourceAbilityOwner = class(TAbilityOwner)
-  public
-    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
-  end;
+
+
+
+
+
+
+
+
+
 
 
 
@@ -282,9 +282,9 @@ type
 
 
 
-const
-  CheatNames: array[0..9] of string = ('gold', 'mana', 'explore', 'fog', 'spells',
-    'win', 'freemove', 'towns', 'lose', 'research');
+
+
+
 
 
 
@@ -310,24 +310,24 @@ const
 
 
 
-type
-  TRebuildConstructionControl = class(TConstructionControl)
-  public
-    function GetStructure(AUnit: TAbstractUnit): TStructure;
-    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
-    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Construct(AUnit: TAbstractUnit): Boolean; override;
-    class function ID: Integer; override;
-  end;
-  TBuildRoadsControl = class(TConstructionControl)
-  public
-    destructor Destroy; override;
-    constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
-    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Construct(AUnit: TAbstractUnit): Boolean; override;
-    class function ID: Integer; override;
-  end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 type
@@ -816,7 +816,7 @@ type
   P4LongString = ^string;
   P4ShortInt = ^ShortInt;
   TUnitControlCallViewP4 = class(TUnitControl)
-    function FindUnitResult(ID: Integer): TAbstractUnit;
+
   end;
   { P1's unmarked $FC field is still Integer. This local view changes no layout. }
   TP4MapUnitControl = record
@@ -834,7 +834,7 @@ type
   end;
   PP4TokenExecuterState = ^TP4TokenExecuterState;
   THeroCastingViewP4 = class(THero)
-    function SpellMana(Spell: TSpell): Integer;
+
   end;
   TP4DamageValue = record
     V0, V1, V2, V3: Integer;
@@ -880,7 +880,7 @@ const
   P4DurationDataClass: TEObjectClass = TDurationAbilityData;
   P4MultiLevelDataClass: TEObjectClass = TMultiLevelAbilityData;
   P4SelectionMasks: array[0..8] of Byte = (0, 1, 3, 7, 15, 31, 63, 127, 255);
-  P4EmptySelection: Word = 0;
+
   P4EmptyDamageTypes: TDamageTypes = [];
   P4EmptyCombatModes: TCombatModes = [];
   P4CastSpellActionClass: TEObjectClass = TAICastSpellAction;
@@ -1083,13 +1083,13 @@ end;
 
 class function TCombatUnit.ClassID: Integer;
 begin Result := $202A1; end;
-type TSetupView=class(TCombatUnit) procedure SetCombatPlayer(Player:Byte); override; abstract; procedure SetUnit(AUnit:TAbstractUnit); override; abstract; end; { K81: cast-only view, never instantiated; its SetUnit declaration keeps Self in EBX in Setup }
+
 procedure TCombatUnit.Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte);
 begin
   FID := A1;
   FPosition := A4;
   SetCombatPlayer(A5);
-  TSetupView(Self).SetUnit(TAbstractUnit(A3));
+  SetUnit(TAbstractUnit(A3));
 end;
 
 function TCombatUnit.GetVisibilityRange: Integer;
@@ -6402,18 +6402,20 @@ begin
   else AddAdjacentArmies;
 end;
 
-procedure TCombat.Initialize; { Tried Self identity, Pointer identity, typed with; reuse search loop counter; still differs. }
-var I, J: Integer; Wall: TCombatWall; WallType, Player: Byte;
+procedure TCombat.Initialize;
+var
+  I: Integer; Wall: TCombatWall;
+  WallType: Byte;
 begin
   LockExecuted;
   FStatus := FStatus + [cExecuting];
   WallType := 0;
-  J := 0;
-  while (WallType = 0) and (J <> TCombatPartyList(FCombatData.FParties).Count) do
+  I := 0;
+  while (WallType = 0) and (I <> FCombatData.FParties.Count) do
   begin
-    if TCombatPartyList(FCombatData.FParties).GetParty(J) <> nil then
-      WallType := TCombatPartyList(FCombatData.FParties).GetParty(J).FWall;
-    Inc(J);
+    if FCombatData.FParties.GetParty(I) <> nil then
+      WallType := FCombatData.FParties.GetParty(I).FWall;
+    Inc(I);
   end;
   if WallType <> 0 then
   begin
@@ -6421,26 +6423,24 @@ begin
     Wall.Setup(CreateUniqueCOID, WallType, FCombatData.FDefenderPlayer);
     FCombatData.AddObject(Wall);
   end;
-  if TCombatPartyList(FCombatData.FParties).GetParty(0) <> nil then
-    FCombatData.FWallType := TCombatPartyList(FCombatData.FParties).GetParty(0).FWall;
-  TByteList(FCombatData.FTurnOrder).Add(FCombatData.FDefenderPlayer);
-  for I := 0 to TCombatPlayerList(FCombatData.FPlayers).Count - 1 do
+  if FCombatData.FParties.GetParty(0) <> nil then
+    FCombatData.FWallType := FCombatData.FParties.GetParty(0).FWall;
+  FCombatData.FTurnOrder.Add(FCombatData.FDefenderPlayer);
+  for I := 0 to FCombatData.FPlayers.Count - 1 do
   begin
-    Player := I;
-    if (TByteList(FCombatData.FTurnOrder).IndexOf(Player) = -1) and
-      (TCombatPlayerList(FCombatData.FPlayers).GetPlayers(Player).FSideIndex = 1) then
-      TByteList(FCombatData.FTurnOrder).Add(Player);
+    if (FCombatData.FTurnOrder.IndexOf(I) = -1) and
+      (FCombatData.FPlayers.GetPlayers(I).FSideIndex = 1) then
+      FCombatData.FTurnOrder.Add(I);
   end;
-  TByteList(FCombatData.FTurnOrder).Add(FCombatData.FAttackerPlayer);
-  for I := 0 to TCombatPlayerList(FCombatData.FPlayers).Count - 1 do
+  FCombatData.FTurnOrder.Add(FCombatData.FAttackerPlayer);
+  for I := 0 to FCombatData.FPlayers.Count - 1 do
   begin
-    Player := I;
-    if (TByteList(FCombatData.FTurnOrder).IndexOf(Player) = -1) and
-      (TCombatPlayerList(FCombatData.FPlayers).GetPlayers(Player).FSideIndex = 0) then
-      TByteList(FCombatData.FTurnOrder).Add(Player);
+    if (FCombatData.FTurnOrder.IndexOf(I) = -1) and
+      (FCombatData.FPlayers.GetPlayers(I).FSideIndex = 0) then
+      FCombatData.FTurnOrder.Add(I);
   end;
   for I := FCombatData.GetCount - 1 downto 0 do FCombatData.GetObjects(I).Initialize(Integer(Self));
-  TCombatLogbook(FLogbook).SetInitialData(FCombatData);
+  FLogbook.SetInitialData(FCombatData);
 end;
 
 

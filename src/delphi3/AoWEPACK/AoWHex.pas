@@ -330,7 +330,7 @@ begin
   if FSides and $20 <> 0 then IL[35].Show(Xhp, Yhp, SurfaceDesc);
 end;
 
-procedure TAoWWaterHexagon.ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); { Unmatched: tried name common owner for fog visibility test. }
+procedure TAoWWaterHexagon.ShowDynamic(XhpSurf, YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc);
 var
   Xhp, Yhp, X, Y: Integer;
   IL: TCustomImageLibrary;
@@ -344,7 +344,7 @@ begin
   Yhp := Yhp - YhpSurf;
   { Original uses the shared engine settings and the Flood enchantment. }
   if (AoWE.AoWEngine.FAnimationDetail <> 0) and
-    ((PByteArray(Owner)^[$1A] <> 0) or
+    ((WordRec(LongRec(TAoWMapField(Owner).FFieldFlags).Hi).Lo <> 0) or
     (not TAbstractAoWHSMap(TMapLevel(Owner.Owner).Map).FFogEnabled)) then
   begin
     Inc(FAnimationFrame);
@@ -405,7 +405,7 @@ begin
       if FOpenSides and $31 = $31 then
         IL[FShoreTerrain[6] + 24].Show(X, Y, SurfaceDesc)
       else if FOpenSides and $21 = $21 then
-        IL[Variant + FShoreTerrain[6]].Show(X, Y, SurfaceDesc);
+        IL[Variant + 0 + FShoreTerrain[6]].Show(X, Y, SurfaceDesc);
     end
     else
     begin

@@ -1121,10 +1121,10 @@ begin
   else Result := AoWHSMap.FDay;
 end;
 
-procedure TPlayer.PlayerSeen(Player: Shortint); { Tried Self identity, Pointer identity, typed with; cast Self at list field access; still differs. }
+procedure TPlayer.PlayerSeen(Player: Shortint);
 begin
-  if not (msEditting in AoWHSMap.Status) and
-    ((Player >= FLastDaySeen.Count) or (FLastDaySeen[Player] <> AoWHSMap.FDay)) then
+  if (not (msEditting in AoWHSMap.Status) and
+    (Player >= FLastDaySeen.Count)) or (FLastDaySeen[Player] <> AoWHSMap.FDay) then
   begin
     FLastDaySeen[Player] := AoWHSMap.FDay;
     if GetFirstDaySeen(Player) = -1 then FFirstDaySeen[Player] := AoWHSMap.FDay;

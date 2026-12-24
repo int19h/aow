@@ -46,7 +46,7 @@ type
   end;
 
 
-implementation
+implementation const AngleStep: Extended = 0.00001;
 
 constructor TPageTurnControl.Create;
 begin
@@ -100,48 +100,10 @@ begin
     Target := I / 511;
     if CosValue - Target > 0 then FInvCos[I] := Angle
     else Dec(I);
-    Angle := Angle + 0.00001;
+    Angle := Angle + AngleStep;
   end;
 end;
-
-procedure BltColumn(Source: Pointer; SourcePitch: Integer; Dest: Pointer; DestPitch, Height: Integer); pascal;
-var
-  SaveESP: Integer;
-asm
-        push    ebx
-        push    esi
-        push    edi
-        mov     SaveESP, esp
-        mov     esi, Source
-        mov     edi, Dest
-        mov     esp, Height
-        shr     esp, 1
-        je      @@last
-        mov     ebx, SourcePitch
-        mov     ecx, DestPitch
-@@loop:
-        mov     ax, [esi]
-        mov     dx, [esi+ebx]
-        lea     esi, [esi+ebx*2]
-        mov     [edi], ax
-        mov     [edi+ecx], dx
-        lea     edi, [edi+ecx*2]
-        dec     esp
-        nop
-        jne     @@loop
-        mov     ecx, Height
-        and     ecx, 1
-        je      @@done
-@@last:
-        mov     ax, [esi]
-        mov     [edi], ax
-@@done:
-        mov     esp, SaveESP
-        pop     edi
-        pop     esi
-        pop     ebx
-end;
-
+procedure BltColumn(Source: Pointer; SourcePitch: Integer; Dest: Pointer; DestPitch, Height: Integer); pascal; forward;
 procedure TPageTurnControl.BltVerticalScanLine(SourceX, DestX, DestY: Integer; const Dest: TSurfaceDesc; Top, Bottom: Integer);
 var SourceY, Height, Y: Integer; SourceP, DestP: Pointer; SourcePitch: Integer;
 begin
@@ -424,6 +386,44 @@ begin
         Result.Bottom := Y + FHeight;
       end;
   end;
+end;
+
+procedure BltColumn(Source: Pointer; SourcePitch: Integer; Dest: Pointer; DestPitch, Height: Integer); pascal;
+var
+  SaveESP: Integer;
+asm
+        push    ebx
+        push    esi
+        push    edi
+        mov     SaveESP, esp
+        mov     esi, Source
+        mov     edi, Dest
+        mov     esp, Height
+        shr     esp, 1
+        je      @@last
+        mov     ebx, SourcePitch
+        mov     ecx, DestPitch
+@@loop:
+        mov     ax, [esi]
+        mov     dx, [esi+ebx]
+        lea     esi, [esi+ebx*2]
+        mov     [edi], ax
+        mov     [edi+ecx], dx
+        lea     edi, [edi+ecx*2]
+        dec     esp
+        nop
+        jne     @@loop
+        mov     ecx, Height
+        and     ecx, 1
+        je      @@done
+@@last:
+        mov     ax, [esi]
+        mov     [edi], ax
+@@done:
+        mov     esp, SaveESP
+        pop     edi
+        pop     esi
+        pop     ebx
 end;
 
 

@@ -943,6 +943,9 @@ begin
   AoWEngine.SaveHSM(AoWEngine.StartupDirectory + 'Save\' + FileName, nil); { Original saves the autosave file. }
 end;
 
+const
+  CheatNames: array[0..9] of string = ('gold', 'mana', 'explore', 'fog', 'spells',
+    'win', 'freemove', 'towns', 'lose', 'research');
 procedure TAoWHSMapKeyboard.KeyDown(var Key: Word; Shift: TShiftState);
 var
   TranslatedKey: Word;
@@ -1046,20 +1049,17 @@ begin
     FCheatText := '';
   end;
 end;
-
 constructor TAbstractAoWHSMapMouse.Create;
 begin
   inherited Create;
   ResetRectangleSelection;
   FRectangleSelectEvents := TEventList.Create;
 end;
-
 destructor TAbstractAoWHSMapMouse.Destroy;
 begin
   inherited Destroy;
   FRectangleSelectEvents.Free;
 end;
-
 procedure TAbstractAoWHSMapMouse.ResetRectangleSelection;
 begin
   FSelectionRectangle.Left := -1;
@@ -1181,35 +1181,35 @@ begin
   else inherited Move(Shift, X, Y);
 end;
 
-procedure TAoWHSMapMouse.DblClick; { Tried Self identity, Pointer identity, typed with; global pointer-cell view; still differs. }
+procedure TAoWHSMapMouse.DblClick;
 var
-  CombatMap: TAbstractAoWCombatMap;
   SelectStructure: Boolean;
-  Structure: TStructure;
+  Structure: TStructure; Field: TAoWMapField;
 begin
-  CombatMap := AoWHSMap.FCombatMap;
-  if CombatMap <> nil then
+  if AoWHSMap.FCombatMap <> nil then
   begin
-    CombatMap.Mouse.DblClick;
-    Exit;
-  end;
-  SelectStructure := Capture = nil;
-  if Capture = AoWHSMap.FSelectedArmy then
-    SelectStructure := (AoWHSMap.FSelectedArmy.GetArmyHS <> nil) and
-      (AoWHSMap.FSelectedArmy.FMoveSettingsList.Count = 1) and
-      (AoWHSMap.FSelectedArmy.GetArmyHS.Xhx = Xhx) and
-      (AoWHSMap.FSelectedArmy.GetArmyHS.Yhx = Yhx) and
-      (AoWHSMap.FSelectedArmy.GetArmyHS.Lhx = AoWHSMap.ViewL);
-  if SelectStructure and (Xhx <> -1) then
-  begin
-    Structure := TStructure(AoWHSMap.MapContainer.GetField(Xhx, Yhx, AoWHSMap.ViewL).FindNoneTransparentHS(TStructure));
-    if (Structure <> nil) and Structure.CanDblClick then
+    AoWHSMap.FCombatMap.Mouse.DblClick;
+  end
+  else begin
+    SelectStructure := Capture = nil;
+    if Capture = AoWHSMap.FSelectedArmy then
+      SelectStructure := (AoWHSMap.FSelectedArmy.GetArmyHS <> nil) and
+        (AoWHSMap.FSelectedArmy.FMoveSettingsList.Count = 1) and
+        (AoWHSMap.FSelectedArmy.GetArmyHS.Xhx = Xhx) and
+        (AoWHSMap.FSelectedArmy.GetArmyHS.Yhx = Yhx) and
+        (AoWHSMap.FSelectedArmy.GetArmyHS.Lhx = AoWHSMap.ViewL);
+    if SelectStructure and (Xhx <> -1) then
     begin
-      AoWHSMap.Selection.UnselectLocation;
-      AoWHSMap.Selection.SelectLocationHS(Structure);
+      Field := TAoWMapField(AoWHSMap.MapContainer.GetField(Xhx, Yhx, AoWHSMap.ViewL));
+      Structure := TStructure(Field.FindNoneTransparentHS(TStructure));
+      if (Structure <> nil) and Structure.CanDblClick then
+      begin
+        AoWHSMap.Selection.UnselectLocation;
+        AoWHSMap.Selection.SelectLocationHS(Structure);
+      end;
     end;
+    inherited DblClick;
   end;
-  inherited DblClick;
 end;
 
 constructor TStartupSongList.Create(AOwner: Engine.TECustomNode);
@@ -2499,7 +2499,7 @@ begin
 end;
 
 
-type TSeatCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end; { K81: never instantiated; this override position gives the original frame for the centering call } procedure TAoWHSMap.ResetSeatedPlayerView; { Read the fallback army once, as in the original; separate Shortint coordinates and the inverted branches give the original frame and block order. }
+procedure TAoWHSMap.ResetSeatedPlayerView; { Read the fallback army once, as in the original; separate Shortint coordinates and the inverted branches give the original frame and block order. }
 var
   Player: TPlayer; Army: TArmy;
   X, Y, L: Shortint;
@@ -2530,13 +2530,13 @@ begin
       Y := Shortint(Player.FViewY);
       L := Shortint(Player.FViewL);
     end;
-    TSeatCenterView(Self).CenterViewTo(X, Y, L);
+    CenterViewTo(X, Y, L);
   end;
 end;
 
 
 procedure TAoWHSMap.Select(Sprite: THexagonSprite; Center: Boolean);
-begin Sprite := Sprite; { This eliminated copy preserves the original saved registers. }
+begin
   Selection.UnselectLocation;
   Selection.SelectLocationHS(Sprite);
   if Center then CenterViewTo(Sprite.GetXhx, Sprite.GetYhx, Sprite.GetLhx);
@@ -2739,12 +2739,12 @@ begin
 end;
 
 
-function TryEndPlayerTurn(Player: Shortint): Boolean;
-begin
-  if (Player <> -1) and not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy and
-    not AoWHSMap.FPlayers.GetPlayers(Player).FSingleProcessCycle then Result := EndPlayerTurn(Player)
-  else Result := False;
-end;
+
+
+
+
+
+
 
 function TAoWHSMap.EndTurn: Boolean;
 begin
@@ -2755,23 +2755,23 @@ begin
   else Result := False;
 end;
 
-function CancelPlayerTurn(Player: Shortint): Boolean;
-var
-  Event: TEndTurnTE;
-begin
-  if not AoWHSMap.FPlayers.GetPlayers(Player).GetBusy and
-    AoWHSMap.FPlayers.GetPlayers(Player).FSingleProcessCycle then
-  begin
-    Event := TEndTurnTE.Create(nil);
-    Event.FPlayer := Player;
-    Event.FDay := AoWHSMap.FDay;
-    Event.FMode := emCancelEndTurn;
-    AoWHSMap.FTokenManager.GetTokenControl(Player).AddEvent(Event);
-    Event.Release;
-    Result := True;
-  end
-  else Result := False;
-end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 function TAoWHSMap.CancelEndTurn: Boolean;

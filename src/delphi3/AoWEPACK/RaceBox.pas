@@ -94,7 +94,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('AoW', [TRaceBox]);
+  RegisterComponents('AoWEngine', [TRaceBox]);
 end;
 
 initialization

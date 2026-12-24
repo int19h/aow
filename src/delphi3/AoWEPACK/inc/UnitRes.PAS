@@ -45,17 +45,17 @@ function TAbstractUnitResource.DropUnit(Xhx, Yhx, Lhx: Integer): Boolean;
 begin Result := False; end;
 
 
-procedure TAbstractUnitResource.EditDropMsg(var Msg: TEMsg); { Tried Self identity, Pointer identity, typed with; deferred level local assignment; still differs. }
+procedure TAbstractUnitResource.EditDropMsg(var Msg: TEMsg);
 var
   Map: TMapContainer;
-  Lhx, Xhx, Yhx: Integer;
+  Lhx, Xhx, Yhx: Integer; Dropped: Boolean;
 begin
   Map := TMapContainer(Msg.Param[0]);
   Lhx := Msg.Data[1];
   HPtoHX(Integer(Msg.Engine), Msg.Data[0], Xhx, Yhx);
-  if (Xhx >= 0) and (Yhx >= 0) and (Xhx < Map.Width) and (Yhx < Map.Height) and
-     DropUnit(Xhx, Yhx, Lhx) then Msg.Result := 0
-  else Msg.Result := -1;
+  if (Xhx >= 0) and (Yhx >= 0) and (Xhx < Map.Width) and (Yhx < Map.Height) then
+    Dropped := DropUnit(Xhx, Yhx, Lhx) else Dropped := False;
+  if Dropped then Msg.Result := 0 else Msg.Result := -1;
 end;
 
 
@@ -69,7 +69,12 @@ begin
   if Msg.MsgID = $10005 then EditDropMsg(Msg);
   if Msg.MsgID = $10055 then Msg.Result := 8;
 end;
-
+type
+  TUnitResourceAbilityOwner = class(TAbilityOwner)
+  public
+    function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
+  end;
+function TUnitResourceAbilityOwner.GetAbilitySelectionTypes: TAbilitySelectionTypes; begin Result := [astUnit]; end;
 constructor TUnitResource.Create(AOwner: Engine.TECustomNode);
 var
   Rank: TUnitRank;
@@ -87,8 +92,6 @@ begin
   FUnitSize := usMedium;
   FBloodType := btRed;
 end;
-
-
 destructor TUnitResource.Destroy;
 var
   Rank: TUnitRank;
@@ -97,8 +100,6 @@ begin
   for Rank := Low(TUnitRank) to High(TUnitRank) do FAbilities[Rank].Free;
   inherited Destroy;
 end;
-
-
 function TUnitResource.GetMoveTypes: TMoveTypes;
 var
   MoveTypes: TMoveTypes;
@@ -106,7 +107,6 @@ begin
   MoveTypes := FAbilities[urNone].GetAbMoveTypesAll;
   Result := MoveTypes;
 end;
-
 
 function TUnitResource.GetTransportCapacity: Byte;
 begin
@@ -137,7 +137,7 @@ begin
   if Result <> nil then TUnitHS(Result).SetUnitGFXResourceIndex(FUnitGFXResourceIndex);
 end;
 
-procedure UnregisterEnhancementAbilities(Control:TAbilityControl);begin with Control do begin UnregisterAbilityID(120);UnregisterAbilityID(121);UnregisterAbilityID(122);UnregisterAbilityID(123);UnregisterAbilityID(124);UnregisterAbilityID(86);UnregisterAbilityID(87);UnregisterAbilityID(88);UnregisterAbilityID(89);UnregisterAbilityID(90);UnregisterAbilityID(24);UnregisterAbilityID(25);UnregisterAbilityID(30);UnregisterAbilityID(31);UnregisterAbilityID(44);UnregisterAbilityID(45);UnregisterAbilityID(55);UnregisterAbilityID(57);UnregisterAbilityID(58);UnregisterAbilityID(61);UnregisterAbilityID(62);end;end; { $5576F82C }
+
 function TUnitResource.UnitResourceIndex: Integer;
 begin Result := Owner.FindChildIndex(Self); end;
 
@@ -152,7 +152,7 @@ begin
   if FNickname <> '' then Result := Result + ' ' + FNickname;
 end;
 
-procedure UnregisterTouchAbilities(Control:TAbilityControl);begin with Control do begin UnregisterAbilityID(21);UnregisterAbilityID(118);UnregisterAbilityID(111);UnregisterAbilityID(112);UnregisterAbilityID(113);UnregisterAbilityID(115);UnregisterAbilityID(116);UnregisterAbilityID(119);UnregisterAbilityID(14);UnregisterAbilityID(15);UnregisterAbilityID(16);UnregisterAbilityID(17);UnregisterAbilityID(18);UnregisterAbilityID(19);UnregisterAbilityID(20);end;end; { $55767600 }
+
 procedure TUnitResource.ReadWrite(Stream: Engine.TEStorageStream);
 var
   Rank: TUnitRank;
@@ -184,7 +184,7 @@ begin
     for Rank := Low(TUnitRank) to High(TUnitRank) do FAbilities[Rank].ValidateOwnerTypeAbilities;
 end;
 
-procedure UnregisterCoreSpells(AEngine:TAoWEngine);var Control:TSpellControl;begin Control:=AEngine.FGameSet.FSpellControl;AEngine.UnregisterEClasses([TSpellTE]);AEngine.UnregisterEClasses([TSpellCastEventLog]);AEngine.UnregisterEClasses([TUnitSpellTE,TUnitSpellCA]);Control.UnregisterAll;end; { $5577BE44 }
+
 function TUnitResource.DropUnit(Xhx, Yhx, Lhx: Integer): Boolean;
 var
   Player: Shortint;
@@ -201,8 +201,8 @@ begin
   Result := AUnit.Place(Xhx, Yhx, Lhx, Player, []) <> nil;
   AUnit.Release;
 end;
-procedure UnregisterCoreAbilities(Control:TAbilityControl);begin with Control do begin AoWEngine.UnregisterEClasses([TCosmeticSurgeryEnchantment, TLeadershipAbilityData]);AoWEngine.UnregisterEClasses([TDurationAbilityData, TMultiLevelAbilityData, TRangedAttackCA, TSelfDestructCA, TStrikeCA, TDispelMagicAbilityCA]);AoWEngine.UnregisterEClasses([TUnitEnchantmentAbilityData, TUnitEnchantment, TDispelMagicAbilityTE]);AoWEngine.UnregisterEClasses([TCommandCA, TCommandedAbilityData, TCommandAbilityData, THealingTE, TDispelMagicAbilityData]);AoWEngine.UnregisterEClasses([TPossessCA, TWebCA, THealingCA, TEntangleCA, THealingAbilityData, TInvokeDeathCA]);UnregisterAbilityID(86);UnregisterAbilityID(87);UnregisterAbilityID(88);UnregisterAbilityID(89);UnregisterAbilityID(90);UnregisterAbilityID(114);UnregisterAbilityID(40);UnregisterAbilityID(27);UnregisterAbilityID(65);UnregisterAbilityID(148);UnregisterAbilityID(149);UnregisterAbilityID(28);UnregisterAbilityID(150);UnregisterAbilityID(29);
-UnregisterAbilityID(48);UnregisterAbilityID(22);UnregisterAbilityID(47);UnregisterAbilityID(46);UnregisterAbilityID(52);UnregisterAbilityID(38);UnregisterAbilityID(35);UnregisterAbilityID(146);UnregisterAbilityID(147);UnregisterAbilityID(125);UnregisterAbilityID(60);UnregisterAbilityID(117);UnregisterAbilityID(50);UnregisterAbilityID(106);UnregisterAbilityID(107);UnregisterEnhancementAbilities(Control);UnregisterTouchAbilities(Control);end;end; { $557717A4 }
+
+
 constructor TUnitResourceList.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);

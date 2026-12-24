@@ -155,25 +155,29 @@ begin
   Stream.rwByte(FDirection, 18);
 end;
 
-procedure TPoisonCloud.TriggerDamage; { Unmatched: tried absolute walk view to prevent retained walk base. }
+procedure TPoisonCloud.TriggerDamage;
 var
   Msg: TMapFieldMsg;
   Walk: THNWalkData;
   Level: TMapLevel;
+  PosX: Integer;
 begin
   Level := TMapLevel(Owner.Owner);
   InitHNWalk(Walk, GetXhx, GetYhx, 0);
   Msg.MsgID := $1150;
   Msg.Param[0] := Ord(stPestilence);
   Msg.Param[2] := FPlayer;
-  with Walk do
-  while FResource.TerrainList.Count > HN do
+  while FResource.TerrainList.Count > Walk.HN do
   begin
-    if (FResource.TerrainList.GetTerrain(HN) >= -1) and (X >= 0) and (Y >= 0) and
-      (X < Level.Width) and (Level.Height > Y) then
+    if FResource.TerrainList.GetTerrain(Walk.HN) >= -1 then
     begin
-      Msg.Param[1] := Radius;
-      Level.GetField(X, Y).SendMapFieldMsg(Msg);
+      PosX := Walk.X;
+      if (PosX >= 0) and (Walk.Y >= 0) and
+        (PosX < Level.Width) and (Level.Height > Walk.Y) then
+      begin
+        Msg.Param[1] := Walk.Radius;
+        Level.GetField(PosX, Walk.Y).SendMapFieldMsg(Msg);
+      end;
     end;
     WalkToNextHN(Walk);
   end;

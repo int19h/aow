@@ -198,6 +198,9 @@ begin
   end;
 end;
 
+function P3CompareRoundTargets(const A, B: TQuadItem): Integer;
+begin Result := A.D - B.D; end;
+
 procedure TCombatPredictorUnit.UpdateRoundTargetPriority;
 var I: Integer;
 begin
@@ -209,9 +212,6 @@ begin
   end
   else FTargetPriority := 0;
 end;
-
-function P3CompareRoundTargets(const A, B: TQuadItem): Integer;
-begin Result := A.D - B.D; end;
 
 procedure TCombatPredictorUnit.SortRoundTargets;
 var I, V, Priority: Integer; U: TCombatPredictorUnit;
@@ -325,13 +325,13 @@ end;
 function TCombatPredictor.CreateUniqueCPUID: Integer;
 begin Result := FNextCPUID; Inc(FNextCPUID); end;
 
-procedure TCombatPredictor.EnableAllUnits; { Tried Self identity, Pointer identity, typed with; named candidate pointer; still differs. }
+procedure TCombatPredictor.EnableAllUnits;
 var I: Integer;
 begin
   for I := TList(FAllUnits).Count - 1 downto 0 do
-    if TCombatPredictorUnit(TList(FAllUnits).List^[I]).FEnabled = 0 then
+    with TCombatPredictorUnit(FAllUnits.List^[I]) do if not Boolean(FEnabled) then
     begin
-      TCombatPredictorUnit(TList(FAllUnits).List^[I]).FEnabled := 1;
+      TCombatPredictorUnit(FAllUnits.List^[I]).FEnabled := 1;
       FInvalid := 1;
     end;
 end;

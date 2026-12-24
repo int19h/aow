@@ -50,11 +50,11 @@ function TSpell.Activate(A1: TAbstractUnit): Boolean; var X, Y, L: Shortint; beg
   Result := False; { Original returns False after optionally centering the view. }
 end;
 function TSpell.CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean;
-asm
-  MOV EAX, [AoWHSMap]
-  CMP DWORD PTR [EAX + $120], 0
-  SETNE AL
+begin
+  Result := AoWHSMap.FCombat <> nil;
 end;
+
+
 function TSpell.ActivateCombat(A1: TAbstractUnit): Boolean; var Caster: TCombatSpellCaster; Reason: string; begin
   if CanActivateCombat(A1, Reason) then
   begin
@@ -72,21 +72,21 @@ asm
   XOR EAX, EAX
 end;
 procedure TSpell.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
-{ ECX points to the eight-byte TSpellCombatInfo record. }
-asm
-  PUSH EBX
-  MOV EBX, ECX
-  MOV [EBX].TP4CombatInfo.V0, 0
-  MOV [EBX].TP4CombatInfo.V1, 0
-  MOV AX, [P4EmptyDamageTypes]
-  MOV [EBX].TP4CombatInfo.DamageTypes, AX
-  MOV [EBX].TP4CombatInfo.V4, 1
-  MOV [EBX].TP4CombatInfo.V5, 0
-  MOV [EBX].TP4CombatInfo.V6, 0
-  MOV AL, [P4EmptyCombatModes]
-  MOV [EBX].TP4CombatInfo.Modes, AL
-  POP EBX
+
+begin
+  Info.Attack := 0;
+  Info.Damage := 0;
+  Info.DamageTypes := [];
+  Info.RepeatCount := 1;
+  Info.Range := 0;
+  Info.Radius := 0;
+  Info.TargetTypes := [];
 end;
+
+
+
+
+
 function TSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
 asm
   XOR EAX, EAX
@@ -114,13 +114,13 @@ procedure TSpell.CombatCastingDone(Source: TCombatObject; Mana: Integer); begin
       if TObject(Source.FCombat) is TFastCombat then TFastCombatUnit(Source).UpdateWallSiegeObjectRegistration;
     end;
 end;
-function THeroCastingViewP4.SpellMana(Spell: TSpell): Integer; assembler;
-{ needs: P2 THero.CastingMana(Spell: TSpell): Integer; 55779557 returns EAX. }
-asm
-  JMP THero.CastingMana
-end;
+
+
+
+
+
 procedure TSpell.CombatSpellCast(Source: TCombatUnit); var Hero: THeroCastingViewP4; Mana: Integer;
-begin Hero := THeroCastingViewP4(Source.FUnit); Mana := Hero.SpellMana(Self); CombatCastingDone(Source, Mana); end;
+begin Hero := THeroCastingViewP4(Source.FUnit); Mana := Hero.CastingMana(Self); CombatCastingDone(Source, Mana); end;
 procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); var Animation: TImageSequenceAnimation; begin
   if AoWHSMap.Visible(X, Y, Layer, 0) then
   begin
@@ -178,17 +178,17 @@ asm
   MOV EAX, [EDX + $18]
   MOV [ECX + $08], EAX
 end;
-function P4GetPlayer(Players: TPlayerList; PlayerIndex: Integer): TPlayer; assembler;
-{ needs: P1 TPlayerList.GetPlayers returns TPlayer; EAX is consumed at 55779710. }
-asm
-  JMP TPlayerList.GetPlayers
-end;
-function P4RequestBudget(Manager: TAIBudgetManager; A1, A2, A3, A4, A5, A6: Integer): Boolean; assembler;
-{ needs: P5 RequestBudgetExpenseEx returns Boolean; 55779781 tests AL. }
-asm
-  POP EBP
-  JMP TAIBudgetManager.RequestBudgetExpenseEx
-end;
+
+
+
+
+
+
+
+
+
+
+
 function TSpell.AIRequestCastSpellExpense(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean; var Manager: TAIBudgetManager; begin
   if Upkeep > 0 then
   begin
@@ -196,27 +196,27 @@ function TSpell.AIRequestCastSpellExpense(Source: TAbstractUnit; Budget, Mana, U
       Round(Upkeep * 0.8)));
     if Mana < 0 then Mana := 0;
   end;
-  Manager := TAIBudgetManager(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
+  Manager := TAIBudgetManager(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
     ShortInt(Source.FPlayer)).FAIBudget);
-  if not TPlayerMagicControl(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
+  if not TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
     ShortInt(Source.FPlayer)).FMagicControl).GetCheatEnabled then
-    Result := P4RequestBudget(Manager, 0, Budget, 0, Mana, Integer(Manager.FDefaultBudget), 1)
+    Result := Manager.RequestBudgetExpenseEx(0, Budget, 0, Mana, Manager.FDefaultBudget, True)
   else Result := True;
 end;
-function P4BudgetMade(Manager: TAIBudgetManager; A1, A2, A3, A4, A5, A6: Integer): Boolean; assembler;
-{ needs: P5 BudgetExpenseMadeEx returns Boolean; 5577980F leaves AL for return. }
-asm
-  POP EBP
-  JMP TAIBudgetManager.BudgetExpenseMadeEx
-end;
+
+
+
+
+
+
 function TSpell.AICastSpellExpenseMade(Source: TAbstractUnit; Budget, Mana, Upkeep: Integer): Boolean; var Manager: TAIBudgetManager; begin
   if AIRequestCastSpellExpense(Source, Budget, Mana, Upkeep) then
   begin
-    Manager := TAIBudgetManager(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
+    Manager := TAIBudgetManager(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
       ShortInt(Source.FPlayer)).FAIBudget);
-    if not TPlayerMagicControl(P4GetPlayer(TPlayerList(AoWHSMap.FPlayers),
+    if not TPlayerMagicControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(
       ShortInt(Source.FPlayer)).FMagicControl).GetCheatEnabled then
-      Result := P4BudgetMade(Manager, 0, Budget, 0, Mana, Integer(Manager.FDefaultBudget), 2)
+      Result := Manager.BudgetExpenseMadeEx(0, Budget, 0, Mana, Manager.FDefaultBudget, bemPoolThenBudget)
     else Result := True;
   end
   else Result := False;
@@ -323,15 +323,15 @@ asm
   POP EBX
 end;
 { These adapters retain byte coordinates while the P1 interface has Integer drafts. }
-function TUnitControlCallViewP4.FindUnitResult(ID: Integer): TAbstractUnit; assembler;
-{ needs: P2 TUnitControl.FindUnit returns TAbstractUnit; 55779966. }
-asm
-  JMP TUnitControl.FindUnit
-end;
+
+
+
+
+
 function TSpellTE.Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; var Control: TUnitControlCallViewP4; Source: TAbstractUnit; begin
   inherited Execute(TE);
   Control := TUnitControlCallViewP4(AoWHSMap.FUnitControl);
-  Source := Control.FindUnitResult(FEventSourceID);
+  Source := Control.FindUnit(FEventSourceID);
   if (Source <> nil) and ((PP4TokenExecuterState(TE)^.ExecuteCount <> 0) or
     TSpellTECallViewP4(Self).ValidateValue(Source)) then
   begin
@@ -728,11 +728,11 @@ begin
       if (List^[I] <> nil) and (TSpell(List^[I]).FMagicSphere in Spheres) then
         SpellStrings.AddObject(TSpell(List^[I]).FSpellName, TObject(I));
 end;
-function P4MapRandom(Map: TAoWHSMap; Range: Integer): Integer; assembler;
-{ needs: P1 TAoWHSMap.Random returns Integer; used at 55779F7A. }
-asm
-  JMP TAoWHSMap.Random
-end;
+
+
+
+
+
 function TSpellControl.GetRandomSpell(MinLevel, MaxLevel: Integer; Spheres: TMagicSpheres): Integer;
 var
   Candidates: TIntegerList;
@@ -749,7 +749,7 @@ begin
         Candidates.Add(I);
     end;
   if Candidates.Count <> 0 then
-    Result := Candidates[P4MapRandom(AoWHSMap, Candidates.Count)]
+    Result := Candidates[AoWHSMap.Random(Candidates.Count)]
   else
     Result := 0;
   Candidates.Free;
@@ -929,32 +929,32 @@ begin
   inherited Destroy;
 end;
 procedure TUnitSpellCaster.SetSelection(Selection: Byte);
-asm
-  PUSH EBX
-  PUSH ESI
-  PUSH ECX
-  MOV BYTE PTR [ESP], DL
-  MOV EBX, EAX
-  MOV EAX, [AoWHSMap]
-  MOV EAX, [EAX + $FC]
-  MOV EDX, [EBX].TSpellCaster.FCasterSourceID
-  CALL TUnitControl.FindUnit
-  MOV ESI, EAX
-  PUSH ESP
-  MOV EAX, [AoWHSSet]
-  MOV EAX, [EAX + $84]
-  MOV EDX, [EBX].TSpellCaster.FCasterSpellID
-  CALL TSpellControl.GetSpell
-  MOV ECX, [EBX].TUnitSpellCaster.FTargetUnits
-  MOV EDX, ESI
-  MOV ESI, [EAX]
-  CALL DWORD PTR [ESI + $A0]
-  MOV AL, BYTE PTR [ESP]
-  MOV [EBX].TUnitSpellCaster.FSelectionMask, AL
-  POP EDX
-  POP ESI
-  POP EBX
+var Source: TAbstractUnit;
+begin
+  Source := AoWHSMap.FUnitControl.FindUnit(FCasterSourceID);
+  TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FCasterSpellID)).ValidateUnitSelection(Source, FTargetUnits, Selection);
+  FSelectionMask := Selection;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TUnitSpellCaster.GetSelectionCount: Integer;
 var
   Bits: Integer;
@@ -973,10 +973,10 @@ var
   Hero: THeroCastingViewP4;
   Mana, Count: Integer;
 begin
-  Hero := THeroCastingViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnitResult(FCasterSourceID));
+  Hero := THeroCastingViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID));
   if Hero <> nil then
   begin
-    Mana := Hero.SpellMana(TSpellControl(AoWHSSet.FSpellControl).GetSpell(FCasterSpellID));
+    Mana := Hero.CastingMana(TSpellControl(AoWHSSet.FSpellControl).GetSpell(FCasterSpellID));
     Count := GetSelectionCount;
     Mana := Mana * Count;
     Result := Mana;
@@ -989,7 +989,7 @@ var
   Hero: TCastingPointsReturnViewP4;
   Deficit: Integer;
 begin
-  Hero := TCastingPointsReturnViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnitResult(FCasterSourceID));
+  Hero := TCastingPointsReturnViewP4(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID));
   if (Hero <> nil) and (Hero.CastingPointsMax <> 0) then
   begin
     Deficit := GetRequiredMana - Hero.CastingPoints;
@@ -1151,7 +1151,7 @@ function TUnitSpellCaster.Valid: Boolean; { Match: the result cast retains Self 
 var
   Source: TAbstractUnit;
 begin
-  Source := TAbstractUnit(TObject(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnitResult(FCasterSourceID)));
+  Source := TAbstractUnit(TObject(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID)));
   if (Source = nil) or ((Byte(Source.FUnitStatus) and $10) <> 0) then
     Result := False
   else
@@ -1219,7 +1219,7 @@ begin
   else FTargetPlayer := $FF;
 end;
 function TUnitSpellTE.Validate(A1: THero): Boolean; { Tried receiver/parameter casts, Boolean staging and operand order; still differs. }
-var
+var OK: Boolean;
   I: Integer;
   Target: TAbstractUnit;
   X, Y, L, TargetX, TargetY, TargetL: Shortint;
@@ -1237,9 +1237,9 @@ begin
       Result := (Target.GetHitPoints <> 0) and (Byte(Target.FPlayer) = FTargetPlayer);
       if Result then
         if TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange <> -1 then
-          Result := dHXtoRad(X, Y, TargetX, TargetY) <=
-            TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange;
-      FTargetUnits.AddUnit(Target);
+          begin OK := dHXtoRad(X, Y, TargetX, TargetY) <=
+            TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).FTargetRange; Result := OK end;
+      repeat FTargetUnits.AddUnit(Target) until True;
     end
     else Result := False;
   end;
@@ -1751,6 +1751,8 @@ begin
   else Result := False;
 end;
 { TEnchantment: instance size 24; $08 ID, $0C source, $10 upkeep, $14 dispel resistance. }
+procedure P2RegisterSpells(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TSpellTE]); AEngine.RegisterEClasses([TSpellCastEventLog]); AEngine.RegisterEClasses([TUnitSpellTE, TUnitSpellCA]); end;
+procedure UnregisterCoreSpells(AEngine:TAoWEngine);var Control:TSpellControl;begin Control:=AEngine.FGameSet.FSpellControl;AEngine.UnregisterEClasses([TSpellTE]);AEngine.UnregisterEClasses([TSpellCastEventLog]);AEngine.UnregisterEClasses([TUnitSpellTE,TUnitSpellCA]);Control.UnregisterAll;end; { $5577BE44 }
 constructor TEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -1889,14 +1891,14 @@ procedure TPowerSource.Select;
 begin end;
 function TPowerSourceList.GetItems(A1: Integer): TPowerSource;
 begin Result := TPowerSource(FChildren.List^[A1]); end;
-procedure P4TranslateInto(const S: string; var Dest: string); assembler;
-{ needs: P1 TranslateRStr has a string result at EDX; 5577C2D4. }
-asm
-  JMP TranslateRStr
-end;
+
+
+
+
+
 function TExternalPowerSource.Name: string;
 begin
-  P4TranslateInto(ExternalRStr, Result);
+  Result := TranslateRStr(ExternalRStr);
 end;
 function TExternalPowerSource.Power: Integer;
 { The external control's unmarked P1 fields retain their existing declaration. }
@@ -1922,14 +1924,13 @@ begin
   Stream.rwString(FEnchantmentName, 23);
   Stream.rwInteger(FLocation.XYL, 24);
 end;
-type TLogCenterView = class(TAoWHSMap) public procedure CenterViewTo(Xhx, Yhx, Lhx: Integer); override; abstract; end; { K81: never instantiated; this override position gives the original registers for the centering call }
+
 procedure TPlayerMagicEventLog.ViewLocation;
 begin
 
-
   if FLocation.X <> -1 then
   begin
-    TLogCenterView(AoWHSMap).CenterViewTo(FLocation.X, FLocation.Y, FLocation.L);
+    AoWHSMap.CenterViewTo(FLocation.X, FLocation.Y, FLocation.L);
     AoWHSMap.PlayCenterAnimation(FLocation.X, FLocation.Y, FLocation.L);
   end;
 end;

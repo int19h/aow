@@ -17,8 +17,6 @@ type
   TAnimationState = set of (asVisible, asEditMode, asSelected, asLinkedToTE, asActivated, asPlaced); { ot=1 }
   TShowAnimationEvent = procedure(Animation: TAnimation; XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc) of object;
   TNewFrameAnimationEvent = procedure(Animation: TAnimation; FrameCounter: Integer) of object;
-  TAnimationTEState = (atIdle, atPlaying, atDone);  { ot=1 }
-  TTwinkleMode = set of (tmRotate, tmExpand, tmExplode, tmImplode); { ot=1 }
 
   { TAnimation: size $3C; $08/$09/$0A hex position, $0B display level,
     $0C state, $10 frame, $14..$23 dimensions, $24/$2C callbacks,
@@ -74,6 +72,8 @@ type
     procedure SetDimensions(R: TRect);
   end;
 
+  TAnimationTEState = (atIdle, atPlaying, atDone);  { ot=1 }
+
   { TAnimationTE: size $18; $10 state, $14 animation. VMT 557FB074. }
   TAnimationTE = class(TTokenEvent)
   public
@@ -103,6 +103,8 @@ type
     procedure SetXhpOffset(Value: Integer);
     procedure SetYhpOffset(Value: Integer);
   end;
+
+  TTwinkleMode = set of (tmRotate, tmExpand, tmExplode, tmImplode); { ot=1 }
 
   { TTwinkleAnimation: size $54; $3C sequence, $40 particle count, $44 radius,
     $48 lifetime, $4C random start delay, $50 mode. VMT 557FB340. }

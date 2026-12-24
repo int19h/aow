@@ -332,32 +332,6 @@ begin
   end;
 end;
 
-procedure TAoWMapControl.SelectHS(Sender: TObject);
-var Selection: THexagonSpriteSelection;
-begin
-  try
-  Selection := AoWHSMap.Selection;
-  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4]).GetArmyHS <> nil) then FOnSelectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
-  if Assigned(FOnSelectStructure) and (Selection.EventHS is TStructure) then FOnSelectStructure(TStructure(Selection.EventHS));
-  if Assigned(FOnSelectItem) and (Selection.EventHS is TItemHS) then FOnSelectItem(TItemHS(Selection.EventHS));
-  except
-    Dialogs.ShowMessage('Exception occurred during SelectHS event (TAoWMapControl)');
-  end;
-end;
-
-procedure TAoWMapControl.DeselectHS(Sender: TObject);
-var Selection: THexagonSpriteSelection;
-begin
-  try
-  Selection := AoWHSMap.Selection;
-  if Assigned(FOnDeselectArmy) and (Selection.EventHS is TArmyHS) then FOnDeselectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
-  if Assigned(FOnDeselectStructure) and (Selection.EventHS is TStructure) then FOnDeselectStructure(TStructure(Selection.EventHS));
-  if Assigned(FOnDeselectItem) and (Selection.EventHS is TItemHS) then FOnDeselectItem(TItemHS(Selection.EventHS));
-  except
-    Dialogs.ShowMessage('Exception occurred during DeselectHS event (TAoWMapControl)');
-  end;
-end;
-
 procedure TAoWMapControl.MapChanged(Sender: TObject);
 begin
   try
@@ -382,6 +356,32 @@ begin
     if Assigned(FOnMapSettingsChanged) then FOnMapSettingsChanged(Self);
   except
     Dialogs.ShowMessage('Exception occurred during MapSettingsChanged event (TAoWMapControl)');
+  end;
+end;
+
+procedure TAoWMapControl.SelectHS(Sender: TObject);
+var Selection: THexagonSpriteSelection;
+begin
+  try
+  Selection := AoWHSMap.Selection;
+  if Assigned(FOnSelectArmy) and (Selection.EventHS is TArmyHS) and (TSelectedArmy(TRawObject(Pointer(AoWHSMap)^).Fields[$D8 div 4]).GetArmyHS <> nil) then FOnSelectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
+  if Assigned(FOnSelectStructure) and (Selection.EventHS is TStructure) then FOnSelectStructure(TStructure(Selection.EventHS));
+  if Assigned(FOnSelectItem) and (Selection.EventHS is TItemHS) then FOnSelectItem(TItemHS(Selection.EventHS));
+  except
+    Dialogs.ShowMessage('Exception occurred during SelectHS event (TAoWMapControl)');
+  end;
+end;
+
+procedure TAoWMapControl.DeselectHS(Sender: TObject);
+var Selection: THexagonSpriteSelection;
+begin
+  try
+  Selection := AoWHSMap.Selection;
+  if Assigned(FOnDeselectArmy) and (Selection.EventHS is TArmyHS) then FOnDeselectArmy(TArmy(TRawObject(Pointer(Selection.EventHS)^).Fields[$1C div 4]));
+  if Assigned(FOnDeselectStructure) and (Selection.EventHS is TStructure) then FOnDeselectStructure(TStructure(Selection.EventHS));
+  if Assigned(FOnDeselectItem) and (Selection.EventHS is TItemHS) then FOnDeselectItem(TItemHS(Selection.EventHS));
+  except
+    Dialogs.ShowMessage('Exception occurred during DeselectHS event (TAoWMapControl)');
   end;
 end;
 
@@ -685,7 +685,7 @@ end;
 
 procedure Register;
 begin
-  RegisterComponents('AoW', [TAoWMapControl]);
+  RegisterComponents('AoWEngine', [TAoWMapControl]);
 end;
 
 initialization

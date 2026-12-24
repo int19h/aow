@@ -277,21 +277,21 @@ begin
       AUnit.GetMovePoints then Inc(Result, Byte(1) shl I);
   end;
 end;
-
-function TCave.CanEnter(Player: Shortint): Boolean; { Unmatched: tried guard and separate Boolean result; uncast lookup result and explicit success exit; retain uncast lookup local through guard and success exit. }
-var ArmyHS: TArmyHS;
+function TCave.CanEnter(Player: Shortint): Boolean;
+var N: Byte; A: TArmyHS;
 begin
-  ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
-  Result := (ArmyHS <> nil) and (Player = ArmyHS.FArmy.FPlayer) and
-    (CanEnterSelection(ArmyHS.FArmy) <> 0);
+  A := TArmyHS(Owner.FindOwnedChild($20217));
+  if (A <> nil) and (Player = A.FArmy.FPlayer) then begin
+    N := CanEnterSelection(A.FArmy);
+    Result := N <> 0; Exit
+  end;
+  Result := False;
 end;
-
-function TCave.EnterEx: Boolean; { Unmatched: tried make path local addressable. }
+function TCave.EnterEx: Boolean;
 var
   Selection: Byte;
   Path: TMovepath;
   L: Shortint;
-  MessageText: string;
   ArmyHS: TArmyHS;
   Field: TAoWMapField;
   Event: TTokenEvent;
@@ -316,6 +316,7 @@ begin
         Shortint(TArmy(ArmyHS.FArmy).FPlayer), Field.GetPlayer)) in [1, 3]) then
     begin
       if (Field.GetPlayer > -1) and (Field.GetPlayer <> ArmyHS.FArmy.FPlayer) then
+      begin
         if not AoWE.AoWHSMap.FPlayers.GetPlayers(ArmyHS.FArmy.FPlayer).GetBusy then
         begin
           Event := CreateArmyMoveTE(ArmyHS, Selection, Path, maAttack, []); { Original passes action before mode. }
@@ -324,8 +325,11 @@ begin
             AoWE.AoWHSMap.FTokenManager.GetTokenControl(ArmyHS.FArmy.FPlayer).AddEvent(Event);
             Event.Release;
             Result := True;
-          end else Result := False;
-        end else Result := False
+          end
+          else Result := False;
+        end
+        else Result := False;
+      end
       else Result := MoveArmyEx(ArmyHS, Selection, Path, [], False);
       if Result and (Byte(TCaveMapFields(Pointer(AoWE.AoWHSMap)^).SeatedPlayer) =
         Byte(TArmy(ArmyHS.FArmy).FPlayer)) then
@@ -338,15 +342,15 @@ begin
     begin
       if ArmyHS.FArmy.FPlayer = AoWE.AoWHSMap.FSeatedPlayer then { Original only warns the seated player. }
       begin
-        MessageText := SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
-          [TranslateRStr(RaceNamesPluralRStr[AoWE.AoWHSMap.FPlayers.GetPlayers(Field.GetPlayer).FPlayerRace])]);
-        TAbstractAoWHSMap(AoWE.AoWHSMap).ShowMessage(MessageText);
+        AoWE.AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(NoWarDeclaredtoXRStr),
+          [TranslateRStr(RaceNamesPluralRStr[AoWE.AoWHSMap.FPlayers.GetPlayers(Field.GetPlayer).FPlayerRace])]));
       end;
       Result := False;
     end;
     { Original frees the path only on normal completion. }
     Path.Free;
-  end else Result := False;
+  end
+  else Result := False;
 end;
 
 function TCave.Enter(Player: Shortint): Boolean;

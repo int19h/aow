@@ -1,4 +1,5 @@
 { Interface declaration run owned by P1. }
+  TPlayerConnectionFailure = (pcfNone, pcfTimeOut, pcfDisconnected, pcfOutOfSync);  { ot=1 }
   { TPlayerConnectionEventLog: size $2C; $28 reason, $29 disconnected player. VMT 5570CF20. }
   TPlayerConnectionEventLog = class(TMessageEventLog)
   public
@@ -11,6 +12,7 @@
     procedure ExitSaveGameCallBack(Log: TEventLog);
   end;
 
+  TExitGameCallBack = procedure(Mode: TExitGameMode; Exited: Boolean) of object;
   { TPlayerControl: size $20; $08 exit callback, $10 exit mode, $14 password,
     $18 disconnected-player list, $1C sync warning shown. VMT 5570D074. }
   TPlayerControl = class(TEObject)
@@ -81,6 +83,9 @@
     procedure RetrieveText(ID: Integer; Text: TStrings);
   end;
 
+  THotSeatMode = (hmWaiting, hmShowNextLog, hmShowingLog, hmIdle);  { ot=1 }
+  TNewTurnEventLogMode = (ntDialog, ntClose);  { ot=1 }
+  TNewTurnEventLogDialogStyle = set of (nsUseOverlay, nsCloseable); { ot=1 }
   { TNewTurnEventLog: size $24; $18 player, $1C text, $20 mode, $21 dialog style. VMT 5570D448. }
   TNewTurnEventLog = class(TEventLog)
   public
@@ -114,6 +119,7 @@
     procedure DefaultStartMap;
   end;
 
+  TEmailSendMode = (esmAutomated, esmManual, esmCancel);  { ot=1 }
   { TSendEmailGameEventLog: size $1C; $18 mode, $19 player. VMT 5570D6AC. }
   TSendEmailGameEventLog = class(TEventLog)
   public
@@ -146,7 +152,6 @@
     procedure ValidateLoadedMap;
     procedure ExitGameSaveAsCallBack(Log: TEventLog);
   end;
-
   { TSimultaniousPlayerControl: size $20, no added fields. VMT 5570D8C8. }
   TSimultaniousPlayerControl = class(TPlayerControl)
   public
@@ -164,7 +169,6 @@
     procedure StartGameCallBack(Log: TEventLog);
     procedure StartLoadedMapEx;
   end;
-
   { TMovepath (instance size 20, VMT 5570D9F0) }
   { TMovepath (instance size 20): inherited $04 locations and $08 count;
     the signed Flag byte of each location is its movement cost. }
@@ -175,7 +179,6 @@
     { conflict: function PosToMovePoints(Index: Integer): Integer; }
     function GetMovePoints: Integer;
   end;
-
   { TMoveSettings (instance size 44): $08 FPath, $0C FPathMovePoints,
     $10 FMoveObject, $14 FMovePoints, $1C FPriority, $20 FSelection,
     $24 FMovePos, $28 FValid. }
@@ -198,9 +201,7 @@
     function GetMoveLoc: TXYL;
     function GetMovePrio: Integer;
   end;
-
   TValidateMovePositionProc = function(Moves: TMoveSettingsList; Index: Integer): Boolean;
-
   { TMoveSettingsList (instance size 12): inherited $08 FChildren. }
   TMoveSettingsList = class(TENode)
   public
@@ -210,7 +211,7 @@
     { conflict: function IndexOfMoveObject(Obj: THexagonSprite): Integer; }
     procedure CalculateMovePositions(Validate: TValidateMovePositionProc);
   end;
-
+  TMoveSelectorStatus = set of (mssActivated, mssShowSelector); { ot=1 }
   { TMoveSelector (instance size 24, VMT 5570DC88) }
   TMoveSelector = class(TObject)
   public
@@ -240,4 +241,3 @@
     procedure DeleteMoveObject(A1: Integer);
     procedure DeleteMoves;
   end;
-

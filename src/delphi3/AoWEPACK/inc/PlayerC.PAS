@@ -1255,9 +1255,9 @@ end;
 class function TSimultaniousPlayerControl.ClassID: Integer;
 begin Result := $20251; end;
 
-procedure TSimultaniousPlayerControl.NewTurn(Player: Shortint); { Tried Self identity, Pointer identity, typed with; named signed player index; still differs. }
+procedure TSimultaniousPlayerControl.NewTurn(Player: Shortint);
 var
-  Log: TEventLog;
+  Log: TEventLog; Index: Integer;
   Spells: TSpellList;
 begin
   if Player = AoWHSMap.FSeatedPlayer then
@@ -1271,10 +1271,10 @@ begin
           AoWHSMap.TriggerExecuteEventLog(Log, False, nil);
           Log.Release;
         end;
-        if AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.FResearchSpellID = 0 then
+        Index := Player; if AoWHSMap.FPlayers.GetPlayers(Index - 0).FMagicControl.FResearchSpellID = 0 then
         begin
-          Spells := TSpellList.Create;
-          AoWHSMap.FPlayers.GetPlayers(Player).FMagicControl.ListResearchSpells(Spells, [stCombat, stUnit, stGlobal]);
+          Spells := TSpellList.Create; repeat Index := Index until True;
+          AoWHSMap.FPlayers.GetPlayers(Index - 0).FMagicControl.ListResearchSpells(Spells, [stCombat, stUnit, stGlobal]);
           if Spells.GetCount > 0 then
           begin
             Log := TPlayerMagicEventLog.Create(nil);
@@ -2022,12 +2022,12 @@ begin
   AoWHSSet.FCombatImages[1].Show(X + 20, Y + 54, SD);
 end;
 
-type TDamageIconView = class(TLibraryImage) private F01, F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32, F33, F34, F35, F36, F37, F38, F39, F40, F41, F42, F43, F44, F45, F46, F47, F48, F49, F50: Byte; public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+
 procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType); { Show through a view with 50 fields before its override; taking the address of DamageType keeps it on the stack }
 var D: Pointer; begin D := @DamageType;
   if DamageType <> dtNone then
   begin
-    TDamageIconView(AoWHSSet.FCombatImages[Ord(DamageType) + 10]).Show(X + 15, Y + 10, Surface);
+    AoWHSSet.FCombatImages[Ord(DamageType) + 10].Show(X + 15, Y + 10, Surface);
     if DamageType in [dtCold, dtLightning, dtMagic, dtHoly] then AoWEngine.FCombatFont.Color := clBlack
     else AoWEngine.FCombatFont.Color := clWhite;
     AoWEngine.FCombatFont.SetTextCentered(X + 34, Y + 36, IntToStr(Damage), Surface);
@@ -2449,7 +2449,6 @@ begin
     else Result := csNeutral;
   end;
 end;
-
 function AlignmentToIR(Alignment: TAlignment): Shortint;
 begin
   case Alignment of
@@ -2458,7 +2457,6 @@ begin
     alPureNeutral, alNeutral: Result := -3;
   else Result := -1; end;
 end;
-
 function IRtoAlignment(Relation: Shortint): TAlignment;
 begin
   if Relation < 0 then
@@ -2469,7 +2467,6 @@ begin
     else Result := alNeutral; end
   else Result := AoWHSSet.FRaceResources.GetRaceResource(Relation).GetAlignment;
 end;
-
 function DiplomaticRelation(Player, IndependentRelation, OtherPlayer, OtherIndependentRelation: Shortint): TDiplomaticRelation;
 var Race, OtherRace: Shortint; Alignment, OtherAlignment: TAlignment;
 begin
@@ -2492,7 +2489,6 @@ begin
   else if Player <> OtherPlayer then Result := AoWHSMap.FPlayers.GetDiplomaticRelation(Player, OtherPlayer)
   else Result := drAlliance;
 end;
-
 function ValidAttackRelation(Player, IndependentRelation, TargetPlayer, TargetRace: Shortint): Boolean;
 var Relation: TDiplomaticRelation; begin
   if Player = 0 then
@@ -2501,7 +2497,6 @@ var Relation: TDiplomaticRelation; begin
     else Result := False
   else Result := AoWHSMap.FPlayers.GetPlayers(Player).ValidAttackRelation(TargetPlayer, TargetRace);
 end;
-
 function GetUnitIndexAIPriority(UnitIndex: Integer; Player: Shortint; Relation: Shortint): Integer;
 var Resource: TUnitResource; Value: Integer; Unit_: TUnit; DefaultUnit: TAdjustableUnit;
 begin
@@ -2539,7 +2534,6 @@ begin
   end
   else Result := -1;
 end;
-
 function UnitsToIndependentRelation(Units: TUnitList; DefaultRelation: Shortint): Shortint;
 var SameRace, Evil, Good, Neutral: Boolean; I: Integer; Race: Integer; Unit_: TAbstractUnit; Alignment: TAlignment; Relation: Shortint;
 begin
@@ -2573,7 +2567,6 @@ begin
     else if Evil and not Good then Result := -4 else Result := -3;
   end else Result := Relation;
 end;
-
 procedure DegreesRadToCo(A1: Integer; A2: Integer; var A3: Integer; var A4: Integer);
 var
   Radians: Single;
@@ -2582,7 +2575,6 @@ begin
   A3 := Round(Cos(Radians) * A2);
   A4 := Round(Sin(Radians) * A2);
 end;
-
 function Encode(Text: string; Mode: Integer): string;
 var
   I: Integer;
@@ -2591,7 +2583,22 @@ begin
   for I := 1 to Length(Text) do
     Result := Result + Char(Ord(Text[I]) xor ((Length(Text) + (I + 5)) and $FF));
 end;
-
+  function RegistrationCode(Text: string): string;
+  var I, Value: Integer; Hex: string;
+  begin
+    Result := '';
+    if Length(Text) >= 4 then
+    begin
+      Value := 0;
+      for I := 1 to Length(Text) do Inc(Value, Ord(Text[I]));
+      for I := 1 to 4 do
+      begin
+        Hex := IntToHex(Ord(Text[I]) * Value + I, 6);
+        Result := Result + Hex[Length(Hex)];
+        Inc(Value, Ord(Hex[Length(Hex)])); Inc(Value, Ord(Hex[1]));
+      end;
+    end;
+  end;
 procedure SetupBattleFieldInfo(var Info: TBattleFieldInfo; Player, Relation: Shortint; Requests: TBattleFieldInfoRequests; DamageTypes: TDamageTypes);
 begin
   FillChar(Info, SizeOf(Info), 0);
@@ -2602,7 +2609,6 @@ begin
   Info.FriendlyRelations := [2];
   Info.EnemyRelations := [1, 3];
 end;
-
 function StrengthInfoMax(const Strengths): Integer;
 type TStrengthInfo = array[TDamageType] of Integer;
 var DamageType: TDamageType;
@@ -2611,7 +2617,6 @@ begin
   for DamageType := Low(TDamageType) to High(TDamageType) do
     if TStrengthInfo(Strengths)[DamageType] > Result then Result := TStrengthInfo(Strengths)[DamageType];
 end;
-
 function InvertDamageTypes(Types: TDamageTypes): TDamageTypes;
 var DamageType: TDamageType;
 begin
@@ -2619,7 +2624,6 @@ begin
   for DamageType := Low(TDamageType) to High(TDamageType) do
     if not (DamageType in Types) then Result := Result + [DamageType];
 end;
-
 function ListMovementGaps(Map: TAoWHSMap; Path: TMovepath; const Table: TMovePointTable; Starts, Ends: TIntegerList): Integer;
 var I: Integer; Gap: Boolean; Field: TMapField;
 begin
@@ -2645,7 +2649,6 @@ begin
   end;
   if Gap and (Ends <> nil) then Ends.Add(1);
 end;
-
 function GetMovepathBattleFieldStrength(Player, IndependentRelation: Shortint; Movepath: TMovepath; TargetRange, Range, Step: Integer): Integer;
 var Units: TUnitUserList; I, J, Distance: Integer; Walk: THNWalkData; Info: TBattleFieldInfo; Level: TMapLevel; Field: TAoWMapField; Army: TArmyHS;
 begin
@@ -2700,7 +2703,6 @@ begin
   end
   else Result := 0;
 end;
-
 function GetBattleFieldStrengthAdvantage(Location: Integer; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer; { Use set union and separate strength snapshots. }
 var Info: TBattleFieldInfo; FriendlyStrength, EnemyStrength: Integer;
 begin
@@ -2717,4 +2719,3 @@ begin
   AoWHSMap.RetrieveBattleFieldInfo(TXYL(Location).X, TXYL(Location).Y, TXYL(Location).L, EnemyRadius, Info);
   EnemyStrength := Info.Strength; Result := FriendlyStrength - EnemyStrength;
 end;
-

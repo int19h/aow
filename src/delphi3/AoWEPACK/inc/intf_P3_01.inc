@@ -1,4 +1,12 @@
 { Interface declaration run owned by P3. }
+  TCombatType = (ctNone, ctFast, ctTactical);  { ot=1 }
+  TCombatObjectStatus = set of (csDestroyed, csTurnDone, csActivated, csFled, csDamaged); { ot=1 }
+  TCombatObjectControlMode = set of (cmConquerObject); { ot=1 }
+  TCombatRange = (crTouch, crShort, crMedium, crLong);  { ot=1 }
+  TCombatResult = (crIdle, crBusy, crCannotInflictDamage, crVictory, crDefeat, crBothDefeated, crNoDefenders, crUndecided, crCannotBreachWall, crFled);  { ot=1 }
+  TFinalizeMode = (fmOriginal, fmOriginalRetry, fmAll);  { ot=1 }
+  TCombatSFXType = (csMelee, csMeleeMiss, csHit, csDie);  { ot=1 }
+  TCombatPredictorUnitStatus = set of (usUseless, usDestroyed); { ot=1 }
   { TCombatPredictorUnit: instance size $54, VMT 5571567C;
     $04 FUnit; $08 FCPUID; $0C FPredictor; $10 FInitialHitPoints;
     $14 FSide; $18 FOpponents; $1C FEnabled; $1D FBehindWall;
@@ -49,7 +57,6 @@
     function ExecuteRound: Boolean;  { draft }
     procedure FinishCombat;  { draft }
   end;
-
   { TCombatPredictorUnitList (instance size 16, VMT 55715700) }
   TCombatPredictorUnitList = class(TList)
   public
@@ -57,7 +64,6 @@
     function IndexOfUnit(A1: TAbstractUnit): Integer; { 5572B0BC }
     function IndexOfCPUID(A1: Integer): Integer;  { draft }
   end;
-
   { TCombatPredictorSide (instance size $3C, VMT 55715794):
     $10 dirty flag; $14 FStrength (ten Integers indexed by TDamageType). }
   TCombatPredictorSide = class(TCombatPredictorUnitList)
@@ -68,7 +74,6 @@
     function GetStrength(A1: TDamageType): Integer;  { draft }
     function GetStrengthMax(A1: TDamageTypes): Integer;  { draft }
   end;
-
   { TCombatPredictor (instance size $34, VMT 55715820):
     $04 FAllUnits; $08 FActiveUnits; $0C/$10 FSides; $14 FResult;
     $18 FSuperiority; $1C FEfficiency; $20 FWall; $24 FRound;
@@ -120,7 +125,7 @@
     procedure ListUselessUnits(A1: Integer);  { draft }
     function Usefullness(A1: TAbstractUnit): Integer;
   end;
-
+  TFastCombatExecuteResult = (fcerExecuted, fcerWaiting, fcerDone);  { ot=1 }
   { TCombatObject: instance size $4C, VMT 557158EC.
     $08 FCombat; $0C FID; $10 FTargets; $14 FTargetedBy;
     $18/$1C outgoing CV/wall CV; $20/$24 incoming CV/wall CV;
@@ -131,7 +136,7 @@
   public
     FCombat: TCombat;  { $08 }
     FID: Byte;
-    F_CombatObject_0D: array[0..2] of Byte;
+    { $0D: 3 alignment bytes }
     FTargets: TQuadItemList;  { $10 }
     FTargetedBy: TQuadItemList;  { $14 }
     FCombatValue: Integer;
@@ -144,14 +149,19 @@
     FWallAttackerCount: Integer;  { $34 }
     FTargetPriority: Integer;
     FTargetPriorityInvalid: Boolean;  { $3C }
-    F_CombatObject_3D: array[0..2] of Byte;
+    { $3D: 3 alignment bytes }
     FTargetStrength: Integer;
     FTargetStrengthInvalid: Boolean;  { $44 }
     FCombatPlayer: Shortint;  { $45; AoWTCPCK 00407DD9, 00407F8F }
     FPosition: Byte;
     FStatus: TCombatObjectStatus;
     FControlMode: TCombatObjectControlMode;
-    F_CombatObject_49: array[0..2] of Byte;
+    { $49: 3 alignment bytes }
+    procedure AddTarget(Target: TCombatObject; CV, WallCV, DV: Integer);
+    procedure DeleteTarget(Index: Integer);
+    procedure RemoveTarget(Target: TCombatObject);
+    procedure ResetTargets;  { draft }
+    procedure SetupTargets;  { draft }
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -216,17 +226,11 @@
     function ExecuteDamageEffects(A1: TDamageTypes): TDamageTypes; virtual;  { +128 draft }
     procedure TurnDone; virtual;  { +12C draft }
     function IDStr: string; virtual;  { +130 draft }
-    procedure AddTarget(Target: TCombatObject; CV, WallCV, DV: Integer);
-    procedure DeleteTarget(Index: Integer);
-    procedure RemoveTarget(Target: TCombatObject);
-    procedure ResetTargets;  { draft }
-    procedure SetupTargets;  { draft }
     function GetSide: TCombatSideIndex;  { draft }
     function GetOpponentSide: TCombatSideIndex;  { draft }
     function GetPlayer: Shortint;
     function GetPlayerIR: Shortint;
   end;
-
   { TCombatUnit (instance size $5C, VMT 55715A94).
     $4C FUnit; $50 FParty; $54 FDisabled; $55 FWallCombatFeatures;
     $58 FUnitGFXResourceIndex. Inherited: $0C FID; $46 FPosition;
@@ -237,8 +241,19 @@
     FParty: TCombatParty;  { $50 }
     FDisabled: Boolean;
     FWallCombatFeatures: TWallCombatFeatures;
-    F_CombatUnit_56: array[0..1] of Byte;
+    { $56: 2 alignment bytes }
     FUnitGFXResourceIndex: Integer;
+    { conflict: function GetHits: Shortint; override; }
+    { conflict: procedure SetHitPoints(A1: Shortint); override; }
+    procedure Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte);
+    procedure UpdateWallCombatFeatures;  { draft }
+    procedure SetParty(Party: TCombatParty);
+    procedure UpdateParty;  { draft }
+    procedure UpdateUnitGFXResource;  { draft }
+    procedure ReleaseUnitGFXResource;  { draft }
+    procedure SetStatus(Status: TCombatObjectStatus);
+    function CommandingTargetPriority: Integer;
+    function CommandingTargetStrength: Integer;
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -256,10 +271,8 @@
     function GetImmunityTypes: TDamageTypes; override;
     function GetProtectionTypes: TDamageTypes; override;
     function GetHits: Shortint; override;
-    { conflict: function GetHits: Shortint; override; }
     function GetHitPoints: Shortint; override;
     procedure SetHitPoints(A1: Byte); override;
-    { conflict: procedure SetHitPoints(A1: Shortint); override; }
     function GetAlignment: TAlignment; override;
     function GetMoves: Integer; override;
     function GetExperience: Integer; override;
@@ -292,17 +305,7 @@
     function IDStr: string; override;
     procedure SetUnit(AUnit: TAbstractUnit); virtual;  { +134 }
     procedure KillUnit; virtual;  { +138 draft }
-    procedure Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte);
-    procedure UpdateWallCombatFeatures;  { draft }
-    procedure SetParty(Party: TCombatParty);
-    procedure UpdateParty;  { draft }
-    procedure UpdateUnitGFXResource;  { draft }
-    procedure ReleaseUnitGFXResource;  { draft }
-    procedure SetStatus(Status: TCombatObjectStatus);
-    function CommandingTargetPriority: Integer;
-    function CommandingTargetStrength: Integer;
   end;
-
   { TCombatWall (instance size $50, VMT 55715C40): $4C FWallType;
     $4D FHitPoints; $4E FLocked. }
   TCombatWall = class(TCombatObject)
@@ -335,9 +338,7 @@
     procedure DestroyObject; override;
     function IDStr: string; override;
     procedure Setup(A1: Byte; A2: Byte; A3: Byte); { 55727CFE }
-    class function LinkP3Helpers(Index: Integer): Pointer;
   end;
-
   { TCombatSide (instance size $1C, VMT 55715DE4):
     $0C FSideIndex; $10 FOpponent; $14 FStrength; $18 FConquerCount. }
   TCombatSide = class(TENode)
@@ -357,4 +358,3 @@
     procedure OutputDebugInfo;  { draft }
     procedure UpdateSettings;  { draft }
   end;
-

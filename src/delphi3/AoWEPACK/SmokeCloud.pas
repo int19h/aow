@@ -202,7 +202,6 @@ begin
   end
   else Result := False;
 end;
-
 procedure TSmokeCloud.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
@@ -212,29 +211,30 @@ begin
   Stream.rwByte(FDirection, 18);
   Stream.rwEObject(FEnchantment, 19);
 end;
-
-procedure TSmokeCloud.UpdateConcealment(Xhx, Yhx, Lhx: Shortint); { Original reloads TerrainList after Army.Update callbacks can replace the resource. } { Unmatched: tried absolute walk view to prevent retained walk base. }
+procedure TSmokeCloud.UpdateConcealment(Xhx, Yhx, Lhx: Shortint); { Original reloads TerrainList after Army.Update callbacks can replace the resource. }
 var
-  Walk: THNWalkData;
-  Level: TMapLevel;
+  D: Pointer; Level: TMapLevel;
+  Walk: THNWalkData; X: Integer;
   MapField: TAoWMapField;
   ArmyHS: TArmyHS;
 begin
-  Level := AoWE.AoWHSMap.MapContainer.MapLevels[Lhx];
+  D := @Level; Level := AoWE.AoWHSMap.MapContainer.MapLevels[Lhx];
   InitHNWalk(Walk, Xhx, Yhx, 0);
   while FResource.TerrainList.Count > Walk.HN do
   begin
-    if (FResource.TerrainList.Terrain[Walk.HN] >= -1) and (Walk.X >= 0) and
-      (Walk.Y >= 0) and (Walk.X < Level.Width) and (Level.Height > Walk.Y) then
+    if FResource.TerrainList.Terrain[Walk.HN] >= -1 then
     begin
-      MapField := TAoWMapField(Level.GetField(Walk.X, Walk.Y));
-      ArmyHS := MapField.GetArmyHS;
-      if ArmyHS <> nil then TArmy(ArmyHS.FArmy).Update;
+      X := Walk.X;
+      if (X >= 0) and (Walk.Y >= 0) and (X < Level.Width) and (Level.Height > Walk.Y) then
+      begin
+        MapField := TAoWMapField(Level.GetField(X, Walk.Y));
+        ArmyHS := MapField.GetArmyHS;
+        if ArmyHS <> nil then TArmy(ArmyHS.FArmy).Update;
+      end;
     end;
     WalkToNextHN(Walk);
   end;
 end;
-
 procedure TSmokeCloud.UpdateMapField(const Info: HSEngine.THSMapFieldInfo);
 begin
   if (Info.HN > 18) and (Info.HN < 37) then

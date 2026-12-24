@@ -1,4 +1,5 @@
 { Interface declaration run owned by P2. }
+  TMoveSpeed = (msSlow, msNormal, msFast, msVeryFast);  { ot=1 }
   { TUnitGFXResource (instance size 72, VMT 5570EA70): +18 FName; +1C FFaceIndex;
     +20 FFaceImageLibrary; +24 FFaceImageLibraryName; +28 FSequences; +2C FRefCount;
     +30 flags; +34..44 FSFXLibraries. }
@@ -60,16 +61,16 @@
   TUnitHS = class(THexagonSprite)
   public
     FStatus: Byte;  { $08: visible, edit, selected, paused, instant move }
-    F_UnitHS_09: array[0..2] of Byte;
+    { $09: 3 alignment bytes }
     FShowPriority: Integer;  { $0C }
     FUnitGFXResource: TUnitGFXResource;  { $10 }
     FDirection: Byte;  { $14 }
     FMoveStep: Shortint;  { $15, -1 when idle }
     FFlagID: Byte;  { $16 }
-    F_UnitHS_17: array[0..0] of Byte;
+    procedure SetOwner(AOwner: Engine.TECustomNode); override;
+  public
     FShadow: TUnitShadowHS;  { $18 }
     destructor Destroy; override;
-    procedure SetOwner(AOwner: Engine.TECustomNode); override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
@@ -120,4 +121,3 @@
     procedure PauseMove;
     procedure CancelMove;
   end;
-

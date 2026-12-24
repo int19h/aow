@@ -7,7 +7,7 @@ unit AoWE;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, HSEngine, Pad, EventLog, Animation, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, ILTer, AoWEReg, NetworkE, Sound, AoWReg, IvBinDic, IvDictio, aowFX;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, HSEngine, Pad, EventLog, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, ILTer, Animation, AoWEReg, NetworkE, Sound, AoWReg, IvBinDic, IvDictio, aowFX;
 
 {$I inc\intf_P1_01.inc}
 {$I inc\intf_P2_01.inc}
@@ -48,9 +48,6 @@ uses
 {$I inc\intf_P1_14.inc}
 {$I inc\intf_P5_09.inc}
 
-resourcestring LiquidFormRStr = 'Liquid Form';
-  ConstructRStr = 'Construct';
-  BloodlustRStr = 'Bloodlust';
 
 implementation
 
@@ -87,6 +84,6 @@ initialization
   AoWAbilityPlugIn := TAbilityPlugIn.Create;
 finalization
   AoWAbilityPlugIn.Release;
-  AoWEngine.Free;
-  AoWEngine := nil;
+  if AoWEngine <> nil then begin AoWEngine.Free; AoWEngine := nil end;
+
 end.

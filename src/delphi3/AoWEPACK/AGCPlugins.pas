@@ -13,8 +13,6 @@ type
   TAIGroupWanderControl = class;
 
   TAIGroupRazeControlMode = set of (rcmCannotDefend, rcmOnMigrate, rcmAlways); { ot=1 }
-  TAIGroupDefendTargetSelectorMode = set of (dtmCalculateMovepathBFS); { ot=1 }
-  TAIGroupWanderMode = set of (wmTransportersAllowed); { ot=1 }
 
   { TAIGroupRazeControl: size $2C, VMT 557D70AC; fields $1C control, $20 mode,
     $21 damage types, $24 structure factor, $28 city factor. }
@@ -34,6 +32,8 @@ type
     function ValidateRazeCity(City: TCity; const Info: TBattleFieldInfo): Boolean;
     function ValidateRazeStructure(Structure: TStructure; const Info: TBattleFieldInfo): Boolean;
   end;
+
+  TAIGroupDefendTargetSelectorMode = set of (dtmCalculateMovepathBFS); { ot=1 }
 
   { TAIGroupDefendTargetSelector: size $3C, VMT 557D71EC; $1C control,
     $20 selector, $24 targets, $28 mode, $2C path step, $30 radius, $34 damage, $38 factor. }
@@ -58,6 +58,8 @@ type
     procedure TargetFoundEvent(Target: TMoveTarget; var SearchDone: Boolean);
     function Setup(Control: TAIGroupControl): Boolean;
   end;
+
+  TAIGroupWanderMode = set of (wmTransportersAllowed); { ot=1 }
 
   { TAIGroupWanderControl: size $2C, VMT 557D7334; $1C mode, $20 move limit,
     $24 move settings, $28 control. }
@@ -249,8 +251,12 @@ begin
   FState := 0;
   Result := True;
 end;
+function TAIGroupDefendTargetSelector.Process: Boolean;
 
-function TAIGroupDefendTargetSelector.Process: Boolean; { Unmatched: tried typed control and scoped move-executer receivers. }
+
+
+
+
 begin
   case FState of
     0:
@@ -269,7 +275,7 @@ begin
         begin
           FControl.FGroup.SetupTarget(nil, gtsIdle, 0);
           FControl.SetupME;
-          if Integer(FTargets.GetTargets(0).FLocation) = Integer(FControl.FLocation) then
+          if FControl.FLocation.XYL = FTargets.GetTargets(0).FLocation.XYL then
             FControl.FMoveExecuter.FMode := FControl.FMoveExecuter.FMode - [memAdjacent];
           FControl.ExecuteME(FTargets.GetTargets(0).FLocation.X,
             FTargets.GetTargets(0).FLocation.Y, FTargets.GetTargets(0).FLocation.L);
@@ -278,8 +284,8 @@ begin
         else
         begin
           FControl.SetupME;
-          with FControl.FMoveExecuter do FMode := FMode - [memAdjacent];
-          with FControl do ExecuteME(FLocation.X, FLocation.Y, FLocation.L);
+          FControl.FMoveExecuter.FMode := FControl.FMoveExecuter.FMode - [memAdjacent];
+          FControl.ExecuteME(FControl.FLocation.X, FControl.FLocation.Y, FControl.FLocation.L);
           FControl.FGroup.SetupTarget(nil, gtsIdle, 0);
           Done;
         end;
@@ -293,26 +299,22 @@ begin
   else Result := False;
   end;
 end;
-
 constructor TAIGroupWanderControl.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
   FMoveSettings := TMoveControlSettings.Create(nil);
 end;
-
 destructor TAIGroupWanderControl.Destroy;
 begin
   FMoveSettings.Release;
   inherited Destroy;
 end;
-
 procedure TAIGroupWanderControl.Reset;
 begin
   FMode := [];
   FMovePointsMax := 75;
   FMoveSettings.Reset;
 end;
-
 function TAIGroupWanderControl.Setup(Control: TAIGroupControl): Boolean;
 begin Reset; Result := True; end;
 
@@ -326,35 +328,37 @@ end;
 function CompareWanderFields(const Item1, Item2: TDoubleItem): Integer;
 begin Result := Item2.B - Item1.B; end;
 
-function TAIGroupWanderControl.Process: Boolean; { Unmatched: tried typed settings scopes and separate final control lifetime. }
+function TAIGroupWanderControl.Process: Boolean;
+
+
+
+
+
+
+
+
+
 var
   Control: TAIGroupControl;
   Settings: TMoveControlSettings;
   Fields: TDoubleItemList;
   Field: TAoWMapField;
-  I, TargetWeight: Integer;
-  Location: TXYL;
+  I: Integer;
 begin
   case FState of
     0:
       begin
         Control := FControl;
         FMoveSettings.Reset;
-        with FMoveSettings do
-        begin
-          FPlayer := Control.FGroup.FPlayer;
-          FMode := FMode + [mmAI];
-          SetSourcePos(Control.FLocation.X, Control.FLocation.Y, Control.FLocation.L);
-        end;
-        with FMoveSettings do
-        begin
-          FMovePointsMax := Self.FMovePointsMax;
-          FArmyHS := Control.FArmyHS;
-          FSelection := Control.FSelection;
-          FMovePointTable := Control.FMovePointTable;
-          FMode := FMode + [mmLogProcessedMapFields];
-          AoWE.AoWHSMap.FMoveControl.ProcessMove(FMoveSettings);
-        end;
+        FMoveSettings.FPlayer := Control.FGroup.FPlayer;
+        FMoveSettings.FMode := FMoveSettings.FMode + [mmAI];
+        FMoveSettings.SetSourcePos(Control.FLocation.X, Control.FLocation.Y, Control.FLocation.L);
+        FMoveSettings.FMovePointsMax := FMovePointsMax;
+        FMoveSettings.FArmyHS := Control.FArmyHS;
+        FMoveSettings.FSelection := Control.FSelection;
+        FMoveSettings.FMovePointTable := Control.FMovePointTable;
+        FMoveSettings.FMode := FMoveSettings.FMode + [mmLogProcessedMapFields];
+        AoWE.AoWHSMap.FMoveControl.ProcessMove(FMoveSettings);
         with Control.FGroup do
           if (FTargetMode = 1) and (Self.FControl.FGroup.FTargetXYL.X > 0 { Original reloads the current control. }) and
             (FMoveSettings.GetMovePoints(FTargetXYL.X,
@@ -402,9 +406,7 @@ begin
           end;
           if Field <> nil then
           begin
-            TargetWeight := Fields[I].B; { Original reads the list item before GetXYL. }
-            Location.XYL := Field.GetXYL;
-            FControl.FGroup.SetupTargetEx(Location, TargetWeight, gtsExecute, 1, -1, 0, 0);
+            FControl.FGroup.SetupTargetEx(TXYL(Field.XYL), Fields[I].B, gtsExecute, 1, -1, 0, 0);
             Inc(FState);
           end
           else Done;

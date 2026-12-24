@@ -46,6 +46,7 @@
     function FindID(A1: Integer): TEnchantment;
   end;
 
+  TChangePlayerMagicMode = (cmmDispelEnchantment, cmmChangePowerSettings, cmmResearchSpell);  { ot=1 }
   { TChangePlayerMagicTE (instance size 28, VMT 5570ABDC; $10 mode, $11 player, $14/$18 values) }
   TChangePlayerMagicTE = class(TTokenEvent)
   public
@@ -59,6 +60,7 @@
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
 
+  TPlayerMagicEventMode = (pmemSpellResearched, pmemOutOfMana, pmemStartResearch);  { ot=1 }
   { TPlayerMagicEventLog (instance size 44, VMT 5570AD0C; $18 mode,
     $1C location, $20 spell ID, $24 value, $28 enchantment name) }
   TPlayerMagicEventLog = class(TEventLog)
@@ -86,7 +88,6 @@
     procedure CenterToLocation; virtual; { $058; AoW.exe 0042D9D8 }
     procedure Select; virtual;
   end;
-
   { TExternalPowerSource (instance size 12, VMT 5570AEEC; $08 external power control) }
   TExternalPowerSource = class(TPowerSource)
   public
@@ -94,13 +95,13 @@
     function Name: string; override;
     function Power: Integer; override;
   end;
-
   { TPowerSourceList (instance size 12, VMT 5570AFD0) }
   TPowerSourceList = class(TENode)
   public
     function GetItems(A1: Integer): TPowerSource; { 5577CA19 }
   end;
-
+  TPlayerEnchantmentType = (petNone, petEnchantedRoads, petAirMastery, petWaterMastery, petLifeMastery, petDeathMastery, petFireMastery, petEarthMastery);  { ot=1 }
+  TPlayerEnchantmentTypes = set of TPlayerEnchantmentType; { ot=1 }
   { TPlayerMagicControl (instance size 76, VMT 5570B198; $08 next ID,
     $0C cheat, $10 player, $14 updates, $18/$1C external mana/power,
     $20 external source, $24 mana, $28 spheres, $2C research percentage,
@@ -173,7 +174,10 @@
     function AIRequestOverrideUpkeep(Priority: Integer): Integer;
     function AIOverrideUpkeep(Priority, Amount: Integer): Integer;
   end;
-
+  TGlobalEnchantmentType = (getNone, getHatred, getHarmony, getPowerLeak, getFlood, getFireMastery, getSpellWard);  { ot=1 }
+  TGlobalEnchantmentTypes = set of TGlobalEnchantmentType; { ot=1 }
+  TGlobalEnchantmentMode = set of (gemTrueGlobal, gemOwned); { ot=1 }
+  TGlobalEnchantmentStatus = set of (getActivated); { ot=1 }
   { TGlobalEnchantment (instance size 36, VMT 5570B398; $08 ID, $0C references,
     $10 status, $11 mode, $14 dispel mana, $18 type, $19 player, $1C name, $20 upkeep) }
   TGlobalEnchantment = class(TEObject)
@@ -212,7 +216,6 @@
     procedure CenterToLocation; virtual; { +088; 5577D970 }
     procedure Setup(Kind: TGlobalEnchantmentType; Name: string; Upkeep: Integer); { 5577DA8C }
   end;
-
   { TGlobalEnchantmentEventLog (instance size 36, VMT 5570B4B8; $20 enchantment player) }
   TGlobalEnchantmentEventLog = class(TLocationTextEventLog)
   public
@@ -222,13 +225,12 @@
     class function ClassID: Integer; override;
     function GetLeftIcon: Integer; override;
   end;
-
   { TGlobalEnchantmentList (instance size 12, VMT 5570B5C0) }
   TGlobalEnchantmentList = class(TENode)
   public
     function GetEnchantments(A1: Integer): TGlobalEnchantment;
   end;
-
+  TChangeGlobalMagicMode = (cgmDispelEnchantment, cgmRemoveEnchantment);  { ot=1 }
   { TChangeGlobalMagicTE (instance size 28, VMT 5570B724):
     $10 mode, $11 player, $14 enchantment ID, $18 value. }
   TChangeGlobalMagicTE = class(TTokenEvent)
@@ -242,7 +244,6 @@
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
   end;
-
   { TGlobalMagicControl: size $40, VMT 5570B7F8; $08 next ID, $0C update count, $10 active types, $14 enchantments, $18..38 double-mana counters, $3C changed events. }
   TGlobalMagicControl = class(TEObject)
   public
@@ -276,4 +277,3 @@
     function ExecuteRemoveEnchantment(Player: Shortint; EnchantmentID: Integer): Boolean;
     function RemoveEnchantment(Player: Shortint; Enchantment: TGlobalEnchantment): Boolean;
   end;
-

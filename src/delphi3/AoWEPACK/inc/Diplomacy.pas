@@ -180,14 +180,15 @@ end;
 
 
 { needs: P1 CreateArmyMoveTE(Army: TArmyHS; Selection: Byte; Path: TMovepath;
-  MoveType: Byte; Mode: TArmyMoveMode): TMoveArmyTE.
+  Action: TMoveAction; Mode: TArmyMoveMode): TMoveArmyTE.
   5572C53A..5572C54A pushes MoveType before Mode; 5574A1B3 reads MoveType. }
-function P5CreateArmyMoveTE(Army: TArmyHS; Selection: Byte; Path: TMovepath;
-  MoveType: Byte; Mode: TArmyMoveMode): TMoveArmyTE;
-asm
-  POP EBP
-  JMP CreateArmyMoveTE
-end;
+
+
+
+
+
+
+
 
 procedure TNegotiateTE.Accept;
 var
@@ -213,7 +214,7 @@ begin
       Path.AddXYL(Shortint(FX), Shortint(FY), Shortint(FL));
       Path.AddXYL(FArmyHS.Xhx, FArmyHS.Yhx, FArmyHS.Lhx);
       Path.List^[0].Flag := Shortint(FMovePoints);
-      Move := P5CreateArmyMoveTE(FArmyHS, FSelection, Path, 3,
+      Move := CreateArmyMoveTE(FArmyHS, FSelection, Path, maCombine,
         [mmSelectEndLocation]);
       TTokenManager(AoWHSMap.FTokenManager).TokenExecuter.InsertExecuteEvent(Move);
       { Original bug: no nil check after CreateArmyMoveTE can return nil. }
@@ -235,7 +236,7 @@ begin
     Path.AddXYL(Shortint(FX), Shortint(FY), Shortint(FL));
     Path.AddXYL(FArmyHS.Xhx, FArmyHS.Yhx, FArmyHS.Lhx);
     Path.List^[0].Flag := Shortint(FMovePoints);
-    Move := P5CreateArmyMoveTE(FArmyHS, FSelection, Path, 1,
+    Move := CreateArmyMoveTE(FArmyHS, FSelection, Path, maAttack,
       [mmSelectEndLocation]);
     TTokenManager(AoWHSMap.FTokenManager).TokenExecuter.InsertExecuteEvent(Move);
     { Original bug: no nil check after CreateArmyMoveTE can return nil. }
@@ -385,14 +386,14 @@ end;
 { needs: P2 TArmy.CreateID(Selection: Byte): TArmyID (5572C98A..5572C995). }
 
 { needs: P1 TPlayer.GetLocal: Boolean (5572CA17..5572CA23). }
-function P5PlayerLocal(Player: TPlayer): Boolean;
-asm
-  JMP TPlayer.GetLocal
-end;
+
+
+
+
 
 { Original unnamed helper 5572C924, following TNegotiateRequestEventLog.
-  needs: P1 declare NegotiateArmy after all forward classes are defined, then
-  reference it from hosts/P5.inc. Splitting the earlier type block is illegal. }
+  Implementation-only; defined here before its MoveT.PAS caller. }
+
 procedure NegotiateArmy(Player: Shortint; ArmyHS: TArmyHS; Selection: Byte;
   X, Y, L: Shortint; MovePoints: Integer);
 var
@@ -422,7 +423,7 @@ begin
     end;
   end
   else
-    if P5PlayerLocal(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player)) then
+    if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).GetLocal then
     begin
       Log := TNegotiateRequestEventLog.Create(nil);
       Log.FArmyID := TArmy(ArmyHS.FArmy).CreateID(Selection);
@@ -449,27 +450,27 @@ end;
 
 
 
-function P5FirstDaySeen(Player: TPlayer; Other: Byte): Integer;
-asm
-  JMP TPlayer.GetFirstDaySeen
-end;
+
+
+
+
 
 { Original unnamed helper 5572CB08: copy a diplomatic event to eligible players. }
-procedure BroadcastDiplomaticEvent(Log: TDiplomaticActionEventLog; Exclude: Shortint); { Tried local order, event identity cast and zero-shift index; still differs. }
+procedure BroadcastDiplomaticEvent(Log: TDiplomaticActionEventLog; Exclude: Shortint);
 var
   CopyLog: TEventLog;
   Player: TPlayer;
   I: Integer;
 begin
-  for I := 0 to TPlayerList(AoWHSMap.FPlayers).Count - 1 do
+  for I := 0 to AoWHSMap.FPlayers.Count - 1 do
   begin
-    Player := TPlayerList(AoWHSMap.FPlayers).GetPlayers(I);
-    if (Player.FStatus = psPlaying) and (I <> Exclude) and
-      ((I = Shortint(Log.FAction.FSource)) or
+    Player := AoWHSMap.FPlayers.GetPlayers(I);
+    if (Player.FStatus = psPlaying) and (I <> Exclude) then
+      if ((I = Shortint(Log.FAction.FSource)) or
        (I = Shortint(Log.FAction.FTarget)) or
-       ((P5FirstDaySeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(I),
+       ((AoWHSMap.FPlayers.GetPlayers(I).GetFirstDaySeen(
           Log.FAction.FSource) <> -1) and
-        (P5FirstDaySeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(I),
+        (AoWHSMap.FPlayers.GetPlayers(I).GetFirstDaySeen(
           Log.FAction.FTarget) <> -1))) then
     begin
       CopyLog := TEventLog(Log.Copy(AoWEngine));
@@ -496,11 +497,11 @@ class function TDiplomaticAction.ClassID: Integer;
 begin Result := $20252; end;
 
 
-function P5Format(S: string; const Args: array of const): string;
-asm
-  POP EBP
-  JMP Format
-end;
+
+
+
+
+
 
 function TDiplomaticAction.GetName(Player: Shortint): string;
 begin
@@ -512,17 +513,16 @@ begin
     daThreatenToAttack: Result := TranslateRStr(ThreatenToAttackRStr);
     daMakeTribute: Result := TranslateRStr(MakeTributeRStr);
     daBreakAlliance: Result := TranslateRStr(BreakAllianceRStr);
-    daBreakAllianceWithY: Result := P5Format(TranslateRStr(SuggestAllianceBreakWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
-    daDeclareWarToY: Result := P5Format(TranslateRStr(SuggestWarWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
-    daSendMessageAsY: Result := P5Format(TranslateRStr(SendMessageAsXRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daBreakAllianceWithY: Result := Format(TranslateRStr(SuggestAllianceBreakWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daDeclareWarToY: Result := Format(TranslateRStr(SuggestWarWithYRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
+    daSendMessageAsY: Result := Format(TranslateRStr(SendMessageAsXRStr), [TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).GetName]);
   else Result := '';
   end;
 end;
 
-function P5DiplomaticRelation(Players: TPlayerList; Source, Target: Byte): TDiplomaticRelation;
-asm
-  JMP TPlayerList.GetDiplomaticRelation
-end;
+
+
+
 
 function TDiplomaticAction.GetRelationModifier(Player, Race: Shortint): Integer;
 var Modifier: Integer;
@@ -530,36 +530,36 @@ begin
   Result := 0;
   case FActionType of
     daBreakAlliance:
-      if (Player = Shortint(FSource)) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) = drAlliance) then
+      if (Player = Shortint(FSource)) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) = drAlliance) then
         if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace <> Race then
           Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace)) - 50) * (-40) * 0.01)
         else Result := -40;
     daBreakAllianceWithY:
-      if (Player = Shortint(FTarget)) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) = drAlliance) then
+      if (Player = Shortint(FTarget)) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance) then
         if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).FPlayerRace <> Race then
           Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).FPlayerRace)) - 50) * (-40) * 0.01)
         else Result := -40;
     daDeclareWar:
-      if (Player = Shortint(FSource)) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drWar) then
+      if (Player = Shortint(FSource)) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drWar) then
       begin
-        if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) = drAlliance then Modifier := -60 else Modifier := -20;
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) = drAlliance then Modifier := -60 else Modifier := -20;
         if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace <> Race then
           Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace)) - 50) * Modifier * 0.01)
         else Result := Modifier;
       end
-      else if (Player = Shortint(FTarget)) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drWar) and (TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FPlayerRace = Race) then
+      else if (Player = Shortint(FTarget)) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drWar) and (TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FPlayerRace = Race) then
         Result := -20;
     daDeclareWarToY:
-      if (Player = Shortint(FTarget)) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drWar) then
+      if (Player = Shortint(FTarget)) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar) then
       begin
-        if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) = drAlliance then Modifier := -60 else Modifier := -20;
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance then Modifier := -60 else Modifier := -20;
         if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).FPlayerRace <> Race then
           Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).FPlayerRace)) - 50) * Modifier * 0.01)
         else Result := Modifier;
       end;    daProposeAlliance:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drAlliance then
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drAlliance then
       begin
-        if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) = drWar then Modifier := 30 else Modifier := 20;
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) = drWar then Modifier := 30 else Modifier := 20;
         if Player = Shortint(FSource) then
           if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace <> Race then
             Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace)) - 50) * Modifier * 0.01)
@@ -570,7 +570,7 @@ begin
           else Result := Modifier;
       end;
     daOfferPeace:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drPeace then
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drPeace then
         if Player = Shortint(FSource) then
           if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace <> Race then
             Result := Round((TRaceList(AoWHSMap.FRaces).GetRace(Race).GetRelationValue(Shortint(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FPlayerRace)) - 50) * 10 * 0.01)
@@ -684,10 +684,10 @@ begin
   inherited MsgProc(Msg, Sender);
   if (Msg.MsgID = $20020002) and (Integer(Msg.Engine) = Shortint(FSource)) and (FReaction = darNone) then
   begin
-    Ignore := (FActionType = daOfferPeace) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drPeace);
-    Ignore := Ignore or ((FActionType = daBreakAllianceWithY) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drAlliance));
-    Ignore := Ignore or ((FActionType = daDeclareWarToY) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drWar));
-    Ignore := Ignore or ((FActionType = daProposeAlliance) and (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drAlliance));
+    Ignore := (FActionType = daOfferPeace) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drPeace);
+    Ignore := Ignore or ((FActionType = daBreakAllianceWithY) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drAlliance));
+    Ignore := Ignore or ((FActionType = daDeclareWarToY) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar));
+    Ignore := Ignore or ((FActionType = daProposeAlliance) and (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drAlliance));
     Ignore := Ignore or (FActionType = daMakeTribute);
     if Ignore and
       ((AoWHSMap.FPlayMode <> pmSimultaneous) or (AoWHSMap.FDay > FDay + 1)) then
@@ -713,10 +713,10 @@ begin
   Result := Log;
 end;
 
-function P5RelationCount(Players: TPlayerList; Player: Byte; Relations: TDiplomaticRelations): Integer;
-asm
-  JMP TPlayerList.GetDiplomaticRelationCount
-end;
+
+
+
+
 
 
 procedure TDiplomaticAction.ExecuteAI(Player: Shortint);
@@ -732,7 +732,7 @@ begin
   Reaction := FReaction;
   if Reaction = darNone then
   begin
-    Relation := P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget);
+    Relation := TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget);
     IdealPeace := TByteList.Create;
     IdealWar := TByteList.Create;
     Peace := TByteList.Create;
@@ -750,7 +750,7 @@ begin
         end
         else if TAIPlayerControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FAIControl).CanOfferPeace(FSource) then
         begin
-          if P5RelationCount(TPlayerList(AoWHSMap.FPlayers), FSource, [drPeace, drAlliance]) + 1 < P5RelationCount(TPlayerList(AoWHSMap.FPlayers), FSource, [drWar]) then
+          if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(FSource, [drPeace, drAlliance]) + 1 < TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(FSource, [drWar]) then
           begin
             Last := TDiplomaticActionList(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FDiplomaticActions).FindLastAction(daOfferPeace, darReject, Shortint(FSource), Shortint(FTarget), -1);
             if (Last = nil) or (AoWHSMap.FDay - Last.FDay > 8) then
@@ -772,7 +772,7 @@ begin
         end
         else Reject(ErrorText);
       daDeclareWarToY:
-        if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) = drWar then Accept(ErrorText)
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drWar then Accept(ErrorText)
         else if IdealWar.IndexOf(FOtherPlayer) <> -1 then
           if TAIPlayerControl(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FAIControl).CanDeclareWar(FOtherPlayer) then
             if (AoWHSMap.Random(5) = 1) and (AoWHSMap.Random(550) + 250 < FEscrowGold + FEscrowMana) then Accept(ErrorText) else Reject(ErrorText)
@@ -782,7 +782,7 @@ begin
         if Relation in [drPeace, drAlliance] then Accept(ErrorText)
         else if AoWHSMap.Random(200) + 50 < FGold + FMana then Accept(ErrorText) else Reject(ErrorText);
       daBreakAllianceWithY:
-        if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drAlliance then Accept(ErrorText) else Reject(ErrorText);
+        if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drAlliance then Accept(ErrorText) else Reject(ErrorText);
       daDeclareWar: UpdateAIDiplomaticActionsLog(Player);
     end;
     Peace.Free;
@@ -793,7 +793,7 @@ begin
   end
   else if Reaction in [darReject, darIgnore] then
     case FActionType of
-    daOfferPeace: if not (P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) in [drPeace, drWar]) then
+    daOfferPeace: if not (TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) in [drPeace, drWar]) then
   begin
     Last := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).CreateDiplomaticAction(daDeclareWar, Shortint(FTarget), -1);
     if Last <> nil then
@@ -806,10 +806,10 @@ begin
 end;
 
 { needs: remaining P1 draft return types/parameters; typed tail adapters retain the register ABI. }
-procedure P5PlayerSeen(Player: TPlayer; Other: Byte);
-asm
-  JMP TPlayer.PlayerSeen
-end;
+
+
+
+
 
 procedure P5DefaultDiplomaticMessage(Source, Target, Other: Byte; Action: TDiplomaticActionType; Reaction: TDiplomaticActionReaction; Text: TStrings);
 asm
@@ -817,11 +817,11 @@ asm
   JMP DWORD PTR [P5DefaultMsgProc]
 end;
 
-procedure P5SetDiplomaticRelation(Players: TPlayerList; Source, Target: Byte; Relation: TDiplomaticRelation);
-asm
-  POP EBP
-  JMP TPlayerList.SetDiplomaticRelation
-end;
+
+
+
+
+
 
 procedure TDiplomaticAction.ExecuteAccept(TE: TDiplomaticActionTE);
 var
@@ -847,7 +847,7 @@ begin
   case FActionType of
     daOfferPeace:
     begin
-      P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drPeace);
+      TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
       Log := CreateEventLog;
       BroadcastDiplomaticEvent(Log, -1);
       if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
@@ -857,7 +857,7 @@ begin
     end;
     daProposeAlliance:
     begin
-      P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drAlliance);
+      TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drAlliance);
       Log := CreateEventLog;
       BroadcastDiplomaticEvent(Log, -1);
       if Shortint(FSource) = AoWHSMap.FSeatedPlayer then TP5EventLogABI(Log).Execute(False, False, nil, nil);
@@ -867,10 +867,10 @@ begin
     end;
     daDeclareWarToY:
     begin
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drWar then
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar then
       begin
-        P5PlayerSeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)), FTarget);
-        P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer, drWar);
+        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FOtherPlayer)).PlayerSeen(FTarget);
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drWar);
         Action := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daDeclareWar, Shortint(FOtherPlayer), -1);
         if Action <> nil then
         begin
@@ -895,9 +895,9 @@ begin
     end;
     daBreakAllianceWithY:
     begin
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) = drAlliance then
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance then
       begin
-        P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer, drPeace);
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FTarget, FOtherPlayer, drPeace);
         Action := TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).CreateDiplomaticAction(daBreakAlliance, Shortint(FOtherPlayer), -1);
         if Action <> nil then
         begin
@@ -952,13 +952,13 @@ var Log: TDiplomaticActionEventLog;
 begin
   case FActionType of
     daOfferPeace:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drPeace then FReaction := darReject else FReaction := darIgnore;
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drPeace then FReaction := darReject else FReaction := darIgnore;
     daProposeAlliance:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget) <> drAlliance then FReaction := darReject else FReaction := darIgnore;
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FSource, FTarget) <> drAlliance then FReaction := darReject else FReaction := darIgnore;
     daDeclareWarToY:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) <> drWar then FReaction := darReject else FReaction := darIgnore;
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) <> drWar then FReaction := darReject else FReaction := darIgnore;
     daBreakAllianceWithY:
-      if P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FTarget, FOtherPlayer) = drAlliance then FReaction := darReject else FReaction := darIgnore;
+      if TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(FTarget, FOtherPlayer) = drAlliance then FReaction := darReject else FReaction := darIgnore;
   else FReaction := darReject;
   end;
   TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).SetGems(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FSource)).FGems + FEscrowGold);
@@ -1001,7 +1001,7 @@ begin
     case FActionType of
       daOfferPeace..daMakeTribute, daSendMessageAsY..daDeclareWarToY:
       begin
-        P5PlayerSeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)), FSource);
+        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
         if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(MessageSentRStr));
         Log := CreateEventLog;
         TEventLogbook(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).FEventLogbook).AddEvent(Log);
@@ -1021,7 +1021,7 @@ begin
       GetRelationModifier(Shortint(FTarget), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
   end;
   AoWHSMap.UnlockRelationsChanged;
-        P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drPeace);
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drPeace);
         if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(AllianceBrokenRStr));
         Log := CreateEventLog;
         BroadcastDiplomaticEvent(Log, -1);
@@ -1040,8 +1040,8 @@ begin
       GetRelationModifier(Shortint(FTarget), Shortint(I)) + TRaceList(AoWHSMap.FRaces).GetRace(I).GetPlayerRelationValue(FTarget));
   end;
   AoWHSMap.UnlockRelationsChanged;
-        P5PlayerSeen(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)), FSource);
-        P5SetDiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), FSource, FTarget, drWar);
+        TPlayerList(AoWHSMap.FPlayers).GetPlayers(Shortint(FTarget)).PlayerSeen(FSource);
+        TPlayerList(AoWHSMap.FPlayers).SetDiplomaticRelation(FSource, FTarget, drWar);
         if Shortint(FSource) = AoWHSMap.FSeatedPlayer then AoWHSMap.ShowMessage(TranslateRStr(WarDeclaredRStr));
         Log := CreateEventLog;
         BroadcastDiplomaticEvent(Log, -1);
@@ -1272,55 +1272,55 @@ begin
     begin
       Result := TranslateRStr(AllianceProposalRStr);
       if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(AllianceProposalRStr)])
+        Result := Format(TranslateRStr(XRejectedRStr), [TranslateRStr(AllianceProposalRStr)])
       else if Action.FReaction = darAccept then
         if Shortint(Action.FSource) = AoWHSMap.FSeatedPlayer then
-          Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(AllianceProposalRStr)])
+          Result := Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(AllianceProposalRStr)])
         else Result := TranslateRStr(MadeAllianceRStr)
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(AllianceProposalRStr)]);
+        Result := Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(AllianceProposalRStr)]);
     end;
     daOfferPeace:
     begin
       if Action.FReaction = darNone then Result := TranslateRStr(PeaceOfferRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(PeaceOfferRStr)])
+        Result := Format(TranslateRStr(XRejectedRStr), [TranslateRStr(PeaceOfferRStr)])
       else if Action.FReaction = darAccept then
         if Shortint(Action.FSource) = AoWHSMap.FSeatedPlayer then
-          Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(PeaceOfferRStr)])
+          Result := Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(PeaceOfferRStr)])
         else Result := TranslateRStr(PeaceRStr)
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(PeaceOfferRStr)]);
+        Result := Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(PeaceOfferRStr)]);
     end;
     daMakeTribute:
     begin
       if Action.FReaction = darNone then Result := TranslateRStr(TributeRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(TributeRStr)])
+        Result := Format(TranslateRStr(XRejectedRStr), [TranslateRStr(TributeRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(TributeRStr)])
+        Result := Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(TributeRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(TributeRStr)]);
+        Result := Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(TributeRStr)]);
     end;
     daDeclareWarToY:
     begin
       if Action.FReaction = darNone then Result := TranslateRStr(DeclareWarSuggestionRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(DeclareWarRStr)])
+        Result := Format(TranslateRStr(XRejectedRStr), [TranslateRStr(DeclareWarRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(DeclareWarRStr)])
+        Result := Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(DeclareWarRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(DeclareWarRStr)]);
+        Result := Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(DeclareWarRStr)]);
     end;
     daBreakAllianceWithY:
     begin
       if Action.FReaction = darNone then Result := TranslateRStr(BreakAllianceSuggestionRStr)
       else if Action.FReaction = darReject then
-        Result := P5Format(TranslateRStr(XRejectedRStr), [TranslateRStr(BreakAllianceRStr)])
+        Result := Format(TranslateRStr(XRejectedRStr), [TranslateRStr(BreakAllianceRStr)])
       else if Action.FReaction = darAccept then
-        Result := P5Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(BreakAllianceRStr)])
+        Result := Format(TranslateRStr(XAcceptedRStr), [TranslateRStr(BreakAllianceRStr)])
       else if Action.FReaction = darIgnore then
-        Result := P5Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(BreakAllianceRStr)]);
+        Result := Format(TranslateRStr(XIgnoredRStr), [TranslateRStr(BreakAllianceRStr)]);
     end;
     daBreakAlliance: Result := TranslateRStr(AllianceBrokenRStr);
     daSendMessage: Result := TranslateRStr(MessageRStr);
@@ -1582,7 +1582,7 @@ begin
   Unknown := TByteList.Create;
   TAIPlayerControl(FControl).ListPeaceWarUnknownPlayers(Peace, War, Unknown);
   TAIPlayerControl(FControl).ListIdealPeaceWarPlayers(IdealPeace, IdealWar);
-  Rel := P5DiplomaticRelation(TPlayerList(AoWHSMap.FPlayers), Byte(Source), Player);
+  Rel := TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelation(Byte(Source), Player);
   if Rel = drUnknown then { An if chain keeps the original test order; case would sort the tests. }
   begin
     if IdealPeace.IndexOf(Player) <> -1 then
@@ -1623,8 +1623,8 @@ begin
           if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
           begin
             Score := -I;
-            Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drPeace]) * 5);
-            Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drAlliance]) * 10);
+            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drPeace]) * 5);
+            Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drAlliance]) * 10);
             Candidates.AddAB(Candidate, Score);
           end;
           Action := nil;
@@ -1640,8 +1640,8 @@ begin
             if (Action = nil) or (AoWHSMap.FDay - Action.FDay > 12) then
             begin
               Score := I;
-              Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drPeace]) * 5);
-              Dec(Score, P5RelationCount(TPlayerList(AoWHSMap.FPlayers), Byte(Candidate), [drAlliance]) * 10);
+              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drPeace]) * 5);
+              Dec(Score, TPlayerList(AoWHSMap.FPlayers).GetDiplomaticRelationCount(Byte(Candidate), [drAlliance]) * 10);
               Candidates.AddAB(Candidate, Score);
             end;
             Action := nil;
@@ -1705,7 +1705,7 @@ begin
       begin
         Inc(FNextPlayer);
         while (FNextPlayer < TPlayerList(AoWHSMap.FPlayers).Count) and
-          ((P5FirstDaySeen(TPlayer(TAIPlayerControl(FControl).FPlayer), Byte(FNextPlayer)) = -1) or (Shortint(TPlayer(TAIPlayerControl(FControl).FPlayer).FPlayerIndex) = FNextPlayer)) do Inc(FNextPlayer);
+          ((TPlayer(TAIPlayerControl(FControl).FPlayer).GetFirstDaySeen(Byte(FNextPlayer)) = -1) or (Shortint(TPlayer(TAIPlayerControl(FControl).FPlayer).FPlayerIndex) = FNextPlayer)) do Inc(FNextPlayer);
         if FNextPlayer < TPlayerList(AoWHSMap.FPlayers).Count then ExecuteDiplomacy(FNextPlayer);
       end;
       Result := FNextPlayer < TPlayerList(AoWHSMap.FPlayers).Count;
@@ -2340,15 +2340,15 @@ begin
   FCurrentScenarioID := ID;
 end;
 
-procedure TAoWCampaign.SetupScenario; { Tried local order, player/level address-taking and receiver cast; still differs. }
+procedure TAoWCampaign.SetupScenario;
 var
-  Player: Shortint;
-  I, J, Level, R: Integer;
+  D: Pointer; K: Integer; Player: Shortint;
+  I, Level, R, J: Integer;
   Spell: TSpell;
   Race: TRace;
   Relation: Byte;
 begin
-  Player := AoWHSMap.FPlayers.Count - 1;
+  D := @R; D := @Race; Player := AoWHSMap.FPlayers.Count - 1;
   while (Player > 1) and (AoWHSMap.FPlayers.GetPlayers(Player).FPlayerType <> ptHuman) do
     Dec(Player);
   Level := 1 + FCompletedScenarios.Count div 4;
@@ -2366,20 +2366,20 @@ begin
     if (AoWHSMap.FPlayers.GetPlayers(I).FPlayerType <> ptHuman) and
       (AoWHSMap.FPlayers.GetDiplomaticRelation(I, Player) <> drAlliance) then
     begin
-      if FDifficultyLevel = cdlEasy then
-        case AoWHSMap.FPlayers.GetPlayers(I).FPlayerType of
+      case FDifficultyLevel of
+        cdlEasy: case AoWHSMap.FPlayers.GetPlayers(I).FPlayerType of
           ptCPU2: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU1;
           ptCPU3: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU2;
           ptCPU4: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU3;
           ptCPU5: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU3;
         end;
-      if FDifficultyLevel = cdlHard then
-        case AoWHSMap.FPlayers.GetPlayers(I).FPlayerType of
+        cdlHard: case AoWHSMap.FPlayers.GetPlayers(I).FPlayerType of
           ptCPU1: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU3;
           ptCPU2: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU4;
           ptCPU3: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU5;
           ptCPU4: AoWHSMap.FPlayers.GetPlayers(I).FPlayerType := ptCPU5;
         end;
+      end;
     end;
   AoWHSMap.SetupPlayerControl(FPlayMode, pcLocal);
   for R := 0 to AoWHSMap.FRaces.Count - 1 do

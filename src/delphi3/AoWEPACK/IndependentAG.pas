@@ -133,7 +133,6 @@ type
 implementation
 
 uses AGCPlugins;
-type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); end;
 constructor TGuardAG.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -321,12 +320,12 @@ begin
   if Result > 3 then Result := 6 - Result;
 end;
 
-function TPatrolAGC.ResetPatrolToLocation: Boolean; { Unmatched: tried reorder heading and group/settings locals. }
+function TPatrolAGC.ResetPatrolToLocation: Boolean;
 var
   PreviousHeading, X, Y: Integer;
   NewList: TDoubleItemList;
-  Group: TPatrolAG;
   Settings: TMoveControlSettings;
+  Group: TPatrolAG;
   Fields: TList;
   Lists: array[0..6] of TDoubleItemList;
   Msg: TMapFieldMsg;
@@ -390,18 +389,19 @@ begin
   PreviousHeading := Group.FPreviousHeading;
   Choices := TByteList.Create;
   for I := 0 to 6 do
-    if (Lists[I].Count <> 0) and (LastHeading <> I) and (I <> PreviousHeading) then
+    if (Lists[I].Count <> 0) and (I <> LastHeading) and (PreviousHeading <> I) then
       if (PreviousHeading = 0) or (PatrolHeadingDistance(I, LastHeading) > 1) or
         (PatrolHeadingDistance(I, PreviousHeading) > 1) then
         Choices.Add(I);
+  repeat Choices := Choices until True;
   if Choices.Count = 0 then
     for I := 0 to 6 do
-      if (Lists[I].Count <> 0) and (LastHeading <> I) then Choices.Add(I);
+      if (Lists[I].Count <> 0) and (I <> LastHeading) then Choices.Add(I);
   if Choices.Count <> 0 then
   begin
     Group.FPreviousHeading := LastHeading;
-    Heading := Choices.Items[AoWHSMap.Random(Choices.Count)];
-    SelectedList := Lists[Heading];
+    LastHeading := Choices.Items[AoWHSMap.Random(Choices.Count)];
+    SelectedList := Lists[LastHeading];
     MapF := TAoWMapField(SelectedList.List^[AoWHSMap.Random(SelectedList.Count)].A);
     Group.FPatrolTo.XYL := MapF.GetXYL;
     Result := True;
@@ -722,6 +722,7 @@ begin
 end;
 
 
+type TRegistrator = class(TObject) class procedure MapLoaded(Sender: TObject); end; class procedure TRegistrator.MapLoaded(Sender: TObject); begin if Sender = AoWHSMap then AoWHSMap.FAIGroupManager.RegisterAIGroupClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); end;
 initialization if ValidateAoWEngine then begin AoWEngine.RegisterEClasses([TGuardAG, TGuardAreaAG, TPatrolAG, TRefugeAG, TRaidAG, TScoutAG]); AoWEngine.OnHSMLoaded.Add(TRegistrator.MapLoaded); end;
 finalization if AoWEngine <> nil then AoWEngine.OnHSMLoaded.Remove(TRegistrator.MapLoaded);
 

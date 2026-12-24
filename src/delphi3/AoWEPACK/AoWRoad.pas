@@ -14,7 +14,7 @@ type
 
   { TAoWRoad (instance size 20, VMT 5579B6FC) }
   TAoWRoad = class(TRoad)
-  public
+  protected
     procedure UpdateTransitions; override;
   end;
 

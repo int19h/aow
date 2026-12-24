@@ -63,8 +63,8 @@ type
   TChangeSongMoveOnEventResource = class(TMoveOnEventResource)
   public
     class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
   end;
 
   { TPlaySampleMoveOnEvent (instance size 28, VMT 557D2FA8) }
@@ -80,8 +80,8 @@ type
   TPlaySampleMoveOnEventResource = class(TMoveOnEventResource)
   public
     class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
   end;
 
   { TShowMessageMoveOnEvent (instance size 28, VMT 557D3280) }
@@ -99,8 +99,8 @@ type
   TShowMessageMoveOnEventResource = class(TMoveOnEventResource)
   public
     class function ClassID: Integer; override;
-    class function ResourceEditName: string; override;
     function ResourceUserClassID: Integer; override;
+    class function ResourceEditName: string; override;
   end;
 
 procedure RegisterMoveOnEvents(AEngine: TEngine);

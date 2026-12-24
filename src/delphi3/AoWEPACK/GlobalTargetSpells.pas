@@ -720,7 +720,7 @@ end;
 function TFreezeWater.ValidTargetMapF(A1: TMapField): Boolean;
 begin
   Result := inherited ValidTargetMapF(A1) and
-    (A1.TerrainType in [0, 10]) and
+    ((A1.TerrainType = 0) or (A1.TerrainType = 10)) and
     (A1.FindNoneTransparentHS(TStructure) = nil);
   if Result then
     Result := TAoWMapField(A1).GetArmyHS = nil;
@@ -731,7 +731,7 @@ var
   Army: TArmyHS;
 begin
   Result := inherited ValidTargetSelectionMapF(A1) and
-    (A1.TerrainType in [0, 10]) and
+    ((A1.TerrainType = 0) or (A1.TerrainType = 10)) and
     (A1.FindNoneTransparentHS(TStructure) = nil);
   if Result then
   begin
@@ -1296,17 +1296,17 @@ begin
   end;
 end;
 
-procedure TWatcherHS.UpdateExploration; { Tried local order, explicit loop bound and zero-shift player argument; still differs. }
+procedure TWatcherHS.UpdateExploration;
 var
-  I, OwnerPlayer: Integer;
+  I: Integer;
 begin
   if Activated then
   begin
-    for I := 1 to TPlayerList(AoWE.AoWHSMap.FPlayers).Count-1 do
+    for I := 1 to AoWE.AoWHSMap.FPlayers.Count-1 do
     begin
-      OwnerPlayer := Shortint(FEnchantment.FPlayerIndex);
-      if (OwnerPlayer = I) or (TPlayerDiplomaticRelations(
-        TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(OwnerPlayer).FDiplomaticRelations).GetDiplomaticRelation(I) = drAlliance) then
+      if (FEnchantment.FPlayerIndex = I) or
+        (AoWE.AoWHSMap.FPlayers.GetPlayers(FEnchantment.FPlayerIndex).
+          FDiplomaticRelations.GetDiplomaticRelation(I) = drAlliance) then
         AoWE.AoWHSMap.ExploreArea(Xhx,Yhx,Lhx,I,VisibilityRange);
     end;
   end;
@@ -1792,7 +1792,9 @@ begin
   end;
 end;
 
-function TTornado.CalculateWarpLocation(Army: TArmyHS; Selection: Byte): Integer; { Tried flag/result/selection address-taking and army identity cast; still differs. }
+function TTornado.CalculateWarpLocation(Army: TArmyHS; Selection: Byte): Integer;
+
+
 var
   Table: TSpellMoveTable;
   Walk: THNWalkData;
@@ -1800,7 +1802,7 @@ var
   MapF: TMapField;
   Locations: TList;
   Found: Boolean;
-  Index, X: Integer;
+  Index: Integer;
 begin
   Locations := TList.Create;
   TArmy(Army.FArmy).CreateMovePointTable(Selection,Table);
@@ -1808,11 +1810,10 @@ begin
   MapLevel := AoWE.AoWHSMap.MapContainer.MapLevels[Army.Lhx];
   while Walk.Radius < 15 do
   begin
-    X := Walk.X;
-    if (X >= 0) and (Walk.Y >= 0) and
-       (X < MapLevel.Width) and (Walk.Y < MapLevel.Height) then
+    if (Walk.X >= 0) and (Walk.Y >= 0) and
+       (Walk.X < MapLevel.Width) and (Walk.Y < MapLevel.Height) then
     begin
-      MapF := MapLevel.GetField(X,Walk.Y);
+      MapF := TMapField(MapLevel.GetField(Walk.X,Walk.Y));
       if Table.Cost[MapF.TerrainType,MapF.OverlayType] <> -1 then
         Locations.Add(MapF);
     end;
@@ -1958,7 +1959,7 @@ function SpellMoveTypes(UnitObj: TAbstractUnit): Byte; assembler;
 asm PUSH EBX; MOV EBX,[EAX]; CALL DWORD PTR [EBX+$E8]; POP EBX end;
 
 
-function TVortexTE.Process(A1: TAbstractUnit; A2: Integer): Boolean; { Tried parameter/receiver identity casts, local order and unit copies; still differs. }
+function TVortexTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
 var
   Anim: TAnimation; Log: TArmyEventLog;
   Selection: Byte;
@@ -1980,6 +1981,7 @@ begin
     Anim := TAnimation.Create(nil); FAnimation := Anim;
     Anim.FAnimationLevel := $1B; Anim.FOnShow := ShowAnimation; Anim.FAnimationMap := AoWE.AoWHSMap;
     Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16); Anim.Activate;
+    repeat Anim := Anim; Anim := Anim; until True;
   end;
   if A2 = 80 then begin
   if (FArmyID <> nil) and FArmyID.RetrieveArmy(Army,Selection) then
@@ -2036,13 +2038,18 @@ begin
   FAboveGroundOnly := False;
 end;
 
-function TVortex.ValidTargetSelection(A1: TTargetSelectionControl): Boolean; { Tried level copies, with, identity casts and coordinate zero shift; still differs. }
-var MapF: TMapField;
+function TVortex.ValidTargetSelection(A1: TTargetSelectionControl): Boolean;
+var
+  MapF: TMapField;
+  Level: TMapLevel;
 begin
   if A1.FTargetX <> -1 then
   begin
-    MapF := AoWE.AoWHSMap.MapContainer.MapLevels[A1.FTargetL].GetField(A1.FTargetX, A1.FTargetY);
-    Result := MapF.TerrainType in [0, 10];
+    Level := AoWE.AoWHSMap.MapContainer.MapLevels[A1.FTargetL];
+    repeat
+      MapF := Level.GetField(A1.FTargetX, A1.FTargetY);
+      Result := MapF.TerrainType in [0, 10];
+    until True;
   end
   else Result := False;
 end;

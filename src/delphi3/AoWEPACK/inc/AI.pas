@@ -200,14 +200,14 @@ begin
   Reset;
 end;
 
-function TAIPlayerControl.GetRandomGroupBehavior: TGroupBehavior; { Tried cached player tests, pointer casts and with; still differs. }
+function TAIPlayerControl.GetRandomGroupBehavior: TGroupBehavior;
 var
   Player: TPlayer;
 begin
   Player := FPlayer;
   if FPlayer.FPlayerIndex = 0 then
     Result := IndependentGroupBehaviorTable[AoWHSMap.GetIndependentAIMode, Random(10)]
-  else Result := Player2GroupBehaviorTable[Player.FBehavior, Random(10)];
+  else Result := Player2GroupBehaviorTable[FPlayer.FBehavior, Random(10)];
 end;
 
 procedure TAIPlayerControl.UpdateSkirmishGroups;
@@ -1484,7 +1484,7 @@ begin
   end;
 end;
 
-function TAutoProduceAIPA.ProducingTransporter: Boolean; { Tried local order, zero-shift indexes and nested with; still differs. }
+function TAutoProduceAIPA.ProducingTransporter: Boolean;
 var
   I: Integer;
   Control: TProductionControl;
@@ -1497,14 +1497,14 @@ begin
     begin
       Dec(I);
       Control := FProductionControls.GetPC(I);
-      if Control.FStatus = pcsProducing then
-        if Control.FQueue.GetItem(0).FProductionID = 1 then
+      if (Control.FStatus = pcsProducing) and
+        (Control.FQueue.GetItem(0).FProductionID = 1) then
           Result := Control.FSettings.FUnit.GetTransportCapacity <> 0;
     end;
   end;
 end;
 
-function TAutoProduceAIPA.ResearchingTransporter: Boolean; { Tried local order, zero-shift indexes and nested with; still differs. }
+function TAutoProduceAIPA.ResearchingTransporter: Boolean;
 var
   I: Integer;
   Control: TProductionControl;
@@ -1518,8 +1518,8 @@ begin
     begin
       Dec(I);
       Control := FProductionControls.GetPC(I);
-      if Control.FStatus = pcsProducing then
-        if Control.FQueue.GetItem(0).FProductionID = 2 then
+      if (Control.FStatus = pcsProducing) and
+        (Control.FQueue.GetItem(0).FProductionID = 2) then
         begin
           Resource := AoWHSSet.FUnitResources.GetUnitResource(
             Control.FUnitProductions.GetItem(Control.FSettings.FUnitProductionIndex).FUnitIndex);

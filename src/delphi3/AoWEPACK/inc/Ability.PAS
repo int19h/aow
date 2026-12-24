@@ -852,36 +852,36 @@ begin
   for I := 0 to FTypesEnabled.Count - 1 do FTypesEnabled[I] := False;
 end;
 
-procedure TUnitSelectionControl.UpdateSelection; { Tried Self identity, Pointer identity, typed with; parameter spill or local lifetime/receiver staging; still differs. }
-var
+procedure TUnitSelectionControl.UpdateSelection;
+var D: Pointer;
   Index: Integer;
   Resources: TUnitResourceList;
   I, J: Integer;
   Resource: TUnitResource;
-  UnitType_: TUnitType;
-begin
+  UnitType_: Integer;
+begin D := @Index; D := @Resources;
   FRaceUnits.Clear;
   FTypeUnits.Clear;
   FAllUnits.Clear;
   Resources := AoWHSSet.FUnitResources;
   { Original intersects FAlignments with itself, ignoring the unit alignment. }
   if FShowAllCategory then
-    for I := 0 to Resources.GetCount - 1 do
-      if Resources.GetUnitResource(I) <> nil then
+    for J := 0 to Resources.GetCount - 1 do
+      if Resources.GetUnitResource(J) <> nil then
       begin
-        Resource := Resources.GetUnitResource(I);
+        Resource := Resources.GetUnitResource(J);
         if (Smallint(Shortint(Resource.FLevel)) >= Smallint(FMinimumLevel)) and
           (Smallint(Shortint(Resource.FLevel)) <= Smallint(FMaximumLevel)) and
-          (FAlignments * FAlignments <> []) then FAllUnits.Add(I);
+          (FAlignments * FAlignments <> []) then FAllUnits.Add(J);
       end;
   if FShowTypeCategories then
-    for I := 0 to Resources.GetCount - 1 do
-      if Resources.GetUnitResource(I) <> nil then
+    for J := 0 to Resources.GetCount - 1 do
+      if Resources.GetUnitResource(J) <> nil then
       begin
-        Resource := Resources.GetUnitResource(I);
+        Resource := Resources.GetUnitResource(J);
         if (Smallint(Shortint(Resource.FLevel)) >= Smallint(FMinimumLevel)) and
           (Smallint(Shortint(Resource.FLevel)) <= Smallint(FMaximumLevel)) and
-          (FAlignments * FAlignments <> []) then FTypeUnits.AddUnit(Integer(Resource.FUnitType), I);
+          (FAlignments * FAlignments <> []) then FTypeUnits.AddUnit(Integer(Resource.FUnitType), J);
       end;
   if FShowRaceCategories then
     { Original bounds this race loop by the unit-resource count. }
@@ -892,9 +892,9 @@ begin
           Index := AoWHSSet.FRaceResources.GetRaceResource(I).FUnitIndexes[J];
           if Index <> -1 then
           begin
-            Resource := Resources.GetUnitResource(Index);
-            if (Smallint(Shortint(Resource.FLevel)) >= Smallint(FMinimumLevel)) and
-              (Smallint(Shortint(Resource.FLevel)) <= Smallint(FMaximumLevel)) and
+            with Resources.GetUnitResource(Index) do
+            if (Smallint(Shortint(FLevel)) >= Smallint(FMinimumLevel)) and
+              (Smallint(Shortint(FLevel)) <= Smallint(FMaximumLevel)) and
               (FAlignments * FAlignments <> []) then FRaceUnits.AddUnit(I, Index);
           end;
         end;
@@ -905,16 +905,16 @@ begin
   if FShowAllCategory and ((FAllUnits.Count <> 0) or FShowEmptyCategories) then
     AddObject('All', TObject(-16));
   if FShowTypeCategories then
-    for UnitType_ := Low(TUnitType) to High(TUnitType) do
-      if FTypesEnabled[Ord(UnitType_)] and
-        (FTypeUnits.GetCategory(Ord(UnitType_)) <> nil) and
-        ((FTypeUnits.GetCategory(Ord(UnitType_)).Count <> 0) or FShowEmptyCategories) then
-        AddObject(TranslateRStr(UnitTypePluralRStr[UnitType_]), TObject(-(Ord(UnitType_) + 1)));
+    for UnitType_ := Ord(Low(TUnitType)) to Ord(High(TUnitType)) do
+      if FTypesEnabled[UnitType_] and
+        (FTypeUnits.GetCategory(UnitType_) <> nil) and
+        ((FTypeUnits.GetCategory(UnitType_).Count <> 0) or FShowEmptyCategories) then
+        AddObject(TranslateRStr(UnitTypePluralRStr[TUnitType(UnitType_)]), TObject(-(UnitType_ + 1)));
   if FShowRaceCategories then
-    for I := 0 to AoWHSSet.FRaceResources.GetCount - 1 do
-      if FRacesEnabled[I] and (FRaceUnits.GetCategory(I) <> nil) and
-        ((FRaceUnits.GetCategory(I).Count <> 0) or FShowEmptyCategories) then
-        AddObject(AoWHSSet.FRaceResources.GetRaceResource(I).FRaceName, TObject(I));
+    for J := 0 to AoWHSSet.FRaceResources.GetCount - 1 do
+      if FRacesEnabled[J] and (FRaceUnits.GetCategory(J) <> nil) and
+        ((FRaceUnits.GetCategory(J).Count <> 0) or FShowEmptyCategories) then
+        AddObject(AoWHSSet.FRaceResources.GetRaceResource(J).FRaceName, TObject(J));
 end;
 
 constructor TActivateAbilityInfo.Create(AOwner: Engine.TECustomNode);
@@ -1262,8 +1262,8 @@ begin
   Owner.SetAbSet(Index, Value);
 end;
 function TAbility.GetControlType(Owner: TAbilityOwner): TAbilityControlType;
-asm
-  MOV AL,P1EmptyControlType
+begin
+  Result := [];
 end;
 function TAbility.GetCombatMode(A1: TAbilityOwner): TCombatMode;
 asm
@@ -1339,38 +1339,38 @@ begin
   end;
 end;
 function TAbility.GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures;
-asm
-  MOV AL,P1EmptyWallFeatures
+begin
+  Result := [];
 end;
 function TAbility.CanExpand(A1: TAbilityOwner): Boolean;
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI,EDX
-  MOV EBX,EAX
-  MOV EDX,[EBX].FAbilityID
-  MOV EAX,ESI
-  MOV ECX,[EAX]
-  CALL DWORD PTR [ECX+$4C]
-  TEST AL,AL
-  JNZ @@none
-  MOV EAX,ESI
-  MOV EDX,[EAX]
-  CALL DWORD PTR [EDX+$8C]
-  AND AX,[EBX].FSelectionTypes
-  MOV DX,P1EmptySelectionTypes
-  CMP DX,AX
-  JNZ @@yes
-@@none:
-  XOR EAX,EAX
-  POP ESI
-  POP EBX
-  RET
-@@yes:
-  MOV AL,1
-  POP ESI
-  POP EBX
+begin
+  Result := not A1.GetAbSet(FAbilityID) and
+    (A1.GetAbilitySelectionTypes * FSelectionTypes <> []);
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TAbility.ExpandName(A1: TAbilityOwner): string;
 begin
   Result := FAbilityName;
@@ -1470,10 +1470,10 @@ asm
   XOR EAX,EAX
 end;
 function TAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
-{ needs: set result; preserve existing procedure-header return ABI. }
-asm
-  MOV AL,P1EmptyMoveTypes
+begin
+  Result := [];
 end;
+
 procedure TAbility.GetHidden;
 { needs: function result; existing unmarked derived procedure headers are retained. }
 asm
@@ -1487,7 +1487,7 @@ end;
 procedure TAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 begin
   A2 := 0;
-  A3 := P1EmptyDamageTypes;
+  A3 := [];
 end;
 procedure TAbility.ListInfo(A1: TStrings; A2: TAbilityInfoMode);
 var
@@ -1548,15 +1548,15 @@ asm
   CALL DWORD PTR [ECX+$4C]
 end;
 function TAbility.GetImmunityTypes(A1: TAbilityOwner): TDamageTypes;
-{ needs: set result; preserve existing procedure-header return ABI. }
-asm
-  MOV AX,P1EmptyDamageTypes
+begin
+  Result := [];
 end;
+
 function TAbility.GetProtectionTypes(A1: TAbilityOwner): TDamageTypes;
-{ needs: set result; preserve existing procedure-header return ABI. }
-asm
-  MOV AX,P1EmptyDamageTypes
+begin
+  Result := [];
 end;
+
 procedure TAbility.ListSpells;
 begin
 end;

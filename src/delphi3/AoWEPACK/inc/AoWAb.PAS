@@ -296,35 +296,35 @@ asm
   POP EBX
 end;
 function TMultiLevelAbility.CanExpand(A1: TAbilityOwner): Boolean;
-{ needs: P1 selection-types and inherent-level virtuals have results; 55765312/5576532E. }
-asm
-  PUSH EBX
-  PUSH ESI
-  MOV ESI, EDX
-  MOV EBX, EAX
-  MOV EAX, ESI
-  MOV EDX, [EAX]
-  CALL DWORD PTR [EDX + $8C]
-  AND AX, [EBX].TAbility.FSelectionTypes
-  MOV DX, [P4EmptySelection]
-  CMP DX, AX
-  JE @@No
-  MOV EDX, ESI
-  MOV EAX, EBX
-  MOV ECX, [EAX]
-  CALL DWORD PTR [ECX + $94]
-  CMP EAX, [EBX].TMultiLevelAbility.FMaxLevel
-  JL @@Yes
-@@No:
-  XOR EAX, EAX
-  POP ESI
-  POP EBX
-  RET
-@@Yes:
-  MOV AL, 1
-  POP ESI
-  POP EBX
+begin
+  Result := (A1.GetAbilitySelectionTypes * FSelectionTypes <> []) and
+    (GetInherentLevel(A1) < FMaxLevel);
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function TMultiLevelAbility.GetSkillPoints(A1: TAbilityOwner): Integer;
 { Original bug: charges the current level's cost repeatedly, rather than each preceding level's cost. }
 asm
@@ -529,10 +529,10 @@ class function TUnitEnchantmentAbility.AbilityDataClass: TEObjectClass;
 begin Result := TUnitEnchantmentAbilityData; end;
 function TUnitEnchantmentAbility.CreateEnchantment: TUnitEnchantment;
 begin Result := TUnitEnchantment.Create(nil); end;
-function TUnitEnchantmentAbility.Expand(A1: TAbilityOwner): Boolean; { Review fix: retain both original assertion diagnostics; registers still differ. Tried assert address forms, local order and receiver/result copies; still differs. }
+function TUnitEnchantmentAbility.Expand(A1: TAbilityOwner): Boolean;
+
 var
   Data: TUnitEnchantmentAbilityData;
-  Enchantment: TUnitEnchantment;
 begin
   Assert(A1 is TAbstractUnit);
 
@@ -544,10 +544,10 @@ begin
     Data := TUnitEnchantmentAbilityData.Create(nil);
     Data.FEnchantmentAbilityID := FAbilityID;
     Data.FEnchantmentDuration := GetTotalDuration;
-    Enchantment := CreateEnchantment;
-    Data.FEnchantment := Enchantment;
-    Enchantment.FEnchantmentAbilityID := FAbilityID;
-    Enchantment.FUnitID := TAbstractUnit(A1).FUnitID;
+
+    Data.FEnchantment := CreateEnchantment;
+    Data.FEnchantment.FEnchantmentAbilityID := FAbilityID;
+    Data.FEnchantment.FUnitID := TAbstractUnit(A1).FUnitID;
     SetAb(A1, FAbilityID, 1);
     A1.AddAbilityData(Data);
     Result := True;
@@ -557,21 +557,6 @@ begin
 end;
 
 { The original had 350 more lines here and 350 fewer before the Asserts of Expand (their line numbers and those of AoWHSMap.PAS tell). Their layout is unknown: the routines from TStructureControl.Register on are written compactly, and the blank lines below keep the Assert line numbers identical. }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1698,6 +1683,10 @@ begin
   Result := Result and (A1.GetAbSet(21) or (A1 is TItem));
 end;
 
+function P2CreateStrikeEnhancement(ID: Integer; const Name: string; Selection: TAbilitySelectionTypes): TStrikeEnhancementAbility; var Ability: TStrikeEnhancementAbility; begin Ability := TStrikeEnhancementAbility.Create(nil); Ability.FSelectionTypes := Selection; Ability.FAbilityID := ID; Ability.FAbilityName := Name; Result := Ability; end;
+procedure P2RegisterTouches(Control: TAbilityControl); begin { Original strike registration at 557672B4. } Control.RegisterAbility(TStrikeAbility.Create(nil)); Control.RegisterAbility(P2CreateStrikeEnhancement(118, TranslateRStr(LifeStealingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(111, TranslateRStr(ChargeRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(112, TranslateRStr(DragonSlayingRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(113, TranslateRStr(ParryRStr), [astUnit,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(115, TranslateRStr(ExtraStrikeRStr), [astUnit,astAttackItem,astEditor])); Control.RegisterAbility(P2CreateStrikeEnhancement(116, TranslateRStr(FirstStrikeRStr), [astUnit,astAttackItem,astEditor]));
+  Control.RegisterAbility(P2CreateStrikeEnhancement(119, TranslateRStr(EntangleStrikeRStr), [astUnit])); Control.RegisterAbility(P2CreateStrikeEnhancement(14, TranslateRStr(FireStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(15, TranslateRStr(ColdStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(16, TranslateRStr(LightningStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(17, TranslateRStr(PoisonStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(18, TranslateRStr(DeathStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(19, TranslateRStr(HolyStrikeRStr), [astUnit,astAttackItem])); Control.RegisterAbility(P2CreateStrikeEnhancement(20, TranslateRStr(MagicStrikeRStr), [astUnit,astAttackItem])); end;
+procedure UnregisterTouchAbilities(Control:TAbilityControl);begin with Control do begin UnregisterAbilityID(21);UnregisterAbilityID(118);UnregisterAbilityID(111);UnregisterAbilityID(112);UnregisterAbilityID(113);UnregisterAbilityID(115);UnregisterAbilityID(116);UnregisterAbilityID(119);UnregisterAbilityID(14);UnregisterAbilityID(15);UnregisterAbilityID(16);UnregisterAbilityID(17);UnregisterAbilityID(18);UnregisterAbilityID(19);UnregisterAbilityID(20);end;end; { $55767600 }
 constructor TMeleeRound.Create;
 begin
   inherited Create;
@@ -2071,26 +2060,28 @@ begin
   Result := -10;
 end;
 
-procedure TTouchAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); { Tried receiver/parameter copies, local order and result staging; still differs. }
+procedure TTouchAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
 var
-  Attack: Shortint;
   Level: Integer;
 begin
   Level := GetLevel(A1);
-  Attack := GetTouchAttack(Level);
-  A2.Attack := Attack;
-  if Attack < 0 then A2.Attack := 0;
+  A2.Attack := GetTouchAttack(Level);
+  if A2.Attack < 0 then A2.Attack := 0;
   A2.Damage := -1;
   A2.DamageTypes := [];
   A2.RepeatCount := 1;
   A2.TargetTypes := [cttEnemy];
 end;
 
+
+
+
+
+
 function TTouchAbility.GetCombatMode(A1: TAbilityOwner): TCombatMode;
 begin
   Result := cmTouch;
 end;
-
 function TTouchAbility.TouchRoleProbability(A1, A2: TAbstractUnit): Single;
 var
   Attack: Integer;
@@ -2102,7 +2093,6 @@ begin
   else
     Result := 0;
 end;
-
 function TTouchAbility.CombatTouchRole(A1: TCombatUnit; A2: TCombatObject): Boolean;
 var
   Attack: Integer;
@@ -2114,7 +2104,6 @@ begin
   else
     Result := False;
 end;
-
 function TTouchAbility.CombatTouchRoleProbability(A1: TCombatUnit; A2: TCombatObject): Single;
 var
   Attack: Integer;
@@ -2782,7 +2771,7 @@ begin
   FSelectionTypes := [];
 end;
 
-procedure TPossessedAbility.CombatObjectDestroyed(A1: TCombatObject); { Tried receiver casts, local order and child/result copies; still differs. }
+procedure TPossessedAbility.CombatObjectDestroyed(A1: TCombatObject);
 var
   NewUnit: TUnit;
   Data: TPossessedAbilityData;
@@ -2874,7 +2863,6 @@ begin
   Result := Result and not A2.GetAbilityEnabled(106) and
     (A2.GetUnitType <> utHumanoid) and not (A2 is TLeader);
 end;
-
 procedure TPossessAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 begin
   if A1 <> nil then
@@ -2883,7 +2871,6 @@ begin
     A3 := [dtNone];
   end;
 end;
-
 function TPossessAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
 var
   Probability: Single;
@@ -2896,7 +2883,6 @@ begin
   else
     Result := 0;
 end;
-
 procedure TPossessAbility.GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues);
 var
   Probability: Single;
@@ -2921,7 +2907,6 @@ begin
     A4.DamageTypes := [];
   end;
 end;
-
 procedure TPossessAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
 var
   Probability: Single;
@@ -2947,7 +2932,6 @@ begin
     A4.DamageTypes := [];
   end;
 end;
-
 function TPossessAbility.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
 var
   Target: TCombatObject;
@@ -2970,25 +2954,21 @@ begin
   Action.Release;
   Result := True;
 end;
-
 class function TWebCA.ClassID: Integer;
 begin
   Result := $202B8;
 end;
-
 procedure TWebCA.ReadWrite(Stream: Engine.TEStorageStream);
 begin
   inherited ReadWrite(Stream);
   Stream.rwBool(FSuccessful, 20);
 end;
-
 procedure TWebCA.Initialize(A1: Byte; A2: Byte; A3: Boolean);
 begin
   FSourceID := A1;
   FTargetID := A2;
   FSuccessful := A3;
 end;
-
 procedure TWebCA.Execute(A1: TCombat);
 var
   Target: TCombatUnit;
@@ -2999,7 +2979,6 @@ begin
     AoWHSSet.FAbilityControl.GetAbility(97).Expand(Target.FUnit);
   end;
 end;
-
 procedure TWebCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
 begin
   inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
@@ -3007,7 +2986,6 @@ begin
     AoWHSSet.FAbilityControl.GetAbility(27).FImageSequences.Show(0,
       A5 + 32, A6 + 32, A1.FTime, A7);
 end;
-
 function TWebCA.Play(A1: TCombatViewer): Boolean;
 begin
   if A1.FTime = 0 then
@@ -3016,7 +2994,6 @@ begin
     Execute(A1.FCombat);
   Result := A1.FDelay * 2 > A1.FTime;
 end;
-
 constructor TWebAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -3024,18 +3001,15 @@ begin
   FAbilityName := TranslateRStr(WebRStr);
   FSelectionTypes := [astUnit, astUseItem];
 end;
-
 function TWebAbility.GetTouchAttack(A1: Integer): Shortint;
 begin
   Result := 4;
 end;
-
 function TWebAbility.CreateWebCA(A1, A2: TCombatObject): TWebCA;
 begin
   Result := TWebCA.Create(nil);
   Result.Initialize(A1.FID, A2.FID, CombatTouchRole(TCombatUnit(A1), A2));
 end;
-
 function TWebAbility.CanTouch(A1, A2: TCombatObject): Boolean;
 begin
   Result := inherited CanTouch(A1, A2);
@@ -3043,7 +3017,6 @@ begin
     Result := (A1 is TCombatUnit) and (A2 is TCombatUnit) and
       not A2.GetAbilityEnabled(97);
 end;
-
 procedure TWebAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 begin
   if A1 <> nil then
@@ -3052,7 +3025,6 @@ begin
     A3 := [dtNone];
   end;
 end;
-
 function TWebAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
 var
   Probability: Single;
@@ -3949,15 +3921,15 @@ begin
     A4.DamageTypes := [];
   end;
 end;
-procedure THealingAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); { Tried receiver/parameter copies, local order and result staging; still differs. }
-var
-  HitPoints: Integer;
+procedure THealingAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+
+
+
 begin
   if (A3 = wsNone) and CanTouch(A1, A2) then
   begin
-    HitPoints := GetHealHitPoints(A2);
-    A4.SourceCost := HitPoints;
-    A4.SourceDamage := HitPoints * 100;
+    A4.SourceCost := GetHealHitPoints(A2);
+    A4.SourceDamage := A4.SourceCost * 100;
     A4.TargetDamage := 0;
     A4.TargetCost := 0;
     A4.DamageTypes := [dtNone];
@@ -5055,6 +5027,7 @@ begin
   else if Range = crShort then Inc(Distance);
   Result := Distance >= A2.fcRoundDistance;
 end;
+function P2CreateRangedAttack(ID: Integer; const Name: string; Attack, Damage, Repeats: Shortint; Range: TCombatRange; DamageTypes: TDamageTypes; Enchantment: Integer): TRangedAttackAbility; var Ability: TRangedAttackAbility; begin Ability := TRangedAttackAbility.Create(nil); Ability.FAbilityID := ID; Ability.FAbilityName := Name; Ability.FRangeRA := Range; Ability.FDamageTypesRA.Value := DamageTypes; Ability.FAttackRA := Attack; Ability.FDamageRA := Damage; Ability.FAttackRepeatRA := Repeats; Result := Ability; end; { Original ignores Enchantment. }
 constructor TBoltsAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -5063,6 +5036,7 @@ begin
   FRangeRA := crMedium;
   FAttackRepeatRA := 1;
 end;
+function P2CreateBolts(ID: Integer; const Name: string; Attack: Integer; Damage: Shortint; DamageType: TDamageType; Enchantment: Integer): TBoltsAbility; var Ability: TBoltsAbility; begin Ability := TBoltsAbility.Create(nil); Ability.FAbilityID := ID; Ability.FAbilityName := Name; Ability.FDamageTypesRA.Value := [DamageType]; Ability.FDamageRA := Damage; Ability.FAttackRA := Attack; Result := Ability; end; { Original ignores Enchantment. }
 constructor TBreathAbility.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -5071,6 +5045,7 @@ begin
   FAttackRA := 7;
   FDamageRA := 5;
 end;
+function P2CreateBreath(ID: Integer; const Name: string; DamageType: TDamageType; Enchantment: Integer): TBreathAbility; var Ability: TBreathAbility; begin Ability := TBreathAbility.Create(nil); Ability.FAbilityID := ID; Ability.FAbilityName := Name; Ability.FDamageTypesRA.Value := [DamageType]; Result := Ability; end; { Original ignores Enchantment. }
 procedure TBreathAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
 begin
   A2 := P3LimitedDamage(GetAttackRA(A1), GetDamageRA(A1), GetAttackRepeatRA(A1));
@@ -5160,6 +5135,10 @@ begin
   A2 := A2 * 2;
   A3 := GetDamageTypesRA(A1);
 end;
+procedure P2RegisterEnhancements(Control: TAbilityControl); begin { Original ranged-attack registration at 5576F2EC. } Control.RegisterAbility(P2CreateBolts(120, TranslateRStr(BlackBoltsRStr), 6, 3, dtDeath, 126)); Control.RegisterAbility(P2CreateBolts(121, TranslateRStr(MagicBoltsRStr), 7, 3, dtMagic, 124)); Control.RegisterAbility(P2CreateBolts(122, TranslateRStr(FrostBoltsRStr), 6, 3, dtCold, 125)); Control.RegisterAbility(P2CreateBolts(123, TranslateRStr(LightningBoltsRStr), 6, 3, dtLightning, -1)); Control.RegisterAbility(P2CreateBolts(124, TranslateRStr(HolyBoltsRStr), 6, 3, dtHoly, 125)); Control.RegisterAbility(P2CreateBreath(86, TranslateRStr(FireBreathRStr), dtFire, -1)); Control.RegisterAbility(P2CreateBreath(87, TranslateRStr(ColdBreathRStr), dtCold, -1)); Control.RegisterAbility(P2CreateBreath(88, TranslateRStr(BlackBreathRStr), dtDeath, -1));
+  Control.RegisterAbility(P2CreateBreath(89, TranslateRStr(DivineBreathRStr), dtHoly, -1)); Control.RegisterAbility(P2CreateBreath(90, TranslateRStr(GasBreathRStr), dtPoison, -1)); Control.RegisterAbility(TFlameThrowingAbility.Create(nil)); Control.RegisterAbility(P2CreateRangedAttack(57, TranslateRStr(ShootJavelinRStr), 5, 5, 2, crLong, [dtPhysical], 122)); Control.RegisterAbility(P2CreateRangedAttack(58, TranslateRStr(ShootBlackJavelinRStr), 5, 5, 2, crLong, [dtDeath,dtPhysical], 123)); Control.RegisterAbility(P2CreateRangedAttack(25, TranslateRStr(HurlStonesRStr), 3, 1, 4, crMedium, [dtPhysical], 111)); Control.RegisterAbility(P2CreateRangedAttack(45, TranslateRStr(FireMusketRStr), 5, 7, 1, crLong, [dtPhysical], 113)); Control.RegisterAbility(P2CreateRangedAttack(44, TranslateRStr(FireCannonRStr), 5, 8, 1, crLong, [dtPhysical,dtWall], 112));
+  Control.RegisterAbility(P2CreateRangedAttack(24, TranslateRStr(HurlBoulderRStr), 3, 7, 1, crLong, [dtPhysical,dtWall], 110)); Control.RegisterAbility(P2CreateRangedAttack(62, TranslateRStr(VenomousSpitRStr), 5, 4, 1, crShort, [dtPoison], -1)); Control.RegisterAbility(P2CreateRangedAttack(31, TranslateRStr(CallFlamesRStr), 5, 4, 1, crMedium, [dtFire], -1)); Control.RegisterAbility(P2CreateRangedAttack(22, TranslateRStr(ArcheryRStr), 4, 2, 2, crMedium, [dtPhysical], -1)); Control.RegisterAbility(P2CreateRangedAttack(61, TranslateRStr(PoisonDartsRStr), 4, 1, 3, crMedium, [dtPoison,dtPhysical], 114)); Control.RegisterAbility(P2CreateRangedAttack(55, TranslateRStr(DoomGazeRStr), 6, 5, 1, crLong, [dtDeath], -1)); end;
+procedure UnregisterEnhancementAbilities(Control:TAbilityControl);begin with Control do begin UnregisterAbilityID(120);UnregisterAbilityID(121);UnregisterAbilityID(122);UnregisterAbilityID(123);UnregisterAbilityID(124);UnregisterAbilityID(86);UnregisterAbilityID(87);UnregisterAbilityID(88);UnregisterAbilityID(89);UnregisterAbilityID(90);UnregisterAbilityID(24);UnregisterAbilityID(25);UnregisterAbilityID(30);UnregisterAbilityID(31);UnregisterAbilityID(44);UnregisterAbilityID(45);UnregisterAbilityID(55);UnregisterAbilityID(57);UnregisterAbilityID(58);UnregisterAbilityID(61);UnregisterAbilityID(62);end;end; { $5576F82C }
 constructor TCommandAbilityData.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -5393,14 +5372,13 @@ begin
     Result := (A1 is TCombatUnit) and (A2 is TCombatUnit) and
       (TCombatUnit(A2).FUnit.GetUnitType <> utMachine) and
       not A2.GetAbilityEnabled(107);
-
 end;
-function TCommandAbility.CanTouchUnit(A1, A2: TAbstractUnit): Boolean; { Tried receiver/parameter casts, Boolean staging and operand order; still differs. }
+function TCommandAbility.CanTouchUnit(A1, A2: TAbstractUnit): Boolean;
 begin
-  if inherited CanTouchUnit(A1, A2) then
-    Result := A2.GetUnitType <> utMachine
-  else Result := False;
+  Result := inherited CanTouchUnit(A1, A2);
+  Result := Result and (A2.GetUnitType <> utMachine);
 end;
+
 function TCommandAbility.GetAbilityType: TAbilityType;
 begin
   Result := atCombat;
@@ -5611,6 +5589,24 @@ begin
     Result := (FUnit.GetGender = ugMale) and (FUnit.GetUnitType = utHumanoid);
   end;
 end;
+type
+  TRebuildConstructionControl = class(TConstructionControl)
+  public
+    function GetStructure(AUnit: TAbstractUnit): TStructure;
+    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
+    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function Construct(AUnit: TAbstractUnit): Boolean; override;
+    class function ID: Integer; override;
+  end;
+  TBuildRoadsControl = class(TConstructionControl)
+  public
+    destructor Destroy; override;
+    constructor Create(AOwner: Engine.TECustomNode); override;
+    procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
+    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function Construct(AUnit: TAbstractUnit): Boolean; override;
+    class function ID: Integer; override;
+  end;
 class function TRebuildConstructionControl.ID: Integer;
 begin
   Result := 1;
@@ -5780,6 +5776,11 @@ begin
     raise Exception.Create('Construction Control ID already used');
   Control.SetOwner(FConstructionControls);
 end;
+procedure P2RegisterAbilities(Control: TAbilityControl); begin AoWEngine.RegisterEClasses([TCosmeticSurgeryEnchantment, TLeadershipAbilityData, TDispelMagicAbilityCA]); AoWEngine.RegisterEClasses([TDurationAbilityData, TMultiLevelAbilityData, TRangedAttackCA, TSelfDestructCA, TStrikeCA]); AoWEngine.RegisterEClasses([TUnitEnchantmentAbilityData, TUnitEnchantment, TDispelMagicAbilityTE, TPossessedAbilityData]); AoWEngine.RegisterEClasses([TCommandCA, TCommandedAbilityData, TCommandAbilityData, THealingTE, TDispelMagicAbilityData]); AoWEngine.RegisterEClasses([TPossessCA, TWebCA, THealingCA, TEntangleCA, THealingAbilityData, TTurnUndeadCA, TInvokeDeathCA]);
+  Control.RegisterAbility(TLeadershipAbility.Create(nil)); Control.RegisterAbility(TEntangleAbility.Create(nil)); Control.RegisterAbility(TWebAbility.Create(nil)); Control.RegisterAbility(TSelfDestructAbility.Create(nil)); Control.RegisterAbility(TRoundAttackAbility.Create(nil)); Control.RegisterAbility(TCharmAbility.Create(nil)); Control.RegisterAbility(TCharmedAbility.Create(nil)); Control.RegisterAbility(TDominateAbility.Create(nil)); Control.RegisterAbility(TDominatedAbility.Create(nil));
+  Control.RegisterAbility(TSeduceAbility.Create(nil)); Control.RegisterAbility(TSeducedAbility.Create(nil)); Control.RegisterAbility(THealingAbility.Create(nil)); Control.RegisterAbility(TSpellCastingAbility.Create(nil)); Control.RegisterAbility(TTurnUndeadAbility.Create(nil)); Control.RegisterAbility(TInvokeDeathAbility.Create(nil)); Control.RegisterAbility(TConstructAbility.Create(nil)); Control.RegisterAbility(TDispelMagicAbility.Create(nil)); Control.RegisterAbility(TWallCrushingAbility.Create(nil)); Control.RegisterAbility(TTransportAbility.Create(nil)); Control.RegisterAbility(TPossessAbility.Create(nil)); Control.RegisterAbility(TPossessedAbility.Create(nil)); P2RegisterEnhancements(Control); P2RegisterTouches(Control); end;
+procedure UnregisterCoreAbilities(Control:TAbilityControl);begin with Control do begin AoWEngine.UnregisterEClasses([TCosmeticSurgeryEnchantment, TLeadershipAbilityData]);AoWEngine.UnregisterEClasses([TDurationAbilityData, TMultiLevelAbilityData, TRangedAttackCA, TSelfDestructCA, TStrikeCA, TDispelMagicAbilityCA]);AoWEngine.UnregisterEClasses([TUnitEnchantmentAbilityData, TUnitEnchantment, TDispelMagicAbilityTE]);AoWEngine.UnregisterEClasses([TCommandCA, TCommandedAbilityData, TCommandAbilityData, THealingTE, TDispelMagicAbilityData]);AoWEngine.UnregisterEClasses([TPossessCA, TWebCA, THealingCA, TEntangleCA, THealingAbilityData, TInvokeDeathCA]);UnregisterAbilityID(86);UnregisterAbilityID(87);UnregisterAbilityID(88);UnregisterAbilityID(89);UnregisterAbilityID(90);UnregisterAbilityID(114);UnregisterAbilityID(40);UnregisterAbilityID(27);UnregisterAbilityID(65);UnregisterAbilityID(148);UnregisterAbilityID(149);UnregisterAbilityID(28);UnregisterAbilityID(150);UnregisterAbilityID(29);
+UnregisterAbilityID(48);UnregisterAbilityID(22);UnregisterAbilityID(47);UnregisterAbilityID(46);UnregisterAbilityID(52);UnregisterAbilityID(38);UnregisterAbilityID(35);UnregisterAbilityID(146);UnregisterAbilityID(147);UnregisterAbilityID(125);UnregisterAbilityID(60);UnregisterAbilityID(117);UnregisterAbilityID(50);UnregisterAbilityID(106);UnregisterAbilityID(107);UnregisterEnhancementAbilities(Control);UnregisterTouchAbilities(Control);end;end; { $557717A4 }
 function TAbilityPlugIn.Name: string;
 begin
   Result := AbilitiesRStr;

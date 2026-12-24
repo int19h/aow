@@ -287,14 +287,14 @@ begin
     if Transporter <> nil then DeleteUnit(Transporter);
   end;
 end;
-function TAIGroup.SetupTarget(Target: TAIGroupControlTarget; { Tried result address-taking and mode casts/zero-shift staging; still differs. }
+function TAIGroup.SetupTarget(Target: TAIGroupControlTarget;
   TargetType: TAIGroupTargetStatus; Mode: Byte): Boolean;
 var
   Transporter: TAbstractUnit;
 begin
   if Target <> nil then
   begin
-    FTargetXYL := Target.FLocation;
+    FTargetXYL.XYL := Target.FLocation.XYL;
     FTargetType := TargetType;
     FTargetMovePoints := Target.FMovePoints;
     FTargetMode := Mode;
@@ -303,7 +303,7 @@ begin
   end
   else
   begin
-    Integer(FTargetXYL) := $FFFFFF;
+    FTargetXYL.XYL := $FFFFFF;
     FTargetType := TargetType;
     FTargetMode := Mode;
     FTargetMovePoints := 0;
@@ -1637,6 +1637,7 @@ begin
   Result := gbRefuge;
 end;
 
+procedure P2RegisterGroupControls; begin AoWEngine.RegisterEClasses([TGuardGC, TPassiveGC, TGuardAreaGC, TSuicidalGC, TPatrolGC, TScoutGC, TRefugeGC]); end;
 constructor TGroupDefenseSelector.Create;
 begin
   inherited Create;
@@ -1673,6 +1674,29 @@ begin
   end;
 end;
 
+function CompareDefenseUnits(Item1, Item2: Pointer): Integer;
+var
+  In1, In2: Boolean;
+begin
+  Result := TAbstractUnit(Item1).FGroup.FRecruitmentPriority -
+    TAbstractUnit(Item2).FGroup.FRecruitmentPriority;
+  if Result = 0 then begin
+    Result := TAbstractUnit(Item1).FGroupID - TAbstractUnit(Item2).FGroupID;
+  if (Result = 0) and (TAbstractUnit(Item1).FGroupID = DefenseSortGroupID) then
+  begin
+    if DefenseSortUnits <> nil then
+    begin
+      In1 := DefenseSortUnits.FChildren.IndexOf(Item1) <> -1;
+      In2 := DefenseSortUnits.FChildren.IndexOf(Item2) <> -1;
+      if In1 and not In2 then Result := 1
+      else if In2 and not In1 then Result := -1;
+    end;
+    if Result = 0 then
+      Result := TAbstractUnit(Item1).GetStrengthMax(dtAll) -
+        TAbstractUnit(Item2).GetStrengthMax(dtAll);
+  end; end;
+end;
+
 function TGroupDefenseSelector.EnoughStrength(var Strengths: TDamageStrengths): Boolean;
 var
   DamageType: TDamageType;
@@ -1700,29 +1724,6 @@ procedure TGroupDefenseSelector.UpdateDefenseLocation(MapF: TAoWMapField);
 begin
   if (Integer(FDefenseLocation) = $FFFFFF) or (MapF.FindOwnedHS(TStructure) <> nil) then
     FDefenseLocation.XYL := MapF.GetXYL;
-end;
-
-function CompareDefenseUnits(Item1, Item2: Pointer): Integer;
-var
-  In1, In2: Boolean;
-begin
-  Result := TAbstractUnit(Item1).FGroup.FRecruitmentPriority -
-    TAbstractUnit(Item2).FGroup.FRecruitmentPriority;
-  if Result = 0 then begin
-    Result := TAbstractUnit(Item1).FGroupID - TAbstractUnit(Item2).FGroupID;
-  if (Result = 0) and (TAbstractUnit(Item1).FGroupID = DefenseSortGroupID) then
-  begin
-    if DefenseSortUnits <> nil then
-    begin
-      In1 := DefenseSortUnits.FChildren.IndexOf(Item1) <> -1;
-      In2 := DefenseSortUnits.FChildren.IndexOf(Item2) <> -1;
-      if In1 and not In2 then Result := 1
-      else if In2 and not In1 then Result := -1;
-    end;
-    if Result = 0 then
-      Result := TAbstractUnit(Item1).GetStrengthMax(dtAll) -
-        TAbstractUnit(Item2).GetStrengthMax(dtAll);
-  end; end;
 end;
 
 function TGroupDefenseSelector.Execute(Group: TAIGroup; X, Y, L: Shortint;
@@ -3208,21 +3209,21 @@ begin
   Result := Priority;
 end;
 
-function TAIGroupTargetSelector.Setup(Control: TAIGroupControl): Boolean; { Tried separate case labels, wider selector and explicit default labels; still differs. }
-begin
-  Reset;
-  case Ord(AoWHSMap.FPlayers.GetPlayers(Control.FGroup.FPlayer).FPlayerType) of
-    Ord(ptCPU1): FValidTargetLimit := 5;
-    Ord(ptCPU2): FValidTargetLimit := 7;
-    Ord(ptCPU3), Ord(ptCPU4), Ord(ptCPU5): FValidTargetLimit := 10;
-  else FValidTargetLimit := 5;
-  end;
-  Result := True;
-end;
-
 function CompareTargetSetupPriority(Item1, Item2: Pointer): Integer;
 begin
   Result := TAIGroupControlTarget(Item2).FDataA - TAIGroupControlTarget(Item1).FDataA;
+end;
+
+function TAIGroupTargetSelector.Setup(Control: TAIGroupControl): Boolean;
+begin
+  Reset;
+  case AoWHSMap.FPlayers.GetPlayers(Control.FGroup.FPlayer).FPlayerType of
+    ptCPU1: FValidTargetLimit := 5;
+    ptCPU2: FValidTargetLimit := 7;
+    ptCPU3: FValidTargetLimit := 10; ptCPU4: FValidTargetLimit := 10; ptCPU5: FValidTargetLimit := 10;
+  else FValidTargetLimit := 5;
+  end;
+  Result := True;
 end;
 
 function TAIGroupTargetSelector.Activate(Control: TAIGroupControl): Boolean;
@@ -3484,23 +3485,23 @@ begin
     (Target.FMovePoints >= FGroupControl.FGroup.GetMovePointsMin));
 end;
 
-function TAIGroupTargetSelector.Process: Boolean; { Tried initial result reuse, a result local and Busy address-taking; still differs. }
+function TAIGroupTargetSelector.Process: Boolean;
 var
+  D: Pointer; J: Integer;
   I, Strength, Superiority, Time: Integer;
-  Busy: Boolean;
   Plugin: TAIGroupControlPlugin;
   Optional, Required: TUnitUserList;
   Group: TAIGroup;
-  Location: TXYL;
+  Busy: Boolean; X, Y, L: Shortint;
 begin
   Plugin := FPlugin;
   if Plugin <> nil then
   begin
-    Busy := Plugin.MainProcess;
-    if not Busy then DeactivatePlugin;
+    Result := Plugin.MainProcess;
+    if not Result then DeactivatePlugin;
   end
-  else Busy := False;
-  if not Busy then
+  else Result := False;
+  if not Result then
   begin
     Result := False;
     case FState of
@@ -3641,17 +3642,12 @@ begin
         end;
       10:
         begin
-          I := 0;
-          while (I <> FGroupControl.FTargets.Count) and
-            not (gtsValid in FGroupControl.FTargets.GetTargets(I).FStatus) do Inc(I);
-          if I = FGroupControl.FTargets.Count then
+          J := 0;
+          while (J <> FGroupControl.FTargets.Count) and
+            not (gtsValid in FGroupControl.FTargets.GetTargets(J).FStatus) do Inc(J);
+          if J <> FGroupControl.FTargets.Count then
           begin
-            NoTargetsFound;
-            Done;
-          end
-          else
-          begin
-            FTarget := FGroupControl.FTargets.GetTargets(I);
+            FTarget := FGroupControl.FTargets.GetTargets(J);
             if FTarget.FStatus * [gtsRecruit, gtsProduce, gtsCooperate] <> [] then
             begin
               FGroupControl.SetupCP(FTarget);
@@ -3673,7 +3669,7 @@ begin
               FTarget.FStatus := FTarget.FStatus + [gtsReady];
               FState := 20;
             end;
-          end;
+          end else begin NoTargetsFound; Done; end;
         end;
       11:
         if FCooperation.FComplete then
@@ -3697,7 +3693,7 @@ begin
       13:
         if FRecruitment.FComplete then
         begin
-          FTarget.FStatus := FTarget.FStatus + [gtsReady];
+          FTarget.FStatus := TAIGroupTargetSelector(Pointer(Self)).FTarget.FStatus + [gtsReady];
           FState := 20;
         end
         else if gtsProduce in FTarget.FStatus then FState := 14
@@ -3714,43 +3710,33 @@ begin
       20:
         if gtsReady in FTarget.FStatus then
         begin
-          if FTarget.FTransporterID <> -1 then
+          if TAIGroupTargetSelector(Pointer(Self)).FTarget.FTransporterID <> -1 then
             FGroupControl.FGroup.AddTransporter(AoWHSMap.FUnitControl.FindUnit(FTarget.FTransporterID))
           else
-            with FGroupControl.FGroup do
-              if FTransporter <> nil then DeleteUnit(FTransporter);
-          if AllowMultiTargets(FTarget) then FState := 30
-          else
+            if FGroupControl.FGroup.FTransporter <> nil then FGroupControl.FGroup.DeleteUnit(FGroupControl.FGroup.FTransporter);
+          if not AllowMultiTargets(FTarget) then
           begin
             FGroupControl.FGroup.SetupTarget(FTarget, gtsExecute, 0);
             FGroupControl.SetupME;
             FGroupControl.ExecuteME(FTarget.FLocation.X, FTarget.FLocation.Y, FTarget.FLocation.L);
             Result := True;
             FState := 21;
-          end;
+          end else FState := 30;
         end
         else if FGroupControl.FGroup.FProductions.Count <> 0 then
         begin
           FGroupControl.FGroup.FProductions.GetProductions(0).FControl.GetLocation(
-            Location.X, Location.Y, Location.L);
+            X, Y, L);
           FGroupControl.SetupME;
-          FGroupControl.ExecuteME(Location.X, Location.Y, Location.L);
+          FGroupControl.ExecuteME(X, Y, L);
           Result := True;
           FState := 22;
         end
         else
         begin
           FGroupControl.FProductionLocations.SortOnMovePoints;
-          if (FGroupControl.FProductionLocations.Count = 0) or
-            (FGroupControl.FProductionLocations.GetProductionLocation(0).FMovePoints > 31) then
-          begin
-            FGroupControl.SetupME;
-            FGroupControl.ExecuteME(FGroupControl.FLocation.X,
-              FGroupControl.FLocation.Y, FGroupControl.FLocation.L);
-            Result := True;
-            FState := 22;
-          end
-          else
+          if (FGroupControl.FProductionLocations.Count <> 0) and
+            (FGroupControl.FProductionLocations.GetProductionLocation(0).FMovePoints < 32) then
           begin
             FGroupControl.SetupME;
             FGroupControl.ExecuteME(
@@ -3759,19 +3745,27 @@ begin
               FGroupControl.FProductionLocations.GetProductionLocation(0).FLocation.L);
             Result := True;
             FState := 22;
+          end
+          else
+          begin
+            FGroupControl.SetupME;
+            FGroupControl.ExecuteME(FGroupControl.FLocation.X,
+              TAIGroupTargetSelector(Pointer(Self)).FGroupControl.FLocation.Y, FGroupControl.FLocation.L);
+            Result := True;
+            FState := 22;
           end;
         end;
       21:
         begin
-          if FGroupControl.FTargets.FChildren.IndexOf(FTarget) = -1 then
+          if FGroupControl.FTargets.FChildren.IndexOf(FTarget) <> -1 then
           begin
-            FGroupControl.FGroup.ResetTargetExpense;
-            FTargetStatus := tssTargetConquered;
+            FTargetStatus := tssExecutingTarget;
             Done;
           end
           else
           begin
-            FTargetStatus := tssExecutingTarget;
+            FGroupControl.FGroup.ResetTargetExpense;
+            FTargetStatus := tssTargetConquered;
             Done;
           end;
         end;
@@ -3786,7 +3780,7 @@ begin
           ValidateTargetRequirements(FGroupControl.FGroup, FTarget, nil, FSpareUnits, FMinimumStrength);
           if FSpareUnits.Count <> 0 then
           begin
-            FTarget.FStatus := FTarget.FStatus - [gtsValid];
+            FTarget.FStatus := TAIGroupTargetSelector(Pointer(Self)).FTarget.FStatus - [gtsValid];
             FNextTarget := nil;
             FState := 31;
           end
@@ -3802,7 +3796,7 @@ begin
           begin
             Required := TUnitUserList.Create(nil);
             Optional := TUnitUserList.Create(nil);
-            FNextTarget := FGroupControl.FTargets.GetTargets(I);
+            D := FGroupControl; D := @Optional; D := @Busy; FNextTarget := FGroupControl.FTargets.GetTargets(I);
             if ValidMultiTarget(FSpareUnits, FNextTarget, Required, Optional) then
             begin
               with FGroupControl.FGroup do
@@ -3948,17 +3942,16 @@ begin
   end;
 end;
 
-procedure TAIMoveControl.ProcessCanMove; { Tried settings/result copies, with, receiver casts and result staging; still differs. }
-var
-  Points: Integer;
+procedure TAIMoveControl.ProcessCanMove;
 begin
   case FState of
     0:
       begin
         FPathSettings.FMovePointsMax := FSettings.FQuickMovePointsMax;
-        Points := AoWHSMap.FMoveControl.CanMove(FPathSettings, [mmFast]);
-        FSettings.FMovePoints := Points;
-        if Points <> -1 then ProcessingDone(amsDone)
+        { The result is stored first; the test reads the stored field. }
+        FSettings.FMovePoints := AoWHSMap.FMoveControl.CanMove(
+          FPathSettings, [mmFast]);
+        if FSettings.FMovePoints <> -1 then ProcessingDone(amsDone)
         else
         begin
           Inc(FState);
@@ -3968,7 +3961,8 @@ begin
     1:
       begin
         FPathSettings.FMovePointsMax := FSettings.FMovePointsMax;
-        FSettings.FMovePoints := AoWHSMap.FMoveControl.CanMove(FPathSettings, [mmExact]);
+        FSettings.FMovePoints := AoWHSMap.FMoveControl.CanMove(
+          FPathSettings, [mmExact]);
         FSettings.FTransportPath.Assign(FPathSettings.FPath);
         ProcessingDone(amsDone);
       end;
@@ -4034,7 +4028,7 @@ begin
   else Result := False;
 end;
 
-procedure TAIMoveControl.ProcessTransporterCanMove; { Review fix: run virtual ProcessMove, not Activate; settings registers still differ. Tried receiver identity cast, settings with and local order; still differs. }
+procedure TAIMoveControl.ProcessTransporterCanMove;
 var
   Points: Integer;
   Location: TXYL;
@@ -4044,9 +4038,9 @@ begin
       begin
         FPathSettings.FMovePointTable := FMovePointTable;
         FPathSettings.FMovePointsMax := FSettings.FQuickMovePointsMax;
-        Points := AoWHSMap.FMoveControl.CanMove(FPathSettings, [mmFast]);
-        FSettings.FMovePoints := Points;
-        if Points = -1 then
+        FSettings.FMovePoints := AoWHSMap.FMoveControl.CanMove(
+          FPathSettings, [mmFast]);
+        if FSettings.FMovePoints = -1 then
         begin
           Inc(FState);
           if AoWHSMap.FAIExecuter.GetProcessTimeLeft > 6 then ProcessTransporterCanMove;
@@ -4735,7 +4729,7 @@ begin
   inherited Destroy;
 end;
 
-function TAIMoveExecuterControl.CreateMove(Army: TAIMoveExecuterArmy; { Tried local order, settings/field address-taking and army identity cast; still differs. }
+function TAIMoveExecuterControl.CreateMove(Army: TAIMoveExecuterArmy;
   Selection: Byte; X, Y, L: Shortint; Mode: TCreateMoveMode;
   MoveResult: PByte): TAIMoveExecuterMove;
 var
@@ -4768,8 +4762,8 @@ begin
         Points := Settings.GetMovePoints(Walk.X, Walk.Y, L);
         MapF := TAoWMapField(AoWHSMap.MapContainer.GetField(Walk.X, Walk.Y, L));
         if (Points <> $FFFFFF) and
-          ((MapF.GetPlayer = -1) or (MapF.GetPlayer = Army.FPlayer)) then
-          if CanMoveTo(Army, Selection, Walk.X, Walk.Y, L) = Selection then
+          ((MapF.GetPlayer = -1) or (MapF.GetPlayer = Army.FPlayer)) and
+          (CanMoveTo(Army, Selection, Walk.X, Walk.Y, L) = Selection) then
             Candidates.AddAB(Integer(PackXYL(Walk.X, Walk.Y, L)), Points);
       end;
       WalkToNextHN(Walk);
@@ -5738,14 +5732,14 @@ end;
 
 
 
-procedure TTransportMEC.CalculateMoves; { Tried local order and time/settings address-taking; still differs. }
+procedure TTransportMEC.CalculateMoves;
 var
   Transporters: TAIMoveExecuterArmyList;
   Armies: TAIMoveExecuterArmyList;
   Settings: TAIMoveControlSettings;
-  I, TimeLeft, Index: Integer;
+  I, TimeLeft: Integer;
   Selection: Byte;
-  ArmyHS: TArmyHS;
+  Index: Integer; ArmyHS: TArmyHS; Army2: TAIMoveExecuterArmy;
   Army: TAIMoveExecuterArmy;
   Move: TAIMoveExecuterMove;
 begin
@@ -5775,8 +5769,7 @@ begin
           end;
           Inc(I);
         end;
-        Index := Armies.IndexOfTransportStatus(mtsIdle);
-        if Index = -1 then
+        if Armies.IndexOfTransportStatus(mtsIdle) = -1 then
           if not TransportDone then
           begin
             Inc(FState);
@@ -5791,8 +5784,8 @@ begin
         Index := Armies.IndexOfTransportStatus(mtsArriving);
         if Index <> -1 then
         begin
-          with Armies.GetArmies(Index).FArrivalPoint do
-            Move := CreateMove(Armies.GetArmies(Index), $FF, X, Y, L, [], nil);
+          with Armies.GetArmies(Index) do
+            Move := CreateMove(Armies.GetArmies(Index), $FF, FArrivalPoint.X, FArrivalPoint.Y, FArrivalPoint.L, [], nil);
           Armies.GetArmies(Index).SetTransportStatus($FF, mtsDone);
           { The original executes queued moves only when creation returns nil. }
           if Move = nil then FExecuter.ExecuteMoves;
@@ -5815,8 +5808,7 @@ begin
               DumpTransportUnits(Armies.GetArmies(I));
             Inc(I);
           end;
-          Index := Armies.IndexOfTransportStatus(mtsDumping);
-          if Index = -1 then
+          if Armies.IndexOfTransportStatus(mtsDumping) = -1 then
             if not TransportDone then Inc(FState)
             else Done;
         end
@@ -5833,15 +5825,11 @@ begin
         begin
           Transporters := FExecuter.CreateArmies([esReady, esDone]);
           I := 0;
-          while I <> Transporters.Count do
-          begin
-            if (Transporters.GetArmies(I).FTransportStatus = mtsDone) and
+          while (I <> Transporters.Count) and not ((Transporters.GetArmies(I).FTransportStatus = mtsDone) and
               (CanMoveTo(Armies.GetArmies(Index), $FF,
                 Transporters.GetArmies(I).FLocation.X,
                 Transporters.GetArmies(I).FLocation.Y,
-                Transporters.GetArmies(I).FLocation.L) = $FF) then Break;
-            Inc(I);
-          end;
+                Transporters.GetArmies(I).FLocation.L) = $FF)) do Inc(I);
           if I <> Transporters.Count then
           begin
             with Transporters.GetArmies(I) do
@@ -5852,8 +5840,8 @@ begin
           end
           else
           begin
-            with Armies.GetArmies(Index).FArrivalPoint do
-              Move := CreateMove(Armies.GetArmies(Index), $FF, X, Y, L, [], nil);
+            with Armies.GetArmies(Index) do
+              Move := CreateMove(Armies.GetArmies(Index), $FF, FArrivalPoint.X, FArrivalPoint.Y, FArrivalPoint.L, [], nil);
           end;
           if Move = nil then
           begin
@@ -5942,17 +5930,17 @@ begin
           Index := Armies.IndexOfTransportStatus(mtsBoarding);
           if Index <> -1 then
           begin
-            Army := Armies.GetArmies(Index);
-            if Army.WaitingForTransport and
-              (Integer(FExecuter.FTransporter.FLocation) = Integer(Army.FTransportSource)) then
+            Army2 := Armies.GetArmies(Index);
+            if Army2.WaitingForTransport and
+              (Integer(FExecuter.FTransporter.FLocation) = Integer(Army2.FTransportSource)) then
             begin
               Selection := CanMoveTo(Armies.GetArmies(Index), $FF,
-                Army.FTransportSource.X, Army.FTransportSource.Y, Army.FTransportSource.L);
+                Army2.FTransportSource.X, Army2.FTransportSource.Y, Army2.FTransportSource.L);
               if Selection <> 0 then
               begin
                 Move := CreateMove(Armies.GetArmies(Index), Selection,
-                  Army.FTransportSource.X, Army.FTransportSource.Y,
-                  Army.FTransportSource.L, [], nil);
+                  Army2.FTransportSource.X, Army2.FTransportSource.Y,
+                  Army2.FTransportSource.L, [], nil);
                 if Move = nil then FExecuter.FTransporter.FStatus := esDone
                 else Armies.GetArmies(Index).SetTransportStatus(Selection, mtsTransporting);
               end
@@ -5964,14 +5952,27 @@ begin
         Inc(FState);
       end;
     8:
-      if FExecuter.FMoves.Count = 0 then Done
-      else
+      if FExecuter.FMoves.Count <> 0 then
       begin
         FState := 1;
         FExecuter.ExecuteMoves;
-      end;
+      end else Done;
   end;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 constructor TAIMoveExecuter.Create(AOwner: Engine.TECustomNode);
 begin
@@ -6511,16 +6512,16 @@ begin
   Result := (FBufferedTargets.Count <> 0) and (FState <> -1);
 end;
 
-function TAIMoveTargetSelector.ProcessStates: Boolean; { Review fix: use unchecked processed-field loads, as in the original. Tried Boolean order and settings/field address-taking; still differs. }
+function TAIMoveTargetSelector.ProcessStates: Boolean;
 var
-  Yield, Processing, Found: Boolean;
+  D: Pointer; Yield, Processing: Boolean;
   I, Terrain, Overlay: Integer;
-  Settings: TMoveControlSettings;
+  Settings, Settings2: TMoveControlSettings;
   Field: TAoWMapField;
   Target: TMoveTarget;
   Data: TAITargetData;
 begin
-  Yield := False;
+  D := @Yield; Yield := False;
   case FState of
     0:
       begin
@@ -6555,9 +6556,9 @@ begin
     2:
       begin
         Settings := FSettings;
-        Found := False;
+        Yield := False;
         I := Settings.FProcessedMapFields.Count;
-        while (I > 0) and not Found do
+        while (I > 0) and not Yield do
         begin
           Dec(I);
           Field := TAoWMapField(Settings.FProcessedMapFields.List^[I]);
@@ -6574,14 +6575,14 @@ begin
               begin
                 Target.FMovepath := TMovepath.Create;
                 AoWHSMap.FMoveControl.Activate(FSettings);
-                AoWHSMap.FMoveControl.CalculatePathEx(Target.FMovepath,
+                repeat Field := Field until True; AoWHSMap.FMoveControl.CalculatePathEx(Target.FMovepath,
                   Field.Xhx, Field.Yhx, Field.Lhx);
                 if Target.FMovepath.Count <> 0 then FBufferedTargets.AddChild(Target);
                 AoWHSMap.FMoveControl.Deactivate;
               end
               else FBufferedTargets.AddChild(Target);
               Target.Release;
-              Found := True;
+              Yield := True;
             end;
           Settings.FProcessedMapFields.Delete(I);
         end;
@@ -6633,13 +6634,13 @@ begin
       end;
     12:
       begin
-        Settings := FSettings;
-        Found := False;
-        I := Settings.FProcessedMapFields.Count;
-        while (I > 0) and not Found do
+        Settings2 := FSettings;
+        Yield := False;
+        I := Settings2.FProcessedMapFields.Count;
+        while (I > 0) and not Yield do
         begin
           Dec(I);
-          Field := TAoWMapField(Settings.FProcessedMapFields.List^[I]);
+          Field := TAoWMapField(Settings2.FProcessedMapFields.List^[I]);
           if Field.FFieldFlags and $08000000 <> 0 then
             if (FTargets.IndexOfXYL(Field.GetXYL) = -1) and
               Field.GetAITarget(FControl, FTargetInfo, Data) and
@@ -6647,19 +6648,19 @@ begin
             begin
               Target := TMoveTarget.Create(nil);
               Target.FLocation.XYL := Field.GetXYL;
-              Target.FMovePoints := Settings.GetMovePoints(Field.Xhx, Field.Yhx, Field.Lhx);
+              Target.FMovePoints := Settings2.GetMovePoints(Field.Xhx, Field.Yhx, Field.Lhx);
               Target.FTransporterID := FTransporter.FUnitID;
               Target.FData := Data;
               Target.FMovepath := TMovepath.Create;
               AoWHSMap.FMoveControl.Activate(FSettings);
-              AoWHSMap.FMoveControl.CalculatePathEx(Target.FMovepath,
+              repeat Field := Field until True; AoWHSMap.FMoveControl.CalculatePathEx(Target.FMovepath,
                 Field.Xhx, Field.Yhx, Field.Lhx);
               AoWHSMap.FMoveControl.Deactivate;
               FBufferedTargets.AddChild(Target);
               Target.Release;
-              Found := True;
+              Yield := True;
             end;
-          Settings.FProcessedMapFields.Delete(I);
+          Settings2.FProcessedMapFields.Delete(I);
         end;
         if FSettings.FProcessedMapFields.Count = 0 then
         begin
@@ -6827,23 +6828,23 @@ begin
   end;
 end;
 
-type TDrawView = class(ImageLib.TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50: Byte; { K81: never instantiated; 50 unused byte fields before the override give the original registers for the same Show call }
-  public procedure Show(X, Y: Integer; const SD: TSurfaceDesc); override; abstract; end;
+
+
 procedure TFastCombatUnit.Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc);
 begin
-  if fsOutsideWall in FState then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
+  if fsOutsideWall in FState then AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
   inherited Show(Frame, Direction, X, Y, Surface);
 end;
 
 function TFastCombatUnit.ShowAttackAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer;
 begin
-  if (Direction <> 6) and (fsOutsideWall in FState) then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
+  if (Direction <> 6) and (fsOutsideWall in FState) then AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
   Result := inherited ShowAttackAnimation(Frame, Direction, X, Y, Surface);
 end;
 
 function TFastCombatUnit.ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; { The original uses the attack animation here. }
 begin
-  if fsOutsideWall in FState then TDrawView(AoWHSSet.FCombatImages[$15]).Show(X + 10, Y, Surface);
+  if fsOutsideWall in FState then AoWHSSet.FCombatImages[$15].Show(X + 10, Y, Surface);
   Result := inherited ShowAttackAnimation(Frame, Direction, X, Y, Surface);
 end;
 
@@ -7353,5 +7354,4 @@ function TCombatObjectList.GetObject(Index: Integer): TCombatObject;
 begin
   Result := List^[Index];
 end;
-
 

@@ -2,6 +2,7 @@
   TP3PackedDamageTypes = packed record
     Value: TDamageTypes;
   end;
+  TCombatViewerStatus = set of (vsInitialized, vsPlaying, vsPaused); { ot=1 }
   { TCombatViewer (instance size $1C, VMT 55716040):
     $04 FStatus; $08 FCombat; $0C FDelay; $0D FSpeed; $10 FPosition; $14 FTime; $18 FLogbook. }
   TCombatViewer = class(TObject)
@@ -46,6 +47,7 @@
     procedure ShowFightingObjects(A1: TCombatViewer; A2: Integer; A3: Integer; A4: Integer; const A5: TSurfaceDesc); virtual;  { +060 }
   end;
 
+  TSingleTargetMode = set of (smDefensive); { ot=1 }
   { TSingleTargetCA: instance size $10, VMT 557161CC;
     $0C FMode; $0D FSourceID; $0E FTargetID. }
   TSingleTargetCA = class(TCombatAction)
@@ -61,6 +63,7 @@
     procedure SetDefensive(A1: Boolean); { 557299E4; 557666F6 }
   end;
 
+  TDamageCombatActionMode = set of (dmShowInverted); { ot=1 }
   { TDamageCA (instance size $18, VMT 557162F4):
     $10 FDamage; $11 FDamageTypes; $13 FEffects; $15 FDamageTaken.
     The two damage sets are deliberately unaligned packed fields. }
@@ -135,6 +138,7 @@
     function Play(A1: TCombatViewer): Boolean; override;
   end;
 
+  TMoveWallMode = (mwmOutside, mwmInside);  { ot=1 }
   { TMoveWallCA (instance size 16, VMT 55716880) }
   TMoveWallCA = class(TCombatAction)
   public
@@ -204,7 +208,6 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
   end;
-
   { TCombatPlayerList (instance size 12, VMT 55716DA8) }
   TCombatPlayerList = class(TENode)
   public
@@ -215,7 +218,6 @@
     function IndexOf(A1: Byte; A2: Byte): Integer;  { draft }
     procedure Delete(A1: Integer);  { draft }
   end;
-
   { TCombatData (instance size $54, VMT 55716EAC):
     $22 damage set; $28/$2C/$40 byte lists; $34 objects; $38 players;
     $3C parties; $44 round; $48 header string; $4D Boolean; $50 combat wall. }
@@ -261,7 +263,6 @@
     function FindPosition(A1: Byte): TCombatObject;  { draft }
     procedure AddObject(A1: TCombatObject);  { draft }
   end;
-
   { TCombatLogbook: instance size $1C, VMT 55716F7C; $08 FRefCount;
     $0C FInitialData; $10 FFinalData; $14 FActions; $19 result flag. }
   TCombatLogbook = class(TEObject)
@@ -283,7 +284,9 @@
     procedure SetInitialData(Data: TCombatData);
     procedure SetFinalData(Data: TCombatData);
   end;
-
+  TCombatStatus = set of (cExecuting, cActivated, cLogCombatActions); { ot=1 }
+  TCombatExecutedEvent = procedure(pCombat: TCombat) of object;
+  TCombatPlaceID = (cpiNone, cpiExplorationSite, cpiNoneAdjacent);  { ot=1 }
   { TCombat (instance size $4C, VMT 55717114):
     $08 FCombatStatus; $0C FCombatData; $10 FNextCOID; $14 FResult;
     $18 FLogbook; $1C/$20 FSides; $24 FExecutedEvents; $28 FExecutedLock;
@@ -353,7 +356,6 @@
     function GetCombatResultText: string;
     function DefendersAvailable: Boolean;  { }
   end;
-
   { TCombatEventLog: instance size $1C, VMT 557171FC; $18 FLogbook. }
   TCombatEventLog = class(TEventLog)
   public
@@ -371,7 +373,6 @@
     procedure ViewLocation; override;
     procedure SetCombatLogbook(Logbook: TCombatLogbook);
   end;
-
   { TCombatTypeRequestEventLog (instance size $2C, VMT 557172EC):
     $18 selection; $1B/$1C/$1D location; $20 FTokenEvent; $28 owned object. }
   TCombatTypeRequestEventLog = class(TEventLog)
@@ -393,4 +394,3 @@
     procedure Select(A1: TCombatType);
     procedure SetCenterLocation(A1: Byte; A2: Byte; A3: Byte);     { draft }
   end;
-

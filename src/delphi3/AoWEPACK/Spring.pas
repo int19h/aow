@@ -17,8 +17,8 @@ type
   { TSpringOfLifeAnimation (instance size 60, VMT 557A3858) }
   TSpringOfLifeAnimation = class(TAnimation)
   public
-    class function AnimationControlMode: TAnimationControlMode; override;
-    procedure NewFrame; override;
+  protected class function AnimationControlMode: TAnimationControlMode; override;
+  public procedure NewFrame; override;
   end;
 
   { TSpringOfLife (instance size 48, VMT 557A3A04) }
@@ -50,15 +50,9 @@ type
     Reserved: array[0..35] of Byte;
     OnShow: TShowAnimationEvent;
   end;
-const
-
-  SpringMode: TAnimationControlMode = [amLinkToNewFrame, amOwnedByMap];
-
-{ needs: AnimationControlMode returns TAnimationControlMode in AL. }
-
 class function TSpringOfLifeAnimation.AnimationControlMode: TAnimationControlMode;
-asm
-  MOV AL,SpringMode
+begin
+  Result := [amLinkToNewFrame, amOwnedByMap];
 end;
 
 procedure TSpringOfLifeAnimation.NewFrame;

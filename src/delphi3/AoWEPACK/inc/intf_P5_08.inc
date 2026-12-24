@@ -81,6 +81,7 @@
     function FindID(ID: Integer): TAoWCampaignScenario;
   end;
 
+  TCampaignAutoSaveType = (casScenarioFinished);  { ot=1 }
   { TAoWCampaign (instance size $34, VMT 55723E4C).
     $08 name; $0C map stream; $10 scenarios; $14 completed scenario IDs;
     $18 race history; $1C scenario started; $20 transfer settings;
@@ -219,4 +220,3 @@
   TAoWDictionary = class(TIvBinaryDictionary)
   public
   end;
-

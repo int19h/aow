@@ -21,6 +21,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
+  TDurationMode = (dmNone, dmDay, dmCombatTurn, dmEntireCombat);  { ot=1 }
   { TDurationAbilityData (instance size 20, VMT 5571DC94;
     $0C duration, $0D player index, $0E ability ID, $10 unresolved Integer) }
   TDurationAbilityData = class(TAbilityData)
@@ -90,6 +91,7 @@
     function GetLevelName(A1: Integer): string; override;
   end;
 
+  TStrikeMode = set of (smCausedFear, smLifeStealing, smEntangled); { ot=1 }
   { TStrikeCA (instance size 28, VMT 5571E344; $18 strike mode) }
   TStrikeCA = class(TDamageCA)
   public
@@ -105,6 +107,7 @@
   TMeleeStrikeArray = array[0..$7FFFFFF div SizeOf(TMeleeStrike)] of TMeleeStrike;
   PMeleeStrikeArray = ^TMeleeStrikeArray;
 
+  TMeleeStrikeResult = (srMissed, srHitted, srKilled);  { ot=1 }
   { TMeleeRound (instance size 52, VMT 5571E460):
     $04 count, $08 capacity, $0C strikes, $10/$14 combat objects,
     $18/$1C cached damage values, $20/$24 units, $28/$2C strike counts,
@@ -872,6 +875,7 @@
     function AICanCastCombatSpell(A1: TCombatUnit): Boolean;
   end;
 
+  TSpellControlType = set of (sctGlobal, sctCombat); { ot=1 }
   { TSpellCC (instance size 32, VMT 55722D0C) }
   TSpellCC = class(TFastCombatCommand)
   public
@@ -1118,7 +1122,6 @@
     class function Priority: Integer; override;
     function Process: Boolean; override;
   end;
-
   { TAICastSpellAction (instance size 28, VMT 557237A8) }
   TAICastSpellAction = class(TEObject)
   public
@@ -1127,14 +1130,12 @@
     F_AICastSpellAction_10: array[0..7] of Byte;
     FPriority: Integer; { $18 }
   end;
-
   { TAICastSpellActionList (instance size 12, VMT 55723874) }
   TAICastSpellActionList = class(TENode)
   public
     function GetCastSpellActions(A1: Integer): TAICastSpellAction; { 5577B8D4 }
     procedure SortOnPriority; { 5577B8EC }
   end;
-
   { TCastSpellAIPA (instance size 40, VMT 55723984) }
   TCastSpellAIPA = class(TAIPlayerAction)
   public
@@ -1152,4 +1153,3 @@
     function CastingHeroesMax: Integer; { 5577BAE8 }
     procedure ProcessStates; { 5577BB00 }
   end;
-

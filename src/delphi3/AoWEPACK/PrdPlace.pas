@@ -10,7 +10,6 @@ uses
 
 type
   TProductionPlaceDefendersMode = (pdNone, pdWeak, pdAverage, pdStrong, pdRandom);
-  TProductionPlaceMode = (pmIdle, pmRazed);
   TProductionPlaceControl = class;
   TProductionPlace = class;
   TProductionPlaceResource = class;
@@ -37,6 +36,8 @@ type
     function UnitProductionManaUpkeep(Index: Integer): Integer; override;
     function UnitProductionTime(Index: Integer): Integer; override;
   end;
+
+  TProductionPlaceMode = (pmIdle, pmRazed);
 
   { TProductionPlace: size $4C; $3C power source, $40 income source, $44 production
     control, $48 razed state, $49 defender level, $4A padding. VMT 557BD68C. }

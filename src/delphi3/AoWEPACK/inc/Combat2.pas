@@ -823,44 +823,44 @@ begin
   if FEffects.Value <> [] then Target.ExecuteDamageEffects(FEffects.Value);
 end;
 
-function TDamageCA.Play(A1: TCombatViewer): Boolean; { Tried branch/comparison order, local order and staged frame arithmetic; still differs. }
+function TDamageCA.Play(A1: TCombatViewer): Boolean;
 var HitFrame, Duration, EffectFrames: Integer; Target: TCombatObject;
 begin
   if A1.FDelay < 5 then HitFrame := A1.FDelay else HitFrame := 5;
   if HitFrame = A1.FTime then
   begin
-    Execute(TCombatViewer(A1).FCombat);
-    Target := TCombatData(TCombat(TCombatViewer(A1).FCombat).FCombatData).FindID(FTargetID);
+    Execute(A1.FCombat);
+    Target := TCombatData(TCombat(A1.FCombat).FCombatData).FindID(FTargetID);
     if FDamageDone <> 0 then
-      if not (csDestroyed in Target.FStatus) then Target.PlaySFX(2) else Target.PlaySFX(3);
+      if csDestroyed in Target.FStatus then Target.PlaySFX(3) else Target.PlaySFX(2);
   end;
   Duration := A1.FDelay * 2;
   if FEffects.Value <> [] then
   begin
     EffectFrames := AoWE.DamageEffectsAnimationFrames(FEffects.Value) + A1.FDelay;
-    HitFrame := A1.FDelay * 3;
-    if EffectFrames > HitFrame then EffectFrames := HitFrame;
-    if Duration < EffectFrames then Duration := EffectFrames;
+    repeat HitFrame := A1.FDelay * 3 until True;
+    if A1.FDelay * 3 < EffectFrames then EffectFrames := A1.FDelay * 3;
+    if EffectFrames > Duration then Duration := EffectFrames;
   end;
   Result := Duration > A1.FTime;
 end;
 
-procedure TDamageCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); { Tried parameter casts, identity assignments and zero-shift arguments; still differs. }
-var HitFrame: Integer;
+procedure TDamageCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+var HitFrame: Integer; Delay: Byte;
 begin
-  if TCombatObject(A2).FID = FSourceID then
-    TCombatObject(A2).ShowAttackAnimation(TCombatViewer(A1).FTime, A4, A5, A6, A7)
+  if A2.FID = FSourceID then
+    A2.ShowAttackAnimation(A1.FTime, A4, A5, A6, A7)
   else
   begin
-    if TCombatViewer(A1).FDelay < 5 then HitFrame := TCombatViewer(A1).FDelay else HitFrame := 5;
-    if (TCombatObject(A2).FID = FTargetID) and (FDamageDone <> 0) and (HitFrame <= TCombatViewer(A1).FTime) then
+    Delay := A1.FDelay; if Delay < 5 then HitFrame := Delay else HitFrame := 5;
+    if (A2.FID = FTargetID) and (FDamageDone <> 0) and (HitFrame <= A1.FTime) then
     begin
-      TCombatObject(A2).Show(A3, A4, A5, A6, A7);
-      if FEffects.Value <> [] then AoWE.ShowDamageEffects(FEffects.Value, A5, A6, TCombatViewer(A1).FTime - HitFrame, A7);
+      A2.Show(A3, A4, A5, A6, A7);
+      if FEffects.Value <> [] then AoWE.ShowDamageEffects(FEffects.Value, A5, A6, A1.FTime - HitFrame, A7);
       { needs: P1 ShowDamageIcon has five arguments; DamageTypesToDamageType returns TDamageType. }
       AoWE.ShowDamageIcon(A5, A6, A7, FDamageDone, AoWE.DamageTypesToDamageType(FDamageTypes.Value));
     end
-    else TCombatObject(A2).Show(A3, A4, A5, A6, A7);
+    else A2.Show(A3, A4, A5, A6, A7);
   end;
 end;
 
@@ -923,38 +923,38 @@ asm
   POP EBX
 end;
 
-procedure TDamageEffectCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); { Tried parameter casts, identity assignments and zero-shift arguments; still differs. }
+procedure TDamageEffectCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
 begin
-  if TCombatObject(A2).FID = FTargetID then
+  if A2.FID = FTargetID then
     case FDamageType of
       dtFire:
         begin
-          TCombatObject(A2).Show(A3,A4,A5,A6,A7);
-          AoWHSSet.FAbilityControl.GetAbility($7F).FImageSequences.Show(0,A5+32,A6+32,TCombatViewer(A1).FTime,A7);
+          A2.Show(A3,A4,A5,A6,A7);
+          AoWHSSet.FAbilityControl.GetAbility($7F).FImageSequences.Show(0,A5+32,A6+32,A1.FTime,A7);
         end;
       dtPoison:
         begin
-          TCombatObject(A2).Show(A3,A4,A5,A6,A7);
-          AoWHSSet.FAbilityControl.GetAbility($60).FImageSequences.Show(0,A5+32,A6+32,TCombatViewer(A1).FTime,A7);
+          A2.Show(A3,A4,A5,A6,A7);
+          AoWHSSet.FAbilityControl.GetAbility($60).FImageSequences.Show(0,A5+32,A6+32,A1.FTime,A7);
         end;
       dtCold:
         begin
-          TCombatObject(A2).Show(A3,A4,A5,A6,A7);
-          AoWHSSet.FAbilityControl.GetAbility($5F).FImageSequences.Show(1,A5+32,A6+32,TCombatViewer(A1).FTime,A7);
+          A2.Show(A3,A4,A5,A6,A7);
+          AoWHSSet.FAbilityControl.GetAbility($5F).FImageSequences.Show(1,A5+32,A6+32,A1.FTime,A7);
         end;
       dtDeath:
         begin
-          TCombatObject(A2).Show(A3,A4,A5,A6,A7);
-          AoWHSSet.FAbilityControl.GetAbility($5D).FImageSequences.Show(0,A5+32,A6+32,TCombatViewer(A1).FTime,A7);
+          A2.Show(A3,A4,A5,A6,A7);
+          AoWHSSet.FAbilityControl.GetAbility($5D).FImageSequences.Show(0,A5+32,A6+32,A1.FTime,A7);
         end;
       dtHoly:
         begin
-          TCombatObject(A2).Show(A3,A4,A5,A6,A7);
-          AoWHSSet.FAbilityControl.GetAbility($62).FImageSequences.Show(0,A5+32,A6+32,TCombatViewer(A1).FTime,A7);
+          A2.Show(A3,A4,A5,A6,A7);
+          AoWHSSet.FAbilityControl.GetAbility($62).FImageSequences.Show(0,A5+32,A6+32,A1.FTime,A7);
         end;
-    else TCombatObject(A2).Show(A3,A4,A5,A6,A7);
+    else A2.Show(A3,A4,A5,A6,A7);
     end
-  else TCombatObject(A2).Show(A3,A4,A5,A6,A7);
+  else A2.Show(A3,A4,A5,A6,A7);
 end;
 
 class function TUpdateHeaderCA.ClassID: Integer;

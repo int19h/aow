@@ -283,7 +283,18 @@ _INTERNAL_OUT_DIRS = {'seeds', 'isolated-dcp', 'variants'}
 LINK_VARIANTS = REPO / 'data' / 'link-variants.json'
 _DCC_LINES_RE = re.compile(r'^\s*(\d+)\s+lines,\s+[\d.]+\s+seconds\b', re.M)
 IMAGE_SCN_MEM_EXECUTE = 0x20000000
-UNSTABLE_SITES = ()
+UNSTABLE_SITES = (
+    {'module': 'AoWEPACK', 'routine': 'AoWE.Format', 'map_symbol': 'Format', 'map_min_offset': 0x10000,
+     'routine_offset': 0x2c, 'good': bytes.fromhex('33c05a5959648910'),
+     'bad': bytes.fromhex('648f050000000083c408'), 'attempts': 33},
+    {'module': 'AoWEPACK', 'routine': 'TAoWEngine.RegisteredTo', 'map_symbol': 'TAoWEngine.RegisteredTo',
+     'map_min_offset': 0, 'routine_offset': 0x95, 'good': bytes.fromhex('33c05a5959648910'),
+     'bad': bytes.fromhex('648f050000000083c408'), 'attempts': 42},
+    # The first of its two try/finally exits. The other form is rare (at most 1 build in 7).
+    {'module': 'SoundP', 'routine': 'Sound.GetSongName', 'map_symbol': 'GetSongName', 'map_min_offset': 0,
+     'routine_offset': 0x114, 'good': bytes.fromhex('33c05a5959648910'),
+     'bad': bytes.fromhex('648f050000000083c408'), 'attempts': 10},
+)
 
 
 class StabilityError(RuntimeError):
