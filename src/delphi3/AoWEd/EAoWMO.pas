@@ -1,6 +1,6 @@
 unit EAoWMO;
 
-{ EAoWMO editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ EAoWMO editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 
@@ -20,34 +20,34 @@ type
     GeneralSheet: TTabSheet; { +0208 }
   public
     FMapObject: TMapObject; { $20C; 0041C745 }
-    { conflict: FMapObject: THexagonSprite; }
-    procedure vmt84; override;
-    procedure vmt8C; override;
-    constructor vmt90(Obj: TEObject; Done: TEditDoneEvent); override;
+
+    procedure RestoreObject; override;
+    procedure EditDone; override;
+    constructor CreateForm(Obj: TEObject; Done: TEditDoneEvent); override;
   end;
 
 
 implementation
 uses EItemHS;
-constructor TAoWMapObjEditForm.vmt90(Obj: TEObject; Done: TEditDoneEvent);
+constructor TAoWMapObjEditForm.CreateForm(Obj: TEObject; Done: TEditDoneEvent);
 begin
   if not (Obj is THexagonSprite) then raise Exception.Create('EditObject needs to be a THexagonSprite descendant');
   FMapObject := TMapObject(Obj);
-  inherited vmt90(Obj, Done);
+  inherited CreateForm(Obj, Done);
 end;
 
 
-procedure TAoWMapObjEditForm.vmt84;
+procedure TAoWMapObjEditForm.RestoreObject;
 begin
   FMapObject.Deactivate;
-  inherited vmt84;
+  inherited RestoreObject;
   FMapObject.Activate;
 end;
 
 
-procedure TAoWMapObjEditForm.vmt8C;
+procedure TAoWMapObjEditForm.EditDone;
 begin
-  inherited vmt8C;
+  inherited EditDone;
 end;
 
 

@@ -23,7 +23,7 @@ TARGETS = collections.OrderedDict([
     ('Network', ('Network', 'Network.dpl')), ('aowFXpck', ('aowFXpck', 'aowFXpck.dpl')),
     ('AoW', ('AoW', 'AoW.exe')),
 ])
-SKIP_DIRS = {'hosts', 'aliases', 'obj'}
+SKIP_DIRS = {'aliases', 'obj'}
 
 # ---------------------------------------------------------------- tokenizer
 TOK = re.compile(r"""
@@ -795,7 +795,7 @@ def main():
     for dp, dn, fn in os.walk(SRC):
         dn[:] = sorted(d for d in dn if d not in SKIP_DIRS)
         for f in sorted(fn):
-            if f.lower().endswith(('.pas', '.dpr')) and f.lower() != 'matchtest.dpr':
+            if f.lower().endswith(('.pas', '.dpr')):
                 files.append(os.path.join(dp, f))
     parsed = []
     for p in files:

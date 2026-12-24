@@ -1,6 +1,6 @@
 unit FaceSel;
 
-{ FaceSel editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ FaceSel editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 

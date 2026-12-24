@@ -94,7 +94,7 @@ begin Result := $20212; end;
 
 class procedure TUnitResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TUnitResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+  TUnitResourceEditForm.CreateForm(AEngine, TEResource(Obj), Done);
 end;
 
 procedure RegisterUnitResourceEditor(AEngine: TEngine);

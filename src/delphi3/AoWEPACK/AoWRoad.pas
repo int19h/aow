@@ -1,7 +1,7 @@
 unit AoWRoad;
 
-{ AoWRoad of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ AoWRoad of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -24,7 +24,7 @@ implementation
 
 type
   PAoWHSMap = ^TAoWHSMap;
-  { needs: Road.TRoad.FTransitions at +$10 is private. }
+  { Overlay: Road.TRoad.FTransitions at +$10 is private. }
   TRoadFields = packed record
     Reserved: array[0..15] of Byte;
     Transitions: Byte;

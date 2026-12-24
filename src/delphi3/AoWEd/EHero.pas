@@ -155,12 +155,12 @@ type
     FHero: THero; { $384 }
     FSavedHero: THero; { $388 }
     FReadOnly: Boolean; { $38C }
-    procedure vmt80; virtual;  { +080 }
-    procedure vmt84; virtual;  { +084 }
-    function vmt88(AbilityID: Integer): string; virtual;  { +088 }
-    function vmt8C(AbilityID: Integer): string; virtual;  { +08C }
-    function vmt90(AbilityID: Integer): Boolean; virtual;  { +090 }
-    function vmt94(AbilityID: Integer): Boolean; virtual;  { +094 }
+    procedure UpdateAvailableAbilities; virtual;  { +080 }
+    procedure UpdateSelectedAbilities; virtual;  { +084 }
+    function GetSelectedAbilityName(AbilityID: Integer): string; virtual;  { +088 }
+    function GetAvailableAbilityName(AbilityID: Integer): string; virtual;  { +08C }
+    function CanDeleteAbility(AbilityID: Integer): Boolean; virtual;  { +090 }
+    function CanAddAbility(AbilityID: Integer): Boolean; virtual;  { +094 }
     procedure UpdateAddButton;
     procedure UpdateDeleteButton;
     procedure UpdateStatistics;
@@ -251,7 +251,7 @@ begin { Result holds the modal outcome and the casts give the original BL result
   { Result already holds the outcome. }
 end;
 
-procedure THeroEditForm.vmt80;
+procedure THeroEditForm.UpdateAvailableAbilities;
 var
   Index, Top, I: Integer;
   List: TStringList;
@@ -263,7 +263,7 @@ begin
   for I := 0 to AoWHSSet.FAbilityControl.GetCount - 1 do
     if AoWHSSet.FAbilityControl.GetAbility(I) <> nil then
       if AoWHSSet.FAbilityControl.GetAbility(I).CanExpand(FHero) then
-        List.AddObject(vmt8C(I), TObject(I));
+        List.AddObject(GetAvailableAbilityName(I), TObject(I));
   AvailableAbBox.Items.Assign(List);
   AvailableAbBox.TopIndex := Top;
   if not FReadOnly then
@@ -275,7 +275,7 @@ begin
   List.Free;
 end;
 
-procedure THeroEditForm.vmt84;
+procedure THeroEditForm.UpdateSelectedAbilities;
 var
   Index, I: Integer;
 begin
@@ -287,7 +287,7 @@ begin
   for I := 0 to FHero.GetAbCount - 1 do
     if FHero.GetAbilityEnabled(I) then
       if AoWHSSet.FAbilityControl.GetAbility(I).FSelectionTypes * [astUnit, astCustomizeLeader, astHeroUpgrade, astEditor] <> [] then
-        SelectedAbBox.Items.AddObject(vmt88(I), TObject(I));
+        SelectedAbBox.Items.AddObject(GetSelectedAbilityName(I), TObject(I));
   if not FReadOnly then
   begin
     SelectedAbBox.ItemIndex := Index;
@@ -297,7 +297,7 @@ begin
   else SelectedAbBox.ItemIndex := -1;
 end;
 
-function THeroEditForm.vmt88(AbilityID: Integer): string;
+function THeroEditForm.GetSelectedAbilityName(AbilityID: Integer): string;
 var
   Cost: Integer;
 begin
@@ -312,7 +312,7 @@ begin
   end;
 end;
 
-function THeroEditForm.vmt8C(AbilityID: Integer): string;
+function THeroEditForm.GetAvailableAbilityName(AbilityID: Integer): string;
 var
   Cost: Integer;
 begin
@@ -321,13 +321,13 @@ begin
   if Cost <> 0 then Result := Result + ' (' + IntToStr(Cost) + LowerCase(TranslateRStr(spRStr)) + ')';
 end;
 
-function THeroEditForm.vmt90(AbilityID: Integer): Boolean;
+function THeroEditForm.CanDeleteAbility(AbilityID: Integer): Boolean;
 begin
   Result := not FReadOnly and not (FHero.FHeroResource.FAbilities.GetAbSet(AbilityID) and
     (FHero.FHeroResource.FAbilities.GetAbLevel(AbilityID) = FHero.GetAbilityLevel(AbilityID)));
 end;
 
-function THeroEditForm.vmt94(AbilityID: Integer): Boolean;
+function THeroEditForm.CanAddAbility(AbilityID: Integer): Boolean;
 begin
   Result := not FReadOnly and AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FHero) and
     (AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandCost(FHero) <= FHero.GetSkillPoints);
@@ -336,14 +336,14 @@ end;
 procedure THeroEditForm.UpdateAddButton;
 var AbilityID: Integer; begin
   with AvailableAbBox do
-    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); AddBtn.Enabled := vmt94(AbilityID); end
+    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); AddBtn.Enabled := CanAddAbility(AbilityID); end
     else AddBtn.Enabled := False;
 end;
 
 procedure THeroEditForm.UpdateDeleteButton;
 var AbilityID: Integer; begin
   with SelectedAbBox do
-    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); DeleteBtn.Enabled := vmt90(AbilityID); end
+    if ItemIndex <> -1 then begin AbilityID := Integer(Items.Objects[ItemIndex]); DeleteBtn.Enabled := CanDeleteAbility(AbilityID); end
     else DeleteBtn.Enabled := False;
 end;
 
@@ -414,8 +414,8 @@ begin
   UpdateStatistics;
   UpdateLeader;
   UpdateSkillPoints;
-  vmt80;
-  vmt84;
+  UpdateAvailableAbilities;
+  UpdateSelectedAbilities;
   UpdateAddButton;
   UpdateDeleteButton;
   if FReadOnly then
@@ -602,8 +602,8 @@ end;
 procedure THeroEditForm.AddBtnClick;
 begin
   with AvailableAbBox do FHero.ExpandAbility(Integer(Items.Objects[ItemIndex]));
-  vmt84;
-  vmt80;
+  UpdateSelectedAbilities;
+  UpdateAvailableAbilities;
   UpdateStatistics;
   UpdateSkillPoints;
   UpdateAddButton;
@@ -613,8 +613,8 @@ end;
 procedure THeroEditForm.DeleteBtnClick;
 begin
   with SelectedAbBox do FHero.RemoveAbility(Integer(Items.Objects[ItemIndex]));
-  vmt84;
-  vmt80;
+  UpdateSelectedAbilities;
+  UpdateAvailableAbilities;
   UpdateStatistics;
   UpdateSkillPoints;
   UpdateAddButton;

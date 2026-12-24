@@ -1,9 +1,9 @@
 class function TTacticalCombatUnitHS.ClassID: Integer;
 begin Result := $220104; end;
 
-procedure TTacticalCombatUnitHS.Initialize(U: TTacticalCombatUnit);
+procedure TTacticalCombatUnitHS.Initialize(CombatUnit: TTacticalCombatUnit);
 begin
-  FUnit := U;
+  FUnit := CombatUnit;
   FUnit.FUnitHS := Self;
 end;
 
@@ -494,32 +494,32 @@ begin
   end;
 end;
 
-function TTacticalCombatUnitHS.SelectAbility(A1: Integer): Integer;
+function TTacticalCombatUnitHS.SelectAbility(AbilityID: Integer): Integer;
 var I, Index: Integer; Reason: string;
 begin
   AoWCombatMap.FUnitSelection.DeactivateRangedPath;
   FSelectedAbility := -1;
   Result := -1; Index := -1;
   if AoWCombatMap.FCurrentCombatPlayer = AoWCombatMap.FSeatedCombatPlayer then begin
-    for I := 0 to FAbilities.Count - 1 do if TTCAbility(FAbilities[I]).Ability = A1 then Index := I;
+    for I := 0 to FAbilities.Count - 1 do if TTCAbility(FAbilities[I]).Ability = AbilityID then Index := I;
     if not FUnit.GetLocked and (FUnit.FMovePoints > 0) and
       (FUnit.FCombatPlayer = AoWCombatMap.FCurrentCombatPlayer) and (Index < FCombatAbilityCount) and (Index > -1) then
-      if A1 = $34 then begin
+      if AbilityID = $34 then begin
         if FUnit.FUnit.GetMoves = FUnit.FMovePoints then begin
-          AoWHSSet.FAbilityControl.GetAbility(A1).ActivateCombat(FUnit.FUnit, Reason);
-          FSelectedSpell := -1; FSelectedAbility := A1; Result := Index;
+          AoWHSSet.FAbilityControl.GetAbility(AbilityID).ActivateCombat(FUnit.FUnit, Reason);
+          FSelectedSpell := -1; FSelectedAbility := AbilityID; Result := Index;
         end;
       end else
-        if AoWHSSet.FAbilityControl.GetAbility(A1).GetCombatMode(FUnit.FUnit) in [cmShortRange, cmMediumRange, cmLongRange] then begin
+        if AoWHSSet.FAbilityControl.GetAbility(AbilityID).GetCombatMode(FUnit.FUnit) in [cmShortRange, cmMediumRange, cmLongRange] then begin
           if FUnit.FUnit.GetMoves = FUnit.FMovePoints then begin
-            if AoWHSSet.FAbilityControl.GetAbility(A1).GetCombatMode(FUnit.FUnit) = cmShortRange then AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 4
-            else if AoWHSSet.FAbilityControl.GetAbility(A1).GetCombatMode(FUnit.FUnit) = cmMediumRange then AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 8
+            if AoWHSSet.FAbilityControl.GetAbility(AbilityID).GetCombatMode(FUnit.FUnit) = cmShortRange then AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 4
+            else if AoWHSSet.FAbilityControl.GetAbility(AbilityID).GetCombatMode(FUnit.FUnit) = cmMediumRange then AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 8
             else AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 12;
             AoWCombatMap.FUnitSelection.FRangedPathHS.FSelection := AoWCombatMap.FUnitSelection;
             AoWCombatMap.DynamicFixedVisibleHS.AddChild(AoWCombatMap.FUnitSelection.FRangedPathHS);
-            FSelectedAbility := A1; Result := Index;
+            FSelectedAbility := AbilityID; Result := Index;
           end;
-        end else begin FSelectedAbility := A1; Result := Index; end;
+        end else begin FSelectedAbility := AbilityID; Result := Index; end;
   end;
   for I := 0 to AoWCombatMap.FUnitSelection.FMoveSettingsList.GetCount - 1 do
     with AoWCombatMap.FUnitSelection.FMoveSettingsList.GetMoveSettings(I) do FPath.Clear;
@@ -528,11 +528,11 @@ begin
   AoWCombatMap.FUnitChangedEvents.TriggerNotifyEvents(Self);
 end;
 
-function TTacticalCombatUnitHS.SelectSpell(A1: Integer): Integer;
+function TTacticalCombatUnitHS.SelectSpell(SpellID: Integer): Integer;
 var I: Integer; Info: TSpellCombatInfo;
 begin
   AoWCombatMap.FUnitSelection.DeactivateRangedPath;
-  FSelectedSpell := A1;
+  FSelectedSpell := SpellID;
   AoWHSSet.FSpellControl.GetSpell(FSelectedSpell).GetCombatInfo(FUnit.FUnit, Info);
   if Info.Range <> 0 then begin
     if Info.Range = -1 then AoWCombatMap.FUnitSelection.FRangedPathHS.FRange := 100
@@ -540,11 +540,11 @@ begin
     AoWCombatMap.FUnitSelection.FRangedPathHS.FSelection := AoWCombatMap.FUnitSelection;
     AoWCombatMap.DynamicFixedVisibleHS.AddChild(AoWCombatMap.FUnitSelection.FRangedPathHS);
   end;
-  Result := A1;
+  Result := SpellID;
   for I := 0 to AoWCombatMap.FUnitSelection.FMoveSettingsList.GetCount - 1 do
     with AoWCombatMap.FUnitSelection.FMoveSettingsList.GetMoveSettings(I) do FPath.Clear;
   AoWCombatMap.FUnitSelection.FRangedPath.Clear;
-  case SpellTypes[A1] of
+  case SpellTypes[SpellID] of
     fxScreenNESW, fxSacredWrath, fxTremors, fxHighPrayer, fxShockWave: begin
       AbRangedTC(0, 0); Result := -1; Unselect;
     end;

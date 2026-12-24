@@ -1,7 +1,7 @@
 unit EExplorS;
 
-{ Draft declarations of EExplorS, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EExplorS, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Defender controls at $210..$23C edit the inherited $20C map object. }
 
 {$R+,Q+}
@@ -62,7 +62,7 @@ class function TExplorationSiteEditor.EditorClassID: Integer;
 begin Result := $203C1; end;
 
 class procedure TExplorationSiteEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TExplorationSiteEditForm.vmt90(Obj, Done); end;
+begin TExplorationSiteEditForm.CreateForm(Obj, Done); end;
 
 class procedure TExplorationSiteEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

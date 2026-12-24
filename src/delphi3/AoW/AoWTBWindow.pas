@@ -1,8 +1,8 @@
 unit AoWTBWindow;
 
-{ Draft declarations of AoWTBWindow, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWTBWindow, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -84,34 +84,34 @@ type
     FCombatClockDelay: Smallint; { $13E }
     FChatFlash: Smallint; { $140 }
     F_TBWindow_142: array[0..1] of Byte;
-    published procedure TurnButtonAnimDone; public  { draft }
-    published procedure WMButtonClick; public  { draft }
-    published procedure OVButtonClick(A1: Integer); public  { draft }
-    published procedure ConButtonClick; public  { draft }
-    published procedure StructButtonClick; public  { draft }
-    published procedure TBNextButtonClick; public  { draft }
-    published procedure UnitBtnClick; public  { draft }
+    published procedure TurnButtonAnimDone; public
+    published procedure WMButtonClick; public
+    published procedure OVButtonClick(Sender: Integer); public
+    published procedure ConButtonClick; public
+    published procedure StructButtonClick; public
+    published procedure TBNextButtonClick; public
+    published procedure UnitBtnClick; public
     published procedure InfoBtnClick(Sender: TObject); public
-    published procedure ProdBtnClick; public  { draft }
-    published procedure COBtnClick; public  { draft }
-    published procedure ChatBtnClick; public  { draft }
-    published procedure TurnButtonChange; public  { draft }
+    published procedure ProdBtnClick; public
+    published procedure COBtnClick; public
+    published procedure ChatBtnClick; public
+    published procedure TurnButtonChange; public
     published procedure PIndDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure CurPUpdate; public procedure UpdatePlayerIndicator; public  { draft }
-    published procedure TCTurnButtonChange; public  { draft }
-    published procedure TCTurnButtonAnimDone; public  { draft }
+    published procedure CurPUpdate; public procedure UpdatePlayerIndicator; public
+    published procedure TCTurnButtonChange; public
+    published procedure TCTurnButtonAnimDone; public
     published procedure TCPIndDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure TCCurPUpdate; public procedure TCUpdatePlayerIndicator; public  { draft }
-    published procedure TCScannerBtnClick; public  { draft }
-    published procedure TCNextBtnClick; public  { draft }
+    published procedure TCCurPUpdate; public procedure TCUpdatePlayerIndicator; public
+    published procedure TCScannerBtnClick; public
+    published procedure TCNextBtnClick; public
     published procedure TBWorldUpdate(Sender: TObject); public
     published procedure TBCombatUpdate(Sender: TObject); public
-    published procedure OV2BtnClick; public  { draft }
-    published procedure TCUnitBtnClick; public  { draft }
-    published procedure StartMenuBarChange; public  { draft }
+    published procedure OV2BtnClick; public
+    published procedure TCUnitBtnClick; public
+    published procedure StartMenuBarChange; public
     published procedure RelationsBtnClick(Sender: TObject); public
     published procedure ChatBtnUpdate(Sender: TObject); public
-    published procedure AutoBtn2Click; public  { draft }
+    published procedure AutoBtn2Click; public
   end;
 
 
@@ -134,9 +134,9 @@ begin
   SWindow.ScannerWindow.Visible := not SWindow.ScannerWindow.Visible;
 end;
 
-procedure TTBWindow.OVButtonClick(A1: Integer);
+procedure TTBWindow.OVButtonClick(Sender: Integer);
 begin
-  if A1 <> 0 then General.PlayButtonSound(0);
+  if Sender <> 0 then General.PlayButtonSound(0);
   AoWRealm.RealmWin.Dlg.Visible := not AoWRealm.RealmWin.Dlg.Visible;
   if AoWRealm.RealmWin.Dlg.Visible then AoWRealm.RealmWin.UpdateOverview;
 end;

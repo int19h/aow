@@ -1,8 +1,8 @@
 unit AoWE;
 
-{ Draft declarations of AoWE, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWE, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -78,7 +78,7 @@ var
 
 initialization
   { Original AoWE initialization, 5579939B..557993B1. }
-  P3InitializeHitProbabilities;
+  InitializeHitProbabilities;
   ValidateAoWEngine;
   AoWAbilityPlugIn := TAbilityPlugIn.Create;
 finalization

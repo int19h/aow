@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   TSelectedArmyMode = (samDefault, samBuildRoads);  { ot=1 }
   { TSelectedArmy (instance size $28): $18 mode, $1C road builder ID,
     $20 selected graphics references, $24 ignore next mouse-down. }
@@ -14,7 +14,7 @@
     procedure MouseDownEvent(Sender: TObject); override;
     procedure CalculateMovePath(Index: Integer; X, Y, L: Shortint); override;
     procedure UpdateMoveCursor; override;
-    procedure SetCurrentMove(A1: Integer); override;
+    procedure SetCurrentMove(MoveIndex: Integer); override;
     procedure SelectPath(X, Y, L: Shortint); override;
     procedure Unselect; override;
     function ValidateSelection(Field: TAoWMapField): Boolean; override;
@@ -30,9 +30,9 @@
     procedure ResetSelectedUnitGFX;
     procedure UpdateSelectedUnitGFX;
     procedure OnDestroyArmy(Sender: TObject);
-    { conflict: procedure OnDestroyArmy(Army: TArmy); }
+
     procedure RectangleSelectEvent(Sender: TObject);
-    { conflict: procedure RectangleSelectEvent(Mouse: TAbstractAoWHSMapMouse); }
+
     function ValidMultiMoveSelection(Field: TAoWMapField): Boolean;
     procedure ActivateMoveSelection;
     procedure DeactivateMoveSelection;

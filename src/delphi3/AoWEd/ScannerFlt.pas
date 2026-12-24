@@ -1,7 +1,7 @@
 unit ScannerFlt;
 
-{ Draft declarations of ScannerFlt, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ScannerFlt, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Scanner input and invalidation follow the original viewport calculations. }
 
 interface

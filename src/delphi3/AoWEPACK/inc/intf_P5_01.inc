@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   TMoveOnMovePointProc = function(MapF: TAoWMapField; MoveOverCode: Integer): Integer of object;
   TMoveMode = set of (mmLogProcessedMapFields, mmExploredTerrainOnly, mmAI, mmIgnoreArmies, mmAvoidArmies, mmSurround); { ot=1 }
   { TSubMove: instance size $14; $08 location, $0C origin, $10 move point lines. }
@@ -142,7 +142,7 @@
     function GetMovePointsCostFast(SourceX, SourceY, DestinationX, DestinationY: Integer): Integer;
     destructor Destroy; override;
     function SetupMove: Boolean; virtual; { +000 }
-    procedure ProcessMove(A1: TMoveControlSettings); virtual;  { +004 }
+    procedure ProcessMove(Settings: TMoveControlSettings); virtual;  { +004 }
   private FHashFit_h7SLJSLLQ: THashFit; public property HashFit: THashFit read FHashFit_h7SLJSLLQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAoWTokenManager (instance size 28, VMT 5570CE24) }
   TAoWTokenManager = class(TTokenManager)

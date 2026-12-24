@@ -154,8 +154,8 @@ type THashFit = record end;
     procedure InitInvMatrix(AWidth, AHeight: Byte); override;
     procedure InvalidateAll; override;
     function GetInvBlockSize(X, Y: Integer; Matrix: TMatrix; var BW, BH: Integer): Integer; override;
-    procedure GetPixPosofBlock(BX, BY: Integer; R: TRect; var PX, PY, BW, BH: Integer); override;
-    procedure GetBlockPosofPix(PX, PY: Integer; R: TRect; var BX, BY: Integer); override;
+    procedure GetPixPosofBlock(BlockX, BlockY: Integer; R: TRect; var PX, PY, BlockWidth, BlockHeight: Integer); override;
+    procedure GetBlockPosofPix(PX, PY: Integer; R: TRect; var BlockX, BlockY: Integer); override;
     procedure InvWndwithValue(X, Y, W, H: Integer; Value: Byte);
     procedure Invalidate(X, Y, W, H: Integer); override;
     function GetCurrentFrameRate: Integer;
@@ -961,26 +961,26 @@ begin
     Result := 0;
 end;
 
-procedure TDisplayCtrl.GetPixPosofBlock(BX, BY: Integer; R: TRect; var PX, PY, BW, BH: Integer);
+procedure TDisplayCtrl.GetPixPosofBlock(BlockX, BlockY: Integer; R: TRect; var PX, PY, BlockWidth, BlockHeight: Integer);
 var
   W, H: Integer;
 begin
   W := (R.Right - R.Left + FInvMatrix.FWidth - 1) div FInvMatrix.FWidth;
   H := (R.Bottom - R.Top + FInvMatrix.FHeight - 1) div FInvMatrix.FHeight;
-  PX := W * BX;
-  PY := H * BY;
-  BW := W;
-  BH := H;
+  PX := W * BlockX;
+  PY := H * BlockY;
+  BlockWidth := W;
+  BlockHeight := H;
 end;
 
-procedure TDisplayCtrl.GetBlockPosofPix(PX, PY: Integer; R: TRect; var BX, BY: Integer);
+procedure TDisplayCtrl.GetBlockPosofPix(PX, PY: Integer; R: TRect; var BlockX, BlockY: Integer);
 var
   W, H: Integer;
 begin
   W := (R.Right - R.Left + 1 + FInvMatrix.FWidth - 1) div FInvMatrix.FWidth;
   H := (R.Bottom - R.Top + 1 + FInvMatrix.FHeight - 1) div FInvMatrix.FHeight;
-  BX := (PX - R.Left) div W;
-  BY := (PY - R.Top) div H;
+  BlockX := (PX - R.Left) div W;
+  BlockY := (PY - R.Top) div H;
 end;
 
 { Marks the blocks of the pixel rectangle X, Y, W, H with Value. Bug kept from the original:
@@ -1048,14 +1048,14 @@ end;
 { Counts frames; every 5 frames the frame rate is measured. }
 procedure TDisplayCtrl.NewFrame;
 var
-  T: Integer;
+  Now: Integer;
 begin
   if FFrameCount >= 5 then
   begin
-    T := GetElapsedMilliSeconds;
-    FDisplay.FCurrentFrameRate := Round(5000 / (T - FLastFrameTime + 1));
+    Now := GetElapsedMilliSeconds;
+    FDisplay.FCurrentFrameRate := Round(5000 / (Now - FLastFrameTime + 1));
     FFrameCount := 0;
-    FLastFrameTime := T;
+    FLastFrameTime := Now;
   end;
   Inc(FFrameCount);
 end;

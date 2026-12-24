@@ -1,7 +1,7 @@
 unit RAoWTer;
 
-{ Draft declarations of RAoWTer, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ RAoWTer, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Terrain response tag uses the inherited $308 resource. }
 
 {$R+,Q+}

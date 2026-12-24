@@ -1,8 +1,8 @@
 unit AoWUnitSelDlg;
 
-{ Draft declarations of AoWUnitSelDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWUnitSelDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -50,12 +50,12 @@ type
     procedure ResetSelection;
     procedure Execute(Request: TUnitSelectorAAI);
     procedure ClearEvent;
-    published procedure SelectBtnClick; public  { draft }
-    published procedure CloseClick; public  { draft }
+    published procedure SelectBtnClick; public
+    published procedure CloseClick; public
     published procedure U1Change(Sender: TObject); public
     published procedure U1PreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure SourceFacePreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
-    published procedure DlgHide; public  { draft }
+    published procedure DlgHide; public
   end;
 
 

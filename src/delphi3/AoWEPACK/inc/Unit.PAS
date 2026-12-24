@@ -597,10 +597,10 @@ function TAbstractUnit.GetOwnerName: string;
 begin
   Result := TranslateRStr(InherentRStr);
 end;
-function TAbstractUnit.RemoveAbility(A1: Integer): Boolean;
+function TAbstractUnit.RemoveAbility(AbilityID: Integer): Boolean;
 begin
   AddRef;
-  Result := inherited RemoveAbility(A1);
+  Result := inherited RemoveAbility(AbilityID);
   Release;
 end;
 procedure TAbstractUnit.UpdateDefensiveStrength;
@@ -1800,12 +1800,12 @@ begin
     try
       Legacy := nil;
       Stream.rwCreateEObject(Legacy,nil,48);
-      if Legacy <> nil then F_AbstractUnit_38 := Byte(TGroupControl(Legacy).Behavior)
-      else F_AbstractUnit_38 := 0;
+      if Legacy <> nil then FLegacyGroupBehavior := Byte(TGroupControl(Legacy).Behavior)
+      else FLegacyGroupBehavior := 0;
     except { Original retains the obsolete object loaded for behavior conversion. }
     end;
   end
-  else F_AbstractUnit_38 := 0;
+  else FLegacyGroupBehavior := 0;
 end;
 
 
@@ -2278,12 +2278,12 @@ begin
   end;
   Result := nil;
 end;
-function TUnitList.GetUnit(A1: Integer): TAbstractUnit;
+function TUnitList.GetUnit(Index: Integer): TAbstractUnit;
 begin
   { Original accepts negative indexes and reads the backing array directly. }
-  if A1 < Count then
+  if Index < Count then
   begin
-    Result := TAbstractUnit(FChildren.List^[A1]);
+    Result := TAbstractUnit(FChildren.List^[Index]);
     Exit;
   end;
   Result := nil;
@@ -2302,7 +2302,7 @@ begin
   if Stream.StorageMode * [smRead, smTextOnly, smCompare] = [smRead] then
     for I := 0 to FChildren.Count - 1 do TEObject(FChildren.List^[I]).Release;
 end;
-function P2CompareUnits(Item1, Item2: Pointer): Integer;
+function CompareUnits(Item1, Item2: Pointer): Integer;
 var S1, S2: Integer;
 begin
   with TAbstractUnit(Item1) do
@@ -2343,10 +2343,10 @@ procedure TUnitList.SortUnits;
 begin
   BeginUpdate;
   FChildren.Pack;
-  FChildren.Sort(P2CompareUnits);
+  FChildren.Sort(CompareUnits);
   EndUpdate;
 end;
-function P2CompareUnitMoves(Item1, Item2: Pointer): Integer;
+function CompareUnitMoves(Item1, Item2: Pointer): Integer;
 begin
   Result := TAbstractUnit(Item2).GetMoves - TAbstractUnit(Item1).GetMoves;
 end;
@@ -2354,7 +2354,7 @@ procedure TUnitList.SortOnMoves;
 begin
   BeginUpdate;
   FChildren.Pack;
-  FChildren.Sort(P2CompareUnitMoves);
+  FChildren.Sort(CompareUnitMoves);
   EndUpdate;
 end;
 procedure TUnitList.GetLocation(var Xhx, Yhx, Lhx: Shortint);

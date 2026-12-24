@@ -2,8 +2,8 @@ unit AoWTC;
 
 { AoWTC of AoWTCPCK.dpl: tactical combat, AI, sprites and unit positioning.
   Recovered routines use the original Delphi 3 switches and match the shipped code.
-  Layouts and VMT order follow the original; remaining guesses are marked draft,
-  and unrecovered bodies remain placeholders. }
+  Layouts and VMT order follow the original. }
+
 
 {$O-,R+,Q+}
 
@@ -293,14 +293,14 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
       var Value: Integer; U, Ignore: TTacticalCombatUnit; FreeStrikes, FindWalls: Boolean; Cost: Integer): Integer;
     function MultDEV(Value, Multiplier, Divider: Integer): Integer;
     procedure EvalAll(var Value: Integer; List: TList; Ignore: TCombatObject;
-      Spell: Integer; U: TTacticalCombatUnit);
+      Spell: Integer; CombatUnit: TTacticalCombatUnit);
     procedure EvalHex(Ignore: TCombatObject; Ability, Spell, X, Y: Integer; var Value: Integer;
-      HitWalls, Friendly: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject);
+      HitWalls, Friendly: Boolean; CombatUnit: TTacticalCombatUnit; IgnoreWall: TObject);
     procedure EvalArea(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X, Y: Integer;
       HitWalls, IncludeCenter, Friendly: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject);
-    function EvalPath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X1, Y1, X2, Y2: Integer;
-      HitWalls: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject): Integer;
-    function EvalBreath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X1, Y1, X2, Y2: Integer; U: TTacticalCombatUnit): Integer;
+    function EvalPath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, SourceX, SourceY, TargetX, TargetY: Integer;
+      HitWalls: Boolean; CombatUnit: TTacticalCombatUnit; IgnoreWall: TObject): Integer;
+    function EvalBreath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, SourceX, SourceY, TargetX, TargetY: Integer; CombatUnit: TTacticalCombatUnit): Integer;
     procedure CheckUnit(X, Y, Hits, HitPoints: Integer; Settings: TCombatMoveControlSettings; U: TTacticalCombatUnit; Target: TCombatObject; Abilities: TList; Wall: TObject);
     procedure EvalBattle;
   private FHashFit_h4WPXYVOP: THashFit; public property HashFit: THashFit read FHashFit_h4WPXYVOP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -345,20 +345,20 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     FDone: Boolean; { $0C }
     FCancelled: Boolean; { $0D }
-    { conflict: FHit: Boolean; }
+
     F_fxHS_0E: array[0..1] of Byte;
     FFrame: Integer; { $10 }
     FAbilityIndex: Integer; { $14 }
-    { conflict: FAbilityID: Integer; }
+
     FSpellIndex: Integer; { $18 }
-    { conflict: FSpellID: Integer; }
+
     FPath: TXYZList; { $1C }
     FVariant: Integer; { $20 }
-    { conflict: FDirection: Integer; }
+
     FTargetX: Integer; { $24 }
     FTargetY: Integer; { $28 }
     FTarget: TCombatObject; { $2C }
-    { conflict: FTarget: TTacticalCombatUnit; }
+
     FCombatAction: TCombatAction; { $30; $40c44b }
     FEffectType: TfxType; { $34 }
     F_fxHS_35: array[0..2] of Byte;
@@ -478,7 +478,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FUnitHS: TTacticalCombatUnitHS; { $1E0 }
     FMoveFlags: TCombatMoveMode; { $1E4; $405884 }
     F_CombatMoveControl_1E5: array[0..2] of Byte;
-    procedure ProcessMove(A1: AoWE.TMoveControlSettings); override;
+    procedure ProcessMove(Settings: AoWE.TMoveControlSettings); override;
   private FHashFit_h6VVMVVLX: THashFit; public property HashFit: THashFit read FHashFit_h6VVMVVLX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombatUnit (instance size 104, VMT 00412B4C)
@@ -491,10 +491,10 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     FPositionGroup: Byte; { $65 }
     FCanFlee: Boolean; { $66 }
     FDeathMethod: TTCDeathMethod; { $67 }
-    { conflict: FUsedAbility: Boolean; }
+
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    procedure NewTurn(A1: Byte); override;
-    function ExecuteDamage(A1: Integer): Integer; override;
+    procedure NewTurn(CombatPlayerIndex: Byte); override;
+    function ExecuteDamage(Damage: Integer): Integer; override;
     function GetPosValue: Integer;
     procedure MovedTo(OldField, NewField: TAoWMapField; MoveCost: Integer);
   private FHashFit_h2ZONOPSK: THashFit; public property HashFit: THashFit read FHashFit_h2ZONOPSK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -505,7 +505,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   TTacticalCombatUnitHS = class(TUnitHS)
   public
     FUnit: TTacticalCombatUnit; { $1C }
-    { conflict: FCombatUnit: TTacticalCombatUnit; }
+
     FMoveIndicator: Smallint; { $20 }
     FIndicatorStep: Smallint; { $22 }
     FAction: TTCAction; { $24 }
@@ -532,11 +532,11 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure Unselect; override;
     procedure ShowShadow(X, Y: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     function GetMoveSteps: Integer; override;
-    procedure Initialize(U: TTacticalCombatUnit);
+    procedure Initialize(CombatUnit: TTacticalCombatUnit);
     procedure NewFrame(Sender: TObject);
     function MeleeMoveTC(Path: TMovepath): Boolean;
-    function SelectAbility(A1: Integer): Integer;
-    function SelectSpell(A1: Integer): Integer;
+    function SelectAbility(AbilityID: Integer): Integer;
+    function SelectSpell(SpellID: Integer): Integer;
     procedure CreateTCAbList;
     procedure ListAbilities(Names, Types, Sources: TStrings);
     procedure SetAction(Action: TTCAction);
@@ -564,11 +564,11 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure CalculateMovePath(Index: Integer; X, Y, L: Shortint); override;
     procedure UpdateMoveCursor; override;
     function CreateMCS: AoWE.TMoveControlSettings; override;
-    procedure SetCurrentMove(A1: Integer); override;
+    procedure SetCurrentMove(MoveIndex: Integer); override;
     procedure Unselect; override;
     procedure ShowMovePaths(const Surface: GFXE.TSurfaceDesc); override;
     constructor Create;
-    function AddUnit(U: TTacticalCombatUnitHS): Integer;
+    function AddUnit(UnitHS: TTacticalCombatUnitHS): Integer;
     function GetTCUnitHS: TTacticalCombatUnitHS;
     function GetMoveTypes: TMoveTypes;
     procedure RectangleSelectEvent(Sender: TObject);
@@ -581,8 +581,8 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure ActivateMoveSelection;
     procedure DeactivateMoveSelection;
     procedure Update;
-    procedure SetTCUnitHS(U: TTacticalCombatUnitHS);
-    procedure Select(U: TTacticalCombatUnitHS);
+    procedure SetTCUnitHS(UnitHS: TTacticalCombatUnitHS);
+    procedure Select(UnitHS: TTacticalCombatUnitHS);
     procedure DeactivateRangedPath;
   private FHashFit_h4ZTYULTS: THashFit; public property HashFit: THashFit read FHashFit_h4ZTYULTS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -607,7 +607,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
   public
     property Players[Index: Shortint]: TTacticalCombatPlayer read GetPlayers; default;
     property Count: Integer read GetCount;
-    { conflict: function GetPlayers(Player: Shortint): TTacticalCombatPlayer; }
+
   end;
 
   { TAoWCombatMapMouse (instance size 80, VMT 004130DC) }
@@ -661,7 +661,7 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     function EndTurn(Automatic: Boolean): Boolean;
     procedure CancelEndTurn;
     function GetEndTurnStatus: Boolean;
-    function GetNextUnit(U: TTacticalCombatUnit; AllUnits, Forward: Boolean): TTacticalCombatUnit;
+    function GetNextUnit(CombatUnit: TTacticalCombatUnit; AllUnits, Forward: Boolean): TTacticalCombatUnit;
     procedure NewFrame; override;
     function AddEffect(EffectType: TfxType): TfxHS;
     procedure UpdateCursor;
@@ -671,16 +671,16 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     function GetHeroItemsOnGround(Hero: AoWE.THero): AoWE.TItemList; override;
     procedure GetUnitLocation(U: TAbstractUnit; var X, Y, L: Shortint);
     procedure Surrender(Mode: Shortint);
-    { conflict: FSeatedCombatPlayer: Byte; }
-    { conflict: FCurrentCombatPlayer: Shortint; }
 
-    { conflict: FTurnChangedEvents: TEventList; }
-    { conflict: FDeactivateMapEvents: TEventList; }
-    { conflict: FActivateMapEvents: TEventList; }
-    { conflict: FUnitChangedEvents: TEventList; }
-    { conflict: FMouseOverTargetEvents: TEventList; }
 
-    { conflict: function AddEffect(Effect: Byte): TfxHS; }
+
+
+
+
+
+
+
+
   private FHashFit_h6JSJUKXZ: THashFit; public property HashFit: THashFit read FHashFit_h6JSJUKXZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTacticalCombat (instance size 80, VMT 00413314)
@@ -723,16 +723,16 @@ resourcestring IndRStr = 'Independents'; BeginRoundRStr = 'begin their round.'; 
     procedure InitTables;
   private FHashFit_h1LOXJSTU: THashFit; public property HashFit: THashFit read FHashFit_h1LOXJSTU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
-  X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
+  SourceX, SourceY, TargetX, TargetY: Smallint; var Path: TXYZList; var Obstacles: TList);
 procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;
-  X1, Y1, X2, Y2, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
+  SourceX, SourceY, TargetX, TargetY, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
   var Path: TXYZList; var Obstacles: TList);
-{ conflict: procedure MakeRangedPath(Side: TCombatSideIndex; Height, Step, Arc: Smallint; X1, Y1, X2, Y2: Smallint; Ignore: TMapObject; Mode: Boolean; Z: Smallint; var Path: TXYZList; var Obstacles: TList); }
-{ conflict: procedure MakeRangedPath(Side: TCombatSideIndex; Height, Step, Arc: Smallint; X1, Y1, X2, Y2: Smallint; OffsetX, OffsetY: Smallint; Mode: Boolean; var Path: TXYZList; var Obstacles: TList); }
+
+
 procedure RegisterAoWTCClasses(AEngine: TEngine);
-function GetMeleeDirIndex(A1: Integer; A2: Integer; A3: Integer): Word;
-function GetRangedDirIndex(A1: Integer; A2: Integer): Word;
-{ conflict: function GetRangedDirIndex(A1: Integer; A2: Integer): Integer; }
+function GetMeleeDirIndex(X, DeltaX, DeltaY: Integer): Word;
+function GetRangedDirIndex(DeltaX, DeltaY: Integer): Word;
+
 var
   AoWCombatMap: TAoWCombatMap;
 implementation
@@ -781,18 +781,18 @@ begin
 end;
 
 procedure TCAI.CreateMove(MoveType: TaiMoveType; X, Y, Value, Ability, Spell: Integer; U: TTacticalCombatUnit; Target: TCombatObject);
-var M: TaiMove;
+var Move: TaiMove;
 begin
-  M := TaiMove.Create;
-  M.UnitHS := U.FUnitHS;
-  M.Target := Target;
-  M.MoveType := MoveType;
-  M.Ability := Ability;
-  M.Spell := Spell;
-  M.X := X;
-  M.Y := Y;
-  M.Value := Value;
-  Moves.Add(M);
+  Move := TaiMove.Create;
+  Move.UnitHS := U.FUnitHS;
+  Move.Target := Target;
+  Move.MoveType := MoveType;
+  Move.Ability := Ability;
+  Move.Spell := Spell;
+  Move.X := X;
+  Move.Y := Y;
+  Move.Value := Value;
+  Moves.Add(Move);
 end;
 
 function TCAI.tcDVtoDEV(DV1, DV2: Integer; Source, Target: TCombatObject): Integer;
@@ -971,7 +971,7 @@ begin
 end;
 
 procedure TCAI.EvalAll(var Value: Integer; List: TList; Ignore: TCombatObject;
-  Spell: Integer; U: TTacticalCombatUnit);
+  Spell: Integer; CombatUnit: TTacticalCombatUnit);
 var
   I: Integer;
   Target: TCombatObject;
@@ -980,25 +980,25 @@ begin
   for I := 0 to List.Count - 1 do
     if TCombatObject(List[I]) <> Ignore then begin
       Target := TCombatObject(List[I]);
-      AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(U, Target, DV);
+      AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(CombatUnit, Target, DV);
       if DV.SourceDamage > 0 then
         case Spell of
           $66:
             if Target.GetSide <> FSide then
-              Value := Value - tcDVtoDEV(DV.SourceDamage, 0, U, Target)
-            else Value := Value + tcDVtoDEV(DV.SourceDamage, 0, U, Target);
+              Value := Value - tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, Target)
+            else Value := Value + tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, Target);
         else
           if Target.GetSide <> FSide then
-            Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, Target),
+            Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, Target),
               Target.GetHits, Target.GetHitPoints)
-          else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, Target),
+          else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, Target),
               Target.GetHits, Target.GetHitPoints);
         end;
     end;
 end;
 
 procedure TCAI.EvalHex(Ignore: TCombatObject; Ability, Spell, X, Y: Integer; var Value: Integer;
-  HitWalls, Friendly: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject);
+  HitWalls, Friendly: Boolean; CombatUnit: TTacticalCombatUnit; IgnoreWall: TObject);
 var
   HS: TTacticalCombatUnitHS;
   Wall: TCityWall;
@@ -1007,34 +1007,34 @@ begin
   HS := TTacticalCombatUnitHS(AoWCombatMap.MapContainer.MapLevels[0].
     Field[X, Y].FindOwnedChild($220104));
   if (HS <> nil) and (HS.FUnit <> Ignore) and
-    (Friendly or (HS.FUnit.GetSide <> U.GetSide)) then begin
+    (Friendly or (HS.FUnit.GetSide <> CombatUnit.GetSide)) then begin
     if Ability = $34 then
-      AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(U, HS.FUnit, DV)
+      AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(CombatUnit, HS.FUnit, DV)
     else if AbilTypes[Ability] = fxTouch then
-      AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(U, HS.FUnit, DV)
-    else AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(U, HS.FUnit, DV);
+      AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(CombatUnit, HS.FUnit, DV)
+    else AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(CombatUnit, HS.FUnit, DV);
     if Ability = $41 then DV.TargetDamage := 0;
     if DV.SourceDamage > 0 then begin
       case Ability of
         $34: begin
         case Spell of
           $6A:
-            if HS.FUnit.GetSide <> U.GetSide then
-              Value := Value + tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit)
-            else Value := Value - tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit);
+            if HS.FUnit.GetSide <> CombatUnit.GetSide then
+              Value := Value + tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit)
+            else Value := Value - tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit);
         else
-          if HS.FUnit.GetSide <> U.GetSide then
-            Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit),
+          if HS.FUnit.GetSide <> CombatUnit.GetSide then
+            Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit),
               HS.FUnit.GetHits, HS.FUnit.GetHitPoints)
-          else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit),
+          else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit),
               HS.FUnit.GetHits, HS.FUnit.GetHitPoints);
         end;
       end;
       else
-        if HS.FUnit.GetSide <> U.GetSide then
-          Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit),
+        if HS.FUnit.GetSide <> CombatUnit.GetSide then
+          Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit),
             HS.FUnit.GetHits, HS.FUnit.GetHitPoints)
-        else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, HS.FUnit),
+        else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, HS.FUnit),
             HS.FUnit.GetHits, HS.FUnit.GetHitPoints);
       end;
     end;
@@ -1047,16 +1047,16 @@ begin
       (Wall <> nil) and ((Ignore = nil) or not (Ignore is TCombatWall) or
       ((Ignore is TCombatWall) and (IgnoreWall <> Wall))) then begin
       if Ability = $34 then
-        AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(U, AoWCombatMap.FCombat.FCombatData.FWall, DV)
+        AoWHSSet.FSpellControl.GetSpell(Spell).tcGetDamageValueEx(CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall, DV)
       else if AbilTypes[Ability] = fxTouch then
-        AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(U, AoWCombatMap.FCombat.FCombatData.FWall, DV)
-      else AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(U, AoWCombatMap.FCombat.FCombatData.FWall, DV);
+        AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall, DV)
+      else AoWHSSet.FAbilityControl.GetAbility(Ability).tcGetDamageValueEx(CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall, DV);
       if Ability = $41 then DV.TargetDamage := 0;
       if DV.SourceDamage > 0 then
-        if U.GetSide = csAttacker then
-          Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, AoWCombatMap.FCombat.FCombatData.FWall),
+        if CombatUnit.GetSide = csAttacker then
+          Value := Value + MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall),
             WallMaxHP[Wall.FWallType - 1], Wall.FHitPoints)
-        else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, U, AoWCombatMap.FCombat.FCombatData.FWall),
+        else Value := Value - MultDEV(tcDVtoDEV(DV.SourceDamage, 0, CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall),
             WallMaxHP[Wall.FWallType - 1], Wall.FHitPoints);
     end;
   end;
@@ -1065,21 +1065,21 @@ end;
 procedure TCAI.EvalArea(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X, Y: Integer;
   HitWalls, IncludeCenter, Friendly: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject);
 var
-  I, X1, Y1: Integer;
+  I, Xhx, Yhx: Integer;
 begin
   for I := 0 to 6 do begin
-    CenterHNtoHX(X, Y, I, X1, Y1);
-    if IncludeCenter or (U.FUnitHS.GetXhx <> X1) or (U.FUnitHS.GetYhx <> Y1) then
-      EvalHex(Ignore, Ability, Spell, X1, Y1, Value, HitWalls, Friendly, U, IgnoreWall);
+    CenterHNtoHX(X, Y, I, Xhx, Yhx);
+    if IncludeCenter or (U.FUnitHS.GetXhx <> Xhx) or (U.FUnitHS.GetYhx <> Yhx) then
+      EvalHex(Ignore, Ability, Spell, Xhx, Yhx, Value, HitWalls, Friendly, U, IgnoreWall);
   end;
 end;
 
-function TCAI.EvalPath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X1, Y1, X2, Y2: Integer;
-  HitWalls: Boolean; U: TTacticalCombatUnit; IgnoreWall: TObject): Integer;
+function TCAI.EvalPath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, SourceX, SourceY, TargetX, TargetY: Integer;
+  HitWalls: Boolean; CombatUnit: TTacticalCombatUnit; IgnoreWall: TObject): Integer;
 var
   Path: TXYZList;
   Obstacles: TList;
-  I, X, Y, V, Total, Original, Chance: Integer;
+  I, X, Y, HexValue, Total, Original, Chance: Integer;
   FX: TfxType;
 begin
   if Ability = $34 then FX := SpellTypes[Spell] else FX := AbilTypes[Ability];
@@ -1089,19 +1089,19 @@ begin
         Path := TXYZList.Create;
         Obstacles := TList.Create;
         if FX = fxBreath then
-          MakeRangedPath(U.GetSide, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, False, Path, Obstacles)
-        else MakeAbilPath(U.GetSide, Ability, Spell, X1, Y1, X2, Y2, Path, Obstacles);
+          MakeRangedPath(CombatUnit.GetSide, 50, 20, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, False, Path, Obstacles)
+        else MakeAbilPath(CombatUnit.GetSide, Ability, Spell, SourceX, SourceY, TargetX, TargetY, Path, Obstacles);
         Total := 0;
         Original := Value;
         Chance := 100;
         for I := 0 to Obstacles.Count - 1 do begin
           HPtoHX(Path[TROb(Obstacles[I]).PathIndex].X, Path[TROb(Obstacles[I]).PathIndex].Y, X, Y);
-          V := 0;
-          EvalHex(Ignore, Ability, Spell, X, Y, V, HitWalls, True, U, IgnoreWall);
+          HexValue := 0;
+          EvalHex(Ignore, Ability, Spell, X, Y, HexValue, HitWalls, True, CombatUnit, IgnoreWall);
           try
-            Total := Total + (V * Chance div 100) * TROb(Obstacles[I]).Chance div 100;
+            Total := Total + (HexValue * Chance div 100) * TROb(Obstacles[I]).Chance div 100;
           except
-            Total := Total + TROb(Obstacles[I]).Chance * (V div 100 * Chance div 100);
+            Total := Total + TROb(Obstacles[I]).Chance * (HexValue div 100 * Chance div 100);
           end;
           Chance := (100 - TROb(Obstacles[I]).Chance) * Chance div 100;
         end;
@@ -1120,22 +1120,22 @@ begin
   end;
 end;
 
-function TCAI.EvalBreath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, X1, Y1, X2, Y2: Integer;
-  U: TTacticalCombatUnit): Integer;
+function TCAI.EvalBreath(var Value: Integer; Ignore: TCombatObject; Ability, Spell, SourceX, SourceY, TargetX, TargetY: Integer;
+  CombatUnit: TTacticalCombatUnit): Integer;
 var
-  I, V, X, Y: Integer;
+  I, HexValue, X, Y: Integer;
 begin
-  Result := EvalPath(Value, Ignore, Ability, Spell, U.FUnitHS.GetXhx,
-    U.FUnitHS.GetYhx, X2, Y2, False, U, nil);
+  Result := EvalPath(Value, Ignore, Ability, Spell, CombatUnit.FUnitHS.GetXhx,
+    CombatUnit.FUnitHS.GetYhx, TargetX, TargetY, False, CombatUnit, nil);
   for I := 0 to 11 do begin
-    V := 0;
-    CenterHNtoHX(X1, Y1, BreathHN[BreathDir[dHXtoHN(X1, Y1, X2, Y2)] * 12 + I - 12], X, Y);
-    EvalHex(Ignore, Ability, Spell, X, Y, V, True, True, U, nil);
-    if V <> 0 then
-      EvalPath(V, Ignore, Ability, Spell, U.FUnitHS.GetXhx, U.FUnitHS.GetYhx,
-        X, Y, False, U, nil);
-    Value := Value + V;
-    Result := Result - V;
+    HexValue := 0;
+    CenterHNtoHX(SourceX, SourceY, BreathHN[BreathDir[dHXtoHN(SourceX, SourceY, TargetX, TargetY)] * 12 + I - 12], X, Y);
+    EvalHex(Ignore, Ability, Spell, X, Y, HexValue, True, True, CombatUnit, nil);
+    if HexValue <> 0 then
+      EvalPath(HexValue, Ignore, Ability, Spell, CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx,
+        X, Y, False, CombatUnit, nil);
+    Value := Value + HexValue;
+    Result := Result - HexValue;
   end;
 end;
 
@@ -1622,7 +1622,7 @@ procedure TCAI.EvalBattle;
 var
   I, J, K, L, N, Value: Integer;
   Move, OtherMove: TaiMove;
-  U, Target: TTacticalCombatUnit;
+  CombatUnit, Target: TTacticalCombatUnit;
   Settings: TCombatMoveControlSettings;
   Moved, Found, Visible: Boolean;
   Abilities: TList;
@@ -1683,13 +1683,13 @@ begin
           not AoWCombatMap.FCombat.FCombatData.FWallBreached;
         FMinMoves := 100;
         for I := 0 to Units.Count - 1 do begin
-          U := Units[I];
-          U.FCanFlee := FSide = csAttacker;
-          if U.GetMoves < FMinMoves then FMinMoves := U.GetMoves;
+          CombatUnit := Units[I];
+          CombatUnit.FCanFlee := FSide = csAttacker;
+          if CombatUnit.GetMoves < FMinMoves then FMinMoves := CombatUnit.GetMoves;
           for J := 0 to Enemies.Count - 1 do begin
             Target := Enemies[J];
-            if not FIgnoreWalls and (Target.GetSide <> U.GetSide) then begin
-              K := dHXtoRad(U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx);
+            if not FIgnoreWalls and (Target.GetSide <> CombatUnit.GetSide) then begin
+              K := dHXtoRad(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx);
               for L := 22 to 169 do
                 if Target.GetAbilityEnabled(L) then
                   if (L = $34) and (Target.FUnit is THero) then begin
@@ -1699,11 +1699,11 @@ begin
                         THero(Target.FUnit).CanCastSpellInstantly(N, AoWHSSet.FSpellControl.GetSpell(N).FBaseManaCost, Reason) then begin
                         AoWHSSet.FSpellControl.GetSpell(N).GetCombatInfo(Target.FUnit, SpellInfo);
                         if (cttEnemy in SpellInfo.TargetTypes) and ((K <= SpellInfo.Range) or (SpellInfo.Range = -1)) then begin
-                          Value := AoWHSSet.FSpellControl.GetSpell(N).tcGetDamageValue(Target, U);
+                          Value := AoWHSSet.FSpellControl.GetSpell(N).tcGetDamageValue(Target, CombatUnit);
                           if Value > 0 then
                             if SpellTypes[N] in [fxArrow, fxRock, fxComet, fxBreath, fxCometBall, fxRay] then begin
-                              EvalPath(Value, U, L, N, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx,
-                                U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, False, Target, nil);
+                              EvalPath(Value, CombatUnit, L, N, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx,
+                                CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, False, Target, nil);
                               if Value > 0 then FIgnoreWalls := True;
                             end else FIgnoreWalls := True;
                         end;
@@ -1715,11 +1715,11 @@ begin
                       else if AoWHSSet.FAbilityControl.GetAbility(L).GetCombatMode(Target.FUnit) = cmMediumRange then N := 8
                       else N := 4;
                       if K <= N then begin
-                        Value := AoWHSSet.FAbilityControl.GetAbility(L).tcGetDamageValue(Target, U);
+                        Value := AoWHSSet.FAbilityControl.GetAbility(L).tcGetDamageValue(Target, CombatUnit);
                         if Value > 0 then
                           if AbilTypes[L] in [fxArrow, fxRock, fxComet, fxBreath, fxCometBall, fxRay] then begin
-                            EvalPath(Value, U, L, 0, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx,
-                              U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, False, Target, nil);
+                            EvalPath(Value, CombatUnit, L, 0, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx,
+                              CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, False, Target, nil);
                             if Value > 0 then FIgnoreWalls := True;
                           end else FIgnoreWalls := True;
                       end;
@@ -1734,19 +1734,19 @@ begin
       except MessageBox(0, 'Error during Create Unit List', 'Error - TCAI', 0); end;
       1: try
         while (FUnitIndex < Units.Count) and (FUnitLimit < 1) do begin
-          U := Units[FUnitIndex];
-          if not U.GetLocked then begin
+          CombatUnit := Units[FUnitIndex];
+          if not CombatUnit.GetLocked then begin
             Abilities := TList.Create;
             try
             for J := 0 to 169 do
-              if U.GetAbilityEnabled(J) then begin
+              if CombatUnit.GetAbilityEnabled(J) then begin
                 case J of 1, $24, $42, $75: FFlee := False; end;
-                if (J = $34) and (U.FUnit is THero) then begin
+                if (J = $34) and (CombatUnit.FUnit is THero) then begin
                   for K := 0 to 130 do
-                    if (U.FUnit.FPlayer > 0) and (SpellTypes[K] <> fxNone) and
-                      (AoWHSMap.FPlayers.GetPlayers(U.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
-                      THero(U.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
-                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(U.FUnit, SpellInfo);
+                    if (CombatUnit.FUnit.FPlayer > 0) and (SpellTypes[K] <> fxNone) and
+                      (AoWHSMap.FPlayers.GetPlayers(CombatUnit.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
+                      THero(CombatUnit.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
+                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(CombatUnit.FUnit, SpellInfo);
                       if cttEnemy in SpellInfo.TargetTypes then begin
                         Abilities.Add(TTCAbility.Create);
                         TTCAbility(Abilities[Abilities.Count - 1]).Ability := J;
@@ -1754,42 +1754,42 @@ begin
                       end;
                     end;
                 end else if AbilTypes[J] <> fxNone then begin
-                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(U.FUnit, AIInfo);
+                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(CombatUnit.FUnit, AIInfo);
                   if Byte(AIInfo.TargetTypes) and 2 <> 0 then begin
                     Abilities.Add(TTCAbility.Create);
                     TTCAbility(Abilities[Abilities.Count - 1]).Ability := J;
                   end;
                 end;
               end;
-            except MessageBox(0, 'Error during Eval Enemies', PChar(Pointer('Error - TCAI ' + U.FUnit.GetName)), 0); end;
+            except MessageBox(0, 'Error during Eval Enemies', PChar(Pointer('Error - TCAI ' + CombatUnit.FUnit.GetName)), 0); end;
             Settings := TCombatMoveControlSettings.Create(nil);
-            if U.FMovePoints > 0 then begin
-              Settings.SetSourcePos(U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, 0);
-              Settings.FArmyHS := U.FUnitHS;
+            if CombatUnit.FMovePoints > 0 then begin
+              Settings.SetSourcePos(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, 0);
+              Settings.FArmyHS := CombatUnit.FUnitHS;
               Settings.FMoveFlags := [mmMelee, mmaiMove, mmaiWall];
-              U.FUnit.CreateMovePointTable(Settings.FMovePointTable);
-              Settings.FPlayer := U.GetPlayer;
+              CombatUnit.FUnit.CreateMovePointTable(Settings.FMovePointTable);
+              Settings.FPlayer := CombatUnit.GetPlayer;
               Settings.FMovePointsMax := 200;
               AoWCombatMap.FMoveControl.ProcessMove(Settings);
             end;
-            if (Abilities.Count > 0) or (MeleeDamageTypes(U) <> []) then
+            if (Abilities.Count > 0) or (MeleeDamageTypes(CombatUnit) <> []) then
               for J := 0 to Enemies.Count - 1 do begin
                 Target := Enemies[J];
-                if not (U.FUnit is THero) or (FHeroMoves = 0) then
+                if not (CombatUnit.FUnit is THero) or (FHeroMoves = 0) then
                   CheckUnit(Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx, Target.GetHitPoints, Target.GetHits,
-                    Settings, U, Target, Abilities, nil);
+                    Settings, CombatUnit, Target, Abilities, nil);
               end;
             for I := 0 to Abilities.Count - 1 do TObject(Abilities[I]).Free;
             Abilities.Clear;
             try
             for J := 22 to 169 do
-              if U.GetAbilityEnabled(J) then begin
-                if (J = $34) and (U.FUnit is THero) then begin
+              if CombatUnit.GetAbilityEnabled(J) then begin
+                if (J = $34) and (CombatUnit.FUnit is THero) then begin
                   for K := 0 to 130 do
                     if (SpellTypes[K] <> fxNone) and
-                      (AoWHSMap.FPlayers.GetPlayers(U.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
-                      THero(U.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
-                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(U.FUnit, SpellInfo);
+                      (AoWHSMap.FPlayers.GetPlayers(CombatUnit.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
+                      THero(CombatUnit.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
+                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(CombatUnit.FUnit, SpellInfo);
                       if cttFriend in SpellInfo.TargetTypes then begin
                         Abilities.Add(TTCAbility.Create);
                         TTCAbility(Abilities[Abilities.Count - 1]).Ability := J;
@@ -1797,20 +1797,20 @@ begin
                       end;
                     end;
                 end else if AbilTypes[J] <> fxNone then begin
-                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(U.FUnit, AIInfo);
+                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(CombatUnit.FUnit, AIInfo);
                   if Byte(AIInfo.TargetTypes) and 1 <> 0 then begin
                     Abilities.Add(TTCAbility.Create);
                     TTCAbility(Abilities[Abilities.Count - 1]).Ability := J;
                   end;
                 end;
               end;
-            except MessageBox(0, 'Error during Eval Friends', PChar(Pointer('Error - TCAI ' + U.FUnit.GetName)), 0); end;
+            except MessageBox(0, 'Error during Eval Friends', PChar(Pointer('Error - TCAI ' + CombatUnit.FUnit.GetName)), 0); end;
             if Abilities.Count > 0 then
               for J := 0 to Units.Count - 1 do begin
                 Target := Units[J];
-                if not (U.FUnit is THero) or (FHeroMoves = 0) then
+                if not (CombatUnit.FUnit is THero) or (FHeroMoves = 0) then
                   CheckUnit(Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx, Target.GetHitPoints, Target.GetHits,
-                    Settings, U, Target, Abilities, nil);
+                    Settings, CombatUnit, Target, Abilities, nil);
               end;
             Settings.Free;
             for I := 0 to Abilities.Count - 1 do TObject(Abilities[I]).Free;
@@ -1844,19 +1844,19 @@ begin
       except MessageBox(0, 'Error during Create Move List', 'Error - TCAI', 0); end;
       2: try
         while (FUnitIndex < Units.Count) and (FUnitLimit < 1) do begin
-          U := Units[FUnitIndex];
-          if not U.GetLocked then begin
+          CombatUnit := Units[FUnitIndex];
+          if not CombatUnit.GetLocked then begin
             Abilities := TList.Create;
             for J := 0 to 169 do
-              if U.GetAbilityEnabled(J) then begin
+              if CombatUnit.GetAbilityEnabled(J) then begin
                 case J of 1, $24, $42, $75: FFlee := False; end;
-                if (J = $34) and (U.FUnit is THero) then begin
-                  if U.FUnit.FPlayer > 0 then
+                if (J = $34) and (CombatUnit.FUnit is THero) then begin
+                  if CombatUnit.FUnit.FPlayer > 0 then
                   for K := 0 to 130 do
                     if (SpellTypes[K] <> fxNone) and
-                      (AoWHSMap.FPlayers.GetPlayers(U.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
-                      THero(U.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
-                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(U.FUnit, SpellInfo);
+                      (AoWHSMap.FPlayers.GetPlayers(CombatUnit.FUnit.FPlayer).FMagicControl.FSpells.IndexOf(K) <> -1) and
+                      THero(CombatUnit.FUnit).CanCastSpellInstantly(K, AoWHSSet.FSpellControl.GetSpell(K).FBaseManaCost, Reason) then begin
+                      AoWHSSet.FSpellControl.GetSpell(K).GetCombatInfo(CombatUnit.FUnit, SpellInfo);
                       if dtWall in SpellInfo.DamageTypes then begin
                         FFlee := False;
                         Abilities.Add(TTCAbility.Create);
@@ -1865,7 +1865,7 @@ begin
                       end;
                     end;
                 end else if AbilTypes[J] <> fxNone then begin
-                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(U.FUnit, AIInfo);
+                  AoWHSSet.FAbilityControl.GetAbility(J).GetCombatInfo(CombatUnit.FUnit, AIInfo);
                   if dtWall in AIInfo.DamageTypes then begin
                     FFlee := False;
                     Abilities.Add(TTCAbility.Create);
@@ -1875,28 +1875,28 @@ begin
               end;
             if Abilities.Count > 0 then begin
               Settings := TCombatMoveControlSettings.Create(nil);
-            if U.FMovePoints > 0 then begin
-              Settings.SetSourcePos(U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, 0);
-              Settings.FArmyHS := U.FUnitHS;
+            if CombatUnit.FMovePoints > 0 then begin
+              Settings.SetSourcePos(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, 0);
+              Settings.FArmyHS := CombatUnit.FUnitHS;
               Settings.FMoveFlags := [mmMelee, mmaiMove, mmaiWall];
-              if U.GetAbilityEnabled($41) or U.GetAbilityEnabled($75) then Settings.FMoveFlags := Settings.FMoveFlags + [mmWallCrushing];
-              U.FUnit.CreateMovePointTable(Settings.FMovePointTable);
-              Settings.FPlayer := U.GetPlayer;
+              if CombatUnit.GetAbilityEnabled($41) or CombatUnit.GetAbilityEnabled($75) then Settings.FMoveFlags := Settings.FMoveFlags + [mmWallCrushing];
+              CombatUnit.FUnit.CreateMovePointTable(Settings.FMovePointTable);
+              Settings.FPlayer := CombatUnit.GetPlayer;
               Settings.FMovePointsMax := 200;
               AoWCombatMap.FMoveControl.ProcessMove(Settings);
             end;
               for J := 0 to Walls.Count - 1 do begin
                 Wall := Walls[J];
-                if not (U.FUnit is THero) or (FHeroMoves = 0) then
+                if not (CombatUnit.FUnit is THero) or (FHeroMoves = 0) then
                   CheckUnit(Wall.GetXhx, Wall.GetYhx, Wall.FHitPoints, WallMaxHP[Wall.FWallType - 1] * 2,
-                    Settings, U, AoWCombatMap.FCombat.FCombatData.FWall, Abilities, Wall);
+                    Settings, CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall, Abilities, Wall);
               end;
               if Walls.Count = 0 then begin
                 L := 100;
                 Wall := nil;
                 for J := 0 to AoWCombatMap.FWalls.Count - 1 do begin
                   N := dHXtoRad(TCityWall(AoWCombatMap.FWalls[J]).GetXhx, TCityWall(AoWCombatMap.FWalls[J]).GetYhx,
-                    U.FUnitHS.GetXhx, U.FUnitHS.GetYhx);
+                    CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx);
                   if (TCityWall(AoWCombatMap.FWalls[J]).FHitPoints > 0) and (N < L) then begin
                     Wall := AoWCombatMap.FWalls[J];
                     L := N;
@@ -1904,7 +1904,7 @@ begin
                 end;
                 if Wall <> nil then
                   CheckUnit(Wall.GetXhx, Wall.GetYhx, Wall.FHitPoints * 2, WallMaxHP[Wall.FWallType - 1],
-                    Settings, U, AoWCombatMap.FCombat.FCombatData.FWall, Abilities, Wall);
+                    Settings, CombatUnit, AoWCombatMap.FCombat.FCombatData.FWall, Abilities, Wall);
               end;
               Settings.Free;
             for I := 0 to Abilities.Count - 1 do TObject(Abilities[I]).Free;
@@ -1953,47 +1953,47 @@ begin
       except MessageBox(0, 'Error during Build Group Bonuses', 'Error - TCAI', 0); end;
       4: try
         for I := 0 to Units.Count - 1 do begin
-          U := Units[I];
-          if (U.FUnit is THero) and (FHeroMoves = 0) and (U.FMovePoints > 0) then begin
-            K := UnitSafe(U, U.FUnitHS.GetXhx, U.FUnitHS.GetYhx);
+          CombatUnit := Units[I];
+          if (CombatUnit.FUnit is THero) and (FHeroMoves = 0) and (CombatUnit.FMovePoints > 0) then begin
+            K := UnitSafe(CombatUnit, CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx);
             Value := K;
             N := -1;
             for J := 0 to Units.Count - 1 do begin
               Target := Units[J];
-              if U <> Target then begin
-                L := UnitSafe(U, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx);
+              if CombatUnit <> Target then begin
+                L := UnitSafe(CombatUnit, Target.FUnitHS.GetXhx, Target.FUnitHS.GetYhx);
                 if L > K then begin N := J; K := L; end;
               end;
             end;
             if K > Value then begin
               Settings := TCombatMoveControlSettings.Create(nil);
-              Settings.SetSourcePos(U.FUnitHS.GetXhx, U.FUnitHS.GetXhx, 0); { Original uses X for both coordinates. }
+              Settings.SetSourcePos(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetXhx, 0); { Original uses X for both coordinates. }
               Settings.SetDestinationPos(TTacticalCombatUnit(Units[N]).FUnitHS.GetXhx,
                 TTacticalCombatUnit(Units[N]).FUnitHS.GetYhx, 0);
-              Settings.FArmyHS := U.FUnitHS;
+              Settings.FArmyHS := CombatUnit.FUnitHS;
               Settings.FMoveFlags := [mmMelee, mmaiMove, mmaiWall];
-              U.FUnit.CreateMovePointTable(Settings.FMovePointTable);
-              Settings.FPlayer := U.GetPlayer;
+              CombatUnit.FUnit.CreateMovePointTable(Settings.FMovePointTable);
+              Settings.FPlayer := CombatUnit.GetPlayer;
               AoWCombatMap.FMoveControl.ProcessMove(Settings);
               if Settings.FPath.Count > 2 then begin
                 Settings.FPath.Delete(0);
-                CreateMove(aiMove, Settings.FPath[0].X, Settings.FPath[0].Y, K, 0, 0, U, nil);
+                CreateMove(aiMove, Settings.FPath[0].X, Settings.FPath[0].Y, K, 0, 0, CombatUnit, nil);
               end;
               Settings.Free;
-            end else if FSide = csAttacker then U.FCanFlee := True;
+            end else if FSide = csAttacker then CombatUnit.FCanFlee := True;
           end;
         end;
         if FSide = csAttacker then
           for I := 0 to Units.Count - 1 do begin
-            U := Units[I];
-            if (not (U.FUnit is THero) or (FHeroMoves = 0) or ((U.FUnit is THero) and (Units.Count = 1))) and
-              U.GetEnabled and not U.GetLocked and (U.FMovePoints > 0) and (FFlee or U.FCanFlee) then
+            CombatUnit := Units[I];
+            if (not (CombatUnit.FUnit is THero) or (FHeroMoves = 0) or ((CombatUnit.FUnit is THero) and (Units.Count = 1))) and
+              CombatUnit.GetEnabled and not CombatUnit.GetLocked and (CombatUnit.FMovePoints > 0) and (FFlee or CombatUnit.FCanFlee) then
               for J := 0 to AoWCombatMap.FFleeLocations.Count - 1 do
                 CreateMove(aiMove, THexagonSprite(AoWCombatMap.FFleeLocations[J]).GetXhx,
                   THexagonSprite(AoWCombatMap.FFleeLocations[J]).GetYhx,
                   110000000 - dHXtoRad(THexagonSprite(AoWCombatMap.FFleeLocations[J]).GetXhx,
-                    THexagonSprite(AoWCombatMap.FFleeLocations[J]).GetYhx, U.FUnitHS.GetXhx, U.FUnitHS.GetYhx) * 10,
-                  0, 0, U, nil);
+                    THexagonSprite(AoWCombatMap.FFleeLocations[J]).GetYhx, CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx) * 10,
+                  0, 0, CombatUnit, nil);
           end;
         I := 0;
         while I < Moves.Count do begin
@@ -2288,7 +2288,7 @@ end;
 
 procedure TAoWCombatMap.NewTurn(Player: Shortint);
 var
-  U: TTacticalCombatUnit;
+  CombatUnit: TTacticalCombatUnit;
   I: Integer;
   Msg: TEMsg;
 begin
@@ -2310,17 +2310,17 @@ begin
       SetSeatedCombatPlayer(FCurrentCombatPlayer);
       if FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX = 0 then
       begin
-        U := GetNextUnit(nil, True, True);
-        if U <> nil then
+        CombatUnit := GetNextUnit(nil, True, True);
+        if CombatUnit <> nil then
         begin
-          FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX := U.FUnitHS.GetXhx;
-          FPlayers.GetPlayers(FCurrentCombatPlayer).FLastY := U.FUnitHS.GetYhx;
+          FPlayers.GetPlayers(FCurrentCombatPlayer).FLastX := CombatUnit.FUnitHS.GetXhx;
+          FPlayers.GetPlayers(FCurrentCombatPlayer).FLastY := CombatUnit.FUnitHS.GetYhx;
           if FExplorationEnabled then
             for I := 0 to FPlayers.GetCount - 1 do
               if FCurrentCombatPlayer <> I then
               begin
-                FPlayers.GetPlayers(I).FLastX := U.FUnitHS.GetXhx;
-                FPlayers.GetPlayers(I).FLastY := U.FUnitHS.GetYhx;
+                FPlayers.GetPlayers(I).FLastX := CombatUnit.FUnitHS.GetXhx;
+                FPlayers.GetPlayers(I).FLastY := CombatUnit.FUnitHS.GetYhx;
               end;
         end;
       end;
@@ -2378,20 +2378,20 @@ begin
     Result := Result and FPlayers.GetPlayers(I).FEndTurn;
 end;
 
-function TAoWCombatMap.GetNextUnit(U: TTacticalCombatUnit; AllUnits, Forward: Boolean): TTacticalCombatUnit;
+function TAoWCombatMap.GetNextUnit(CombatUnit: TTacticalCombatUnit; AllUnits, Forward: Boolean): TTacticalCombatUnit;
 var
   Index, I, Start, Step: Integer;
 begin
-  if (U <> nil) and not U.GetEnabled then U := nil;
-  Result := U;
+  if (CombatUnit <> nil) and not CombatUnit.GetEnabled then CombatUnit := nil;
+  Result := CombatUnit;
   if Forward then Step := 1 else Step := -1;
   with FCombat do begin
     Index := 0;
     I := 0;
     Start := 0;
-    if U <> nil then
+    if CombatUnit <> nil then
       while I < FCombatData.GetCount do begin
-        if FCombatData.GetObjects(I) = U then begin
+        if FCombatData.GetObjects(I) = CombatUnit then begin
           Index := I + Step;
           Start := I;
           I := FCombatData.GetCount;
@@ -2409,7 +2409,7 @@ begin
       end;
       Index := Index + Step;
     end;
-    if Result = U then begin
+    if Result = CombatUnit then begin
       if Forward then Index := 0 else Index := FCombatData.GetCount - 1;
       while (Index <> Start) and (Index > -1) and (Index < FCombatData.GetCount) do begin
         if (FCombatData.GetObjects(Index) <> nil) and
@@ -2496,17 +2496,17 @@ end;
 
 procedure TAoWCombatMap.SelectNextUnit(Forward: Boolean);
 var
-  U: TTacticalCombatUnit;
+  CombatUnit: TTacticalCombatUnit;
   X, Y: Integer;
 begin
   if FSeatedCombatPlayer = FCurrentCombatPlayer then begin
-    U := GetNextUnit(FPlayers.GetPlayers(FSeatedCombatPlayer).FLastUnit, False, Forward);
-    if U <> nil then
-      if FUnitSelection.GetTCUnitHS <> U.FUnitHS then begin
-        FPlayers.GetPlayers(FSeatedCombatPlayer).FLastUnit := U;
-        CenterViewTo(U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, 0);
+    CombatUnit := GetNextUnit(FPlayers.GetPlayers(FSeatedCombatPlayer).FLastUnit, False, Forward);
+    if CombatUnit <> nil then
+      if FUnitSelection.GetTCUnitHS <> CombatUnit.FUnitHS then begin
+        FPlayers.GetPlayers(FSeatedCombatPlayer).FLastUnit := CombatUnit;
+        CenterViewTo(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, 0);
         Selection.UnselectLocation;
-        HXtoHP(U.FUnitHS.GetXhx, U.FUnitHS.GetYhx, X, Y);
+        HXtoHP(CombatUnit.FUnitHS.GetXhx, CombatUnit.FUnitHS.GetYhx, X, Y);
         Selection.SelectLocation(X, Y, 0);
       end;
   end;
@@ -2609,10 +2609,10 @@ begin
   if SupportCombatMode([cmLongRange]) then Result := Result - 200;
 end;
 
-procedure TTacticalCombatUnit.NewTurn(A1: Byte);
+procedure TTacticalCombatUnit.NewTurn(CombatPlayerIndex: Byte);
 begin
-  inherited NewTurn(A1);
-  if (A1 = Byte(FCombatPlayer)) and GetEnabled then FMovePoints := GetMoves;
+  inherited NewTurn(CombatPlayerIndex);
+  if (CombatPlayerIndex = Byte(FCombatPlayer)) and GetEnabled then FMovePoints := GetMoves;
 end;
 
 procedure TTacticalCombatUnit.MovedTo(OldField, NewField: TAoWMapField; MoveCost: Integer);
@@ -2626,11 +2626,11 @@ end;
 procedure TTacticalCombatUnit.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin inherited MsgProc(Msg, Sender); end;
 
-procedure TCombatMoveControl.ProcessMove(A1: TMoveControlSettings);
+procedure TCombatMoveControl.ProcessMove(Settings: TMoveControlSettings);
 begin
-  FUnitHS := TTacticalCombatUnitHS(A1.FArmyHS);
-  FMoveFlags := TCombatMoveControlSettings(A1).FMoveFlags;
-  inherited ProcessMove(A1);
+  FUnitHS := TTacticalCombatUnitHS(Settings.FArmyHS);
+  FMoveFlags := TCombatMoveControlSettings(Settings).FMoveFlags;
+  inherited ProcessMove(Settings);
 end;
 
 constructor TCombatUnitSelectionControl.Create;
@@ -2657,18 +2657,18 @@ end;
 function TCombatUnitSelectionControl.CreateMCS: TMoveControlSettings;
 begin Result := TCombatMoveControlSettings.Create(nil); end;
 
-function TCombatUnitSelectionControl.AddUnit(U: TTacticalCombatUnitHS): Integer;
+function TCombatUnitSelectionControl.AddUnit(UnitHS: TTacticalCombatUnitHS): Integer;
 begin
-  Result := AddMoveObject(U);
-  FMoveSettingsList.GetMoveSettings(Result).FMovePoints := U.FUnit.FMovePoints;
-  FMoveSettingsList.GetMoveSettings(Result).FMoves := U.FUnit.GetMoves;
+  Result := AddMoveObject(UnitHS);
+  FMoveSettingsList.GetMoveSettings(Result).FMovePoints := UnitHS.FUnit.FMovePoints;
+  FMoveSettingsList.GetMoveSettings(Result).FMoves := UnitHS.FUnit.GetMoves;
 end;
 
-procedure TCombatUnitSelectionControl.SetCurrentMove(A1: Integer);
+procedure TCombatUnitSelectionControl.SetCurrentMove(MoveIndex: Integer);
 begin
   if (FCurrentMove <> -1) and (GetTCUnitHS <> nil) then
     AoWCombatMap.Selection.TriggerDeselectEvent(GetTCUnitHS);
-  inherited SetCurrentMove(A1);
+  inherited SetCurrentMove(MoveIndex);
   if (FCurrentMove <> -1) and (GetTCUnitHS <> nil) then
     AoWCombatMap.Selection.TriggerSelectEvent(GetTCUnitHS);
 end;
@@ -2688,15 +2688,15 @@ begin
 end;
 
 procedure TCombatUnitSelectionControl.RectangleSelectEvent(Sender: TObject);
-var I, X, Y, X1, Y1, X2, Y2, PX, PY: Integer;
+var I, X, Y, LeftXhx, TopYhx, RightXhx, BottomYhx, PX, PY: Integer;
     UnitHS: TTacticalCombatUnitHS; Field: TMapField; Level: TMapLevel; Units: TList; R: TRect;
 begin
   Units := TList.Create;
   R := TAbstractAoWHSMapMouse(Sender).FSelectionRectangle;
   Level := AoWCombatMap.MapContainer.MapLevels[AoWCombatMap.ViewL];
-  HPtoHX(R.Left, R.Top, X1, Y1); HPtoHX(R.Right, R.Bottom, X2, Y2);
-  for X := X1 - 1 to X2 + 1 do
-    for Y := Y1 - 1 to Y2 + 1 do begin
+  HPtoHX(R.Left, R.Top, LeftXhx, TopYhx); HPtoHX(R.Right, R.Bottom, RightXhx, BottomYhx);
+  for X := LeftXhx - 1 to RightXhx + 1 do
+    for Y := TopYhx - 1 to BottomYhx + 1 do begin
       HXtoHP(X, Y, PX, PY); Inc(PX, 16); Inc(PY, 8);
       if (X >= 0) and (X < Level.Width) and (Y > 0) and (Y < Level.Height) and
         (PX >= R.Left) and (PX < R.Right) and (PY >= R.Top) and (PY < R.Bottom) then begin
@@ -2872,7 +2872,7 @@ var
   EffectType: TfxType;
   I, X, Y: Integer;
   Direction: Integer;
-  A, B: Integer;
+  Index, OtherIndex: Integer;
 
   function AllPathsValid: Boolean;
   var I: Integer;
@@ -2895,15 +2895,15 @@ begin
       if not AoWCombatMap.FExplorationEnabled or TAoWMapField(AoWCombatMap.MapContainer.GetField(AoWCombatMap.Mouse.Xhx,
           AoWCombatMap.Mouse.Yhx, AoWCombatMap.ViewL)).GetExplored(AoWCombatMap.FSeatedPlayer) then begin
           for I := 0 to FMoveSettingsList.GetCount - 1 do FMoveSettingsList.GetMoveSettings(I).FPath.Clear;
-      for A := 0 to FMoveSettingsList.GetCount - 1 do
-        for B := A + 1 to FMoveSettingsList.GetCount - 1 do
+      for Index := 0 to FMoveSettingsList.GetCount - 1 do
+        for OtherIndex := Index + 1 to FMoveSettingsList.GetCount - 1 do
           if dHXtoRad(AoWCombatMap.Mouse.Xhx, AoWCombatMap.Mouse.Yhx,
-            THexagonSprite(FMoveSettingsList.GetMoveSettings(B).FMoveObject).GetXhx,
-            THexagonSprite(FMoveSettingsList.GetMoveSettings(B).FMoveObject).GetYhx) <
+            THexagonSprite(FMoveSettingsList.GetMoveSettings(OtherIndex).FMoveObject).GetXhx,
+            THexagonSprite(FMoveSettingsList.GetMoveSettings(OtherIndex).FMoveObject).GetYhx) <
             dHXtoRad(AoWCombatMap.Mouse.Xhx, AoWCombatMap.Mouse.Yhx,
-            THexagonSprite(FMoveSettingsList.GetMoveSettings(A).FMoveObject).GetXhx,
-            THexagonSprite(FMoveSettingsList.GetMoveSettings(A).FMoveObject).GetYhx) then
-            FMoveSettingsList.FChildren.Exchange(A, B);
+            THexagonSprite(FMoveSettingsList.GetMoveSettings(Index).FMoveObject).GetXhx,
+            THexagonSprite(FMoveSettingsList.GetMoveSettings(Index).FMoveObject).GetYhx) then
+            FMoveSettingsList.FChildren.Exchange(Index, OtherIndex);
       if TTacticalCombatUnitHS(FMoveSettingsList.GetMoveSettings(0).FMoveObject).FUnit.GetLocked then FMoveSettingsList.GetMoveSettings(0).FPath.Clear
       else
         CalculateMovePath(0, AoWCombatMap.Mouse.Xhx, AoWCombatMap.Mouse.Yhx, AoWCombatMap.ViewL);
@@ -3210,14 +3210,14 @@ begin
   FPathInvalid := [mmMelee];
 end;
 
-procedure TCombatUnitSelectionControl.SetTCUnitHS(U: TTacticalCombatUnitHS);
+procedure TCombatUnitSelectionControl.SetTCUnitHS(UnitHS: TTacticalCombatUnitHS);
 begin
-  if GetTCUnitHS <> U then
+  if GetTCUnitHS <> UnitHS then
     if FMoveSettingsList.GetCount <= 1 then begin
       Clear;
-      if (U <> nil) and (U.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) then begin
+      if (UnitHS <> nil) and (UnitHS.FUnit.GetPlayer = AoWCombatMap.FSeatedPlayer) then begin
         ActivateMoveSelection;
-        AddUnit(U);
+        AddUnit(UnitHS);
         SetCurrentMove(0);
         Update;
       end else DeactivateMoveSelection;
@@ -3235,10 +3235,10 @@ begin
   inherited Unselect;
 end;
 
-procedure TCombatUnitSelectionControl.Select(U: TTacticalCombatUnitHS);
+procedure TCombatUnitSelectionControl.Select(UnitHS: TTacticalCombatUnitHS);
 begin
   AoWCombatMap.Selection.UnselectLocation;
-  if U <> nil then AoWCombatMap.Selection.SelectLocationHS(U);
+  if UnitHS <> nil then AoWCombatMap.Selection.SelectLocationHS(UnitHS);
 end;
 
 procedure TCombatUnitSelectionControl.DeactivateRangedPath;
@@ -3249,7 +3249,7 @@ begin
   end;
 end;
 
-function TTacticalCombatUnit.ExecuteDamage(A1: Integer): Integer;
+function TTacticalCombatUnit.ExecuteDamage(Damage: Integer): Integer;
 var
   Corpse: TCCorpseHS;
   Sequence: TImageSequence;
@@ -3263,9 +3263,9 @@ var
       Blood: TCBloodHS;
   begin
     if GetEnabled and (FUnitHS <> nil) and (FUnit.GetBloodType <> btNone) then begin
-      if (A1 >= GetHitPoints) and (GetAbilityEnabled($83) or (FDeathMethod = dmExplode)) then
+      if (Damage >= GetHitPoints) and (GetAbilityEnabled($83) or (FDeathMethod = dmExplode)) then
         Count := Random(5) + 10
-      else Count := Random(A1 + 7) - 4;
+      else Count := Random(Damage + 7) - 4;
       while Count > 0 do begin
         Direction := Random(12);
         if Direction > 6 then Direction := 0;
@@ -3285,7 +3285,7 @@ var
 
 begin
   MakeBlood;
-  Result := inherited ExecuteDamage(A1);
+  Result := inherited ExecuteDamage(Damage);
   if not GetEnabled then begin
     if FUnitHS <> nil then begin
       if GetAbilityEnabled($83) then begin
@@ -4480,7 +4480,7 @@ procedure TRndTacHsm.PlaceCombatUnits;
 var
   Position, I, J, Temp: Integer;
   Units: TList;
-  U, Other: TTacticalCombatUnit;
+  CombatUnit, Other: TTacticalCombatUnit;
   Direction: Integer;
   Used: array[0..7] of Boolean;
   ItemHS: TCItemHS;
@@ -4495,25 +4495,25 @@ begin
         if AoWCombatMap.FCombat.FCombatData.GetObjects(I).GetEnabled then
           if AoWCombatMap.FCombat.FCombatData.GetObjects(I).FPosition shr 4 = Position then begin
             Units.Add(AoWCombatMap.FCombat.FCombatData.GetObjects(I));
-            U := TTacticalCombatUnit(Units[Units.Count - 1]);
-            U.FPositionIndex := U.FPosition and $F;
-            U.FPositionGroup := U.FPosition shr 4;
-            if U.FPositionGroup = 7 then U.FPositionGroup := 1;
-            if U.FPositionGroup = 0 then FHomePosition := 0;
+            CombatUnit := TTacticalCombatUnit(Units[Units.Count - 1]);
+            CombatUnit.FPositionIndex := CombatUnit.FPosition and $F;
+            CombatUnit.FPositionGroup := CombatUnit.FPosition shr 4;
+            if CombatUnit.FPositionGroup = 7 then CombatUnit.FPositionGroup := 1;
+            if CombatUnit.FPositionGroup = 0 then FHomePosition := 0;
             if FHomePosition = -1 then
-              if U.GetSide = csDefender then
+              if CombatUnit.GetSide = csDefender then
                 if AoWHSMap.MapContainer.MapLevels[AoWCombatMap.FCombat.FCombatData.FL].Field[
                   AoWCombatMap.FCombat.FCombatData.FX, AoWCombatMap.FCombat.FCombatData.FY].FindNoneTransparentHS(TCity) <> nil then;
-            if (FHomePosition > 0) and (U.FPositionGroup = FHomePosition) then U.FPositionGroup := 0;
-            AoWCombatMap.FPositionStatus[U.FPositionGroup] := Byte(U.GetSide);
+            if (FHomePosition > 0) and (CombatUnit.FPositionGroup = FHomePosition) then CombatUnit.FPositionGroup := 0;
+            AoWCombatMap.FPositionStatus[CombatUnit.FPositionGroup] := Byte(CombatUnit.GetSide);
           end;
     for I := 0 to Units.Count - 1 do begin
-      U := TTacticalCombatUnit(Units[I]);
+      CombatUnit := TTacticalCombatUnit(Units[I]);
       for J := I + 1 to Units.Count - 1 do begin
         Other := TTacticalCombatUnit(Units[J]);
-        if U.GetPosValue < Other.GetPosValue then begin
-          Temp := U.FPositionIndex;
-          U.FPositionIndex := Other.FPositionIndex;
+        if CombatUnit.GetPosValue < Other.GetPosValue then begin
+          Temp := CombatUnit.FPositionIndex;
+          CombatUnit.FPositionIndex := Other.FPositionIndex;
           Other.FPositionIndex := Temp;
         end;
       end;
@@ -4625,50 +4625,50 @@ begin
 end;
 
 procedure MakeAbilPath(Side: TCombatSideIndex; Ability, Spell: Smallint;
-  X1, Y1, X2, Y2: Smallint; var Path: TXYZList; var Obstacles: TList);
+  SourceX, SourceY, TargetX, TargetY: Smallint; var Path: TXYZList; var Obstacles: TList);
 var X, Y: Integer;
 begin
   case Ability of
-    $37: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-    $16, $18, $19: MakeRangedPath(Side, 50, 100, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-    $2C, $2D, $39, $3A, $7B: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+    $37: MakeRangedPath(Side, 25, 0, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
+    $16, $18, $19: MakeRangedPath(Side, 50, 100, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
+    $2C, $2D, $39, $3A, $7B: MakeRangedPath(Side, 50, 20, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
     $1E, $1F, $56..$5A: begin
       Path.Add(TXYZ.Create);
-      HXtoHP(X2, Y2, X, Y);
+      HXtoHP(TargetX, TargetY, X, Y);
       Path[0].X := X + 12;
       Path[0].Y := Y + 12;
       Obstacles.Clear;
     end;
     $34: begin
       case Spell of
-        $67: MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        $67: MakeRangedPath(Side, 25, 0, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
         $6B: begin
-          MakeRangedPath(Side, 25, 0, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+          MakeRangedPath(Side, 25, 0, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
           Obstacles.Clear;
         end;
-        $75: MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        $64: MakeRangedPath(Side, 50, 35, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
-        $77: MakeRangedPath(Side, 50, 20, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        $75: MakeRangedPath(Side, 50, 50, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
+        $64: MakeRangedPath(Side, 50, 35, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
+        $77: MakeRangedPath(Side, 50, 20, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
       else
         case SpellTypes[Spell] of
           fxBreath, fxEffect, fxScreenNS, fxScreenSwarm, fxGeyser, fxTremors,
           fxCloud, fxResurrect, fxFrostBeam, fxMindDecay, fxShockWave, fxSacFlame, fxWinds: begin
             Path.Add(TXYZ.Create);
-            HXtoHP(X2, Y2, X, Y);
+            HXtoHP(TargetX, TargetY, X, Y);
             Path[0].X := X + 12;
             Path[0].Y := Y + 12;
             Obstacles.Clear;
           end;
-        else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+        else MakeRangedPath(Side, 50, 50, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
         end;
       end;
     end;
-  else MakeRangedPath(Side, 50, 50, 50, X1, Y1, X2, Y2, 0, 0, True, Path, Obstacles);
+  else MakeRangedPath(Side, 50, 50, 50, SourceX, SourceY, TargetX, TargetY, 0, 0, True, Path, Obstacles);
   end;
 end;
 
 procedure MakeRangedPath(Side: TCombatSideIndex; Speed, Arc, UnusedHeight: Smallint;
-  X1, Y1, X2, Y2, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
+  SourceX, SourceY, TargetX, TargetY, OffsetX, OffsetY: Smallint; IncludeUnits: Boolean;
   var Path: TXYZList; var Obstacles: TList);
 var
   I, A, B, NX, NY, Steps: Integer;
@@ -4681,15 +4681,15 @@ var
 begin
   Path.Clear;
   Obstacles.Clear;
-  HXtoHP(X1, Y1, X, Y);
-  HXtoHP(X2, Y2, LastX, LastY);
+  HXtoHP(SourceX, SourceY, X, Y);
+  HXtoHP(TargetX, TargetY, LastX, LastY);
   Inc(X, 13);
   Inc(Y, 13);
   LastX := LastX + 13 + OffsetX;
   LastY := LastY + 13 + OffsetY;
   I := 0;
-  A := Abs(X2 - X1);
-  B := Abs(Y2 - Y1);
+  A := Abs(TargetX - SourceX);
+  B := Abs(TargetY - SourceY);
   Steps := (A + B) * 100 div Speed;
   if Steps < 2 then Steps := 2;
   while I <= Steps do begin
@@ -6553,24 +6553,24 @@ begin
   AoWEngine.RegisterEClasses([TAoWCombatMap, TAoWCombatMapLevel, TUnitPositionHS, TTacticalCombat]);
 end;
 
-function GetMeleeDirIndex(A1: Integer; A2: Integer; A3: Integer): Word;
+function GetMeleeDirIndex(X, DeltaX, DeltaY: Integer): Word;
 begin
   Result := 1;
-  case A3 of
-    -1: case A2 of -1: Result := 3; 0: Result := 4; 1: Result := 5; end;
-    0: case A2 of
-      -1: if A1 div 2 * 2 = A1 then Result := 3 else Result := 2;
-      1: if A1 div 2 * 2 = A1 then Result := 5 else Result := 6;
+  case DeltaY of
+    -1: case DeltaX of -1: Result := 3; 0: Result := 4; 1: Result := 5; end;
+    0: case DeltaX of
+      -1: if X div 2 * 2 = X then Result := 3 else Result := 2;
+      1: if X div 2 * 2 = X then Result := 5 else Result := 6;
     end;
-    1: case A2 of -1: Result := 2; 0: Result := 1; 1: Result := 6; end;
+    1: case DeltaX of -1: Result := 2; 0: Result := 1; 1: Result := 6; end;
   end;
 end;
-function GetRangedDirIndex(A1: Integer; A2: Integer): Word;
+function GetRangedDirIndex(DeltaX, DeltaY: Integer): Word;
 var Ratio: Integer;
 begin
-  if A1 = 0 then Result := 0
+  if DeltaX = 0 then Result := 0
   else begin
-    Ratio := Abs(A2 * 100 div A1);
+    Ratio := Abs(DeltaY * 100 div DeltaX);
     case Ratio of
       0..12: Result := 6;
       13..40: Result := 5;
@@ -6581,8 +6581,8 @@ begin
     else Result := 0;
     end;
   end;
-  if A2 > 0 then Result := 12 - Result;
-  if (A1 < 0) and (Result > 0) then Result := 24 - Result;
+  if DeltaY > 0 then Result := 12 - Result;
+  if (DeltaX < 0) and (Result > 0) then Result := 24 - Result;
 end;
 
 

@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   TPlayerConnectionFailure = (pcfNone, pcfTimeOut, pcfDisconnected, pcfOutOfSync);  { ot=1 }
   { TPlayerConnectionEventLog: size $2C; $28 reason, $29 disconnected player. VMT 5570CF20. }
   TPlayerConnectionEventLog = class(TMessageEventLog)
@@ -176,7 +176,7 @@
     the signed Flag byte of each location is its movement cost. }
   TMovepath = class(TXYLList)
   protected
-    { conflict: function PosToMovePoints(Index: Integer): Integer; }
+
     function GetMovePoints: Integer;
   public
     function MovePointsToPos(MovePoints: Integer): Integer;
@@ -190,9 +190,9 @@
   public
     FPath: TMovepath; { $08 }
     FPathMovePoints: Integer; { $0C }
-    { conflict: FMoveCost: Integer; }
+
     FMoveObject: TObject; { $10 }
-    { conflict: FMoveObject: THexagonSprite; }
+
     FMovePoints: Integer; { $14 }
     FMoves: Integer; { $18 }
     FPriority: Integer; { $1C }
@@ -212,7 +212,7 @@
     function GetMoveSettings(Index: Integer): TMoveSettings;
     function GetNoneValidMove: Integer;
     function IndexOfMoveObject(MoveObject: TObject): Integer;
-    { conflict: function IndexOfMoveObject(Obj: THexagonSprite): Integer; }
+
     procedure CalculateMovePositions(Validate: TValidateMovePositionProc);
   private FHashFit_h7WRZMOLS: THashFit; public property HashFit: THashFit read FHashFit_h7WRZMOLS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   TMoveSelectorStatus = set of (mssActivated, mssShowSelector); { ot=1 }
@@ -231,7 +231,7 @@
     procedure CalculateMovePath(Index: Integer; X, Y, L: Shortint); virtual; { $08 }
     procedure UpdateMoveCursor; virtual; { $00C }
     function CreateMCS: TMoveControlSettings; virtual; { $010 }
-    procedure SetCurrentMove(A1: Integer); virtual; { $014 }
+    procedure SetCurrentMove(MoveIndex: Integer); virtual; { $014 }
     procedure SelectPath(X, Y, L: Shortint); virtual; { $18 }
     procedure Unselect; virtual; { +01C }
     function ValidateSelection(Field: TAoWMapField): Boolean; virtual; { $20 }
@@ -242,6 +242,6 @@
     constructor Create;
     procedure Clear;
     function AddMoveObject(Obj: THexagonSprite): Integer;
-    procedure DeleteMoveObject(A1: Integer);
+    procedure DeleteMoveObject(Index: Integer);
     procedure DeleteMoves;
   private FHashFit_h7LUPUMTV: THashFit; public property HashFit: THashFit read FHashFit_h7LUPUMTV; end; { Name suffix fitted to the export hash: the original declaration is not known. }

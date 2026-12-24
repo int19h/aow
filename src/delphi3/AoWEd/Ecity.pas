@@ -1,7 +1,7 @@
 unit Ecity;
 
-{ Draft declarations of Ecity, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ Ecity, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   City controls at $230..$25C edit the inherited $20C map object. }
 
 {$R+,Q+}
@@ -58,7 +58,7 @@ class function TCityEditor.EditorClassID: Integer;
 begin Result := $20108; end;
 
 class procedure TCityEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TCityEditForm.vmt90(Obj, Done); end;
+begin TCityEditForm.CreateForm(Obj, Done); end;
 
 class procedure TCityEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

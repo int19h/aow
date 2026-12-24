@@ -20,14 +20,14 @@ type THashFit = record end;
   { AoWVScroll.TAOWScrollBar (instance size 380). Fields: +$114 FVanishWhenFull, +$118 FILIInc
     (the increment button: down or right), +$11C FILIDec (the decrement button), +$120 FILTBack
     (the background of a scroll bar), +$124 FILLBack (the background line of a slider), +$128
-    FILITab (an icon tab), +$12C FILLTab (a line tab), +$130 F130 (the length of the track the tab
-    moves in), +$134 F134 (the length of the tab), +$138 FMin, +$13C FMax, +$140 FSmallChange,
-    +$144 FLargeChange, +$148 FPosition, +$14C F14C (the number of positions, FMax - FMin + 1),
-    +$150 F150 (the updates the mouse button has been held; 0 when it is up), +$151 F151 (the part
+    FILITab (an icon tab), +$12C FILLTab (a line tab), +$130 FTrackLength (the length of the track the tab
+    moves in), +$134 FThumbLength (the length of the tab), +$138 FMin, +$13C FMax, +$140 FSmallChange,
+    +$144 FLargeChange, +$148 FPosition, +$14C FPositionCount (the number of positions, FMax - FMin + 1),
+    +$150 FHeldUpdateCount (the updates the mouse button has been held; 0 when it is up), +$151 FHeldPart (the part
     that was clicked: 1 the decrement button, 2 the track before the tab, 3 the track after it,
     4 the increment button, 5 the tab), +$152 FDelay (the updates before a held button repeats),
-    +$154 F154 (the position a click in the track pages to; the mouse offset into the tab while
-    the tab is dragged), +$158 FNumberVisible, +$15C F15C (unused), +$160 FScrollType, +$161
+    +$154 FTrackClickTarget (the position a click in the track pages to; the mouse offset into the tab while
+    the tab is dragged), +$158 FNumberVisible, +$15C FUnusedValue (unused), +$160 FScrollType, +$161
     FTabType, +$164 FILIndexIncUp, +$168 FILIndexIncDown, +$16C FILIndexDecUp, +$170
     FILIndexDecDown, +$174 FILIndexBack, +$178 FILIndexTab.
     VMT (new): SetILIUIndex, SetILIDIndex, SetILDUIndex, SetILDDIndex, SetILBIndex, SetILTIndex,
@@ -41,20 +41,20 @@ type THashFit = record end;
     FILLBack: TInterfaceIL;
     FILITab: TInterfaceIL;
     FILLTab: TInterfaceIL;
-    F130: Integer;
-    F134: Integer;
+    FTrackLength: Integer;
+    FThumbLength: Integer;
     FMin: Integer;
     FMax: Integer;
     FSmallChange: Integer;
     FLargeChange: Integer;
     FPosition: Integer;
-    F14C: Integer;
-    F150: Byte;
-    F151: Byte;
+    FPositionCount: Integer;
+    FHeldUpdateCount: Byte;
+    FHeldPart: Byte;
     FDelay: Byte;
-    F154: Integer;
+    FTrackClickTarget: Integer;
     FNumberVisible: Integer;
-    F15C: Integer;
+    FUnusedValue: Integer;
     FScrollType: TaowScrollType;
     FTabType: TaowTabType;
     FILIndexIncUp: Integer;
@@ -350,11 +350,11 @@ end;
   was clicked }
 procedure TAOWScrollBar.Update;
 begin
-  if FVisible and (F150 > 0) then
-    if F150 < FDelay then
-      Inc(F150)
+  if FVisible and (FHeldUpdateCount > 0) then
+    if FHeldUpdateCount < FDelay then
+      Inc(FHeldUpdateCount)
     else
-      case F151 of
+      case FHeldPart of
         1:
           begin
             FPosition := FPosition - FSmallChange;
@@ -376,10 +376,10 @@ begin
         2:
           begin
             FPosition := FPosition - FLargeChange;
-            if F154 > FPosition then
+            if FTrackClickTarget > FPosition then
             begin
-              FPosition := F154;
-              F150 := 0;
+              FPosition := FTrackClickTarget;
+              FHeldUpdateCount := 0;
             end;
             FDrawn := False;
             if Assigned(FOnChange) then
@@ -388,10 +388,10 @@ begin
         3:
           begin
             FPosition := FPosition + FLargeChange;
-            if F154 + 1 < FPosition then
+            if FTrackClickTarget + 1 < FPosition then
             begin
-              FPosition := F154 + 1;
-              F150 := 0;
+              FPosition := FTrackClickTarget + 1;
+              FHeldUpdateCount := 0;
             end;
             FDrawn := False;
             if Assigned(FOnChange) then
@@ -407,38 +407,38 @@ end;
   proportional to the visible part of the range, but no shorter than its two end images }
 procedure TAOWVScrollBar.SetSize;
 begin
-  F14C := FMax - FMin + 1;
-  if F14C < FNumberVisible then
-    FNumberVisible := F14C;
+  FPositionCount := FMax - FMin + 1;
+  if FPositionCount < FNumberVisible then
+    FNumberVisible := FPositionCount;
   case FScrollType of
     stScroll:
       begin
         FWinWidth := FILTBack[FILIndexBack].Width;
         if FILIDec[FILIndexDecUp].Height + FILIInc[FILIndexIncUp].Height > FWinHeight then
           FWinHeight := FILIDec[FILIndexDecUp].Height + FILIInc[FILIndexIncUp].Height;
-        F130 := FWinHeight - FILIDec[FILIndexDecUp].Height - FILIInc[FILIndexIncUp].Height;
-        if F130 < 1 then
-          F130 := 1;
-        F134 := F130 * FNumberVisible div F14C;
+        FTrackLength := FWinHeight - FILIDec[FILIndexDecUp].Height - FILIInc[FILIndexIncUp].Height;
+        if FTrackLength < 1 then
+          FTrackLength := 1;
+        FThumbLength := FTrackLength * FNumberVisible div FPositionCount;
         case FTabType of
           ttIcon:
-            F134 := FILITab[FILIndexTab].Height;
+            FThumbLength := FILITab[FILIndexTab].Height;
           ttBar:
-            if F134 < FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height then
-              F134 := FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height;
+            if FThumbLength < FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height then
+              FThumbLength := FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height;
         end;
       end;
     stSlider:
       begin
         FWinWidth := FILLBack[FILIndexBack].Width;
-        F130 := FWinHeight;
-        F134 := F130 * FNumberVisible div F14C;
+        FTrackLength := FWinHeight;
+        FThumbLength := FTrackLength * FNumberVisible div FPositionCount;
         case FTabType of
           ttIcon:
-            F134 := FILITab[FILIndexTab].Height;
+            FThumbLength := FILITab[FILIndexTab].Height;
           ttBar:
-            if F134 < FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height then
-              F134 := FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height;
+            if FThumbLength < FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height then
+              FThumbLength := FILLTab[FILIndexTab].Height + FILLTab[FILIndexTab + 2].Height;
         end;
       end;
     stIncDec:
@@ -447,8 +447,8 @@ begin
         FWinHeight := FILIDec[FILIndexDecUp].Height + FILIInc[FILIndexIncUp].Height;
       end;
   end;
-  if FPosition + FNumberVisible > F14C then
-    FPosition := F14C - FNumberVisible;
+  if FPosition + FNumberVisible > FPositionCount then
+    FPosition := FPositionCount - FNumberVisible;
   inherited SetSize;
 end;
 
@@ -466,7 +466,7 @@ begin
       case FScrollType of
         stScroll:
           begin
-            if (F151 = 4) and (F150 > 0) then
+            if (FHeldPart = 4) and (FHeldUpdateCount > 0) then
               FILIInc.DrawILT(FILIndexIncDown, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop + FWinHeight - FILIInc[FILIndexIncDown].Height,
                 FWinWidth, FILIInc[FILIndexIncDown].Height), SurfDesc)
@@ -474,7 +474,7 @@ begin
               FILIInc.DrawILT(FILIndexIncUp, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop + FWinHeight - FILIInc[FILIndexIncDown].Height,
                 FWinWidth, FILIInc[FILIndexIncUp].Height), SurfDesc);
-            if (F151 = 1) and (F150 > 0) then
+            if (FHeldPart = 1) and (FHeldUpdateCount > 0) then
               FILIDec.DrawILT(FILIndexDecDown, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop, FWinWidth, FILIDec[FILIndexDecDown].Height),
                 SurfDesc)
@@ -484,40 +484,40 @@ begin
                 SurfDesc);
             FILTBack.DrawILT(FILIndexBack, Rect(FAOWWindow.FWinLeft + FWinLeft,
               FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height,
-              FILTBack[FILIndexBack].Width, F130), SurfDesc);
-            TabPos := F130 * FPosition div F14C;
-            if F134 + TabPos > F130 then
-              TabPos := F130 - F134;
+              FILTBack[FILIndexBack].Width, FTrackLength), SurfDesc);
+            TabPos := FTrackLength * FPosition div FPositionCount;
+            if FThumbLength + TabPos > FTrackLength then
+              TabPos := FTrackLength - FThumbLength;
             case FTabType of
               ttIcon:
                 FILITab.DrawILT(FILIndexTab, Rect(FAOWWindow.FWinLeft + FWinLeft,
                   FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height + TabPos,
-                  FWinWidth, F134), SurfDesc);
+                  FWinWidth, FThumbLength), SurfDesc);
               ttBar:
                 FILLTab.DrawILLv(FILIndexTab, Rect(FAOWWindow.FWinLeft + FWinLeft,
                   FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height + TabPos,
-                  FWinWidth, F134), SurfDesc);
+                  FWinWidth, FThumbLength), SurfDesc);
             end;
           end;
         stSlider:
           begin
             FILLBack.DrawILLv(FILIndexBack, Rect(FAOWWindow.FWinLeft + FWinLeft,
               FAOWWindow.FWinTop + FWinTop, FWinWidth, FWinHeight), SurfDesc);
-            TabPos := F130 * FPosition div F14C;
-            if F134 + TabPos > F130 then
-              TabPos := F130 - F134;
+            TabPos := FTrackLength * FPosition div FPositionCount;
+            if FThumbLength + TabPos > FTrackLength then
+              TabPos := FTrackLength - FThumbLength;
             case FTabType of
               ttIcon:
                 FILITab.DrawILT(FILIndexTab, Rect(FAOWWindow.FWinLeft + FWinLeft,
-                  FAOWWindow.FWinTop + FWinTop + TabPos, FWinWidth, F134), SurfDesc);
+                  FAOWWindow.FWinTop + FWinTop + TabPos, FWinWidth, FThumbLength), SurfDesc);
               ttBar:
                 FILLTab.DrawILLv(FILIndexTab, Rect(FAOWWindow.FWinLeft + FWinLeft,
-                  FAOWWindow.FWinTop + FWinTop + TabPos, FWinWidth, F134), SurfDesc);
+                  FAOWWindow.FWinTop + FWinTop + TabPos, FWinWidth, FThumbLength), SurfDesc);
             end;
           end;
         stIncDec:
           begin
-            if (F151 = 4) and (F150 > 0) then
+            if (FHeldPart = 4) and (FHeldUpdateCount > 0) then
               FILIInc.DrawILT(FILIndexIncDown, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop + FWinHeight - FILIInc[FILIndexIncDown].Height,
                 FWinWidth, FILIInc[FILIndexIncDown].Height), SurfDesc)
@@ -525,7 +525,7 @@ begin
               FILIInc.DrawILT(FILIndexIncUp, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop + FWinHeight - FILIInc[FILIndexIncDown].Height,
                 FWinWidth, FILIInc[FILIndexIncUp].Height), SurfDesc);
-            if (F151 = 1) and (F150 > 0) then
+            if (FHeldPart = 1) and (FHeldUpdateCount > 0) then
               FILIDec.DrawILT(FILIndexDecDown, Rect(FAOWWindow.FWinLeft + FWinLeft,
                 FAOWWindow.FWinTop + FWinTop, FWinWidth, FILIDec[FILIndexDecDown].Height),
                 SurfDesc)
@@ -544,7 +544,7 @@ begin
 end;
 
 { CheckMouseDown: a click on a button steps the position, a click in the track pages towards
-  the click, a click on the tab starts dragging it (F151 stays 5). The track before the tab ends
+  the click, a click on the tab starts dragging it (FHeldPart stays 5). The track before the tab ends
   at the height of the increment button (original) }
 procedure TAOWVScrollBar.CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -560,16 +560,16 @@ begin
     FHandled := True;
     if Button = mbLeft then
     begin
-      F150 := 1;
-      F151 := 5;
-      TabPos := F130 * FPosition div F14C;
-      if TabPos + F134 > F130 then
-        TabPos := F130 - F134;
+      FHeldUpdateCount := 1;
+      FHeldPart := 5;
+      TabPos := FTrackLength * FPosition div FPositionCount;
+      if TabPos + FThumbLength > FTrackLength then
+        TabPos := FTrackLength - FThumbLength;
       if FScrollType <> stSlider then
       begin
         if Y < FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height - 1 then
         begin
-          F151 := 1;
+          FHeldPart := 1;
           FPosition := FPosition - FSmallChange;
           if FMin > FPosition then
             FPosition := FMin;
@@ -579,7 +579,7 @@ begin
         end;
         if Y > FAOWWindow.FWinTop + FWinTop + FWinHeight - FILIInc[FILIndexIncUp].Height then
         begin
-          F151 := 4;
+          FHeldPart := 4;
           FPosition := FPosition + FSmallChange;
           if FMax + 1 - FNumberVisible < FPosition then
             FPosition := FMax + 1 - FNumberVisible;
@@ -588,16 +588,16 @@ begin
             FOnChange(Self);
         end;
       end;
-      if F151 = 5 then
+      if FHeldPart = 5 then
         case FScrollType of
           stScroll:
             begin
               if (Y > FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height) and
                 (Y < FAOWWindow.FWinTop + FWinTop + TabPos + FILIInc[FILIndexIncUp].Height) then
               begin
-                F154 := (Y - FAOWWindow.FWinTop - FWinTop - FILIDec[FILIndexDecUp].Height) *
-                  F14C div F130 + FMin;
-                F151 := 2;
+                FTrackClickTarget := (Y - FAOWWindow.FWinTop - FWinTop - FILIDec[FILIndexDecUp].Height) *
+                  FPositionCount div FTrackLength + FMin;
+                FHeldPart := 2;
                 FPosition := FPosition - FLargeChange;
                 if FMin > FPosition then
                   FPosition := FMin;
@@ -606,12 +606,12 @@ begin
                   FOnChange(Self);
               end;
               if (Y > FAOWWindow.FWinTop + FWinTop + FILIDec[FILIndexDecUp].Height + TabPos +
-                F134) and (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight -
+                FThumbLength) and (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight -
                 FILIInc[FILIndexIncUp].Height) then
               begin
-                F154 := (Y - FAOWWindow.FWinTop - FWinTop - FILIDec[FILIndexDecUp].Height) *
-                  F14C div F130 + FMin;
-                F151 := 3;
+                FTrackClickTarget := (Y - FAOWWindow.FWinTop - FWinTop - FILIDec[FILIndexDecUp].Height) *
+                  FPositionCount div FTrackLength + FMin;
+                FHeldPart := 3;
                 FPosition := FPosition + FLargeChange;
                 if FMax + 1 - FNumberVisible < FPosition then
                   FPosition := FMax + 1 - FNumberVisible;
@@ -619,16 +619,16 @@ begin
                 if Assigned(FOnChange) then
                   FOnChange(Self);
               end;
-              if F151 = 5 then
-                F154 := Y - TabPos;
+              if FHeldPart = 5 then
+                FTrackClickTarget := Y - TabPos;
             end;
           stSlider:
             begin
               if (Y > FAOWWindow.FWinTop + FWinTop) and
                 (Y < FAOWWindow.FWinTop + FWinTop + TabPos) then
               begin
-                F154 := (Y - FAOWWindow.FWinTop - FWinTop) * F14C div F130 + FMin;
-                F151 := 2;
+                FTrackClickTarget := (Y - FAOWWindow.FWinTop - FWinTop) * FPositionCount div FTrackLength + FMin;
+                FHeldPart := 2;
                 FPosition := FPosition - FLargeChange;
                 if FMin > FPosition then
                   FPosition := FMin;
@@ -636,11 +636,11 @@ begin
                 if Assigned(FOnChange) then
                   FOnChange(Self);
               end;
-              if (Y > FAOWWindow.FWinTop + FWinTop + TabPos + F134) and
+              if (Y > FAOWWindow.FWinTop + FWinTop + TabPos + FThumbLength) and
                 (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight) then
               begin
-                F154 := (Y - FAOWWindow.FWinTop - FWinTop) * F14C div F130 + FMin;
-                F151 := 3;
+                FTrackClickTarget := (Y - FAOWWindow.FWinTop - FWinTop) * FPositionCount div FTrackLength + FMin;
+                FHeldPart := 3;
                 FPosition := FPosition + FLargeChange;
                 if FMax + 1 - FNumberVisible < FPosition then
                   FPosition := FMax + 1 - FNumberVisible;
@@ -648,8 +648,8 @@ begin
                 if Assigned(FOnChange) then
                   FOnChange(Self);
               end;
-              if F151 = 5 then
-                F154 := Y - TabPos;
+              if FHeldPart = 5 then
+                FTrackClickTarget := Y - TabPos;
             end;
         end;
     end;
@@ -661,10 +661,10 @@ end;
 procedure TAOWVScrollBar.CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   FHandled := False;
-  if F151 <> 0 then
+  if FHeldPart <> 0 then
     FDrawn := False;
-  F150 := 0;
-  F151 := 0;
+  FHeldUpdateCount := 0;
+  FHeldPart := 0;
   if (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
     (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth) and
     (Y > FAOWWindow.FWinTop + FWinTop - 1) and
@@ -681,9 +681,9 @@ procedure TAOWVScrollBar.CheckMouseMove(Shift: TShiftState; X, Y: Integer);
 begin
   inherited CheckMouseMove(Shift, X, Y);
   FHandled := False;
-  if (F151 = 5) and (F150 > 0) then
+  if (FHeldPart = 5) and (FHeldUpdateCount > 0) then
   begin
-    FPosition := (Y - F154) * F14C div F130 + FMin;
+    FPosition := (Y - FTrackClickTarget) * FPositionCount div FTrackLength + FMin;
     if FPosition < FMin then
       FPosition := FMin;
     if FMax + 1 - FNumberVisible < FPosition then

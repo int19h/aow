@@ -1,8 +1,8 @@
 unit AoWCityJoinDlg;
 
-{ Draft declarations of AoWCityJoinDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWCityJoinDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -38,12 +38,12 @@ type
     FDone: TExecuteDoneEvent; { $84 }
     FEvent: TNegotiateRequestEventLog; { $8C }
     procedure FinishDialog; { 004373A8 }
-    published procedure AcceptBtnClick; public  { draft }
-    published procedure AttackBtnClick; public  { draft }
-    published procedure CancelBtnClick; public  { draft }
+    published procedure AcceptBtnClick; public
+    published procedure AttackBtnClick; public
+    published procedure CancelBtnClick; public
     published procedure DlgDrawBack(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure DlgHide; public  { draft }
-    published procedure CloseBtnClick; public  { draft }
+    published procedure DlgHide; public
+    published procedure CloseBtnClick; public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

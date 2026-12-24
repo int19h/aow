@@ -1,8 +1,8 @@
 unit AoWNewTurnDialog;
 
-{ Partly recovered AoWNewTurnDialog handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWNewTurnDialog, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -39,7 +39,7 @@ type
     published procedure NewTDlgMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure NewTDlgKeyPress(Sender: TObject; var Key: Char); public
     published procedure FaceFramePreDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure NewTDlgHide; public  { draft }
+    published procedure NewTDlgHide; public
   end;
 
 

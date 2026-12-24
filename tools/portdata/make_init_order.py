@@ -330,7 +330,7 @@ def source_index():
     index = defaultdict(list)
     for root in (D3SRC, bg.SOURCE):
         for path in root.rglob('*'):
-            if path.suffix.lower() == '.pas' and not {'obj', 'aliases', 'hosts'} & {p.lower() for p in path.parts}:
+            if path.suffix.lower() == '.pas' and not {'obj', 'aliases'} & {p.lower() for p in path.parts}:
                 index[path.stem.lower()].append(path)
     return index
 

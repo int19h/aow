@@ -1133,20 +1133,20 @@ begin
   Result := TStructureTE.Create(nil);
 end;
 
-procedure TStructure.SetupTE(A1: TStructureTE);
+procedure TStructure.SetupTE(Event: TStructureTE);
 begin
-  A1.Initialize(ClassID, GetXhx, GetYhx, GetLhx);
+  Event.Initialize(ClassID, GetXhx, GetYhx, GetLhx);
 end;
 
-function TStructure.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TStructure.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 var
   AUnit: TAbstractUnit;
 begin
-  if A1.FAction = -1 then
-    if ExecuteRaze(A1.FParam) then Result := erDone else Result := erDoneHalt
-  else if A1.FAction = -2 then
+  if Event.FAction = -1 then
+    if ExecuteRaze(Event.FParam) then Result := erDone else Result := erDoneHalt
+  else if Event.FAction = -2 then
   begin
-    AUnit := AoWHSMap.FUnitControl.FindUnit(A1.FParam);
+    AUnit := AoWHSMap.FUnitControl.FindUnit(Event.FParam);
     if (AUnit <> nil) and ExecuteRebuild(AUnit) then
     begin
       AUnit.Killed;
@@ -1486,7 +1486,7 @@ begin
   end;
 end;
 
-procedure TStructure.ArmyPlaced(A1: TArmyHS);
+procedure TStructure.ArmyPlaced(PlacedArmy: TArmyHS);
 begin end;
 
 procedure TStructure.ArmyRemoved(Army: TArmyHS);
@@ -2166,7 +2166,7 @@ begin
   else FFlagID := $3F;
 end;
 
-procedure TPlayerStructure.ArmyPlaced(A1: TArmyHS);
+procedure TPlayerStructure.ArmyPlaced(PlacedArmy: TArmyHS);
 begin UpdatePlayer; end;
 
 procedure TPlayerStructure.ArmyChanged(Army: TArmyHS);
@@ -3156,7 +3156,7 @@ end;
 
 { TStructureConstructionControl (instance size 8; no additional fields). }
 function TStructureConstructionControl.StructureResource(AUnit: TAbstractUnit): TStructureResource;
-{ conflict: function TStructureConstructionControl.StructureResource: TStructureResource; }
+
 begin Result := nil; end;
 
 function TStructureConstructionControl.ValidateLocation(AUnit: TAbstractUnit; var Reason: string): Boolean;
@@ -3192,10 +3192,10 @@ begin
   if not Result then Reason := TranslateRStr(CannotBuildOnCurrentLocationRStr);
 end;
 
-function TStructureConstructionControl.CanConstruct(A1: TAbstractUnit; var A2: string): Boolean;
+function TStructureConstructionControl.CanConstruct(AUnit: TAbstractUnit; var Reason: string): Boolean;
 begin
-  Result := ValidateLocation(A1, A2);
-  if Result then Result := inherited CanConstruct(A1, A2) and (StructureResource(A1) <> nil);
+  Result := ValidateLocation(AUnit, Reason);
+  if Result then Result := inherited CanConstruct(AUnit, Reason) and (StructureResource(AUnit) <> nil);
 end;
 
 function TStructureConstructionControl.Construct(AUnit: TAbstractUnit): Boolean;
@@ -3779,7 +3779,7 @@ begin
   end;
 end;
 procedure TTargetSelectionControl.ShowSelection(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-var I, DX, DY, X, Y, XS, YS: Integer;
+var I, DX, DY, X, Y, PixelX, PixelY: Integer;
 begin
   if (tsActivated in FStatus) and (FTargetX <> -1) and (tsVisible in FStatus) then
   begin
@@ -3790,24 +3790,24 @@ begin
       if FHNs[I] >= 0 then
       begin
         HNtoHP(I, DX, DY);
-        XS := X + DX;
-        YS := Y + DY;
+        PixelX := X + DX;
+        PixelY := Y + DY;
         if tmOwnerDraw in FTargetMode then
         begin
-          if Assigned(FOnShow) then FOnShow(Self, I, XS, YS, SurfaceDesc);
+          if Assigned(FOnShow) then FOnShow(Self, I, PixelX, PixelY, SurfaceDesc);
         end
-        else FImageLibrary.Get(FHNs[I]).Show(XS - 8, YS, SurfaceDesc);
+        else FImageLibrary.Get(FHNs[I]).Show(PixelX - 8, PixelY, SurfaceDesc);
       end;
   end;
 end;
-procedure TTargetSelectionControl.Initialize(A1: TObject);
+procedure TTargetSelectionControl.Initialize(Source: TObject);
 begin
   if FImageLibrary = nil then
     FImageLibrary := AoWHSSet.ImageLibraryManager.LinkToIL([icDisk], 'TARGHEX.ILB');
   if not (tsActivated in FStatus) then
   begin
     FHNs.Clear;
-    FSource := A1;
+    FSource := Source;
     FTargetMode := [tmFixedLevel];
   end
   else raise Exception.Create('please deactivate before initializing (TTargetSelectionControl)');
@@ -3988,8 +3988,8 @@ begin
   FMoveSettingsList.Clear;
   FCurrentMove := -1;
 end;
-procedure TMoveSelector.SetCurrentMove(A1: Integer);
-begin FCurrentMove := A1; end;
+procedure TMoveSelector.SetCurrentMove(MoveIndex: Integer);
+begin FCurrentMove := MoveIndex; end;
 procedure TMoveSelector.Unselect;
 begin Deactivate; Clear; end;
 function TMoveSelector.ValidateSelection(Field: TAoWMapField): Boolean;
@@ -4004,18 +4004,18 @@ begin
   Settings.SetOwner(FMoveSettingsList);
   Result := FMoveSettingsList.Count - 1;
 end;
-procedure TMoveSelector.DeleteMoveObject(A1: Integer);
+procedure TMoveSelector.DeleteMoveObject(Index: Integer);
 var Obj: TObject;
 begin
   if FCurrentMove <> -1 then
     Obj := FMoveSettingsList.GetMoveSettings(FCurrentMove).FMoveObject
   else Obj := nil;
-  TObject(FMoveSettingsList.FChildren.List^[A1]).Free;
+  TObject(FMoveSettingsList.FChildren.List^[Index]).Free;
   if Obj <> nil then
   begin
-    A1 := FMoveSettingsList.IndexOfMoveObject(Obj);
-    if A1 = -1 then SetCurrentMove(FMoveSettingsList.Count - 1)
-    else SetCurrentMove(A1);
+    Index := FMoveSettingsList.IndexOfMoveObject(Obj);
+    if Index = -1 then SetCurrentMove(FMoveSettingsList.Count - 1)
+    else SetCurrentMove(Index);
   end;
 end;
 procedure TMoveSelector.DeleteMoves;

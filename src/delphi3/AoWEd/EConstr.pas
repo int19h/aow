@@ -49,7 +49,7 @@ begin Result := $2034C; end;
 
 class procedure TPlayerConstructionEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TPlayerConstructionEditForm.vmt90(Obj, Done);
+  TPlayerConstructionEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TPlayerConstructionEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

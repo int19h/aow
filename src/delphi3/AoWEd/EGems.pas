@@ -1,7 +1,7 @@
 unit EGems;
 
-{ Draft declarations of EGems, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EGems, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TGemsEditForm $230 bytes, inherited $20C FMapObject. }
 
 {$R-,Q+}
@@ -53,7 +53,7 @@ begin Result := $203AE; end;
 
 class procedure TGemsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TGemsEditForm.vmt90(Obj, Done);
+  TGemsEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TGemsEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

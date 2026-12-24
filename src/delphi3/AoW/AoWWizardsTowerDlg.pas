@@ -1,8 +1,8 @@
 unit AoWWizardsTowerDlg;
 
-{ Draft declarations of AoWWizardsTowerDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWWizardsTowerDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -39,9 +39,9 @@ type
     FOnClose: TExecuteDoneEvent; { $88 }
     FEvent: TEnterWizardsTowerEventLog; { $90 }
     procedure ClearEvent;
-    published procedure CancelBtnClick; public  { draft }
-    published procedure BuyBtnClick; public  { draft }
-    published procedure DlgHide; public  { draft }
+    published procedure CancelBtnClick; public
+    published procedure BuyBtnClick; public
+    published procedure DlgHide; public
     published procedure SpellIcnDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;

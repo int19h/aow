@@ -1416,19 +1416,19 @@ begin
   inherited Create(AOwner);
   SetControlStyle([csSaveLoad, csFixedChild, csArrayMode]);
   SetNumberOfPlayers(2);
-  F_PlayerList_14 := Integer(TByteList.Create);
+  FLocalControlledPlayers := Integer(TByteList.Create);
   FLocalHumanPlayers := TByteList.Create;
   FActivePlayers := TByteList.Create;
-  FLocalPlayers := TByteList.Create;
+  FHumanPlayers := TByteList.Create;
 end;
 
 destructor TPlayerList.Destroy;
 begin
   inherited Destroy;
-  TByteList(F_PlayerList_14).Free;
+  TByteList(FLocalControlledPlayers).Free;
   FLocalHumanPlayers.Free;
   FActivePlayers.Free;
-  FLocalPlayers.Free;
+  FHumanPlayers.Free;
 end;
 
 function TPlayerList.GetDiplomaticRelationCount(Player: Shortint; Relations: TDiplomaticRelations): Integer;
@@ -1502,9 +1502,9 @@ var
 begin
   if AoWHSMap.FPlayerCommunicator.PCC <> nil then
   begin
-    TByteList(F_PlayerList_14).Clear;
+    TByteList(FLocalControlledPlayers).Clear;
     FLocalHumanPlayers.Clear;
-    FLocalPlayers.Clear;
+    FHumanPlayers.Clear;
     FActivePlayers.Clear;
     for I := 0 to FChildren.Count - 1 do
     begin
@@ -1514,10 +1514,10 @@ begin
         if (Player.FGameOverStatus <> goLost) and (I <> 0) then FActivePlayers.Add(I);
         if Player.GetLocal then
         begin
-          TByteList(F_PlayerList_14).Add(I);
+          TByteList(FLocalControlledPlayers).Add(I);
           if Player.FPlayerType = ptHuman then FLocalHumanPlayers.Add(I);
         end;
-        if Player.FPlayerType = ptHuman then FLocalPlayers.Add(I);
+        if Player.FPlayerType = ptHuman then FHumanPlayers.Add(I);
       end;
     end;
   end;

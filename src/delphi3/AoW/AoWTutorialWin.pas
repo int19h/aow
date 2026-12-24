@@ -1,8 +1,8 @@
 unit AoWTutorialWin;
 
-{ Draft declarations of AoWTutorialWin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWTutorialWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 

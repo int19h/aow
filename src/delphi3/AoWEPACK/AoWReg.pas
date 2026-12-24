@@ -1,7 +1,7 @@
 unit AoWReg;
 
-{ AoWReg registry settings from AoWEPACK.dpl, recovered against Delphi 3.02.
-  Remaining draft routines are marked below. }
+{ AoWReg registry settings from AoWEPACK.dpl, recovered against Delphi 3.02. }
+
 
 interface
 

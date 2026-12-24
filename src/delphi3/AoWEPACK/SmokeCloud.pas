@@ -1,7 +1,7 @@
 unit SmokeCloud;
 
-{ SmokeCloud of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ SmokeCloud of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -97,7 +97,7 @@ begin Result := $21244; end;
 
 function TSmokeCloudEnchantment.GetName: string;
 begin
-  { needs: the base GetName parameter is a hidden string result pointer. }
+
   Result := TCloudSpellFields(Pointer(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell($4A))^).Name;
 end;
 

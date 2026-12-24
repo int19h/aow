@@ -1,8 +1,8 @@
 unit AoWUnitWindow;
 
-{ Draft declarations of AoWUnitWindow, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWUnitWindow, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -149,7 +149,7 @@ type
     FGroundOffset: Integer; { $234 }
     FGroundCount: Integer; { $238 }
     FShowInfo: TP2UnitShowInfo; { $23C }
-    procedure ShowUnit; { draft; 00407DB8 }
+    procedure ShowUnit; { 00407DB8 }
     procedure UpdateGround(Offset: Integer);
     published procedure HelpClick(Sender: TObject); public
     published procedure T1AbilityLBChange(Sender: TObject); public
@@ -182,7 +182,7 @@ type
     published procedure AttackDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
     published procedure DefendDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
     published procedure RingLDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure DisbandBtnClick; public  { draft }
+    published procedure DisbandBtnClick; public
     published procedure T1AbilityLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure UnitWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
     published procedure PPrevClick; public
@@ -201,16 +201,16 @@ uses SysUtils, Engine, Sound, AoWTC, AoWWinGeneric, AoWIntStr, AOWDialogWin, AoW
 
 function CompareUnitAbilities(const S1, S2: string; O1, O2: TObject): Integer;
 var
-  A1, A2: TAbility;
-  V1, V2: Integer;
+  Ability1, Ability2: TAbility;
+  Priority1, Priority2: Integer;
 begin
-  A1 := AoWHSSet.FAbilityControl.GetAbility(Integer(O1));
-  A2 := AoWHSSet.FAbilityControl.GetAbility(Integer(O2));
-  if A1.GetEnabled(General.FSelectedUnit) and
-    (acAction in A1.GetControlType(General.FSelectedUnit)) then V1 := 10 else V1 := 0;
-  if A2.GetEnabled(General.FSelectedUnit) and
-    (acAction in A2.GetControlType(General.FSelectedUnit)) then V2 := 10 else V2 := 0;
-  Result := V2 - V1;
+  Ability1 := AoWHSSet.FAbilityControl.GetAbility(Integer(O1));
+  Ability2 := AoWHSSet.FAbilityControl.GetAbility(Integer(O2));
+  if Ability1.GetEnabled(General.FSelectedUnit) and
+    (acAction in Ability1.GetControlType(General.FSelectedUnit)) then Priority1 := 10 else Priority1 := 0;
+  if Ability2.GetEnabled(General.FSelectedUnit) and
+    (acAction in Ability2.GetControlType(General.FSelectedUnit)) then Priority2 := 10 else Priority2 := 0;
+  Result := Priority2 - Priority1;
   if Result = 0 then Result := CompareStr(S1, S2);
 end;
 

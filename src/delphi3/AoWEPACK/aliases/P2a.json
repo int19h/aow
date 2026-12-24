@@ -1,6 +1,6 @@
 {
-  "5578316c:257": "P2CompareUnits",
-  "55783298:40": "P2CompareUnitMoves",
-  "55785234:110": "P2CompareUnitIndexes",
+  "5578316c:257": "CompareUnits",
+  "55783298:40": "CompareUnitMoves",
+  "55785234:110": "CompareUnitIndexes",
   "FUN_5578e9e0": "PlaceIndependentArmy<TArmy.MakeIndependent"
 }

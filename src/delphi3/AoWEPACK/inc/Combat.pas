@@ -96,7 +96,7 @@ type
 
 
 
-  TP1AbilityKinds = set of 0..15;
+  TAbilityKindBits = set of 0..15;
 
 
 
@@ -288,7 +288,6 @@ type
 
 
 
-{ P2 recovery in original code order. }
 
 
 
@@ -298,7 +297,6 @@ type
 
 
 
-{ Use the P1 shared AoWHSSet at $558FA044. }
 
 
 
@@ -343,8 +341,10 @@ type
 
 
 
-  { Local VMT view while foreign draft result types remain undeclared.
-    Offsets proved by calls 5577F57C, 5577F599, 5577F5D1, 5577F60C, 5577F651. }
+
+
+
+
   { Damage-value record, five dwords at 5577F9FF..5577FA24. }
 
 
@@ -535,7 +535,7 @@ type
 
 
 
-type TP2ShortintPointer = ^Shortint;
+type PShortintValue = ^Shortint;
 
 
 
@@ -634,7 +634,7 @@ const
 
 const
   { One table per movement type; separate constants give the original's direct addressing. }
-  P2Move0: TMovePointTable = (
+  WalkingMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
     (4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
@@ -652,7 +652,7 @@ const
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move1: TMovePointTable = (
+  SwimmingMovePoints: TMovePointTable = (
     (4, -1, -1, -1, 4, -1, -1, 4, 4, -1, 4, -1, 8, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
@@ -670,7 +670,7 @@ const
     (4, -1, -1, -1, 4, -1, -1, 4, 4, -1, 4, -1, 8, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move2: TMovePointTable = (
+  FlyingMovePoints: TMovePointTable = (
     (4, -1, -1, -1, 4, -1, 4, 4, 4, 4, 4, -1, 4, 4, -1, -1),
     (4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1),
     (4, 8, 4, 4, 4, 4, -1, 4, 4, 4, 4, -1, 4, 4, -1, -1),
@@ -688,7 +688,7 @@ const
     (4, -1, -1, -1, 4, -1, 4, 4, 4, -1, 4, -1, 4, 4, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move3: TMovePointTable = (
+  ForestryMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
     (4, -1, 4, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
@@ -706,7 +706,7 @@ const
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move4: TMovePointTable = (
+  CaveCrawlingMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
     (4, -1, 6, 6, 4, 3, -1, 6, 3, -1, 4, -1, 8, -1, -1, -1),
@@ -724,7 +724,7 @@ const
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move5: TMovePointTable = (
+  MountaineeringMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1),
     (4, 8, 6, 4, 4, 3, -1, 4, 3, -1, 4, -1, 8, -1, -1, -1),
@@ -742,7 +742,7 @@ const
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move6: TMovePointTable = (
+  LavaCrossingMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
@@ -760,7 +760,7 @@ const
     (-1, -1, -1, -1, -1, -1, 3, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
   );
-  P2Move7: TMovePointTable = (
+  TunnelingMovePoints: TMovePointTable = (
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
     (-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1),
@@ -780,7 +780,7 @@ const
   );
 
 
-{ P3 combat implementation. }
+
 
 
 
@@ -794,36 +794,36 @@ const
 
 
 var
-  P3HitProbabilities: array[0..19] of Single;
+  HitProbabilities: array[0..19] of Single;
 
-{ P4 abilities and magic.
-  Adjustable, duration, multilevel, unit-enchantment, cosmetic-surgery, leadership,
-  strike, touch, invoke-death, healing and dispel-magic abilities and their combat
-  actions are recovered; healing token events and selectors are recovered.
-  Dispel-magic token events/selectors, spellcasting, ranged/bolt/breath/flame
-  attacks and command ability data/commanded abilities are recovered.
-  Command, dominate, charm, seduce, construction controls, spell-cast event logs,
-  unit-spell combat actions and unit-spell token events are recovered.
-  Unit spells, research/casting AI, enchantments and player-magic logs are recovered.
-  Player-magic control is recovered through GetNetPowerToResearch.
-  Player-magic control, its token event, global enchantments and their logs/list
-  and global-magic control and token events are recovered.
-  The base spell, spell events/control/list/casters and power sources are recovered.
-  Compatibility declarations preserve calls to other packages' draft APIs; these
-  adapters never create instances of their declaration-only views. }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 type
 
 
-  TUnitControlCallViewP4 = class(TUnitControl)
+  TUnitControlCallView = class(TUnitControl)
 
   end;
-  { P1's unmarked $FC field is still Integer. This local view changes no layout. }
-  TP4MapUnitControl = record
+
+  TMapUnitControlView = record
     Reserved: array[0..$FB] of Byte;
-    UnitControl: TUnitControlCallViewP4;
+    UnitControl: TUnitControlCallView;
   end;
-  PP4MapUnitControl = ^TP4MapUnitControl;
+  PMapUnitControlView = ^TMapUnitControlView;
 
 
 
@@ -853,9 +853,6 @@ type
 
 
 
-  { needs: P3 TCombatObject.GetAbilityOwner: TAbilityOwner at VMT $B8.
-    This declaration-only view preserves TEObject's slots through $48 and
-    the TCombatObject slots $4C..$B8; no instances are created. }
 
 
 
@@ -941,7 +938,10 @@ type
 
 
 
-{ P5: AI, diplomacy, campaign and turn movement. }
+
+
+
+
 
 
 
@@ -1083,23 +1083,23 @@ end;
 class function TCombatUnit.ClassID: Integer;
 begin Result := $202A1; end;
 
-procedure TCombatUnit.Setup(A1: Byte; A2: Byte; A3: TAbstractUnit; A4: Byte; A5: Byte);
+procedure TCombatUnit.Setup(ID, Side: Byte; AUnit: TAbstractUnit; Position, CombatPlayerIndex: Byte);
 begin
-  FID := A1;
-  FPosition := A4;
-  SetCombatPlayer(A5);
-  SetUnit(TAbstractUnit(A3));
+  FID := ID;
+  FPosition := Position;
+  SetCombatPlayer(CombatPlayerIndex);
+  SetUnit(TAbstractUnit(AUnit));
 end;
 
 function TCombatUnit.GetVisibilityRange: Integer;
 var
   Level: Integer;
-  U: TAbstractUnit;
+  AUnit: TAbstractUnit;
 begin
-  U := FUnit;
-  if U <> nil then
+  AUnit := FUnit;
+  if AUnit <> nil then
   begin
-    Level := TAbstractUnit(U).GetAbilityLevel($40);
+    Level := TAbstractUnit(AUnit).GetAbilityLevel($40);
     if Level <> 0 then
       Result := Level * 2 + 4
     else
@@ -1111,13 +1111,13 @@ begin
   else Result := 0;
 end;
 
-procedure TCombatUnit.NewTurn(A1: Byte);
+procedure TCombatUnit.NewTurn(CombatPlayerIndex: Byte);
 var
-  U: TAbstractUnit;
+  AUnit: TAbstractUnit;
 begin
-  inherited NewTurn(A1);
-  U := FUnit;
-  if U <> nil then U.TriggerNewCombatTurn(Self, A1);
+  inherited NewTurn(CombatPlayerIndex);
+  AUnit := FUnit;
+  if AUnit <> nil then AUnit.TriggerNewCombatTurn(Self, CombatPlayerIndex);
 end;
 
 procedure TCombatUnit.NewRound;
@@ -1125,11 +1125,11 @@ begin inherited NewRound; end;
 
 procedure TCombatUnit.CombatDone;
 var
-  U: TAbstractUnit;
+  AUnit: TAbstractUnit;
 begin
   inherited CombatDone;
-  U := FUnit;
-  if U <> nil then U.TriggerCombatDone(Self);
+  AUnit := FUnit;
+  if AUnit <> nil then AUnit.TriggerCombatDone(Self);
 end;
 
 function TCombatUnit.GetEnabled: Boolean;
@@ -1150,23 +1150,23 @@ end;
 function TCombatUnit.WallCombatFeatures: TWallCombatFeatures;
 begin Result := FWallCombatFeatures; end;
 
-function TCombatUnit.ExecuteDamageEffects(A1: TDamageTypes): TDamageTypes;
+function TCombatUnit.ExecuteDamageEffects(DamageTypes: TDamageTypes): TDamageTypes;
 begin
-  Result := FUnit.ExecuteCombatDamageEffects(TCombat(FCombat), A1);
+  Result := FUnit.ExecuteCombatDamageEffects(TCombat(FCombat), DamageTypes);
 end;
 
-function TCombatUnit.ExecuteDamageEffectsRole(A1: TDamageTypes): TDamageTypes;
+function TCombatUnit.ExecuteDamageEffectsRole(DamageTypes: TDamageTypes): TDamageTypes;
 begin
-  Result := FUnit.ExecuteDamageEffectsRole(A1);
+  Result := FUnit.ExecuteDamageEffectsRole(DamageTypes);
 end;
 
 procedure TCombatUnit.UpdateWallCombatFeatures;
-var U: TAbstractUnit;
+var AUnit: TAbstractUnit;
 begin
-  U := FUnit;
-  if (U <> nil) and not (csDestroyed in FStatus) then
+  AUnit := FUnit;
+  if (AUnit <> nil) and not (csDestroyed in FStatus) then
   begin
-    FWallCombatFeatures := U.GetWallCombatFeatures;
+    FWallCombatFeatures := AUnit.GetWallCombatFeatures;
     if FUnit.GetAbilityEnabled($34) and
       TSpellCastingAbility(AoWHSSet.FAbilityControl.GetAbility($34)).CanCastBreachWallSpell(FUnit) then
       FWallCombatFeatures := FWallCombatFeatures + [wcWallBreaching];
@@ -1174,9 +1174,9 @@ begin
   else FWallCombatFeatures := [];
 end;
 
-procedure TCombatUnit.Activate(A1: Integer);
+procedure TCombatUnit.Activate(Combat: Integer);
 begin
-  inherited Activate(A1);
+  inherited Activate(Combat);
   UpdateParty;
   UpdateWallCombatFeatures;
   UpdateUnitGFXResource;
@@ -1189,21 +1189,21 @@ begin
   ReleaseUnitGFXResource;
 end;
 
-procedure TCombatUnit.Initialize(A1: Integer);
+procedure TCombatUnit.Initialize(Combat: Integer);
 begin
-  inherited Initialize(A1);
+  inherited Initialize(Combat);
   if FUnit is TLeader then
-    TByteList(TCombatData(TCombat(A1).FCombatData).F_CombatData_28).Add(FCombatPlayer);
+    TByteList(TCombatData(TCombat(Combat).FCombatData).FInvolvedLeaders).Add(FCombatPlayer);
 end;
 
-procedure TCombatUnit.Finalize(A1: TFinalizeMode);
+procedure TCombatUnit.Finalize(Mode: TFinalizeMode);
 var Party: TCombatParty; Placed: TArmyHS;
 begin
-  A1 := A1; { The self-assignment only sets the register use. }
+  Mode := Mode; { The self-assignment only sets the register use. }
   if not (csDestroyed in FStatus) and not FUnit.GetAbilityEnabled($82) and
     not FUnit.GetAbilityEnabled($83) then
   begin
-    if A1 <> fmAll then
+    if Mode <> fmAll then
     begin
       if FPosition and $F <= 7 then
       begin
@@ -1213,11 +1213,11 @@ begin
         begin
           if AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGameOverStatus = goLost then
           begin
-            Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14,
+            Placed := FUnit.Place(Party.FX, Party.FY, Party.FL,
               0, [pmNeglectEmptyPlayerLocation]);
           end
           else
-            Placed := FUnit.Place(Party.F_CombatParty_0C, Party.F_CombatParty_10, Party.F_CombatParty_14,
+            Placed := FUnit.Place(Party.FX, Party.FY, Party.FL,
               GetPlayer, [pmNeglectEmptyPlayerLocation]);
           if Placed <> nil then Destroy;
         end;
@@ -1229,7 +1229,7 @@ begin
         Party := TCombatPartyList(TCombatData(TCombat(FCombat).FCombatData).FParties).GetParty(FPosition
           shr 4)
       else Party := nil;
-      if (Party = nil) or (Party.F_CombatParty_0C <> -1) then
+      if (Party = nil) or (Party.FX <> -1) then
       begin
         if AoWHSMap.FPlayers.GetPlayers(GetPlayer).FGameOverStatus = goLost then
           FUnit.Place(TCombatData(TCombat(FCombat).FCombatData).FX,
@@ -1250,9 +1250,9 @@ begin
   else Destroy;
 end;
 
-procedure TCombatUnit.PlaySFX(A1: Byte);
+procedure TCombatUnit.PlaySFX(Sound: Byte);
 begin
-  case A1 of
+  case Sound of
     0: AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FUnit.GetUnitGFXResourceIndex).FSFXLibraries[2].Play(0);
     1: AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FUnit.GetUnitGFXResourceIndex).FSFXLibraries[2].Play(1);
     2: AoWHSSet.FUnitGFXResources.GetUnitGFXResource(FUnit.GetUnitGFXResourceIndex).FSFXLibraries[3].Play(0);
@@ -1269,16 +1269,16 @@ begin Result := TAbstractUnit(FUnit).GetAlignment; end;
 function TCombatUnit.GetAbilityOwner: TAbilityOwner;
 begin Result := FUnit; end;
 
-function TCombatUnit.GetAbilityEnabled(A1: Integer): Boolean;
+function TCombatUnit.GetAbilityEnabled(AbilityID: Integer): Boolean;
 begin
-  if FUnit <> nil then Result := TAbstractUnit(FUnit).GetAbilityEnabled(A1) else Result := False;
+  if FUnit <> nil then Result := TAbstractUnit(FUnit).GetAbilityEnabled(AbilityID) else Result := False;
 end;
 
-procedure TCombatUnit.SetAbilityEnabled(A1: Integer; A2: Boolean);
-begin FUnit.SetAbSet(A1, Byte(A2)); end;
+procedure TCombatUnit.SetAbilityEnabled(AbilityID: Integer; Enabled: Boolean);
+begin FUnit.SetAbSet(AbilityID, Byte(Enabled)); end;
 
-function TCombatUnit.GetAbilityLevel(A1: Integer): Integer;
-begin Result := TAbstractUnit(FUnit).GetAbilityLevel(A1); end;
+function TCombatUnit.GetAbilityLevel(AbilityID: Integer): Integer;
+begin Result := TAbstractUnit(FUnit).GetAbilityLevel(AbilityID); end;
 
 function TCombatUnit.GetAbilityCount: Integer;
 begin
@@ -1299,24 +1299,24 @@ begin
   if FUnit <> nil then Result := FUnit.GetHitPoints else Result := 0;
 end;
 
-procedure TCombatUnit.SetHitPoints(A1: Byte);
+procedure TCombatUnit.SetHitPoints(HitPoints: Byte);
 { Direct nil guard. }
 begin
   { No cast temporary. }
-  if FUnit <> nil then FUnit.SetHitPoints(A1);
+  if FUnit <> nil then FUnit.SetHitPoints(HitPoints);
 end;
 
 procedure TCombatUnit.SetParty(Party: TCombatParty);
-var P: TCombatParty;
+var CurrentParty: TCombatParty;
 begin
   if Party <> FParty then
   begin
     if (FParty <> nil) and (FUnit <> nil) then FUnit.SetOwner(nil);
     Pointer(FParty) := Pointer(Party);
-    P := FParty;
-    if (P <> nil) and (FUnit <> nil) then
+    CurrentParty := FParty;
+    if (CurrentParty <> nil) and (FUnit <> nil) then
     begin
-      FUnit.SetOwner(TArmy(P.FArmy));
+      FUnit.SetOwner(TArmy(CurrentParty.FArmy));
       TArmy(FParty.FArmy).UpdateFormation;
     end;
   end;
@@ -1335,10 +1335,10 @@ begin
 end;
 
 procedure TCombatUnit.UpdateUnitGFXResource;
-var Index: Integer; U: TAbstractUnit;
+var Index: Integer; AUnit: TAbstractUnit;
 begin
-  U := FUnit;
-  if U <> nil then Index := U.GetUnitGFXResourceIndex else Index := -1;
+  AUnit := FUnit;
+  if AUnit <> nil then Index := AUnit.GetUnitGFXResourceIndex else Index := -1;
   if Index <> FUnitGFXResourceIndex then
   begin
     ReleaseUnitGFXResource;
@@ -1362,22 +1362,22 @@ begin
 end;
 
 procedure TCombatUnit.SetUnit(AUnit: TAbstractUnit);
-var U: TAbstractUnit; Party: TCombatParty;
+var PreviousUnit: TAbstractUnit; Party: TCombatParty;
 begin
-  U := FUnit;
-  if U <> AUnit then
+  PreviousUnit := FUnit;
+  if PreviousUnit <> AUnit then
   begin
-    if U <> nil then
+    if PreviousUnit <> nil then
     begin
       Party := FParty;
       if (Party <> nil) and (FUnit.Owner = TArmy(Party.FArmy)) then FUnit.SetOwner(nil);
       FUnit.Release;
     end;
     FUnit := AUnit;
-    U := FUnit;
-    if U <> nil then
+    PreviousUnit := FUnit;
+    if PreviousUnit <> nil then
     begin
-      U.AddRef;
+      PreviousUnit.AddRef;
       Party := FParty;
       if (Party <> nil) and not (csDestroyed in FStatus) then TArmy(Party.FArmy).AddUnit(FUnit);
     end;
@@ -1399,52 +1399,52 @@ begin
   Stream.rwBool(FDisabled, $15);
 end;
 
-procedure TCombatUnit.ObjectDestroyed(A1: TCombatObject);
-var U: TAbstractUnit; C: TCombatUnit;
+procedure TCombatUnit.ObjectDestroyed(CombatObject: TCombatObject);
+var AUnit: TAbstractUnit; C: TCombatUnit;
 begin repeat { Runs once; it only sets the register use. }
-  inherited ObjectDestroyed(A1);
-  if FDisabled and (A1 is TCombatUnit) then
+  inherited ObjectDestroyed(CombatObject);
+  if FDisabled and (CombatObject is TCombatUnit) then
   begin
-    C := TCombatUnit(A1);
-    U := C.FUnit;
-    if (U <> nil) and U.GetTransporter and (C.FPosition shr 4 = FPosition shr 4) then DestroyObject;
+    C := TCombatUnit(CombatObject);
+    AUnit := C.FUnit;
+    if (AUnit <> nil) and AUnit.GetTransporter and (C.FPosition shr 4 = FPosition shr 4) then DestroyObject;
   end;
 until True; end;
 
 procedure TCombatUnit.GetTargetCVDV(Target: TCombatObject; var CV, DV: Integer);
-var U: TAbstractUnit; Abilities: TAbilityTypeList; Values: TAbilityDamageValues;
-  I, V: Integer; Ability: TAbility;
+var AUnit: TAbstractUnit; Abilities: TAbilityTypeList; Values: TAbilityDamageValues;
+  I, AbilityValue: Integer; Ability: TAbility;
 begin
   if not (csDestroyed in FStatus) then
   begin
-    U := FUnit;
+    AUnit := FUnit;
     CV := 0;
     DV := 0;
     Abilities := AoWHSSet.FAbilityControl.FAbilitiesByType[atCombat];
     for I := Abilities.Count - 1 downto 0 do
     begin
       Ability := Abilities.GetAbility(I);
-      if U.GetAbilityEnabled(Ability.FAbilityID) then
+      if AUnit.GetAbilityEnabled(Ability.FAbilityID) then
       begin
         Ability.tcGetDamageValueEx(Self, Target, Values);
         if Values.SourceDamage > 0 then
         begin
-          V := (Values.SourceDamage * Values.SourceDamage) div (Values.TargetDamage + Values.SourceDamage);
-          if V <= 0 then V := 1;
-          if V > CV then CV := V;
+          AbilityValue := (Values.SourceDamage * Values.SourceDamage) div (Values.TargetDamage + Values.SourceDamage);
+          if AbilityValue <= 0 then AbilityValue := 1;
+          if AbilityValue > CV then CV := AbilityValue;
           if Values.SourceDamage > DV then DV := Values.SourceDamage;
         end;
       end;
     end;
-    if U.GetAbilityEnabled($34) then
+    if AUnit.GetAbilityEnabled($34) then
     begin
       Ability := AoWHSSet.FAbilityControl.GetAbility($34);
       Ability.tcGetDamageValueEx(Self, Target, Values);
       if Values.SourceDamage > 0 then
       begin
-        V := (Values.SourceDamage * Values.SourceDamage) div (Values.TargetDamage + Values.SourceDamage);
-        if V <= 0 then V := 1;
-        if V > CV then CV := V;
+        AbilityValue := (Values.SourceDamage * Values.SourceDamage) div (Values.TargetDamage + Values.SourceDamage);
+        if AbilityValue <= 0 then AbilityValue := 1;
+        if AbilityValue > CV then CV := AbilityValue;
         if Values.SourceDamage > DV then DV := Values.SourceDamage;
       end;
     end;
@@ -1475,7 +1475,7 @@ function TCombatUnit.GetDamage: Shortint;
 begin Result := TAbstractUnit(FUnit).GetDamage; end;
 
 function TCombatUnit.GetImmunityTypes: TDamageTypes;
-begin Result := TAbstractUnit(FUnit).GetImmunityTypes + TCombatData(TCombat(FCombat).FCombatData).F_CombatData_22; end;
+begin Result := TAbstractUnit(FUnit).GetImmunityTypes + TCombatData(TCombat(FCombat).FCombatData).FImmunityTypes; end;
 
 function TCombatUnit.GetProtectionTypes: TDamageTypes;
 begin Result := TAbstractUnit(FUnit).GetProtectionTypes; end;
@@ -1483,8 +1483,8 @@ begin Result := TAbstractUnit(FUnit).GetProtectionTypes; end;
 function TCombatUnit.GetExperience: Integer;
 begin Result := TAbstractUnit(FUnit).GetExperience; end;
 
-procedure TCombatUnit.SetExperience(A1: Integer);
-begin FUnit.SetExperience(A1); end;
+procedure TCombatUnit.SetExperience(Experience: Integer);
+begin FUnit.SetExperience(Experience); end;
 
 function TCombatUnit.GetLevel: Byte;
 begin Result := TAbstractUnit(FUnit).GetUnitLevel; end;
@@ -1498,10 +1498,10 @@ begin
 end;
 
 function TCombatUnit.SupportCombatMode(Modes: TCombatModes): Boolean;
-var U: TAbstractUnit; I: Integer;
+var AUnit: TAbstractUnit; I: Integer;
 begin
-  U := FUnit;
-  if (U <> nil) and (U.GetHitPoints > 0) then
+  AUnit := FUnit;
+  if (AUnit <> nil) and (AUnit.GetHitPoints > 0) then
   begin
     Result := False;
     I := FUnit.GetAbilityCount;
@@ -1530,21 +1530,21 @@ begin FUnit.Killed; end;
 
 procedure TCombatUnit.DestroyObject;
 var
-  U: TAbstractUnit;
+  AUnit: TAbstractUnit;
   I: Integer;
 begin
   if GetHitPoints <> 0 then SetHitPoints(0);
   FStatus := FStatus + [csDestroyed];
-  U := FUnit;
-  if U <> nil then
-    for I := U.GetAbilityCount - 1 downto 0 do
+  AUnit := FUnit;
+  if AUnit <> nil then
+    for I := AUnit.GetAbilityCount - 1 downto 0 do
       if FUnit.GetAbilityEnabled(I) then
         AoWHSSet.FAbilityControl.GetAbility(I).CombatObjectDestroyed(Self);
   if csDestroyed in FStatus then
   begin
     ResetTargets;
     if FUnit is TLeader then
-      TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
+      TByteList(TCombatData(TCombat(FCombat).FCombatData).FDefeatedLeaders).Add(FCombatPlayer);
     TCombat(FCombat).ObjectDestroyed(Self);
     if FUnit <> nil then KillUnit;
   end;
@@ -1556,7 +1556,7 @@ begin
   FStatus := FStatus + [csDestroyed];
   ResetTargets;
   if FUnit is TLeader then
-    TByteList(TCombatData(TCombat(FCombat).FCombatData).F_CombatData_2C).Add(FCombatPlayer);
+    TByteList(TCombatData(TCombat(FCombat).FCombatData).FDefeatedLeaders).Add(FCombatPlayer);
   TCombat(FCombat).ObjectDestroyed(Self);
   if FUnit <> nil then KillUnit;
 end;
@@ -1612,10 +1612,10 @@ end;
 
 
 procedure TCombatUnit.Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc);
-var U: TAbstractUnit; Info: TP2UnitShowInfo;
+var AUnit: TAbstractUnit; Info: TP2UnitShowInfo;
 begin
-  U := FUnit;
-  if U <> nil then
+  AUnit := FUnit;
+  if AUnit <> nil then
   begin
     Info.Direction := Byte(Direction);
     Info.Overlays := [uoHitPoints, uoRank, uoCombat];
@@ -1630,7 +1630,7 @@ begin
       Info.Frame := Frame;
       Info.Looped := True;
     end;
-    U.ShowEx(X,Y,Surface,Info);
+    AUnit.ShowEx(X,Y,Surface,Info);
     if csFled in FStatus then AoWHSSet.FCombatImages[7].Show(X+18,Y+10,Surface);
   end;
 end;
@@ -1713,18 +1713,18 @@ end;
 function TCombatWall.fcRoundDistance: Integer;
 begin Result := 0; end;
 
-procedure TCombatWall.Setup(A1: Byte; A2: Byte; A3: Byte);
+procedure TCombatWall.Setup(ID, WallType, CombatPlayerIndex: Byte);
 begin
-  FID := A1;
-  FWallType := A2;
+  FID := ID;
+  FWallType := WallType;
   FHitPoints := GetHits;
-  SetCombatPlayer(Byte(A3));
+  SetCombatPlayer(Byte(CombatPlayerIndex));
 end;
 
-procedure TCombatWall.Activate(A1: Integer);
+procedure TCombatWall.Activate(Combat: Integer);
 begin
-  inherited Activate(A1);
-  TCombatData(TCombat(A1).FCombatData).FWall := Self;
+  inherited Activate(Combat);
+  TCombatData(TCombat(Combat).FCombatData).FWall := Self;
 end;
 
 procedure TCombatWall.Deactivate;
@@ -1764,8 +1764,8 @@ end;
 function TCombatWall.GetLocked: Boolean;
 begin Result := FLocked; end;
 
-procedure TCombatWall.SetHitPoints(A1: Byte);
-begin FHitPoints := A1; end;
+procedure TCombatWall.SetHitPoints(HitPoints: Byte);
+begin FHitPoints := HitPoints; end;
 
 procedure TCombatWall.DestroyObject;
 begin
@@ -1788,10 +1788,10 @@ begin Show(Frame,Direction,X,Y,Surface); Result := 0; end;
 function TCombatWall.ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer;
 begin Show(Frame,Direction,X,Y,Surface); Result := 0; end;
 
-procedure P3InitializeHitProbabilities;
+procedure InitializeHitProbabilities;
 var I: Integer;
 begin
-  for I := 0 to 19 do P3HitProbabilities[I] := (20 - I) * 0.05;
+  for I := 0 to 19 do HitProbabilities[I] := (20 - I) * 0.05;
 end;
 
 function HitRole(AttackDefense: Integer): Boolean;
@@ -1925,7 +1925,7 @@ begin
   else Result := 0;
 end;
 
-function P3LimitedDamage(Attack, Defense, Damage: Integer): Integer;
+function LimitedDamage(Attack, Defense, Damage: Integer): Integer;
 begin
   if Defense > 10 then Defense := 10;
   Result := (Attack * Defense * Damage) div 2;
@@ -5589,26 +5589,26 @@ begin
   end;
 end;
 
-procedure TCombatObject.ObjectSideChanged(A1: TCombatObject);
+procedure TCombatObject.ObjectSideChanged(CombatObject: TCombatObject);
 var CV, DV, WallCV: Integer;
 begin
-  if A1.GetSide <> GetSide then
+  if CombatObject.GetSide <> GetSide then
   begin
-    GetTargetCVDV(A1, CV, DV);
-    if FCombat.FCombatData.FWallType <> 0 then WallCV := GetTargetWallCV(A1)
+    GetTargetCVDV(CombatObject, CV, DV);
+    if FCombat.FCombatData.FWallType <> 0 then WallCV := GetTargetWallCV(CombatObject)
     else WallCV := 0;
-    AddTarget(A1, CV, WallCV, DV);
+    AddTarget(CombatObject, CV, WallCV, DV);
   end
-  else RemoveTarget(A1);
+  else RemoveTarget(CombatObject);
 end;
 
-function TCombatObject.fcExecute(A1: Integer): Boolean;
+function TCombatObject.fcExecute(MoveCost: Integer): Boolean;
 begin Result := False; end;
 
 function TCombatObject.fcBehindWall: Boolean;
 begin Result := False; end;
 
-function TCombatObject.fcWallInBetween(A1: Byte): Boolean;
+function TCombatObject.fcWallInBetween(Target: Byte): Boolean;
 begin Result := False; end;
 
 function TCombatObject.fcRoundDistance: Integer;
@@ -5651,8 +5651,8 @@ begin
   else Result := csNeutral;
 end;
 
-procedure TCombatObject.NewTurn(A1: Byte);
-begin if A1 = Byte(FCombatPlayer) then FStatus := FStatus - [csTurnDone]; end;
+procedure TCombatObject.NewTurn(CombatPlayerIndex: Byte);
+begin if CombatPlayerIndex = Byte(FCombatPlayer) then FStatus := FStatus - [csTurnDone]; end;
 
 procedure TCombatObject.NewRound;
 begin end;
@@ -5661,18 +5661,18 @@ procedure TCombatObject.CombatDone;
 begin end;
 
 procedure TCombatObject.TurnDone;
-var A: TCombatObjectTurnDoneCA;
+var Action: TCombatObjectTurnDoneCA;
 begin
-  A := TCombatObjectTurnDoneCA.Create(nil);
-  A.F_CombatObjectTurnDoneCA_0C := FID;
-  TCombat(FCombat).ExecuteCombatAction(A);
-  A.Release;
+  Action := TCombatObjectTurnDoneCA.Create(nil);
+  Action.FCombatObjectID := FID;
+  TCombat(FCombat).ExecuteCombatAction(Action);
+  Action.Release;
 end;
 
-procedure TCombatObject.Activate(A1: Integer);
+procedure TCombatObject.Activate(ACombat: Integer);
 var Player: Byte; Combat: TCombat;
 begin
-  FCombat := TCombat(A1);
+  FCombat := TCombat(ACombat);
   FStatus := FStatus + [csActivated];
   Player := FCombatPlayer;
   if Player <> $FF then
@@ -5694,13 +5694,13 @@ begin
   end;
 end;
 
-procedure TCombatObject.Initialize(A1: Integer);
-begin FCombat := TCombat(A1); end;
+procedure TCombatObject.Initialize(Combat: Integer);
+begin FCombat := TCombat(Combat); end;
 
-procedure TCombatObject.Finalize(A1: TFinalizeMode);
+procedure TCombatObject.Finalize(Mode: TFinalizeMode);
 begin Destroy; end;
 
-procedure TCombatObject.PlaySFX(A1: Byte);
+procedure TCombatObject.PlaySFX(Sound: Byte);
 begin end;
 
 function TCombatObject.GetLocked: Boolean;
@@ -5758,7 +5758,7 @@ begin Result := 0; end;
 function TCombatObject.GetHits: Shortint;
 begin Result := 0; end;
 
-procedure TCombatObject.SetHitPoints(A1: Byte);
+procedure TCombatObject.SetHitPoints(HitPoints: Byte);
 begin end;
 
 function TCombatObject.GetHitPoints: Shortint;
@@ -5767,7 +5767,7 @@ begin Result := 0; end;
 function TCombatObject.GetExperience: Integer;
 begin Result := 0; end;
 
-procedure TCombatObject.SetExperience(A1: Integer);
+procedure TCombatObject.SetExperience(Experience: Integer);
 begin end;
 
 function TCombatObject.GetLevel: Byte;
@@ -5782,13 +5782,13 @@ begin Result := alNone; end;
 function TCombatObject.GetAbilityOwner: TAbilityOwner;
 begin Result := nil; end;
 
-function TCombatObject.GetAbilityEnabled(A1: Integer): Boolean;
+function TCombatObject.GetAbilityEnabled(AbilityID: Integer): Boolean;
 begin Result := False; end;
 
-procedure TCombatObject.SetAbilityEnabled(A1: Integer; A2: Boolean);
+procedure TCombatObject.SetAbilityEnabled(AbilityID: Integer; Enabled: Boolean);
 begin end;
 
-function TCombatObject.GetAbilityLevel(A1: Integer): Integer;
+function TCombatObject.GetAbilityLevel(AbilityID: Integer): Integer;
 begin Result := 0; end;
 
 function TCombatObject.GetAbilityCount: Integer;
@@ -5810,9 +5810,9 @@ begin
   else Result := -1;
 end;
 
-procedure TCombatObject.ObjectDestroyed(A1: TCombatObject);
+procedure TCombatObject.ObjectDestroyed(CombatObject: TCombatObject);
 begin
-  if A1.GetSide <> GetSide then RemoveTarget(A1);
+  if CombatObject.GetSide <> GetSide then RemoveTarget(CombatObject);
 end;
 
 function TCombatObject.SupportCombatMode(Modes: TCombatModes): Boolean;
@@ -5833,47 +5833,47 @@ begin
   end;
 end;
 
-function TCombatObject.ExecuteDamageRole(A1: Integer; A2: Integer; A3: TDamageTypes): Integer;
+function TCombatObject.ExecuteDamageRole(AAttack, Damage: Integer; DamageTypes: TDamageTypes): Integer;
 var Types: TDamageTypes; Attack: Integer;
 begin
   Result := 0;
-  Types := A3 - GetImmunityTypes;
+  Types := DamageTypes - GetImmunityTypes;
   if Types <> [] then
   begin
-    Attack := A1 - GetDefense;
-    Result := AoWE.ExecuteDamageRole(A2, Attack);
+    Attack := AAttack - GetDefense;
+    Result := AoWE.ExecuteDamageRole(Damage, Attack);
     if Types - GetProtectionTypes = [] then Result := (Result + 1) div 2;
   end;
 end;
 
-function TCombatObject.ExecuteDamageRoleEx(A1: Integer; A2: Integer; A3: TDamageTypes; A4: Byte): Integer;
+function TCombatObject.ExecuteDamageRoleEx(AAttack, Damage: Integer; DamageTypes: TDamageTypes; DamageMode: Byte): Integer;
 var Types: TDamageTypes; Attack: Integer;
 begin
   Result := 0;
-  Types := A3 - GetImmunityTypes;
+  Types := DamageTypes - GetImmunityTypes;
   if Types <> [] then
   begin
-    if A4 = 1 then Attack := A1 - GetResistance else Attack := A1 - GetDefense;
-    Result := AoWE.ExecuteDamageRole(A2, Attack);
+    if DamageMode = 1 then Attack := AAttack - GetResistance else Attack := AAttack - GetDefense;
+    Result := AoWE.ExecuteDamageRole(Damage, Attack);
     if Types - GetProtectionTypes = [] then Result := (Result + 1) div 2;
   end;
 end;
 
-function TCombatObject.ExecuteDamageEffects(A1: TDamageTypes): TDamageTypes;
+function TCombatObject.ExecuteDamageEffects(DamageTypes: TDamageTypes): TDamageTypes;
 begin Result := []; end;
 
-function TCombatObject.ExecuteDamageEffectsRole(A1: TDamageTypes): TDamageTypes;
+function TCombatObject.ExecuteDamageEffectsRole(DamageTypes: TDamageTypes): TDamageTypes;
 begin Result := []; end;
 
-function TCombatObject.DoDamage(A1: TCombatObject; A2: Integer): Integer;
-begin A2 := A2; { The self-assignment only sets the register use. }
-  if (A2 <> 0) and A1.GetEnabled then
+function TCombatObject.DoDamage(Target: TCombatObject; Damage: Integer): Integer;
+begin Damage := Damage; { The self-assignment only sets the register use. }
+  if (Damage <> 0) and Target.GetEnabled then
   begin
-    Result := A1.ExecuteDamage(A2);
-    if (csDestroyed in A1.FStatus) and
-      not A1.GetAbilityEnabled($81) and
-      not A1.GetAbilityEnabled($80) then
-      begin A2 := GetExperience; Inc(A2, A1.GetLevel); SetExperience(A2); end;
+    Result := Target.ExecuteDamage(Damage);
+    if (csDestroyed in Target.FStatus) and
+      not Target.GetAbilityEnabled($81) and
+      not Target.GetAbilityEnabled($80) then
+      begin Damage := GetExperience; Inc(Damage, Target.GetLevel); SetExperience(Damage); end;
   end
   else Result := 0;
 end;
@@ -5976,14 +5976,14 @@ end;
 
 
 
-function TCombatObject.ExecuteDamage(A1: Integer): Integer;
+function TCombatObject.ExecuteDamage(Damage: Integer): Integer;
 var Hits: Integer;
 begin
-  Assert((A1 >= 0) and (A1 < 50), 'Invalid Damage Value (TCombatUnit.ExecuteDamage)');
+  Assert((Damage >= 0) and (Damage < 50), 'Invalid Damage Value (TCombatUnit.ExecuteDamage)');
   Hits := GetHitPoints;
-  if Hits < A1 then Result := Hits else Result := A1;
+  if Hits < Damage then Result := Hits else Result := Damage;
   SetHitPoints(Hits - Result);
-  if A1 <> 0 then FStatus := FStatus + [csDamaged];
+  if Damage <> 0 then FStatus := FStatus + [csDamaged];
   if (Result <> 0) and (GetHitPoints = 0) then DestroyObject;
 end;
 
@@ -6005,13 +6005,13 @@ begin inherited ReadWrite(Stream); end;
 destructor TCombatSide.Destroy;
 begin inherited Destroy; end;
 
-function TCombatSide.GetObjects(A1: Integer): TCombatObject;
-begin Result := TCombatObject(FChildren.List^[A1]); end;
+function TCombatSide.GetObjects(Index: Integer): TCombatObject;
+begin Result := TCombatObject(FChildren.List^[Index]); end;
 
-function TCombatSide.IndexOfID(A1: Integer): Integer;
+function TCombatSide.IndexOfID(ID: Integer): Integer;
 begin
   for Result := Count - 1 downto 0 do
-    if TCombatObject(FChildren.List^[Result]).FID = A1 then Exit;
+    if TCombatObject(FChildren.List^[Result]).FID = ID then Exit;
   Result := -1;
 end;
 
@@ -6050,15 +6050,15 @@ begin
 end;
 
 procedure TCombatSide.UpdateSettings;
-var I, N: Integer; Obj: TCombatObject;
+var I, TargetCount: Integer; Obj: TCombatObject;
 begin
   FStrength := 0;
   FConquerCount := 0;
   for I := FChildren.Count - 1 downto 0 do
   begin
     Obj := TCombatObject(FChildren.List^[I]);
-    N := TQuadItemList(Obj.FTargets).Count;
-    if N > 0 then Inc(FStrength, Obj.FCombatValue div N);
+    TargetCount := TQuadItemList(Obj.FTargets).Count;
+    if TargetCount > 0 then Inc(FStrength, Obj.FCombatValue div TargetCount);
     if (TQuadItemList(Obj.FTargetedBy).Count > 0) and
       (Obj.FAttackerCount = 0) then Inc(FConquerCount);
   end;
@@ -6094,9 +6094,9 @@ end;
 function TCombat.GetLogCombatActions: Boolean;
 begin Result := cLogCombatActions in FStatus; end;
 
-procedure TCombat.SetLogCombatActions(A1: Byte);
+procedure TCombat.SetLogCombatActions(LogCombatActions: Byte);
 begin
-  if A1 <> 0 then FStatus := FStatus + [cLogCombatActions]
+  if LogCombatActions <> 0 then FStatus := FStatus + [cLogCombatActions]
   else FStatus := FStatus - [cLogCombatActions];
 end;
 
@@ -6112,10 +6112,10 @@ end;
 function TCombat.GetRound: Integer;
 begin Result := TCombatData(FCombatData).FRound; end;
 
-procedure TCombat.ExecuteCombatAction(A1: TCombatAction);
+procedure TCombat.ExecuteCombatAction(Action: TCombatAction);
 begin
-  if cLogCombatActions in FStatus then TCombatActionList(TCombatLogbook(FLogbook).FActions).AddChild(TCombatAction(A1));
-  TCombatAction(A1).Execute(Self);
+  if cLogCombatActions in FStatus then TCombatActionList(TCombatLogbook(FLogbook).FActions).AddChild(TCombatAction(Action));
+  TCombatAction(Action).Execute(Self);
 end;
 
 function TCombat.PlayerTypeInvolved(Types: TPlayerTypes): Boolean;
@@ -6140,23 +6140,23 @@ begin
   FStatus := [];
 end;
 
-function TCombat.Setup(A1: Byte; A2: Byte; A3: Integer; A4: Integer; A5: Integer; A6: Byte; A7: Byte; A8: Integer; A9: Integer; A10: Integer; A11: Boolean): Boolean;
+function TCombat.Setup(AttackerPlayerNumber, AttackerRelation: Byte; AttackerX, AttackerY, AttackerL: Integer; DefenderPlayerNumber, DefenderRelation: Byte; X, Y, L: Integer; LogActions: Boolean): Boolean;
 var Data: TCombatData;
 begin
   Clear;
-  if A11 then FStatus := FStatus + [cLogCombatActions]
+  if LogActions then FStatus := FStatus + [cLogCombatActions]
   else FStatus := FStatus - [cLogCombatActions];
   Data := FCombatData;
-  Data.FX := A8;
-  Data.FY := A9;
-  Data.FL := A10;
-  Data.FAttackerX := A3;
-  Data.FAttackerY := A4;
-  Data.FAttackerL := A5;
-  Data.FAttackerPlayer := AddCombatPlayer(A1, A2, csAttacker);
-  Data.FDefenderPlayer := AddCombatPlayer(A6, A7, csDefender);
-  Data.F_CombatData_20[0] := AoWHSMap.MapContainer.GetField(Data.FX, Data.FY, Data.FL).TerrainType;
-  Data.F_CombatData_20[1] := AoWHSMap.MapContainer.GetField(Data.FX, Data.FY, Data.FL).OverlayType;
+  Data.FX := X;
+  Data.FY := Y;
+  Data.FL := L;
+  Data.FAttackerX := AttackerX;
+  Data.FAttackerY := AttackerY;
+  Data.FAttackerL := AttackerL;
+  Data.FAttackerPlayer := AddCombatPlayer(AttackerPlayerNumber, AttackerRelation, csAttacker);
+  Data.FDefenderPlayer := AddCombatPlayer(DefenderPlayerNumber, DefenderRelation, csDefender);
+  Data.FTerrainAndOverlayTypes[0] := AoWHSMap.MapContainer.GetField(Data.FX, Data.FY, Data.FL).TerrainType;
+  Data.FTerrainAndOverlayTypes[1] := AoWHSMap.MapContainer.GetField(Data.FX, Data.FY, Data.FL).OverlayType;
   Result := True;
 end;
 
@@ -6167,23 +6167,23 @@ begin
 end;
 
 procedure TCombat.NewRound;
-var A: TNewCombatRoundCA;
+var Action: TNewCombatRoundCA;
 begin
-  A := TNewCombatRoundCA.Create(nil);
-  ExecuteCombatAction(A);
-  A.Release;
+  Action := TNewCombatRoundCA.Create(nil);
+  ExecuteCombatAction(Action);
+  Action.Release;
 end;
 
 procedure TCombat.UpdateSidesSettings;
 begin TCombatSide(FSides[csAttacker]).UpdateSettings; TCombatSide(FSides[csDefender]).UpdateSettings; end;
 
-procedure TCombat.NewTurn(A1: Byte);
-var A: TNewCombatTurnCA;
+procedure TCombat.NewTurn(CombatPlayerIndex: Byte);
+var Action: TNewCombatTurnCA;
 begin
-  A := TNewCombatTurnCA.Create(nil);
-  A.F_NewCombatTurnCA_0C := A1;
-  ExecuteCombatAction(A);
-  A.Release;
+  Action := TNewCombatTurnCA.Create(nil);
+  Action.FCombatPlayer := CombatPlayerIndex;
+  ExecuteCombatAction(Action);
+  Action.Release;
   UpdateSidesSettings;
 end;
 
@@ -6212,34 +6212,34 @@ begin
   if not FTerminated then
     if (TCombatSide(FSides[csAttacker]).GetUndestroyedConquerObjects = 0) or
       (TCombatSide(FSides[csDefender]).GetUndestroyedConquerObjects = 0) or
-      (TByteList(TCombatData(FCombatData).F_CombatData_2C).Count <> 0) then Terminate;
+      (TByteList(TCombatData(FCombatData).FDefeatedLeaders).Count <> 0) then Terminate;
 end;
 
-procedure TCombat.ObjectSideChanged(A1: TCombatObject);
+procedure TCombat.ObjectSideChanged(CombatObject: TCombatObject);
 var I: Integer;
 begin
   for I := TCombatData(FCombatData).GetCount - 1 downto 0 do
-    if not (csDestroyed in A1.FStatus) then
-      TCombatData(FCombatData).GetObjects(I).ObjectSideChanged(A1);
+    if not (csDestroyed in CombatObject.FStatus) then
+      TCombatData(FCombatData).GetObjects(I).ObjectSideChanged(CombatObject);
   CheckTerminate;
 end;
 
-procedure TCombat.ObjectDestroyed(A1: TCombatObject);
+procedure TCombat.ObjectDestroyed(CombatObject: TCombatObject);
 var I: Integer;
 begin
   for I := TCombatData(FCombatData).GetCount - 1 downto 0 do
-    TCombatData(FCombatData).GetObjects(I).ObjectDestroyed(A1);
+    TCombatData(FCombatData).GetObjects(I).ObjectDestroyed(CombatObject);
   TEventList(FExecutedEvents).TriggerNotifyEvents(Self);
   CheckTerminate;
 end;
 
-procedure TCombat.SetLogbookHeader(A1: string);
-var A: TUpdateHeaderCA;
+procedure TCombat.SetLogbookHeader(Header: string);
+var Action: TUpdateHeaderCA;
 begin
-  A := TUpdateHeaderCA.Create(nil);
-  A.F_UpdateHeaderCA_0C := A1;
-  ExecuteCombatAction(A);
-  A.Release;
+  Action := TUpdateHeaderCA.Create(nil);
+  Action.FHeader := Header;
+  ExecuteCombatAction(Action);
+  Action.Release;
 end;
 
 procedure TCombat.AddAdjacentArmies;
@@ -6289,18 +6289,18 @@ end;
 function TCombat.CreateCombatPlayer: TCombatPlayer;
 begin Result := TCombatPlayer.Create(nil); end;
 
-function TCombat.AddCombatPlayer(A1: Byte; A2: Byte; A3: TCombatSideIndex): Byte;
+function TCombat.AddCombatPlayer(PlayerNumber, IndependentRelation: Byte; Side: TCombatSideIndex): Byte;
 var Player: TCombatPlayer;
 begin
   Player := TCombatPlayer(CreateCombatPlayer);
   Player.SetOwner(TCombatPlayerList(FCombatData.FPlayers));
-  Player.FPlayer := A1;
-  Player.FIndependentRelation := A2;
-  Player.FSideIndex := Ord(A3);
+  Player.FPlayer := PlayerNumber;
+  Player.FIndependentRelation := IndependentRelation;
+  Player.FSideIndex := Ord(Side);
   Result := TCombatPlayerList(FCombatData.FPlayers).Count - 1;
 end;
 
-function TCombat.AddArmy(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer): TCombatParty;
+function TCombat.AddArmy(Army: TArmy; Side: TCombatSideIndex; X, Y, L: Integer): TCombatParty;
 var
   Party: TCombatParty;
   Valid, Transport: Boolean;
@@ -6310,23 +6310,23 @@ var
   Msg: TMapFieldMsg;
     Transporter: TAbstractUnit;
 begin
-  A1.BeginUpdate;
-  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1.FPlayer, A1.FIndependentRelation);
-  if Player = $FF then Player := AddCombatPlayer(A1.FPlayer, A1.FIndependentRelation, A2);
-  Position := GetPartyPosition(A3, A4, A5);
-  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, A3, A4, A5,
-    Integer(A1));
-  Transporter := A1.Transporter($FF);
+  Army.BeginUpdate;
+  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(Army.FPlayer, Army.FIndependentRelation);
+  if Player = $FF then Player := AddCombatPlayer(Army.FPlayer, Army.FIndependentRelation, Side);
+  Position := GetPartyPosition(X, Y, L);
+  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, X, Y, L,
+    Integer(Army));
+  Transporter := Army.Transporter($FF);
   Transport := (Transporter <> nil) and
-    Transporter.ValidTerrain(FCombatData.F_CombatData_20[0], FCombatData.F_CombatData_20[1]);
+    Transporter.ValidTerrain(FCombatData.FTerrainAndOverlayTypes[0], FCombatData.FTerrainAndOverlayTypes[1]);
   Index := 0;
-  for I := A1.Count - 1 downto 0 do
+  for I := Army.Count - 1 downto 0 do
   begin
-    Valid := A1.GetUnit(I).ValidTerrain(FCombatData.F_CombatData_20[0], FCombatData.F_CombatData_20[1]);
+    Valid := Army.GetUnit(I).ValidTerrain(FCombatData.FTerrainAndOverlayTypes[0], FCombatData.FTerrainAndOverlayTypes[1]);
     if Valid or Transport then
     begin
       UnitObj := TCombatUnit(CreateCombatUnit);
-      UnitObj.Setup(CreateUniqueCOID, Ord(A2), A1.GetUnit(I), (Position shl 4) + Index, Player);
+      UnitObj.Setup(CreateUniqueCOID, Ord(Side), Army.GetUnit(I), (Position shl 4) + Index, Player);
       if not Valid then
       begin
         UnitObj.FDisabled := True;
@@ -6336,60 +6336,60 @@ begin
       Inc(Index);
     end;
   end;
-  if A3 <> -1 then
+  if X <> -1 then
   begin
     Msg.MsgID := $1123;
-    Msg.Param[0] := Integer(AoWHSMap.MapContainer.GetField(A3, A4, A5));
+    Msg.Param[0] := Integer(AoWHSMap.MapContainer.GetField(X, Y, L));
     Msg.Result := 0;
     AoWHSMap.MapContainer.GetField(FCombatData.FX, FCombatData.FY, FCombatData.FL).SendMapFieldMsg(Msg);
     if Msg.Result <> 0 then Party.FWall := Msg.Result;
   end;
-  A1.EndUpdate;
+  Army.EndUpdate;
   Result := Party;
 end;
 
-function TCombat.AddArmyEx(A1: TArmy; A2: TCombatSideIndex; A3: Integer; A4: Integer; A5: Integer; A6: Byte): TCombatParty;
+function TCombat.AddArmyEx(Army: TArmy; Side: TCombatSideIndex; X, Y, L: Integer; Position: Byte): TCombatParty;
 var
   Party: TCombatParty;
   Player: Byte;
   Index, I: Integer;
   UnitObj: TCombatUnit;
 begin
-  A1.BeginUpdate;
-  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1.FPlayer, A1.FIndependentRelation);
-  if Player = $FF then Player := AddCombatPlayer(A1.FPlayer, A1.FIndependentRelation, A2);
-  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Ord(A6), Player, A3, A4, A5,
-    Integer(A1));
+  Army.BeginUpdate;
+  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(Army.FPlayer, Army.FIndependentRelation);
+  if Player = $FF then Player := AddCombatPlayer(Army.FPlayer, Army.FIndependentRelation, Side);
+  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Ord(Position), Player, X, Y, L,
+    Integer(Army));
   Index := 0;
-  for I := A1.Count - 1 downto 0 do
+  for I := Army.Count - 1 downto 0 do
   begin
     UnitObj := TCombatUnit(CreateCombatUnit);
-    UnitObj.Setup(CreateUniqueCOID, Ord(A2), A1.GetUnit(I), (A6 shl 4) + Index, Player);
+    UnitObj.Setup(CreateUniqueCOID, Ord(Side), Army.GetUnit(I), (Position shl 4) + Index, Player);
     FCombatData.AddObject(UnitObj);
     Inc(Index);
   end;
-  A1.EndUpdate;
+  Army.EndUpdate;
   Result := Party;
 end;
 
-procedure TCombat.AddEmptyArmy(A1: Byte; A2: Byte; A3: Integer; A4: Integer; A5: Integer);
+procedure TCombat.AddEmptyArmy(PlayerNumber, IndependentRelation: Byte; X, Y, L: Integer);
 var Data: TCombatData; Position, Player: Byte; Side: TCombatSideIndex; Party: TCombatParty; Msg: TMapFieldMsg;
 begin
   Data := FCombatData;
-  Position := GetPartyPosition(A3, A4, A5);
+  Position := GetPartyPosition(X, Y, L);
   Side := GetCombatSide(
     TCombatPlayerList(Data.FPlayers).GetPlayers(Data.FAttackerPlayer).FPlayer,
     TCombatPlayerList(Data.FPlayers).GetPlayers(Data.FAttackerPlayer).FIndependentRelation,
     TCombatPlayerList(Data.FPlayers).GetPlayers(Data.FDefenderPlayer).FPlayer,
     TCombatPlayerList(Data.FPlayers).GetPlayers(Data.FDefenderPlayer).FIndependentRelation,
-    A1, A2);
-  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(A1, A2);
-  if Player = $FF then Player := AddCombatPlayer(A1, A2, Side);
-  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, A3, A4, A5, 0);
+    PlayerNumber, IndependentRelation);
+  Player := TCombatPlayerList(FCombatData.FPlayers).IndexOf(PlayerNumber, IndependentRelation);
+  if Player = $FF then Player := AddCombatPlayer(PlayerNumber, IndependentRelation, Side);
+  Party := TCombatPartyList(FCombatData.FParties).CreateParty(Integer(Self), Position, Player, X, Y, L, 0);
   Msg.MsgID := $1123;
-  Msg.Param[0] := Integer(AoWHSMap.MapContainer.GetField(A3, A4, A5));
+  Msg.Param[0] := Integer(AoWHSMap.MapContainer.GetField(X, Y, L));
   Msg.Result := 0;
-  AoWHSMap.MapContainer.GetField(A3, A4, A5).SendMapFieldMsg(Msg);
+  AoWHSMap.MapContainer.GetField(X, Y, L).SendMapFieldMsg(Msg);
   if Msg.Result <> 0 then Party.FWall := Msg.Result;
 end;
 
@@ -6521,11 +6521,11 @@ var I, PlayerIndex, ArmyIndex, UnitIndex: Integer; Player: TPlayer;
     Alive: Boolean; Mode: TFinalizeMode; Data, FinalData: TCombatData; Msg: TMapFieldMsg;
 begin
   Assert(FStatus * [cExecuting, cActivated] = [cExecuting], 'Combat Finalize Failure');
-  for I := 0 to TByteList(FCombatData.F_CombatData_2C).Count - 1 do
+  for I := 0 to TByteList(FCombatData.FDefeatedLeaders).Count - 1 do
   begin
     Data := FCombatData;
-    AoWHSMap.GameOver(TCombatPlayerList(Data.FPlayers).GetPlayers(TByteList(Data.F_CombatData_2C)[I]).FPlayer, goLost);
-    TCombatLogbook(FLogbook).F_CombatLogbook_19 := True;
+    AoWHSMap.GameOver(TCombatPlayerList(Data.FPlayers).GetPlayers(TByteList(Data.FDefeatedLeaders)[I]).FPlayer, goLost);
+    TCombatLogbook(FLogbook).FPlayerEliminated := True;
   end;
   TCombatLogbook(FLogbook).SetFinalData(FCombatData);
   FStatus := FStatus - [cExecuting];
@@ -6534,9 +6534,9 @@ begin
   for Mode := fmOriginal to fmAll do
     for I := Data.GetCount - 1 downto 0 do FCombatData.GetObjects(I).Finalize(Mode);
   TCombatLogbook(FLogbook).FFinalData.FHeader := GetCombatResultText;
-  TCombatLogbook(FLogbook).FFinalData.F_CombatData_30 := Ord(FCombatResult);
+  TCombatLogbook(FLogbook).FFinalData.FCombatResult := Ord(FCombatResult);
   PlayerIndex := TCombatPlayerList(FCombatData.FPlayers).Count;
-  while (PlayerIndex <> 0) and not TCombatLogbook(FLogbook).F_CombatLogbook_19 do
+  while (PlayerIndex <> 0) and not TCombatLogbook(FLogbook).FPlayerEliminated do
   begin
     Dec(PlayerIndex);
     Player := AoWHSMap.FPlayers.GetPlayers(Shortint(TCombatPlayerList(FCombatData.FPlayers).GetPlayers(PlayerIndex).FPlayer));
@@ -6552,7 +6552,7 @@ begin
         Alive := Player.FArmies.GetArmy(ArmyIndex).GetUnit(UnitIndex).GetHitPoints <> 0;
       end;
     end;
-    TCombatLogbook(FLogbook).F_CombatLogbook_19 := not Alive;
+    TCombatLogbook(FLogbook).FPlayerEliminated := not Alive;
   end;
   FinalData := FCombatData;
   if FinalData.FX <> -1 then

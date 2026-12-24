@@ -1,7 +1,7 @@
 unit GlobalSpells;
 
-{ Draft declarations of GlobalSpells, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ GlobalSpells, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   All class bodies and registration routines are recovered below. }
 
 interface
@@ -36,7 +36,7 @@ type THashFit = record end;
     FFrame: Integer;
   protected
     procedure StartAnimation(X,Y,Layer,Radius: Shortint);
-    procedure StopAnimation; { draft }
+    procedure StopAnimation;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -47,12 +47,12 @@ type THashFit = record end;
   { TConcealArea (instance size 52, VMT 557E9144): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type. }
   TConcealArea = class(TSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function GetEnabled: Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TBirdsViewHS (instance size 24, VMT 557E925C): $0C/$0D/$0E
@@ -70,19 +70,19 @@ type THashFit = record end;
     function GetShowPriority: Integer; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure StartAnimation(X,Y,Layer,Radius: Shortint);
-    procedure StopAnimation;  { draft }
+    procedure StopAnimation;
   private FHashFit_h0BSUYPTR: THashFit; public property HashFit: THashFit read FHashFit_h0BSUYPTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBirdsView (instance size 52, VMT 557E93E0): inherited $08 name, $10 spell ID,
     $14 mana, $20 sphere, $21 level, $22 spell type. }
   TBirdsView = class(TSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function GetEnabled: Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TWarpPartyTE (instance size 40, VMT 557E94F4): $20 army ID, $24 packed destination. }
@@ -92,8 +92,8 @@ type THashFit = record end;
     FWarpLocation: TXYL; { $24 }
   protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
-    function Validate(A1: TAbstractUnit): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     destructor Destroy; override;
@@ -108,35 +108,35 @@ type THashFit = record end;
     function CalculateWarpLocation(Army: TArmyHS): Integer;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TResurrectHero (instance size 52, VMT 557E96E0): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TResurrectHero = class(TSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TAnimateHero (instance size 52, VMT 557E97FC): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TAnimateHero = class(TSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TCallHero (instance size 52, VMT 557E9914): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TCallHero = class(TSpell)
   protected
     function FindCallHero(Source: TAbstractUnit): THero;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TDisjunctionTE (instance size 40, VMT 557E9A24): $20 dispel chance, $24 enchantment ID. }
@@ -145,8 +145,8 @@ type THashFit = record end;
     FDispelChance: Integer; { $20 }
     FEnchantmentID: Integer; { $24 }
   protected
-    function Validate(A1: TAbstractUnit): Boolean; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Validate(ASource: TAbstractUnit): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
   public
     class function ClassID: Integer; override;
@@ -158,9 +158,9 @@ type THashFit = record end;
   private
     FEnchantmentID: Integer; { $14 }
     FDispelChance: Integer; { $18 }
-    procedure SetEnchantmentID(A1: Integer);
+    procedure SetEnchantmentID(Value: Integer);
     function GetMana: Integer;
-    procedure SetDispelChance(A1: Integer);
+    procedure SetDispelChance(Value: Integer);
     function GetEnoughMana: Boolean;
     function GetDispelChanceMax: Integer;
   public
@@ -179,18 +179,18 @@ type THashFit = record end;
   TDisjunction = class(TSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
   { TCrusade (instance size 52, VMT 557E9CFC): inherited $08 name, $10 spell ID, $14 mana, $20 sphere, $21 level, $22 type, $28 sounds, $2C images. }
   TCrusade = class(TSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function PlaceParty(Source: TAbstractUnit; Party: TArmyHS): Boolean;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
   end;
 
 procedure RegisterGlobalSpells(Engine: TAoWEngine);
@@ -210,7 +210,7 @@ type
   end;
 
 
-{ needs: pointer and Boolean results on the shared procedure drafts. }
+
 constructor TConcealAreaHS.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -259,7 +259,7 @@ end;
 procedure TConcealAreaHS.Show(XhpSurf: Integer; YhpSurf: Integer;
   const SurfaceDesc: GFXE.TSurfaceDesc);
 var
-  Xhp,Yhp,HX,HY,Intensity,Radius,Direction,X,Y: Integer;
+  Xhp,Yhp,HX,ImageY,Intensity,Radius,Direction,X,Y: Integer;
   I,Delay: Integer;
 begin
   if AoWE.AoWHSMap.ViewL = FLayer then
@@ -274,11 +274,11 @@ begin
       Dec(Yhp,YhpSurf);
       for I := FHexagons.Count-1 downto 0 do
       begin
-        HNtoHP(FHexagons[I],HX,HY);
+        HNtoHP(FHexagons[I],HX,ImageY);
         Inc(HX,Xhp);
-        Inc(HY,Yhp);
+        Inc(ImageY,Yhp);
         TCustomImageLibrary(AoWE.AoWHSSet.FGeneralImages)[5].
-          ShowBlended(HX,HY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
+          ShowBlended(HX,ImageY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
       end;
     end;
     { Original bug: Xhp/Yhp are uninitialized outside high detail. }
@@ -314,7 +314,7 @@ begin
   Result := AoWHSMap.FExplorationEnabled;
 end;
 
-function TConcealArea.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TConcealArea.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   MapF: TAoWMapField;
   X,Y,Layer: Shortint;
@@ -323,15 +323,15 @@ var
   Level: TMapLevel;
   Log: TLocationTextEventLog; Conceal: TConcealAreaHS;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  CastingDone(A2, A1.FEventMana);
-  A2.GetLocation(X,Y,Layer);
-  if A2.FPlayer = AoWHSMap.FSeatedPlayer then
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  CastingDone(Source, Event.FEventMana);
+  Source.GetLocation(X,Y,Layer);
+  if Source.FPlayer = AoWHSMap.FSeatedPlayer then
   begin Conceal := TConcealAreaHS.Create(nil); Conceal.StartAnimation(X,Y,Layer,14); end;
   for Player := 1 to TPlayerList(AoWHSMap.FPlayers).Count-1 do
   begin
     Level := AoWHSMap.MapContainer.MapLevels[Layer];
-    if (AoWHSMap.FPlayers.GetDiplomaticRelation(A2.FPlayer,Player) = drWar) and (Player <> Shortint(A2.FPlayer)) then
+    if (AoWHSMap.FPlayers.GetDiplomaticRelation(Source.FPlayer,Player) = drWar) and (Player <> Shortint(Source.FPlayer)) then
     begin
       Log := nil;
       InitHNWalk(Walk,X,Y,0);
@@ -351,7 +351,7 @@ begin
               Log.FXhx := Walk.X;
               Log.FYhx := Walk.Y;
               Log.FLhx := Layer;
-              Log.FPlayer := A2.FPlayer;
+              Log.FPlayer := Source.FPlayer;
               Log.Text :=
                 SysUtils.Format(AoWE.TranslateRStr(XCastRStr),
                   [AoWE.TranslateRStr(ConcealAreaRStr)]);
@@ -369,7 +369,7 @@ begin
       Log.FXhx := X;
       Log.FYhx := Y;
       Log.FLhx := Layer;
-      Log.FPlayer := A2.FPlayer;
+      Log.FPlayer := Source.FPlayer;
       Log.Text :=
         SysUtils.Format(AoWE.TranslateRStr(XCastRStr),
           [AoWE.TranslateRStr(ConcealAreaRStr)]);
@@ -380,37 +380,37 @@ begin
   Result := False;
 end;
 
-function TConcealArea.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TConcealArea.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   War: Boolean;
   Player: Integer;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
   if Result then
   begin
     War := False;
     for Player := 1 to AoWHSMap.FPlayers.Count - 1 do
       War := War or
-        (AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FDiplomaticRelations.GetDiplomaticRelation(Player) = drWar);
+        (AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FDiplomaticRelations.GetDiplomaticRelation(Player) = drWar);
     if not War then
     begin
-      A2 := SysUtils.Format(TranslateRStr(AWarRelationIsRequiredForXRStr), [TranslateRStr(ConcealAreaRStr)]);
+      MessageText := SysUtils.Format(TranslateRStr(AWarRelationIsRequiredForXRStr), [TranslateRStr(ConcealAreaRStr)]);
       Result := False;
     end;
   end;
 end;
 
-function TConcealArea.Activate(A1: TAbstractUnit): Boolean;
+function TConcealArea.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -466,7 +466,7 @@ end;
 procedure TBirdsViewHS.Show(XhpSurf: Integer; YhpSurf: Integer;
   const SurfaceDesc: GFXE.TSurfaceDesc);
 var
-  Xhp,Yhp,HX,HY,Intensity,Radius,Direction,X,Y: Integer;
+  Xhp,Yhp,HX,ImageY,Intensity,Radius,Direction,X,Y: Integer;
   I,Delay: Integer;
 begin
   if AoWE.AoWHSMap.ViewL = FLayer then
@@ -478,11 +478,11 @@ begin
     Dec(Yhp,YhpSurf);
     for I := 0 to FHexagons.Count-1 do
     begin
-      HNtoHP(FHexagons[I],HX,HY);
+      HNtoHP(FHexagons[I],HX,ImageY);
       Inc(HX,Xhp);
-      Inc(HY,Yhp);
+      Inc(ImageY,Yhp);
       TCustomImageLibrary(AoWE.AoWHSSet.FGeneralImages)[5].
-        ShowBlended(HX,HY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
+        ShowBlended(HX,ImageY,SurfaceDesc,AlphaBlendTable.LookupTables[Intensity]);
     end;
     RandSeed := AoWE.AoWHSMap.FInitialRandomSeed;
     for I := 0 to 200 do
@@ -517,46 +517,46 @@ begin
   Result := AoWHSMap.FExplorationEnabled;
 end;
 
-function TBirdsView.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TBirdsView.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, Layer: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  CastingDone(A2, A1.FEventMana);
-  A2.GetLocation(X, Y, Layer);
-  if AoWHSMap.FSeatedPlayer = A2.FPlayer then
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  CastingDone(Source, Event.FEventMana);
+  Source.GetLocation(X, Y, Layer);
+  if AoWHSMap.FSeatedPlayer = Source.FPlayer then
     with TBirdsViewHS.Create(nil) do StartAnimation(X, Y, Layer, 14);
-  AoWHSMap.ExploreArea(X, Y, Layer, A2.FPlayer, 14);
+  AoWHSMap.ExploreArea(X, Y, Layer, Source.FPlayer, 14);
   Result := False;
 end;
 
-function TBirdsView.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TBirdsView.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   X, Y, Layer: Shortint;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
   if Result then
   begin
-    A1.GetLocation(X, Y, Layer);
+    Source.GetLocation(X, Y, Layer);
     if Layer <> 0 then
     begin
-      A2 := TranslateRStr(CannotCastSpellInUndergoundRStr);
+      MessageText := TranslateRStr(CannotCastSpellInUndergoundRStr);
       Result := False;
     end;
   end;
 end;
 
-function TBirdsView.Activate(A1: TAbstractUnit): Boolean;
+function TBirdsView.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -588,12 +588,12 @@ begin
   Stream.rwCreateEObject(FArmyID, nil, 31);
 end;
 
-function TWarpPartyTE.Validate(A1: TAbstractUnit): Boolean;
+function TWarpPartyTE.Validate(Source: TAbstractUnit): Boolean;
 var
   Selection: Byte;
   Army: TArmyHS;
 begin
-  Result := inherited Validate(A1) and FArmyID.Valid;
+  Result := inherited Validate(Source) and FArmyID.Valid;
   if Result then
   begin
     FArmyID.RetrieveArmy(Army, Selection);
@@ -602,7 +602,7 @@ begin
   end;
 end;
 
-function TWarpPartyTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TWarpPartyTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   ShowSource, ShowTarget: Boolean;
   Selection: Byte;
@@ -611,14 +611,14 @@ var
   Field: TMapField;
   Animation: TImageSequenceAnimation;
 begin
-  inherited Process(A1, A2);
-  A1.GetLocation(X, Y, Layer);
+  inherited Process(Source, ExecuteCount);
+  Source.GetLocation(X, Y, Layer);
   FArmyID.RetrieveArmy(Army, Selection);
   Field := AoWHSMap.MapContainer.GetFieldXYL(FWarpLocation.XYL);
   Army.MoveTo(Field, 0);
-  ShowSource := (AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+  ShowSource := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or
     AoWHSMap.VisibleForPlayer(X, Y, Layer, AoWHSMap.FSeatedPlayer);
-  ShowTarget := (AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+  ShowTarget := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or
     AoWHSMap.VisibleForPlayer(Field.Xhx, Field.Yhx, Field.Lhx, AoWHSMap.FSeatedPlayer);
   if ShowSource and (AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0] <> nil) then
   begin
@@ -632,14 +632,14 @@ begin
     Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0]);
     AoWHSMap.PlaceHX(Animation, Field.Xhx, Field.Yhx, Field.Lhx);
   end;
-  if A1.FPlayer = AoWHSMap.FSeatedPlayer then
+  if Source.FPlayer = AoWHSMap.FSeatedPlayer then
     AoWHSMap.CenterViewTo(Field.Xhx, Field.Yhx, Field.Lhx)
   else
-    AoWHSMap.ValidateObservation(A1.FPlayer, Field.Xhx, Field.Yhx, Field.Lhx, 0);
-  if (A1.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) or
+    AoWHSMap.ValidateObservation(Source.FPlayer, Field.Xhx, Field.Yhx, Field.Lhx, 0);
+  if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) or
     AoWHSMap.Watching(Field.Xhx, Field.Yhx, Field.Lhx, 0) then
     AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastSounds.Play(0);
-  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1,
+  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source,
     AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
@@ -731,22 +731,22 @@ begin
   Candidates.Free;
 end;
 
-function TWarpParty.Activate(A1: TAbstractUnit): Boolean;
+function TWarpParty.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TWarpPartyTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TWarpPartyTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    Event.FArmyID := TArmy(A1.Owner).CreateID($FF);
-    Event.FWarpLocation.XYL := CalculateWarpLocation(TArmy(A1.Owner).GetArmyHS);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    Event.FArmyID := TArmy(Source.Owner).CreateID($FF);
+    Event.FWarpLocation.XYL := CalculateWarpLocation(TArmy(Source.Owner).GetArmyHS);
     AoWHSMap.FSelectedArmy.Unselect;
     if Event.FWarpLocation.XYL <> $FFFFFF then
     begin
-      AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+      AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
       Result := True;
     end
     else
@@ -769,22 +769,22 @@ begin
   Stream.rwInteger(FDispelChance, 21);
 end;
 
-function TDisjunctionTE.Validate(A1: TAbstractUnit): Boolean;
+function TDisjunctionTE.Validate(ASource: TAbstractUnit): Boolean;
 var
   Index: Integer; Mana, RequiredMana: Integer;
 begin
-  Result := inherited Validate(A1);
+  Result := inherited Validate(ASource);
   Index := AoWHSMap.FGlobalMagicControl.IndexOfID(FEnchantmentID);
   Result := Result and (Index <> -1);
   if Result then
   begin
     with AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[Index] do
-    begin Mana := AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FMagicControl.FMana + THero(A1).FCastingProgress; RequiredMana :=
+    begin Mana := AoWHSMap.FPlayers.GetPlayers(ASource.FPlayer).FMagicControl.FMana + THero(ASource).FCastingProgress; RequiredMana :=
         Round(FDispelMana * 0.02 * FDispelChance) + FEventMana; Result := RequiredMana <= Mana; end;
   end;
 end;
 
-function TDisjunctionTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TDisjunctionTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Enchantment: TGlobalEnchantment;
   Index: Integer;
@@ -792,29 +792,29 @@ var
   Twinkle: TTwinkleAnimation;
   Mana: Integer;
 begin
-  inherited Process(A1, A2);
+  inherited Process(Source, ExecuteCount);
   Index := AoWHSMap.FGlobalMagicControl.IndexOfID(FEnchantmentID);
   Enchantment := AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[Index];
-  A1.GetLocation(X, Y, Layer);
-  AoWHSMap.ValidateObservation(A1.FPlayer, X, Y, Layer, 0);
+  Source.GetLocation(X, Y, Layer);
+  AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, Layer, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(AoWHSSet.FSpellControl.GetSpell(51).FCastImages.ImageSequences[0],
     [tmExpand, tmExplode], FEventMana + 50, 192, 50, 30);
   AoWHSMap.PlaceHX(Twinkle, X, Y, Layer);
   AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastSounds.Play(0);
   Mana := Round(Enchantment.FDispelMana * 0.02 * FDispelChance);
-  AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FMagicControl.SetMana(
-    AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).FMagicControl.FMana - Mana);
+  AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FMagicControl.SetMana(
+    AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FMagicControl.FMana - Mana);
   if AoWHSMap.Random(100) < FDispelChance then
   begin
-    if AoWHSMap.FSeatedPlayer = A1.FPlayer then
+    if AoWHSMap.FSeatedPlayer = Source.FPlayer then
       AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(XSuccessfullyDispelledRStr), [Enchantment.GetName]));
-    AoWHSMap.FGlobalMagicControl.ExecuteDispelEnchantment(A1.FPlayer, FEnchantmentID);
+    AoWHSMap.FGlobalMagicControl.ExecuteDispelEnchantment(Source.FPlayer, FEnchantmentID);
   end
-  else if AoWHSMap.FSeatedPlayer = A1.FPlayer then
+  else if AoWHSMap.FSeatedPlayer = Source.FPlayer then
     { Original formats this message with an unused enchantment-name argument. }
     AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(DispelMagicFailedRStr), [Enchantment.GetName]));
-  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
   Result := False;
 end;
 
@@ -824,9 +824,9 @@ begin
   FDispelChance := 50;
 end;
 
-procedure TDisjunctionSpellCaster.SetEnchantmentID(A1: Integer);
+procedure TDisjunctionSpellCaster.SetEnchantmentID(Value: Integer);
 begin
-  FEnchantmentID := A1;
+  FEnchantmentID := Value;
 end;
 
 function TDisjunctionSpellCaster.SelectedEnchantment: TGlobalEnchantment;
@@ -851,9 +851,9 @@ begin
     Result := -1;
 end;
 
-procedure TDisjunctionSpellCaster.SetDispelChance(A1: Integer);
+procedure TDisjunctionSpellCaster.SetDispelChance(Value: Integer);
 begin
-  FDispelChance := A1;
+  FDispelChance := Value;
   if FDispelChance < 1 then FDispelChance := 1;
   if FDispelChance > 75 then FDispelChance := 75;
 end;
@@ -954,36 +954,36 @@ begin
   FMagicSphere := msCosmos;
 end;
 
-function TDisjunction.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TDisjunction.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   Count, I: Integer;
   Reason: string;
 begin
   Count := 0;
   for I := 0 to AoWHSMap.FGlobalMagicControl.FEnchantments.Count - 1 do
-    if (AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].FPlayerIndex <> A1.FPlayer) and
-      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].VisibleForPlayer(A1.FPlayer) and
-      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].CanDispel(A1.FPlayer, Reason) then
+    if (AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].FPlayerIndex <> Source.FPlayer) and
+      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].VisibleForPlayer(Source.FPlayer) and
+      AoWHSMap.FGlobalMagicControl.FEnchantments.Enchantments[I].CanDispel(Source.FPlayer, Reason) then
       Inc(Count);
   if Count = 0 then
   begin
-    A2 := TranslateRStr(NoGlobalOpponentEnchantmentsActiveRStr);
+    MessageText := TranslateRStr(NoGlobalOpponentEnchantmentsActiveRStr);
     Result := False;
   end
   else
     Result := True;
 end;
 
-function TDisjunction.Activate(A1: TAbstractUnit): Boolean;
+function TDisjunction.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Caster: TDisjunctionSpellCaster;
 begin
-  if CanActivate(A1, Reason) then
+  if CanActivate(Source, Reason) then
   begin
     Caster := TDisjunctionSpellCaster.Create(nil);
     Caster.FCasterSpellID := FSpellID;
-    Caster.FCasterSourceID := A1.FUnitID;
+    Caster.FCasterSourceID := Source.FUnitID;
     AoWHSMap.FCosmeticSurgeryEvents.TriggerNotifyEvents(Caster);
     Caster.Release;
     Result := True;
@@ -1003,7 +1003,7 @@ begin
   FMagicSphere := msCosmos;
 end;
 
-function TResurrectHero.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TResurrectHero.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, Layer: Shortint;
   Animation: TTwinkleAnimation;
@@ -1015,40 +1015,40 @@ var
   EmergeLog: THeroEmergeEventLog;
   InfoLog: TArmyInfoEventLog;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    A2.GetLocation(X, Y, Layer);
-    AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, Layer, 0);
+    Source.GetLocation(X, Y, Layer);
+    AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, Layer, 0);
     Animation := TTwinkleAnimation.Create(nil);
     Animation.Setup(FCastImages.GetImageSequence(0), [tmRotate], 50, 64, 50, 30);
     AoWHSMap.PlaceHX(Animation, X, Y, Layer);
-    if (A2.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) then
+    if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) then
       FCastSounds.Play(0);
   end;
-  if A3 = 20 then
+  if ExecuteCount = 20 then
   begin
     Heroes := THeroList.Create(nil);
     AoWHSMap.FHeroControl.ListDeadHeroes(Heroes);
     for I := Heroes.Count - 1 downto 0 do
       if (Heroes.Hero[I] is TLeader) or
-        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
+        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FBaseHeroJoinLevel + 2) then
         Heroes.RemoveChild(Heroes.Hero[I]);
     if Heroes.Count <> 0 then
     begin
-      A2.GetLocation(X, Y, Layer);
+      Source.GetLocation(X, Y, Layer);
       Hero := Heroes.Hero[AoWHSMap.Random(Heroes.Count)];
       Hero.Resurrect;
       Army := Hero.Place(X, Y, Layer, 0, [pmScanArea, pmCreateNewArmy]);
       Log := TLocationTextEventLog.Create(nil);
-      Log.FPlayer := A2.FPlayer;
+      Log.FPlayer := Source.FPlayer;
       Log.Text := SysUtils.Format(TranslateRStr(XResurrectedRStr), [Hero.FHeroName]);
       Log.SetLocation(Army.GetXhx, Army.GetYhx, Army.GetLhx);
-      DistributeLocationEventLog(Log, A2.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
+      DistributeLocationEventLog(Log, Source.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
       Log.Release;
-      if Hero.OfferToJoin(A2.FPlayer) then
+      if Hero.OfferToJoin(Source.FPlayer) then
       begin
         EmergeLog := THeroEmergeEventLog.Create(nil);
-        EmergeLog.Setup(Hero, A2.FPlayer, hjmResurrected);
+        EmergeLog.Setup(Hero, Source.FPlayer, hjmResurrected);
         EmergeLog.Execute(True, etEvent, nil);
         EmergeLog.Release;
       end
@@ -1057,7 +1057,7 @@ begin
         InfoLog := TArmyInfoEventLog.Create(nil);
         InfoLog.FArmyView.Setup(Army.FArmy, Byte(1) shl Army.FArmy.IndexOf(Hero));
         InfoLog.FSelection := $FF;
-        InfoLog.FPlayer := A2.FPlayer;
+        InfoLog.FPlayer := Source.FPlayer;
         InfoLog.FMessages.Text := TranslateRStr(NoJoinResurrectionRStr);
         InfoLog.FTriggers := [etEvent];
         InfoLog.Execute(True, etEvent, nil);
@@ -1066,7 +1066,7 @@ begin
     end
     else
       AoWHSMap.ShowMessage(TranslateRStr(NoHeroAnswersYourCallRStr));
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
     Heroes.Free;
     Result := False;
   end
@@ -1074,17 +1074,17 @@ begin
     Result := True;
 end;
 
-function TResurrectHero.Activate(A1: TAbstractUnit): Boolean;
+function TResurrectHero.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -1103,7 +1103,7 @@ begin
   FMagicSphere := msCosmos;
 end;
 
-function TAnimateHero.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TAnimateHero.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, Layer: Shortint;
   Animation: TTwinkleAnimation;
@@ -1115,40 +1115,40 @@ var
   EmergeLog: THeroEmergeEventLog;
   InfoLog: TArmyInfoEventLog;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    A2.GetLocation(X, Y, Layer);
-    AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, Layer, 0);
+    Source.GetLocation(X, Y, Layer);
+    AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, Layer, 0);
     Animation := TTwinkleAnimation.Create(nil);
     Animation.Setup(FCastImages.GetImageSequence(0), [tmRotate], 50, 64, 50, 30);
     AoWHSMap.PlaceHX(Animation, X, Y, Layer);
-    if (A2.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) then
+    if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) then
       FCastSounds.Play(0);
   end;
-  if A3 = 20 then
+  if ExecuteCount = 20 then
   begin
     Heroes := THeroList.Create(nil);
     AoWHSMap.FHeroControl.ListDeadHeroes(Heroes);
     for I := Heroes.Count - 1 downto 0 do
       if (Heroes.Hero[I] is TLeader) or
-        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FBaseHeroJoinLevel + 2) then
+        (Heroes.Hero[I].GetLevel > AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FBaseHeroJoinLevel + 2) then
         Heroes.RemoveChild(Heroes.Hero[I]);
     if Heroes.Count <> 0 then
     begin
-      A2.GetLocation(X, Y, Layer);
+      Source.GetLocation(X, Y, Layer);
       Hero := Heroes.Hero[AoWHSMap.Random(Heroes.Count)];
       Hero.Animate;
       Army := Hero.Place(X, Y, Layer, 0, [pmScanArea, pmCreateNewArmy]);
       Log := TLocationTextEventLog.Create(nil);
-      Log.FPlayer := A2.FPlayer;
+      Log.FPlayer := Source.FPlayer;
       Log.Text := SysUtils.Format(TranslateRStr(XAnimatedRStr), [Hero.FHeroName]);
       Log.SetLocation(Army.GetXhx, Army.GetYhx, Army.GetLhx);
-      DistributeLocationEventLog(Log, A2.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
+      DistributeLocationEventLog(Log, Source.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, False);
       Log.Release;
-      if Hero.OfferToJoin(A2.FPlayer) then
+      if Hero.OfferToJoin(Source.FPlayer) then
       begin
         EmergeLog := THeroEmergeEventLog.Create(nil);
-        EmergeLog.Setup(Hero, A2.FPlayer, hjmResurrected);
+        EmergeLog.Setup(Hero, Source.FPlayer, hjmResurrected);
         EmergeLog.Execute(True, etEvent, nil);
         EmergeLog.Release;
       end
@@ -1157,7 +1157,7 @@ begin
         InfoLog := TArmyInfoEventLog.Create(nil);
         InfoLog.FArmyView.Setup(Army.FArmy, Byte(1) shl Army.FArmy.IndexOf(Hero));
         InfoLog.FSelection := $FF;
-        InfoLog.FPlayer := A2.FPlayer;
+        InfoLog.FPlayer := Source.FPlayer;
         InfoLog.FMessages.Text := TranslateRStr(NoJoinAnimateRStr);
         InfoLog.FTriggers := [etEvent];
         InfoLog.Execute(True, etEvent, nil);
@@ -1165,12 +1165,12 @@ begin
       end;
     end
     else
-      if A2.FPlayer = AoWHSMap.FSeatedPlayer then
+      if Source.FPlayer = AoWHSMap.FSeatedPlayer then
       begin
         AoWHSMap.ShowMessage(TranslateRStr(NoHeroAnswersYourCallRStr));
         AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
       end;
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
     Heroes.Free;
     Result := False;
   end
@@ -1178,17 +1178,17 @@ begin
     Result := True;
 end;
 
-function TAnimateHero.Activate(A1: TAbstractUnit): Boolean;
+function TAnimateHero.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -1207,16 +1207,16 @@ begin
   FMagicSphere := msCosmos;
 end;
 
-function TCallHero.Activate(A1: TAbstractUnit): Boolean;
+function TCallHero.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -1262,7 +1262,7 @@ begin
   Heroes.Free;
 end;
 
-function TCallHero.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TCallHero.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   ShowSource, ShowTarget: Boolean;
   X, Y, Layer: Shortint;
@@ -1270,16 +1270,16 @@ var
   Army: TArmyHS;
   Animation: TImageSequenceAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, Layer);
-  Hero := FindCallHero(A2);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, Layer);
+  Hero := FindCallHero(Source);
   if Hero <> nil then
   begin
     if Hero.Owner = nil then Hero.SetHitPoints(Hero.GetHits);
     Army := Hero.Place(X, Y, Layer, 0, [pmScanArea, pmCreateNewArmy]);
-    ShowSource := (AoWHSMap.FSeatedPlayer = A2.FPlayer) or
+    ShowSource := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or
       AoWHSMap.VisibleForPlayer(X, Y, Layer, AoWHSMap.FSeatedPlayer);
-    ShowTarget := (AoWHSMap.FSeatedPlayer = A2.FPlayer) or
+    ShowTarget := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or
       AoWHSMap.VisibleForPlayer(Army.GetXhx, Army.GetYhx, Army.GetLhx, AoWHSMap.FSeatedPlayer);
     if ShowSource then
       if AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.GetImageSequence(0) <> nil then
@@ -1295,21 +1295,21 @@ begin
         Animation.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.GetImageSequence(0));
         AoWHSMap.PlaceHX(Animation, Army.GetXhx, Army.GetYhx, Army.GetLhx);
       end;
-    if AoWHSMap.FSeatedPlayer = A2.FPlayer then
+    if AoWHSMap.FSeatedPlayer = Source.FPlayer then
       AoWHSMap.CenterViewTo(Army.GetXhx, Army.GetYhx, Army.GetLhx)
     else
-      AoWHSMap.ValidateObservation(A2.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, 0);
-    if (AoWHSMap.FSeatedPlayer = A2.FPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) or
+      AoWHSMap.ValidateObservation(Source.FPlayer, Army.GetXhx, Army.GetYhx, Army.GetLhx, 0);
+    if (AoWHSMap.FSeatedPlayer = Source.FPlayer) or AoWHSMap.Watching(X, Y, Layer, 0) or
       AoWHSMap.Watching(Army.GetXhx, Army.GetYhx, Army.GetLhx, 0) then
       AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
   end
   else
-    if AoWHSMap.FSeatedPlayer = A2.FPlayer then
+    if AoWHSMap.FSeatedPlayer = Source.FPlayer then
     begin
       AoWHSMap.ShowMessage(TranslateRStr(NoHeroAnsweredYourCallRStr));
       AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
     end;
-  AoWHSSet.FSpellControl.GetSpell(FSpellID).CastingDone(A2,
+  AoWHSSet.FSpellControl.GetSpell(FSpellID).CastingDone(Source,
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FBaseManaCost);
   Result := False;
 end;
@@ -1352,7 +1352,7 @@ begin
     Result := False;
 end;
 
-function TCrusade.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TCrusade.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 const
   LargeUnits: array[0..0] of Integer = (133);
   MountedUnits: array[0..2] of Integer = (132, 134, 128);
@@ -1363,10 +1363,10 @@ var
   Party: TArmyHS;
   NewUnit: TUnit;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    A2.GetLocation(X, Y, Layer);
-    AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, Layer, 0);
+    Source.GetLocation(X, Y, Layer);
+    AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, Layer, 0);
     HXtoHP(X, Y, Xhp, Yhp);
     with AoWHSMap.AddEffect(fxCrusade) do
     begin
@@ -1388,7 +1388,7 @@ begin
         Party.FArmy.AddUnit(NewUnit);
         NewUnit.Release;
       end;
-      if not PlaceParty(A2, Party) then Party.Free;
+      if not PlaceParty(Source, Party) then Party.Free;
     end
     else
     begin
@@ -1406,7 +1406,7 @@ begin
           Party.FArmy.AddUnit(NewUnit);
           NewUnit.Release;
         end;
-        if not PlaceParty(A2, Party) then Party.Free;
+        if not PlaceParty(Source, Party) then Party.Free;
       end;
       Party := TArmyHS.Create(nil);
       Party.FArmy.SetPlayer(0);
@@ -1421,25 +1421,25 @@ begin
         Party.FArmy.AddUnit(NewUnit);
         NewUnit.Release;
       end;
-      if not PlaceParty(A2, Party) then Party.Free;
+      if not PlaceParty(Source, Party) then Party.Free;
     end;
-    AoWHSSet.FSpellControl.GetSpell(FSpellID).CastingDone(A2, FBaseManaCost);
+    AoWHSSet.FSpellControl.GetSpell(FSpellID).CastingDone(Source, FBaseManaCost);
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
   end;
   Result := False;
 end;
 
-function TCrusade.Activate(A1: TAbstractUnit): Boolean;
+function TCrusade.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Event: TSpellTE;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) and not AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) and not AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-    AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+    AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end

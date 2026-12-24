@@ -32,7 +32,7 @@ type THashFit = record end;
     F_CityTargetSpellTE_25: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    function Validate(A1: TAbstractUnit): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
     procedure SetLocation(X, Y, L: Shortint);
     function GetSelectedCity: TCity;
   private FHashFit_h07UQXLJO: THashFit; public property HashFit: THashFit read FHashFit_h07UQXLJO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -56,7 +56,7 @@ type THashFit = record end;
     function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual; { +0B4 }
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
     property SourceID: Integer read FSourceID;
   end;
 
@@ -67,7 +67,7 @@ type THashFit = record end;
     FTeleportLocation: TXYL; { $2C }
   protected
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    function Validate(A1: TAbstractUnit): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
   public
     class function ClassID: Integer; override;
     destructor Destroy; override;
@@ -77,13 +77,13 @@ type THashFit = record end;
   TTownGate = class(TCityTargetSpell)
   protected
     function ValidTeleportLocation(Army: TArmyHS; Selection: Byte; X, Y, L: Shortint): Boolean;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateTE: TCityTargetSpellTE; override;
     function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
     procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
   end;
 
   { TCityEnchantmentSpellTE (instance size 40, VMT 557AF800) }
@@ -106,9 +106,9 @@ type THashFit = record end;
     FAICastSituation: TCityEnchantmentCastSpellSituation; { $4C }
     F_CityEnchantmentSpell_4D: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; override;
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
     function CreateTE: TCityTargetSpellTE; override;
     function SetupTE(Event: TCityTargetSpellTE; Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
@@ -119,7 +119,7 @@ type THashFit = record end;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure ShowFountain(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   end;
 
   { TGoldRush (instance size 80, VMT 557AFBD0) }
@@ -146,7 +146,7 @@ type THashFit = record end;
   protected
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
     procedure TriggerArmyDamage(Source: TAbstractUnit; Army: TArmyHS);
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -156,7 +156,7 @@ type THashFit = record end;
   protected
     procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -166,13 +166,13 @@ type THashFit = record end;
   protected
     procedure ShowAnimation(Animation: TAnimation; X, Y: Integer; const SD: TSurfaceDesc);
     function ValidTargetCity(Source: TAbstractUnit; TargetCity: TCity): Boolean; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
-procedure RegisterCitySpells(A1: TEngine);
-procedure UnregisterCitySpells(A1: TEngine);
+procedure RegisterCitySpells(AEngine: TEngine);
+procedure UnregisterCitySpells(AEngine: TEngine);
 
 implementation
 
@@ -195,11 +195,11 @@ begin
   FTargetLocation.L := L;
 end;
 
-function TCityTargetSpellTE.Validate(A1: TAbstractUnit): Boolean;
+function TCityTargetSpellTE.Validate(Source: TAbstractUnit): Boolean;
 var
   TargetCity: TCity;
 begin
-  Result := inherited Validate(A1);
+  Result := inherited Validate(Source);
   if Result then
   begin
     TargetCity := GetSelectedCity;
@@ -383,14 +383,14 @@ begin
   else Result := False;
 end;
 
-function TCityTargetSpell.Activate(A1: TAbstractUnit): Boolean;
+function TCityTargetSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin
-  if CanActivate(A1, Reason) then
+  if CanActivate(Source, Reason) then
   begin
-    FSourceID := A1.FUnitID;
-    SetupTargetSelection(A1, AoWHSMap.FTargetSelection);
+    FSourceID := Source.FUnitID;
+    SetupTargetSelection(Source, AoWHSMap.FTargetSelection);
     AoWHSMap.FTargetSelection.Activate;
     Result := True;
   end
@@ -413,12 +413,12 @@ begin
   Stream.rwCreateEObject(FArmyID, nil, $1F);
 end;
 
-function TTownGateTE.Validate(A1: TAbstractUnit): Boolean;
+function TTownGateTE.Validate(Source: TAbstractUnit): Boolean;
 var
   Selection: Byte;
   Army: TArmyHS;
 begin
-  Result := inherited Validate(A1) and FArmyID.Valid;
+  Result := inherited Validate(Source) and FArmyID.Valid;
   if Result then
   begin
     FArmyID.RetrieveArmy(Army, Selection);
@@ -492,7 +492,7 @@ begin
   end;
 end;
 
-function TTownGate.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TTownGate.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   ShowSource, ShowTarget: Boolean;
   Selection: Byte;
@@ -502,9 +502,9 @@ var
   X, Y, L: Shortint;
   A: TImageSequenceAnimation;
 begin
-  A2.GetLocation(X, Y, L);
-  TTownGateTE(A1).FArmyID.RetrieveArmy(Army, Selection);
-  Field := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(TTownGateTE(A1).FTeleportLocation.XYL));
+  Source.GetLocation(X, Y, L);
+  TTownGateTE(Event).FArmyID.RetrieveArmy(Army, Selection);
+  Field := TAoWMapField(AoWHSMap.MapContainer.GetFieldXYL(TTownGateTE(Event).FTeleportLocation.XYL));
   Army.FArmy.ResetDestinationPos;
   if AoWHSMap.FSelectedArmy.GetArmyHS = Army then
     AoWHSMap.FSelectedArmy.Select(Army);
@@ -513,14 +513,14 @@ begin
     NewArmy := TArmyHS.Create(nil);
     NewArmy.FArmy.SetPlayer(Army.FArmy.FPlayer);
     NewArmy.FArmy.AddUnitSelection(Army.FArmy, Selection);
-    AoWHSMap.PlaceHX(NewArmy, TTownGateTE(A1).FTeleportLocation.X,
-      TTownGateTE(A1).FTeleportLocation.Y, TTownGateTE(A1).FTeleportLocation.L);
+    AoWHSMap.PlaceHX(NewArmy, TTownGateTE(Event).FTeleportLocation.X,
+      TTownGateTE(Event).FTeleportLocation.Y, TTownGateTE(Event).FTeleportLocation.L);
   end
   else if Field.GetArmyHS <> nil then
     Field.GetArmyHS.FArmy.AddUnitSelection(Army.FArmy, Selection)
   else Army.MoveTo(Field, 0);
-  ShowSource := (AoWHSMap.FSeatedPlayer = A2.FPlayer) or AoWHSMap.Visible(X, Y, L, 0);
-  ShowTarget := (AoWHSMap.FSeatedPlayer = A2.FPlayer) or AoWHSMap.Visible(Field.Xhx, Field.Yhx, Field.Lhx, 0);
+  ShowSource := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or AoWHSMap.Visible(X, Y, L, 0);
+  ShowTarget := (AoWHSMap.FSeatedPlayer = Source.FPlayer) or AoWHSMap.Visible(Field.Xhx, Field.Yhx, Field.Lhx, 0);
   if ShowSource then
     if AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[0] <> nil then
     begin
@@ -535,20 +535,20 @@ begin
       A.SetImageSequence(AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.ImageSequences[0]);
       AoWHSMap.PlaceHX(A, Field.Xhx, Field.Yhx, Field.Lhx);
     end;
-  if AoWHSMap.FSeatedPlayer = A2.FPlayer then
+  if AoWHSMap.FSeatedPlayer = Source.FPlayer then
     AoWHSMap.CenterViewTo(Field.Xhx, Field.Yhx, Field.Lhx)
-  else if not AoWHSMap.ValidateObservation(A2.FPlayer, Field.Xhx, Field.Yhx, Field.Lhx, 0) then
-    AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
-  if (AoWHSMap.FSeatedPlayer = A2.FPlayer) or AoWHSMap.Watching(X, Y, L, 0) or
+  else if not AoWHSMap.ValidateObservation(Source.FPlayer, Field.Xhx, Field.Yhx, Field.Lhx, 0) then
+    AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
+  if (AoWHSMap.FSeatedPlayer = Source.FPlayer) or AoWHSMap.Watching(X, Y, L, 0) or
     AoWHSMap.Watching(Field.Xhx, Field.Yhx, Field.Lhx, 0) then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
-function TTownGate.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TTownGate.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
 end;
 
 procedure TTownGate.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
@@ -582,25 +582,25 @@ begin
   if Result then Result := not (FEnchantmentID in TargetCity.FEnchantments);
 end;
 
-function TCityEnchantmentSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TCityEnchantmentSpell.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   TargetCity: TCity;
   Enchantment: TCityEnchantment;
 begin
-  TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+  TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
   Enchantment := TCityEnchantment.Create(nil);
   Enchantment.FEnchantmentID := FEnchantmentID;
   Enchantment.FEnchantmentManaUpkeep := FManaUpkeep;
   Enchantment.FEnchantmentLocation.XYL := TMapField(TargetCity.Owner).GetXYL;
   Enchantment.FDispelMana := FEnchantmentSpellID;
-  Enchantment.FPlayerIndex := A2.FPlayer;
+  Enchantment.FPlayerIndex := Source.FPlayer;
   TargetCity.ActivateEnchantment(Enchantment);
-  PlayDefaultCityEffects(A1.GetSource, TargetCity);
-  CastingDone(A2, A1.FEventMana);
+  PlayDefaultCityEffects(Event.GetSource, TargetCity);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
-procedure TCityEnchantmentSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
+procedure TCityEnchantmentSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList);
 var
   Valid: Boolean;
   Action: TAICastSpellAction;
@@ -610,40 +610,40 @@ var
 begin
   if FAIPriority <> -1 then
   begin
-    A1.GetLocation(X, Y, L);
+    Source.GetLocation(X, Y, L);
     TargetCity := TCity(AoWHSMap.MapContainer.GetField(X, Y, L).FindNoneTransparentHS(TCity));
-    Valid := (TargetCity <> nil) and AIRequestCastSpellExpense(A1,
+    Valid := (TargetCity <> nil) and AIRequestCastSpellExpense(Source,
       FBaseManaCost, FManaUpkeep, TargetCity.AICityEnchantmentUpkeepPriority(FEnchantmentID)); { Original uses mana upkeep for mana and city priority for upkeep. }
-    Valid := Valid and ValidTargetCity(A1, TargetCity);
-    Valid := Valid and THero(A1).CanCastSpell(FSpellID, Reason);
+    Valid := Valid and ValidTargetCity(Source, TargetCity);
+    Valid := Valid and THero(Source).CanCastSpell(FSpellID, Reason);
     if Valid then
-      if ((ccsLeaderInCity in FAICastSituation) and (A1 is TLeader)) or
+      if ((ccsLeaderInCity in FAICastSituation) and (Source is TLeader)) or
         ((ccs4HexCity in FAICastSituation) and (TargetCity.GetSize = 4)) or
         ((ccs3HexCity in FAICastSituation) and (TargetCity.GetSize = 3)) then
       begin
         Action := CreateCastSpellAction;
-        SetupCastSpellAction(A1, Action);
+        SetupCastSpellAction(Source, Action);
         Action.FPriority := FAIPriority;
-        Action.SetOwner(A2);
+        Action.SetOwner(Actions);
       end;
   end;
 end;
 
-function TCityEnchantmentSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+function TCityEnchantmentSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   X, Y, L: Shortint;
   TargetCity: TCity;
 begin
-  A1.GetLocation(X, Y, L);
+  Source.GetLocation(X, Y, L);
   TargetCity := TCity(AoWHSMap.MapContainer.GetField(X, Y, L).FindNoneTransparentHS(TCity));
-  if (TargetCity <> nil) and ValidTargetCity(A1, TargetCity) and
-    THero(A1).CanCastSpell(FSpellID, Reason) then
+  if (TargetCity <> nil) and ValidTargetCity(Source, TargetCity) and
+    THero(Source).CanCastSpell(FSpellID, Reason) then
   begin
-    AICastSpellExpenseMade(A1, FBaseManaCost, FManaUpkeep, FAIBudget);
-    with THero(A1) do
+    AICastSpellExpenseMade(Source, FBaseManaCost, FManaUpkeep, FAIBudget);
+    with THero(Source) do
       if CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
-        Result := TargetSelected(A1, X, Y, L)
+        Result := TargetSelected(Source, X, Y, L)
       else
         if FCastingSpellID <> FSpellID then
         begin
@@ -698,15 +698,15 @@ begin
   if Animation.FFrameCounter = 120 then Animation.Free;
 end;
 
-function TFountainOfLife.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TFountainOfLife.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   TargetCity: TCity;
   A: TAnimation;
 begin
-  Result := inherited ExecuteTE(A1, A2, A3);
-  if A3 = 0 then
+  Result := inherited ExecuteTE(Event, Source, ExecuteCount);
+  if ExecuteCount = 0 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
     A := TAnimation.Create(nil);
     A.FAnimationLevel := 27;
     A.FOnShow := ShowFountain;
@@ -826,30 +826,30 @@ begin
   else Result := True;
 end;
 
-function TTownQuake.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TTownQuake.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   TargetCity: TCity;
   Armies: TArmyHSList;
   I: Integer;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
-    PlayDefaultCityEffects(A2, TargetCity);
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
+    PlayDefaultCityEffects(Source, TargetCity);
     TargetCity.StartTownQuake;
-    TargetCity.ValidateObservation(A2.FPlayer);
+    TargetCity.ValidateObservation(Source.FPlayer);
     Result := True;
   end
-  else if A3 = 50 then
+  else if ExecuteCount = 50 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
     TargetCity.StopTownQuake;
     Armies := TArmyHSList.Create(nil);
     if AoWHSMap.Random(10) < 7 then TargetCity.SetWallType(0);
     TargetCity.ListArmies(Armies);
-    for I := 0 to Armies.Count - 1 do TriggerArmyDamage(A2, Armies.GetArmyHS(I));
+    for I := 0 to Armies.Count - 1 do TriggerArmyDamage(Source, Armies.GetArmyHS(I));
     Armies.Free;
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
     Result := False;
   end
   else Result := True;
@@ -881,23 +881,23 @@ begin
     Sound.PlaySample(ExplosionSFX[Random(2)]);
 end;
 
-function TAnarchy.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TAnarchy.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   TargetCity: TCity;
   Log: TLocationTextEventLog;
   A: TImageSequenceAnimation;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
     Log := TLocationTextEventLog.Create(nil);
-    Log.FPlayer := A2.FPlayer;
+    Log.FPlayer := Source.FPlayer;
     Log.Text := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [FSpellName]);
     Log.SetLocation(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx);
     AoWHSMap.FPlayers.GetPlayers(TargetCity.FPlayer).FEventLogbook.AddEvent(Log);
     Log.Release;
-    PlayDefaultCityEffects(A2, TargetCity);
-    TargetCity.ValidateObservation(A2.FPlayer);
+    PlayDefaultCityEffects(Source, TargetCity);
+    TargetCity.ValidateObservation(Source.FPlayer);
     if TargetCity.Resource.ImageSequenceList.ImageSequences[16] <> nil then
     begin
       A := TImageSequenceAnimation.Create(nil);
@@ -911,11 +911,11 @@ begin
     end;
     Result := True;
   end
-  else if A3 = 50 then
+  else if ExecuteCount = 50 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
     TargetCity.ExecuteAnarchy;
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
     Result := False;
   end
   else Result := True;
@@ -944,7 +944,7 @@ begin
     Sound.PlaySample(ExplosionSFX[Random(2)]);
 end;
 
-function TAnimateRuins.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TAnimateRuins.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   TargetCity: TCity;
   Log: TLocationTextEventLog;
@@ -954,17 +954,17 @@ var
 const
   UndeadUnits: array[0..1] of Integer = (198, 201);
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
     Log := TLocationTextEventLog.Create(nil);
-    Log.FPlayer := A2.FPlayer;
+    Log.FPlayer := Source.FPlayer;
     Log.Text := SysUtils.Format(AoWE.TranslateRStr(XCastRStr), [AoWE.TranslateRStr(AnimateRuinsRStr)]);
     Log.SetLocation(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx);
-    DistributeLocationEventLog(Log, A2.FPlayer, TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, False);
+    DistributeLocationEventLog(Log, Source.FPlayer, TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, False);
     Log.Release;
-    PlayDefaultCityEffects(A2, TargetCity);
-    TargetCity.ValidateObservation(A2.FPlayer);
+    PlayDefaultCityEffects(Source, TargetCity);
+    TargetCity.ValidateObservation(Source.FPlayer);
     if TargetCity.Resource.ImageSequenceList.ImageSequences[20] <> nil then
     begin
       A := TImageSequenceAnimation.Create(nil);
@@ -976,28 +976,28 @@ begin
     end;
     Result := True;
   end
-  else if A3 = 50 then
+  else if ExecuteCount = 50 then
   begin
-    TargetCity := TCityTargetSpellTE(A1).GetSelectedCity;
-    TargetCity.SetRace(AoWHSMap.FPlayers.GetPlayers(A2.FPlayer).FPlayerRace);
+    TargetCity := TCityTargetSpellTE(Event).GetSelectedCity;
+    TargetCity.SetRace(AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).FPlayerRace);
     TargetCity.SetRazed(False);
     Count := AoWHSMap.Random(TargetCity.GetSize * 2) + 1; for I := 0 to Count do
     begin
       AUnit := TUnit.Create(nil);
       AUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[UndeadUnits[AoWHSMap.Random(2)]]);
-      AUnit.Place(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, A2.FPlayer, [pmScanArea]);
+      AUnit.Place(TargetCity.GetXhx, TargetCity.GetYhx, TargetCity.GetLhx, Source.FPlayer, [pmScanArea]);
       AUnit.Release;
     end;
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
     Result := False;
   end
   else Result := True;
 end;
 
-procedure RegisterCitySpells(A1: TEngine);
+procedure RegisterCitySpells(AEngine: TEngine);
 begin
-  A1.RegisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
-  with TAoWEngine(A1).FGameSet.FSpellControl do
+  AEngine.RegisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
+  with TAoWEngine(AEngine).FGameSet.FSpellControl do
   begin
     RegisterSpell(TAnarchy.Create(nil));
     RegisterSpell(TTownQuake.Create(nil));
@@ -1010,10 +1010,10 @@ begin
   end;
 end;
 
-procedure UnregisterCitySpells(A1: TEngine);
+procedure UnregisterCitySpells(AEngine: TEngine);
 begin
-  A1.UnregisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
-  with TAoWEngine(A1).FGameSet.FSpellControl do
+  AEngine.UnregisterEClasses([TCityEnchantmentSpellTE, TCityTargetSpellTE, TTownGateTE]);
+  with TAoWEngine(AEngine).FGameSet.FSpellControl do
   begin
     UnregisterSpellID($48);
     UnregisterSpellID($26); { Original leaves Town Quake ($47) registered. }

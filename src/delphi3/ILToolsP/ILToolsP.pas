@@ -1,8 +1,8 @@
 unit ILToolsP;
 
-{ Draft declarations of ILToolsP, from ILToolsP.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ ILToolsP, from ILToolsP.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -12,9 +12,9 @@ uses
 
 
 
-function GetPackageInfoTable: Integer; { ILToolsP.@GetPackageInfoTable; draft }
-procedure PackageLoad; { ILToolsP.@PackageLoad; draft }
-procedure PackageUnload; { ILToolsP.@PackageUnload; draft }
+function GetPackageInfoTable: Integer; { ILToolsP.@GetPackageInfoTable }
+procedure PackageLoad; { ILToolsP.@PackageLoad; signature guessed }
+procedure PackageUnload; { ILToolsP.@PackageUnload; signature guessed }
 
 implementation
 

@@ -146,7 +146,7 @@ end;
 
 class procedure TUnitGFXResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TUnitGFXResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+  TUnitGFXResourceEditForm.CreateForm(AEngine, TEResource(Obj), Done);
 end;
 
 procedure RegisterUnitGFXResourceEditor(AEngine: TEngine);
@@ -190,7 +190,7 @@ begin
   FaceImageLibraryPreviewGrid.ImageLibrary := FResource.FFaceImageLibrary;
   FaceIndexSpin.Value := FResource.FFaceIndex;
   UnitGFXNameEdit.Text := FResource.FName;
-  MoveSpeedBox.ItemIndex := FResource.F_UnitGFXResource_30;
+  MoveSpeedBox.ItemIndex := FResource.FMoveAnimationSpeed;
 end;
 
 procedure TUnitGFXResourceEditForm.ILManagerComboBoxChange(Sender: TObject);
@@ -394,7 +394,7 @@ end;
 
 procedure TUnitGFXResourceEditForm.MoveSpeedBoxChange(Sender: TObject);
 begin
-  FResource.F_UnitGFXResource_30 := Byte(MoveSpeedBox.ItemIndex);
+  FResource.FMoveAnimationSpeed := Byte(MoveSpeedBox.ItemIndex);
 end;
 
 procedure TUnitGFXResourceEditForm.SequenceDisplayEditorShowImageSequence(Sequence: TImageSequence; ImageIndex, X, Y: Integer; SD: TSurfaceDesc);

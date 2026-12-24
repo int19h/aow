@@ -1,6 +1,6 @@
 unit ETeleprt;
 
-{ ETeleprt editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ ETeleprt editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 
@@ -53,7 +53,7 @@ end;
 
 class procedure TTeleportEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TTeleportEditForm.vmt90(Obj, Done);
+  TTeleportEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TTeleportEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

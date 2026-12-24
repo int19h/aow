@@ -1,7 +1,7 @@
 unit RaceBox;
 
-{ Draft declarations of RaceBox, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ RaceBox, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   Recovered item generation and selection; original field offsets are listed below. }
 
 interface

@@ -1,8 +1,8 @@
 unit AoWResultsWin;
 
-{ Partly recovered AoWResultsWin handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWResultsWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -69,16 +69,16 @@ type
     procedure DrawArmies(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
     procedure DrawStructures(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
     procedure DrawStrength(Player: Shortint; const R: TRect; const Surface: TSurfaceDesc);
-    published procedure ResultsPnlUpdate; public  { draft }
+    published procedure ResultsPnlUpdate; public
     published procedure AxisDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure ContinueBtnClick; public  { draft }
-    published procedure AgendaChange; public  { draft }
-    published procedure ResultsPnlShow; public  { draft }
-    published procedure ResultsWinCreate; public  { draft }
-    published procedure ResultsWinDestroy; public  { draft }
+    published procedure ContinueBtnClick; public
+    published procedure AgendaChange; public
+    published procedure ResultsPnlShow; public
+    published procedure ResultsWinCreate; public
+    published procedure ResultsWinDestroy; public
     published procedure P1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure P1CBChange(Sender: TObject); public
-    published procedure ExitBtnClick; public  { draft }
+    published procedure ExitBtnClick; public
   end;
 
 

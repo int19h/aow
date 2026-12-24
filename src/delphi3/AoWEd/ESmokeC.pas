@@ -1,7 +1,7 @@
 unit ESmokeC;
 
-{ Draft declarations of ESmokeC, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ESmokeC, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Inherited $20C map object supplies lifetime $18 and drifting flag $1C. }
 
 interface
@@ -41,7 +41,7 @@ class function TSmokeCloudEditor.EditorClassID: Integer;
 begin Result := $21242; end;
 
 class procedure TSmokeCloudEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TSmokeCloudEditForm.vmt90(Obj, Done); end;
+begin TSmokeCloudEditForm.CreateForm(Obj, Done); end;
 
 class procedure TSmokeCloudEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

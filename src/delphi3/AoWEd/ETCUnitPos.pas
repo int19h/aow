@@ -1,7 +1,7 @@
 unit ETCUnitPos;
 
-{ Draft declarations of ETCUnitPos, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ETCUnitPos, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Direction uses inherited $1FC FEditObject and $20C FMapObject. }
 
 {$R+,Q+}
@@ -48,7 +48,7 @@ begin Result := $220103; end;
 
 class procedure TUnitPositionEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TTCUnitPositionEditForm.vmt90(Obj, Done);
+  TTCUnitPositionEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TUnitPositionEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

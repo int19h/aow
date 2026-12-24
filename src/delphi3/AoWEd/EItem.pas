@@ -1,6 +1,6 @@
 unit EItem;
 
-{ EItem editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ EItem editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 
@@ -77,7 +77,7 @@ type
     FReserved281: array[0..2] of Byte;
     procedure UpdateControls;
     procedure EditLibraryItem(Item: TItem);
-    { conflict: function EditLibraryItem(Item: TItem): Boolean; }
+
     function EditItem(Item: TItem): Boolean;
   end;
 

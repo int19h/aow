@@ -1,8 +1,8 @@
 unit AOWTools;
 
-{ Draft declarations of AOWTools, from AOWTools.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AOWTools, from AOWTools.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -12,9 +12,9 @@ uses
 
 
 
-function GetPackageInfoTable: Integer; { AOWTools.@GetPackageInfoTable; draft }
-procedure PackageLoad; { AOWTools.@PackageLoad; draft }
-procedure PackageUnload; { AOWTools.@PackageUnload; draft }
+function GetPackageInfoTable: Integer; { AOWTools.@GetPackageInfoTable }
+procedure PackageLoad; { AOWTools.@PackageLoad; signature guessed }
+procedure PackageUnload; { AOWTools.@PackageUnload; signature guessed }
 
 implementation
 

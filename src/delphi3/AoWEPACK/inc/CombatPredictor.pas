@@ -14,17 +14,17 @@ begin
   inherited Destroy;
 end;
 
-procedure TCombatPredictorUnit.Setup(A1: TAbstractUnit; A2: Integer; A3: Byte);
-var Predictor: TCombatPredictor absolute A2; P: TCombatPredictor; U: TAbstractUnit;
+procedure TCombatPredictorUnit.Setup(AUnit: TAbstractUnit; APredictor: Integer; Side: Byte);
+var Predictor: TCombatPredictor absolute APredictor; P: TCombatPredictor; U: TAbstractUnit;
 begin
-  U := TAbstractUnit(A1);
+  U := TAbstractUnit(AUnit);
   FUnit := U;
   U.AddRef;
   P := Predictor;
   FPredictor := P;
   FCPUID := P.CreateUniqueCPUID;
-  FSide := A3;
-  { needs: P2 GetHitPoints returns Shortint; MOVSX AL at $5572A61F. }
+  FSide := Side;
+
   FInitialHitPoints := TAbstractUnit(FUnit).GetHitPoints * 100;
   FEnabled := 1;
   FTargetsInvalid := 1;
@@ -33,17 +33,17 @@ begin
   else FOpponents := TCombatPredictor(FPredictor).FSides[0];
 end;
 
-procedure TCombatPredictorUnit.SetEnabled(A1: Byte);
+procedure TCombatPredictorUnit.SetEnabled(Enabled: Byte);
 begin
-  if A1 <> FEnabled then
+  if Enabled <> FEnabled then
   begin
-    FEnabled := A1;
+    FEnabled := Enabled;
     TCombatPredictor(FPredictor).FInvalid := 1;
   end;
 end;
 
 procedure TCombatPredictorUnit.UpdateTargets;
-var I, J, V: Integer; U: TCombatPredictorUnit;
+var I, J, CombatValue: Integer; Opponent: TCombatPredictorUnit;
 begin
   if FTargets = nil then FTargets := TQuadItemList.Create;
   for I := TQuadItemList(FTargets).Count - 1 downto 0 do
@@ -59,15 +59,15 @@ begin
   if TQuadItemList(FTargets).Count <> 0 then
     for I := TCombatPredictorUnitList(FOpponents).Count - 1 downto 0 do
     begin
-      U := TCombatPredictorUnitList(FOpponents).GetUnits(I);
-      J := TQuadItemList(FTargets).IndexOfItemC(U.FCPUID);
+      Opponent := TCombatPredictorUnitList(FOpponents).GetUnits(I);
+      J := TQuadItemList(FTargets).IndexOfItemC(Opponent.FCPUID);
       if J = -1 then
       begin
         Inc(TCombatPredictor(FPredictor).FWork);
-        V := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(U.FUnit), 0);
-        if V < 0 then V := 0;
-        TQuadItemList(FTargets).AddABCD(Integer(U), V, U.FCPUID, 0);
-        Inc(FCombatValue, V);
+        CombatValue := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(Opponent.FUnit), 0);
+        if CombatValue < 0 then CombatValue := 0;
+        TQuadItemList(FTargets).AddABCD(Integer(Opponent), CombatValue, Opponent.FCPUID, 0);
+        Inc(FCombatValue, CombatValue);
       end;
     end
   else
@@ -76,18 +76,18 @@ begin
     for I := TCombatPredictorUnitList(FOpponents).Count - 1 downto 0 do
     begin
       Inc(TCombatPredictor(FPredictor).FWork);
-      U := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
-      V := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(U.FUnit), 0);
-      if V < 0 then V := 0;
-      TQuadItemList(FTargets).AddABCD(Integer(U), V, U.FCPUID, 0);
-      Inc(FCombatValue, V);
+      Opponent := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
+      CombatValue := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(Opponent.FUnit), 0);
+      if CombatValue < 0 then CombatValue := 0;
+      TQuadItemList(FTargets).AddABCD(Integer(Opponent), CombatValue, Opponent.FCPUID, 0);
+      Inc(FCombatValue, CombatValue);
     end;
   end;
   FTargetsInvalid := 0;
 end;
 
 procedure TCombatPredictorUnit.UpdateWallTargets;
-var I, J, V: Integer; U: TCombatPredictorUnit; Passing: Boolean; Mode: Byte;
+var I, J, CombatValue: Integer; Opponent: TCombatPredictorUnit; Passing: Boolean; Mode: Byte;
 begin
   Passing := wcWallPassing in TAbstractUnit(FUnit).GetWallCombatFeatures;
   if FWallTargets = nil then FWallTargets := TQuadItemList.Create;
@@ -104,20 +104,20 @@ begin
   if TQuadItemList(FWallTargets).Count <> 0 then
     for I := TCombatPredictorUnitList(FOpponents).Count - 1 downto 0 do
     begin
-      U := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
-      J := TQuadItemList(FWallTargets).IndexOfItemC(U.FCPUID);
+      Opponent := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
+      J := TQuadItemList(FWallTargets).IndexOfItemC(Opponent.FCPUID);
       if J = -1 then
       begin
         if not Passing then
           if FBehindWall <> 0 then
-            if U.FBehindWall = 0 then Mode := 1 else Mode := 0
-          else if U.FBehindWall <> 0 then Mode := 2 else Mode := 0
+            if Opponent.FBehindWall = 0 then Mode := 1 else Mode := 0
+          else if Opponent.FBehindWall <> 0 then Mode := 2 else Mode := 0
         else Mode := 0;
         Inc(TCombatPredictor(FPredictor).FWork);
-        V := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(U.FUnit), Mode);
-        if V < 0 then V := 0;
-        TQuadItemList(FWallTargets).AddABCD(Integer(U), V, 0, 0);
-        Inc(FWallCombatValue, V);
+        CombatValue := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(Opponent.FUnit), Mode);
+        if CombatValue < 0 then CombatValue := 0;
+        TQuadItemList(FWallTargets).AddABCD(Integer(Opponent), CombatValue, 0, 0);
+        Inc(FWallCombatValue, CombatValue);
       end;
     end
   else
@@ -125,18 +125,18 @@ begin
     FWallCombatValue := 0;
     for I := TCombatPredictorUnitList(FOpponents).Count - 1 downto 0 do
     begin
-      U := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
+      Opponent := TCombatPredictorUnit(TCombatPredictorUnitList(FOpponents).List^[I]);
       if not Passing then
         if FBehindWall <> 0 then
-          if U.FBehindWall = 0 then Mode := 1 else Mode := 0
-        else if U.FBehindWall <> 0 then Mode := 2 else Mode := 0
+          if Opponent.FBehindWall = 0 then Mode := 1 else Mode := 0
+        else if Opponent.FBehindWall <> 0 then Mode := 2 else Mode := 0
       else Mode := 0;
       Inc(TCombatPredictor(FPredictor).FWork);
-      V := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(U.FUnit), Mode);
-      if V < 0 then V := 0;
+      CombatValue := TAbstractUnit(FUnit).GetCombatValue(TAbstractUnit(Opponent.FUnit), Mode);
+      if CombatValue < 0 then CombatValue := 0;
       { Original initializes both C and D to zero in the wall cache. }
-      TQuadItemList(FWallTargets).AddABCD(Integer(U), V, 0, 0);
-      Inc(FWallCombatValue, V);
+      TQuadItemList(FWallTargets).AddABCD(Integer(Opponent), CombatValue, 0, 0);
+      Inc(FWallCombatValue, CombatValue);
     end;
   end;
   FWallTargetsInvalid := 0;
@@ -160,12 +160,12 @@ begin
   FIneffectiveAttackers := 0;
 end;
 
-procedure TCombatPredictorUnit.SetupRoundTargets(A1: Byte);
-var I, V: Integer; U: TCombatPredictorUnit; Q: TQuadItemList;
+procedure TCombatPredictorUnit.SetupRoundTargets(WallStanding: Byte);
+var I, CombatValue: Integer; TargetUnit: TCombatPredictorUnit; Q: TQuadItemList;
 begin
   if FEnabled <> 0 then
   begin
-    if A1 <> 0 then
+    if WallStanding <> 0 then
     begin
       if FWallTargetsInvalid <> 0 then UpdateWallTargets;
       TQuadItemList(FRoundTargets).Assign(TQuadItemList(FWallTargets));
@@ -178,18 +178,18 @@ begin
     for I := TQuadItemList(FRoundTargets).Count - 1 downto 0 do
     begin
       { Read the round list directly. }
-      U := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
-      if U.FEnabled <> 0 then
+      TargetUnit := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
+      if TargetUnit.FEnabled <> 0 then
       begin
-        V := TQuadItemList(FRoundTargets).List^[I].B;
-        if V > 0 then
+        CombatValue := TQuadItemList(FRoundTargets).List^[I].B;
+        if CombatValue > 0 then
         begin
-          Inc(U.FIncomingCombatValue, V);
-          Inc(FCombatValueTotal, V);
+          Inc(TargetUnit.FIncomingCombatValue, CombatValue);
+          Inc(FCombatValueTotal, CombatValue);
         end
         else
         begin
-          Inc(U.FIneffectiveAttackers);
+          Inc(TargetUnit.FIneffectiveAttackers);
           TQuadItemList(FRoundTargets).Delete(I);
         end;
       end
@@ -198,7 +198,7 @@ begin
   end;
 end;
 
-function P3CompareRoundTargets(const A, B: TQuadItem): Integer;
+function CompareRoundTargets(const A, B: TQuadItem): Integer;
 begin Result := A.D - B.D; end;
 
 procedure TCombatPredictorUnit.UpdateRoundTargetPriority;
@@ -214,22 +214,22 @@ begin
 end;
 
 procedure TCombatPredictorUnit.SortRoundTargets;
-var I, V, Priority: Integer; U: TCombatPredictorUnit;
+var I, CombatValue, Priority: Integer; TargetUnit: TCombatPredictorUnit;
 begin
   for I := TQuadItemList(FRoundTargets).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
-    V := TQuadItemList(FRoundTargets).List^[I].B;
-    if U.FCombatValueTotal <> 0 then
-      Priority := (V * 100 * 1000) div U.FIncomingCombatValue + U.FTargetPriority * 100 + V
+    TargetUnit := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
+    CombatValue := TQuadItemList(FRoundTargets).List^[I].B;
+    if TargetUnit.FCombatValueTotal <> 0 then
+      Priority := (CombatValue * 100 * 1000) div TargetUnit.FIncomingCombatValue + TargetUnit.FTargetPriority * 100 + CombatValue
     else Priority := 0;
     TQuadItemList(FRoundTargets).List^[I].D := Priority;
   end;
-  TQuadItemList(FRoundTargets).Sort(P3CompareRoundTargets);
+  TQuadItemList(FRoundTargets).Sort(CompareRoundTargets);
 end;
 
 function TCombatPredictorUnit.ExecuteRound: Boolean;
-var I: Integer; U: TCombatPredictorUnit;
+var I: Integer; TargetUnit: TCombatPredictorUnit;
 begin
   I := TQuadItemList(FRoundTargets).Count;
   Result := False;
@@ -237,10 +237,10 @@ begin
   while (I <> 0) and not Result do
   begin
     Dec(I);
-    U := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
-    if U.FHitPoints > 0 then
+    TargetUnit := TCombatPredictorUnit(TQuadItemList(FRoundTargets).List^[I].A);
+    if TargetUnit.FHitPoints > 0 then
     begin
-      Dec(U.FHitPoints, TQuadItemList(FRoundTargets).List^[I].B);
+      Dec(TargetUnit.FHitPoints, TQuadItemList(FRoundTargets).List^[I].B);
       Result := True;
     end
     else TQuadItemList(FRoundTargets).Delete(I);
@@ -250,27 +250,27 @@ end;
 procedure TCombatPredictorUnit.FinishCombat;
 begin if FHitPoints <= 0 then FStatus := FStatus + [usDestroyed]; end;
 
-function TCombatPredictorUnitList.GetUnits(A1: Integer): TCombatPredictorUnit;
-begin Result := TCombatPredictorUnit(List^[A1]); end;
+function TCombatPredictorUnitList.GetUnits(Index: Integer): TCombatPredictorUnit;
+begin Result := TCombatPredictorUnit(List^[Index]); end;
 
-function TCombatPredictorUnitList.IndexOfUnit(A1: TAbstractUnit): Integer;
+function TCombatPredictorUnitList.IndexOfUnit(AUnit: TAbstractUnit): Integer;
 begin
   Result := Count;
   while Result <> 0 do
   begin
     Dec(Result);
-    if TCombatPredictorUnit(List^[Result]).FUnit = A1 then Exit;
+    if TCombatPredictorUnit(List^[Result]).FUnit = AUnit then Exit;
   end;
   Result := -1;
 end;
 
-function TCombatPredictorUnitList.IndexOfCPUID(A1: Integer): Integer;
+function TCombatPredictorUnitList.IndexOfCPUID(CPUID: Integer): Integer;
 begin
   Result := Count;
   while Result <> 0 do
   begin
     Dec(Result);
-    if TCombatPredictorUnit(List^[Result]).FCPUID = A1 then Exit;
+    if TCombatPredictorUnit(List^[Result]).FCPUID = CPUID then Exit;
   end;
   Result := -1;
 end;
@@ -278,15 +278,15 @@ end;
 procedure TCombatPredictorSide.Reset;
 begin FillChar(FStrength, SizeOf(FStrength), 0); end;
 
-function TCombatPredictorSide.GetStrength(A1: TDamageType): Integer;
-begin Result := FStrength[A1]; end;
+function TCombatPredictorSide.GetStrength(DamageType: TDamageType): Integer;
+begin Result := FStrength[DamageType]; end;
 
-function TCombatPredictorSide.GetStrengthMax(A1: TDamageTypes): Integer;
-var D: TDamageType;
+function TCombatPredictorSide.GetStrengthMax(DamageTypes: TDamageTypes): Integer;
+var DamageType: TDamageType;
 begin
   Result := 0;
-  for D := Low(TDamageType) to High(TDamageType) do
-    if (D in A1) and (Result < FStrength[D]) then Result := FStrength[D];
+  for DamageType := Low(TDamageType) to High(TDamageType) do
+    if (DamageType in DamageTypes) and (Result < FStrength[DamageType]) then Result := FStrength[DamageType];
 end;
 
 constructor TCombatPredictor.Create;
@@ -349,48 +349,48 @@ begin
   for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).ResetCombat;
 end;
 
-procedure TCombatPredictor.SetupCombat(A1: Byte);
-var I: Integer; U: TCombatPredictorUnit;
+procedure TCombatPredictor.SetupCombat(WallPhase: Byte);
+var I: Integer; PredictorUnit: TCombatPredictorUnit;
 begin
   TList(FActiveUnits).Clear;
-  if TCombatPredictorSide(FSides[0]).FStrengthChanged then
+  if TCombatPredictorSide(FSides[0]).FUnitsChanged then
   begin
     for I := TList(FSides[1]).Count - 1 downto 0 do TCombatPredictorUnit(TList(FSides[1]).List^[I]).InvalidateTargets;
-    TCombatPredictorSide(FSides[0]).FStrengthChanged := False;
+    TCombatPredictorSide(FSides[0]).FUnitsChanged := False;
   end;
-  if TCombatPredictorSide(FSides[1]).FStrengthChanged then
+  if TCombatPredictorSide(FSides[1]).FUnitsChanged then
   begin
     for I := TList(FSides[0]).Count - 1 downto 0 do TCombatPredictorUnit(TList(FSides[0]).List^[I]).InvalidateTargets;
-    TCombatPredictorSide(FSides[1]).FStrengthChanged := False;
+    TCombatPredictorSide(FSides[1]).FUnitsChanged := False;
   end;
   for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).ResetRoundTargets;
-  for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).SetupRoundTargets(Byte(A1));
+  for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).SetupRoundTargets(Byte(WallPhase));
   for I := TList(FAllUnits).Count - 1 downto 0 do TCombatPredictorUnit(TList(FAllUnits).List^[I]).UpdateRoundTargetPriority;
   for I := TList(FAllUnits).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TList(FAllUnits).List^[I]);
-    if (U.FEnabled <> 0) and (TQuadItemList(U.FRoundTargets).Count <> 0) then
+    PredictorUnit := TCombatPredictorUnit(TList(FAllUnits).List^[I]);
+    if (PredictorUnit.FEnabled <> 0) and (TQuadItemList(PredictorUnit.FRoundTargets).Count <> 0) then
     begin
-      U.SortRoundTargets;
-      TList(FActiveUnits).Add(U);
+      PredictorUnit.SortRoundTargets;
+      TList(FActiveUnits).Add(PredictorUnit);
     end;
   end;
 end;
 
 function TCombatPredictor.ExecuteCombatRound: Boolean;
-var U: TCombatPredictorUnit; I: Integer;
+var PredictorUnit: TCombatPredictorUnit; I: Integer;
 begin
   Result := False;
   for I := TList(FActiveUnits).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TList(FActiveUnits).List^[I]);
-    if not U.ExecuteRound then TList(FActiveUnits).Delete(I)
+    PredictorUnit := TCombatPredictorUnit(TList(FActiveUnits).List^[I]);
+    if not PredictorUnit.ExecuteRound then TList(FActiveUnits).Delete(I)
     else Result := True;
   end;
   for I := TList(FActiveUnits).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TList(FActiveUnits).List^[I]);
-    if U.FHitPoints <= 0 then TList(FActiveUnits).Delete(I);
+    PredictorUnit := TCombatPredictorUnit(TList(FActiveUnits).List^[I]);
+    if PredictorUnit.FHitPoints <= 0 then TList(FActiveUnits).Delete(I);
   end;
   if Result then Inc(FRound);
 end;
@@ -413,16 +413,16 @@ begin
 end;
 
 procedure TCombatPredictor.FinishCombat;
-var Wall: TCombatPredictorUnit; I: Integer; Surviving, Hits: array[0..1] of Integer; U: TCombatPredictorUnit;
+var Wall: TCombatPredictorUnit; I: Integer; Surviving, Hits: array[0..1] of Integer; PredictorUnit: TCombatPredictorUnit;
 begin
   FillChar(Surviving, SizeOf(Surviving), 0);
   FillChar(Hits, SizeOf(Hits), 0);
   for I := TList(FAllUnits).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TList(FAllUnits).List^[I]);
-    U.FinishCombat;
-    if not (usDestroyed in U.FStatus) then Inc(Surviving[U.FSide]);
-    Inc(Hits[U.FSide], U.FHitPoints);
+    PredictorUnit := TCombatPredictorUnit(TList(FAllUnits).List^[I]);
+    PredictorUnit.FinishCombat;
+    if not (usDestroyed in PredictorUnit.FStatus) then Inc(Surviving[PredictorUnit.FSide]);
+    Inc(Hits[PredictorUnit.FSide], PredictorUnit.FHitPoints);
   end;
   if (Surviving[1] = 0) and (Surviving[0] = 0) then
     if Hits[0] >= Hits[1] then FResult := 3 else FResult := 4
@@ -463,62 +463,62 @@ begin
   FInvalid := 0;
 end;
 
-procedure TCombatPredictor.DeleteUnit(A1: TAbstractUnit);
-var I, J: Integer; U: TCombatPredictorUnit; D: TDamageType;
+procedure TCombatPredictor.DeleteUnit(AUnit: TAbstractUnit);
+var I, J: Integer; PredictorUnit: TCombatPredictorUnit; DamageType: TDamageType;
 begin
-  I := TCombatPredictorUnitList(FAllUnits).IndexOfUnit(A1);
+  I := TCombatPredictorUnitList(FAllUnits).IndexOfUnit(AUnit);
   if I <> -1 then
   begin
-    U := TCombatPredictorUnitList(FAllUnits).GetUnits(I);
-    J := TCombatPredictorUnitList(FSides[U.FSide]).IndexOfUnit(A1);
+    PredictorUnit := TCombatPredictorUnitList(FAllUnits).GetUnits(I);
+    J := TCombatPredictorUnitList(FSides[PredictorUnit.FSide]).IndexOfUnit(AUnit);
     if J <> -1 then
     begin
-      if TCombatPredictorUnitList(FSides[U.FSide]).GetUnits(J) = FWall then FWall := nil;
-      TList(FSides[U.FSide]).Delete(J);
-      TCombatPredictorSide(FSides[U.FSide]).FStrengthChanged := True;
+      if TCombatPredictorUnitList(FSides[PredictorUnit.FSide]).GetUnits(J) = FWall then FWall := nil;
+      TList(FSides[PredictorUnit.FSide]).Delete(J);
+      TCombatPredictorSide(FSides[PredictorUnit.FSide]).FUnitsChanged := True;
       { Original adds strength when deleting a unit. }
-      for D := Low(TDamageType) to High(TDamageType) do
-        Inc(TCombatPredictorSide(FSides[U.FSide]).FStrength[D], TAbstractUnit(A1).GetStrength(D));
+      for DamageType := Low(TDamageType) to High(TDamageType) do
+        Inc(TCombatPredictorSide(FSides[PredictorUnit.FSide]).FStrength[DamageType], TAbstractUnit(AUnit).GetStrength(DamageType));
     end;
     FInvalid := 1;
     TList(FAllUnits).Delete(I);
-    U.Free;
+    PredictorUnit.Free;
   end;
 end;
 
-function TCombatPredictor.AddUnitEx(A1: TAbstractUnit; A2: Byte; A3: Byte): TCombatPredictorUnit;
+function TCombatPredictor.AddUnitEx(AUnit: TAbstractUnit; Side, BehindWall: Byte): TCombatPredictorUnit;
 var U: TCombatPredictorUnit; D: TDamageType;
 begin
   U := TCombatPredictorUnit.Create;
-  U.Setup(A1, Integer(Self), A2);
-  U.FBehindWall := A3;
+  U.Setup(AUnit, Integer(Self), Side);
+  U.FBehindWall := BehindWall;
   TList(FAllUnits).Add(U);
-  TList(FSides[A2]).Add(U);
-  TCombatPredictorSide(FSides[A2]).FStrengthChanged := True;
+  TList(FSides[Side]).Add(U);
+  TCombatPredictorSide(FSides[Side]).FUnitsChanged := True;
   for D := Low(TDamageType) to High(TDamageType) do
-    Inc(TCombatPredictorSide(FSides[A2]).FStrength[D], TAbstractUnit(A1).GetStrength(D));
+    Inc(TCombatPredictorSide(FSides[Side]).FStrength[D], TAbstractUnit(AUnit).GetStrength(D));
   FInvalid := 1;
   Result := U;
 end;
 
-procedure TCombatPredictor.AddUnit(A1: TAbstractUnit);
-begin AddUnitEx(A1, 0, 0); end;
+procedure TCombatPredictor.AddUnit(AUnit: TAbstractUnit);
+begin AddUnitEx(AUnit, 0, 0); end;
 
-procedure TCombatPredictor.AddUnits(A1: TUnitList);
+procedure TCombatPredictor.AddUnits(Units: TUnitList);
 var I: Integer;
 begin
-  for I := 0 to TUnitList(A1).Count - 1 do
-    AddUnit(TUnitList(A1).GetUnit(I));
+  for I := 0 to TUnitList(Units).Count - 1 do
+    AddUnit(TUnitList(Units).GetUnit(I));
 end;
 
-procedure TCombatPredictor.AddOpponent(A1: TAbstractUnit; A2: Byte);
-begin AddUnitEx(A1, 1, Byte(A2)); end;
+procedure TCombatPredictor.AddOpponent(AUnit: TAbstractUnit; BehindWall: Byte);
+begin AddUnitEx(AUnit, 1, Byte(BehindWall)); end;
 
-procedure TCombatPredictor.AddOpponents(A1: Integer; A2: Byte);
+procedure TCombatPredictor.AddOpponents(Units: Integer; BehindWall: Byte);
 var I: Integer;
 begin
-  for I := 0 to TUnitList(A1).Count - 1 do
-    AddOpponent(TUnitList(A1).GetUnit(I), A2);
+  for I := 0 to TUnitList(Units).Count - 1 do
+    AddOpponent(TUnitList(Units).GetUnit(I), BehindWall);
 end;
 
 
@@ -693,21 +693,21 @@ end;
 
 
 
-procedure TCombatPredictor.AddWall(A1: TWallType);
+procedure TCombatPredictor.AddWall(WallType: TWallType);
 var
   Wall: TWallUnit;
 begin
-  Assert(wtNone <> A1, 'Use DeleteWall instead!');
+  Assert(wtNone <> WallType, 'Use DeleteWall instead!');
   if TCombatPredictorUnit(FWall) = nil then
   begin
     Wall := TWallUnit.Create(nil);
-    Wall.SetWallType(A1);
+    Wall.SetWallType(WallType);
     Inc(Wall.FHits, 5);
     Inc(Wall.FHitPoints, 5);
     FWall := AddUnitEx(Wall, 1, 0);
     Wall.Release;
   end
-  else TWallUnit(FWall.FUnit).SetWallType(A1);
+  else TWallUnit(FWall.FUnit).SetWallType(WallType);
 end;
 
 procedure TCombatPredictor.DeleteWall;
@@ -735,48 +735,48 @@ begin
     DeleteUnit(TCombatPredictorUnitList(FSides[1]).GetUnits(I).FUnit);
 end;
 
-procedure TCombatPredictor.InitAdjacentArmies(A1: TArmyHS; A2, A3, A4: Shortint);
-var Level: TMapLevel; ArmyHS: TArmyHS; U: TAbstractUnit;
+procedure TCombatPredictor.InitAdjacentArmies(OwnArmyHS: TArmyHS; X, Y, L: Shortint);
+var Level: TMapLevel; ArmyHS: TArmyHS; AUnit: TAbstractUnit;
     Defender, Player, Relation, DefenderRelation: Byte; Side: TCombatSideIndex;
     Field: TMapField; I: Integer; Msg: TMapFieldMsg; Walk: THNWalkData;
 begin
-  AddUnits(A1.FArmy);
-  Level := AoWHSMap.MapContainer.GetMapLevel(A4);
-  with A1.FArmy do
+  AddUnits(OwnArmyHS.FArmy);
+  Level := AoWHSMap.MapContainer.GetMapLevel(L);
+  with OwnArmyHS.FArmy do
   begin
     Player := FPlayer;
     Relation := FIndependentRelation;
   end;
-  Defender := TAoWMapField(Level.GetField(A2, A3)).GetPlayer;
-  DefenderRelation := TAoWMapField(Level.GetField(A2, A3)).GetIndependentRelation;
+  Defender := TAoWMapField(Level.GetField(X, Y)).GetPlayer;
+  DefenderRelation := TAoWMapField(Level.GetField(X, Y)).GetIndependentRelation;
   if Defender <> $FF then
   begin
     Msg.MsgID := $1123;
-    Msg.Param[0] := Integer(Level.GetField(A2, A3));
+    Msg.Param[0] := Integer(Level.GetField(X, Y));
     Msg.Result := 0;
-    Level.GetField(A2, A3).SendMapFieldMsg(Msg);
+    Level.GetField(X, Y).SendMapFieldMsg(Msg);
     if TWallType(Msg.Result) <> wtNone then AddWall(TWallType(Msg.Result));
-    InitHNWalk(Walk, A2, A3, 0);
+    InitHNWalk(Walk, X, Y, 0);
     while Walk.Radius <= 1 do
     begin
       if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
       begin
         ArmyHS := TArmyHS(Level.GetField(Walk.X, Walk.Y).FindOwnedChild($20217));
-        if (ArmyHS <> nil) and (ArmyHS <> A1) then
+        if (ArmyHS <> nil) and (ArmyHS <> OwnArmyHS) then
         begin
           Side := GetCombatSide(Player, Relation, Defender, DefenderRelation, ArmyHS.FArmy.FPlayer, ArmyHS.FArmy.FIndependentRelation);
           if Side <> csNeutral then
           begin
-            Field := Level.GetField(A2, A3);
+            Field := Level.GetField(X, Y);
             Msg.MsgID := $1123;
             Msg.Param[0] := Integer(Level.GetField(Walk.X, Walk.Y));
             Msg.Result := 0;
             Field.SendMapFieldMsg(Msg);
             for I := 0 to ArmyHS.FArmy.Count - 1 do
             begin
-              U := ArmyHS.FArmy.GetUnit(I);
-              if U.ValidTerrain(Field.TerrainType, Field.OverlayType) then
-                AddUnitEx(U, Ord(Side), Ord(TWallType(Msg.Result) <> wtNone));
+              AUnit := ArmyHS.FArmy.GetUnit(I);
+              if AUnit.ValidTerrain(Field.TerrainType, Field.OverlayType) then
+                AddUnitEx(AUnit, Ord(Side), Ord(TWallType(Msg.Result) <> wtNone));
             end;
           end;
         end;
@@ -786,22 +786,22 @@ begin
   end;
 end;
 
-procedure TCombatPredictor.InitAdjacentOpponents(A1, A2: Byte; A3, A4, A5: Shortint);
-var Level: TMapLevel; ArmyHS: TArmyHS; U: TAbstractUnit;
+procedure TCombatPredictor.InitAdjacentOpponents(PlayerNumber, Relation: Byte; X, Y, L: Shortint);
+var Level: TMapLevel; ArmyHS: TArmyHS; AUnit: TAbstractUnit;
     DefenderRelation, Defender: Byte; Side: TCombatSideIndex;
     Field: TMapField; I: Integer; Msg: TMapFieldMsg; Walk: THNWalkData;
 begin
-  Level := AoWHSMap.MapContainer.GetMapLevel(A5);
-  Defender := TAoWMapField(Level.GetField(A3, A4)).GetPlayer;
-  DefenderRelation := TAoWMapField(Level.GetField(A3, A4)).GetIndependentRelation;
+  Level := AoWHSMap.MapContainer.GetMapLevel(L);
+  Defender := TAoWMapField(Level.GetField(X, Y)).GetPlayer;
+  DefenderRelation := TAoWMapField(Level.GetField(X, Y)).GetIndependentRelation;
   if Defender <> $FF then
   begin
     Msg.MsgID := $1123;
-    Msg.Param[0] := Integer(Level.GetField(A3, A4));
+    Msg.Param[0] := Integer(Level.GetField(X, Y));
     Msg.Result := 0;
-    Level.GetField(A3, A4).SendMapFieldMsg(Msg);
+    Level.GetField(X, Y).SendMapFieldMsg(Msg);
     if TWallType(Msg.Result) <> wtNone then AddWall(TWallType(Msg.Result));
-    InitHNWalk(Walk, A3, A4, 0);
+    InitHNWalk(Walk, X, Y, 0);
     while Walk.Radius <= 1 do
     begin
       if (Walk.X >= 0) and (Walk.Y >= 0) and (Walk.X < Level.Width) and (Walk.Y < Level.Height) then
@@ -809,19 +809,19 @@ begin
         ArmyHS := TArmyHS(Level.GetField(Walk.X, Walk.Y).FindOwnedChild($20217));
         if ArmyHS <> nil then
         begin
-          Side := GetCombatSide(A1, A2, Defender, DefenderRelation, ArmyHS.FArmy.FPlayer, ArmyHS.FArmy.FIndependentRelation);
+          Side := GetCombatSide(PlayerNumber, Relation, Defender, DefenderRelation, ArmyHS.FArmy.FPlayer, ArmyHS.FArmy.FIndependentRelation);
           if Side = csDefender then
           begin
-            Field := Level.GetField(A3, A4);
+            Field := Level.GetField(X, Y);
             Msg.MsgID := $1123;
             Msg.Param[0] := Integer(Level.GetField(Walk.X, Walk.Y));
             Msg.Result := 0;
             Field.SendMapFieldMsg(Msg);
             for I := 0 to ArmyHS.FArmy.Count - 1 do
             begin
-              U := ArmyHS.FArmy.GetUnit(I);
-              if U.ValidTerrain(Field.TerrainType, Field.OverlayType) then
-                AddUnitEx(U, Ord(Side), Ord(TWallType(Msg.Result) <> wtNone));
+              AUnit := ArmyHS.FArmy.GetUnit(I);
+              if AUnit.ValidTerrain(Field.TerrainType, Field.OverlayType) then
+                AddUnitEx(AUnit, Ord(Side), Ord(TWallType(Msg.Result) <> wtNone));
             end;
           end;
         end;
@@ -832,7 +832,7 @@ begin
 end;
 
 function TCombatPredictor.GetSuperiority: Integer;
-var U: TCombatPredictorUnit; I, Total, Left, Value: Integer;
+var PredictorUnit: TCombatPredictorUnit; I, Total, Left, Value: Integer;
 begin
   if FSuperiority = -1 then
     if FResult = 3 then
@@ -840,10 +840,10 @@ begin
       Total := 0; Left := 0;
       for I := TList(FSides[0]).Count - 1 downto 0 do
       begin
-        U := TCombatPredictorUnit(TList(FSides[0]).List^[I]);
-        Value := U.FCombatValueTotal;
+        PredictorUnit := TCombatPredictorUnit(TList(FSides[0]).List^[I]);
+        Value := PredictorUnit.FCombatValueTotal;
         Inc(Total, Value);
-        if U.FHitPoints > 0 then Inc(Left, U.FHitPoints * Value div U.FInitialHitPoints);
+        if PredictorUnit.FHitPoints > 0 then Inc(Left, PredictorUnit.FHitPoints * Value div PredictorUnit.FInitialHitPoints);
       end;
       if Total = Left then FSuperiority := 999
       else if Left > 0 then FSuperiority := Total * 100 div (Total - Left)
@@ -854,10 +854,10 @@ begin
       Total := 0; Left := 0;
       for I := TList(FSides[1]).Count - 1 downto 0 do
       begin
-        U := TCombatPredictorUnit(TList(FSides[1]).List^[I]);
-        Value := U.FCombatValueTotal;
+        PredictorUnit := TCombatPredictorUnit(TList(FSides[1]).List^[I]);
+        Value := PredictorUnit.FCombatValueTotal;
         Inc(Total, Value);
-        if U.FHitPoints > 0 then Inc(Left, U.FHitPoints * Value div U.FInitialHitPoints);
+        if PredictorUnit.FHitPoints > 0 then Inc(Left, PredictorUnit.FHitPoints * Value div PredictorUnit.FInitialHitPoints);
       end;
       if Total = 0 then FSuperiority := 0
       else if Left > 0 then FSuperiority := (Total - Left) * 100 div Total
@@ -869,7 +869,7 @@ begin
 end;
 
 function TCombatPredictor.GetEfficiency: Integer;
-var Lost: array[0..1] of Integer; Side: Byte; I: Integer; U: TCombatPredictorUnit;
+var Lost: array[0..1] of Integer; Side: Byte; I: Integer; PredictorUnit: TCombatPredictorUnit;
 begin
   if FEfficiency = -1 then
   begin
@@ -878,11 +878,11 @@ begin
       Lost[Side] := 0;
       for I := TList(FSides[Side]).Count - 1 downto 0 do
       begin
-        U := TCombatPredictorUnit(TList(FSides[Side]).List^[I]);
-        if usDestroyed in U.FStatus then
-          Inc(Lost[Side], TAbstractUnit(U.FUnit).GetObtainValue)
-        else if U.FHitPoints < U.FInitialHitPoints then
-          Inc(Lost[Side], Round((TAbstractUnit(U.FUnit).GetObtainValue * U.FHitPoints) / (U.FInitialHitPoints * 2)));
+        PredictorUnit := TCombatPredictorUnit(TList(FSides[Side]).List^[I]);
+        if usDestroyed in PredictorUnit.FStatus then
+          Inc(Lost[Side], TAbstractUnit(PredictorUnit.FUnit).GetObtainValue)
+        else if PredictorUnit.FHitPoints < PredictorUnit.FInitialHitPoints then
+          Inc(Lost[Side], Round((TAbstractUnit(PredictorUnit.FUnit).GetObtainValue * PredictorUnit.FHitPoints) / (PredictorUnit.FInitialHitPoints * 2)));
       end;
     end;
     if Lost[0] <> 0 then FEfficiency := Lost[1] * 100 div Lost[0]
@@ -892,16 +892,16 @@ begin
   Result := FEfficiency;
 end;
 
-function P3CompareRequiredUnits(const A, B: TDoubleItem): Integer;
+function CompareRequiredUnits(const A, B: TDoubleItem): Integer;
 begin Result := B.B - A.B; end;
 
-procedure TCombatPredictor.ListRequiredUnitsEx(A1, A2, A3: TUnitList; A4: Integer);
+procedure TCombatPredictor.ListRequiredUnitsEx(Required, Optional, Useless: TUnitList; Superiority: Integer);
 var List: TDoubleItemList; I, Total, Score, Budget: Integer; U: TCombatPredictorUnit;
     Maximum, Minimum, Count, Previous: Integer; Done: Boolean;
 begin
   EnableAllUnits;
   Validate;
-  if (GetSuperiority > A4) and (TList(FSides[0]).Count <> 0) then
+  if (GetSuperiority > Superiority) and (TList(FSides[0]).Count <> 0) then
   begin
     List := TDoubleItemList.Create;
     Total := 0;
@@ -914,12 +914,12 @@ begin
       Inc(Total, U.FCombatValueTotal);
       List.AddAB(Integer(U), Score);
     end;
-    List.Sort(P3CompareRequiredUnits);
+    List.Sort(CompareRequiredUnits);
     Minimum := 1;
     Maximum := List.Count;
-    if (A4 <> 0) and (GetSuperiority <> 0) then
+    if (Superiority <> 0) and (GetSuperiority <> 0) then
     begin
-      Budget := Round((100 / A4 - 100 / GetSuperiority) * (Total * 0.65));
+      Budget := Round((100 / Superiority - 100 / GetSuperiority) * (Total * 0.65));
       Count := List.Count;
       while (Count > 1) and (Budget > 0) do
       begin
@@ -937,38 +937,38 @@ begin
       for I := Count - 1 downto 0 do TCombatPredictorUnit(List.List^[I].A).SetEnabled(1);
       for I := List.Count - 1 downto Count do TCombatPredictorUnit(List.List^[I].A).SetEnabled(0);
       Execute;
-      if GetSuperiority >= A4 then
+      if GetSuperiority >= Superiority then
       begin
         Previous := Count;
         Done := Minimum = Previous;
         if not Done then
         begin
           Dec(Count);
-          if (Count > Minimum) and (GetSuperiority - A4 > 300 div List.Count) then Dec(Count);
-          if (Count > Minimum) and (GetSuperiority - A4 > 600 div List.Count) then Dec(Count);
+          if (Count > Minimum) and (GetSuperiority - Superiority > 300 div List.Count) then Dec(Count);
+          if (Count > Minimum) and (GetSuperiority - Superiority > 600 div List.Count) then Dec(Count);
         end;
       end
-      else if GetSuperiority < A4 then
+      else if GetSuperiority < Superiority then
       begin
         Minimum := Count + 1;
         Done := Previous = Minimum;
         if not Done then
         begin
           Inc(Count);
-          if (Count + 1 <> Previous) and (A4 - GetSuperiority > 300 div List.Count) then Inc(Count);
-          if (Count + 1 <> Previous) and (A4 - GetSuperiority > 600 div List.Count) then Inc(Count);
+          if (Count + 1 <> Previous) and (Superiority - GetSuperiority > 300 div List.Count) then Inc(Count);
+          if (Count + 1 <> Previous) and (Superiority - GetSuperiority > 600 div List.Count) then Inc(Count);
         end;
       end;
     end;
-    if A1 <> nil then
-      for I := 0 to Minimum - 1 do A1.AddUnit(TAbstractUnit(TCombatPredictorUnit(List.List^[I].A).FUnit));
-    if A2 <> nil then
-      for I := List.Count - 1 downto Minimum do A2.AddUnit(TAbstractUnit(TCombatPredictorUnit(List.List^[I].A).FUnit));
-    if A3 <> nil then
+    if Required <> nil then
+      for I := 0 to Minimum - 1 do Required.AddUnit(TAbstractUnit(TCombatPredictorUnit(List.List^[I].A).FUnit));
+    if Optional <> nil then
+      for I := List.Count - 1 downto Minimum do Optional.AddUnit(TAbstractUnit(TCombatPredictorUnit(List.List^[I].A).FUnit));
+    if Useless <> nil then
       for I := List.Count - 1 downto Minimum do
       begin
         U := TCombatPredictorUnit(List.List^[I].A);
-        if U.FCombatValueTotal <= 0 then A3.AddUnit(TAbstractUnit(U.FUnit));
+        if U.FCombatValueTotal <= 0 then Useless.AddUnit(TAbstractUnit(U.FUnit));
       end;
     List.Free;
   end
@@ -978,48 +978,48 @@ begin
       U := TCombatPredictorUnit(TList(FSides[0]).List^[I]);
       if U.FCombatValueTotal = 0 then
       begin
-        if A3 <> nil then A3.AddUnit(TAbstractUnit(U.FUnit));
+        if Useless <> nil then Useless.AddUnit(TAbstractUnit(U.FUnit));
       end
-      else if A1 <> nil then A1.AddUnit(TAbstractUnit(U.FUnit));
+      else if Required <> nil then Required.AddUnit(TAbstractUnit(U.FUnit));
     end;
 end;
 
-procedure TCombatPredictor.ListRequiredUnits(A1: TUnitList; A2: Integer);
-begin ListRequiredUnitsEx(TUnitList(A1), nil, nil, A2); end;
+procedure TCombatPredictor.ListRequiredUnits(Required: TUnitList; Superiority: Integer);
+begin ListRequiredUnitsEx(TUnitList(Required), nil, nil, Superiority); end;
 
-procedure TCombatPredictor.ListOptionalUnits(A1: Integer; A2: Integer);
-begin ListRequiredUnitsEx(nil, TUnitList(A1), nil, A2); end;
+procedure TCombatPredictor.ListOptionalUnits(Optional, Superiority: Integer);
+begin ListRequiredUnitsEx(nil, TUnitList(Optional), nil, Superiority); end;
 
-procedure TCombatPredictor.ListUselessUnits(A1: Integer);
-var I: Integer; U: TCombatPredictorUnit;
+procedure TCombatPredictor.ListUselessUnits(Useless: Integer);
+var I: Integer; PredictorUnit: TCombatPredictorUnit;
 begin
   for I := TList(FSides[0]).Count - 1 downto 0 do
   begin
-    U := TCombatPredictorUnit(TList(FSides[0]).List^[I]);
-    if U.FCombatValueTotal <= 0 then TUnitList(A1).AddUnit(TAbstractUnit(U.FUnit));
+    PredictorUnit := TCombatPredictorUnit(TList(FSides[0]).List^[I]);
+    if PredictorUnit.FCombatValueTotal <= 0 then TUnitList(Useless).AddUnit(TAbstractUnit(PredictorUnit.FUnit));
   end;
 end;
 
-function TCombatPredictor.Usefullness(A1: TAbstractUnit): Integer;
-var Wall, U, Target: TCombatPredictorUnit; I: Integer; AllDead, Useful: Boolean;
+function TCombatPredictor.Usefullness(AUnit: TAbstractUnit): Integer;
+var Wall, PredictorUnit, Target: TCombatPredictorUnit; I: Integer; AllDead, Useful: Boolean;
 begin
   EnableAllUnits;
   Validate;
-  U := TCombatPredictorUnit.Create;
-  U.Setup(A1, Integer(Self), 0);
+  PredictorUnit := TCombatPredictorUnit.Create;
+  PredictorUnit.Setup(AUnit, Integer(Self), 0);
   Wall := TCombatPredictorUnit(FWall);
   if (Wall <> nil) and (Wall.FHitPoints > 0) then
   begin
-    U.UpdateWallTargets;
-    Result := U.FWallCombatValue;
+    PredictorUnit.UpdateWallTargets;
+    Result := PredictorUnit.FWallCombatValue;
     Useful := False;
-    I := TQuadItemList(U.FWallTargets).Count;
+    I := TQuadItemList(PredictorUnit.FWallTargets).Count;
     while (I <> 0) and not Useful do
     begin
       Dec(I);
-      if TQuadItemList(U.FWallTargets).List^[I].B > 0 then
+      if TQuadItemList(PredictorUnit.FWallTargets).List^[I].B > 0 then
       begin
-        Target := TCombatPredictorUnit(TQuadItemList(U.FWallTargets).List^[I].A);
+        Target := TCombatPredictorUnit(TQuadItemList(PredictorUnit.FWallTargets).List^[I].A);
         Useful := (Target = TCombatPredictorUnit(FWall)) and (Target.FHitPoints > 0);
       end;
     end;
@@ -1027,8 +1027,8 @@ begin
   end
   else
   begin
-    U.UpdateTargets;
-    Result := U.FCombatValue;
+    PredictorUnit.UpdateTargets;
+    Result := PredictorUnit.FCombatValue;
     I := TList(FSides[0]).Count;
     AllDead := True;
     while (I <> 0) and AllDead do
@@ -1037,20 +1037,20 @@ begin
       AllDead := usDestroyed in TCombatPredictorUnitList(FSides[0]).GetUnits(I).FStatus;
     end;
     Useful := False;
-    I := TQuadItemList(U.FTargets).Count;
+    I := TQuadItemList(PredictorUnit.FTargets).Count;
     while (I <> 0) and not Useful do
     begin
       Dec(I);
-      if TQuadItemList(U.FTargets).List^[I].B > 0 then
+      if TQuadItemList(PredictorUnit.FTargets).List^[I].B > 0 then
       begin
-        Target := TCombatPredictorUnit(TQuadItemList(U.FTargets).List^[I].A);
+        Target := TCombatPredictorUnit(TQuadItemList(PredictorUnit.FTargets).List^[I].A);
         Useful := (Target <> TCombatPredictorUnit(FWall)) and
           ((Target.FHitPoints > 0) or (FResult = 3) or AllDead);
       end;
     end;
     if Useful then Result := Result or $800000;
   end;
-  U.Free;
+  PredictorUnit.Free;
 end;
 
 

@@ -1,8 +1,8 @@
 unit AoWTCPCK;
 
-{ Draft declarations of AoWTCPCK, from AoWTCPCK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWTCPCK, from AoWTCPCK.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -12,9 +12,9 @@ uses
 
 
 
-function GetPackageInfoTable: Integer; { AoWTCPCK.@GetPackageInfoTable; draft }
-procedure PackageLoad; { AoWTCPCK.@PackageLoad; draft }
-procedure PackageUnload; { AoWTCPCK.@PackageUnload; draft }
+function GetPackageInfoTable: Integer; { AoWTCPCK.@GetPackageInfoTable }
+procedure PackageLoad; { AoWTCPCK.@PackageLoad; signature guessed }
+procedure PackageUnload; { AoWTCPCK.@PackageUnload; signature guessed }
 
 implementation
 

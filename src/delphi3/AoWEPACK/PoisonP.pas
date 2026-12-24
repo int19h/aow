@@ -1,7 +1,7 @@
 unit PoisonP;
 
-{ PoisonP, recovered from AoWEPACK.dpl.
-  Remaining guessed signatures are marked draft. }
+{ PoisonP, recovered from AoWEPACK.dpl. }
+
 
 interface
 
@@ -56,7 +56,7 @@ type THashFit = record end;
   TPoisonPlantSpellTE = class(TGlobalTargetSpellTE)
   protected
     procedure CreatePoisonPlant(Source: TAbstractUnit);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -65,10 +65,10 @@ type THashFit = record end;
   TPoisonPlantSpell = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h4KPPPQNN: THashFit; public property HashFit: THashFit read FHashFit_h4KPPPQNN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterPoisonPlant(AEngine: TEngine);
@@ -359,13 +359,13 @@ begin
   end;
 end;
 
-function TPoisonPlantSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TPoisonPlantSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
-  CreatePoisonPlant(A1);
-  AoWHSMap.ValidateTerrainObservation(A1.FPlayer, FLocation.X,
+  inherited Process(Source, ExecuteCount);
+  CreatePoisonPlant(Source);
+  AoWHSMap.ValidateTerrainObservation(Source.FPlayer, FLocation.X,
     FLocation.Y, FLocation.L, 1);
-  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
   Result := False;
 end;
 
@@ -380,46 +380,46 @@ begin
   FAboveGroundOnly := False;
 end;
 
-function TPoisonPlantSpell.ValidTargetMapF(A1: TMapField): Boolean;
+function TPoisonPlantSpell.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and (A1.TerrainType in [1..5, 12]);
+  Result := inherited ValidTargetMapF(Field) and (Field.TerrainType in [1..5, 12]);
   { Original precedence also accepts these overlays without the terrain test. }
-  Result := Result and (A1.OverlayType = -1) or (A1.OverlayType in [1..4, 9]);
-  Result := Result and (A1.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(A1).GetArmyHS = nil);
+  Result := Result and (Field.OverlayType = -1) or (Field.OverlayType in [1..4, 9]);
+  Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(Field).GetArmyHS = nil);
 end;
 
-function TPoisonPlantSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TPoisonPlantSpell.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   ArmyHS: TArmyHS;
 begin
-  Result := inherited ValidTargetSelectionMapF(A1) and (A1.TerrainType in [1..5, 12]);
+  Result := inherited ValidTargetSelectionMapF(Field) and (Field.TerrainType in [1..5, 12]);
   { Original precedence also accepts these overlays without the terrain test. }
-  Result := Result and (A1.OverlayType = -1) or (A1.OverlayType in [1..4, 9]);
-  Result := Result and (A1.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(A1).GetArmyHS = nil);
+  Result := Result and (Field.OverlayType = -1) or (Field.OverlayType in [1..4, 9]);
+  Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(Field).GetArmyHS = nil);
   if Result then
   begin
-    ArmyHS := TAoWMapField(A1).GetArmyHS;
+    ArmyHS := TAoWMapField(Field).GetArmyHS;
     if ArmyHS <> nil then Result := not ArmyHS.VisibleForSeatedPlayer;
   end;
 end;
 
-procedure TPoisonPlantSpell.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TPoisonPlantSpell.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   I: Integer;
 begin
-  inherited SetupTargetSelection(A1, A2);
-  A2.FHNs.Clear;
-  for I := 0 to RadToHN(2) - 1 do A2.FHNs.Add(0);
+  inherited SetupTargetSelection(Source, TargetSelection);
+  TargetSelection.FHNs.Clear;
+  for I := 0 to RadToHN(2) - 1 do TargetSelection.FHNs.Add(0);
 end;
 
-function TPoisonPlantSpell.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TPoisonPlantSpell.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TPoisonPlantSpellTE;
 begin
   Event := TPoisonPlantSpellTE.Create(nil);
-  Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
-  AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+  Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
+  AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;

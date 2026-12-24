@@ -1,7 +1,7 @@
 unit ItemCtrl;
 
-{ Draft declarations of ItemCtrl, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ItemCtrl, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   List management, selection and cell rendering are recovered. }
 
 interface
@@ -42,7 +42,7 @@ type THashFit = record end;
     procedure UpdateItems;
     procedure Unselect;
     procedure EditItemDone(ResultCode: TEditResult; Obj: TEObject);
-    procedure DeleteItem;  { draft }
+    procedure DeleteItem;
     procedure RemoveItemFromMap; { AoWEd 0042B7C6 }
   published property EditItemEnabled: Boolean read FDisplayMode write FDisplayMode; property ShowFreeItemsOnly: Boolean read FUnplacedOnly write FUnplacedOnly; property ShowStatus: Boolean read FShowStatus write FShowStatus; property OnUnselect: TNotifyEvent read FOnUnselect write FOnUnselect; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property BltMode; property OnCellUpdated; property OnDblClick; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; private FHashFit_h6QTKJUUZ: THashFit; public property HashFit: THashFit read FHashFit_h6QTKJUUZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 

@@ -37,17 +37,17 @@ type THashFit = record end;
     procedure Deactivate; override;
     function CanSelect(Xhp, Yhp: Integer): Boolean; override;
     function GetTerrainTypeImage(TerrainType: Integer): Integer; override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     procedure NewDay; override;
     procedure Update; override;
     function GetExplored: Boolean; virtual;
-    procedure SetupCombat(A1: TCombat; A2: TArmyHS); virtual;
-    procedure ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); virtual;
-    function ExecuteSearch(A1: TCombatType): Boolean; virtual;
+    procedure SetupCombat(Combat: TCombat; Army: TArmyHS); virtual;
+    procedure ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult); virtual;
+    function ExecuteSearch(CombatType: TCombatType): Boolean; virtual;
     function Search: Boolean; virtual;
-    procedure CombatExecuted(A1: TCombat);
-    procedure RequestCombatTypeCallBack(A1: TEventLog);
-    function CanSearch(A1: Shortint): Boolean;
+    procedure CombatExecuted(Combat: TCombat);
+    procedure RequestCombatTypeCallBack(Log: TEventLog);
+    function CanSearch(Player: Shortint): Boolean;
     procedure GenerateDefenders;
   private FHashFit_h9VUTZXSP: THashFit; public property HashFit: THashFit read FHashFit_h9VUTZXSP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -105,17 +105,17 @@ begin
   end;
 end;
 
-procedure TExplorationSite.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult);
+procedure TExplorationSite.ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult);
 begin end;
 
-procedure TExplorationSite.CombatExecuted(A1: TCombat);
+procedure TExplorationSite.CombatExecuted(Combat: TCombat);
 var
   Data: TCombatData;
   Obj: TCombatObject;
   AUnit: TAbstractUnit;
   I: Integer;
 begin
-  Data := A1.FCombatData;
+  Data := Combat.FCombatData;
   for I := 0 to Data.GetCount - 1 do
   begin
     Obj := Data.GetObjects(I);
@@ -129,21 +129,21 @@ begin
       AUnit.Release;
     end;
   end;
-  if A1 is TFastCombat then ExecuteSearchDone(ctFast, A1.FCombatResult)
-  else ExecuteSearchDone(ctTactical, A1.FCombatResult);
+  if Combat is TFastCombat then ExecuteSearchDone(ctFast, Combat.FCombatResult)
+  else ExecuteSearchDone(ctTactical, Combat.FCombatResult);
 end;
 
-procedure TExplorationSite.SetupCombat(A1: TCombat; A2: TArmyHS);
+procedure TExplorationSite.SetupCombat(Combat: TCombat; Army: TArmyHS);
 begin
-  A1.FOnExecuted := CombatExecuted;
-  A1.Setup(A2.FArmy.FPlayer, A2.FArmy.FIndependentRelation, A2.GetXhx, A2.GetYhx, A2.GetLhx,
+  Combat.FOnExecuted := CombatExecuted;
+  Combat.Setup(Army.FArmy.FPlayer, Army.FArmy.FIndependentRelation, Army.GetXhx, Army.GetYhx, Army.GetLhx,
     FDefenders.FPlayer, FDefenders.FIndependentRelation, GetXhx, GetYhx, GetLhx, True);
-  A1.AddArmy(A2.FArmy, csAttacker, GetXhx, GetYhx, GetLhx);
-  A1.AddArmyEx(FDefenders, csDefender, -1, -1, -1, 1);
-  A1.FExplorationSite := 1;
+  Combat.AddArmy(Army.FArmy, csAttacker, GetXhx, GetYhx, GetLhx);
+  Combat.AddArmyEx(FDefenders, csDefender, -1, -1, -1, 1);
+  Combat.FExplorationSite := 1;
 end;
 
-function TExplorationSite.ExecuteSearch(A1: TCombatType): Boolean;
+function TExplorationSite.ExecuteSearch(CombatType: TCombatType): Boolean;
 var
   ArmyHS: TArmyHS;
   Combat: TCombat;
@@ -155,7 +155,7 @@ begin
   begin
     Player := ArmyHS.FArmy.FPlayer;
     if FDefenders.GetCount = 0 then ExecuteSearchDone(ctFast, crVictory)
-    else if A1 = ctFast then
+    else if CombatType = ctFast then
     begin
       AoWHSMap.LockGameOverEvent;
       Combat := AoWHSMap.CreateCombat($202B0);
@@ -204,11 +204,11 @@ begin
   else Result := False;
 end;
 
-function TExplorationSite.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TExplorationSite.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 begin
-  Result := inherited ExecuteTE(A1, Executer);
-  if A1.FAction = 0 then
-    if ExecuteSearch(TCombatType(A1.FParam)) then Result := erDone
+  Result := inherited ExecuteTE(Event, Executer);
+  if Event.FAction = 0 then
+    if ExecuteSearch(TCombatType(Event.FParam)) then Result := erDone
     else Result := erDoneHalt;
 end;
 
@@ -225,11 +225,11 @@ begin
   else Result := inherited CanSelect(Xhp, Yhp);
 end;
 
-procedure TExplorationSite.RequestCombatTypeCallBack(A1: TEventLog);
+procedure TExplorationSite.RequestCombatTypeCallBack(Log: TEventLog);
 var
   TE: TStructureTE;
 begin
-  with TCombatTypeRequestEventLog(A1) do
+  with TCombatTypeRequestEventLog(Log) do
   if FCombatType <> ctNone then
   begin
     TE := CreateTE;
@@ -241,13 +241,13 @@ begin
   end;
 end;
 
-function TExplorationSite.CanSearch(A1: Shortint): Boolean;
+function TExplorationSite.CanSearch(Player: Shortint): Boolean;
 var ArmyHS: TArmyHS;
 begin
   if not GetExplored then
   begin
     ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
-    if (ArmyHS = nil) or (ArmyHS.FArmy.FPlayer <> A1) then Result := False
+    if (ArmyHS = nil) or (ArmyHS.FArmy.FPlayer <> Player) then Result := False
     else begin Result := True; Exit; end;
   end
   else Result := False;
@@ -262,7 +262,7 @@ begin
   ArmyHS := TArmyHS(Owner.FindOwnedChild($20217));
   if (ArmyHS <> nil) and CanSearch(ArmyHS.FArmy.FPlayer) then
   begin
-    if (AoWHSMap.FPlayers.FLocalPlayers.Count = 1) or AoWHSMap.FRequestCombatType then
+    if (AoWHSMap.FPlayers.FHumanPlayers.Count = 1) or AoWHSMap.FRequestCombatType then
     begin
       Request := TCombatTypeRequestEventLog.Create(nil);
       Request.SetCenterLocation(GetXhx, GetYhx, GetLhx);

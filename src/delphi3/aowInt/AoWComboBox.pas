@@ -12,13 +12,13 @@ uses
   AoWBaseWin;
 
 type THashFit = record end;
-  { AoWComboBox.TAOWComboBox (instance size 416). Fields: +$114 F114 (the mouse button went down
-    on the field), +$118 FOpen (the list is shown), +$11C FItems, +$120 FVScrollBar, +$124 F124
-    (the rows the open list shows), +$128 FNumberVisible, +$12C F12C (the first item shown),
-    +$130 FListBorderWidth, +$134 FListBorderHeight, +$138 FSelected, +$13C F13C (the item under
-    the mouse, -1 for none), +$140 FPriorityOpened, +$144 F144 (the priority before the list was
-    opened), +$148 FOnDrawItem, +$150 F150 (the width the scroll bar takes from the list), +$154
-    F154 (the scroll bar is visible), +$158 FILEdit, +$15C FILFrame, +$160 FILTextureNormal, +$164
+  { AoWComboBox.TAOWComboBox (instance size 416). Fields: +$114 FMouseDownOnField (the mouse button went down
+    on the field), +$118 FOpen (the list is shown), +$11C FItems, +$120 FVScrollBar, +$124 FOpenListRows
+    (the rows the open list shows), +$128 FNumberVisible, +$12C FFirstShownItem (the first item shown),
+    +$130 FListBorderWidth, +$134 FListBorderHeight, +$138 FSelected, +$13C FHoverItem (the item under
+    the mouse, -1 for none), +$140 FPriorityOpened, +$144 FPriorityBeforeOpen (the priority before the list was
+    opened), +$148 FOnDrawItem, +$150 FScrollBarWidth (the width the scroll bar takes from the list), +$154
+    FScrollBarVisible (the scroll bar is visible), +$158 FILEdit, +$15C FILFrame, +$160 FILTextureNormal, +$164
     FILTextureSelected, +$168 FItemHeight, +$16C FOnOpen, +$174 FOnClose, +$17C FILEIndex, +$180
     FILFIndex, +$184 FILTnIndex, +$188 FILTsIndex, +$18C FDrawItem, +$190 FDrawItemRect (the item
     and its rectangle while OnDrawItem runs).
@@ -26,22 +26,22 @@ type THashFit = record end;
     SetILTSel, SetILTsIndex, SetIndex }
   TAOWComboBox = class(TAOWControl)
   public
-    F114: LongBool;
+    FMouseDownOnField: LongBool;
     FOpen: LongBool;
     FItems: TStringList;
     FVScrollBar: TAOWVScrollBar;
-    F124: Integer;
+    FOpenListRows: Integer;
     FNumberVisible: Integer;
-    F12C: Integer;
+    FFirstShownItem: Integer;
     FListBorderWidth: Integer;
     FListBorderHeight: Integer;
     FSelected: Integer;
-    F13C: Integer;
+    FHoverItem: Integer;
     FPriorityOpened: Integer;
-    F144: Integer;
+    FPriorityBeforeOpen: Integer;
     FOnDrawItem: TNotifyEvent;
-    F150: Integer;
-    F154: Boolean;
+    FScrollBarWidth: Integer;
+    FScrollBarVisible: Boolean;
     FILEdit: TInterfaceIL;
     FILFrame: TInterfaceIL;
     FILTextureNormal: TInterfaceIL;
@@ -116,7 +116,7 @@ begin
   inherited Create(AOwner);
   FItems := TStringList.Create;
   FItems.OnChange := OnChangeText;
-  F13C := -1;
+  FHoverItem := -1;
 end;
 
 destructor TAOWComboBox.Destroy;
@@ -148,9 +148,9 @@ begin
   FOpen := False;
   if FILEdit[FILEIndex].Width + FILEdit[FILEIndex + 2].Width > FWinWidth then
     FWinWidth := FILEdit[FILEIndex].Width + FILEdit[FILEIndex + 2].Width;
-  F124 := FNumberVisible;
-  if F124 > FItems.Count then
-    F124 := FItems.Count;
+  FOpenListRows := FNumberVisible;
+  if FOpenListRows > FItems.Count then
+    FOpenListRows := FItems.Count;
   if FItems.Count <= FSelected then
     FSelected := FItems.Count - 1;
   FWinHeight := FILEdit[FILEIndex].Height;
@@ -161,17 +161,17 @@ begin
     FVScrollBar.Priority := FPriority + 1;
     FVScrollBar.SetFMin(0);
     FVScrollBar.SetFMax(FItems.Count - 2);
-    FVScrollBar.SetFPos(F12C);
-    FVScrollBar.SetFNum(F124 - 1);
-    FVScrollBar.WinHeight := FILFrame[FILFIndex + 6].Height + (FItemHeight * F124 + FBorderHeight);
-    FVScrollBar.SetLarge(F124 - 1);
+    FVScrollBar.SetFPos(FFirstShownItem);
+    FVScrollBar.SetFNum(FOpenListRows - 1);
+    FVScrollBar.WinHeight := FILFrame[FILFIndex + 6].Height + (FItemHeight * FOpenListRows + FBorderHeight);
+    FVScrollBar.SetLarge(FOpenListRows - 1);
     FVScrollBar.Visible := FOpen;
-    if FVScrollBar.FVanishWhenFull and (FItems.Count - 1 < F124) then
+    if FVScrollBar.FVanishWhenFull and (FItems.Count - 1 < FOpenListRows) then
       FVScrollBar.Visible := False;
     FVScrollBar.FSized := False;
     FVScrollBar.WinLeft := FWinLeft + FWinWidth - FVScrollBar.FWinWidth;
     FVScrollBar.WinTop := FILEdit[0].Height + FWinTop;
-    F154 := FVScrollBar.FVisible;
+    FScrollBarVisible := FVScrollBar.FVisible;
   end;
   inherited SetSize;
 end;
@@ -305,33 +305,33 @@ begin
         FILFrame.DrawILF(FILFIndex, Rect(FAOWWindow.FWinLeft + FWinLeft,
           FAOWWindow.FWinTop + FWinTop + FILEdit[FILEIndex].Height, FWinWidth,
           FILFrame[FILFIndex + 1].Height + FILFrame[FILFIndex + 6].Height +
-          FItemHeight * F124 + FListBorderHeight), SurfDesc);
+          FItemHeight * FOpenListRows + FListBorderHeight), SurfDesc);
         FILTextureNormal.DrawILT(FILTnIndex, Rect(FAOWWindow.FWinLeft + FWinLeft +
           FILFrame[FILFIndex + 3].Width, FAOWWindow.FWinTop + FWinTop +
           FILEdit[FILEIndex].Height + FILFrame[FILFIndex + 1].Height,
           FWinWidth - FILFrame[FILFIndex + 3].Width - FILFrame[FILFIndex + 4].Width,
-          FItemHeight * F124 + FListBorderHeight), SurfDesc);
-        if (F13C >= F12C) and (F13C < F124 + F12C) then
+          FItemHeight * FOpenListRows + FListBorderHeight), SurfDesc);
+        if (FHoverItem >= FFirstShownItem) and (FHoverItem < FOpenListRows + FFirstShownItem) then
           FILTextureSelected.DrawILT(FILTsIndex, Rect(FAOWWindow.FWinLeft + FWinLeft +
             FILFrame[FILFIndex + 3].Width, FAOWWindow.FWinTop + FWinTop +
             FILEdit[FILEIndex].Height + FILFrame[FILFIndex + 1].Height +
-            (F13C - F12C) * FItemHeight,
+            (FHoverItem - FFirstShownItem) * FItemHeight,
             FWinWidth - FILFrame[FILFIndex + 3].Width - FILFrame[FILFIndex + 4].Width,
             FItemHeight), SurfDesc);
-        if FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F150 < OldClip.Right then
-          SurfDesc.ClipRect.Right := FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F150;
-        for I := 0 to F124 - 1 do
+        if FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollBarWidth < OldClip.Right then
+          SurfDesc.ClipRect.Right := FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollBarWidth;
+        for I := 0 to FOpenListRows - 1 do
           if I < FItems.Count then
           begin
-            if F12C + I = F13C then
+            if FFirstShownItem + I = FHoverItem then
               FAOWFont.Color := FSelColor;
             FAOWFont.SetText(FAOWWindow.FWinLeft + FWinLeft + FListBorderWidth,
               FAOWWindow.FWinTop + FWinTop + FILEdit[FILEIndex].Height +
               FILFrame[FILFIndex + 1].Height + FListBorderHeight + FItemHeight * I,
-              FItems[F12C + I], SurfDesc);
-            if F12C + I = F13C then
+              FItems[FFirstShownItem + I], SurfDesc);
+            if FFirstShownItem + I = FHoverItem then
               FAOWFont.Color := FColor;
-            FDrawItem := F12C + I;
+            FDrawItem := FFirstShownItem + I;
             FDrawItemRect := Rect(FAOWWindow.FWinLeft + FWinLeft + FILFrame[FILFIndex + 3].Width,
               FAOWWindow.FWinTop + FWinTop + FILEdit[FILEIndex + 1].Height +
               FILFrame[FILFIndex + 1].Height + FItemHeight * I,
@@ -359,11 +359,11 @@ begin
   begin
     FRedraw := FOpen;
     if (FVScrollBar <> nil) and (FItems.Count > 0) then
-      if FVScrollBar.FPosition <> F12C then
+      if FVScrollBar.FPosition <> FFirstShownItem then
       begin
-        F12C := FVScrollBar.FPosition;
-        if F12C + F124 > FItems.Count then
-          F12C := FItems.Count - F124;
+        FFirstShownItem := FVScrollBar.FPosition;
+        if FFirstShownItem + FOpenListRows > FItems.Count then
+          FFirstShownItem := FItems.Count - FOpenListRows;
         FDrawn := False;
       end;
   end;
@@ -384,13 +384,13 @@ begin
     if Button = mbLeft then
     begin
       FMouseDown := True;
-      F114 := True;
+      FMouseDownOnField := True;
       if (FValid = True) and (FVisible = True) then
       begin
         if FOpen then
         begin
-          if F144 <> FPriority then
-            Priority := F144;
+          if FPriorityBeforeOpen <> FPriority then
+            Priority := FPriorityBeforeOpen;
           FOpen := False;
           FWinHeight := FILEdit[FILEIndex].Height;
           if FVScrollBar <> nil then
@@ -400,35 +400,35 @@ begin
         end
         else
         begin
-          F144 := FPriority;
+          FPriorityBeforeOpen := FPriority;
           if FPriorityOpened <> FPriority then
             Priority := FPriorityOpened;
           FOpen := True;
-          if FItems.Count < F124 then
-            F124 := FItems.Count;
-          FWinHeight := FILEdit[FILEIndex].Height + FListBorderHeight + FItemHeight * F124 +
+          if FItems.Count < FOpenListRows then
+            FOpenListRows := FItems.Count;
+          FWinHeight := FILEdit[FILEIndex].Height + FListBorderHeight + FItemHeight * FOpenListRows +
             FILFrame[FILFIndex + 1].Height + FILFrame[FILFIndex + 6].Height;
-          if FItems.Count < F12C + F124 then
-            F12C := FItems.Count - F124;
+          if FItems.Count < FFirstShownItem + FOpenListRows then
+            FFirstShownItem := FItems.Count - FOpenListRows;
           FDrawn := False;
-          F150 := FILFrame[FILFIndex + 4].Width;
-          F154 := False;
-          if (FVScrollBar <> nil) and (F124 > 0) then
+          FScrollBarWidth := FILFrame[FILFIndex + 4].Width;
+          FScrollBarVisible := False;
+          if (FVScrollBar <> nil) and (FOpenListRows > 0) then
           begin
             if FPriority + 1 <> FVScrollBar.FPriority then
               FVScrollBar.Priority := FPriority + 1;
             FVScrollBar.SetFMin(0);
             FVScrollBar.SetFMax(FItems.Count - 1);
-            FVScrollBar.SetFPos(F12C);
-            FVScrollBar.SetFNum(F124);
+            FVScrollBar.SetFPos(FFirstShownItem);
+            FVScrollBar.SetFNum(FOpenListRows);
             FVScrollBar.WinHeight := FILFrame[FILFIndex + 6].Height +
-              (FItemHeight * F124 + FBorderHeight);
+              (FItemHeight * FOpenListRows + FBorderHeight);
             FVScrollBar.Visible := True;
-            if (FVScrollBar.FVanishWhenFull = True) and (FItems.Count - 1 < F124) then
+            if (FVScrollBar.FVanishWhenFull = True) and (FItems.Count - 1 < FOpenListRows) then
               FVScrollBar.Visible := False
             else
-              F150 := FVScrollBar.FWinWidth;
-            F154 := FVScrollBar.FVisible;
+              FScrollBarWidth := FVScrollBar.FWinWidth;
+            FScrollBarVisible := FVScrollBar.FVisible;
             FVScrollBar.FSized := False;
             FVScrollBar.WinLeft := FWinLeft + FWinWidth - FVScrollBar.FWinWidth;
             FVScrollBar.WinTop := FILEdit[FILEIndex].Height + FWinTop;
@@ -440,8 +440,8 @@ begin
       end
       else if FOpen = True then
       begin
-        if F144 <> FPriority then
-          Priority := F144;
+        if FPriorityBeforeOpen <> FPriority then
+          Priority := FPriorityBeforeOpen;
         FOpen := False;
         FWinHeight := FILEdit[FILEIndex].Height;
         if FVScrollBar <> nil then
@@ -460,8 +460,8 @@ begin
     FHandled := True
   else if FOpen then
   begin
-    if F144 <> FPriority then
-      Priority := F144;
+    if FPriorityBeforeOpen <> FPriority then
+      Priority := FPriorityBeforeOpen;
     FOpen := False;
     FWinHeight := FILEdit[FILEIndex].Height;
     if FVScrollBar <> nil then
@@ -478,7 +478,7 @@ var
 begin
   FHandled := False;
   FMouseDown := False;
-  F114 := False;
+  FMouseDownOnField := False;
   FRedraw := False;
   if (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
     (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth) and
@@ -495,10 +495,10 @@ begin
       (Y > FAOWWindow.FWinTop + FWinTop + FILEdit[FILEIndex].Height - 1) and
       (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight) then
     begin
-      if X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F150 then
+      if X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollBarWidth then
       begin
         I := (Y - FAOWWindow.FWinTop - FWinTop - FBorderHeight - FILEdit[FILEIndex].Height) div
-          FItemHeight + F12C;
+          FItemHeight + FFirstShownItem;
         if I < FItems.Count then
           FSelected := I;
         FOpen := False;
@@ -532,10 +532,10 @@ var
 begin
   inherited CheckMouseMove(Shift, X, Y);
   FHandled := False;
-  OldItem := F13C;
-  F13C := -1;
+  OldItem := FHoverItem;
+  FHoverItem := -1;
   if (X >= FAOWWindow.FWinLeft + FWinLeft) and
-    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F150) and
+    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollBarWidth) and
     (Y >= FAOWWindow.FWinTop + FWinTop) and
     (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight) then
   begin
@@ -543,13 +543,13 @@ begin
     if FOpen then
       if (Y >= FAOWWindow.FWinTop + FWinTop + FBorderHeight + FILEdit[FILEIndex].Height) and
         (Y < FAOWWindow.FWinTop + FWinTop + FILEdit[FILEIndex].Height + FBorderHeight +
-        FItemHeight * F124) then
-        F13C := (Y - FAOWWindow.FWinTop - FWinTop - FBorderHeight - FILEdit[FILEIndex].Height) div
-          FItemHeight + F12C;
+        FItemHeight * FOpenListRows) then
+        FHoverItem := (Y - FAOWWindow.FWinTop - FWinTop - FBorderHeight - FILEdit[FILEIndex].Height) div
+          FItemHeight + FFirstShownItem;
     if Assigned(FOnMouseMove) then
       FOnMouseMove(Self, Shift, X, Y);
   end;
-  if (FOpen = True) and (OldItem <> F13C) then
+  if (FOpen = True) and (OldItem <> FHoverItem) then
   begin
     FDrawn := False;
     if FVScrollBar <> nil then

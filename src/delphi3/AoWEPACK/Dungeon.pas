@@ -35,11 +35,11 @@ type THashFit = record end;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
     procedure Activate; override;
     procedure Deactivate; override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     procedure NewDay; override;
     function GetExplored: Boolean; override;
-    procedure SetupCombat(A1: TCombat; A2: TArmyHS); override;
-    procedure ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); override;
+    procedure SetupCombat(Combat: TCombat; Army: TArmyHS); override;
+    procedure ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult); override;
     procedure GeneratePrisoners;
     procedure LiberatePrisoners(Player: Shortint);
   private FHashFit_h5WSMQXUX: THashFit; public property HashFit: THashFit read FHashFit_h5WSMQXUX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -118,19 +118,19 @@ begin
   Stream.rwData(FPrisonersMode, 1, 9);
 end;
 
-procedure TDungeon.SetupCombat(A1: TCombat; A2: TArmyHS);
+procedure TDungeon.SetupCombat(Combat: TCombat; Army: TArmyHS);
 begin
-  inherited SetupCombat(A1, A2);
-  A1.FItems := FPrisoners;
+  inherited SetupCombat(Combat, Army);
+  Combat.FItems := FPrisoners;
 end;
 
-procedure TDungeon.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult);
+procedure TDungeon.ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult);
 var
   Army: TArmyHS;
   Log: TPrisonersJoinEventLog;
   I: Integer;
 begin
-  if A2 in [crVictory, crNoDefenders] then
+  if CombatResult in [crVictory, crNoDefenders] then
   begin
     Army := TArmyHS(Owner.FindOwnedChild($20217));
     Log := TPrisonersJoinEventLog.Create(nil);
@@ -252,12 +252,12 @@ begin
   FPrisoners.MsgProc(Msg, Sender);
 end;
 
-function TDungeon.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TDungeon.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 begin
-  Result := inherited ExecuteTE(A1, Executer);
-  if A1.FAction = 1 then
+  Result := inherited ExecuteTE(Event, Executer);
+  if Event.FAction = 1 then
   begin
-    LiberatePrisoners(A1.FParam);
+    LiberatePrisoners(Event.FParam);
     Result := erDone;
   end;
 end;

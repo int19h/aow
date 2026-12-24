@@ -1,8 +1,8 @@
 unit AoWMessageDlg;
 
-{ Draft declarations of AoWMessageDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWMessageDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -48,12 +48,12 @@ type
     FDone: TExecuteDoneEvent; { $B0 }
     FEvent: TMessageEventLog; { $B8 }
     procedure FinishDialog; { 0040E780 }
-    published procedure DlgHide; public  { draft }
-    published procedure YesBtnClick; public  { draft }
-    published procedure NoBtnClick; public  { draft }
-    published procedure OKBtnClick; public  { draft }
-    published procedure OKBtn2Click; public  { draft }
-    published procedure CancelBtnClick; public  { draft }
+    published procedure DlgHide; public
+    published procedure YesBtnClick; public
+    published procedure NoBtnClick; public
+    published procedure OKBtnClick; public
+    published procedure OKBtn2Click; public
+    published procedure CancelBtnClick; public
   end;
 
 

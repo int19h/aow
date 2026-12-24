@@ -1,7 +1,7 @@
 unit EPoisonC;
 
-{ Draft declarations of EPoisonC, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EPoisonC, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Poison cloud settings use inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -44,7 +44,7 @@ begin Result := $2123F; end;
 
 class procedure TPoisonCloudEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TPoisonCloudEditForm.vmt90(Obj, Done);
+  TPoisonCloudEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TPoisonCloudEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

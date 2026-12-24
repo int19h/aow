@@ -1848,7 +1848,7 @@ end;
 
 procedure TAIBudgetManager.ReserveForBudgets(Gold, Mana: Integer);
 var
-  I, M, G, TotalGold, TotalMana, GoldLeft, ManaLeft: Integer;
+  I, BudgetMana, BudgetGold, TotalGold, TotalMana, GoldLeft, ManaLeft: Integer;
 begin
   GoldLeft := Gold;
   ManaLeft := Mana;
@@ -1860,33 +1860,33 @@ begin
     Dec(I);
     if TotalGold <> 0 then
     begin
-      G := Round(FBudgets.GetBudgets(I).FDayGold * Gold / TotalGold);
-      if G > FBudgets.GetBudgets(I).FDayGold then G := FBudgets.GetBudgets(I).FDayGold;
-      if G > GoldLeft then G := GoldLeft;
+      BudgetGold := Round(FBudgets.GetBudgets(I).FDayGold * Gold / TotalGold);
+      if BudgetGold > FBudgets.GetBudgets(I).FDayGold then BudgetGold := FBudgets.GetBudgets(I).FDayGold;
+      if BudgetGold > GoldLeft then BudgetGold := GoldLeft;
     end
-    else G := 0;
+    else BudgetGold := 0;
     if TotalMana <> 0 then
     begin
-      M := Round(FBudgets.GetBudgets(I).FDayMana * Mana / TotalMana);
-      if M > FBudgets.GetBudgets(I).FDayMana then M := FBudgets.GetBudgets(I).FDayMana;
-      if M > ManaLeft then M := ManaLeft;
+      BudgetMana := Round(FBudgets.GetBudgets(I).FDayMana * Mana / TotalMana);
+      if BudgetMana > FBudgets.GetBudgets(I).FDayMana then BudgetMana := FBudgets.GetBudgets(I).FDayMana;
+      if BudgetMana > ManaLeft then BudgetMana := ManaLeft;
     end
-    else M := 0;
+    else BudgetMana := 0;
     with FBudgets.GetBudgets(I) do
     begin
-      Inc(FGold, G);
-      Inc(FMana, M);
-      Dec(FDayGold, G);
-      Dec(FDayMana, M);
+      Inc(FGold, BudgetGold);
+      Inc(FMana, BudgetMana);
+      Dec(FDayGold, BudgetGold);
+      Dec(FDayMana, BudgetMana);
     end;
-    Dec(GoldLeft, G);
-    Dec(ManaLeft, M);
+    Dec(GoldLeft, BudgetGold);
+    Dec(ManaLeft, BudgetMana);
   end;
 end;
 
 procedure TAIBudgetManager.ReturnFromBudgets(Gold, Mana: Integer);
 var
-  I, G, M, TotalGold, TotalMana, GoldLeft, ManaLeft: Integer;
+  I, BudgetGold, BudgetMana, TotalGold, TotalMana, GoldLeft, ManaLeft: Integer;
 begin
   GoldLeft := Gold;
   ManaLeft := Mana;
@@ -1898,26 +1898,26 @@ begin
     Dec(I);
     if (TotalGold <> 0) and (GoldLeft > 0) then
     begin
-      G := Round(FBudgets.GetBudgets(I).FGold * Gold / TotalGold) + 1;
-      if G > FBudgets.GetBudgets(I).FGold then G := FBudgets.GetBudgets(I).FGold;
-      if G > GoldLeft then G := GoldLeft;
+      BudgetGold := Round(FBudgets.GetBudgets(I).FGold * Gold / TotalGold) + 1;
+      if BudgetGold > FBudgets.GetBudgets(I).FGold then BudgetGold := FBudgets.GetBudgets(I).FGold;
+      if BudgetGold > GoldLeft then BudgetGold := GoldLeft;
     end
-    else G := 0;
+    else BudgetGold := 0;
     if (TotalMana <> 0) and (ManaLeft > 0) then
     begin
       { Original bug: mana returns are weighted by reserved gold. }
-      M := Round(FBudgets.GetBudgets(I).FGold * Mana / TotalMana) + 1;
-      if M > FBudgets.GetBudgets(I).FMana then M := FBudgets.GetBudgets(I).FMana;
-      if M > ManaLeft then M := ManaLeft;
+      BudgetMana := Round(FBudgets.GetBudgets(I).FGold * Mana / TotalMana) + 1;
+      if BudgetMana > FBudgets.GetBudgets(I).FMana then BudgetMana := FBudgets.GetBudgets(I).FMana;
+      if BudgetMana > ManaLeft then BudgetMana := ManaLeft;
     end
-    else M := 0;
+    else BudgetMana := 0;
     with FBudgets.GetBudgets(I) do
     begin
-      Dec(FGold, G);
-      Dec(FMana, M);
+      Dec(FGold, BudgetGold);
+      Dec(FMana, BudgetMana);
     end;
-    Dec(GoldLeft, G);
-    Dec(ManaLeft, M);
+    Dec(GoldLeft, BudgetGold);
+    Dec(ManaLeft, BudgetMana);
   end;
 end;
 

@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TPadControl: size $14, VMT 5571493C; $0C pad resources, $10 terrain types. }
   TPadControl = class(TEControlStyleObject)
   public

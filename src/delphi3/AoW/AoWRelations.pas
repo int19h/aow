@@ -1,8 +1,8 @@
 unit AoWRelations;
 
-{ Partly recovered AoWRelations handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWRelations, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -185,31 +185,31 @@ type
     procedure FinishEvent;
     procedure FinishDialog;
     procedure ClearActions;
-    published procedure ExitClick; public  { draft }
+    published procedure ExitClick; public
     published procedure P1CBChange(Sender: TObject); public
-    published procedure RelWindowCreate; public  { draft }
-    published procedure RelWindowDestroy; public  { draft }
+    published procedure RelWindowCreate; public
+    published procedure RelWindowDestroy; public
     published procedure P1CBPreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure R1CBPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure R1CBChange(Sender: TObject); public
     published procedure P1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure R1IDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
-    published procedure MAcceptBtnClick; public  { draft }
-    published procedure MRejectBtnClick; public  { draft }
-    published procedure PlyrGlowUpdate; public  { draft }
+    published procedure MAcceptBtnClick; public
+    published procedure MRejectBtnClick; public
+    published procedure PlyrGlowUpdate; public
     published procedure PlyrGlowDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure FaceFrPreDraw(Sender: TObject; Surface: TSurfaceDesc); public
-    published procedure SBGoldSlidChange(Sender: TObject); public  { draft }
-    published procedure RelWinHide; public  { draft }
-    published procedure ASelectClick; public  { draft }
-    published procedure ActionsLBChange(Sender: TObject); public  { draft }
-    published procedure CancelSelectedAction; public  { draft }
+    published procedure SBGoldSlidChange(Sender: TObject); public
+    published procedure RelWinHide; public
+    published procedure ASelectClick; public
+    published procedure ActionsLBChange(Sender: TObject); public
+    published procedure CancelSelectedAction; public
     published procedure ChangeActionMessage(Sender: TAOWMemo); public
-    published procedure SBManaSlidChange(Sender: TObject); public  { draft }
-    published procedure MsgSendActionBtn; public  { draft }
-    published procedure ReplyBtnClick; public  { draft }
-    published procedure RMCancelBtnClick; public  { draft }
-    published procedure IIOkBtnClick; public  { draft }
+    published procedure SBManaSlidChange(Sender: TObject); public
+    published procedure MsgSendActionBtn; public
+    published procedure ReplyBtnClick; public
+    published procedure RMCancelBtnClick; public
+    published procedure IIOkBtnClick; public
     published procedure RelWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 procedure ShowDiplomaticEvent(Dialog: TRelWindow; Event: TDiplomaticActionEventLog; Done: TExecuteDoneEvent);

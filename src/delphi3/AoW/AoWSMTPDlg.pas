@@ -1,8 +1,8 @@
 unit AoWSMTPDlg;
 
-{ Draft declarations of AoWSMTPDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWSMTPDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -97,15 +97,15 @@ type
     procedure FinishDialog;
     procedure ResetProgress;
     procedure StartSending;
-    published procedure DlgHide; public  { draft }
-    published procedure ExitBtnClick; public  { draft }
+    published procedure DlgHide; public
+    published procedure ExitBtnClick; public
     published procedure IMSSMTPProgress(Sender: TObject; Progress, Total: Integer); public
     published procedure IMSThreadTerminatedEvent(Sender: TObject); public
-    published procedure ProgressBarUpdate; public  { draft }
+    published procedure ProgressBarUpdate; public
     published procedure IMSSMTPError(Sender: TObject; var Error: string); public
-    published procedure DlgUpdate; public  { draft }
-    published procedure RetryBtnClick; public  { draft }
-    published procedure SettingsBtnClick; public  { draft }
+    published procedure DlgUpdate; public
+    published procedure RetryBtnClick; public
+    published procedure SettingsBtnClick; public
   end;
 
 

@@ -1,6 +1,6 @@
 unit AoWSetup;
-{ Draft declarations of AoWSetup, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ AoWSetup, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   Setup, synchronization and map selection bodies are recovered. }
 interface
 uses
@@ -184,7 +184,7 @@ type
     procedure EndUpdate;
     function GetRemote: Boolean;
     function GetHost: Boolean;
-    procedure Reset;  { draft }
+    procedure Reset;
     procedure Disconnect;
     function GetPlayerName: string;
     procedure SetPlayerName(Value: string);

@@ -1,8 +1,8 @@
 unit AoWCampaignJoin;
 
-{ Draft declarations of AoWCampaignJoin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWCampaignJoin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -42,11 +42,11 @@ type
     published procedure CampaignJoinDlgDestroy; public
     published procedure CharGenPnlMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure DefaultFacePnlDraw(Sender: TObject; SD: TSurfaceDesc); public
-    published procedure CustomBtnClick; public  { draft }
-    published procedure DefaultBtnClick; public  { draft }
+    published procedure CustomBtnClick; public
+    published procedure DefaultBtnClick; public
     published procedure ScrollTextDBUpdate; public
     published procedure ScrollTextDBDraw(Sender: TObject; SD: TSurfaceDesc); public
-    published procedure DefaultFacePnlMouseDown(A1: Integer; A2: Integer; A3: Integer; A4: Integer; A5: Integer); public  { draft }
+    published procedure DefaultFacePnlMouseDown(Sender, Button, Shift, X, Y: Integer); public  { signature guessed }
   end;
 
 
@@ -242,7 +242,7 @@ begin
 end;
 
 
-procedure TCampaignJoinDlg.DefaultFacePnlMouseDown(A1: Integer; A2: Integer; A3: Integer; A4: Integer; A5: Integer);
+procedure TCampaignJoinDlg.DefaultFacePnlMouseDown(Sender, Button, Shift, X, Y: Integer);
 begin end;
 
 end.

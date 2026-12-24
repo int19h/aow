@@ -1,8 +1,8 @@
 unit aowTCMapEvents;
 
-{ Partly recovered aowTCMapEvents handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ aowTCMapEvents, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -20,8 +20,8 @@ type
     TCMap: TAoWCombatMapControl; { +0044 }
     public
     FChatHeight: Integer; { $48; 004584BE }
-    published procedure TCMapActivateMap; public  { draft }
-    published procedure TCMapDeActivateMap; public  { draft }
+    published procedure TCMapActivateMap; public
+    published procedure TCMapDeActivateMap; public
     published procedure TCMapDeselected(HS: THexagonSprite); public
     published procedure TCMapMapChanged(const R: TMapChangedInfo); public
     published procedure TCMapMouseOverTarget(HS: THexagonSprite); public
@@ -31,7 +31,7 @@ type
     published procedure TCMapUnitChanged(HS: TTacticalCombatUnitHS); public
     published procedure TCMapCastSpell(Caster: TCombatSpellCaster); public
     published procedure TCMapActivateAbility(Info: TActivateAbilityInfo); public
-    published procedure TCMapTurnChanged; public  { draft }
+    published procedure TCMapTurnChanged; public
   end;
 
 var

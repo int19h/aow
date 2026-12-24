@@ -392,7 +392,7 @@ begin
   if AoWHSMap.FCombat = nil then
   begin
     if (AoWHSMap.FConnectionType = pcNetwork) and (AoWHSMap.FGameStatus <> gsTerminated) and
-      (AoWHSMap.FGameType <> gtTutorial) and (AoWHSMap.FPlayers.FLocalPlayers.Count > 1) then
+      (AoWHSMap.FGameType <> gtTutorial) and (AoWHSMap.FPlayers.FHumanPlayers.Count > 1) then
     begin
       if (AoWHSMap.FPlayMode = pmSimultaneous) or (AoWHSMap.FCurrentPlayer = AoWHSMap.FSeatedPlayer) then
       begin
@@ -1000,7 +1000,7 @@ begin
   end
   else
   begin
-    if (AoWHSMap.FPlayers.FLocalPlayers.Count > 1) or (Player <> FLocalPlayer) then
+    if (AoWHSMap.FPlayers.FHumanPlayers.Count > 1) or (Player <> FLocalPlayer) then
     begin
       AoWHSMap.SetCurrentPlayer(Player);
       AoWHSMap.FPlayers.GetPlayers(Player).FPBEMSettings.FStatus :=
@@ -1966,7 +1966,7 @@ begin
 end;
 
 function Format(const S: string; const Args: array of const): string;
-{ conflict: function Format(const Fmt: string; const Args: array of const): string; }
+
 begin
   try
     Result := SysUtils.Format(S, Args);
@@ -2002,10 +2002,10 @@ begin
   else Result := Format(TranslateRStr(XDaysLeftRStr), [IntToStr(Days)]);
 end;
 
-function HitPointsToHitPcnt(A1, A2: Shortint): Integer;
+function HitPointsToHitPcnt(HitPoints, Hits: Shortint): Integer;
 begin
-  Result := A1 * 100 div A2;
-  if (Result = 0) and (A1 <> 0) then Result := 1;
+  Result := HitPoints * 100 div Hits;
+  if (Result = 0) and (HitPoints <> 0) then Result := 1;
   if Result > 100 then Result := 100;
 end;
 
@@ -2052,32 +2052,32 @@ begin
 end;
 
 
-function DamageEffectsAnimationFrames(A1: TDamageTypes): Integer;
+function DamageEffectsAnimationFrames(DamageTypes: TDamageTypes): Integer;
 var
   Frames: Integer;
 begin
   Result := 0;
-  if dtFire in A1 then
+  if dtFire in DamageTypes then
   begin
     Frames := AoWHSSet.FAbilityControl.GetAbility(127).FImageSequences.GetFramesCount(0);
     if Frames > Result then Result := Frames;
   end;
-  if dtPoison in A1 then
+  if dtPoison in DamageTypes then
   begin
     Frames := AoWHSSet.FAbilityControl.GetAbility(96).FImageSequences.GetFramesCount(0);
     if Frames > Result then Result := Frames;
   end;
-  if dtCold in A1 then
+  if dtCold in DamageTypes then
   begin
     Frames := AoWHSSet.FAbilityControl.GetAbility(95).FImageSequences.GetFramesCount(1);
     if Frames > Result then Result := Frames;
   end;
-  if dtDeath in A1 then
+  if dtDeath in DamageTypes then
   begin
     Frames := AoWHSSet.FAbilityControl.GetAbility(93).FImageSequences.GetFramesCount(0);
     if Frames > Result then Result := Frames;
   end;
-  if dtHoly in A1 then
+  if dtHoly in DamageTypes then
   begin
     Frames := AoWHSSet.FAbilityControl.GetAbility(98).FImageSequences.GetFramesCount(0);
     if Frames > Result then Result := Frames;
@@ -2155,17 +2155,17 @@ begin
 end;
 
 
-function DamageTypesToDamageType(A1: TDamageTypes): TDamageType;
+function DamageTypesToDamageType(DamageTypes: TDamageTypes): TDamageType;
 begin
-  if A1 <> [] then
-    if dtHoly in A1 then Result := dtHoly
-    else if dtMagic in A1 then Result := dtMagic
-    else if dtDeath in A1 then Result := dtDeath
-    else if dtCold in A1 then Result := dtCold
-    else if dtFire in A1 then Result := dtFire
-    else if dtPoison in A1 then Result := dtPoison
-    else if dtPhysical in A1 then Result := dtPhysical
-    else if dtWall in A1 then Result := dtWall
+  if DamageTypes <> [] then
+    if dtHoly in DamageTypes then Result := dtHoly
+    else if dtMagic in DamageTypes then Result := dtMagic
+    else if dtDeath in DamageTypes then Result := dtDeath
+    else if dtCold in DamageTypes then Result := dtCold
+    else if dtFire in DamageTypes then Result := dtFire
+    else if dtPoison in DamageTypes then Result := dtPoison
+    else if dtPhysical in DamageTypes then Result := dtPhysical
+    else if dtWall in DamageTypes then Result := dtWall
     else Result := dtNone
   else Result := dtNone;
 end;
@@ -2211,9 +2211,9 @@ begin
 end;
 
 
-function CombatRangeToCombatMode(A1: TCombatRange): TCombatMode;
+function CombatRangeToCombatMode(Range: TCombatRange): TCombatMode;
 begin
-  case A1 of
+  case Range of
     crLong: Result := cmLongRange;
     crMedium: Result := cmMediumRange;
     crShort: Result := cmShortRange;
@@ -2567,13 +2567,13 @@ begin
     else if Evil and not Good then Result := -4 else Result := -3;
   end else Result := Relation;
 end;
-procedure DegreesRadToCo(A1: Integer; A2: Integer; var A3: Integer; var A4: Integer);
+procedure DegreesRadToCo(Degrees, Radius: Integer; var X, Y: Integer);
 var
   Radians: Single;
 begin
-  Radians := A1 * Pi / 180;
-  A3 := Round(Cos(Radians) * A2);
-  A4 := Round(Sin(Radians) * A2);
+  Radians := Degrees * Pi / 180;
+  X := Round(Cos(Radians) * Radius);
+  Y := Round(Sin(Radians) * Radius);
 end;
 function Encode(Text: string; Mode: Byte): string;
 var

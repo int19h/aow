@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TAIGroupProductionList (instance size $0C, VMT 55719EA8). $08 children. }
   TAIGroupProductionList = class(TENode)
   public
@@ -79,16 +79,16 @@
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
 
 
-    { conflict: FRelation: Shortint; }
 
-    { conflict: FDefenseLocation: TXYL; }
-    { conflict: FTargetLocation: Integer; }
 
-    { conflict: FTargetGold: Integer; }
-    { conflict: FDefendMode: TGroupDefendMode; }
-    { conflict: FRecruitPriority: Byte; }
 
-    { conflict: function GetRecruitableUnits(Group: TAIGroup; Units, Recruitable: TUnitList): Boolean; virtual; }
+
+
+
+
+
+
+
   private FHashFit_h8KNSKTWN: THashFit; public property HashFit: THashFit read FHashFit_h8KNSKTWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TAIGroupManager (instance size $14, VMT 5571A104). $0C next ID, $10 classes. }
@@ -497,7 +497,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function AddRef: Integer; override;
     function Release: Integer; override;
-    procedure SetU(U: TUnit);
+    procedure SetU(AUnit: TUnit);
     procedure SetProductionLocation(Location: TAIGroupProductionLocation);
   private FHashFit_h2JORSXOX: THashFit; public property HashFit: THashFit read FHashFit_h2JORSXOX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -580,17 +580,17 @@
   public
     FTargetFactor: Single; { $04 }
     FImmediateBonus: Integer; { $08 }
-    { conflict: FMaximumPriority: Integer; }
+
     FTransportPenalty: Integer; { $0C }
-    { conflict: FTransporterPriority: Integer; }
+
     FFarOverlapPenalty, FNearOverlapPenalty: Integer; { $10, $14 }
     FSetupBonus, FExecuteBonus: Integer; { $18, $1C }
-    { conflict: FSetupTargetPriority: Integer; }
-    { conflict: FExecuteTargetPriority: Integer; }
+
+
     FCompleteCooperationPenalty, FPartialCooperationPenalty: Integer; { $20, $24 }
     FPartialRecruitmentPenalty, FCompleteRecruitmentPenalty: Integer; { $28, $2C }
     FMoveDayPenalty: Integer; { $30 }
-    { conflict: FMoveTurnPriority: Integer; }
+
     FPartialProductionPenalty, FProductionDayPenalty: Integer; { $34, $38 }
   end;
 
@@ -604,7 +604,7 @@
   TAIGroupTargetSelector = class(TAIGroupControlPlugin)
   public
     FTargetStatus: TAIGroupTargetSelectorStatus; { $1C }
-    { conflict: FStatus: TAIGroupTargetSelectorStatus; }
+
     F_AIGroupTargetSelector_1D: array[0..2] of Byte;
     FPlugin: TAIGroupControlPlugin; { $20 }
     FRecruitment: TAIGroupRecruitControl; { $24 }
@@ -618,19 +618,19 @@
     FSpareUnits: TUnitUserList; { $40 }
     FNextTarget: TAIGroupControlTarget; { $44 }
     FBattleFieldFactor, FCurrentBattleFieldFactor, FBattleFieldMoveFactor: Single; { $48..$50 }
-    { conflict: FBattleFieldSuperiority: Single; }
-    { conflict: FCurrentBattleFieldSuperiority: Single; }
+
+
     FBattleFieldRadius: Integer; { $54 }
     FDamageTypes: TDamageTypes; { $58 }
     F_AIGroupTargetSelector_5A: array[0..1] of Byte;
     FSuperiority, FNearSuperiority, FMoveDayFactor: Single; { $5C..$64 }
-    { conflict: FCurrentSuperiority: Single; }
-    { conflict: FStrengthFactor: Single; }
+
+
     FMinimumStrength: Integer; { $68 }
     FMultiTargetFactor, FPathStrengthFactor, FCurrentPathStrengthFactor: Single; { $6C..$74 }
-    { conflict: FMovePointSuperiority: Single; }
-    { conflict: FStrengthRatio: Single; }
-    { conflict: FCurrentStrengthRatio: Single; }
+
+
+
     FTargetLimit: Integer; { $78 }
     FAllowTransport: Boolean; { $7C }
     F_AIGroupTargetSelector_7D: array[0..2] of Byte;
@@ -791,7 +791,7 @@
     procedure FinishMove; virtual;  { $60 }
     function Move: TMoveStatus; virtual; { $64 }
     function LastMove: TMoveStatus; virtual; { $68 }
-    function DefaultMove: TMoveStatus; virtual;  { +06C draft }
+    function DefaultMove: TMoveStatus; virtual;  { +06C }
     function GetDirection(Index: Integer): Integer;
     function GetHT(Index: Integer): Integer;
   private FHashFit_h8PLTYOKN: THashFit; public property HashFit: THashFit read FHashFit_h8PLTYOKN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -1056,14 +1056,14 @@
     function GetTargetWallCV(Target: TCombatObject): Integer; override;
     function GetTargetPriority: Integer; override;
     procedure SetCombatPlayer(Player: Byte); override;
-    procedure Activate(A1: Integer); override;
+    procedure Activate(Combat: Integer); override;
     procedure Deactivate; override;
-    procedure Initialize(A1: Integer); override;
+    procedure Initialize(Combat: Integer); override;
     function fcRoundDistance: Integer; override;
-    function fcExecute(A1: Integer): Boolean; override;
+    function fcExecute(MoveCost: Integer): Boolean; override;
     function fcBehindWall: Boolean; override;
-    function fcWallInBetween(A1: Byte): Boolean; override;
-    { conflict: function fcWallInBetween(A1: Integer): Boolean; override; }
+    function fcWallInBetween(Target: Byte): Boolean; override;
+
     procedure Show(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc); override;
     function ShowAttackAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; override;
     function ShowHitAnimation(Frame: Integer; Direction: Integer; X, Y: Integer; const Surface: TSurfaceDesc): Integer; override;
@@ -1094,7 +1094,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     function CreateCombatUnit: TCombatUnit; override;
-    function Setup(A1: Byte; A2: Byte; A3: Integer; A4: Integer; A5: Integer; A6: Byte; A7: Byte; A8: Integer; A9: Integer; A10: Integer; A11: Boolean): Boolean; override;
+    function Setup(AttackerPlayerNumber, AttackerRelation: Byte; AttackerX, AttackerY, AttackerL: Integer; DefenderPlayerNumber, DefenderRelation: Byte; X, Y, L: Integer; LogActions: Boolean): Boolean; override;
     function Execute: TCombatResult; override;
     procedure Initialize; override;
     procedure Activate; override;
@@ -1102,7 +1102,7 @@
     function GetRoundDistance: Integer;
     function GetRoundDistanceMax: Integer;
     function GetWallInBetween(Source, Target: Byte): Boolean;
-    function GetWallSituation(A1, A2: TCombatObject): TWallSituation;
+    function GetWallSituation(Source, Target: TCombatObject): TWallSituation;
     function AttackerCanCrushWall: Boolean;
     function GetAttackerBalisticCV: Integer;
     function GetDefenderBalisticCV: Integer;

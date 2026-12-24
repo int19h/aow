@@ -15,26 +15,26 @@ type THashFit = record end;
   TLBType = (lbNormal, lbBlank);
 
   { AoWListBox.TAOWListBox (instance size 396). Fields: +$114 FItems, +$118 FVScrollBar, +$11C
-    F11C (the rows shown), +$120 FSelected, +$124 F124 (set to -1 by SetSize, otherwise unused),
-    +$128 FOnPreDrawItem, +$130 FOnDrawItem, +$138 F138 (the width the frame or the scroll bar
-    takes at the right), +$13C F13C (the scroll bar is visible), +$140 FILFrame, +$144
+    FVisibleRows (the rows shown), +$120 FSelected, +$124 FUnusedPosition (set to -1 by SetSize, otherwise unused),
+    +$128 FOnPreDrawItem, +$130 FOnDrawItem, +$138 FScrollWidth (the width the frame or the scroll bar
+    takes at the right), +$13C FScrollBarVisible (the scroll bar is visible), +$140 FILFrame, +$144
     FILTextureNormal, +$148 FILTextureSelected, +$14C FItemHeight, +$150 FOnDoubleClick, +$158
-    FTextAlign, +$15C F15C (the first item shown), +$160 F160 (0: drawn with the frame and the
+    FTextAlign, +$15C F15C (the first item shown), +$160 FTextOnly (0: drawn with the frame and the
     textures, 1: text only), +$164 FILIndexFrame, +$168 FILIndexTNormal, +$16C FILIndexTSelected,
     +$170 FPopupMenu, +$174 FDrawItem, +$178 FDrawItemRect (the item and its rectangle while
-    OnPreDrawItem and OnDrawItem run), +$188 F188 (the item under the mouse, -1 for none).
+    OnPreDrawItem and OnDrawItem run), +$188 FHoverItem (the item under the mouse, -1 for none).
     VMT (new): SetILFrame, SetILTNorm, SetILTSel }
   TAOWListBox = class(TAOWControl)
   public
     FItems: TStringList;
     FVScrollBar: TAOWVScrollBar;
-    F11C: Integer;
+    FVisibleRows: Integer;
     FSelected: Integer;
-    F124: Integer;
+    FUnusedPosition: Integer;
     FOnPreDrawItem: TAoWOnDrawItemEvent;
     FOnDrawItem: TAoWOnDrawItemEvent;
-    F138: Integer;
-    F13C: Boolean;
+    FScrollWidth: Integer;
+    FScrollBarVisible: Boolean;
     FILFrame: TInterfaceIL;
     FILTextureNormal: TInterfaceIL;
     FILTextureSelected: TInterfaceIL;
@@ -42,14 +42,14 @@ type THashFit = record end;
     FOnDoubleClick: TNotifyEvent;
     FTextAlign: TaowTextAlign;
     F15C: Integer;
-    F160: Byte;
+    FTextOnly: Byte;
     FILIndexFrame: Integer;
     FILIndexTNormal: Integer;
     FILIndexTSelected: Integer;
     FPopupMenu: TAOWMenu;
     FDrawItem: Integer;
     FDrawItemRect: TRect;
-    F188: Integer;
+    FHoverItem: Integer;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure Validate; override;
@@ -109,7 +109,7 @@ begin
   inherited Create(AOwner);
   FItems := TStringList.Create;
   FItems.OnChange := OnChangeText;
-  F11C := 3;
+  FVisibleRows := 3;
   FItemHeight := 10;
 end;
 
@@ -132,9 +132,9 @@ begin
     if FILTextureSelected <> nil then
       FILTextureSelected := FILTextureSelected.CheckIL(FILIndexTSelected, 1, Self);
     if (FILFrame <> nil) and (FILTextureNormal <> nil) and (FILTextureSelected <> nil) then
-      F160 := 0
+      FTextOnly := 0
     else
-      F160 := 1;
+      FTextOnly := 1;
     FValid := True;
   end;
   inherited Validate;
@@ -144,57 +144,57 @@ procedure TAOWListBox.SetSize;
 begin
   if FItemHeight < 1 then
     FItemHeight := 10;
-  case F160 of
+  case FTextOnly of
     0:
       begin
         if FILFrame[FILIndexFrame + 1].Height + FILFrame[FILIndexFrame + 6].Height > FWinHeight then
           FWinHeight := FILFrame[FILIndexFrame + 1].Height + FILFrame[FILIndexFrame + 6].Height;
         if FILFrame[FILIndexFrame + 3].Width + FILFrame[FILIndexFrame + 4].Width > FWinWidth then
           FWinWidth := FILFrame[FILIndexFrame + 3].Width + FILFrame[FILIndexFrame + 4].Width;
-        F11C := (FWinHeight - FILFrame[FILIndexFrame + 1].Height -
+        FVisibleRows := (FWinHeight - FILFrame[FILIndexFrame + 1].Height -
           FILFrame[FILIndexFrame + 6].Height) div FItemHeight;
-        F138 := FILFrame[FILIndexFrame + 4].Width;
+        FScrollWidth := FILFrame[FILIndexFrame + 4].Width;
         FMasked := False;
       end;
     1:
       begin
-        F11C := FWinHeight div FItemHeight;
-        F138 := 0;
+        FVisibleRows := FWinHeight div FItemHeight;
+        FScrollWidth := 0;
         FMasked := True;
       end;
   end;
-  if FItems.Count < F11C then
-    F11C := FItems.Count;
-  if F11C < 1 then
-    F11C := 1;
+  if FItems.Count < FVisibleRows then
+    FVisibleRows := FItems.Count;
+  if FVisibleRows < 1 then
+    FVisibleRows := 1;
   if FItems.Count <= FSelected then
     FSelected := FItems.Count - 1;
-  if FItems.Count < F15C + F11C then
-    F15C := FItems.Count - F11C;
+  if FItems.Count < F15C + FVisibleRows then
+    F15C := FItems.Count - FVisibleRows;
   if F15C < 0 then
     F15C := 0;
-  F13C := False;
+  FScrollBarVisible := False;
   if FVScrollBar <> nil then
   begin
-    F124 := -1;
+    FUnusedPosition := -1;
     if FVScrollBar.FAOWWindow <> FAOWWindow then
       FVScrollBar.SetAOWWindow(FAOWWindow);
     FVScrollBar.Priority := FPriority + 1;
     FVScrollBar.SetFMin(0);
     FVScrollBar.SetFMax(FItems.Count - 1);
     FVScrollBar.SetFPos(F15C);
-    FVScrollBar.SetFNum(F11C);
+    FVScrollBar.SetFNum(FVisibleRows);
     FVScrollBar.WinHeight := FWinHeight;
-    FVScrollBar.SetLarge(F11C - 1);
+    FVScrollBar.SetLarge(FVisibleRows - 1);
     FVScrollBar.Visible := FVisible;
-    if FVScrollBar.FVanishWhenFull and (FItems.Count - 1 < F11C) then
+    if FVScrollBar.FVanishWhenFull and (FItems.Count - 1 < FVisibleRows) then
       FVScrollBar.Visible := False
     else
-      F138 := FVScrollBar.FWinWidth;
+      FScrollWidth := FVScrollBar.FWinWidth;
     FVScrollBar.FSized := False;
     FVScrollBar.WinLeft := FWinLeft + FWinWidth - FVScrollBar.FWinWidth;
     FVScrollBar.WinTop := FWinTop;
-    F13C := FVScrollBar.FVisible;
+    FScrollBarVisible := FVScrollBar.FVisible;
   end;
   inherited SetSize;
 end;
@@ -299,7 +299,7 @@ begin
 end;
 
 { Draw draws the frame and the texture, then the visible items (one more than fit: the loop runs
-  to F11C, original) clipped to the inside, the selected one on its highlight texture }
+  to FVisibleRows, original) clipped to the inside, the selected one on its highlight texture }
 procedure TAOWListBox.Draw(SurfDesc: TSurfaceDesc);
 var
   L, W, T, H: Integer;
@@ -313,7 +313,7 @@ begin
         FOnPreDraw(Self, SurfDesc);
       FAOWFont.Color := FColor;
       OldClip := SurfDesc.ClipRect;
-      case F160 of
+      case FTextOnly of
         0:
           begin
             FILFrame.DrawILF(FILIndexFrame, Rect(FAOWWindow.FWinLeft + FWinLeft,
@@ -321,26 +321,26 @@ begin
             FILTextureNormal.DrawILT(FILIndexTNormal, Rect(FAOWWindow.FWinLeft + FWinLeft +
               FILFrame[FILIndexFrame + 3].Width, FAOWWindow.FWinTop + FWinTop +
               FILFrame[FILIndexFrame + 1].Height,
-              FWinWidth - FILFrame[FILIndexFrame + 3].Width - F138,
+              FWinWidth - FILFrame[FILIndexFrame + 3].Width - FScrollWidth,
               FWinHeight - FILFrame[FILIndexFrame + 1].Height -
               FILFrame[FILIndexFrame + 6].Height), SurfDesc);
             L := FAOWWindow.FWinLeft + FWinLeft + FILFrame[FILIndexFrame + 3].Width;
             T := FAOWWindow.FWinTop + FWinTop + FILFrame[FILIndexFrame + 1].Height;
             H := FWinHeight - FILFrame[FILIndexFrame + 1].Height -
               FILFrame[FILIndexFrame + 6].Height;
-            W := FWinWidth - FILFrame[FILIndexFrame + 3].Width - F138;
+            W := FWinWidth - FILFrame[FILIndexFrame + 3].Width - FScrollWidth;
           end;
       else
         L := FAOWWindow.FWinLeft + FWinLeft;
         T := FAOWWindow.FWinTop + FWinTop;
         H := FWinHeight;
-        W := FWinWidth - F138;
+        W := FWinWidth - FScrollWidth;
       end;
       if L + W < OldClip.Right then
         SurfDesc.ClipRect.Right := L + W;
       if T + H < OldClip.Bottom then
         SurfDesc.ClipRect.Bottom := T + H;
-      for I := 0 to F11C do
+      for I := 0 to FVisibleRows do
         if F15C + I < FItems.Count then
         begin
           FDrawItem := F15C + I;
@@ -352,7 +352,7 @@ begin
           if F15C + I = FSelected then
           begin
             FAOWFont.Color := FSelColor;
-            if F160 = 0 then
+            if FTextOnly = 0 then
               FILTextureSelected.DrawILT(FILIndexTSelected, Rect(L, FItemHeight * I + T, W,
                 FItemHeight), SurfDesc);
           end
@@ -388,8 +388,8 @@ begin
     if FVScrollBar.FPosition <> F15C then
     begin
       F15C := FVScrollBar.FPosition;
-      if F15C + F11C > FItems.Count then
-        F15C := FItems.Count - F11C;
+      if F15C + FVisibleRows > FItems.Count then
+        F15C := FItems.Count - FVisibleRows;
       if F15C < 0 then
         F15C := 0;
       FDrawn := False;
@@ -408,12 +408,12 @@ begin
   inherited CheckMouseDown(Button, Shift, X, Y);
   FHandled := False;
   if not FAOWOwner.FHandled and (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
-    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F138) and
+    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollWidth) and
     (Y > FAOWWindow.FWinTop + FWinTop - 1) and
     (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight) then
   begin
     FHandled := True;
-    if F160 = 0 then
+    if FTextOnly = 0 then
       I := (Y - FAOWWindow.FWinTop - FWinTop - FILFrame[FILIndexFrame].Height) div FItemHeight +
         F15C
     else
@@ -470,7 +470,7 @@ procedure TAOWListBox.CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, 
 begin
   FHandled := False;
   if (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
-    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F138) and
+    (X < FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollWidth) and
     (Y > FAOWWindow.FWinTop + FWinTop - 1) and
     (Y < FAOWWindow.FWinTop + FWinTop + FWinHeight) then
   begin
@@ -486,18 +486,18 @@ begin
   inherited CheckMouseMove(Shift, X, Y);
   FHandled := False;
   if (X < FAOWWindow.FWinLeft + FWinLeft) or
-    (X > FAOWWindow.FWinLeft + FWinLeft + FWinWidth - F138 - 1) or
+    (X > FAOWWindow.FWinLeft + FWinLeft + FWinWidth - FScrollWidth - 1) or
     (Y < FAOWWindow.FWinTop + FWinTop) or
     (Y > FAOWWindow.FWinTop + FWinTop + FWinHeight - 1) then
-    F188 := -1
+    FHoverItem := -1
   else
   begin
     FHandled := True;
-    if F160 = 0 then
-      F188 := (Y - FAOWWindow.FWinTop - FWinTop - FILFrame[FILIndexFrame].Height) div
+    if FTextOnly = 0 then
+      FHoverItem := (Y - FAOWWindow.FWinTop - FWinTop - FILFrame[FILIndexFrame].Height) div
         FItemHeight + F15C
     else
-      F188 := (Y - FAOWWindow.FWinTop - FWinTop) div FItemHeight + F15C;
+      FHoverItem := (Y - FAOWWindow.FWinTop - FWinTop) div FItemHeight + F15C;
     if Assigned(FOnMouseMove) then
       FOnMouseMove(Self, Shift, X, Y);
   end;

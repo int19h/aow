@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   TMoveSpeed = (msSlow, msNormal, msFast, msVeryFast);  { ot=1 }
   { TUnitGFXResource (instance size 72, VMT 5570EA70): +18 FName; +1C FFaceIndex;
     +20 FFaceImageLibrary; +24 FFaceImageLibraryName; +28 FSequences; +2C FRefCount;
@@ -11,12 +11,12 @@
     FFaceImageLibraryName: string;  { $24 }
     FSequences: TImageSequenceList;
     FRefCount: Integer;  { $2C }
-    F_UnitGFXResource_30: Byte;
+    FMoveAnimationSpeed: Byte;
     F_UnitGFXResource_31: array[0..2] of Byte;
     FSFXLibraries: array[0..4] of TSFXLibrary;  { $34..$44 }
-    { conflict: FSFXLibrary: TSFXLibrary; }
-    { conflict: FHitSFXLibrary: TSFXLibrary; }
-    { conflict: FDeathSFXLibrary: TSFXLibrary; }
+
+
+
     destructor Destroy; override;
     function GetEngine: Engine.TEngine; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;

@@ -1,8 +1,8 @@
 unit AoWSendEmailGameDlg;
 
-{ Partly recovered AoWSendEmailGameDlg handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWSendEmailGameDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -46,10 +46,10 @@ type
     FSendEvent: TSendEmailGameEventLog; { $A8 }
     procedure FinishDialog;
     procedure ShowSendDialog(Event: TSendEmailGameEventLog; Done: TExecuteDoneEvent);
-    published procedure DlgHide; public  { draft }
-    published procedure OKBtnClick; public  { draft }
-    published procedure ExitBtnClick; public  { draft }
-    published procedure EmailAddressEditChange; public  { draft }
+    published procedure DlgHide; public
+    published procedure OKBtnClick; public
+    published procedure ExitBtnClick; public
+    published procedure EmailAddressEditChange; public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

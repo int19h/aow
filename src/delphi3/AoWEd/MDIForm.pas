@@ -2,7 +2,7 @@ unit MDIForm;
 
 { MDIForm from AoWEd.exe. TMainForm is $6AC bytes; published controls occupy
   $1DC..$69C, $6A0 message lifetime, $6A4 static timing dirty, $6A5 initial display,
-  $6A8 managed string. Unrecovered methods retain draft declarations. }
+  $6A8 managed string. }
 
 {$R+,Q+}
 
@@ -392,7 +392,7 @@ type
     published procedure SortItemsNameClick(Sender: TObject); public
     published procedure SortTypeBtnClick(Sender: TObject); public
     published procedure DeleteItemBtnClick(Sender: TObject); public
-    published procedure DeleteHeroBtnClick(Sender: TObject); public  { draft }
+    published procedure DeleteHeroBtnClick(Sender: TObject); public
     published procedure OpenItemLibraryClick(Sender: TObject); public
     published procedure NewItemBtnClick(Sender: TObject); public
     published procedure NewHeroBtnClick(Sender: TObject); public
@@ -416,7 +416,7 @@ type
     published procedure ArmyBtnClick(Sender: TObject); public
     published procedure ItemBtnClick(Sender: TObject); public
     published procedure EditHeroClick(Sender: TObject); public
-    published procedure RemoveFromMapClick(Sender: TObject); public  { draft }
+    published procedure RemoveFromMapClick(Sender: TObject); public
     published procedure HSMEditDeselectPlaceHS(Sender: TObject); public
     published procedure NewMapsetClick(Sender: TObject); public
     published procedure ExportTextClick(Sender: TObject); public
@@ -430,9 +430,9 @@ type
     published procedure AbilityListBoxClick(Sender: TObject); public
     published procedure AbilityLevelPointsChange(Sender: TObject); public
     published procedure AbilityDescriptionChange(Sender: TObject); public
-    published procedure EditAbilitySFXBtnClick(Sender: TObject); public  { draft }
+    published procedure EditAbilitySFXBtnClick(Sender: TObject); public
     published procedure ItemControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
-    published procedure RemoveItemClick(Sender: TObject); public  { draft }
+    published procedure RemoveItemClick(Sender: TObject); public
     published procedure GotoItemClick(Sender: TObject); public
     published procedure HeroControlGridSelectCell(Sender: TObject; ACol, ARow: Integer; var CanSelect: Boolean); public
     published procedure ItemControlGridUnselect(Sender: TObject); public
@@ -442,7 +442,7 @@ type
     published procedure AddMapLevelClick(Sender: TObject); public
     published procedure EditLeaderClick(Sender: TObject); public
     published procedure GoToLeaderClick(Sender: TObject); public
-    published procedure RemoveLeaderFromMapClick(Sender: TObject); public  { draft }
+    published procedure RemoveLeaderFromMapClick(Sender: TObject); public
     published procedure NewCombatMapClick(Sender: TObject); public
     published procedure LinkToCombatResources(Sender: TObject); public
     published procedure UnitPositionBtnClick(Sender: TObject); public
@@ -453,7 +453,7 @@ type
     published procedure SpellListBoxClick(Sender: TObject); public
     published procedure SpellDescriptionChange(Sender: TObject); public
     published procedure EditSpellGFXClick(Sender: TObject); public
-    published procedure EditSpellSFXClick(Sender: TObject); public  { draft }
+    published procedure EditSpellSFXClick(Sender: TObject); public
     published procedure SpellManaChange(Sender: TObject); public
     published procedure SpellResearchPointsChange(Sender: TObject); public
     published procedure SpellUpkeepChange(Sender: TObject); public
@@ -463,13 +463,13 @@ type
     published procedure EditAbilityTextClick(Sender: TObject); public
     published procedure EditTextBtnClick(Sender: TObject); public
     published procedure EditItemClick(Sender: TObject); public
-    published procedure HeroPopupMenuPopup(Sender: TObject); public  { draft }
-    published procedure ItemPopupMenuPopup(Sender: TObject); public  { draft }
+    published procedure HeroPopupMenuPopup(Sender: TObject); public
+    published procedure ItemPopupMenuPopup(Sender: TObject); public
     published procedure GameSettingsClick(Sender: TObject); public
     published procedure ExportAbilityInfoClick(Sender: TObject); public
     published procedure HSMEditActivateDC(Sender: TObject); public
     published procedure N1280x1024Click(Sender: TObject); public
-    published procedure RemoveLeadersMIClick(Sender: TObject); public  { draft }
+    published procedure RemoveLeadersMIClick(Sender: TObject); public
     published procedure RemoveMapLevelClick(Sender: TObject); public
     published procedure MapTextEditorMIClick(Sender: TObject); public
     published procedure ExportForMultilizerClick(Sender: TObject); public

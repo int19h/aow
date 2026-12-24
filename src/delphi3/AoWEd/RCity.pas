@@ -1,7 +1,7 @@
 unit RCity;
 
-{ Draft declarations of RCity, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ RCity, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   No added fields; resource and preview state are inherited. }
 
 {$R+,Q+}
@@ -21,7 +21,7 @@ type
   published
     procedure ComplexBoxClick(Sender: TObject);
   public
-    procedure vmt90(Index, X, Y: Integer; SD: TSurfaceDesc); override;
+    procedure ShowPreview(Index, X, Y: Integer; SD: TSurfaceDesc); override;
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
   end;
 
@@ -51,14 +51,14 @@ constructor TCityResourceEditForm.CreateForm(AEngine: THSEngine; Resource: TMapO
 begin
   inherited CreateForm(AEngine, Resource, Done);
   ComplexBox.Checked := True;
-  vmt84;
+  EnableComplex;
 end;
 
-procedure TCityResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
+procedure TCityResourceEditForm.ShowPreview(Index, X, Y: Integer; SD: TSurfaceDesc);
 
 begin
-  if MainPageControl.ActivePage = SettingsSheet then vmt88(Index, X, Y, SD)
-  else inherited vmt90(Index, X, Y, SD);
+  if MainPageControl.ActivePage = SettingsSheet then ShowImage(Index, X, Y, SD)
+  else inherited ShowPreview(Index, X, Y, SD);
 end;
 
 procedure TCityResourceEditForm.ComplexBoxClick(Sender: TObject);

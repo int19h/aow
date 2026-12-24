@@ -1,8 +1,8 @@
 unit TextEdDlg;
 
-{ Draft declarations of TextEdDlg, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ TextEdDlg, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 uses

@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TFlagControl: size $14; $0C race resources, $10 flag library. VMT 557149F8. }
   TFlagControl = class(TEControlStyleObject)
   public

@@ -44,9 +44,9 @@ type THashFit = record end;
     function StructureResource(AUnit: TAbstractUnit): TStructureResource; override;
   public
     procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); override;
-    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function CanConstruct(AUnit: TAbstractUnit; var Reason: string): Boolean; override;
     class function ID: Integer; override;
-    { conflict: function StructureResource: TStructureResource; override; }
+
   end;
 
 procedure RegisterTower(AEngine: TEngine);
@@ -132,7 +132,7 @@ class function TTowerConstructionControl.ID: Integer;
 begin Result := 3; end;
 
 function TTowerConstructionControl.StructureResource(AUnit: TAbstractUnit): TStructureResource;
-{ conflict: function TTowerConstructionControl.StructureResource: TStructureResource; }
+
 begin
   Result := TStructureResource(AoWHSSet.MapObjectResourceList.FindChild($2043F));
 end;
@@ -144,15 +144,15 @@ begin
   Days := 2;
 end;
 
-function TTowerConstructionControl.CanConstruct(A1: TAbstractUnit; var A2: string): Boolean;
+function TTowerConstructionControl.CanConstruct(AUnit: TAbstractUnit; var Reason: string): Boolean;
 var Xhx, Yhx, Lhx: Shortint;
 begin
-  A1.GetLocation(Xhx, Yhx, Lhx);
-  if Lhx = 0 then Result := inherited CanConstruct(A1, A2)
+  AUnit.GetLocation(Xhx, Yhx, Lhx);
+  if Lhx = 0 then Result := inherited CanConstruct(AUnit, Reason)
   else
   begin
     Result := False;
-    A2 := SysUtils.Format(TranslateRStr(CannotBuildXInUndergroundRStr),
+    Reason := SysUtils.Format(TranslateRStr(CannotBuildXInUndergroundRStr),
       [TranslateRStr(TowerRStr)]);
   end;
 end;

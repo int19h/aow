@@ -1,8 +1,8 @@
 unit SelAbDlg;
 
-{ Draft declarations of SelAbDlg, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ SelAbDlg, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 {$R+,Q+}
 
@@ -38,18 +38,18 @@ type
     procedure SelectedAbBoxClick(Sender: TObject);
   public
     FAbilityOwner: TAbilityOwner; { $214, owned working copy }
-    { conflict: FAbilities: TAbilityOwner; }
+
     constructor CreateSelection(AbilityOwner: TAbilityOwner; AOwner: TComponent);
-    { conflict: constructor CreateForAbilities(Abilities: TAbilityOwner; AOwner: Classes.TComponent); }
+
     procedure UpdateAddButton;
     procedure UpdateDeleteButton;
     destructor Destroy; override;
-    procedure vmt80; virtual; { +080, available abilities }
-    procedure vmt84; virtual; { +084, selected abilities }
-    function vmt88(AbilityID: Integer): string; virtual; { +088 }
-    function vmt8C(AbilityID: Integer): string; virtual; { +08C }
-    function vmt90(AbilityID: Integer): Boolean; virtual; { +090 }
-    function vmt94(AbilityID: Integer): Boolean; virtual; { +094 }
+    procedure UpdateAvailableAbilities; virtual; { +080, available abilities }
+    procedure UpdateSelectedAbilities; virtual; { +084, selected abilities }
+    function GetSelectedAbilityName(AbilityID: Integer): string; virtual; { +088 }
+    function GetAvailableAbilityName(AbilityID: Integer): string; virtual; { +08C }
+    function CanDeleteAbility(AbilityID: Integer): Boolean; virtual; { +090 }
+    function CanAddAbility(AbilityID: Integer): Boolean; virtual; { +094 }
   end;
 
 
@@ -67,7 +67,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TAbilitySelectionDlg.vmt80;
+procedure TAbilitySelectionDlg.UpdateAvailableAbilities;
 var
   I, ItemIndex, TopIndex: Integer;
   List: TStringList;
@@ -78,7 +78,7 @@ begin
   for I := 0 to AoWHSSet.FAbilityControl.GetCount - 1 do
     if AoWHSSet.FAbilityControl.GetAbility(I) <> nil then
       if AoWHSSet.FAbilityControl.GetAbility(I).CanExpand(FAbilityOwner) then
-        List.AddObject(vmt8C(I), TObject(I));
+        List.AddObject(GetAvailableAbilityName(I), TObject(I));
   AvailableAbBox.Items.Assign(List);
   AvailableAbBox.TopIndex := TopIndex;
   AvailableAbBox.ItemIndex := ItemIndex;
@@ -86,7 +86,7 @@ begin
   List.Free;
 end;
 
-procedure TAbilitySelectionDlg.vmt84;
+procedure TAbilitySelectionDlg.UpdateSelectedAbilities;
 var
   I, SavedIndex: Integer;
 begin
@@ -98,28 +98,28 @@ begin
   for I := 0 to FAbilityOwner.GetAbCount - 1 do
     if FAbilityOwner.GetAbSet(I) then
       if FAbilityOwner.GetAbilitySelectionTypes * AoWHSSet.FAbilityControl.GetAbility(I).FSelectionTypes <> [] then
-        SelectedAbBox.Items.AddObject(vmt88(I), TObject(I));
+        SelectedAbBox.Items.AddObject(GetSelectedAbilityName(I), TObject(I));
   SelectedAbBox.ItemIndex := SavedIndex;
   if SelectedAbBox.ItemIndex < 0 then
     SelectedAbBox.ItemIndex := SelectedAbBox.Items.Count - 1;
 end;
 
-function TAbilitySelectionDlg.vmt88(AbilityID: Integer): string;
+function TAbilitySelectionDlg.GetSelectedAbilityName(AbilityID: Integer): string;
 begin
   Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).GetName(FAbilityOwner);
 end;
 
-function TAbilitySelectionDlg.vmt8C(AbilityID: Integer): string;
+function TAbilitySelectionDlg.GetAvailableAbilityName(AbilityID: Integer): string;
 begin
   Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).ExpandName(FAbilityOwner);
 end;
 
-function TAbilitySelectionDlg.vmt90(AbilityID: Integer): Boolean;
+function TAbilitySelectionDlg.CanDeleteAbility(AbilityID: Integer): Boolean;
 begin
   Result := True;
 end;
 
-function TAbilitySelectionDlg.vmt94(AbilityID: Integer): Boolean;
+function TAbilitySelectionDlg.CanAddAbility(AbilityID: Integer): Boolean;
 begin
   Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).CanExpand(FAbilityOwner);
 end;
@@ -132,7 +132,7 @@ begin
     if ItemIndex <> -1 then
     begin
       Index := Integer(Items.Objects[ItemIndex]);
-      AddBtn.Enabled := vmt94(Index);
+      AddBtn.Enabled := CanAddAbility(Index);
     end
     else AddBtn.Enabled := False;
 end;
@@ -145,7 +145,7 @@ begin
     if ItemIndex <> -1 then
     begin
       Index := Integer(Items.Objects[ItemIndex]);
-      DeleteBtn.Enabled := vmt90(Index);
+      DeleteBtn.Enabled := CanDeleteAbility(Index);
     end
     else DeleteBtn.Enabled := False;
 end;
@@ -153,8 +153,8 @@ end;
 procedure TAbilitySelectionDlg.AddBtnClick(Sender: TObject);
 begin
   FAbilityOwner.ExpandAbility(Integer(AvailableAbBox.Items.Objects[AvailableAbBox.ItemIndex]));
-  vmt84;
-  vmt80;
+  UpdateSelectedAbilities;
+  UpdateAvailableAbilities;
   UpdateAddButton;
   UpdateDeleteButton;
 end;
@@ -162,8 +162,8 @@ end;
 procedure TAbilitySelectionDlg.DeleteBtnClick(Sender: TObject);
 begin
   FAbilityOwner.RemoveAbility(Integer(SelectedAbBox.Items.Objects[SelectedAbBox.ItemIndex]));
-  vmt84;
-  vmt80;
+  UpdateSelectedAbilities;
+  UpdateAvailableAbilities;
   UpdateAddButton;
   UpdateDeleteButton;
 end;
@@ -171,8 +171,8 @@ end;
 procedure TAbilitySelectionDlg.FormShow(Sender: TObject);
 begin
   inherited FormShow(Sender);
-  vmt80;
-  vmt84;
+  UpdateAvailableAbilities;
+  UpdateSelectedAbilities;
   UpdateAddButton;
   UpdateDeleteButton;
 end;

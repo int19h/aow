@@ -22,13 +22,13 @@ type
     public
     FWorldRect: TRect; { $4C }
     FMapRect: TRect; { $5C }
-    { conflict: FCombatRect: TRect; }
+
     FWorldAlignWidth: TAOWAlignWidth; { $6C }
     FMapAlignWidth: AoWComp.TAOWAlignWidth; { $6D }
-    { conflict: FCombatAlignWidth: TAOWAlignWidth; }
+
     FWorldAlignHeight: TAOWAlignHeight; { $6E }
     FMapAlignHeight: AoWComp.TAOWAlignHeight; { $6F }
-    { conflict: FCombatAlignHeight: TAOWAlignHeight; }
+
     function InsideMap(X, Y: Integer): Boolean; { 00450DE8 }
     published procedure MapWindowMouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure MapWindowMouseUp(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public

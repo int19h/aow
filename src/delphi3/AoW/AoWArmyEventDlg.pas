@@ -1,8 +1,8 @@
 unit AoWArmyEventDlg;
 
-{ Draft declarations of AoWArmyEventDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWArmyEventDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -38,12 +38,12 @@ type
     procedure DrawUnits(X, Y: Integer; const SD: TSurfaceDesc);
     procedure DrawUnit(Index, X, Y: Integer; SD: TSurfaceDesc);
     procedure ClearEvent;
-    published procedure CloseClick; public  { draft }
-    published procedure ArmyEventDlgCreate; public  { draft }
-    published procedure ArmyEventDlgDestroy; public  { draft }
+    published procedure CloseClick; public
+    published procedure ArmyEventDlgCreate; public
+    published procedure ArmyEventDlgDestroy; public
     published procedure UnitPnlDrawBack(Sender: TAoWComponent; SD: TSurfaceDesc); public
-    published procedure UnitPnlUpdate; public  { draft }
-    published procedure ArmyEventWinHide; public  { draft }
+    published procedure UnitPnlUpdate; public
+    published procedure ArmyEventWinHide; public
     published procedure ArmyEventWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

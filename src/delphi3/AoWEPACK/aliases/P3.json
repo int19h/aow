@@ -1,4 +1,4 @@
 {
-  "FUN_55725d60": "P3InitializeHitProbabilities",
-  "FUN_55726100": "P3LimitedDamage"
+  "FUN_55725d60": "InitializeHitProbabilities",
+  "FUN_55726100": "LimitedDamage"
 }

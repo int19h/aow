@@ -1,7 +1,7 @@
 unit EChangeSong;
 
-{ Draft declarations of EChangeSong, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EChangeSong, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   $238 song list; the song filename is in inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -50,7 +50,7 @@ class function TChangeSongEditor.EditorClassID: Integer;
 begin Result := $2054B; end;
 
 class procedure TChangeSongEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TChangeSongEditForm.vmt90(Obj, Done); end;
+begin TChangeSongEditForm.CreateForm(Obj, Done); end;
 
 class procedure TChangeSongEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

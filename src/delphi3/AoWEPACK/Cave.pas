@@ -1,7 +1,7 @@
 unit Cave;
 
-{ Cave of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Cave of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -35,7 +35,7 @@ type THashFit = record end;
     function GetTopBorderImage: TLibraryImage; override;
     function GetMiddleBorderImage: TLibraryImage; override;
     function GetBottomBorderImage: TLibraryImage; override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     function EnterMovePoints(Army: TArmy; Selection: Byte): Integer;
     function CanEnterSelection(Units: TUnitList): Byte;
     function CanEnter(Player: Shortint): Boolean;
@@ -377,11 +377,11 @@ begin
   else Result := False;
 end;
 
-procedure TCave.ArmyPlaced(A1: TArmyHS);
+procedure TCave.ArmyPlaced(PlacedArmy: TArmyHS);
 var L: Integer; ArmyHS: TArmyHS;
 begin
-  inherited ArmyPlaced(A1);
-  ArmyHS := TArmyHS(A1);
+  inherited ArmyPlaced(PlacedArmy);
+  ArmyHS := TArmyHS(PlacedArmy);
   if ArmyHS <> nil then
   begin
     if FEntrance = ceDown then L := GetLhx + 1 else L := GetLhx - 1;

@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   TAIPlayerProcessPhase = (appNone, appMain, appLoop);  { ot=1 }
   TAIPlayerProcessPhases = set of TAIPlayerProcessPhase; { ot=1 }
   { TAIPlayerAction (instance size $14, VMT 55717458).
@@ -66,7 +66,7 @@
     FPhase: TAIPlayerProcessPhase; { $20 }
     F_AIPlayerControl_21: array[0..2] of Byte;
     FDefenseStrengthMultiplier: Single; { $24 }
-    { conflict: FProgress: Single; }
+
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -475,7 +475,7 @@
     F_AIMoveExecuter_2E: array[0..1] of Byte;
     FProcessCycles: Integer; { $30 }
     FOnDone: TNotifyEvent; { $34 }
-    { conflict: FOnDone: TNotifyEvent; }
+
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure Clear; override;
@@ -554,7 +554,7 @@
     FGoldUpkeep: Integer; { $14 }
     FManaUpkeep: Integer; { $18 }
     FDays: Integer; { $1C }
-    { conflict: FPriority: Integer; }
+
     FDayGoldMax: Integer; { $20 }
     FDayManaMax: Integer; { $24 }
     FDayGold: Integer; { $28 }
@@ -595,7 +595,7 @@
   public
     FPlayer: TPlayer; { $08 }
     FBudgets: TAIBudgetList; { $0C }
-    { conflict: FBudgets: TENode; }
+
     FGoldIncomeFactor: Single; { $10 }
     FManaIncomeFactor: Single; { $14 }
     FGoldReserveFactor: Single; { $18 }

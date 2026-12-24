@@ -1,2 +1,2 @@
 
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }

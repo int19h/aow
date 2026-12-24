@@ -1,7 +1,7 @@
 unit EFire;
 
-{ Draft declarations of EFire, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EFire, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TFireEditForm $218 bytes, inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -42,7 +42,7 @@ class function TFireEditor.EditorClassID: Integer;
 begin Result := $2077E; end;
 
 class procedure TFireEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TFireEditForm.vmt90(Obj, Done); end;
+begin TFireEditForm.CreateForm(Obj, Done); end;
 
 class procedure TFireEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

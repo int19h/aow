@@ -493,7 +493,7 @@ begin
   while (Result = gbNone) and (I <> 0) do
   begin
     Dec(I);
-    Result := TGroupBehavior(GetUnit(I).F_AbstractUnit_38);
+    Result := TGroupBehavior(GetUnit(I).FLegacyGroupBehavior);
   end;
 end;
 
@@ -2535,24 +2535,24 @@ begin
   end;
 end;
 
-procedure TArmy.IncommingStorm(A1: TStormType; A2: Integer; A3: Shortint);
+procedure TArmy.IncommingStorm(Storm: TStormType; Distance: Integer; Player: Shortint);
 var Log: TArmyEventLog; Damaged: Boolean; I, Damage: Integer;
 begin
   RandSeed := AoWHSMap.Random($FFFFFF);
   Log := TArmyEventLog.Create(nil);
-  Log.FArmyText := TranslateRStr(TStormTypeRStr[A1]);
-  Log.FPlayer := A3;
-  Log.FArmyMessages.Add(TranslateRStr(TStormTypeRStr[A1])); { Original appends the storm message. }
+  Log.FArmyText := TranslateRStr(TStormTypeRStr[Storm]);
+  Log.FPlayer := Player;
+  Log.FArmyMessages.Add(TranslateRStr(TStormTypeRStr[Storm])); { Original appends the storm message. }
   Log.FArmyIcon := 2;
   Log.FArmyView.Setup(Self, $FF);
   BeginUpdate;
   Damaged := False;
   for I := 0 to Count - 1 do
   begin
-    Damage := TAbstractUnit(FChildren.List^[I]).ExecuteStormDamage(A1, A2);
+    Damage := TAbstractUnit(FChildren.List^[I]).ExecuteStormDamage(Storm, Distance);
     if Damage <> 0 then Damaged := True;
     Log.FDamageValues.Add(Damage);
-    Log.FDamageTypes.Add(Ord(StormDamageType[A1]));
+    Log.FDamageTypes.Add(Ord(StormDamageType[Storm]));
   end;
   if Damaged then
   begin
@@ -3577,11 +3577,11 @@ begin
   inherited Destroy;
 end;
 
-procedure TSelectedArmy.SetCurrentMove(A1: Integer);
+procedure TSelectedArmy.SetCurrentMove(MoveIndex: Integer);
 begin
   if (FCurrentMove <> -1) and (GetArmyHS <> nil) then
     AoWHSMap.Selection.TriggerDeselectEvent(GetArmyHS);
-  FCurrentMove := A1;
+  FCurrentMove := MoveIndex;
   if (FCurrentMove <> -1) and (GetArmyHS <> nil) then
     AoWHSMap.Selection.TriggerSelectEvent(GetArmyHS);
   UpdateSelectedUnitGFX;
@@ -4413,8 +4413,8 @@ begin
   end;
 end;
 
-procedure TItem.SetItemGFXIndex(A1: Integer);
-begin FItemGFXIndex := A1; end;
+procedure TItem.SetItemGFXIndex(Value: Integer);
+begin FItemGFXIndex := Value; end;
 
 procedure TItem.Show(X, Y: Integer; const Surface: TSurfaceDesc);
 var GFX: TItemGFX;
@@ -5771,7 +5771,7 @@ begin
   SetVersion(1, 36, 53);
   FRegistry := TAoWRegistry.Create;
   FUser := [euProgrammer, euDesigner, euUser];
-  P2InitializeMovePoints;
+  InitializeMovePoints;
   FDebug := FRegistry.GetDebugMode;
   FAnimationDetail := Byte(FRegistry.GetDetailLevel);
   FEmailGames := TEmailGameControl.Create(nil);
@@ -5805,12 +5805,12 @@ begin
   RegisterEClasses([TNewDayEventLog, TArmyInfoEventLog, TTextControlItem, THeroUpgradeEventLog]);
   RegisterEClasses([TDiplomaticActionTE, TDiplomaticActionEventLog, TPlayerMagicEventLog, TDiplomaticRelationHistoryItem, TDiplomaticRelationHistoryList]);
   RegisterEClasses([THuntAG, TAIBudget, TAISavingsBudget, TAITransporterBudget]);
-  P2RegisterGroupControls;
+  RegisterGroupControls;
   RegisterSoundEngineClasses(Self);
   RegisterNetworkEngine(Self);
-  P2RegisterMoveEvents(Self);
+  RegisterMoveEvents(Self);
   RegisterEventLog(Self);
-  P2RegisterAbilities(FGameSet.FAbilityControl); P2RegisterSpells(Self);
+  RegisterAbilities(FGameSet.FAbilityControl); RegisterSpells(Self);
   CombatDID := RegisterDebugID('Combat');
   AIDID := RegisterDebugID('AI');
   TMPDID := RegisterDebugID('TMP');

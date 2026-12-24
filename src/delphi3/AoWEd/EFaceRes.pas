@@ -1,6 +1,6 @@
 unit EFaceRes;
 
-{ EFaceRes editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ EFaceRes editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 
@@ -35,7 +35,7 @@ type
     procedure FormCreate;
   public
     FFaceResource: TFaceResource; { $228 }
-    constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
+    constructor CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
   end;
 
   { TFaceResourceEditor (instance size 8, VMT 00416E98) }
@@ -56,7 +56,7 @@ begin Result := $20270; end;
 
 class procedure TFaceResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TFaceResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+  TFaceResourceEditForm.CreateForm(AEngine, TEResource(Obj), Done);
 end;
 
 
@@ -65,10 +65,10 @@ begin
   AEngine.Editors.RegisterClass(TFaceResourceEditor);
 end;
 
-constructor TFaceResourceEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
+constructor TFaceResourceEditForm.CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin
   FFaceResource := TFaceResource(Resource);
-  inherited vmt80(AEngine, Resource, Done);
+  inherited CreateForm(AEngine, Resource, Done);
 end;
 
 

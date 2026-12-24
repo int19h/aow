@@ -94,7 +94,7 @@ function TPowerNode.GetCurrentActivityText: string;
 begin Result := SysUtils.Format(TranslateRStr(GeneratingXPowerRStr), [IntToStr(GetPower)]); end;
 
 procedure TPowerNode.UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData);
-{ conflict: procedure TPowerNode.UpdateAITarget(var Info: TAITargetInfo; var Priority: Integer); }
+
 var P: Integer;
 begin
   case Info.Mode of

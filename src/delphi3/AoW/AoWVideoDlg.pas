@@ -1,8 +1,8 @@
 unit AoWVideoDlg;
 
-{ Draft declarations of AoWVideoDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWVideoDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -38,32 +38,32 @@ type
     public
     FDisplayModes: TDisplayModeList; { $8C }
     FFullScreen: TScreenMode; { $90; 0040B034 }
-    { conflict: FFullScreen: Byte; }
+
     FModeChanged: Boolean; { $91; 0040B034 } FReserved92: Word; FSceneWidth, FSceneHeight: Integer; { $94/$98; 0040B06C }
     FDisplayWidth: Integer; { $9C; 0040B04C }
-    { conflict: FWidth: Integer; }
+
     FDisplayHeight: Integer; { $A0; 0040B04C }
-    { conflict: FHeight: Integer; }
+
     procedure SetSceneSize(W, H: Integer);
     procedure ApplyMode;
     procedure ShowModes;
     function CurrentMode: Integer;
     procedure ChangeResolution(W, H: Integer);
     procedure UpdateModes;
-    published procedure CloseButClick; public  { draft }
-    published procedure VideoDlgWindowCreate; public  { draft }
-    published procedure VideoDlgWindowDestroy; public  { draft }
-    published procedure ApplyBtnClick; public  { draft }
+    published procedure CloseButClick; public
+    published procedure VideoDlgWindowCreate; public
+    published procedure VideoDlgWindowDestroy; public
+    published procedure ApplyBtnClick; public
     published procedure ResCBChange(Sender: TObject); public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure DlgShow; public  { draft }
+    published procedure DlgShow; public
   end;
 
 var
   VideoDialog: TVideoDialog;
 
 procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: TScreenMode);
-{ conflict: procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: Byte); }
+
 procedure SetVideoSize(Dialog: TVideoDialog; Width, Height: Integer);
 
 implementation
@@ -82,7 +82,7 @@ begin
 end;
 
 procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: TScreenMode);
-{ conflict: procedure SetVideoMode(Dialog: TVideoDialog; FullScreen: Byte); }
+
 begin
   if FullScreen <> Dialog.FFullScreen then
   begin

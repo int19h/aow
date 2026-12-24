@@ -1,7 +1,7 @@
 unit GlobalEnchantmentSpells;
 
-{ GlobalEnchantmentSpells, partially recovered from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ GlobalEnchantmentSpells, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   Global enchantments and their spell effects recovered from the original code. }
 
 interface
@@ -44,8 +44,8 @@ type THashFit = record end;
   private
     FEnchantment: TGlobalEnchantment; { $20 }
   protected
-    function Validate(A1: TAbstractUnit): Boolean; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
   public
     destructor Destroy; override;
@@ -58,11 +58,11 @@ type THashFit = record end;
   public
     FAIBasePriority: Integer; { $34 }
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
     function AICanCastSpell(Source: TAbstractUnit): Boolean; virtual; { +09C }
     function CreateEnchantment: TGlobalEnchantment; virtual; { +0A0 }
     procedure SetupEnchantment(Source: TAbstractUnit; Enchantment: TGlobalEnchantment); virtual; { +0A4 }
@@ -83,7 +83,7 @@ type THashFit = record end;
   { TEnchantedRoads (instance size 56, VMT 557EDC88) }
   TEnchantedRoads = class(TGlobalEnchantmentSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
   public
@@ -105,7 +105,7 @@ type THashFit = record end;
   TAirMastery = class(TGlobalEnchantmentSpell)
   protected
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -126,7 +126,7 @@ type THashFit = record end;
   TWaterMastery = class(TGlobalEnchantmentSpell)
   public
     function CreateEnchantment: TGlobalEnchantment; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
@@ -148,7 +148,7 @@ type THashFit = record end;
   THatred = class(TGlobalEnchantmentSpell)
   public
     function CreateEnchantment: TGlobalEnchantment; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
@@ -170,7 +170,7 @@ type THashFit = record end;
   THarmony = class(TGlobalEnchantmentSpell)
   public
     function CreateEnchantment: TGlobalEnchantment; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
@@ -188,7 +188,7 @@ type THashFit = record end;
   TPowerLeak = class(TGlobalEnchantmentSpell)
   public
     function CreateEnchantment: TGlobalEnchantment; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
@@ -237,9 +237,9 @@ type THashFit = record end;
   TFlood = class(TGlobalEnchantmentSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
-    procedure ShowAnimation(A1: Integer; A2: Integer; A3: Integer; A4: Integer);  { draft }
+    procedure ShowAnimation(Anim, XhpSurf, YhpSurf, SurfaceDesc: Integer);  { signature guessed }
   private FHashFit_h5WQNNYNR: THashFit; public property HashFit: THashFit read FHashFit_h5WQNNYNR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLifeMasteryEnchantment (instance size 36, VMT 557EEC4C) }
@@ -257,7 +257,7 @@ type THashFit = record end;
   TLifeMastery = class(TGlobalEnchantmentSpell)
   public
     function CreateEnchantment: TGlobalEnchantment; override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
 
@@ -278,7 +278,7 @@ type THashFit = record end;
   TDeathMastery = class(TGlobalEnchantmentSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
   private FHashFit_h6XPMYJPJ: THashFit; public property HashFit: THashFit read FHashFit_h6XPMYJPJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -300,7 +300,7 @@ type THashFit = record end;
   TFireMastery = class(TGlobalEnchantmentSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
   private FHashFit_h4PXUQYON: THashFit; public property HashFit: THashFit read FHashFit_h4PXUQYON; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -319,7 +319,7 @@ type THashFit = record end;
   { TEarthMastery (instance size 56, VMT 557EF484) }
   TEarthMastery = class(TGlobalEnchantmentSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
     procedure ShowAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
   public
@@ -338,7 +338,7 @@ type THashFit = record end;
   { TSpellWard (instance size 56, VMT 557EF6D8) }
   TSpellWard = class(TGlobalEnchantmentSpell)
   protected
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     function CreateEnchantment: TGlobalEnchantment; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -386,17 +386,17 @@ begin
   Stream.rwCreateEObject(FEnchantment, nil, $19);
 end;
 
-function TGlobalEnchantmentSpellTE.Validate(A1: TAbstractUnit): Boolean;
+function TGlobalEnchantmentSpellTE.Validate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin
-  Result := inherited Validate(A1);
-  Result := Result and FEnchantment.CanCast(A1.FPlayer, Reason);
+  Result := inherited Validate(Source);
+  Result := Result and FEnchantment.CanCast(Source.FPlayer, Reason);
 end;
 
-function TGlobalEnchantmentSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TGlobalEnchantmentSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  Result := inherited Process(A1, A2);
+  Result := inherited Process(Source, ExecuteCount);
 end;
 
 constructor TGlobalEnchantmentSpell.Create(AOwner: Engine.TECustomNode);
@@ -415,47 +415,47 @@ begin
   Enchantment.FEnchantmentManaUpkeep := FManaUpkeep;
 end;
 
-function TGlobalEnchantmentSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TGlobalEnchantmentSpell.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  if A3 = 0 then TGlobalEnchantmentSpellTE(A1).FEnchantment.Cast(A2.FPlayer);
+  if ExecuteCount = 0 then TGlobalEnchantmentSpellTE(Event).FEnchantment.Cast(Source.FPlayer);
   Result := False;
 end;
 
-function TGlobalEnchantmentSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TGlobalEnchantmentSpell.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   Enchantment: TGlobalEnchantment;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
   if Result then
     if not (getSpellWard in AoWE.AoWHSMap.FGlobalMagicControl.FActiveEnchantments) then
     begin
       Enchantment := CreateEnchantment;
       if Enchantment <> nil then
       begin
-        SetupEnchantment(A1, Enchantment);
-        Result := Enchantment.CanCast(A1.FPlayer, A2);
+        SetupEnchantment(Source, Enchantment);
+        Result := Enchantment.CanCast(Source.FPlayer, MessageText);
         Enchantment.Release;
       end;
     end
     else
     begin
       Result := False;
-      A2 := TranslateRStr(AoWE.CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr);
+      MessageText := TranslateRStr(AoWE.CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr);
     end;
 end;
 
-function TGlobalEnchantmentSpell.Activate(A1: TAbstractUnit): Boolean;
+function TGlobalEnchantmentSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   Event: TGlobalEnchantmentSpellTE;
   Reason: string;
 begin
-  if CanActivate(A1, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if CanActivate(Source, Reason) and not AoWE.AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TGlobalEnchantmentSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
     Event.FEnchantment := CreateEnchantment;
-    SetupEnchantment(A1, Event.FEnchantment);
-    AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    SetupEnchantment(Source, Event.FEnchantment);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -480,29 +480,29 @@ begin
   Enchantment.Release;
 end;
 
-procedure TGlobalEnchantmentSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
+procedure TGlobalEnchantmentSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList);
 var
   Action: TAICastSpellAction;
 begin
-  if AICanCastSpell(A1) and AIRequestCastSpellExpense(A1, FBaseManaCost, FManaUpkeep, AIUpkeepPriority) then
+  if AICanCastSpell(Source) and AIRequestCastSpellExpense(Source, FBaseManaCost, FManaUpkeep, AIUpkeepPriority) then
   begin
     Action := CreateCastSpellAction;
-    SetupCastSpellAction(A1, Action);
+    SetupCastSpellAction(Source, Action);
     Action.FPriority := FAIBasePriority;
-    Action.SetOwner(A2);
+    Action.SetOwner(Actions);
   end;
 end;
 
-function TGlobalEnchantmentSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+function TGlobalEnchantmentSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin
-  if AICanCastSpell(A1) then
+  if AICanCastSpell(Source) then
   begin
-    AICastSpellExpenseMade(A1, FBaseManaCost, FManaUpkeep, AIUpkeepPriority);
-    with THero(A1) do
+    AICastSpellExpenseMade(Source, FBaseManaCost, FManaUpkeep, AIUpkeepPriority);
+    with THero(Source) do
       if CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
-        Result := Self.Activate(A1)
+        Result := Self.Activate(Source)
       else if FCastingSpellID <> FSpellID then
       begin
         ExecuteStartCasting(FSpellID);
@@ -599,15 +599,15 @@ begin
   if Anim.FFrameCounter = 50 then Anim.Destroy;
 end;
 
-function TEnchantedRoads.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { TAnimView cast picks the Activate override position. }
+function TEnchantedRoads.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; { TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
   Anim: TAnimation;
   Twinkle: TTwinkleAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   Anim := TAnimation.Create(nil);
   Anim.FAnimationLevel := 27;
   Anim.FOnShow := ShowAnimation;
@@ -618,7 +618,7 @@ begin
     [tmRotate], 50, 64, 50, 30);
   AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -682,7 +682,7 @@ begin
   FSpellType := stGlobal;
   FBaseManaCost := 1;
   FSpellLevel := 3;
-  FMagicSphere := msEarth; { Original also assigns Earth to Air Mastery. }
+  FMagicSphere := msEarth; { Default only: Release\Spells.pfs sets Air. }
   FCastDuration := 40;
   FAIBasePriority := 750;
 end;
@@ -713,15 +713,15 @@ begin
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
 
-function TAirMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
+function TAirMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
   Anim: TAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  NotifySpellSphere(A2.FPlayer, msAir);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  NotifySpellSphere(Source.FPlayer, msAir);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   Anim := TAnimation.Create(nil);
   Anim.FAnimationLevel := 28;
   Anim.FOnShow := ShowAnimation;
@@ -729,7 +729,7 @@ begin
   Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
   Anim.Activate;
   AoWE.AoWHSSet.FSpellControl.GetSpell(60).FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -805,17 +805,17 @@ begin
   FAIBasePriority := 1000;
 end;
 
-function TWaterMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TWaterMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, 0); { Original ignores the event step. }
-  A2.GetLocation(X, Y, L);
-  NotifySpellSphere(A2.FPlayer, msWater);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, 0); { Original ignores the event step. }
+  Source.GetLocation(X, Y, L);
+  NotifySpellSphere(Source.FPlayer, msWater);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   FCastSounds.Play(0);
   AoWE.AoWHSMap.AddEffect(fxWaterMastery);
-  CastingDone(A2, FBaseManaCost);
+  CastingDone(Source, FBaseManaCost);
   Result := False;
 end;
 
@@ -886,16 +886,16 @@ begin
   FMagicSphere := msDeath;
 end;
 
-function THatred.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function THatred.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   AoWE.AoWHSMap.AddEffect(fxHatred);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -966,16 +966,16 @@ begin
   FMagicSphere := msLife;
 end;
 
-function THarmony.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function THarmony.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   AoWE.AoWHSMap.AddEffect(fxTranquility);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1035,20 +1035,20 @@ begin
   FAIBasePriority := 750;
 end;
 
-function TPowerLeak.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TPowerLeak.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
   Anim: TTwinkleAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   Anim := TTwinkleAnimation.Create(nil);
   Anim.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(48).FCastImages.ImageSequences[0],
     [tmImplode], 100, 64, 50, 30);
   AoWE.AoWHSMap.PlaceHX(Anim, X, Y, L);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1353,23 +1353,23 @@ begin
   FMagicSphere := msWater;
 end;
 
-procedure TFlood.ShowAnimation(A1: Integer; A2: Integer; A3: Integer; A4: Integer);
+procedure TFlood.ShowAnimation(Anim, XhpSurf, YhpSurf, SurfaceDesc: Integer);
 begin end;
 
-function TFlood.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TFlood.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
   Twinkle: TTwinkleAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(50).FCastImages.ImageSequences[0],
     [tmRotate], 50, 64, 50, 30);
   AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1435,7 +1435,7 @@ begin
   FSpellID := 61;
   FBaseManaCost := 1;
   FSpellLevel := 4;
-  FMagicSphere := msCosmos; { Original assigns Cosmos to Life Mastery. }
+  FMagicSphere := msCosmos; { Default only: Release\Spells.pfs sets Life. }
   FCastDuration := 40;
   FAIBasePriority := 1000;
 end;
@@ -1443,21 +1443,21 @@ end;
 function TLifeMastery.CreateEnchantment: TGlobalEnchantment;
 begin Result := TLifeMasteryEnchantment.Create(nil); end;
 
-function TLifeMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TLifeMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
   Twinkle: TTwinkleAnimation;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  NotifySpellSphere(A2.FPlayer, msLife);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  NotifySpellSphere(Source.FPlayer, msLife);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   Twinkle := TTwinkleAnimation.Create(nil);
   Twinkle.Setup(AoWE.AoWHSSet.FSpellControl.GetSpell(61).FCastImages.ImageSequences[0],
     [tmImplode], 100, 64, 50, 30);
   AoWE.AoWHSMap.PlaceHX(Twinkle, X, Y, L);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1571,7 +1571,7 @@ begin
   FSpellID := 62;
   FBaseManaCost := 1;
   FSpellLevel := 4;
-  FMagicSphere := msCosmos; { Original assigns Cosmos to Death Mastery. }
+  FMagicSphere := msCosmos; { Default only: Release\Spells.pfs sets Death. }
   FCastDuration := 40;
   FAIBasePriority := 1000;
 end;
@@ -1603,14 +1603,14 @@ begin
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
 
-function TDeathMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
+function TDeathMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  NotifySpellSphere(A2.FPlayer, msDeath);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  NotifySpellSphere(Source.FPlayer, msDeath);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   with TAnimation.Create(nil) do
   begin
     FAnimationLevel := 28;
@@ -1620,7 +1620,7 @@ begin
     Activate;
   end;
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1777,15 +1777,15 @@ begin
   if Anim.FFrameCounter = 90 then Anim.Destroy;
 end;
 
-function TFireMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
+function TFireMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; { HeightMap forces a separate map load for ViewHeight; TAnimView cast picks the Activate override position. }
 var
   X, Y, L: Shortint;
 begin
-  if A3 = 0 then
+  if ExecuteCount = 0 then
   begin
-    A2.GetLocation(X, Y, L);
-    NotifySpellSphere(A2.FPlayer, msFire);
-    AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+    Source.GetLocation(X, Y, L);
+    NotifySpellSphere(Source.FPlayer, msFire);
+    AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
     with TAnimation.Create(nil) do
     begin
       FAnimationLevel := 27;
@@ -1795,11 +1795,11 @@ begin
       Activate;
     end;
     FCastSounds.Play(0);
-    CastingDone(A2, A1.FEventMana);
+    CastingDone(Source, Event.FEventMana);
   end;
-  if A3 = 20 then
+  if ExecuteCount = 20 then
   begin
-    inherited ExecuteTE(A1, A2, 0);
+    inherited ExecuteTE(Event, Source, 0);
     Result := False;
   end
   else Result := True;
@@ -1903,17 +1903,17 @@ begin
   if Anim.FFrameCounter = 50 then Anim.Destroy;
 end;
 
-function TEarthMastery.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TEarthMastery.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  NotifySpellSphere(A2.FPlayer, msEarth);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  NotifySpellSphere(Source.FPlayer, msEarth);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   AoWE.AoWHSMap.AddEffect(fxEarthMastery);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 
@@ -1945,16 +1945,16 @@ begin
   FMagicSphere := msEarth;
 end;
 
-function TSpellWard.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TSpellWard.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  inherited ExecuteTE(A1, A2, A3);
-  A2.GetLocation(X, Y, L);
-  AoWE.AoWHSMap.ValidateObservation(A2.FPlayer, X, Y, L, 0);
+  inherited ExecuteTE(Event, Source, ExecuteCount);
+  Source.GetLocation(X, Y, L);
+  AoWE.AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
   AoWE.AoWHSMap.AddEffect(fxSpellWard);
   FCastSounds.Play(0);
-  CastingDone(A2, A1.FEventMana);
+  CastingDone(Source, Event.FEventMana);
   Result := False;
 end;
 

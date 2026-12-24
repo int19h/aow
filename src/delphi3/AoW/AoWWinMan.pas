@@ -1,8 +1,8 @@
 unit AoWWinMan;
 
-{ Draft declarations of AoWWinMan, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWWinMan, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -23,8 +23,8 @@ type
     ToolTip: TAOWToolTip; { +0048 }
     public
     FWindowsHidden: Boolean; FReserved4D: array[0..10] of Byte; FInfoVisible, FRealmVisible, FMagicVisible, FReserved5B, FReserved5C, FUnitVisible, FScannerVisible, FControlVisible, FChatVisible, FMapVisible, FReserved62, FReserved63, FReserved64, FTargetVisible: Boolean; FReserved66: array[0..1] of Byte; { $4C..$67; 00455A34 }
-    { conflict: FSavedWindowVisibility: array[0..15] of Boolean; }
-    { conflict: FPInfoVisible, FControlVisible, FUnitVisible: Boolean; FReserved5B: array[0..1] of Byte; FRealmVisible, FScannerVisible, FInfoVisible, FChatVisible, FMapVisible: Boolean; FReserved62: array[0..2] of Byte; FMagicVisible: Boolean; }
+
+
     FUnitShowInfo: TP2UnitShowInfo; { $68; 0044A1E5 }
     { $69..$73 are part of FUnitShowInfo. }
     FReserved74: Integer; { $74 }
@@ -34,7 +34,7 @@ type
     FUnitList: TArmy; { $A4 }
     FStructure: TStructure; { $A8; 00442354 } FPreviousStructure: TStructure; { $AC } FCity: TCity; { $B0 } FProductionPlace: TProductionPlace; { $B4 } FProductionControl: TProductionControl; { $B8; 004437FC } FSign: TSign; { $BC }
     FSelectedUnit: TAbstractUnit; { $C0; 00449DCD }
-    { conflict: FUnit: TAbstractUnit; }
+
     FCombatUnit: TTacticalCombatUnitHS; { $C4 }
     F_General_C8: array[0..3] of Byte;
     procedure ReturnToTitle;
@@ -42,24 +42,24 @@ type
     procedure ShowWindows;
     procedure HideTransientWindows;
     procedure SaveLayout;
-    procedure PlayButtonSound(Kind: Byte); { draft; 00455DFC }
-    { conflict: procedure ButtonSound(Index: Byte); }
-    procedure SortLists(var Lists: TList; Order: Byte); { draft; 00455744 }
-    procedure RegisterDialog(Window: TAOWWindow); { draft; 00456AAC }
-    procedure UnregisterDialog(Window: TAOWWindow); { draft; 00456B34 }
+    procedure PlayButtonSound(Kind: Byte); { 00455DFC }
+
+    procedure SortLists(var Lists: TList; Order: Byte); { 00455744 }
+    procedure RegisterDialog(Window: TAOWWindow); { 00456AAC }
+    procedure UnregisterDialog(Window: TAOWWindow); { 00456B34 }
     function IndexOfUnit(U: TAbstractUnit): Integer;
     procedure BuildAbilities; { 00455D10 }
-    published procedure ManagerChangeCursor; public  { draft }
+    published procedure ManagerChangeCursor; public
     function SphereToImage(Sphere: TMagicSphere): Integer;
-    published procedure GeneralCreate; public  { draft }
-    published procedure GeneralDestroy; public  { draft }
-    published procedure ResetLayout; public  { draft }
+    published procedure GeneralCreate; public
+    published procedure GeneralDestroy; public
+    published procedure ResetLayout; public
     published function MTtoInt(MoveTypes: TMoveTypes): Integer; public
     published procedure ManagerDebugMessage(Text: string); public
     published procedure MapProgress(Sender: TEObject; const Message: string; Progression: Integer); public { 00454CA7 }
-    { conflict: procedure MapProgress(Sender: TObject; const Text: string; Position: Integer); }
+
     published procedure ManagerKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
-    published procedure ManagerUpdate; public  { draft }
+    published procedure ManagerUpdate; public
   end;
 
 
@@ -407,7 +407,7 @@ begin
 end;
 
 procedure TGeneral.MapProgress(Sender: TEObject; const Message: string; Progression: Integer);
-{ conflict: procedure TGeneral.MapProgress(Sender: TObject; const Text: string; Position: Integer); }
+
 begin
   AoWProgressDialog.ProgressDialog.StatusLbl.Text := Message;
   AoWProgressDialog.ProgressDialog.Bar.Position := Progression;
@@ -423,7 +423,7 @@ begin
   if AoWEngine.FDebug then
   begin
     if AoWHSMap <> nil then
-      if ((AoWHSMap.FPlayMode <> pmSimultaneous) or (AoWHSMap.FPlayers.FLocalPlayers.Count = 1)) and
+      if ((AoWHSMap.FPlayMode <> pmSimultaneous) or (AoWHSMap.FPlayers.FHumanPlayers.Count = 1)) and
         (Key in [Ord('1')..Ord('9')]) and (AoWCombatMap = nil) and
         (AoWHSMap.FPlayers.GetCount > Key - Ord('0')) and AoWEngine.FRegistry.GetDebugMode then
       begin

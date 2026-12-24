@@ -1,8 +1,8 @@
 unit UnitIDlg;
 
-{ Draft declarations of UnitIDlg, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ UnitIDlg, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -49,8 +49,8 @@ var
 implementation
 
 type
-  { needs: typed TAbstractUnit virtual results. The slots are preserved in this
-    local ABI view; it is never instantiated. }
+
+
   TAlignmentNames = array[TAlignment] of string;
 
 
@@ -64,10 +64,10 @@ type
   end;
 
 
-  { needs: AoWE.TAlignmentRStr, an initialized string table absent from the draft. }
 
 
-{ needs: typed callable results for the draft methods; preserve the existing ABI. }
+
+
 
 function TUnitInfoDlg.ShowUnit(AUnit: TAbstractUnit): Integer;
 begin

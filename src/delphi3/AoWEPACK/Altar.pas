@@ -26,7 +26,7 @@ type THashFit = record end;
     class function ClassID: Integer; override;
     procedure SetRazed(Value: Boolean); override;
     function GetRazed: Boolean; override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     procedure NewDay; override;
     function GetCurrentActivityText: string; override;
     function ExecuteAI(Player: Shortint; Phase: Integer): Boolean; override;
@@ -75,12 +75,12 @@ begin
   else Result := AoWE.TranslateRStr(ReadyRStr);
 end;
 
-function TAltar.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TAltar.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 var
   Reason: string;
 begin
-  Result := inherited ExecuteTE(A1, Executer);
-  if A1.FAction = 0 then
+  Result := inherited ExecuteTE(Event, Executer);
+  if Event.FAction = 0 then
   begin
     if (Executer.ExecuteCount = 0) and CanTarget(Reason) then
     begin
@@ -88,8 +88,8 @@ begin
       AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.SetMana(
         AoWHSMap.FPlayers.GetPlayers(FPlayer).FMagicControl.FMana - TargetMana);
       FRechargeDays := 0;
-      FStorm.InitializeStorm(FPlayer, Shortint(A1.FParam and $FF),
-        Shortint((A1.FParam shr 8) and $FF), Shortint((A1.FParam shr 16) and $FF));
+      FStorm.InitializeStorm(FPlayer, Shortint(Event.FParam and $FF),
+        Shortint((Event.FParam shr 8) and $FF), Shortint((Event.FParam shr 16) and $FF));
     end;
     if FStorm <> nil then
     begin

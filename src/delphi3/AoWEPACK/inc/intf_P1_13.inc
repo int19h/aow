@@ -1,13 +1,13 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TStructureConstructionControl (instance size 8, VMT 557246C8) }
   TStructureConstructionControl = class(TConstructionControl)
   protected
     function ValidateLocation(AUnit: TAbstractUnit; var Reason: string): Boolean; virtual; { +05C }
     function StructureResource(AUnit: TAbstractUnit): TStructureResource; virtual; { +060 }
   public
-    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; override;
+    function CanConstruct(AUnit: TAbstractUnit; var Reason: string): Boolean; override;
     function Construct(AUnit: TAbstractUnit): Boolean; override;
-    { conflict: function StructureResource: TStructureResource; virtual; }
+
   end;
 
   { TConstructStructureTE (instance size 28, VMT 557247C0) }

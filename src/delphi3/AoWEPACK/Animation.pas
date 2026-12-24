@@ -69,7 +69,7 @@ type THashFit = record end;
     procedure DestroyEvent(Sender: TObject);
     procedure NewFrameEvent(Sender: TObject);
     procedure SetDimensions(R: TRect);
-    { conflict: FOnShowAnimation: TShowAnimationEvent; }
+
   private FHashFit_h0NNLXMQP: THashFit; public property HashFit: THashFit read FHashFit_h0NNLXMQP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TAnimationTEState = (atIdle, atPlaying, atDone);  { ot=1 }

@@ -320,9 +320,9 @@ begin
   Result := B.B - A.B;
 end;
 
-function PatrolHeadingDistance(A, B: Integer): Integer;
+function PatrolHeadingDistance(Heading, OtherHeading: Integer): Integer;
 begin
-  Result := Abs(B - A);
+  Result := Abs(OtherHeading - Heading);
   if Result > 3 then Result := 6 - Result;
 end;
 

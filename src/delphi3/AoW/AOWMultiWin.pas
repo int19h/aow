@@ -1,8 +1,8 @@
 unit AOWMultiWin;
 
-{ Draft declarations of AOWMultiWin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AOWMultiWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -65,29 +65,29 @@ type
     procedure Execute(const MapName: string);
     function ConnectProvider(Kind: TConnectionType): Integer;
     function ValidateEmail: Boolean;
-    published procedure CloseBtnClick; public  { draft }
+    published procedure CloseBtnClick; public
     published procedure MultiWinUpdate; public
-    published procedure JoinBtnClick; public  { draft }
+    published procedure JoinBtnClick; public
     published procedure GamesLBChange; public
     published procedure BackBtnClick; public
     published procedure TCPBtnClick; public
     published procedure IPXBtnClick; public
     published procedure CancelTCPClick; public
     published procedure FindClick; public
-    published procedure HostClick(Sender: TObject); public  { draft }
+    published procedure HostClick(Sender: TObject); public
     published procedure IPXNameChange; public
     published procedure TCPNameChange; public
     published procedure LANFindClick; public
-    published procedure LANHostClick(Sender: TObject); public  { draft }
-    published procedure SingleBtnClick; public  { draft }
+    published procedure LANHostClick(Sender: TObject); public
+    published procedure SingleBtnClick; public
     published procedure ModemBtnClick; public
     published procedure DirectBtnClick; public
     published procedure EmailBtnClick; public
     published procedure CancelOKButClick; public
-    published procedure NewPBEMGameBtnClick; public  { draft }
+    published procedure NewPBEMGameBtnClick; public
     published procedure LoadPBEMGameBtnClick; public
     published procedure CancelPBEMBtnClick; public
-    published procedure CheckEmailBtnClick; public  { draft }
+    published procedure CheckEmailBtnClick; public
     published procedure EmailSettingsBtnClick; public
     published procedure HeatNetBtnClick; public
   end;

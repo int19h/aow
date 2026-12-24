@@ -1,6 +1,6 @@
 unit ItemLibF;
 
-{ ItemLibF editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ ItemLibF editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 

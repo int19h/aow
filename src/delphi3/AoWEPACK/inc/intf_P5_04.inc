@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TEmailGame (instance size $20, VMT 55714BAC).
     $08 name; $0C unique local ID; $10 unique ID; $14 security ID;
     $18 email address; $1C last day (not serialized by the original). }

@@ -1,8 +1,8 @@
 unit AoWCampaignTransferDlg;
 
-{ Draft declarations of AoWCampaignTransferDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWCampaignTransferDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -126,8 +126,8 @@ type
     procedure ClearLeftSelection;
     procedure ClearRightSelection;
     procedure Execute;
-    published procedure BookStartClick(Sender: TObject); public  { draft }
-    published procedure CancelClick; public  { draft }
+    published procedure BookStartClick(Sender: TObject); public
+    published procedure CancelClick; public
     published procedure GoldSliderChange(Sender: TObject); public
     published procedure ManaSliderChange(Sender: TObject); public
     published procedure LHeroesDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public

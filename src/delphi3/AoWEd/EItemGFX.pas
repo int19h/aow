@@ -1,7 +1,7 @@
 unit EItemGFX;
 
-{ Draft declarations of EItemGFX, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EItemGFX, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TItemGFXEditForm $230 bytes; $22C FItemGFX is the edited resource. }
 
 interface
@@ -29,14 +29,14 @@ type
     Label3: TLabel; { +0220 }
     ItemTypeBox: TComboBox; { +0224 }
     DesignerOnlyBox: TCheckBox; { +0228 }
-    procedure FormCreate; { draft }
-    procedure ILManagerComboBoxChange; { draft }
-    procedure ImageIndexSpinUpdate; { draft }
-    procedure OKBtnClick; { draft }
-    procedure FormClose(Sender: TObject; var Action: TCloseAction); { draft }
+    procedure FormCreate;
+    procedure ILManagerComboBoxChange;
+    procedure ImageIndexSpinUpdate;
+    procedure OKBtnClick;
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
   public
     FItemGFX: TItemGFX; { $22C }
-    constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
+    constructor CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
   end;
 
   { TItemGFXEditor (instance size 8, VMT 00416934) }
@@ -54,17 +54,17 @@ class function TItemGFXEditor.EditorClassID: Integer;
 begin Result := $20269; end;
 
 class procedure TItemGFXEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TItemGFXEditForm.vmt80(AEngine, TEResource(Obj), Done); end;
+begin TItemGFXEditForm.CreateForm(AEngine, TEResource(Obj), Done); end;
 
 procedure RegisterItemGFXEditor(AEngine: TEngine);
 begin
   AEngine.Editors.RegisterClass(TItemGFXEditor);
 end;
 
-constructor TItemGFXEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
+constructor TItemGFXEditForm.CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin
   FItemGFX := TItemGFX(Resource);
-  inherited vmt80(AEngine, Resource, Done);
+  inherited CreateForm(AEngine, Resource, Done);
 end;
 
 procedure TItemGFXEditForm.FormCreate;

@@ -587,13 +587,13 @@ begin
   FMessageText := Text;
   FMessageFrame := $80;
 end;
-procedure TAbstractAoWHSMap.SetSeatedPlayer(A1: Shortint);
+procedure TAbstractAoWHSMap.SetSeatedPlayer(Player: Shortint);
 begin
-  FSeatedPlayer := A1;
+  FSeatedPlayer := Player;
 end;
-procedure TAbstractAoWHSMap.SetCurrentPlayer(A1: Shortint);
+procedure TAbstractAoWHSMap.SetCurrentPlayer(Player: Shortint);
 begin
-  FCurrentPlayer := A1;
+  FCurrentPlayer := Player;
 end;
 function TAbstractAoWHSMap.FogArea(X, Y, Level: Integer; Range: Integer): Boolean;
 begin
@@ -864,9 +864,9 @@ begin
   UpdateShowMessage;
   if FHexagonSelectorVisible then UpdateHexagonSelector;
 end;
-procedure TAbstractAoWHSMap.UpdateFPS(A1: Integer);
+procedure TAbstractAoWHSMap.UpdateFPS(FPS: Integer);
 begin
-  FFPS := A1;
+  FFPS := FPS;
 end;
 procedure TAbstractAoWHSMap.DropHeroItem(Hero: THero; Item: TItem);
 var
@@ -1076,37 +1076,37 @@ begin
   else Result := True;
 end;
 
-procedure TAbstractAoWHSMapMouse.StartRectangleSelection(A1: Integer; A2: Integer);
+procedure TAbstractAoWHSMapMouse.StartRectangleSelection(PixelX, PixelY: Integer);
 begin
-  FSelectionRectangle.Left := A1;
-  FSelectionRectangle.Top := A2;
-  FSelectionRectangle.Right := A1;
-  FSelectionRectangle.Bottom := A2;
+  FSelectionRectangle.Left := PixelX;
+  FSelectionRectangle.Top := PixelY;
+  FSelectionRectangle.Right := PixelX;
+  FSelectionRectangle.Bottom := PixelY;
 end;
 
-procedure TAbstractAoWHSMapMouse.UpdateRectangleSelection(A1: Integer; A2: Integer);
+procedure TAbstractAoWHSMapMouse.UpdateRectangleSelection(PixelX, PixelY: Integer);
 begin
   if Button = mbLeft then
   begin
-    if (A1 > 0) and (A2 > 0) then
+    if (PixelX > 0) and (PixelY > 0) then
     begin
-      if A1 < FSelectionRectangle.Left - 800 then A1 := FSelectionRectangle.Left - 800;
-      if A1 > FSelectionRectangle.Left + 800 then A1 := FSelectionRectangle.Left + 800;
-      if A2 < FSelectionRectangle.Top - 600 then A2 := FSelectionRectangle.Top - 600;
-      if A2 > FSelectionRectangle.Top + 600 then A2 := FSelectionRectangle.Top + 600;
-      FSelectionRectangle.Right := A1;
-      FSelectionRectangle.Bottom := A2;
+      if PixelX < FSelectionRectangle.Left - 800 then PixelX := FSelectionRectangle.Left - 800;
+      if PixelX > FSelectionRectangle.Left + 800 then PixelX := FSelectionRectangle.Left + 800;
+      if PixelY < FSelectionRectangle.Top - 600 then PixelY := FSelectionRectangle.Top - 600;
+      if PixelY > FSelectionRectangle.Top + 600 then PixelY := FSelectionRectangle.Top + 600;
+      FSelectionRectangle.Right := PixelX;
+      FSelectionRectangle.Bottom := PixelY;
     end;
   end
   else ResetRectangleSelection;
 end;
 
-procedure TAbstractAoWHSMapMouse.StopRectangleSelection(A1: Integer; A2: Integer);
+procedure TAbstractAoWHSMapMouse.StopRectangleSelection(PixelX, PixelY: Integer);
 var
   R: TRect;
 begin
-  FSelectionRectangle.Right := A1;
-  FSelectionRectangle.Bottom := A2;
+  FSelectionRectangle.Right := PixelX;
+  FSelectionRectangle.Bottom := PixelY;
   if FSelectionRectangle.Left < FSelectionRectangle.Right then R.Left := FSelectionRectangle.Left
   else R.Left := FSelectionRectangle.Right;
   if FSelectionRectangle.Right > FSelectionRectangle.Left then R.Right := FSelectionRectangle.Right
@@ -1548,9 +1548,9 @@ begin
   Result := TAoWHSMapMouse.Create;
 end;
 
-procedure TAoWHSMap.SetSeatedPlayer(A1: Shortint);
+procedure TAoWHSMap.SetSeatedPlayer(Player: Shortint);
 begin
-  FPlayerControl.SetSeatedPlayer(A1);
+  FPlayerControl.SetSeatedPlayer(Player);
 end;
 
 function TAoWHSMap.TerrainVisible(X, Y, L: Shortint; Radius: Integer): Boolean;
@@ -2856,10 +2856,10 @@ begin
 end;
 
 
-procedure TAoWHSMap.ExecuteNegotiateMove(A1: Integer; A2: Integer; A3: Integer; A4: Integer; A5: Integer);
+procedure TAoWHSMap.ExecuteNegotiateMove(ArmyID, X, Y, L, MovePoints: Integer);
 begin end;
 
-procedure TAoWHSMap.InitializeCombatMap(A1: TCombat; const FileName: string);
+procedure TAoWHSMap.InitializeCombatMap(Combat: TCombat; const FileName: string);
 var
   Player: TPlayer;
   X, Y, L: Integer;

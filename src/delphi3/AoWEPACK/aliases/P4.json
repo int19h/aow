@@ -9,11 +9,11 @@
   "TBuildRoadsControl.vmt4C": "TBuildRoadsControl.GetInfo",
   "TBuildRoadsControl.vmt50": "TBuildRoadsControl.CanConstruct",
   "TBuildRoadsControl.vmt54": "TBuildRoadsControl.Construct",
-  "5577a060:44": "P4CompareSpellNames",
-  "5577a09c:42": "P4CompareSpellLevels",
-  "FUN_55766468": "P4UnitStrikeDV",
+  "5577a060:44": "CompareSpellNames",
+  "5577a09c:42": "CompareSpellLevels",
+  "FUN_55766468": "UnitStrikeDV",
   "FUN_55770b58": "TRebuildConstructionControl.GetStructure",
-  "5577b8e0:9": "P4CompareCastSpellPriority",
+  "5577b8e0:9": "CompareCastSpellPriority",
   "FUN_55770ff0": "CanConstructRoad",
   "FUN_55771138": "RoadConstructionCost"
 }

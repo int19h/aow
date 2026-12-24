@@ -233,12 +233,12 @@ begin
 end;
 function TAIGroup.RequestTargetExpense(Gold, Mana: Integer): Boolean;
 var
-  G, M: Integer;
+  MissingGold, MissingMana: Integer;
 begin
-  G := Gold - FGoldBudget;
-  M := Mana - FManaBudget;
+  MissingGold := Gold - FGoldBudget;
+  MissingMana := Mana - FManaBudget;
   Result := AoWHSMap.FPlayers.GetPlayers(FPlayer).FAIBudget.RequestBudgetExpense(
-    G, M, AoWHSMap.FPlayers.GetPlayers(FPlayer).FAIBudget.FDefaultBudget, True);
+    MissingGold, MissingMana, AoWHSMap.FPlayers.GetPlayers(FPlayer).FAIBudget.FDefaultBudget, True);
 end;
 function TAIGroup.MakeTargetExpense(Gold, Mana: Integer): Boolean;
 begin
@@ -401,7 +401,7 @@ end;
 function TAIGroup.DeleteUnit(AUnit: TAbstractUnit): Boolean;
 var
   I: Integer;
-  X1, Y1, L1, X2, Y2, L2: Shortint;
+  LeaderX, LeaderY, LeaderL, UnitX, UnitY, UnitL: Shortint;
   Leader: TAbstractUnit;
 begin
   AUnit.AddRef;
@@ -412,15 +412,15 @@ begin
     Leader := FLeader;
     if Leader = AUnit then
     begin
-      Leader.GetLocation(X1, Y1, L1);
+      Leader.GetLocation(LeaderX, LeaderY, LeaderL);
       FLeader := nil;
       FLeaderID := -1;
       I := Count;
       while (I <> 0) and (FLeader = nil) do
       begin
         Dec(I);
-        TAbstractUnit(FChildren.List^[I]).GetLocation(X2, Y2, L2);
-        if (X1 = X2) and (Y1 = Y2) and (L1 = L2) then
+        TAbstractUnit(FChildren.List^[I]).GetLocation(UnitX, UnitY, UnitL);
+        if (LeaderX = UnitX) and (LeaderY = UnitY) and (LeaderL = UnitL) then
           SetLeader(TAbstractUnit(FChildren.List^[I]));
       end;
       if (FLeader = nil) and (Count <> 0) then
@@ -445,13 +445,13 @@ begin
 end;
 procedure TAIGroup.UnitProduced(Control: TProductionControl; AUnit: TAbstractUnit);
 var
-  X1, Y1, L1, X2, Y2, L2: Shortint;
+  GroupX, GroupY, GroupL, UnitX, UnitY, UnitL: Shortint;
 begin
   if FLeader <> nil then
   begin
-    GetLocation(X1, Y1, L1);
-    AUnit.GetLocation(X2, Y2, L2);
-    if (L1 = L2) and (dHXtoRad(X1, Y1, X2, Y2) <= 2) then
+    GetLocation(GroupX, GroupY, GroupL);
+    AUnit.GetLocation(UnitX, UnitY, UnitL);
+    if (GroupL = UnitL) and (dHXtoRad(GroupX, GroupY, UnitX, UnitY) <= 2) then
       AddUnit(AUnit);
     FProductions.DeleteUnit(AUnit);
   end;
@@ -1638,7 +1638,7 @@ begin
   Result := gbRefuge;
 end;
 
-procedure P2RegisterGroupControls; begin AoWEngine.RegisterEClasses([TGuardGC, TPassiveGC, TGuardAreaGC, TSuicidalGC, TPatrolGC, TScoutGC, TRefugeGC]); end;
+procedure RegisterGroupControls; begin AoWEngine.RegisterEClasses([TGuardGC, TPassiveGC, TGuardAreaGC, TSuicidalGC, TPatrolGC, TScoutGC, TRefugeGC]); end;
 constructor TGroupDefenseSelector.Create;
 begin
   inherited Create;
@@ -1656,17 +1656,17 @@ function TGroupDefenseSelector.GetDefenders(Player, X, Y, L: Shortint;
 var
   Priority: TDefensePriority;
   Location: Integer;
-  P: TPlayer;
+  DefendingPlayer: TPlayer;
   I: Integer;
   Group: TAIGroup;
 begin
   Result := False;
   Location := Integer(HSEngine.PackXYL(X, Y, L));
   Priority := TDefensePriority(TAoWMapField(AoWHSMap.MapContainer.GetField(X, Y, L)).GetDefensePriority);
-  P := AoWHSMap.FPlayers.GetPlayers(Player);
-  for I := P.FAIGroups.Count - 1 downto 0 do
+  DefendingPlayer := AoWHSMap.FPlayers.GetPlayers(Player);
+  for I := DefendingPlayer.FAIGroups.Count - 1 downto 0 do
   begin
-    Group := P.FAIGroups.GetGroups(I);
+    Group := DefendingPlayer.FAIGroups.GetGroups(I);
     if Group.DefendLocation(Location, Priority) then
     begin
       Units.AddUnits(Group);
@@ -2121,7 +2121,7 @@ end;
 
 function TAIGroupRecruitControl.UsefullRecruitUnit(AUnit: TAbstractUnit): Boolean;
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   Result := (AUnit.GetMoves > FMovesMin) and (AUnit.GetMoveTypes * FMoveTypes <> []);
   if Result then
@@ -2129,9 +2129,9 @@ begin
     Result := (FRemainingStrength > 0) and (AUnit.GetStrengthMax(FDamageTypes) > 0);
     if not Result then
     begin
-      for D := Low(TDamageType) to High(TDamageType) do
+      for DamageType := Low(TDamageType) to High(TDamageType) do
       begin
-        Result := (FRemainingStrengths[D] > 0) and (AUnit.GetStrength(D) > 0);
+        Result := (FRemainingStrengths[DamageType] > 0) and (AUnit.GetStrength(DamageType) > 0);
         if Result then Exit;
       end;
       if not Result and (FSuperiority <> -1) then
@@ -2142,13 +2142,13 @@ end;
 
 procedure TAIGroupRecruitControl.UpdateCompletion;
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FComplete := FRemainingStrength <= 0;
   if FComplete then
   begin
-    for D := Low(TDamageType) to High(TDamageType) do
-      if FRemainingStrengths[D] > 0 then
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      if FRemainingStrengths[DamageType] > 0 then
       begin
         FComplete := False;
         Exit;
@@ -2164,11 +2164,11 @@ end;
 
 procedure TAIGroupRecruitControl.AddRecruitUnit(AUnit: TAbstractUnit);
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FUnits.AddUnit(AUnit);
-  for D := Low(TDamageType) to High(TDamageType) do
-    Dec(FRemainingStrengths[D], AUnit.GetStrength(D));
+  for DamageType := Low(TDamageType) to High(TDamageType) do
+    Dec(FRemainingStrengths[DamageType], AUnit.GetStrength(DamageType));
   Dec(FRemainingStrength, AUnit.GetStrengthMax(FDamageTypes));
   if FSuperiority <> -1 then
     FControl.FCombatPredictor.AddUnit(AUnit);
@@ -2177,12 +2177,12 @@ end;
 
 procedure TAIGroupRecruitControl.DeleteRecruitUnit(AUnit: TAbstractUnit);
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   if FUnits.IndexOf(AUnit) <> -1 then
   begin
-    for D := Low(TDamageType) to High(TDamageType) do
-      Inc(FRemainingStrengths[D], AUnit.GetStrength(D));
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      Inc(FRemainingStrengths[DamageType], AUnit.GetStrength(DamageType));
     Inc(FRemainingStrength, AUnit.GetStrengthMax(FDamageTypes));
     if FSuperiority <> -1 then
       FControl.FCombatPredictor.DeleteUnit(AUnit);
@@ -2415,12 +2415,12 @@ var Count: Integer; begin
   if Count = 0 then Destroy;
 end;
 
-procedure TAIGroupUnitProduction.SetU(U: TUnit);
+procedure TAIGroupUnitProduction.SetU(AUnit: TUnit);
 begin
-  if U <> FU then
+  if AUnit <> FU then
   begin
     if FU <> nil then FU.Release;
-    FU := U;
+    FU := AUnit;
     if FU <> nil then FU.AddRef;
   end;
 end;
@@ -2479,7 +2479,7 @@ end;
 function TAIGroupProductionControl.UnitProductionPriority(AUnit: TUnit): Integer;
 var
   Usefull: Boolean;
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   Result := -1;
   Usefull := (AUnit.GetMoves > FMovesMin) and (AUnit.GetMoveTypes * FMoveTypes <> []);
@@ -2494,9 +2494,9 @@ begin
     Usefull := (FRemainingStrength > 0) and (AUnit.GetStrengthMax(FDamageTypes) > 0);
     if not Usefull then
     begin
-      for D := Low(TDamageType) to High(TDamageType) do
+      for DamageType := Low(TDamageType) to High(TDamageType) do
       begin
-        Usefull := (FRemainingStrengths[D] > 0) and (AUnit.GetStrength(D) > 0);
+        Usefull := (FRemainingStrengths[DamageType] > 0) and (AUnit.GetStrength(DamageType) > 0);
         { Original bug: a useful per-type strength returns the initial -1 priority. }
         if Usefull then Exit;
       end;
@@ -2533,13 +2533,13 @@ end;
 
 procedure TAIGroupProductionControl.UpdateCompletion;
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FComplete := FRemainingStrength <= 0;
   if FComplete then
   begin
-    for D := Low(TDamageType) to High(TDamageType) do
-      if FRemainingStrengths[D] > 0 then
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      if FRemainingStrengths[DamageType] > 0 then
       begin
         FComplete := False;
         Exit;
@@ -2583,7 +2583,7 @@ end;
 
 procedure TAIGroupProductionControl.AddProduction(Production: TAIGroupUnitProduction);
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FProductions.AddChild(Production);
   Inc(FGold, Production.FGold);
@@ -2591,8 +2591,8 @@ begin
   { Original bug: upkeep is based on total costs rather than accumulated upkeep. }
   FGoldUpkeep := FGold + Production.FGoldUpkeep;
   FManaUpkeep := FMana + Production.FManaUpkeep;
-  for D := Low(TDamageType) to High(TDamageType) do
-    Dec(FRemainingStrengths[D], Production.FU.GetStrength(D));
+  for DamageType := Low(TDamageType) to High(TDamageType) do
+    Dec(FRemainingStrengths[DamageType], Production.FU.GetStrength(DamageType));
   Dec(FRemainingStrength, Production.FU.GetStrengthMax(FDamageTypes));
   if FSuperiority <> -1 then
     FControl.FCombatPredictor.AddUnit(Production.FU);
@@ -2602,7 +2602,7 @@ end;
 procedure TAIGroupProductionControl.DeleteProduction(Index: Integer);
 var
   Production: TAIGroupUnitProduction;
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   if (Index >= 0) and (Index < FProductions.Count) then
   begin
@@ -2611,8 +2611,8 @@ begin
     Dec(FMana, Production.FMana);
     Dec(FGoldUpkeep, Production.FGoldUpkeep);
     Dec(FManaUpkeep, Production.FManaUpkeep);
-    for D := Low(TDamageType) to High(TDamageType) do
-      Inc(FRemainingStrengths[D], Production.FU.GetStrength(D));
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      Inc(FRemainingStrengths[DamageType], Production.FU.GetStrength(DamageType));
     Inc(FRemainingStrength, Production.FU.GetStrengthMax(FDamageTypes));
     if FSuperiority <> -1 then
       FControl.FCombatPredictor.DeleteUnit(Production.FU);
@@ -2885,13 +2885,13 @@ end;
 
 procedure TAIGroupCooperationControl.UpdateCompletion;
 var
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FComplete := FRemainingStrength <= 0;
   if FComplete then
   begin
-    for D := Low(TDamageType) to High(TDamageType) do
-      if FRemainingStrengths[D] > 0 then
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      if FRemainingStrengths[DamageType] > 0 then
       begin
         FComplete := False;
         Exit;
@@ -2944,15 +2944,15 @@ procedure TAIGroupCooperationControl.AddCooperationGroup(Group: TAIRecruitmentGr
 var
   I: Integer;
   AUnit: TAbstractUnit;
-  D: TDamageType;
+  DamageType: TDamageType;
 begin
   FGroups.AddChild(Group);
   for I := Group.FGroup.Count - 1 downto 0 do
   begin
     AUnit := Group.FGroup.GetUnit(I);
     Dec(FRemainingStrength, AUnit.GetStrengthMax(FDamageTypes));
-    for D := Low(TDamageType) to High(TDamageType) do
-      Dec(FRemainingStrengths[D], AUnit.GetStrength(D));
+    for DamageType := Low(TDamageType) to High(TDamageType) do
+      Dec(FRemainingStrengths[DamageType], AUnit.GetStrength(DamageType));
     if FSuperiority <> -1 then FControl.FCombatPredictor.AddUnit(AUnit);
   end;
   UpdateCompletion;
@@ -6753,9 +6753,9 @@ begin
   Result := FCommands.Count;
 end;
 
-procedure TFastCombatCommandList.Add(A1: TFastCombatCommand);
+procedure TFastCombatCommandList.Add(Command: TFastCombatCommand);
 begin
-  FCommands.Add(A1);
+  FCommands.Add(Command);
 end;
 
 procedure TFastCombatCommandList.Delete(Index: Integer);
@@ -7001,19 +7001,19 @@ begin
   Result := FTargetPriority;
 end;
 
-procedure TFastCombatUnit.Initialize(A1: Integer);
+procedure TFastCombatUnit.Initialize(Combat: Integer);
 var AUnit: TAbstractUnit;
 begin
-  inherited Initialize(A1);
+  inherited Initialize(Combat);
   AUnit := FUnit;
   if (AUnit is TLeader) or (AUnit is THero) then FRoundDistance := 8
   else FRoundDistance := 4;
 end;
 
-procedure TFastCombatUnit.Activate(A1: Integer);
+procedure TFastCombatUnit.Activate(Combat: Integer);
 begin
-  inherited Activate(A1);
-  if TObject(A1) is TFastCombat then UpdateWallSiegeObjectRegistration;
+  inherited Activate(Combat);
+  if TObject(Combat) is TFastCombat then UpdateWallSiegeObjectRegistration;
 end;
 
 procedure TFastCombatUnit.Deactivate;
@@ -7028,10 +7028,10 @@ begin
   if FCombat is TFastCombat then UpdateWallSiegeObjectRegistration;
 end;
 
-function TFastCombatUnit.fcWallInBetween(A1: Byte): Boolean;
+function TFastCombatUnit.fcWallInBetween(Target: Byte): Boolean;
 begin
   Result := not (fsOutsideWall in FState) and
-    TFastCombat(FCombat).GetWallInBetween(FPosition, A1);
+    TFastCombat(FCombat).GetWallInBetween(FPosition, Target);
 end;
 
 function TFastCombatUnit.fcBehindWall: Boolean;
@@ -7047,7 +7047,7 @@ begin
   end; Result := False;
 end;
 
-function TFastCombatUnit.fcExecute(A1: Integer): Boolean;
+function TFastCombatUnit.fcExecute(MoveCost: Integer): Boolean;
 var
   Combat: TFastCombat;
   Commands: TFastCombatCommandList;
@@ -7089,7 +7089,7 @@ begin
   if Commands.GetCount <> 0 then
   begin
     Commands.Sort;
-    if Commands.GetCommands(0).FMoveCost <= A1 then
+    if Commands.GetCommands(0).FMoveCost <= MoveCost then
     begin
       Executed := AoWHSSet.FAbilityControl.GetAbility(Commands.GetCommands(0).FAbilityID).
         fcExecuteCombatCommand(Self, Commands.GetCommands(0));
@@ -7099,7 +7099,7 @@ begin
     else Executed := False;
   end
   else
-    if A1 = 2 then
+    if MoveCost = 2 then
     begin
       if (FCombatValue = 0) and (FIncomingCombatValue <> 0) and
         (GetSide = csAttacker) and not GetLocked then
@@ -7193,17 +7193,17 @@ begin
   else Result := False;
 end;
 
-function TFastCombat.GetWallSituation(A1, A2: TCombatObject): TWallSituation;
+function TFastCombat.GetWallSituation(Source, Target: TCombatObject): TWallSituation;
 begin
-  if GetWallInBetween(A1.FPosition, A2.FPosition) then
-    if A1.GetSide = csDefender then Result := wsSource
+  if GetWallInBetween(Source.FPosition, Target.FPosition) then
+    if Source.GetSide = csDefender then Result := wsSource
     else Result := wsTarget
   else Result := wsNone;
 end;
 
-function TFastCombat.Setup(A1: Byte; A2: Byte; A3: Integer; A4: Integer; A5: Integer; A6: Byte; A7: Byte; A8: Integer; A9: Integer; A10: Integer; A11: Boolean): Boolean;
+function TFastCombat.Setup(AttackerPlayerNumber, AttackerRelation: Byte; AttackerX, AttackerY, AttackerL: Integer; DefenderPlayerNumber, DefenderRelation: Byte; X, Y, L: Integer; LogActions: Boolean): Boolean;
 begin
-  Result := inherited Setup(A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11);
+  Result := inherited Setup(AttackerPlayerNumber, AttackerRelation, AttackerX, AttackerY, AttackerL, DefenderPlayerNumber, DefenderRelation, X, Y, L, LogActions);
 end;
 
 function TFastCombat.AttackerCanCrushWall: Boolean;

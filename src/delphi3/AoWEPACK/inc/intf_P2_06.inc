@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   THeroItemPosition = (ipAttackSlot, ipHeadSlot, ipDefenseSlot, ipLeftRingSlot, ipTorsoSlot, ipRightRingSlot, ipInventorySlot1, ipInventorySlot2, ipInventorySlot3, ipInventorySlot4, ipInventorySlot5, ipInventorySlot6, ipInventorySlot7, ipInventorySlot8, ipGround, ipNone);  { ot=1 }
   { THeroInventory (instance size 24, VMT 5571162C): inherited +04 FOwner is the hero;
     +08 FChildren holds inventory slots. }
@@ -87,7 +87,7 @@
     FHero: THero;  { $08 }
     function Name: string; override;
     function Power: Integer; override;
-    procedure GetLocation(var A1, A2, A3: Shortint); override;
+    procedure GetLocation(var X, Y, L: Shortint); override;
     procedure Select; override;
   end;
   { THeroUpgradeEventLog (instance size 36, VMT 55711B88): +18 FUnitID;

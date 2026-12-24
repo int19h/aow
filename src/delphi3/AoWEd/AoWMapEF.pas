@@ -1,7 +1,7 @@
 unit AoWMapEF;
 
-{ Draft declarations of AoWMapEF, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ AoWMapEF, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Position $1F0, completion event $1F4, object $1FC, rollback stream $200. }
 
 {$R+,Q+}
@@ -34,11 +34,11 @@ type
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure SetPositionInfo(Info: PPoint);
-    procedure vmt80; virtual;  { +080 }
-    procedure vmt84; virtual;  { +084 }
-    procedure vmt88; virtual;  { +088 }
-    procedure vmt8C; virtual;  { +08C }
-    constructor vmt90(Obj: TEObject; Done: TEditDoneEvent); virtual; { +090 }
+    procedure SaveObject; virtual;  { +080 }
+    procedure RestoreObject; virtual;  { +084 }
+    procedure PrepareForm; virtual;  { +088 }
+    procedure EditDone; virtual;  { +08C }
+    constructor CreateForm(Obj: TEObject; Done: TEditDoneEvent); virtual; { +090 }
   end;
 
 
@@ -53,27 +53,27 @@ begin
   raise Exception.Create('Use CreateForm instead of Create (TAoWMapObjEditForm)');
 end;
 
-procedure TAoWMapEditForm.vmt80;
+procedure TAoWMapEditForm.SaveObject;
 begin
   AoWEngine.WriteEObject(FEditStream, FEditObject, nil);
 end;
 
 
-procedure TAoWMapEditForm.vmt84;
+procedure TAoWMapEditForm.RestoreObject;
 begin
   FEditStream.Position := 0;
   AoWEngine.ReadEObject(FEditStream, FEditObject, nil);
 end;
 
 
-constructor TAoWMapEditForm.vmt90(Obj: TEObject; Done: TEditDoneEvent);
+constructor TAoWMapEditForm.CreateForm(Obj: TEObject; Done: TEditDoneEvent);
 begin
   FEditStream := TMemoryStream.Create;
   FPositionInfo := @EditFormPosition;
   FOnEditDone := Done;
   FEditObject := Obj;
-  vmt80;
-  vmt88;
+  SaveObject;
+  PrepareForm;
   inherited Create(MainForm);
   MainForm.HSMEdit.PauseFrameUpdateLoop;
   ShowModal;
@@ -90,17 +90,17 @@ begin
     Position^.Y := Top;
   end;
   MainForm.HSMEdit.ResumeFrameUpdateLoop;
-  if ModalResult = mrCancel then vmt84;
+  if ModalResult = mrCancel then RestoreObject;
   FEditStream.Free;
-  vmt8C;
+  EditDone;
   inherited Destroy;
 end;
 
 
-procedure TAoWMapEditForm.vmt88;
+procedure TAoWMapEditForm.PrepareForm;
 begin end;
 
-procedure TAoWMapEditForm.vmt8C;
+procedure TAoWMapEditForm.EditDone;
 begin
   if Assigned(FOnEditDone) then
     if ModalResult = mrCancel then FOnEditDone(erCancel, FEditObject)

@@ -1,8 +1,8 @@
 unit AoWTitleScene;
 
 { AoWTitleScene recovered from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -39,7 +39,7 @@ type
     F_TitleScene_96: array[0..1] of Byte;
     FCredits: TList; { $98 }
     FCreditPage: Integer; FCreditFrame: Integer; FShowIntro: Boolean; FPadA5: array[0..2] of Byte; FIntroFrame: Integer; FFont: TImageLibraryFont; FCreditsFont: TImageLibraryFont; { $9C, $A0, $A4, $A8, $AC, $B0 }
-    { conflict: FShadowFont: TImageLibraryFont; }
+
     procedure DrawCredits(var Surface: TSurfaceDesc);
     procedure DrawIntro(var Surface: TSurfaceDesc);
     procedure DrawScene(var Surface: TSurfaceDesc);
@@ -51,7 +51,7 @@ type
     published procedure TitleSceneCreate; public
     published procedure TitleSceneDestroy; public
     published procedure WindowDrawSurfaceEx(Surface: TSurface; var Drawn: Boolean); public
-    published procedure WindowUpdate; public  { draft }
+    published procedure WindowUpdate; public
     published procedure WindowMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure WindowMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
     published procedure WindowMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public

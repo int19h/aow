@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   TTargetSelectionStatus = set of (tsActivated, tsVisible); { ot=1 }
   TTargetSelectionMode = set of (tmOwnerDraw, tmFixedLevel, tmValidateDistance, tmExternalFloater); { ot=1 }
   TShowTargetSelectionEvent = procedure(TargetSelection: TTargetSelectionControl; HN: Integer; Xs: Integer; Ys: Integer; const SurfaceDesc: TSurfaceDesc) of object;
@@ -41,7 +41,7 @@
     procedure NewFrameEvent(Sender: TObject);
     procedure MouseMoveEvent(Sender: TObject);
     procedure ShowSelection(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
-    procedure Initialize(A1: TObject);
+    procedure Initialize(Source: TObject);
     procedure Activate;
     procedure Deactivate;
     procedure UnitChanged(AUnit: TObject);
@@ -75,9 +75,9 @@
     constructor Create;
     procedure ResetRectangleSelection;
     function GetSelectingRectangle: Boolean;
-    procedure StartRectangleSelection(A1: Integer; A2: Integer);
-    procedure UpdateRectangleSelection(A1: Integer; A2: Integer);
-    procedure StopRectangleSelection(A1: Integer; A2: Integer);
+    procedure StartRectangleSelection(PixelX, PixelY: Integer);
+    procedure UpdateRectangleSelection(PixelX, PixelY: Integer);
+    procedure StopRectangleSelection(PixelX, PixelY: Integer);
   private FHashFit_h6TNSNOKR: THashFit; public property HashFit: THashFit read FHashFit_h6TNSNOKR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
   { TAoWHSMapMouse: size $50; no additional fields. VMT 5570E2DC. }
   TAoWHSMapMouse = class(TAbstractAoWHSMapMouse)
@@ -124,8 +124,8 @@
     procedure ShowBackHexagonSelector(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; { $EC }
     procedure ShowFrontHexagonSelector(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc); virtual; { $F0 }
     procedure UpdateHexagonSelector; virtual; { $F4 }
-    procedure SetSeatedPlayer(A1: Shortint); virtual; { $F8 }
-    procedure SetCurrentPlayer(A1: Shortint); virtual; { $FC }
+    procedure SetSeatedPlayer(Player: Shortint); virtual; { $F8 }
+    procedure SetCurrentPlayer(Player: Shortint); virtual; { $FC }
     procedure SetFogEnabled(Value: Boolean); virtual; { $100 }
     procedure SetExplorationEnabled(Value: Boolean); virtual; { $104 }
     procedure DropHeroItem(Hero: THero; Item: TItem); virtual; { $108 }
@@ -154,14 +154,14 @@
     function ExploreArea(X, Y, Level: Integer; Player: Shortint; Range: Integer): Boolean;
     function UnFogExploreArea(X, Y, Level: Integer; Player: Shortint; Range: Integer): TFogExplorationChanged;
     procedure DrawGrid(const SurfaceDesc: TSurfaceDesc);
-    { conflict: procedure DrawGrid(const SD: TSurfaceDesc); }
+
     procedure DrawFog(const SurfaceDesc: TSurfaceDesc);
-    { conflict: procedure DrawFog(const SD: TSurfaceDesc); }
+
     procedure ShowHexagonSelector;
     procedure HideHexagonSelector;
-    procedure UpdateFPS(A1: Integer);
+    procedure UpdateFPS(FPS: Integer);
     procedure DrawSelectionRect(XhpSurf, YhpSurf: Integer; const R: TRect; const SurfaceDesc: TSurfaceDesc);
-    { conflict: procedure DrawSelectionRect(X, Y: Integer; const R: TRect; const SD: TSurfaceDesc); }
+
   end;
   TMapAreaInfo = record
     Bounds: TRect;
@@ -332,10 +332,10 @@
     function CreateMouse: HSEngine.THSMapMouse; override;
     procedure NotifyProgress(const Progress: HSEngine.TMapProgress); override;
     procedure TriggerCombatEvent(Combat: TCombat); virtual;
-    procedure TriggerGameTerminatedEvent; virtual;  { +11C draft }
+    procedure TriggerGameTerminatedEvent; virtual;  { +11C }
     procedure TriggerPlayerTerminatedEvent(Player: Integer); virtual; { $120 }
-    procedure StartNewMap; virtual;  { +124 draft }
-    procedure StartLoadedMap; virtual;  { +128 draft }
+    procedure StartNewMap; virtual;  { +124 }
+    procedure StartLoadedMap; virtual;  { +128 }
     procedure TriggerExecuteEventLog(Log: TEventLog; Immediate: Boolean; Done: TExecuteDoneEvent); virtual;
     procedure InitializeNewMap; override;
     function AddMapLevel: Boolean; override;
@@ -358,7 +358,7 @@
     procedure OnTokenManagerMessage(Manager: TTokenManager; const Msg: string);
     function GetIndependentAIMode: TIndependentAIMode;
     function SaveGame(FileName: string): Boolean;
-    procedure SetSeatedPlayer(A1: Shortint); override;
+    procedure SetSeatedPlayer(Player: Shortint); override;
     function TerrainVisible(X, Y, L: Shortint; Radius: Integer): Boolean;
     function Visible(X, Y, L: Shortint; Radius: Integer): Boolean;
     function WatchingTerrain(X, Y, L: Shortint; Radius: Integer): Boolean;
@@ -397,7 +397,7 @@
     procedure UnlockGameOverEvent;
     procedure LockGameOverEvent;
     procedure GameOver(Player: Shortint; Status: TGameOverStatus);
-    procedure VerifyAddOnPacks;  { draft }
+    procedure VerifyAddOnPacks;  { signature guessed }
     function ValidateMap(Messages: TStrings): Boolean;
     procedure OnStreamError(Stream: TEStorageStream; const Message: string; var Handled: Boolean);
     procedure InitializeMapLevel(Level: Shortint);
@@ -407,49 +407,49 @@
     function VisibleForPlayer(X, Y, Level: Integer; Player: Shortint): Boolean;
     function FoggedForPlayer(X, Y, L: Integer; Player: Shortint): Boolean;
     procedure MouseMoved(Sender: TObject);
-    procedure UpdateCursor;  { draft }
+    procedure UpdateCursor;
     procedure ResetSeatedPlayerView;
     procedure Select(Sprite: THexagonSprite; Center: Boolean);
-    procedure PlayerChanged;  { draft }
+    procedure PlayerChanged;
     procedure TokenControlActivatedEvent(Sender: TObject);
     procedure SetupPlayerControl(Mode: TPlayMode; Connection: TPlayerConnectionType);
-    procedure ActivateMsg;  { draft }
+    procedure ActivateMsg;
     function Random(Range: Integer): Integer;
-    procedure GenerateNewTurnOrder;  { draft }
+    procedure GenerateNewTurnOrder;
     function EndTurn: Boolean;
     function CancelEndTurn: Boolean;
-    procedure LockUpdateVisibility;  { draft }
-    procedure UnLockUpdateVisibility;  { draft }
-    procedure UpdateVisibility;  { draft }
-    procedure ResetMapLevels;  { draft }
-    procedure ExecuteNegotiateMove(A1: Integer; A2: Integer; A3: Integer; A4: Integer; A5: Integer);  { draft }
-    procedure InitializeCombatMap(A1: TCombat; const FileName: string);
-    procedure ReleaseCombatMap;  { draft }
+    procedure LockUpdateVisibility;
+    procedure UnLockUpdateVisibility;
+    procedure UpdateVisibility;
+    procedure ResetMapLevels;
+    procedure ExecuteNegotiateMove(ArmyID, X, Y, L, MovePoints: Integer);  { signature guessed }
+    procedure InitializeCombatMap(Combat: TCombat; const FileName: string);
+    procedure ReleaseCombatMap;
     function CreateCombat(AClassID: Integer): TCombat;
     procedure ShowSeatedPlayerCallBack(Log: TEventLog);
-    procedure DestroyCombat;  { draft }
+    procedure DestroyCombat;
     procedure RetrieveBattleFieldInfo(X, Y, L, Radius: Integer; var Info: TBattleFieldInfo);
-    procedure TriggerRelationsChanged;  { draft }
-    procedure LockRelationsChanged;  { draft }
-    procedure UnlockRelationsChanged;  { draft }
-    procedure UpdateTurnTimeBeep;  { draft }
-    procedure ResetTurnTimer;  { draft }
+    procedure TriggerRelationsChanged;
+    procedure LockRelationsChanged;
+    procedure UnlockRelationsChanged;
+    procedure UpdateTurnTimeBeep;
+    procedure ResetTurnTimer;
     function GetTurnTimeLeft: Integer;
     function GetTurnTimerEnabled: Boolean;
-    procedure EnableTurnTimer;  { draft }
-    procedure DisableTurnTimer;  { draft }
-    procedure ZeroTurnTimer;  { draft }
+    procedure EnableTurnTimer;
+    procedure DisableTurnTimer;
+    procedure ZeroTurnTimer;
     procedure CenterOnLeader(Player: Shortint; Select: Boolean; Animate: Boolean);
     procedure PlaceTerrain(X, Y, L, TerrainType, OverlayType: Shortint);
-    procedure UpdateEffects;  { draft }
+    procedure UpdateEffects;
     function AddEffect(EffectType: TworldFXType): TWorldFXHS; { 557ED3A5 }
-    { conflict: FGameMode: Byte; }
-    { conflict: FTacticalCombatEnabled: Boolean; }
-    { conflict: FStreamMode: Byte; }
-    { conflict: FTacticalCombatAvailability: TTacticalCombatAvailability; }
-    { conflict: FPlayerControl: TPlayerControl; }
-    { conflict: FRandomSeed: Integer; }
-    { conflict: FTokenManager: TAoWTokenManager; }
+
+
+
+
+
+
+
     { TArmy.Destroy passes TArmy at 5578C1C9. }
-    { conflict: procedure GameOver(A1: Byte; A2: TGameOverStatus); }
+
   private FHashFit_h2NSPXYNX: THashFit; public property HashFit: THashFit read FHashFit_h2NSPXYNX; end; { Name suffix fitted to the export hash: the original declaration is not known. }

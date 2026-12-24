@@ -1,8 +1,8 @@
 unit AoWScenSetup;
 
-{ Draft declarations of AoWScenSetup, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWScenSetup, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -217,10 +217,10 @@ type
     procedure CloseSetup;
     procedure PickMap;
     published procedure ExitGameClick(Sender: TObject); public
-    { conflict: procedure ExitGameClick; }
+
     published procedure ChatEditReturn; public
     published procedure ScenSetupPnlUpdate; public
-    published procedure PickScenarioBtnClick; public  { draft }
+    published procedure PickScenarioBtnClick; public
     published procedure RacePlayerCBChange(Sender: TObject); public
     published procedure PreferredRaceCBChange; public
     published procedure StartBtnClick; public
@@ -532,7 +532,7 @@ begin
 end;
 
 procedure TScenSetup.ExitGameClick(Sender: TObject);
-{ conflict: procedure TScenSetup.ExitGameClick; }
+
 var I: Integer; Settings: TSetupSettings;
 begin
   try

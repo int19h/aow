@@ -1,6 +1,6 @@
 unit EHeroRes;
 
-{ EHeroRes editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ EHeroRes editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 
@@ -89,7 +89,7 @@ begin Result := $20231; end;
 
 class procedure THeroResourceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  THeroResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+  THeroResourceEditForm.CreateForm(AEngine, TEResource(Obj), Done);
 end;
 
 

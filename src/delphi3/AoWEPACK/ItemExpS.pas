@@ -35,8 +35,8 @@ type THashFit = record end;
     procedure Deactivate; override;
     procedure NewDay; override;
     function GetExplored: Boolean; override;
-    procedure SetupCombat(A1: TCombat; A2: TArmyHS); override;
-    procedure ExecuteSearchDone(A1: TCombatType; A2: TCombatResult); override;
+    procedure SetupCombat(Combat: TCombat; Army: TArmyHS); override;
+    procedure ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult); override;
     procedure Generate; virtual; { +204 }
   private FHashFit_h0OTVSQSZ: THashFit; public property HashFit: THashFit read FHashFit_h0OTVSQSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -132,20 +132,20 @@ begin
   end;
 end;
 
-procedure TItemExplorationSite.SetupCombat(A1: TCombat; A2: TArmyHS);
+procedure TItemExplorationSite.SetupCombat(Combat: TCombat; Army: TArmyHS);
 begin
-  inherited SetupCombat(A1, A2);
-  A1.FItems := FItems;
+  inherited SetupCombat(Combat, Army);
+  Combat.FItems := FItems;
 end;
 
-procedure TItemExplorationSite.ExecuteSearchDone(A1: TCombatType; A2: TCombatResult);
+procedure TItemExplorationSite.ExecuteSearchDone(CombatType: TCombatType; CombatResult: TCombatResult);
 var
   Army: TArmyHS;
   Log: TItemExplorationSiteEventLog;
   I: Integer;
   Item: TItem;
 begin
-  if A2 in [crVictory, crNoDefenders] then
+  if CombatResult in [crVictory, crNoDefenders] then
   begin
     Army := TArmyHS(Owner.FindOwnedChild($20217));
     Log := TItemExplorationSiteEventLog.Create(nil);

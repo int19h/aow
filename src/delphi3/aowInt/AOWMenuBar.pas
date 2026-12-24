@@ -13,7 +13,7 @@ uses
 type THashFit = record end;
   { AOWMenuBar.TAOWMenuBar (instance size 308). Fields: +$114 FItems, +$118 FSelected (-1 for
     none), +$11C FILButton, +$120 FLastSelected, +$124 FILIndexUp, +$128 FILIndexDown, +$12C
-    FMenus (the TAOWMenu objects whose OwnerMenuBar is this bar), +$130 F130 (only cleared and
+    FMenus (the TAOWMenu objects whose OwnerMenuBar is this bar), +$130 FIgnoreClickOnLastSelected (only cleared and
     tested: a click on the item last selected then does nothing).
     VMT (new): SetILButton, SetILUIndex, SetILDIndex }
   TAOWMenuBar = class(TAOWControl)
@@ -25,7 +25,7 @@ type THashFit = record end;
     FILIndexUp: Integer;
     FILIndexDown: Integer;
     FMenus: TList;
-    F130: Boolean;
+    FIgnoreClickOnLastSelected: Boolean;
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure Validate; override;
@@ -224,7 +224,7 @@ begin
           FOnChange(Self);
         FDrawn := False;
       end
-      else if not F130 or (I > -1) and (I <> FLastSelected) then
+      else if not FIgnoreClickOnLastSelected or (I > -1) and (I <> FLastSelected) then
       begin
         FSelected := I;
         FLastSelected := I;
@@ -245,7 +245,7 @@ begin
     FSelected := -1;
     FDrawn := False;
   end;
-  F130 := False;
+  FIgnoreClickOnLastSelected := False;
 end;
 
 procedure TAOWMenuBar.CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

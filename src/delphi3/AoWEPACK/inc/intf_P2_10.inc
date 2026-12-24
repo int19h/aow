@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
 
 function TranslateRStr(const S: string): string;
 function HitRole(AttackDefense: Integer): Boolean;
@@ -24,30 +24,30 @@ function MoveArmy(Army: TArmyHS; Selection: Byte; Path: TMovepath): Boolean;
 function MoveArmyXYL(Army: TArmyHS; Selection: Byte; X, Y, L: Shortint; Force: Boolean): Boolean;
 function MoveArmyXYLEx(Player: Shortint; Army: TArmyHS; Selection: Byte; X, Y, L: Shortint; Action: TMoveAction; Force: Boolean): TMoveArmyTE;
 function Format(const S: string; const Args: array of const): string;
-{ conflict: function Format(const Fmt: string; const Args: array of const): string; }
+
 function FmtTurnsStr(Turns: Integer): string;
 function FmtTurnsLeftStr(Turns: Integer): string;
 function FmtDaysStr(Days: Integer): string;
 function FmtDaysLeftStr(Days: Integer): string;
-function HitPointsToHitPcnt(A1, A2: Shortint): Integer;
+function HitPointsToHitPcnt(HitPoints, Hits: Shortint): Integer;
 procedure ShowHitPcnt(X, Y: Integer; const Surface: TSurfaceDesc; Percent: Integer);
 procedure ShowDamageIcon(X, Y: Integer; const Surface: TSurfaceDesc; Damage: Integer; DamageType: TDamageType);
 function ShowDamageEffects(DamageTypes: TDamageTypes; X, Y, Frame: Integer; const Surface: TSurfaceDesc): Boolean;
-function DamageEffectsAnimationFrames(A1: TDamageTypes): Integer;
+function DamageEffectsAnimationFrames(DamageTypes: TDamageTypes): Integer;
 function StatusToStatusValue(Status: TStatus): Integer;
 function StatusValueToStatus(Value: Integer): TStatus;
 function MoraleToMoraleValue(Value: TMorale): Integer;
 function MoraleValueToMorale(Value: Integer): TMorale; { AL result; 5575AD73. }
 function dAlignmentsToStatus(A, B: TAlignments): TStatus;
-function DamageTypesToDamageType(A1: TDamageTypes): TDamageType;
+function DamageTypesToDamageType(DamageTypes: TDamageTypes): TDamageType;
 function dAlignmentToStatus(A, B: TAlignment): TStatus;
 function AlsToInt(Alignments: TAlignments): Integer;
 function IntToAls(Value: Integer): TAlignments;
 function Land(Terrain: Shortint): Boolean;
 function MoveTypesToInt(Types: TMoveTypes): Integer;
-{ conflict: function MoveTypesToInt(MoveTypes: TMoveTypes): Integer; }
+
 function IntToMoveTypes(Value: Integer): TMoveTypes;
-function CombatRangeToCombatMode(A1: TCombatRange): TCombatMode;
+function CombatRangeToCombatMode(Range: TCombatRange): TCombatMode;
 function PlaceRandomUnits(X, Y, L: Integer; Player: Shortint; Units: TUnitIndexList; Level, Value: Integer; Types: TUnitTypes): Integer;
 function FillWithRandomUnits(Indexes: TUnitIndexList; Units: TUnitList; Level, Value: Integer; Types: TUnitTypes): Integer;
 function FillWithRandomUnitIndexes(Indexes, Units: TUnitIndexList; Level, Value: Integer; Types: TUnitTypes): Integer;
@@ -60,10 +60,10 @@ function AlignmentToIR(Alignment: TAlignment): Shortint;
 function IRtoAlignment(Relation: Shortint): TAlignment;
 function DiplomaticRelation(Player, IndependentRelation, OtherPlayer, OtherIndependentRelation: Shortint): TDiplomaticRelation;
 function ValidAttackRelation(Player, IndependentRelation, TargetPlayer, TargetRace: Shortint): Boolean;
-{ conflict: function ValidAttackRelation(Player, IndependentRelation, TargetPlayer: Shortint; Mode: Boolean): Boolean; }
+
 function GetUnitIndexAIPriority(UnitIndex: Integer; Player: Shortint; Relation: Shortint): Integer;
 function UnitsToIndependentRelation(Units: TUnitList; DefaultRelation: Shortint): Shortint;
-procedure DegreesRadToCo(A1: Integer; A2: Integer; var A3: Integer; var A4: Integer);
+procedure DegreesRadToCo(Degrees, Radius: Integer; var X, Y: Integer);
 function Encode(Text: string; Mode: Byte): string;
 procedure SetupBattleFieldInfo(var Info: TBattleFieldInfo; Player, Relation: Shortint; Requests: TBattleFieldInfoRequests; DamageTypes: TDamageTypes);
 type TStrengthInfo_HashFit_h0KJSPZQP = array[TDamageType] of Integer; TStrengthInfo = TStrengthInfo_HashFit_h0KJSPZQP; { Name suffix fitted to the export hash: the original declaration is not known. } function StrengthInfoMax(const Strengths: TStrengthInfo): Integer;
@@ -73,9 +73,9 @@ function GetMovepathBattleFieldStrength(Player, IndependentRelation: Shortint; M
 function GetBattleFieldStrengthAdvantage(Location: TXYL; Player, Relation: Shortint; Units: TUnitList; FriendlyRadius, EnemyRadius: Integer; DamageTypes: TDamageTypes): Integer;
 function IgnitionChance(MapField: TAoWMapField): Integer; { 55762E4D }
 function CreateEnhancementAbility(ID: Integer; const Name: string; SelectionTypes: TAbilitySelectionTypes): TEnhancementAbility;
-function MeleeDamageTypes(A1: TCombatObject): TDamageTypes;
-function StrikeDV(A1, A2: TCombatObject): Integer;
-function CreateStrikeCA(A1, A2: TCombatObject; A3: Boolean): TStrikeCA;
+function MeleeDamageTypes(Source: TCombatObject): TDamageTypes;
+function StrikeDV(Source, Target: TCombatObject): Integer;
+function CreateStrikeCA(Source, Target: TCombatObject; Defensive: Boolean): TStrikeCA;
 procedure Register;
 function ValidateAoWEngine: Boolean;
 

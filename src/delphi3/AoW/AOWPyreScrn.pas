@@ -1,8 +1,8 @@
 unit AOWPyreScrn;
 
-{ Draft declarations of AOWPyreScrn, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AOWPyreScrn, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -23,16 +23,16 @@ type
     PyreAnimation: TaowUserDrawBox; { +0050 }
     public
     FAnimation: TObject; FSavedSongStatus: TSongStatus; FDone: TExecuteDoneEvent; { $54, $58, $5C; 004293AC }
-    { conflict: FFire: TSample; FSongStatus: TSongStatus; }
+
     FGameOverEvent: TGameOverEventLog; { $64 }
     FAnimationFrame: Integer; { $68 }
     procedure ClearFire;
     procedure FinishScreen;
     procedure ShowGameOver(Event: TGameOverEventLog; Done: TExecuteDoneEvent);
-    published procedure DeadPnlUpdate; public  { draft }
+    published procedure DeadPnlUpdate; public  { signature guessed }
     published procedure DeadPnlMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure LeaderFaceFrPreDraw(Sender: TObject; SD: TSurfaceDesc); public
-    published procedure PyreAnimationUpdate; public  { draft }
+    published procedure PyreAnimationUpdate; public
     published procedure PyreAnimationDraw(Sender: TObject; SD: TSurfaceDesc); public
     published procedure DeadPnlKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;

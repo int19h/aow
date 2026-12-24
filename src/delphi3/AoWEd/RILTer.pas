@@ -1,7 +1,7 @@
 unit RILTer;
 
-{ Draft declarations of RILTer, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ RILTer, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   The $308 inherited resource supplies terrain and overlay markers. }
 
 {$R+,Q+}
@@ -20,10 +20,10 @@ type
   TILTerrainResourceEditForm = class(TMultiHexResourceEditForm)
   published
   public
-    procedure vmt84; override;
+    procedure EnableComplex; override;
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
-    procedure vmt98(const SD: TSurfaceDesc); override;
-    function vmt9C(A1: Integer): Boolean; override;
+    procedure ShowTerrainNames(const SD: TSurfaceDesc); override;
+    function ToggleHexagon(Hexagon: Integer): Boolean; override;
   end;
 
   { TILTerrainResourceEditor (instance size 8, VMT 00406EB4) }
@@ -58,13 +58,13 @@ begin
 end;
 
 
-procedure TILTerrainResourceEditForm.vmt84;
+procedure TILTerrainResourceEditForm.EnableComplex;
 begin
-  inherited vmt84;
+  inherited EnableComplex;
 end;
 
 
-procedure TILTerrainResourceEditForm.vmt98(const SD: TSurfaceDesc);
+procedure TILTerrainResourceEditForm.ShowTerrainNames(const SD: TSurfaceDesc);
 var
   I: Integer;
   Overlay: Shortint;
@@ -85,21 +85,21 @@ begin
 end;
 
 
-function TILTerrainResourceEditForm.vmt9C(A1: Integer): Boolean;
+function TILTerrainResourceEditForm.ToggleHexagon(Hexagon: Integer): Boolean;
 var R: TMultiHexMOR;
 begin
   R := TMultiHexMOR(FResource);
-  if (R.TerrainList.Terrain[A1] = -2) or
-     (R.TerrainList.Terrain[A1] <> TerrainComboBox.ItemIndex - 1) or
-     (R.TerrainList.Overlay[A1] <> OverlayComboBox.TerrainType) then
+  if (R.TerrainList.Terrain[Hexagon] = -2) or
+     (R.TerrainList.Terrain[Hexagon] <> TerrainComboBox.ItemIndex - 1) or
+     (R.TerrainList.Overlay[Hexagon] <> OverlayComboBox.TerrainType) then
   begin
-    R.TerrainList.Terrain[A1] := TerrainComboBox.ItemIndex - 1;
-    R.TerrainList.Overlay[A1] := OverlayComboBox.TerrainType;
+    R.TerrainList.Terrain[Hexagon] := TerrainComboBox.ItemIndex - 1;
+    R.TerrainList.Overlay[Hexagon] := OverlayComboBox.TerrainType;
   end
   else
   begin
-    R.TerrainList.Terrain[A1] := -2;
-    R.TerrainList.Overlay[A1] := -2;
+    R.TerrainList.Terrain[Hexagon] := -2;
+    R.TerrainList.Overlay[Hexagon] := -2;
   end;
   Result := True;
 end;

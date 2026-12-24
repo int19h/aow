@@ -144,7 +144,7 @@ type THashFit = record end;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
   public
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   end;
 
   { TStormSpell (instance size 60, VMT 557CBF48): $34 targeting storm, $38 caster. }
@@ -153,10 +153,10 @@ type THashFit = record end;
     FTargetStorm: TStorm; { $34 }
     FSource: TAbstractUnit; { $38 }
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
     function CreateStorm: TStorm; virtual; abstract; { +09C }
     function ExecuteStormSpell(Source: TAbstractUnit; X, Y, L: Shortint): Boolean; virtual; { +0A0 }
     function AICastSpellPriority(Source: TAbstractUnit): Integer; virtual; { +0A4 }
@@ -750,14 +750,14 @@ begin
   Stream.rwByte(Byte(FL), 22);
 end;
 
-function TStormSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TStormSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
-  if A2 = 0 then
+  inherited Process(Source, ExecuteCount);
+  if ExecuteCount = 0 then
   begin
     FStorm := TStormSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).CreateStorm;
-    FStorm.InitializeStorm(A1.FPlayer, FX, FY, FL);
-    AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+    FStorm.InitializeStorm(Source.FPlayer, FX, FY, FL);
+    AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
   end;
   if not FStorm.UpdateStorm then
   begin
@@ -816,33 +816,33 @@ begin
   end;
 end;
 
-function TStormSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TStormSpell.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
   if Result then
   begin
-    A1.GetLocation(X, Y, L);
+    Source.GetLocation(X, Y, L);
     if L <> 0 then
     begin
       Result := False;
-      A2 := TranslateRStr(CannotCastSpellInUndergoundRStr);
+      MessageText := TranslateRStr(CannotCastSpellInUndergoundRStr);
     end;
   end;
 end;
 
-function TStormSpell.Activate(A1: TAbstractUnit): Boolean;
+function TStormSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   X, Y, L: Shortint;
   Reason: string;
   Selection: TTargetSelectionControl;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) then
   begin
-    FSource := A1;
-    A1.GetLocation(X, Y, L);
+    FSource := Source;
+    Source.GetLocation(X, Y, L);
     Selection := AoWHSMap.FTargetSelection;
     FTargetStorm := CreateStorm;
     Selection.Initialize(Self);
@@ -895,25 +895,25 @@ begin
   else Result := -1;
 end;
 
-procedure TStormSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
+procedure TStormSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList);
 var
   Priority: Integer;
   Action: TAICastSpellAction;
 begin
-  if AIRequestCastSpellExpense(A1, FBaseManaCost, 0, 0) then
+  if AIRequestCastSpellExpense(Source, FBaseManaCost, 0, 0) then
   begin
-    Priority := AICastSpellPriority(A1);
+    Priority := AICastSpellPriority(Source);
     if Priority <> -1 then
     begin
       Action := CreateCastSpellAction;
-      SetupCastSpellAction(A1, Action);
+      SetupCastSpellAction(Source, Action);
       Action.FPriority := Priority;
-      Action.SetOwner(A2);
+      Action.SetOwner(Actions);
     end;
   end;
 end;
 
-function TStormSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+function TStormSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Target: TXYL;
@@ -921,24 +921,24 @@ var
   Storm: TStorm;
   Info: TStormDamageInfo;
 begin
-  if AICastSpellPriority(A1) <> -1 then
+  if AICastSpellPriority(Source) <> -1 then
   begin
-    AICastSpellExpenseMade(A1, FBaseManaCost, FManaUpkeep, 0);
-    if THero(A1).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
+    AICastSpellExpenseMade(Source, FBaseManaCost, FManaUpkeep, 0);
+    if THero(Source).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
     begin
-      A1.GetLocation(X, Y, L);
+      Source.GetLocation(X, Y, L);
       Storm := CreateStorm;
-      if Storm.GetBestTarget(A1.FPlayer, X, Y, L, 12, Target, Info) then
+      if Storm.GetBestTarget(Source.FPlayer, X, Y, L, 12, Target, Info) then
       begin
-        ExecuteStormSpell(A1, Target.X, Target.Y, Target.L);
+        ExecuteStormSpell(Source, Target.X, Target.Y, Target.L);
         Result := True;
       end
       else Result := False;
       Storm.Free;
     end
-    else if THero(A1).FCastingSpellID <> FSpellID then
+    else if THero(Source).FCastingSpellID <> FSpellID then
     begin
-      THero(A1).ExecuteStartCasting(FSpellID);
+      THero(Source).ExecuteStartCasting(FSpellID);
       Result := True;
     end
     else Result := True;

@@ -25,7 +25,7 @@ RULES = [
      'low confidence: spells 17/56 feed a unit enchantment; the only Byte at $3C among TSpell descendants used for units is TUnitSpell.FUnitDispelResistance'),
     ('AoWEPACK/inc/Unit.PAS', r'^TUnitEnchantmentAbilityData\(P2AbilityData\(Self, *126\)\)\.FEnchantment$', 'TCosmeticSurgeryEnchantment',
      'ability 126 is cosmetic surgery; the only TUnitEnchantment descendant with a field at $20 is TCosmeticSurgeryEnchantment.FFaceIndex'),
-    ('AoWEPACK/GlobalTargetSpells.pas', r'^A1$', 'TAoWEngine',
+    ('AoWEPACK/GlobalTargetSpells.pas', r'^AEngine$', 'TAoWEngine',
      'RegisterGlobalTargetSpells receives AoWE.AoWEngine (AoWEReg.pas:71); TAoWEngine.FGameSet at $64 is the TAoWHSSet the view reads'),
     ('AoWEPACK/GlobalTargetSpells.pas', r'^(Sender|Target)$', 'TTargetSelectionControl',
      'OnTargetSelectionChange is registered on TTargetSelectionControl change events; the view comment names TTargetSelectionControl'),

@@ -1,8 +1,8 @@
 unit AoWArenaDlg;
 
-{ Draft declarations of AoWArenaDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWArenaDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -48,14 +48,14 @@ type
     FOnClose: TExecuteDoneEvent; { $AC }
     procedure DrawUnit(Index, X, Y: Integer; var SD: TSurfaceDesc);
     procedure ClearEvent;
-    published procedure SelectBtnClick; public  { draft }
-    published procedure CloseClick; public  { draft }
+    published procedure SelectBtnClick; public
+    published procedure CloseClick; public
     published procedure U1Change(Sender: TObject); public
     published procedure U1PreDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
-    published procedure DlgHide; public  { draft }
+    published procedure DlgHide; public
     published procedure MapViewDraw(Sender: TAoWComponent; SD: TSurfaceDesc); public
-    published procedure MapViewUpdate; public  { draft }
-    published procedure DlgDrawBack; public  { draft }
+    published procedure MapViewUpdate; public
+    published procedure DlgDrawBack; public  { signature guessed }
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

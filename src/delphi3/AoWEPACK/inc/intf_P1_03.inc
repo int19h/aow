@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TRace: size $18; $08 race, $0C defaults, $10 player relations, $14 enabled. }
   TRace = class(TEObject)
   public
@@ -163,7 +163,7 @@
     FStatus: TPBEMPlayerStatus; { $08 }
     F_PBEMPlayerSettings_09: array[0..2] of Byte;
     FEmailGame: TEmailGame; { $0C }
-    { conflict: FGame: TEmailGame; }
+
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -192,7 +192,7 @@
     FProductionControls: TProductionControlList;  { $24 }
     FArmies: TArmyList; { $28 }
     FSingleProcessCycle: Boolean; { $2C }
-    { conflict: FEndTurn: Boolean; }
+
     FViewX: Byte; { $2D }
     FViewY: Byte; { $2E }
     FViewL: Byte; { $2F }
@@ -211,21 +211,21 @@
     FMagicControl: TPlayerMagicControl;  { $54 }
     FLeaderSetup: TLeader; { $58 }
     FDay: Integer;  { $5C; 55785754 }
-    { conflict: FTurnNumber: Integer; }
+
     FStatistics: TPlayerStatistics; { $60 }
     FIncomeSources: TIncomeSourceList; { $64 }
     FKnownStructures: TPlayerStructureList; { $68 }
     FBaseHeroJoinLevel: Integer; { $6C }
     FLastHeroJoinDay: Integer; { $70 }
     FEmergingHeroID: Integer; { $74 }
-    { conflict: FHeroEmergeID: Integer; }
+
     FLastHeroEmergeDay: Integer; { $78 }
     FHighestHeroLevel: Integer; { $7C }
     FHeroes: THeroList; { $80 }
     FAIGroups: TAIGroupList; { $84 }
     FAIControl: TAIPlayerControl; { $88 }
     FAIBudget: TAIBudgetManager; { $8C }
-    { conflict: FBudgetManager: TAIBudgetManager; }
+
     FDiplomaticActions: TDiplomaticActionList; { $90 }
     FAIValidAttackPlayers: TBitList; { $94 }
     FFirstDaySeen: TIntegerList; { $98 }
@@ -236,18 +236,18 @@
     FPlayerIndex: Shortint; { $A6 }
     FPlayerType: TPlayerType;  { $A7 }
     FBehavior: TPlayerBehavior; { $A8 }
-    { conflict: FConnectionType: TPlayerConnectionType; }
+
     FParticipating: Boolean; { $A9 }
     F_Player_AA: array[0..1] of Byte;
     FInitialGold: Integer; { $AC }
-    { conflict: FGold: Integer; }
+
     FBaseIncome: Integer; { $B0 }
     FBaseHeroJoinDay: Integer; { $B4 }
     FHeroJoinDay: Integer; { $B8 }
     FSettings: string; { $BC }
     FDescription: string; { $C0 }
     FGems: Integer; { $C4 }
-    { conflict: FGems: Integer; $C4, read at $557A7E18 }
+
     FArmyUpkeep: Integer; { $C8 }
     FMagicUpkeep: Integer; { $CC }
     FIncome: Integer;  { $D0 }
@@ -319,18 +319,18 @@
   TPlayerList = class(TEControlStyleNode)
   public
     FActivePlayers: TByteList; { $10 }
-    F_PlayerList_14: Integer;
-    FLocalPlayers: TByteList; { $18 }
-    { conflict: FLocalPlayers: TByteList; $14 }
-    { conflict: FHumanPlayers: TByteList; }
-    { conflict: FActivePlayers: TIntegerList; }
+    FLocalControlledPlayers: Integer;
+    FHumanPlayers: TByteList; { $18 }
+
+
+
     FLocalHumanPlayers: TByteList; { $1C }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure Assign(Source: Engine.TEObject; AEngine: Engine.TEngine); override;
     function GetDiplomaticRelationCount(Player: Shortint; Relations: TDiplomaticRelations): Integer;
     function GetDiplomaticRelation(Player, OtherPlayer: Shortint): TDiplomaticRelation;
-    { conflict: function GetDiplomaticRelation(Source, Target: Shortint): TDiplomaticRelation; }
+
     procedure SetDiplomaticRelation(Player, OtherPlayer: Shortint; Relation: TDiplomaticRelation);
     function GetActivePlayers: Integer;
     procedure Update;
@@ -359,13 +359,13 @@
   TAoWMapField = class(TMapField)
   public
     FFieldFlags: Integer;  { $18 }
-    { conflict: FMapFlags: Word; }
+
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     procedure UpdateMapField; override;
     function GetExplored(Player: Integer): Boolean;
     procedure SetExplored(Player: Integer; Value: Boolean);
-    { conflict: procedure SetExplored(Player: Integer; Explored: LongBool); }
+
     procedure FogChanged;
     procedure SetFogCount(Value: Byte);
     function GetPlayer: Shortint;
@@ -378,9 +378,9 @@
     function GetMoveAction(Player: Shortint): TMoveAction;
     function GetIndependentRelation: Byte;
     function GetDefensePriority: Byte;
-    { conflict: function GetDefensePriority: TDefensePriority; }
+
     procedure GetDefenseRequirements(Player: Shortint; var Requirements: TDefenseRequirements);
-    { conflict: procedure GetDefenseRequirements(Player: Shortint; var Requirements); }
+
     function GetWallType: TWallType;
     function GetArmyHS: TArmyHS;
     procedure RestoreTerrain;

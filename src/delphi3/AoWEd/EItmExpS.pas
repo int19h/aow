@@ -1,7 +1,7 @@
 unit EItmExpS;
 
-{ Draft declarations of EItmExpS, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EItmExpS, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TItemExplorationSiteEditForm $268 bytes, inherited $20C FMapObject. }
 
 {$R-,Q+}
@@ -63,7 +63,7 @@ end;
 
 class procedure TItemExplorationSiteEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TItemExplorationSiteEditForm.vmt90(Obj, Done);
+  TItemExplorationSiteEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TItemExplorationSiteEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

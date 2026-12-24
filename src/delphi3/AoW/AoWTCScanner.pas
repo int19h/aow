@@ -1,8 +1,8 @@
 unit AoWTCScanner;
 
-{ Draft declarations of AoWTCScanner, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWTCScanner, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -25,9 +25,9 @@ type
     SMinIcon: TAOWButton; { +0058 }
     Translator: TIvTranslator; { +005C }
     public
-    published procedure ScannerChangeTileBox; public  { draft }
-    published procedure TCScannerWinDrag; public  { draft }
-    published procedure SMinIconClick; public  { draft }
+    published procedure ScannerChangeTileBox; public
+    published procedure TCScannerWinDrag; public
+    published procedure SMinIconClick; public
   end;
 
 

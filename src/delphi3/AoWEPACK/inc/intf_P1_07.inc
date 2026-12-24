@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TFaceResource (instance size 44, VMT 557102F0) }
   TFaceResource = class(TEResource)
   public

@@ -141,7 +141,7 @@ implementation
 
 uses AGCPlugins;
 function TAbstractBehaviorAG.CooperateWithGroup(Group: TAIGroup; Target: TAIGroupControlTarget): Boolean;
-{ conflict: function TAbstractBehaviorAG.CooperateWithGroup(Group: TAIGroup): Boolean; }
+
 begin
   Result := inherited CooperateWithGroup(Group, Target);
   Result := Result or (Group.Behavior = gbFortify);

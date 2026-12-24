@@ -1,8 +1,8 @@
 unit FastCombatWin;
 
-{ Draft declarations of FastCombatWin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ FastCombatWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -97,18 +97,18 @@ type
     procedure SetPhase(Phase: Byte);
     published procedure FastCombatWindowCreate; public
     published procedure FastCombatWindowDestroy; public
-    published procedure CloseButClick; public  { draft }
+    published procedure CloseButClick; public
     published procedure FCWinDrawSurface(Sender: TObject; Surface: TSurface; Left, Top: Integer); public
     published procedure FCWinUpdate(Sender: TObject); public
-    published procedure InitialViewClick; public  { draft }
-    published procedure FinalViewClick; public  { draft }
-    published procedure PauseBtnClick; public  { draft }
-    published procedure PlayBtnClick; public  { draft }
-    published procedure SequencePositionSldChange; public  { draft }
-    published procedure SequenceSpeedSldChange; public  { draft }
+    published procedure InitialViewClick; public
+    published procedure FinalViewClick; public
+    published procedure PauseBtnClick; public
+    published procedure PlayBtnClick; public
+    published procedure SequencePositionSldChange; public
+    published procedure SequenceSpeedSldChange; public
     published procedure LShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure RShieldUserDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
-    published procedure FCWinHide; public  { draft }
+    published procedure FCWinHide; public
     published procedure FCWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 
@@ -328,7 +328,7 @@ begin
     for I := 0 to 7 do
       if Combat.FCombatData.FParties.GetParty(I) <> nil then
         if Combat.FCombatData.FParties.GetParty(I).FArmy.GetCount = 0 then
-          if not (FViewer.FLogbook.FFinalData.F_CombatData_30 in [2, 7, 8]) then
+          if not (FViewer.FLogbook.FFinalData.FCombatResult in [2, 7, 8]) then
           begin
             Glow := FPhaseFrame div 2;
             Glow := Abs((Glow + 7) mod 15 - 7);

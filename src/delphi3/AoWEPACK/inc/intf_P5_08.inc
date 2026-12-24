@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TAoWMapCampaignSettings (instance size 28, VMT 55723A60).
     $08 allied victory; $09 padding; $0C points; $10 gold; $14 mana; $18 next scenario. }
   TAoWMapCampaignSettings = class(TEObject)
@@ -95,7 +95,7 @@
     FScenarios: TAoWCampaignScenarioList; { $10 }
     FCompletedScenarios: TIntegerList; { $14 }
     FRaceHistory: TByteList; { $18 }
-    { conflict: FRaces: TByteList; }
+
     FScenarioStarted: Boolean; { $1C }
     F_AoWCampaign_1D: array[0..2] of Byte;
     FTransferSettings: TAoWCampaignTransferSettings; { $20 }
@@ -199,8 +199,8 @@
     function GetMiddleIcon: Integer; override;
     function GetRightIcon: Integer; override;
     function GetVisible: Boolean; override;
-    procedure PlayLoggedSFX(A1: TEventLogbook); override;
-    procedure NotifyLogged(A1: TEventLogbook); override;
+    procedure PlayLoggedSFX(Logbook: TEventLogbook); override;
+    procedure NotifyLogged(Logbook: TEventLogbook); override;
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; override;
     procedure SetDiplomaticAction(Action: TDiplomaticAction);
   end;

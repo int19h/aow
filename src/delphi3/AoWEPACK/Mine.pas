@@ -1,7 +1,7 @@
 unit Mine;
 
-{ Mine of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Mine of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -45,7 +45,7 @@ type THashFit = record end;
     function ResourceUserClassID: Integer; override;
   end;
 
-function MineIncome(Player: Shortint): Integer;  { draft }
+function MineIncome(Player: Shortint): Integer;
 procedure RegisterMine(AEngine: TEngine);
 
 implementation

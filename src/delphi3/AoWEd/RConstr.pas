@@ -43,8 +43,8 @@ type
     procedure FormHide(Sender: TObject);
   public
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
-    procedure vmt98(const SD: TSurfaceDesc); override;
-    function vmt9C(Hexagon: Integer): Boolean; override;
+    procedure ShowTerrainNames(const SD: TSurfaceDesc); override;
+    function ToggleHexagon(Hexagon: Integer): Boolean; override;
   end;
 
   { TConstructionResourceEditor (instance size 8, VMT 00408DFC) }
@@ -92,7 +92,7 @@ begin
   RazeDefendersGrid.SetUnitIndexList(TStructureResource(FResource).FDefenders.FUnits);
 end;
 
-procedure TConstructionResourceEditForm.vmt98(const SD: TSurfaceDesc);
+procedure TConstructionResourceEditForm.ShowTerrainNames(const SD: TSurfaceDesc);
 var I: Integer; OverlayType: Shortint; Text: string;
 begin
   for I := FResource.TerrainList.Count - 1 downto 0 do
@@ -106,7 +106,7 @@ begin
     end;
 end;
 
-function TConstructionResourceEditForm.vmt9C(Hexagon: Integer): Boolean;
+function TConstructionResourceEditForm.ToggleHexagon(Hexagon: Integer): Boolean;
 var Resource: TMultiHexMOR;
 begin
   Resource := TMultiHexMOR(FResource);

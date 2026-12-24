@@ -1,8 +1,8 @@
 unit AoWCastUnitSpellDlg;
 
-{ Draft declarations of AoWCastUnitSpellDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWCastUnitSpellDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -60,15 +60,15 @@ type
     FCaster: TUnitSpellCaster; { $E0 }
     procedure ClearCaster; { 00432174 }
     procedure DrawUnit(Index, X, Y: Integer; var Surface: TSurfaceDesc); { 0043222C }
-    published procedure CastButClick; public  { draft }
-    published procedure CloseClick; public  { draft }
+    published procedure CastButClick; public
+    published procedure CloseClick; public
     published procedure U1Change(Sender: TAOWCheckBox); public
     published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
-    published procedure U1Draw; public  { draft }
+    published procedure U1Draw; public  { signature guessed }
     published procedure SpellFrPreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
-    published procedure DlgHide; public  { draft }
-    published procedure DlgUpdate; public  { draft }
+    published procedure DlgHide; public
+    published procedure DlgUpdate; public
   end;
 
 

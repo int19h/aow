@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   { Editor drop message, size $30: screen X/Y at $18/$1C, level at $20, result at $2C. }
   TItemDropMsg = record
     MsgID, Seq: Integer;
@@ -102,13 +102,13 @@
     function ExecuteUse(Hero: THero): Boolean; virtual; { $A4 }
     function GetLibraryItem: Boolean;
     function GetLibraryName: string;
-    procedure UpdateFromLibrary;  { draft }
-    procedure SetItemGFXIndex(A1: Integer);  { draft }
+    procedure UpdateFromLibrary;
+    procedure SetItemGFXIndex(Value: Integer);
     procedure SetItemType(Value: TItemType);
     function GetObtainValue: Integer;
     procedure Show(X, Y: Integer; const Surface: TSurfaceDesc); virtual; { $A8 }
-    procedure Activate; virtual;  { +0AC draft }
-    procedure Deactivate; virtual;  { +0B0 draft }
+    procedure Activate; virtual;  { +0AC }
+    procedure Deactivate; virtual;  { +0B0 }
     function PlaceOnMap(Map: TAbstractAoWHSMap; X, Y, L: Shortint): Boolean;
     procedure EditDropMsg(var Msg: TItemDropMsg);
   end;

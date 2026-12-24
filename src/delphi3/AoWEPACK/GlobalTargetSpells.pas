@@ -1,9 +1,9 @@
 unit GlobalTargetSpells;
 
-{ Draft declarations of GlobalTargetSpells, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  All class bodies and registration routines are recovered below. Local declaration
-  workarounds are marked needs; world state uses the shared AoWE globals. }
+{ GlobalTargetSpells, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
+  All class bodies and registration routines are recovered below. }
+
 
 interface
 
@@ -46,13 +46,13 @@ type THashFit = record end;
   private FHashFit_h8MOKORRQ: THashFit; public property HashFit: THashFit read FHashFit_h8MOKORRQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TGlobalTargetSpell (instance size 60, VMT 5579CC9C).
-    $34 FCasterID, $38 FCasterPlayer, $39 FAboveGroundOnly, $3A padding.
-    needs: CanActivate/Activate and the target predicates return Boolean.
-    Procedure declarations retained for shared TSpell and P7 overrides.
-    ShowTargetSelection variants: reordered locals, split/inline radius,
-    target with-scope, and inline map-field lookup. SetupTargetSelection
-    variants: explicit class local, repeated casts, class with-scope,
-    record fields, record with-scope and reversed coordinate local order. }
+    $34 FCasterID, $38 FCasterPlayer, $39 FAboveGroundOnly, $3A padding. }
+
+
+
+
+
+
   TGlobalTargetSpell = class(TSpell)
   public
     FCasterID: Integer;
@@ -60,15 +60,15 @@ type THashFit = record end;
     FAboveGroundOnly: Boolean;
     F_GlobalTargetSpell_3A: array[0..1] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
     procedure ShowTargetSelection(Target: TTargetSelectionControl; HN, Xs, Ys: Integer; const SurfaceDesc: TSurfaceDesc); virtual;  { +09C }
     procedure OnTargetSelectionChange(Sender: TObject); virtual;  { +0A0 }
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); virtual;  { +0A4 }
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; virtual;  { +0A8  }
-    function ValidTargetSelection(A1: TTargetSelectionControl): Boolean; virtual;  { +0AC; 557A1808 }
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; virtual;  { +0B0  }
-    function ValidTargetMapF(A1: TMapField): Boolean; virtual;  { +0B4  }
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); virtual;  { +0A4 }
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; virtual;  { +0A8  }
+    function ValidTargetSelection(TargetSelection: TTargetSelectionControl): Boolean; virtual;  { +0AC; 557A1808 }
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; virtual;  { +0B0  }
+    function ValidTargetMapF(Field: TMapField): Boolean; virtual;  { +0B4  }
   private FHashFit_h1OPZVZSL: THashFit; public property HashFit: THashFit read FHashFit_h1OPZVZSL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFreezeWaterTE (instance size 36, VMT 5579CDE0) }
@@ -77,7 +77,7 @@ type THashFit = record end;
     procedure ChangeTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
     procedure TerrainChanged(MapF: TMapField; OriginalTerrainType, OriginalOverlayType: Shortint);
   protected
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -86,17 +86,17 @@ type THashFit = record end;
   TFreezeWater = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h4LYLRRJM: THashFit; public property HashFit: THashFit read FHashFit_h4LYLRRJM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFireBarrierTE (instance size 36, VMT 5579CFFC) }
   TFireBarrierTE = class(TGlobalTargetSpellTE)
   protected
-    procedure CreateFireBarrier; { draft }
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure CreateFireBarrier;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -105,17 +105,17 @@ type THashFit = record end;
   TFireBarrier = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h03YJRYMZ: THashFit; public property HashFit: THashFit read FHashFit_h03YJRYMZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLevelTerrainTE (instance size 36, VMT 5579D218) }
   TLevelTerrainTE = class(TGlobalTargetSpellTE)
   protected
-    procedure LevelTerrain; { draft }
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    procedure LevelTerrain;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -124,17 +124,17 @@ type THashFit = record end;
   TLevelTerrain = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h2JJSLVSZ: THashFit; public property HashFit: THashFit read FHashFit_h2JJSLVSZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRejuvenateTE (instance size 36, VMT 5579D434) }
   TRejuvenateTE = class(TGlobalTargetSpellTE)
   protected
     procedure RejuvenateTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -143,10 +143,10 @@ type THashFit = record end;
   TRejuvenate = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h2QXPWJSY: THashFit; public property HashFit: THashFit read FHashFit_h2QXPWJSY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWatcherEnchantment (instance size 40, VMT 5579D648): $24 FWatcher. }
@@ -188,17 +188,17 @@ type THashFit = record end;
     procedure Deactivate; override;
     procedure UpdateMapField(const Info: HSEngine.THSMapFieldInfo); override;
     procedure StartAnimation(X, Y, Layer: Shortint);
-    procedure StopAnimation;  { draft }
-    procedure UpdateExploration;  { draft }
-    procedure UpdateUnfog;  { draft }
+    procedure StopAnimation;
+    procedure UpdateExploration;
+    procedure UpdateUnfog;
     function VisibilityRange: Integer;
-    procedure UpdateVisibleForSeatedPlayer;  { draft }
+    procedure UpdateVisibleForSeatedPlayer;
   end;
 
   { TWatcherTE (instance size 36, VMT 5579D92C) }
   TWatcherTE = class(TGlobalTargetSpellTE)
   protected
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -206,8 +206,8 @@ type THashFit = record end;
   { TWatcher (instance size 60, VMT 5579DA04) }
   TWatcher = class(TGlobalTargetSpell)
   protected
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -220,10 +220,10 @@ type THashFit = record end;
     FAnimation: TAnimation;
     FArmyID: TArmyID;
   protected
-    function Validate(A1: TAbstractUnit): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -234,8 +234,8 @@ type THashFit = record end;
   { TTornado (instance size 60, VMT 5579DC10) }
   TTornado = class(TGlobalTargetSpell)
   protected
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
     function ValidWarpLocation(Army: TArmyHS; X, Y, Layer: Shortint): Boolean;
     function CalculateWarpLocation(Army: TArmyHS; Selection: Byte): Integer;
   public
@@ -250,10 +250,10 @@ type THashFit = record end;
     FAnimation: TAnimation;
     FArmyID: TArmyID;
   protected
-    function Validate(A1: TAbstractUnit): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -265,9 +265,9 @@ type THashFit = record end;
   TVortex = class(TGlobalTargetSpell)
   protected
     procedure ValidateTargetEvent(Target: TTargetSelectionControl; X,Y,Layer: Shortint; var Valid: Boolean);
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function ValidTargetSelection(A1: TTargetSelectionControl): Boolean; override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function ValidTargetSelection(TargetSelection: TTargetSelectionControl): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -280,7 +280,7 @@ type THashFit = record end;
     procedure ChangeTerrain(MapF: TMapField; var TerrainType, OverlayType: Shortint);
     procedure ShowAnimation(Animation: TAnimation; XhpSurf, YhpSurf: Integer;
       const SurfaceDesc: TSurfaceDesc);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -289,25 +289,25 @@ type THashFit = record end;
   THealingShowers = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h0ZMXRTVM: THashFit; public property HashFit: THashFit read FHashFit_h0ZMXRTVM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSmokeCloudSpell (instance size 60, VMT 5579E16C) }
   TSmokeCloudSpell = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h5PXSMZLO: THashFit; public property HashFit: THashFit read FHashFit_h5PXSMZLO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
-procedure RegisterGlobalTargetSpells(A1: TAoWEngine);
-procedure UnregisterGlobalTargetSpells(A1: TAoWEngine);  { draft }
+procedure RegisterGlobalTargetSpells(AEngine: TAoWEngine);
+procedure UnregisterGlobalTargetSpells(AEngine: TAoWEngine);
 
 implementation
 
@@ -336,8 +336,8 @@ type
   end;
 
 
-  { Typed call-only methods retain original argument evaluation order without
-    altering the foreign draft headers or their implementation signatures. }
+
+
   TSpellLocation = packed record
     X, Y, Layer: Shortint;
     Reserved: Byte;
@@ -366,14 +366,14 @@ procedure TGlobalTargetSpellTE.PlayDefaultEffects(X, Y, Layer: Shortint);
 var
   Animation: TImageSequenceAnimation;
 begin
-  { needs: TSpellControl.GetSpell(ID: Integer): TSpell; original calls at
-    $5579E2CE, $5579E301, $5579E344 consume EAX as the returned spell.
-    TSpell.$28 is TSFXLibrary; TSpell.$2C is TImageSequenceList. }
+
+
+
   if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).
     ImageSequences[0] <> nil then
   begin
     Animation := TImageSequenceAnimation.Create(nil);
-    { needs: TImageSequenceAnimation.SetImageSequence(Value: TImageSequence). }
+
     Animation.SetImageSequence(TImageSequenceList(
       TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).
       ImageSequences[0]);
@@ -412,24 +412,24 @@ begin
   end;
 end;
 
-function TGlobalTargetSpell.ValidTargetMapF(A1: TMapField): Boolean;
+function TGlobalTargetSpell.ValidTargetMapF(Field: TMapField): Boolean;
 begin
   Result := True;
 end;
 
-function TGlobalTargetSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TGlobalTargetSpell.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 begin
   if (AoWE.AoWHSMap.FExplorationEnabled) and
-    not TAoWMapField(A1).GetExplored(FCasterPlayer) then
+    not TAoWMapField(Field).GetExplored(FCasterPlayer) then
   begin
-    { needs: Boolean function declaration; preserve result for callers. }
+
     Result := False;
     Exit;
   end;
   Result := True;
 end;
 
-function TGlobalTargetSpell.ValidTargetSelection(A1: TTargetSelectionControl): Boolean;
+function TGlobalTargetSpell.ValidTargetSelection(TargetSelection: TTargetSelectionControl): Boolean;
 begin
   Result := True;
 end;
@@ -463,14 +463,14 @@ begin
   end;
 end;
 
-procedure TGlobalTargetSpell.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TGlobalTargetSpell.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var UnitX, UnitY, UnitLayer: Shortint;
 begin
-  with A2 do
+  with TargetSelection do
   begin
-    Initialize(A1);
+    Initialize(Source);
     FTargetMode := FTargetMode + [tmOwnerDraw, tmValidateDistance, tmExternalFloater];
-    A1.GetLocation(UnitX, UnitY, UnitLayer);
+    Source.GetLocation(UnitX, UnitY, UnitLayer);
     FSourceX := UnitX;
     FSourceY := UnitY;
     FSourceL := UnitLayer;
@@ -486,47 +486,47 @@ begin
   end;
 end;
 
-function TGlobalTargetSpell.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TGlobalTargetSpell.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 begin
   Result := False;
 end;
 
-function TGlobalTargetSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean;
+function TGlobalTargetSpell.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean;
 var
   X, Y, Layer: Shortint;
 begin
-  Result := inherited CanActivate(A1, A2);
+  Result := inherited CanActivate(Source, MessageText);
   if Result and FAboveGroundOnly then
   begin
-    A1.GetLocation(X, Y, Layer);
+    Source.GetLocation(X, Y, Layer);
     if Layer <> 0 then
     begin
       Result := False;
-      A2 := AoWE.TranslateRStr(CannotCastSpellInUndergoundRStr);
+      MessageText := AoWE.TranslateRStr(CannotCastSpellInUndergoundRStr);
     end;
   end;
 end;
 
-function TGlobalTargetSpell.Activate(A1: TAbstractUnit): Boolean;
+function TGlobalTargetSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   MessageText: string;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, MessageText) then
+  inherited Activate(Source);
+  if CanActivate(Source, MessageText) then
   begin
-    FCasterID := A1.FUnitID;
-    FCasterPlayer := Shortint(A1.FPlayer);
-    SetupTargetSelection(A1, TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection));
+    FCasterID := Source.FUnitID;
+    FCasterPlayer := Shortint(Source.FPlayer);
+    SetupTargetSelection(Source, TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection));
     TTargetSelectionControl(AoWE.AoWHSMap.FTargetSelection).Activate;
     Result := True;
   end
   else Result := False;
 end;
 
-{ needs: the following AoWE drafts return values at the original call sites.
-  The stack-argument shims discard their assembler EBP frame before tail calls. }
-{ needs: Animation.TTwinkleAnimation.Setup has TImageSequence/TTwinkleMode
-  arguments ($5579EA15-$5579EA1F); Animation is outside the interface exception. }
+
+
+
+
 class function TFreezeWaterTE.ClassID: Integer;
 begin Result := $21303; end;
 
@@ -568,12 +568,12 @@ begin
   end;
 end;
 
-function TFreezeWaterTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TFreezeWaterTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Twinkle: TTwinkleAnimation;
 begin
-  inherited Process(A1, A2);
-  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
+  inherited Process(Source, ExecuteCount);
+  AoWE.AoWHSMap.ValidateTerrainObservation(Source.FPlayer,
     FLocation.X, FLocation.Y,
     Byte(FLocation.L), 2);
   if AoWE.AoWHSMap.TerrainVisible(FLocation.X,
@@ -584,20 +584,20 @@ begin
     AoWE.AoWHSMap.PlaceHX(Twinkle, FLocation.X,
       FLocation.Y, FLocation.L);
   end;
-  { needs: TAbstractAoWHSMap.$A4 contains the seated player at byte $A5. }
-  if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+
+  if (AoWE.AoWHSMap.FSeatedPlayer = Source.FPlayer) or
     AoWE.AoWHSMap.WatchingTerrain(FLocation.X,
     FLocation.Y, Byte(FLocation.L), 2) then
     TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(10).FCastSounds).Play(0);
   AoWE.AoWHSMap.ChangeTerrainEx(nil, FLocation.X,
     FLocation.Y, FLocation.L, 1,
     ChangeTerrain, TerrainChanged);
-  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(A1),
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(Source),
     FEventMana);
   Result := False;
 end;
 
-{ needs: TArmyHS.VisibleForSeatedPlayer: Boolean; $5579EC2B tests AL. }
+
 constructor TFreezeWater.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -608,59 +608,59 @@ begin
   FMagicSphere := msWater;
 end;
 
-function TFreezeWater.ValidTargetMapF(A1: TMapField): Boolean;
+function TFreezeWater.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and
-    ((A1.TerrainType = 0) or (A1.TerrainType = 10)) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
+  Result := inherited ValidTargetMapF(Field) and
+    ((Field.TerrainType = 0) or (Field.TerrainType = 10)) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
   if Result then
-    Result := TAoWMapField(A1).GetArmyHS = nil;
+    Result := TAoWMapField(Field).GetArmyHS = nil;
 end;
 
-function TFreezeWater.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TFreezeWater.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   Army: TArmyHS;
 begin
-  Result := inherited ValidTargetSelectionMapF(A1) and
-    ((A1.TerrainType = 0) or (A1.TerrainType = 10)) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
+  Result := inherited ValidTargetSelectionMapF(Field) and
+    ((Field.TerrainType = 0) or (Field.TerrainType = 10)) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
   if Result then
   begin
-    Army := TAoWMapField(A1).GetArmyHS;
+    Army := TAoWMapField(Field).GetArmyHS;
     if Army <> nil then
       Result := not Army.VisibleForSeatedPlayer;
   end;
 end;
 
 
-procedure TFreezeWater.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TFreezeWater.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(2) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
-function TFreezeWater.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TFreezeWater.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TFreezeWaterTE;
 begin
   Event := TFreezeWaterTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
 
-{ needs: TFireControl.PlaceFire(X,Y,Layer:Integer; Create:Boolean): TFire,
-  result consumed at $5579EDC3; GetSource returns TAbstractUnit at $5579EDE2. }
+
+
 class function TFireBarrierTE.ClassID: Integer;
 begin Result := $21304; end;
 
@@ -696,12 +696,12 @@ begin
   end;
 end;
 
-function TFireBarrierTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TFireBarrierTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
+  inherited Process(Source, ExecuteCount);
   CreateFireBarrier;
   TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).
-    CastingDone(TAbstractUnit(A1), TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+    CastingDone(TAbstractUnit(Source), TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
 
@@ -715,50 +715,50 @@ begin
   FMagicSphere := msFire;
 end;
 
-function TFireBarrier.ValidTargetMapF(A1: TMapField): Boolean;
+function TFireBarrier.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and
-    not (A1.TerrainType in [0, 6, 10, 13]) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
-  if Result then Result := TAoWMapField(A1).GetArmyHS = nil;
+  Result := inherited ValidTargetMapF(Field) and
+    not (Field.TerrainType in [0, 6, 10, 13]) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
+  if Result then Result := TAoWMapField(Field).GetArmyHS = nil;
 end;
 
-function TFireBarrier.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TFireBarrier.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   Army: TArmyHS;
 begin
-  Result := inherited ValidTargetSelectionMapF(A1) and
-    not (A1.TerrainType in [0, 6, 10, 13]) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
+  Result := inherited ValidTargetSelectionMapF(Field) and
+    not (Field.TerrainType in [0, 6, 10, 13]) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
   if Result then
   begin
-    Army := TAoWMapField(A1).GetArmyHS;
+    Army := TAoWMapField(Field).GetArmyHS;
     if Army <> nil then Result := not Army.VisibleForSeatedPlayer;
   end;
 end;
 
-procedure TFireBarrier.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TFireBarrier.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(2) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
-function TFireBarrier.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TFireBarrier.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TFireBarrierTE;
 begin
   Event := TFireBarrierTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
@@ -792,12 +792,12 @@ begin
   end;
 end;
 
-function TLevelTerrainTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TLevelTerrainTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
+  inherited Process(Source, ExecuteCount);
   PlayDefaultEffects(FLocation.X, FLocation.Y, FLocation.L);
   LevelTerrain;
-  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(A1),
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(Source),
     TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
@@ -812,50 +812,50 @@ begin
   FMagicSphere := msEarth;
 end;
 
-function TLevelTerrain.ValidTargetMapF(A1: TMapField): Boolean;
+function TLevelTerrain.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and
-    not (A1.TerrainType in [0, 6, 8, 10, 13]) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
-  if Result then Result := TAoWMapField(A1).GetArmyHS = nil;
+  Result := inherited ValidTargetMapF(Field) and
+    not (Field.TerrainType in [0, 6, 8, 10, 13]) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
+  if Result then Result := TAoWMapField(Field).GetArmyHS = nil;
 end;
 
-function TLevelTerrain.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TLevelTerrain.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   Army: TArmyHS;
 begin
-  Result := inherited ValidTargetSelectionMapF(A1) and
-    not (A1.TerrainType in [0, 6, 8, 10, 13]) and
-    (A1.FindNoneTransparentHS(TStructure) = nil);
+  Result := inherited ValidTargetSelectionMapF(Field) and
+    not (Field.TerrainType in [0, 6, 8, 10, 13]) and
+    (Field.FindNoneTransparentHS(TStructure) = nil);
   if Result then
   begin
-    Army := TAoWMapField(A1).GetArmyHS;
+    Army := TAoWMapField(Field).GetArmyHS;
     if Army <> nil then Result := not Army.VisibleForSeatedPlayer;
   end;
 end;
 
-procedure TLevelTerrain.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TLevelTerrain.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(2) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
-function TLevelTerrain.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TLevelTerrain.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TLevelTerrainTE;
 begin
   Event := TLevelTerrainTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
@@ -868,12 +868,12 @@ begin
   if TerrainType in [Ord(ttDesert)..Ord(ttWasteland)] then TerrainType := Ord(ttGrass);
 end;
 
-function TRejuvenateTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TRejuvenateTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Twinkle: TTwinkleAnimation;
 begin
-  inherited Process(A1, A2);
-  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
+  inherited Process(Source, ExecuteCount);
+  AoWE.AoWHSMap.ValidateTerrainObservation(Source.FPlayer,
     FLocation.X, FLocation.Y,
     Byte(FLocation.L), 2);
   if AoWE.AoWHSMap.TerrainVisible(FLocation.X,
@@ -884,15 +884,15 @@ begin
     AoWE.AoWHSMap.PlaceHX(Twinkle, FLocation.X,
       FLocation.Y, FLocation.L);
   end;
-  { needs: TAbstractAoWHSMap.$A4 contains the seated player at byte $A5. }
-  if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+
+  if (AoWE.AoWHSMap.FSeatedPlayer = Source.FPlayer) or
     AoWE.AoWHSMap.WatchingTerrain(FLocation.X,
     FLocation.Y, Byte(FLocation.L), 2) then
     TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(41).FCastSounds).Play(0);
   AoWE.AoWHSMap.ChangeTerrainEx(nil, FLocation.X,
     FLocation.Y, FLocation.L, 2,
     RejuvenateTerrain, nil);
-  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(A1),
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(TAbstractUnit(Source),
     TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
@@ -908,38 +908,38 @@ begin
   FAboveGroundOnly := True;
 end;
 
-function TRejuvenate.ValidTargetMapF(A1: TMapField): Boolean;
+function TRejuvenate.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and (A1.TerrainType in [2..5]);
+  Result := inherited ValidTargetMapF(Field) and (Field.TerrainType in [2..5]);
 end;
 
-function TRejuvenate.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TRejuvenate.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetSelectionMapF(A1) and (A1.TerrainType in [2..5]);
+  Result := inherited ValidTargetSelectionMapF(Field) and (Field.TerrainType in [2..5]);
 end;
 
-procedure TRejuvenate.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TRejuvenate.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(3) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
-function TRejuvenate.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TRejuvenate.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TRejuvenateTE;
 begin
   Event := TRejuvenateTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
@@ -1248,24 +1248,24 @@ end;
 class function TWatcherTE.ClassID: Integer;
 begin Result := $2131B; end;
 
-function TWatcherTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TWatcherTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Watcher: TWatcherHS;
 begin
-  inherited Process(A1,A2);
+  inherited Process(Source,ExecuteCount);
   PlayDefaultEffects(FLocation.X,FLocation.Y,FLocation.L);
   Watcher := TWatcherHS.Create(nil);
-  Watcher.FEnchantment.FPlayerIndex := A1.FPlayer;
+  Watcher.FEnchantment.FPlayerIndex := Source.FPlayer;
   Watcher.FEnchantment.FEnchantmentManaUpkeep :=
     TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(57).FManaUpkeep;
   AoWE.AoWHSMap.PlaceHX(Watcher,FLocation.X,FLocation.Y,FLocation.L);
   if Byte(AoWE.AoWHSMap.FSeatedPlayer) = FEventPlayerIndex then
     Watcher.StartAnimation(FLocation.X,FLocation.Y,FLocation.L);
-  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+  TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(Source,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
   Result := False;
 end;
 
-{ needs: TPlayer.GetBusy: Boolean, tested at $557A0266. }
+
 constructor TWatcher.Create(AOwner: Engine.TECustomNode);
 begin
   inherited Create(AOwner);
@@ -1274,33 +1274,33 @@ begin
   FAboveGroundOnly := False;
 end;
 
-function TWatcher.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TWatcher.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TWatcherTE;
 begin
-  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TWatcherTE.Create(nil);
-    Event.Initialize(FSpellID,A1.FPlayer,
-      A1.FUnitID,FBaseManaCost);
-    Event.SetLocation(A2,A3,A4);
+    Event.Initialize(FSpellID,Source.FPlayer,
+      Source.FUnitID,FBaseManaCost);
+    Event.SetLocation(X,Y,L);
     TTokenManager(AoWE.AoWHSMap.FTokenManager).
-      GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
+      GetTokenControl(Shortint(Source.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
   else Result := False;
 end;
 
-procedure TWatcher.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TWatcher.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 begin
-  inherited SetupTargetSelection(A1,A2);
-  TTargetSelectionMode(A2.FTargetMode) :=
-    TTargetSelectionMode(A2.FTargetMode) - [tmFixedLevel,tmValidateDistance];
-  TShortIntList(A2.FHNs).Clear;
+  inherited SetupTargetSelection(Source,TargetSelection);
+  TTargetSelectionMode(TargetSelection.FTargetMode) :=
+    TTargetSelectionMode(TargetSelection.FTargetMode) - [tmFixedLevel,tmValidateDistance];
+  TShortIntList(TargetSelection.FHNs).Clear;
 end;
 
-{ needs: the shared army and spell-event drafts do not declare results or
-  var parameters. These typed entry shims preserve their original register ABI. }
+
+
 type
   TSpellMoveTable = packed record
     Flags: Byte;
@@ -1330,9 +1330,9 @@ end;
 class function TTornadoTE.ClassID: Integer;
 begin Result := $21324; end;
 
-function TTornadoTE.Validate(A1: TAbstractUnit): Boolean;
+function TTornadoTE.Validate(Source: TAbstractUnit): Boolean;
 begin
-  Result := inherited Validate(A1) and ((FArmyID = nil) or FArmyID.Valid);
+  Result := inherited Validate(Source) and ((FArmyID = nil) or FArmyID.Valid);
 end;
 
 procedure TTornadoTE.ReadWrite(Stream: Engine.TEStorageStream);
@@ -1390,7 +1390,7 @@ type
     Enemies: TIntegerList;
   end;
 
-function TTornadoTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TTornadoTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   MovedUnits: TUnitUserList;
   Owner: Byte;
@@ -1407,12 +1407,12 @@ var
   Placed: TArmyHS;
   Group: TAIGroup;
 begin
-  if A2 = 0 then
+  if ExecuteCount = 0 then
   begin
     FAngle := 0;
-    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
-    AoWE.AoWHSMap.ValidateObservation(A1.FPlayer,FLocation.X,FLocation.Y,FLocation.L,2);
-    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(Source,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+    AoWE.AoWHSMap.ValidateObservation(Source.FPlayer,FLocation.X,FLocation.Y,FLocation.L,2);
+    if (Source.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
       AoWE.AoWHSMap.Watching(FLocation.X,FLocation.Y,FLocation.L,2) then
       TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
     Anim := TImageSequenceAnimation(TAnimation.Create(nil));
@@ -1423,7 +1423,7 @@ begin
     Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
     Anim.Activate;
   end;
-  if A2 = 80 then
+  if ExecuteCount = 80 then
   begin
     MapF := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(
       FLocation.X,FLocation.Y,
@@ -1454,7 +1454,7 @@ begin
       if Selection <> 0 then
       begin
         Log := TArmyEventLog.Create(nil);
-        Log.FPlayer := A1.FPlayer;
+        Log.FPlayer := Source.FPlayer;
         Log.FArmyText :=
           SysUtils.Format(AoWE.TranslateRStr(AoWE.XCastRStr),[AoWE.TranslateRStr(TornadoRStr)]);
         Log.FArmyMessages.Add(AoWE.TranslateRStr(TornadoRStr));
@@ -1466,10 +1466,10 @@ begin
           TTornado(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(68)).CalculateWarpLocation(Army,Selection);
         if Location.XYL <> $FFFFFF then
         begin
-          if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+          if (Source.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
             AoWE.AoWHSMap.Watching(FLocation.X,FLocation.Y,FLocation.L,2) then
             TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(1);
-          if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+          if (AoWE.AoWHSMap.FSeatedPlayer = Source.FPlayer) or
             AoWE.AoWHSMap.VisibleForPlayer(FLocation.X,FLocation.Y,FLocation.L,AoWE.AoWHSMap.FSeatedPlayer) then
             if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1]
               <> nil then
@@ -1479,7 +1479,7 @@ begin
               AoWE.AoWHSMap.PlaceHX(Anim,FLocation.X,
                 FLocation.Y,FLocation.L);
             end;
-          if (AoWE.AoWHSMap.FSeatedPlayer = A1.FPlayer) or
+          if (AoWE.AoWHSMap.FSeatedPlayer = Source.FPlayer) or
             AoWE.AoWHSMap.VisibleForPlayer(Location.X,Location.Y,Location.L,AoWE.AoWHSMap.FSeatedPlayer) then
             if TImageSequenceList(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastImages).ImageSequences[1]
               <> nil then
@@ -1514,7 +1514,7 @@ begin
             Group := TAIGroupManager(AoWE.AoWHSMap.FAIGroupManager).CreateGroup(0,
               UnitsToIndependentRelation(MovedUnits,5),gbHunt);
             Group.AddUnits(MovedUnits);
-            THuntAG(Group).FTargetUnitIDs.Add(A1.FUnitID);
+            THuntAG(Group).FTargetUnitIDs.Add(Source.FUnitID);
             Group.Release;
           end;
           MovedUnits.Free;
@@ -1595,31 +1595,31 @@ begin
   Locations.Free;
 end;
 
-function TTornado.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TTornado.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TTornadoTE;
   Army: TArmyHS;
 begin
-  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TTornadoTE.Create(nil);
-    Event.Initialize(FSpellID,A1.FPlayer,
-      A1.FUnitID,FBaseManaCost);
-    Event.SetLocation(A2,A3,A4);
-    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
+    Event.Initialize(FSpellID,Source.FPlayer,
+      Source.FUnitID,FBaseManaCost);
+    Event.SetLocation(X,Y,L);
+    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(X,Y,L)).GetArmyHS();
     if Army <> nil then Event.FArmyID := TArmy(Army.FArmy).CreateID($FF);
     TTokenManager(AoWE.AoWHSMap.FTokenManager).
-      GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
+      GetTokenControl(Shortint(Source.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
   else Result := False;
 end;
 
-procedure TTornado.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TTornado.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var Target: TTargetSelectionControl;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1,Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source,Target);
   TShortIntList(Target.FHNs).Clear;
 end;
 
@@ -1638,9 +1638,9 @@ end;
 class function TVortexTE.ClassID: Integer;
 begin Result := $21325; end;
 
-function TVortexTE.Validate(A1: TAbstractUnit): Boolean;
+function TVortexTE.Validate(Source: TAbstractUnit): Boolean;
 begin
-  Result := inherited Validate(A1) and ((FArmyID = nil) or FArmyID.Valid);
+  Result := inherited Validate(Source) and ((FArmyID = nil) or FArmyID.Valid);
 end;
 
 procedure TVortexTE.ReadWrite(Stream: Engine.TEStorageStream);
@@ -1689,7 +1689,7 @@ begin
 end;
 
 
-function TVortexTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TVortexTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Anim: TAnimation; Log: TArmyEventLog;
   Selection: Byte;
@@ -1699,12 +1699,12 @@ var
   Army: TArmyHS;
   UnitObj: TAbstractUnit;
 begin
-  if A2 = 0 then
+  if ExecuteCount = 0 then
   begin
     FAngle := 0;
-    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(A1,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
-    AoWE.AoWHSMap.ValidateObservation(A1.FPlayer,FLocation.X,FLocation.Y,FLocation.L,2);
-    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(Source,TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FBaseManaCost);
+    AoWE.AoWHSMap.ValidateObservation(Source.FPlayer,FLocation.X,FLocation.Y,FLocation.L,2);
+    if (Source.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
       AoWE.AoWHSMap.Watching(FLocation.X,FLocation.Y,FLocation.L,2) then
       TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).FCastSounds).Play(0);
     Anim := TAnimation.Create(nil);
@@ -1716,13 +1716,13 @@ begin
     Anim.Activate;
     repeat Anim := Anim; Anim := Anim until True; { Runs once; it only sets the register use. }
   end;
-  if A2 = 80 then
+  if ExecuteCount = 80 then
   begin
     if (FArmyID <> nil) and FArmyID.RetrieveArmy(Army,Selection) then
     begin
       Log := TArmyEventLog.Create(nil);
       Log.FArmyText := AoWE.TranslateRStr(VortexDamageRStr);
-      Log.FPlayer := A1.FPlayer;
+      Log.FPlayer := Source.FPlayer;
       Log.FArmyMessages.Add(AoWE.TranslateRStr(VortexRStr));
       Log.FArmyIcon := 2;
       Log.FArmyView.Setup(TArmy(Army.FArmy),$FF);
@@ -1757,7 +1757,7 @@ begin
       Log.Release;
       TArmy(Army.FArmy).Validate;
       TArmy(Army.FArmy).ValidateTerrainEx(TMapField(Army.Owner).TerrainType,
-        TMapField(Army.Owner).OverlayType,A1.FPlayer);
+        TMapField(Army.Owner).OverlayType,Source.FPlayer);
       TArmy(Army.FArmy).EndUpdate;
     end;
     FAnimation.Free;
@@ -1774,14 +1774,14 @@ begin
   FAboveGroundOnly := False;
 end;
 
-function TVortex.ValidTargetSelection(A1: TTargetSelectionControl): Boolean;
+function TVortex.ValidTargetSelection(TargetSelection: TTargetSelectionControl): Boolean;
 var
   Level: TMapLevel;
 begin
-  if A1.FTargetX <> -1 then
+  if TargetSelection.FTargetX <> -1 then
   begin
-    Level := AoWE.AoWHSMap.MapContainer.MapLevels[A1.FTargetL];
-    Result := Level.GetField(A1.FTargetX, A1.FTargetY).TerrainType in [0, 10];
+    Level := AoWE.AoWHSMap.MapContainer.MapLevels[TargetSelection.FTargetL];
+    Result := Level.GetField(TargetSelection.FTargetX, TargetSelection.FTargetY).TerrainType in [0, 10];
   end
   else Result := False;
 end;
@@ -1798,34 +1798,34 @@ begin
   else Valid := False;
 end;
 
-function TVortex.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TVortex.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TVortexTE;
   Army: TArmyHS;
 begin
-  if not AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FPlayer).GetBusy then
+  if not AoWE.AoWHSMap.FPlayers.GetPlayers(Source.FPlayer).GetBusy then
   begin
     Event := TVortexTE.Create(nil);
-    Event.Initialize(FSpellID,A1.FPlayer,
-      A1.FUnitID,FBaseManaCost);
-    Event.SetLocation(A2,A3,A4);
-    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(A2,A3,A4)).GetArmyHS();
+    Event.Initialize(FSpellID,Source.FPlayer,
+      Source.FUnitID,FBaseManaCost);
+    Event.SetLocation(X,Y,L);
+    Army := TAoWMapField(AoWE.AoWHSMap.MapContainer.GetField(X,Y,L)).GetArmyHS();
     if Army <> nil then Event.FArmyID := TArmy(Army.FArmy).CreateID($FF);
     TTokenManager(AoWE.AoWHSMap.FTokenManager).
-      GetTokenControl(Shortint(A1.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
+      GetTokenControl(Shortint(Source.FPlayer)).AddEvent(Event); { Original queues through AddEvent, VMT +$10. }
     Event.Release; Result := True;
   end
   else Result := False;
 end;
 
-procedure TVortex.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TVortex.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
 begin
   { Use the incoming target. }
-  inherited SetupTargetSelection(A1,A2);
-  TShortIntList(A2.FHNs).Clear;
-  A2.FOnValidateTarget := ValidateTargetEvent;
+  inherited SetupTargetSelection(Source,TargetSelection);
+  TShortIntList(TargetSelection.FHNs).Clear;
+  TargetSelection.FOnValidateTarget := ValidateTargetEvent;
 end;
 
 type
@@ -1888,7 +1888,7 @@ begin
   end;
 end;
 
-function THealingShowersTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function THealingShowersTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   UnitObj: TAbstractUnit;
   Walk: THNWalkData;
@@ -1899,12 +1899,12 @@ var
   I: Integer;
   Cloud: THexagonSprite;
 begin
-  inherited Process(A1,A2);
-  if A2 = 0 then
+  inherited Process(Source,ExecuteCount);
+  if ExecuteCount = 0 then
   begin
-    AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
+    AoWE.AoWHSMap.ValidateTerrainObservation(Source.FPlayer,
       FLocation.X,FLocation.Y,FLocation.L,2);
-    if (A1.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
+    if (Source.FPlayer = AoWE.AoWHSMap.FSeatedPlayer) or
       AoWE.AoWHSMap.WatchingTerrain(FLocation.X,
       FLocation.Y,FLocation.L,2) then
       TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(73).FCastSounds).Play(0);
@@ -1916,9 +1916,9 @@ begin
     Anim.FAnimationMap := AoWE.AoWHSMap;
     Anim.FTag := (AoWE.AoWHSMap.ViewWidth and $FFFF) or (AoWE.AoWHSMap.ViewHeight shl 16);
     Anim.Activate;
-    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(A1,FEventMana);
+    TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(FEventSpellID).CastingDone(Source,FEventMana);
   end;
-  if A2 = 50 then
+  if ExecuteCount = 50 then
   begin
     PlaySound := False;
     AoWE.AoWHSMap.ChangeTerrainEx(nil,FLocation.X,
@@ -1971,7 +1971,7 @@ begin
     if PlaySound then
       TSFXLibrary(TAbilityControl(AoWE.AoWHSSet.FAbilityControl).GetAbility(47).FSFXLibrary).Play(0);
   end;
-  if A2 = 80 then
+  if ExecuteCount = 80 then
   begin
     FAnimation.Free;
     Result := False;
@@ -1989,43 +1989,43 @@ begin
   FMagicSphere := msWater;
 end;
 
-function THealingShowers.ValidTargetMapF(A1: TMapField): Boolean;
-begin Result := inherited ValidTargetMapF(A1); end;
+function THealingShowers.ValidTargetMapF(Field: TMapField): Boolean;
+begin Result := inherited ValidTargetMapF(Field); end;
 
 
-function THealingShowers.ValidTargetSelectionMapF(A1: TMapField): Boolean;
-begin Result := inherited ValidTargetSelectionMapF(A1); end;
+function THealingShowers.ValidTargetSelectionMapF(Field: TMapField): Boolean;
+begin Result := inherited ValidTargetSelectionMapF(Field); end;
 
 
-procedure THealingShowers.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure THealingShowers.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(2) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
 
-function THealingShowers.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function THealingShowers.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: THealingShowersTE;
 begin
   Event := THealingShowersTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
 
-{ needs: TFireControl.PlaceFire(X,Y,Layer:Integer; Create:Boolean): TFire,
-  result consumed at $5579EDC3; GetSource returns TAbstractUnit at $5579EDE2. }
+
+
 
 constructor TSmokeCloudSpell.Create(AOwner: Engine.TECustomNode);
 begin
@@ -2037,69 +2037,69 @@ begin
   FMagicSphere := msFire;
 end;
 
-function TSmokeCloudSpell.ValidTargetMapF(A1: TMapField): Boolean;
-begin Result := inherited ValidTargetMapF(A1); end;
+function TSmokeCloudSpell.ValidTargetMapF(Field: TMapField): Boolean;
+begin Result := inherited ValidTargetMapF(Field); end;
 
 
-function TSmokeCloudSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
-begin Result := inherited ValidTargetSelectionMapF(A1); end;
+function TSmokeCloudSpell.ValidTargetSelectionMapF(Field: TMapField): Boolean;
+begin Result := inherited ValidTargetSelectionMapF(Field); end;
 
 
-procedure TSmokeCloudSpell.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TSmokeCloudSpell.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   Target: TTargetSelectionControl;
   I: Integer;
 begin
-  Target := TTargetSelectionControl(A2);
-  inherited SetupTargetSelection(A1, Target);
+  Target := TTargetSelectionControl(TargetSelection);
+  inherited SetupTargetSelection(Source, Target);
   TShortIntList(Target.FHNs).Clear;
   for I := 0 to RadToHN(4) - 1 do
     TShortIntList(Target.FHNs).Add(0);
 end;
 
 
-function TSmokeCloudSpell.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TSmokeCloudSpell.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TGlobalTargetSpellTE;
 begin
   Event := TGlobalTargetSpellTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer,
-    TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer,
+    TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
   TTokenManager(AoWE.AoWHSMap.FTokenManager).
-    GetTokenControl(Shortint(TAbstractUnit(A1).FPlayer)).AddEvent(Event);
+    GetTokenControl(Shortint(TAbstractUnit(Source).FPlayer)).AddEvent(Event);
   Event.Release;
   Result := True;
 end;
 
-{ needs: TFireControl.PlaceFire(X,Y,Layer:Integer; Create:Boolean): TFire,
-  result consumed at $5579EDC3; GetSource returns TAbstractUnit at $5579EDE2. }
 
-function TSmokeCloudSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+
+
+function TSmokeCloudSpell.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Resource: TEResource;
   Cloud: TSmokeCloud;
 begin
-  AoWE.AoWHSMap.ValidateObservation(TGlobalTargetSpellTE(A1).GetSource().FPlayer,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2);
-  if (TGlobalTargetSpellTE(A1).GetSource().FPlayer =
+  AoWE.AoWHSMap.ValidateObservation(TGlobalTargetSpellTE(Event).GetSource().FPlayer,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Layer,2);
+  if (TGlobalTargetSpellTE(Event).GetSource().FPlayer =
     AoWE.AoWHSMap.FSeatedPlayer) or
-    AoWE.AoWHSMap.Watching(TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer,2) then
-    TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(TGlobalTargetSpellTE(A1).FEventSpellID).FCastSounds).Play(0);
+    AoWE.AoWHSMap.Watching(TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).X,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Layer,2) then
+    TSFXLibrary(TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(TGlobalTargetSpellTE(Event).FEventSpellID).FCastSounds).Play(0);
   Resource := TEResource(TMapObjectResourceList(TObject(AoWE.AoWHSSet.MapObjectResourceList)).FindChild($21243));
   if Resource <> nil then
   begin
     Cloud := TSmokeCloud(Resource.CreateResourceUser);
-    Cloud.FPlayer := A2.FPlayer;
+    Cloud.FPlayer := Source.FPlayer;
     Cloud.FTurnsRemaining := -1;
     TGlobalEnchantment(Cloud.FEnchantment).FPlayerIndex :=
-      A2.FPlayer;
+      Source.FPlayer;
     TGlobalEnchantment(Cloud.FEnchantment).FEnchantmentManaUpkeep := Self.FManaUpkeep;
     Cloud.FDrifting := False;
-    if not AoWE.AoWHSMap.PlaceHX(Cloud,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).X,
-      TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(A1).FLocation).Layer) then
+    if not AoWE.AoWHSMap.PlaceHX(Cloud,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).X,
+      TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Y,TSpellLocation(TGlobalTargetSpellTE(Event).FLocation).Layer) then
       Cloud.Free;
     TSpellControl(AoWE.AoWHSSet.FSpellControl).GetSpell(Self.FSpellID).
-      CastingDone(A2,Self.FBaseManaCost);
+      CastingDone(Source,Self.FBaseManaCost);
   end;
   Result := False;
 end;
@@ -2110,11 +2110,11 @@ type
     HSSet: TAoWHSSet;
   end;
 
-procedure RegisterGlobalTargetSpells(A1: TAoWEngine);
+procedure RegisterGlobalTargetSpells(AEngine: TAoWEngine);
 var Control: TSpellControl;
 begin
-  Control := TSpellControl(TSpellEngineSetFields(Pointer(A1)^).HSSet.FSpellControl);
-  TEngine(A1).RegisterEClasses([TFreezeWaterTE,TFrozenWaterHS,TFireBarrierTE,
+  Control := TSpellControl(TSpellEngineSetFields(Pointer(AEngine)^).HSSet.FSpellControl);
+  TEngine(AEngine).RegisterEClasses([TFreezeWaterTE,TFrozenWaterHS,TFireBarrierTE,
     TLevelTerrainTE,TRejuvenateTE,TWatcherTE,TWatcherHS,TTornadoTE,TVortexTE,
     THealingShowersTE,TGlobalTargetSpellTE]);
   Control.RegisterSpell(TFreezeWater.Create(nil));
@@ -2128,10 +2128,10 @@ begin
   Control.RegisterSpell(TSmokeCloudSpell.Create(nil));
 end;
 
-procedure UnregisterGlobalTargetSpells(A1: TAoWEngine);
+procedure UnregisterGlobalTargetSpells(AEngine: TAoWEngine);
 var Control: TSpellControl;
 begin
-  Control := TSpellControl(TSpellEngineSetFields(Pointer(A1)^).HSSet.FSpellControl);
+  Control := TSpellControl(TSpellEngineSetFields(Pointer(AEngine)^).HSSet.FSpellControl);
   Control.UnregisterSpellID(10);
   Control.UnregisterSpellID(11);
   Control.UnregisterSpellID(18);
@@ -2141,7 +2141,7 @@ begin
   Control.UnregisterSpellID(70);
   Control.UnregisterSpellID(73);
   Control.UnregisterSpellID(74);
-  TEngine(A1).UnregisterEClasses([TFreezeWaterTE,TFrozenWaterHS,TFireBarrierTE,
+  TEngine(AEngine).UnregisterEClasses([TFreezeWaterTE,TFrozenWaterHS,TFireBarrierTE,
     TLevelTerrainTE,TRejuvenateTE,TWatcherTE,TWatcherHS,TTornadoTE,TVortexTE,
     THealingShowersTE,TGlobalTargetSpellTE]);
 end;

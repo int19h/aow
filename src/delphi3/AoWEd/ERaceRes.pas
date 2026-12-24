@@ -81,7 +81,7 @@ end;
 
 class procedure TRaceResourceEditor.Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent);
 begin
-  TRaceResourceEditForm.vmt80(AEngine, TEResource(Obj), Done);
+  TRaceResourceEditForm.CreateForm(AEngine, TEResource(Obj), Done);
 end;
 
 procedure RegisterRaceResourceEditor(AEngine: TEngine);

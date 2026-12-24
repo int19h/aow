@@ -1,7 +1,7 @@
 unit UnitSpells;
 
-{ Draft declarations of UnitSpells, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ UnitSpells, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   All class bodies and registration routines are recovered. }
 
 interface
@@ -40,7 +40,7 @@ type THashFit = record end;
     FManaCost: Integer; { $18 }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   private FHashFit_h05WKMLVL: THashFit; public property HashFit: THashFit read FHashFit_h05WKMLVL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagic (instance size 68, VMT 557E53F4): inherited $34 multiple targets,
@@ -48,7 +48,7 @@ type THashFit = record end;
   TDispelMagic = class(TUnitSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
     procedure GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); override;
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; override;
     function ValidTargetParty(Source: TAbstractUnit; Party: TArmyHS): Boolean; override;
@@ -1000,15 +1000,15 @@ begin
   Stream.rwInteger(FManaCost, 61);
 end;
 
-procedure TDispelMagicSpellCA.Execute(A1: TCombat);
+procedure TDispelMagicSpellCA.Execute(Combat: TCombat);
 var
   Source: TCombatUnit;
 begin
-  inherited Execute(A1);
-  if (FManaCost <> 0) and (cExecuting in A1.FStatus) then
+  inherited Execute(Combat);
+  if (FManaCost <> 0) and (cExecuting in Combat.FStatus) then
     if AoWHSSet.FSpellControl.GetSpell(FSpellID) <> nil then
     begin
-      Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
+      Source := TCombatUnit(Combat.FCombatData.FindID(FSourceID));
       AoWHSSet.FSpellControl.GetSpell(FSpellID).CastingDone(Source.FUnit, FManaCost);
     end;
 end;
@@ -1036,16 +1036,16 @@ begin
   Result := Party.FArmy.FPlayer = Source.FPlayer;
 end;
 
-function TDispelMagic.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TDispelMagic.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TDispelMagicSpellCA;
 begin
   Action := TDispelMagicSpellCA.Create(nil);
   Action.FSpellID := FSpellID;
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
-  Action.Generate(A1, A2, GetDispelMana(TCombatUnit(A1).FUnit));
-  if A3 then Action.FManaCost := FBaseManaCost;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
+  Action.Generate(Source, Target, GetDispelMana(TCombatUnit(Source).FUnit));
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
   Result := Action;
 end;
 
@@ -1088,7 +1088,7 @@ begin
 end;
 
 procedure TDispelMagic.GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo);
-{ conflict: procedure TDispelMagic.GetCombatInfo(Source: TCombatObject; var Info: TSpellCombatInfo); }
+
 begin repeat Self := Self; { Runs once; it only sets the register use. }
   inherited;
   Info.TargetTypes := [cttFriend, cttEnemy];

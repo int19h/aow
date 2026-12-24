@@ -1,7 +1,7 @@
 unit EPlaySample;
 
-{ Draft declarations of EPlaySample, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EPlaySample, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TPlaySampleEditForm $238 bytes; inherited $20C is the sample event. }
 
 interface
@@ -44,7 +44,7 @@ class function TPlaySampleEditor.EditorClassID: Integer;
 begin Result := $2055D; end;
 
 class procedure TPlaySampleEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TPlaySampleEditForm.vmt90(Obj, Done); end;
+begin TPlaySampleEditForm.CreateForm(Obj, Done); end;
 
 class procedure TPlaySampleEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin

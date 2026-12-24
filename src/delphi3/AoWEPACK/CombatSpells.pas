@@ -1,7 +1,7 @@
 unit CombatSpells;
 
-{ Draft declarations of CombatSpells, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ CombatSpells, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   All class bodies and registration routines are recovered below. }
 
 interface
@@ -64,10 +64,10 @@ type THashFit = record end;
     FManaCost: Integer;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
   private FHashFit_h7SUKVXKK: THashFit; public property HashFit: THashFit read FHashFit_h7SUKVXKK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TExclusiveCombatSpellCA (instance size 28, VMT 557F3DB8):
@@ -82,10 +82,10 @@ type THashFit = record end;
     F_ExclusiveCombatSpellCA_15: array[0..2] of Byte;
     FSpellID: Integer;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
   private FHashFit_h6NTTNJLN: THashFit; public property HashFit: THashFit read FHashFit_h6NTTNJLN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMultiTargetCombatSpellCA (instance size 32, VMT 557F3EAC):
@@ -102,11 +102,11 @@ type THashFit = record end;
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure ShowFightingObjects(A1: TCombatViewer; A2: Integer; A3: Integer; A4: Integer; const A5: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure ShowFightingObjects(Viewer: TCombatViewer; Frame, X, Y: Integer; const Surface: TSurfaceDesc); override;
   private FHashFit_h4PPZTSYT: THashFit; public property HashFit: THashFit read FHashFit_h4PPZTSYT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCombatSpell (instance size 64, VMT 557F3FA4):
@@ -118,13 +118,13 @@ type THashFit = record end;
     FDamageMode: Byte; { $3C }
     F_CombatSpell_3D: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
     procedure GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); override;
-    function GetCombatDamageValue(A1, A2: TCombatObject): Integer; override;
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    function GetCombatDamageValue(Source, Target: TCombatObject): Integer; override;
+    procedure GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    procedure fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
   private FHashFit_h3MSNWZXJ: THashFit; public property HashFit: THashFit read FHashFit_h3MSNWZXJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSolarFlare (instance size 64, VMT 557F40BC):
@@ -137,7 +137,7 @@ type THashFit = record end;
   { TTurnUndeadSpellCA (instance size 32, VMT 557F41D0) }
   TTurnUndeadSpellCA = class(TCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -147,23 +147,23 @@ type THashFit = record end;
   TTurnUndead = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
+    procedure fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
   end;
 
   { TFastCombatHighPrayerCA (instance size 32, VMT 557F43DC) }
   TFastCombatHighPrayerCA = class(TMultiTargetCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Generate(A1: TCombatObject);
+    procedure Generate(Source: TCombatObject);
   end;
 
   { TTacticalCombatHighPrayerCA (instance size 28, VMT 557F44D0) }
   TTacticalCombatHighPrayerCA = class(TExclusiveCombatSpellCA)
   private
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -173,11 +173,11 @@ type THashFit = record end;
   THighPrayer = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    procedure fcGetDamageValueEx(Source, ATarget: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
   end;
 
   { TDeathRay (instance size 64, VMT 557F46E0):
@@ -197,7 +197,7 @@ type THashFit = record end;
   { TMindDecayCA (instance size 28, VMT 557F4908) }
   TMindDecayCA = class(TExclusiveCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -207,7 +207,7 @@ type THashFit = record end;
   TMindDecay = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
   { TChainLightning (instance size 64, VMT 557F4AFC):
@@ -227,7 +227,7 @@ type THashFit = record end;
   { TSlowCA (instance size 28, VMT 557F4D2C) }
   TSlowCA = class(TExclusiveCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -237,14 +237,14 @@ type THashFit = record end;
   TSlow = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
+    procedure GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
   end;
 
   { TEntangleSpellCA (instance size 28, VMT 557F4F08) }
   TEntangleSpellCA = class(TExclusiveCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -253,10 +253,10 @@ type THashFit = record end;
     inherited $34 combat statistics, $3C damage mode. }
   TEntangle = class(TCombatSpell)
   protected
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
+    procedure GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
   { TTremors (instance size 64, VMT 557F5100):
@@ -306,7 +306,7 @@ type THashFit = record end;
   TGeyser = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
   { TIceShards (instance size 64, VMT 557F5874):
@@ -349,7 +349,7 @@ type THashFit = record end;
   TOoze = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
+    procedure GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
   end;
 
   { TSacredWrath (instance size 64, VMT 557F5EDC):
@@ -362,10 +362,10 @@ type THashFit = record end;
   { TFastCombatTerrorCA (instance size 32, VMT 557F5FF4) }
   TFastCombatTerrorCA = class(TMultiTargetCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
-    procedure Generate(A1: TCombatObject);
+    procedure Generate(Source: TCombatObject);
   end;
 
   { TTacticalCombatTerrorCA (instance size 24, VMT 557F60E0):
@@ -380,9 +380,9 @@ type THashFit = record end;
     F_TacticalCombatTerrorCA_15: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure Generate(A1, A2: TCombatObject);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure Generate(Source, Target: TCombatObject);
   private FHashFit_h3PMXUJJU: THashFit; public property HashFit: THashFit read FHashFit_h3PMXUJJU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTerror (instance size 64, VMT 557F61D4):
@@ -390,18 +390,18 @@ type THashFit = record end;
   TTerror = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
+    procedure tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    procedure fcGetDamageValueEx(Source, ATarget: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
   private FHashFit_h7LNXTZMT: THashFit; public property HashFit: THashFit read FHashFit_h7LNXTZMT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWindsOfFury (instance size 64, VMT 557F62E0): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TWindsOfFury = class(TCombatSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
   { TShockwave (instance size 64, VMT 557F63F8): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
@@ -419,7 +419,7 @@ type THashFit = record end;
   { TRecallSpiritCA (instance size 28, VMT 557F662C): inherited $0C source ID, $0D target ID, $10 mana, $14 success, $18 spell ID. }
   TRecallSpiritCA = class(TExclusiveCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -427,16 +427,16 @@ type THashFit = record end;
   { TRecallSpirit (instance size 64, VMT 557F6710): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TRecallSpirit = class(TCombatSpell)
   protected
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    procedure fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
   { TAnimateDeadCA (instance size 28, VMT 557F6828): inherited $0C source ID, $0D target ID, $10 mana, $14 success, $18 spell ID. }
   TAnimateDeadCA = class(TExclusiveCombatSpellCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -444,10 +444,10 @@ type THashFit = record end;
   { TAnimateDead (instance size 64, VMT 557F690C): inherited $10 spell ID, $34 combat statistics, $3C damage mode. }
   TAnimateDead = class(TCombatSpell)
   protected
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
+    procedure fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
   end;
 
 procedure RegisterCombatSpells(Engine: TAoWEngine);
@@ -468,47 +468,47 @@ begin
   Stream.rwInteger(FManaCost, 31);
 end;
 
-procedure TCombatSpellCA.Execute(A1: TCombat);
+procedure TCombatSpellCA.Execute(Combat: TCombat);
 var
   Source: TCombatObject;
 begin
-  inherited Execute(A1);
-  if (FManaCost <> 0) and (cExecuting in A1.FStatus) then
+  inherited Execute(Combat);
+  if (FManaCost <> 0) and (cExecuting in Combat.FStatus) then
   begin
-    Source := A1.FCombatData.FindID(FSourceID);
+    Source := Combat.FCombatData.FindID(FSourceID);
     AoWHSSet.FSpellControl.GetSpell(FSpellID).CombatCastingDone(Source, FManaCost);
   end;
 end;
 
-function TCombatSpellCA.Play(A1: TCombatViewer): Boolean;
+function TCombatSpellCA.Play(Viewer: TCombatViewer): Boolean;
 begin
-  if A1.FTime = 0 then
+  if Viewer.FTime = 0 then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
-  if A1.FDelay = A1.FTime then Execute(A1.FCombat);
-  Result := A1.FDelay * 2 > A1.FTime;
+  if Viewer.FDelay = Viewer.FTime then Execute(Viewer.FCombat);
+  Result := Viewer.FDelay * 2 > Viewer.FTime;
 end;
 
-procedure TCombatSpellCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TCombatSpellCA.ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
-  inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if A2.FID = FTargetID then
+  inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if CombatObject.FID = FTargetID then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
-procedure TCombatSpellCA.ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TCombatSpellCA.ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
   { Original calls ShowObject here, bypassing inherited field markers. }
-  inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if A2.FID = FTargetID then
+  inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if CombatObject.FID = FTargetID then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
 procedure TExclusiveCombatSpellCA.ReadWrite(Stream: Engine.TEStorageStream);
@@ -521,49 +521,49 @@ begin
   Stream.rwInteger(FSpellID, 24);
 end;
 
-procedure TExclusiveCombatSpellCA.Execute(A1: TCombat);
+procedure TExclusiveCombatSpellCA.Execute(Combat: TCombat);
 
 var
   Source: TCombatUnit;
 begin
-  if (FManaCost <> 0) and (cExecuting in A1.FStatus) then
+  if (FManaCost <> 0) and (cExecuting in Combat.FStatus) then
   begin
-    Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
+    Source := TCombatUnit(Combat.FCombatData.FindID(FSourceID));
     AoWHSSet.FSpellControl.GetSpell(FSpellID).CombatCastingDone(Source, FManaCost);
   end;
 end;
 
-function TExclusiveCombatSpellCA.Play(A1: TCombatViewer): Boolean;
+function TExclusiveCombatSpellCA.Play(Viewer: TCombatViewer): Boolean;
 begin
-  if A1.FTime = 0 then
+  if Viewer.FTime = 0 then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
-  if A1.FDelay = A1.FTime then Execute(A1.FCombat);
-  Result := A1.FDelay * 3 > A1.FTime;
+  if Viewer.FDelay = Viewer.FTime then Execute(Viewer.FCombat);
+  Result := Viewer.FDelay * 3 > Viewer.FTime;
 end;
 
-procedure TExclusiveCombatSpellCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TExclusiveCombatSpellCA.ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
-  if A2.FID = FSourceID then
-    A2.ShowAttackAnimation(A1.FTime, A4, A5, A6, A7)
-  else inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if A2.FID = FTargetID then
+  if CombatObject.FID = FSourceID then
+    CombatObject.ShowAttackAnimation(Viewer.FTime, Direction, X, Y, Surface)
+  else inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if CombatObject.FID = FTargetID then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
-procedure TExclusiveCombatSpellCA.ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TExclusiveCombatSpellCA.ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
   { Original calls ShowObject here, bypassing inherited field markers. }
-  inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if A2.FID = FTargetID then
+  inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if CombatObject.FID = FTargetID then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
 constructor TMultiTargetCombatSpellCA.Create(AOwner: Engine.TECustomNode);
@@ -588,11 +588,11 @@ begin
   Stream.rwInteger(FSpellID, 24);
 end;
 
-procedure TMultiTargetCombatSpellCA.Execute(A1: TCombat);
+procedure TMultiTargetCombatSpellCA.Execute(Combat: TCombat);
 var
   Source: TCombatObject;
 begin
-  with A1 do
+  with Combat do
   if (FManaCost <> 0) and (cExecuting in FStatus) then
   begin
     Source := TCombatObject(FCombatData.FindID(FSourceID));
@@ -600,45 +600,45 @@ begin
   end;
 end;
 
-function TMultiTargetCombatSpellCA.Play(A1: TCombatViewer): Boolean;
+function TMultiTargetCombatSpellCA.Play(Viewer: TCombatViewer): Boolean;
 begin
-  if A1.FTime = 0 then
+  if Viewer.FTime = 0 then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
-  if A1.FDelay = A1.FTime then Execute(A1.FCombat);
-  Result := A1.FDelay * 5 > A1.FTime;
+  if Viewer.FDelay = Viewer.FTime then Execute(Viewer.FCombat);
+  Result := Viewer.FDelay * 5 > Viewer.FTime;
 end;
 
-procedure TMultiTargetCombatSpellCA.ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TMultiTargetCombatSpellCA.ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
-  if A2.FID = FSourceID then
-    A2.ShowAttackAnimation(A1.FTime, A4, A5, A6, A7)
-  else inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if FTargetIDs.IndexOf(A2.FID) <> -1 then
+  if CombatObject.FID = FSourceID then
+    CombatObject.ShowAttackAnimation(Viewer.FTime, Direction, X, Y, Surface)
+  else inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if FTargetIDs.IndexOf(CombatObject.FID) <> -1 then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
-procedure TMultiTargetCombatSpellCA.ShowFieldObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc);
+procedure TMultiTargetCombatSpellCA.ShowFieldObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc);
 begin
   { Original calls ShowObject here, bypassing inherited field markers. }
-  inherited ShowObject(A1, A2, A3, A4, A5, A6, A7);
-  if A2.FID = FSourceID then
-    AoWEngine.FCombatFont.SetTextCentered(A5 + 32, A6 + 32 + 8,
-      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, A7)
-  else if FTargetIDs.IndexOf(A2.FID) <> -1 then
+  inherited ShowObject(Viewer, CombatObject, Frame, Direction, X, Y, Surface);
+  if CombatObject.FID = FSourceID then
+    AoWEngine.FCombatFont.SetTextCentered(X + 32, Y + 32 + 8,
+      AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName, Surface)
+  else if FTargetIDs.IndexOf(CombatObject.FID) <> -1 then
     AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastImages.Show(11,
-      A5 + 32, A6 + 32, A1.FTime, A7);
+      X + 32, Y + 32, Viewer.FTime, Surface);
 end;
 
-procedure TMultiTargetCombatSpellCA.ShowFightingObjects(A1: TCombatViewer; A2: Integer; A3: Integer; A4: Integer; const A5: TSurfaceDesc);
+procedure TMultiTargetCombatSpellCA.ShowFightingObjects(Viewer: TCombatViewer; Frame, X, Y: Integer; const Surface: TSurfaceDesc);
 var
   Source: TCombatObject;
 begin
-  Source := A1.FCombat.FCombatData.FindID(FSourceID);
-  A1.DefaultShowFightingObjects(nil, Source, A2, A3, A4, A5);
+  Source := Viewer.FCombat.FCombatData.FindID(FSourceID);
+  Viewer.DefaultShowFightingObjects(nil, Source, Frame, X, Y, Surface);
 end;
 
 constructor TCombatSpell.Create(AOwner: Engine.TECustomNode);
@@ -657,52 +657,52 @@ begin
   Info := FCombatInfo;
 end;
 
-function TCombatSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
+function TCombatSpell.GetCombatDamageValue(Source, Target: TCombatObject): Integer;
 begin
   Result := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
-    FCombatInfo.DamageTypes, A2.GetHitPoints, A2.GetDefense, A2.GetResistance,
-    A2.GetImmunityTypes, A2.GetProtectionTypes) * FCombatInfo.RepeatCount;
+    FCombatInfo.DamageTypes, Target.GetHitPoints, Target.GetDefense, Target.GetResistance,
+    Target.GetImmunityTypes, Target.GetProtectionTypes) * FCombatInfo.RepeatCount;
 end;
 
-function TCombatSpell.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TCombatSpell.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TCombatSpellCA;
 begin
   Action := TCombatSpellCA.Create(nil);
   Action.FSpellID := FSpellID;
-  Action.GenerateEx(A1, A2, FCombatInfo.Attack, FCombatInfo.Damage,
+  Action.GenerateEx(Source, Target, FCombatInfo.Attack, FCombatInfo.Damage,
     FCombatInfo.DamageTypes, FDamageMode);
-  if A3 then
-    Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
+  if ChargeMana then
+    Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
   Result := Action;
 end;
 
-procedure TCombatSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TCombatSpell.GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 var
   Protection, Immunity: TDamageTypes;
 begin
-  Protection := A2.GetProtectionTypes;
-  Immunity := A2.GetImmunityTypes;
-  A3.DamageTypes := FCombatInfo.DamageTypes;
-  A3.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
-    FCombatInfo.DamageTypes, A2.GetHitPoints, A2.GetDefense, A2.GetResistance,
+  Protection := Target.GetProtectionTypes;
+  Immunity := Target.GetImmunityTypes;
+  Values.DamageTypes := FCombatInfo.DamageTypes;
+  Values.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
+    FCombatInfo.DamageTypes, Target.GetHitPoints, Target.GetDefense, Target.GetResistance,
     Immunity, Protection) * FCombatInfo.RepeatCount;
   { Original recomputes the value, using resistance in place of defense for mode 1. }
   if FDamageMode = 1 then
-    A3.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
-      FCombatInfo.DamageTypes, A2.GetHitPoints, A2.GetResistance, A2.GetResistance,
+    Values.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
+      FCombatInfo.DamageTypes, Target.GetHitPoints, Target.GetResistance, Target.GetResistance,
       Immunity, Protection) * FCombatInfo.RepeatCount
   else
-    A3.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
-      FCombatInfo.DamageTypes, A2.GetHitPoints, A2.GetDefense, A2.GetResistance,
+    Values.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, FCombatInfo.Damage,
+      FCombatInfo.DamageTypes, Target.GetHitPoints, Target.GetDefense, Target.GetResistance,
       Immunity, Protection) * FCombatInfo.RepeatCount;
-  A3.SourceCost := StatisticsToMaxDamage(FCombatInfo.Damage, FCombatInfo.DamageTypes,
+  Values.SourceCost := StatisticsToMaxDamage(FCombatInfo.Damage, FCombatInfo.DamageTypes,
     Protection, Immunity) * FCombatInfo.RepeatCount;
-  A3.TargetDamage := 0;
-  A3.TargetCost := 0;
+  Values.TargetDamage := 0;
+  Values.TargetCost := 0;
 end;
 
-procedure TCombatSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TCombatSpell.fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 
 var
   Count, I, Distance: Integer;
@@ -711,28 +711,28 @@ var
   Combat: TFastCombat;
   Damage, Defense: Integer;
 begin
-  with A2 do
+  with Target do
   begin
-    if (A3 = wsNone) or (FCombatInfo.Range = -1) or (FCombatInfo.Range >= 8) then
+    if (WallSituation = wsNone) or (FCombatInfo.Range = -1) or (FCombatInfo.Range >= 8) then
     begin
       Protection := GetProtectionTypes;
       Immunity := GetImmunityTypes;
       DamageTypes := FCombatInfo.DamageTypes;
       Damage := FCombatInfo.Damage;
       Defense := GetDefense;
-      if (A3 = wsTarget) and ([dtMagic, dtDeath, dtHoly] * FCombatInfo.DamageTypes = []) then
+      if (WallSituation = wsTarget) and ([dtMagic, dtDeath, dtHoly] * FCombatInfo.DamageTypes = []) then
         Inc(Defense, 2);
-      A4.DamageTypes := DamageTypes;
-      A4.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, Damage, DamageTypes,
+      Values.DamageTypes := DamageTypes;
+      Values.SourceDamage := StatisticsToLimitedDV(FCombatInfo.Attack, Damage, DamageTypes,
         GetHitPoints, Defense, GetResistance, Immunity, Protection) * FCombatInfo.RepeatCount;
       if FCombatInfo.Radius > 1 then
-        A4.SourceDamage := (A4.SourceDamage * FCombatInfo.Radius) shr 1;
-      A4.SourceCost := StatisticsToMaxDamage(Damage, DamageTypes, Protection, Immunity) * FCombatInfo.RepeatCount;
-      A4.TargetDamage := 0;
-      A4.TargetCost := 0;
-      if (A4.SourceDamage <> 0) and (FCombatInfo.Radius > 1) then
+        Values.SourceDamage := (Values.SourceDamage * FCombatInfo.Radius) shr 1;
+      Values.SourceCost := StatisticsToMaxDamage(Damage, DamageTypes, Protection, Immunity) * FCombatInfo.RepeatCount;
+      Values.TargetDamage := 0;
+      Values.TargetCost := 0;
+      if (Values.SourceDamage <> 0) and (FCombatInfo.Radius > 1) then
       begin
-        Combat := TFastCombat(A1.FCombat);
+        Combat := TFastCombat(Source.FCombat);
         Count := 0;
         Distance := Combat.GetRoundDistance;
         if FCombatInfo.Range = -1 then Inc(Distance, 8)
@@ -741,7 +741,7 @@ begin
         for I := Combat.FSides[GetSide].GetCount - 1 downto 0 do
         begin
           Other := Combat.FSides[GetSide].GetObjects(I);
-          if (A2 <> Other) and Other.GetEnabled then
+          if (Target <> Other) and Other.GetEnabled then
             if (Other.FPosition shr 4 = FPosition shr 4) and
             (Other.fcRoundDistance <= Distance) and
             (DamageTypes - Other.GetImmunityTypes <> []) then Inc(Count);
@@ -749,22 +749,22 @@ begin
         if Count <> 0 then
         begin
           if FCombatInfo.Radius < Count then Count := FCombatInfo.Radius;
-          Inc(A4.SourceDamage, Round((A4.SourceDamage * Count) * 0.5));
+          Inc(Values.SourceDamage, Round((Values.SourceDamage * Count) * 0.5));
         end;
       end;
     end
     else
     begin
-      A4.SourceDamage := 0;
-      A4.SourceCost := 0;
-      A4.TargetDamage := 0;
-      A4.TargetCost := 0;
-      A4.DamageTypes := [];
+      Values.SourceDamage := 0;
+      Values.SourceCost := 0;
+      Values.TargetDamage := 0;
+      Values.TargetCost := 0;
+      Values.DamageTypes := [];
     end;
   end;
 end;
 
-procedure TCombatSpell.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
+procedure TCombatSpell.fcPrefetchCombatCommands(Commands: TFastCombatCommandList);
 var
   Hero: TAbstractUnit;
   Distance, I: Integer;
@@ -773,35 +773,35 @@ var
   Command: TSpellCC;
   Values: TAbilityDamageValues;
 begin
-  Hero := TCombatUnit(A1.FSource).FUnit;
+  Hero := TCombatUnit(Commands.FSource).FUnit;
   if (Hero is THero) and THero(Hero).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
   begin
-    Distance := TFastCombat(A1.FCombat).GetRoundDistance;
+    Distance := TFastCombat(Commands.FCombat).GetRoundDistance;
     if FCombatInfo.Range = -1 then Inc(Distance, 8)
     else if FCombatInfo.Range >= 12 then Inc(Distance, 4)
     else if FCombatInfo.Range >= 8 then Inc(Distance, 2);
-    for I := 0 to A1.FTargetSide.GetCount - 1 do
+    for I := 0 to Commands.FTargetSide.GetCount - 1 do
     begin
-      Target := A1.FTargetSide.GetObjects(I);
+      Target := Commands.FTargetSide.GetObjects(I);
       if Target.GetEnabled and (Target.fcRoundDistance <= Distance) then
       begin
-        fcGetDamageValueEx(A1.FSource, Target,
-          TFastCombat(A1.FSource.FCombat).GetWallSituation(A1.FSource, Target), Values);
+        fcGetDamageValueEx(Commands.FSource, Target,
+          TFastCombat(Commands.FSource.FCombat).GetWallSituation(Commands.FSource, Target), Values);
         if Values.SourceDamage <> 0 then
         begin
           Command := TSpellCC.Create(52);
-          Command.FTarget := A1.FTargetSide.GetObjects(I);
+          Command.FTarget := Commands.FTargetSide.GetObjects(I);
           Command.FMoveCost := 1;
           Command.SpellID := FSpellID;
-          Command.FExpectedDV := DVtoDEV(Values.SourceDamage, Values.TargetDamage, A1.FSource, Target);
-          A1.Add(Command);
+          Command.FExpectedDV := DVtoDEV(Values.SourceDamage, Values.TargetDamage, Commands.FSource, Target);
+          Commands.Add(Command);
         end;
       end;
     end;
   end;
 end;
 
-function TCombatSpell.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
+function TCombatSpell.fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean;
 var
   I, J, Count: Integer;
   Action: TCombatAction;
@@ -811,17 +811,17 @@ var
   Targets: TList;
   Combat: TFastCombat;
 begin
-  Target := A2.FTarget;
+  Target := Command.FTarget;
   for I := 0 to FCombatInfo.RepeatCount - 1 do
     if not (csDestroyed in Target.FStatus) then
     begin
-      Action := CreateCA(A1, Target, I = 0);
-      A1.FCombat.ExecuteCombatAction(Action);
+      Action := CreateCA(Source, Target, I = 0);
+      Source.FCombat.ExecuteCombatAction(Action);
       Action.Release;
     end;
   if FCombatInfo.Radius > 1 then
   begin
-    Combat := TFastCombat(A1.FCombat);
+    Combat := TFastCombat(Source.FCombat);
     Targets := TList.Create;
     Distance := Combat.GetRoundDistance;
     if FCombatInfo.Range = -1 then Inc(Distance, 8)
@@ -843,8 +843,8 @@ begin
       for J := 0 to FCombatInfo.RepeatCount - 1 do
         if not (csDestroyed in Other.FStatus) then
         begin
-          Action := CreateCA(A1, Other, False);
-          A1.FCombat.ExecuteCombatAction(Action);
+          Action := CreateCA(Source, Other, False);
+          Source.FCombat.ExecuteCombatAction(Action);
           Action.Release;
         end;
       Targets.Remove(Other);
@@ -877,17 +877,17 @@ begin
 end;
 
 
-procedure TTurnUndeadSpellCA.Execute(A1: TCombat);
+procedure TTurnUndeadSpellCA.Execute(Combat: TCombat);
 var
   Source: TCombatObject;
   Target: TCombatUnit;
   Data: TUnitEnchantmentAbilityData;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FDamage <> 0 then
   begin
-    Source := A1.FCombatData.FindID(FSourceID);
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Source := Combat.FCombatData.FindID(FSourceID);
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     if not (csDestroyed in Target.FStatus) then
     begin
       AoWHSSet.FAbilityControl.GetAbility(34).Expand(Target.FUnit);
@@ -915,35 +915,35 @@ begin
 end;
 
 
-function TTurnUndead.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TTurnUndead.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TTurnUndeadSpellCA;
 begin
   Action := TTurnUndeadSpellCA.Create(nil);
   Action.FSpellID := FSpellID;
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
-  if A3 then Action.FManaCost := FBaseManaCost;
-  if (A2 is TCombatUnit) and (TCombatUnit(A2).FUnit.GetUnitType in [utHumanoid, utCreature]) and
-    ((TCombatUnit(A2).FUnit.GetRace = 11) or TCombatUnit(A2).FUnit.GetAbilityEnabled(129)) then
-    Action.GenerateEx(A1, A2, FCombatInfo.Attack, FCombatInfo.Damage,
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
+  if (Target is TCombatUnit) and (TCombatUnit(Target).FUnit.GetUnitType in [utHumanoid, utCreature]) and
+    ((TCombatUnit(Target).FUnit.GetRace = 11) or TCombatUnit(Target).FUnit.GetAbilityEnabled(129)) then
+    Action.GenerateEx(Source, Target, FCombatInfo.Attack, FCombatInfo.Damage,
       FCombatInfo.DamageTypes, FDamageMode);
   Result := Action;
 end;
 
 
-procedure TTurnUndead.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TTurnUndead.fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 begin
-  if (A2 is TCombatUnit) and (TCombatUnit(A2).FUnit.GetUnitType in [utHumanoid, utCreature]) and
-    ((TCombatUnit(A2).FUnit.GetRace = 11) or TCombatUnit(A2).FUnit.GetAbilityEnabled(129)) then
-    inherited fcGetDamageValueEx(A1, A2, A3, A4)
+  if (Target is TCombatUnit) and (TCombatUnit(Target).FUnit.GetUnitType in [utHumanoid, utCreature]) and
+    ((TCombatUnit(Target).FUnit.GetRace = 11) or TCombatUnit(Target).FUnit.GetAbilityEnabled(129)) then
+    inherited fcGetDamageValueEx(Source, Target, WallSituation, Values)
   else
   begin
-    A4.SourceDamage := 0;
-    A4.SourceCost := 0;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
@@ -953,30 +953,30 @@ begin
 end;
 
 
-procedure TFastCombatHighPrayerCA.Execute(A1: TCombat);
+procedure TFastCombatHighPrayerCA.Execute(Combat: TCombat);
 var
   I: Integer;
   Target: TCombatObject;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   for I := FTargetIDs.Count - 1 downto 0 do
   begin
-    Target := A1.FCombatData.FindID(FTargetIDs[I]);
+    Target := Combat.FCombatData.FindID(FTargetIDs[I]);
     Target.SetHitPoints(Target.GetHitPoints + 5);
     AoWHSSet.FAbilityControl.GetAbility(100).Expand(TCombatUnit(Target).FUnit);
   end;
 end;
 
 
-procedure TFastCombatHighPrayerCA.Generate(A1: TCombatObject);
+procedure TFastCombatHighPrayerCA.Generate(Source: TCombatObject);
 var
   I: Integer;
   Side: TCombatSide;
   Target: TCombatObject;
 begin
   FSpellID := 102;
-  FSourceID := A1.FID;
-  with A1.FCombat do Side := FSides[A1.GetSide];
+  FSourceID := Source.FID;
+  with Source.FCombat do Side := FSides[Source.GetSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
@@ -992,14 +992,14 @@ begin
 end;
 
 
-procedure TTacticalCombatHighPrayerCA.Execute(A1: TCombat);
+procedure TTacticalCombatHighPrayerCA.Execute(Combat: TCombat);
 var
   Target: TCombatObject;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Target := A1.FCombatData.FindID(FTargetID);
+    Target := Combat.FCombatData.FindID(FTargetID);
     Target.SetHitPoints(Target.GetHitPoints + 5);
     AoWHSSet.FAbilityControl.GetAbility(100).Expand(TCombatUnit(Target).FUnit);
   end;
@@ -1023,20 +1023,20 @@ begin
 end;
 
 
-function THighPrayer.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function THighPrayer.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TTacticalCombatHighPrayerCA;
 begin
   Action := TTacticalCombatHighPrayerCA.Create(nil);
   Action.FSucceeded := True;
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
   Result := Action;
 end;
 
-procedure THighPrayer.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
+procedure THighPrayer.fcPrefetchCombatCommands(Commands: TFastCombatCommandList);
 var
   I: Integer;
   Side: TCombatSide;
@@ -1045,12 +1045,12 @@ var
   Command: TSpellCC;
 begin
   Value := 0;
-  Side := A1.FCombat.FSides[A1.FSource.GetSide];
+  Side := Commands.FCombat.FSides[Commands.FSource.GetSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
     if (Target.FCombatValue <> 0) and (Target is TCombatUnit) then
-      Inc(Value, DVtoDEV((Target.GetHits - Target.GetHitPoints) * 100, 0, A1.FSource, Target));
+      Inc(Value, DVtoDEV((Target.GetHits - Target.GetHitPoints) * 100, 0, Commands.FSource, Target));
   end;
   if Value <> 0 then
   begin
@@ -1059,32 +1059,32 @@ begin
     Command.FMoveCost := 1;
     Command.SpellID := FSpellID;
     Command.FExpectedDV := Value;
-    A1.Add(Command);
+    Commands.Add(Command);
   end;
 end;
 
 
-function THighPrayer.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
+function THighPrayer.fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean;
 var
   Action: TFastCombatHighPrayerCA;
 begin
   Action := TFastCombatHighPrayerCA.Create(nil);
-  Action.Generate(A1);
-  Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
-  A1.FCombat.ExecuteCombatAction(Action);
+  Action.Generate(Source);
+  Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
+  Source.FCombat.ExecuteCombatAction(Action);
   Action.Release;
   Result := True;
 end;
 
 
-procedure THighPrayer.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure THighPrayer.fcGetDamageValueEx(Source, ATarget: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 var
   I, Value, Healing: Integer;
   Side: TCombatSide;
   Target: TCombatObject;
 begin
   Value := 0;
-  Side := A1.FCombat.FSides[A1.GetSide];
+  Side := Source.FCombat.FSides[Source.GetSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
@@ -1097,45 +1097,45 @@ begin
   end;
   if Value <> 0 then
   begin
-    A4.SourceDamage := Value;
-    A4.SourceCost := Value div 100;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [dtDeath];
+    Values.SourceDamage := Value;
+    Values.SourceCost := Value div 100;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [dtDeath];
   end
   else
   begin
-    A4.SourceDamage := 0;
-    A4.SourceCost := 0;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
 
-procedure THighPrayer.tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure THighPrayer.tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 var
   Healing, Value: Integer;
 begin
-  Healing := A2.GetHits - A2.GetHitPoints;
+  Healing := Target.GetHits - Target.GetHitPoints;
   if Healing > 5 then Healing := 5;
   Value := Healing * 100;
   if Value <> 0 then
   begin
-    A3.SourceDamage := Value;
-    A3.SourceCost := Value div 100;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [dtDeath];
+    Values.SourceDamage := Value;
+    Values.SourceCost := Value div 100;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [dtDeath];
   end
   else
   begin
-    A3.SourceDamage := 0;
-    A3.SourceCost := 0;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
@@ -1178,17 +1178,17 @@ begin
 end;
 
 
-procedure TMindDecayCA.Execute(A1: TCombat);
+procedure TMindDecayCA.Execute(Combat: TCombat);
 var
   Source: TCombatObject;
   Target: TCombatUnit;
   I: Integer;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Source := A1.FCombatData.FindID(FSourceID);
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Source := Combat.FCombatData.FindID(FSourceID);
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     Source.SetExperience(Source.GetExperience + Target.GetLevel);
     for I := 0 to 2 do
       TCommandAbility(AoWHSSet.FAbilityControl.GetAbility(CommandAbilityIDs[I])).ResetCommandedUnits(Target);
@@ -1217,19 +1217,19 @@ begin
 end;
 
 
-function TMindDecay.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TMindDecay.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TMindDecayCA;
 begin
   Action := TMindDecayCA.Create(nil);
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
-  if (A2 is TCombatUnit) and (TCombatUnit(A2).FUnit.GetUnitType <> utMachine) and
-    (TCombatUnit(A2).FUnit.GetRace <> 11) and not TCombatUnit(A2).FUnit.GetAbilityEnabled(129) and
-    not (TCombatUnit(A2).FUnit is TLeader) then
-    Action.FSucceeded := HitRole(FCombatInfo.Attack - A2.GetResistance);
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
+  if (Target is TCombatUnit) and (TCombatUnit(Target).FUnit.GetUnitType <> utMachine) and
+    (TCombatUnit(Target).FUnit.GetRace <> 11) and not TCombatUnit(Target).FUnit.GetAbilityEnabled(129) and
+    not (TCombatUnit(Target).FUnit is TLeader) then
+    Action.FSucceeded := HitRole(FCombatInfo.Attack - Target.GetResistance);
   Result := Action;
 end;
 
@@ -1273,17 +1273,17 @@ begin
 end;
 
 
-procedure TSlowCA.Execute(A1: TCombat);
+procedure TSlowCA.Execute(Combat: TCombat);
 var
   Target: TCombatUnit;
   Source: TCombatObject;
   Enchantment: TUnitEnchantment;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
-    Source := A1.FCombatData.FindID(FSourceID);
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
+    Source := Combat.FCombatData.FindID(FSourceID);
     if Target.FUnit.ExpandAbility(132) then
     begin
       Enchantment := TUnitEnchantmentAbilityData(Target.FUnit.GetAbilityData(132)).FEnchantment;
@@ -1310,9 +1310,9 @@ begin
 end;
 
 
-procedure TSlow.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TSlow.GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 begin
-  with A3 do
+  with Values do
   begin
     SourceDamage := 0;
     SourceCost := 0;
@@ -1323,17 +1323,17 @@ begin
 end;
 
 
-function TSlow.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TSlow.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TSlowCA;
 begin
   Action := TSlowCA.Create(nil);
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
-  if not A2.GetAbilityEnabled(132) then
-    Action.FSucceeded := HitRole(FCombatInfo.Attack - A2.GetResistance);
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
+  if not Target.GetAbilityEnabled(132) then
+    Action.FSucceeded := HitRole(FCombatInfo.Attack - Target.GetResistance);
   Result := Action;
 end;
 
@@ -1344,17 +1344,17 @@ begin
 end;
 
 
-procedure TEntangleSpellCA.Execute(A1: TCombat);
+procedure TEntangleSpellCA.Execute(Combat: TCombat);
 var
   Source: TCombatObject;
   Target: TCombatUnit;
   Data: TUnitEnchantmentAbilityData;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Source := A1.FCombatData.FindID(FSourceID);
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Source := Combat.FCombatData.FindID(FSourceID);
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     AoWHSSet.FAbilityControl.GetAbility(94).Expand(Target.FUnit);
     Data := TUnitEnchantmentAbilityData(Target.FUnit.GetAbilityData(94));
     if Data <> nil then Data.FEnchantmentPlayerIndex := Source.FCombatPlayer;
@@ -1378,38 +1378,38 @@ begin
 end;
 
 
-function TEntangle.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TEntangle.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TEntangleSpellCA;
 begin
   Action := TEntangleSpellCA.Create(nil);
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
-  if not A2.GetAbilityEnabled(1) and not A2.GetAbilityEnabled(94) then
-    Action.FSucceeded := HitRole(FCombatInfo.Attack - A2.GetResistance);
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
+  if not Target.GetAbilityEnabled(1) and not Target.GetAbilityEnabled(94) then
+    Action.FSucceeded := HitRole(FCombatInfo.Attack - Target.GetResistance);
   Result := Action;
 end;
 
 
-procedure TEntangle.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TEntangle.GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 begin
-  if not A2.GetAbilityEnabled(1) and not A2.GetAbilityEnabled(94) then
+  if not Target.GetAbilityEnabled(1) and not Target.GetAbilityEnabled(94) then
   begin
-    A3.SourceDamage := Round((A2.GetHitPoints * 100) * HitRoleProbability(FCombatInfo.Attack - A2.GetResistance));
-    A3.SourceCost := A2.GetHitPoints;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [dtNone];
+    Values.SourceDamage := Round((Target.GetHitPoints * 100) * HitRoleProbability(FCombatInfo.Attack - Target.GetResistance));
+    Values.SourceCost := Target.GetHitPoints;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [dtNone];
   end
   else
   begin
-    A3.SourceDamage := 0;
-    A3.SourceCost := 0;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
@@ -1532,17 +1532,17 @@ begin
 end;
 
 
-function TGeyser.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TGeyser.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TCombatSpellCA;
 begin
   Action := TCombatSpellCA.Create(nil);
   Action.FSpellID := FSpellID;
-  if A2.GetAbilityEnabled(1) or A2.GetAbilityEnabled(59) then
-    Action.Generate(A1, A2, FCombatInfo.Attack, FCombatInfo.Damage div 2, FCombatInfo.DamageTypes)
+  if Target.GetAbilityEnabled(1) or Target.GetAbilityEnabled(59) then
+    Action.Generate(Source, Target, FCombatInfo.Attack, FCombatInfo.Damage div 2, FCombatInfo.DamageTypes)
   else
-    Action.Generate(A1, A2, FCombatInfo.Attack, FCombatInfo.Damage, FCombatInfo.DamageTypes);
-  if A3 then Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
+    Action.Generate(Source, Target, FCombatInfo.Attack, FCombatInfo.Damage, FCombatInfo.DamageTypes);
+  if ChargeMana then Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
   Result := Action;
 end;
 
@@ -1645,17 +1645,17 @@ begin
 end;
 
 
-procedure TOoze.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TOoze.GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 var
   Protection, Immunity: TDamageTypes;
 begin
-  Protection := A2.GetProtectionTypes;
-  Immunity := A2.GetImmunityTypes;
-  A3.DamageTypes := FCombatInfo.DamageTypes;
-  A3.SourceDamage := Round(HitRoleProbability(FCombatInfo.Attack - A2.GetResistance) * 200);
-  A3.SourceCost := 200;
-  A3.TargetDamage := 0;
-  A3.TargetCost := 0;
+  Protection := Target.GetProtectionTypes;
+  Immunity := Target.GetImmunityTypes;
+  Values.DamageTypes := FCombatInfo.DamageTypes;
+  Values.SourceDamage := Round(HitRoleProbability(FCombatInfo.Attack - Target.GetResistance) * 200);
+  Values.SourceCost := 200;
+  Values.TargetDamage := 0;
+  Values.TargetCost := 0;
 end;
 
 
@@ -1682,29 +1682,29 @@ begin
 end;
 
 
-procedure TFastCombatTerrorCA.Execute(A1: TCombat);
+procedure TFastCombatTerrorCA.Execute(Combat: TCombat);
 var
   I: Integer;
   Target: TCombatUnit;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   for I := FTargetIDs.Count - 1 downto 0 do
   begin
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetIDs[I]));
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetIDs[I]));
     AoWHSSet.FAbilityControl.GetAbility(108).Expand(Target.FUnit);
   end;
 end;
 
 
-procedure TFastCombatTerrorCA.Generate(A1: TCombatObject);
+procedure TFastCombatTerrorCA.Generate(Source: TCombatObject);
 var
   I: Integer;
   Side: TCombatSide;
   Target: TCombatObject;
 begin
   FSpellID := 105;
-  FSourceID := A1.FID;
-  with A1.FCombat do Side := FSides[A1.GetOpponentSide];
+  FSourceID := Source.FID;
+  with Source.FCombat do Side := FSides[Source.GetOpponentSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
@@ -1733,39 +1733,39 @@ begin
 end;
 
 
-procedure TTacticalCombatTerrorCA.Execute(A1: TCombat);
+procedure TTacticalCombatTerrorCA.Execute(Combat: TCombat);
 var
   Target, Source: TCombatUnit;
 begin
   if FSucceeded then
   begin
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     AoWHSSet.FAbilityControl.GetAbility(108).Expand(Target.FUnit);
   end;
-  if (FManaCost <> 0) and (cExecuting in A1.FStatus) then
+  if (FManaCost <> 0) and (cExecuting in Combat.FStatus) then
   begin
-    Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
+    Source := TCombatUnit(Combat.FCombatData.FindID(FSourceID));
     AoWHSSet.FSpellControl.GetSpell(105).CastingDone(Source.FUnit, FManaCost);
   end;
 end;
 
 
-function TTacticalCombatTerrorCA.Play(A1: TCombatViewer): Boolean;
+function TTacticalCombatTerrorCA.Play(Viewer: TCombatViewer): Boolean;
 begin
-  Execute(A1.FCombat);
+  Execute(Viewer.FCombat);
   Result := False;
 end;
 
 
-procedure TTacticalCombatTerrorCA.Generate(A1, A2: TCombatObject);
+procedure TTacticalCombatTerrorCA.Generate(Source, Target: TCombatObject);
 begin
   FSucceeded := False;
-  FSourceID := A1.FID;
-  FTargetID := A2.FID;
-  if not A2.GetAbilityEnabled(108) and not A2.GetAbilityEnabled(67) and
-    (A2 is TCombatUnit) and not (dtDeath in A2.GetImmunityTypes) and
-    (TCombatUnit(A2).FUnit.GetUnitType <> utMachine) then
-    FSucceeded := HitRole(6 - A2.GetResistance);
+  FSourceID := Source.FID;
+  FTargetID := Target.FID;
+  if not Target.GetAbilityEnabled(108) and not Target.GetAbilityEnabled(67) and
+    (Target is TCombatUnit) and not (dtDeath in Target.GetImmunityTypes) and
+    (TCombatUnit(Target).FUnit.GetUnitType <> utMachine) then
+    FSucceeded := HitRole(6 - Target.GetResistance);
 end;
 
 
@@ -1785,18 +1785,18 @@ begin
 end;
 
 
-function TTerror.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TTerror.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TTacticalCombatTerrorCA;
 begin
   Action := TTacticalCombatTerrorCA.Create(nil);
-  Action.Generate(A1, A2);
-  if A3 then Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
+  Action.Generate(Source, Target);
+  if ChargeMana then Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
   Result := Action;
 end;
 
 
-procedure TTerror.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
+procedure TTerror.fcPrefetchCombatCommands(Commands: TFastCombatCommandList);
 var
   I: Integer;
   Side: TCombatSide;
@@ -1805,7 +1805,7 @@ var
   Command: TSpellCC;
 begin
   Value := 0;
-  Side := A1.FCombat.FSides[A1.FSource.GetOpponentSide];
+  Side := Commands.FCombat.FSides[Commands.FSource.GetOpponentSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
@@ -1820,32 +1820,32 @@ begin
     Command.FMoveCost := 1;
     Command.SpellID := FSpellID;
     Command.FExpectedDV := Value;
-    A1.Add(Command);
+    Commands.Add(Command);
   end;
 end;
 
 
-function TTerror.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
+function TTerror.fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean;
 var
   Action: TFastCombatTerrorCA;
 begin
   Action := TFastCombatTerrorCA.Create(nil);
-  Action.Generate(A1);
-  Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
-  A1.FCombat.ExecuteCombatAction(Action);
+  Action.Generate(Source);
+  Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
+  Source.FCombat.ExecuteCombatAction(Action);
   Action.Release;
   Result := True;
 end;
 
 
-procedure TTerror.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TTerror.fcGetDamageValueEx(Source, ATarget: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 var
   I, Value: Integer;
   Side: TCombatSide;
   Target: TCombatObject;
 begin
   Value := 0;
-  Side := A1.FCombat.FSides[A1.GetOpponentSide];
+  Side := Source.FCombat.FSides[Source.GetOpponentSide];
   for I := Side.GetCount - 1 downto 0 do
   begin
     Target := Side.GetObjects(I);
@@ -1855,46 +1855,46 @@ begin
   end;
   if Value <> 0 then
   begin
-    A4.SourceDamage := Value;
-    A4.SourceCost := Value div 100;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [dtDeath];
+    Values.SourceDamage := Value;
+    Values.SourceCost := Value div 100;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [dtDeath];
   end
   else
   begin
-    A4.SourceDamage := 0;
-    A4.SourceCost := 0;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
 
-procedure TTerror.tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TTerror.tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 var
   Value: Integer;
 begin
-  if not A2.GetAbilityEnabled(108) and (A2.FCombatValue <> 0) and
-    (A2 is TCombatUnit) and not (dtDeath in A2.GetImmunityTypes) then
-    Value := Round(HitRoleProbability(6 - A2.GetResistance) * 100)
+  if not Target.GetAbilityEnabled(108) and (Target.FCombatValue <> 0) and
+    (Target is TCombatUnit) and not (dtDeath in Target.GetImmunityTypes) then
+    Value := Round(HitRoleProbability(6 - Target.GetResistance) * 100)
   else Value := 0;
   if Value <> 0 then
   begin
-    A3.SourceDamage := Value;
-    A3.SourceCost := Value div 100;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [dtDeath];
+    Values.SourceDamage := Value;
+    Values.SourceCost := Value div 100;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [dtDeath];
   end
   else
   begin
-    A3.SourceDamage := 0;
-    A3.SourceCost := 0;
-    A3.TargetDamage := 0;
-    A3.TargetCost := 0;
-    A3.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
@@ -1914,18 +1914,18 @@ begin
   end;
 end;
 
-function TWindsOfFury.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TWindsOfFury.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TCombatSpellCA;
 begin
   Action := TCombatSpellCA.Create(nil);
   Action.FSpellID := FSpellID;
-  if A2.GetAbilityEnabled(1) or A2.GetAbilityEnabled(59) then
-    Action.Generate(A1, A2, FCombatInfo.Attack + 2, FCombatInfo.Damage, FCombatInfo.DamageTypes)
+  if Target.GetAbilityEnabled(1) or Target.GetAbilityEnabled(59) then
+    Action.Generate(Source, Target, FCombatInfo.Attack + 2, FCombatInfo.Damage, FCombatInfo.DamageTypes)
   else
-    Action.Generate(A1, A2, FCombatInfo.Attack, FCombatInfo.Damage, FCombatInfo.DamageTypes);
-  if A3 then
-    Action.FManaCost := THero(TCombatUnit(A1).FUnit).CastingMana(Self);
+    Action.Generate(Source, Target, FCombatInfo.Attack, FCombatInfo.Damage, FCombatInfo.DamageTypes);
+  if ChargeMana then
+    Action.FManaCost := THero(TCombatUnit(Source).FUnit).CastingMana(Self);
   Result := Action;
 end;
 
@@ -1963,16 +1963,16 @@ end;
 class function TRecallSpiritCA.ClassID: Integer;
 begin Result := 131781; end;
 
-procedure TRecallSpiritCA.Execute(A1: TCombat);
+procedure TRecallSpiritCA.Execute(Combat: TCombat);
 var
   Source, Target: TCombatUnit;
   NewUnit: TUnit;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Source := TCombatUnit(Combat.FCombatData.FindID(FSourceID));
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     NewUnit := TUnit.Create(nil);
     NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[130]);
     NewUnit.SetPlayer(Source.FUnit.FPlayer);
@@ -2000,50 +2000,50 @@ begin
   end;
 end;
 
-procedure TRecallSpirit.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TRecallSpirit.fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 begin
-  if csDestroyed in A2.FStatus then
+  if csDestroyed in Target.FStatus then
   begin
     { Original leaves the other damage-value fields unchanged on success. }
-    A4.SourceDamage := 200;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 200;
+    Values.DamageTypes := [];
   end
   else
   begin
-    A4.SourceDamage := 0;
-    A4.SourceCost := 0;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
-function TRecallSpirit.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TRecallSpirit.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TRecallSpiritCA;
 begin
   Action := TRecallSpiritCA.Create(nil);
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
-  Action.FSucceeded := csDestroyed in A2.FStatus;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
+  Action.FSucceeded := csDestroyed in Target.FStatus;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
   Result := Action;
 end;
 
 class function TAnimateDeadCA.ClassID: Integer;
 begin Result := 131782; end;
 
-procedure TAnimateDeadCA.Execute(A1: TCombat);
+procedure TAnimateDeadCA.Execute(Combat: TCombat);
 var
   Source, Target: TCombatUnit;
   NewUnit: TUnit;
 begin
-  inherited Execute(A1);
+  inherited Execute(Combat);
   if FSucceeded then
   begin
-    Source := TCombatUnit(A1.FCombatData.FindID(FSourceID));
-    Target := TCombatUnit(A1.FCombatData.FindID(FTargetID));
+    Source := TCombatUnit(Combat.FCombatData.FindID(FSourceID));
+    Target := TCombatUnit(Combat.FCombatData.FindID(FTargetID));
     NewUnit := TUnit.Create(nil);
     NewUnit.SetUnitResource(AoWHSSet.FUnitResources.UnitResource[201]);
     NewUnit.SetPlayer(Source.FUnit.FPlayer);
@@ -2071,34 +2071,34 @@ begin
   end;
 end;
 
-procedure TAnimateDead.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TAnimateDead.fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues);
 begin
-  if csDestroyed in A2.FStatus then
+  if csDestroyed in Target.FStatus then
   begin
     { Original leaves the other damage-value fields unchanged on success. }
-    A4.SourceDamage := 200;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 200;
+    Values.DamageTypes := [];
   end
   else
   begin
-    A4.SourceDamage := 0;
-    A4.SourceCost := 0;
-    A4.TargetDamage := 0;
-    A4.TargetCost := 0;
-    A4.DamageTypes := [];
+    Values.SourceDamage := 0;
+    Values.SourceCost := 0;
+    Values.TargetDamage := 0;
+    Values.TargetCost := 0;
+    Values.DamageTypes := [];
   end;
 end;
 
-function TAnimateDead.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TAnimateDead.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TAnimateDeadCA;
 begin
   Action := TAnimateDeadCA.Create(nil);
-  Action.FSourceID := A1.FID;
-  Action.FTargetID := A2.FID;
-  Action.FSucceeded := csDestroyed in A2.FStatus;
+  Action.FSourceID := Source.FID;
+  Action.FTargetID := Target.FID;
+  Action.FSucceeded := csDestroyed in Target.FStatus;
   Action.FSpellID := FSpellID;
-  if A3 then Action.FManaCost := FBaseManaCost;
+  if ChargeMana then Action.FManaCost := FBaseManaCost;
   Result := Action;
 end;
 

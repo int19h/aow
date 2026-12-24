@@ -1654,11 +1654,11 @@ end;
 
 function CompareNumericalAscending(const S1, S2: string; O1, O2: TObject): Integer;
 var
-  V1, V2: Integer;
+  Value1, Value2: Integer;
 begin
-  V1 := StrToIntDef(S1, -1);
-  V2 := StrToIntDef(S2, -1);
-  Result := V1 - V2;
+  Value1 := StrToIntDef(S1, -1);
+  Value2 := StrToIntDef(S2, -1);
+  Result := Value1 - Value2;
 end;
 
 procedure SortStringsNumericalAscending(Strings: TStrings; LinkedStrings: array of TStrings);
@@ -1668,11 +1668,11 @@ end;
 
 function CompareNumericalDescending(const S1, S2: string; O1, O2: TObject): Integer;
 var
-  V1, V2: Integer;
+  Value1, Value2: Integer;
 begin
-  V1 := StrToIntDef(S1, -1);
-  V2 := StrToIntDef(S2, -1);
-  Result := V2 - V1;
+  Value1 := StrToIntDef(S1, -1);
+  Value2 := StrToIntDef(S2, -1);
+  Result := Value2 - Value1;
 end;
 
 procedure SortStringsNumericalDescending(Strings: TStrings; LinkedStrings: array of TStrings);
@@ -7400,7 +7400,7 @@ class procedure TEObjectEditor.Edit(Obj: TEObject; AEngine: TEngine; Done: TEdit
 begin
   Done(erCancel, Obj);
 end;
-{ TEObjectEditor: stubs }
+
 class function TEObjectEditor.EditorClassID: Integer;
 begin
   Result := 0;

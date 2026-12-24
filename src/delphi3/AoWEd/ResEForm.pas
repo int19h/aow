@@ -1,7 +1,7 @@
 unit ResEForm;
 
-{ Draft declarations of ResEForm, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ResEForm, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   $1EC engine, $1F0 completion event, $1F8 resource. }
 
 interface
@@ -27,8 +27,8 @@ type
     FEditResource: TEResource; { $1F8; AoWEd 0040BB4E }
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
-    constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); virtual;  { +080; AoWEd 0040BB30 }
-    { conflict: procedure FormClose(Sender: TObject; var Action: TCloseAction); (* AoWEd 004170EC *) }
+    constructor CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); virtual;  { +080; AoWEd 0040BB30 }
+
   end;
 
 
@@ -39,7 +39,7 @@ begin
   raise Exception.Create('Use CreateForm instead of Create (TResourceEditForm)');
 end;
 
-constructor TResourceEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
+constructor TResourceEditForm.CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin
   FEngine := AEngine;
   FEditResource := Resource;

@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   { TExportTextStream (instance size 44, VMT 55724894) }
   TExportTextStream = class(TEWriteTextStorageStream)
   public

@@ -1,8 +1,8 @@
 unit RIsoHex;
 
-{ Draft declarations of RIsoHex, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ RIsoHex, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 uses
@@ -47,7 +47,7 @@ end;
 procedure TIsometricHexagonEditForm.FormCreate(Sender: TObject);
 begin
   inherited FormCreate(Sender);
-  vmt84;
+  EnableComplex;
 end;
 
 end.

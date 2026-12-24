@@ -1,7 +1,7 @@
 unit MapCtrl;
 
-{ Draft declarations of MapCtrl, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ MapCtrl, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   Event dispatch and bindings recovered from the original; external layout accesses are local views. }
 
 interface

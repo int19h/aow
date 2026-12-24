@@ -1,7 +1,7 @@
 unit ETutorialMessageEvent;
 
-{ Draft declarations of ETutorialMessageEvent, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ETutorialMessageEvent, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TTutorialMessageEventEditForm edits the inherited $20C map object. }
 
 interface
@@ -41,7 +41,7 @@ class function TTutorialMessageEventEditor.EditorClassID: Integer;
 begin Result := $2056B; end;
 
 class procedure TTutorialMessageEventEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TTutorialMessageEventEditForm.vmt90(Obj, Done); end;
+begin TTutorialMessageEventEditForm.CreateForm(Obj, Done); end;
 
 class procedure TTutorialMessageEventEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

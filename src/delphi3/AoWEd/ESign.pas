@@ -1,7 +1,7 @@
 unit ESign;
 
-{ Draft declarations of ESign, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ESign, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Sign text uses TSign at inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -45,7 +45,7 @@ begin Result := $20102; end;
 
 class procedure TSignEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TSignEditForm.vmt90(Obj, Done);
+  TSignEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TSignEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

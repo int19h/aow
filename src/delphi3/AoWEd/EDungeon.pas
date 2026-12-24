@@ -1,7 +1,7 @@
 unit EDungeon;
 
-{ Draft declarations of EDungeon, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EDungeon, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Prisoner controls bind TDungeon at inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -59,7 +59,7 @@ class function TDungeonEditor.EditorClassID: Integer;
 begin Result := $2032A; end;
 
 class procedure TDungeonEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TDungeonEditForm.vmt90(Obj, Done); end;
+begin TDungeonEditForm.CreateForm(Obj, Done); end;
 
 class procedure TDungeonEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

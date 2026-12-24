@@ -1,7 +1,7 @@
 unit EFarm;
 
-{ Draft declarations of EFarm, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EFarm, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TFarmEditForm $238 bytes; inherited $20C is the farm. }
 
 interface
@@ -39,7 +39,7 @@ class function TFarmEditor.EditorClassID: Integer;
 begin Result := $2036E; end;
 
 class procedure TFarmEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TFarmEditForm.vmt90(Obj, Done); end;
+begin TFarmEditForm.CreateForm(Obj, Done); end;
 
 class procedure TFarmEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

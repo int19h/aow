@@ -1,8 +1,8 @@
 unit AOWDialogWin;
 
-{ Draft declarations of AOWDialogWin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AOWDialogWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -47,7 +47,7 @@ type
     procedure Confirm(Title, Text: string; Action: Byte);
     procedure AddDebugMessage(const Text: string);
     published procedure DButtonClick(Sender: TObject); public
-    published procedure DebugDOkBtnClick; public  { draft }
+    published procedure DebugDOkBtnClick; public
     published procedure yesBtnClick(Sender: TObject); public
     published procedure DialogKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;

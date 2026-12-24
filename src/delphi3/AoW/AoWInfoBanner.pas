@@ -1,8 +1,8 @@
 unit AoWInfoBanner;
 
-{ Draft declarations of AoWInfoBanner, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWInfoBanner, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 

@@ -1,7 +1,7 @@
 unit PageTurnCtrl;
 
-{ Draft declarations of PageTurnCtrl, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ PageTurnCtrl, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   All page-turn geometry and rendering bodies are recovered. }
 
 interface

@@ -1,8 +1,8 @@
 unit AoWEPACK;
 
-{ Draft declarations of AoWEPACK, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWEPACK, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 

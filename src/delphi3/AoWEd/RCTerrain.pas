@@ -1,8 +1,8 @@
 unit RCTerrain;
 
-{ Draft declarations of RCTerrain, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ RCTerrain, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 {$R+,Q+}
 

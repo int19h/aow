@@ -1,5 +1,5 @@
-{ Interface declaration run owned by P2. }
-  TP2MovePointTable = TMovePointTable;
+{ Part of the interface of AoWE. }
+  TUnitMovePointTable = TMovePointTable;
 
   TUnitPlaceMode = set of (pmScanArea, pmNeglectEmptyPlayerLocation, pmCreateNewArmy); { ot=1 }
   TUnitOverlayModes = set of (uoHitPoints, uoRank, uoCombat); { ot=1 }
@@ -51,7 +51,7 @@
     FMaxOffensiveStrength: Byte;
     F_AbstractUnit_33: array[0..0] of Byte;
     FDefensiveStrength: Integer;
-    F_AbstractUnit_38: Byte;
+    FLegacyGroupBehavior: Byte;
     F_AbstractUnit_39: array[0..2] of Byte;
     destructor Destroy; override;
     procedure SetOwner(AOwner: Engine.TECustomNode); override;
@@ -63,103 +63,103 @@
     function GetOwnerName: string; override;
     function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
     procedure Changed; override;
-    function RemoveAbility(A1: Integer): Boolean; override;
+    function RemoveAbility(AbilityID: Integer): Boolean; override;
     function GetUpkeep: Byte; virtual;  { $09C; AoW 00409188 }
     function GetUnitLevel: Shortint; virtual;
     function GetRace: Shortint; virtual; { +0A4; 557F7CBA }
-    function GetInherentAttack: Shortint; virtual;  { +0A8 draft }
-    function GetInherentDefense: Shortint; virtual;  { +0AC draft }
-    function GetInherentDamage: Shortint; virtual;  { +0B0 draft }
-    function GetInherentResistance: Shortint; virtual;  { +0B4 draft }
-    function GetInherentAbility(AbilityID: Integer): Boolean; virtual;  { +0B8 draft }
+    function GetInherentAttack: Shortint; virtual;  { +0A8 }
+    function GetInherentDefense: Shortint; virtual;  { +0AC }
+    function GetInherentDamage: Shortint; virtual;  { +0B0 }
+    function GetInherentResistance: Shortint; virtual;  { +0B4 }
+    function GetInherentAbility(AbilityID: Integer): Boolean; virtual;  { +0B8 }
     function GetInherentAbilityLevel(AbilityID: Integer): Integer; virtual; { $0BC; AoW 0044719D }
-    function GetAttack: Shortint; virtual;  { +0C0 draft }
-    function GetDefense: Shortint; virtual;  { +0C4 draft }
-    function GetDamage: Shortint; virtual;  { +0C8 draft }
+    function GetAttack: Shortint; virtual;  { +0C0 }
+    function GetDefense: Shortint; virtual;  { +0C4 }
+    function GetDamage: Shortint; virtual;  { +0C8 }
     function GetResistance: Shortint; virtual;  { +0CC }
     function GetHits: Shortint; virtual;  { +0D0 }
     function GetMoves: Shortint; virtual; { $D4; 5573743C }
     function GetMovePoints: Shortint; virtual; { $D8; 557373E8 }
-    procedure SetMovePoints(Value: Shortint); virtual;  { +0DC draft }
+    procedure SetMovePoints(Value: Shortint); virtual;  { +0DC }
     function GetHitPoints: Shortint; virtual;  { +0E0 }
     procedure SetHitPoints(Value: Shortint); virtual;  { +0E4 }
     function GetMoveTypes: TMoveTypes; virtual;  { +0E8; 5573E849 }
     function GetImmunityTypes: TDamageTypes; virtual;  { +0EC }
-    function GetProtectionTypes: TDamageTypes; virtual;  { +0F0 draft }
-    function GetFace: TLibraryImage; virtual;  { +0F4 draft }
+    function GetProtectionTypes: TDamageTypes; virtual;  { +0F0 }
+    function GetFace: TLibraryImage; virtual;  { +0F4 }
     function GetName: string; virtual;
     function GetAlignment: TAlignment; virtual;  { +0FC }
-    function GetPreviewImage: TLibraryImage; virtual;  { +100 draft }
+    function GetPreviewImage: TLibraryImage; virtual;  { +100 }
     function GetTransportCapacity: Byte; virtual;  { +104; 5573FB15 }
     function GetTransporter: Boolean; virtual;  { +108; 5573ED2E }
-    function GetGender: TUnitGender; virtual;  { +10C draft }
-    function GetBloodType: TBloodType; virtual;  { +110 draft }
+    function GetGender: TUnitGender; virtual;  { +10C }
+    function GetBloodType: TBloodType; virtual;  { +110 }
     function GetUnitType: TUnitType; virtual;  { +114 }
     function GetUnitGFXResourceIndex: Integer; virtual;  { +118 }
     function CanAddToList(AList: TUnitList): Boolean; virtual;
-    function GetWallCombatFeatures: TWallCombatFeatures; virtual;  { +120 draft }
-    function GetCampaignTransferPoints: Integer; virtual;  { +124 draft }
+    function GetWallCombatFeatures: TWallCombatFeatures; virtual;  { +120 }
+    function GetCampaignTransferPoints: Integer; virtual;  { +124 }
     function GetCastingPointsMax: Shortint; virtual; { $128 }
     function GetCastingPoints: Shortint; virtual; { $12C }
     procedure SetCastingPoints(Value: Shortint); virtual; { $130 }
-    function GetPowerGeneration: Integer; virtual;  { +134 draft }
-    procedure NewDay; virtual;  { +138 draft }
-    procedure NewTurn(Player: Shortint); virtual;  { +13C draft }
-    procedure NewTurnDone(Player: Shortint); virtual;  { +140 draft }
-    function GetAbilityLevel(AbilityID: Integer): Integer; virtual;  { +144 draft }
+    function GetPowerGeneration: Integer; virtual;  { +134 }
+    procedure NewDay; virtual;  { +138 }
+    procedure NewTurn(Player: Shortint); virtual;  { +13C }
+    procedure NewTurnDone(Player: Shortint); virtual;  { +140 }
+    function GetAbilityLevel(AbilityID: Integer): Integer; virtual;  { +144 }
     function GetAbilityEnabled(AbilityID: Integer): Boolean; virtual;  { +148 }
-    function GetAbilitySet(AbilityID: Integer): Boolean; virtual;  { +14C draft }
-    function GetAbilityName(AbilityID: Integer): string; virtual;  { +150 draft }
-    function GetAbilityOwner(AbilityID: Integer): TAbilityOwner; virtual;  { +154 draft }
-    function GetAbilityCount: Integer; virtual;  { +158 draft }
-    function GetExperience: Integer; virtual;  { +15C draft }
+    function GetAbilitySet(AbilityID: Integer): Boolean; virtual;  { +14C }
+    function GetAbilityName(AbilityID: Integer): string; virtual;  { +150 }
+    function GetAbilityOwner(AbilityID: Integer): TAbilityOwner; virtual;  { +154 }
+    function GetAbilityCount: Integer; virtual;  { +158 }
+    function GetExperience: Integer; virtual;  { +15C }
     procedure SetExperience(Value: Integer); virtual;  { +160 }
-    function GetNextLevelExperience: Integer; virtual;  { +164 draft }
-    function GetDescription: TStrings; virtual;  { +168 draft }
+    function GetNextLevelExperience: Integer; virtual;  { +164 }
+    function GetDescription: TStrings; virtual;  { +168 }
     procedure SetPlayer(Player: Shortint); virtual;
-    function GetIndependentRelation: Shortint; virtual;  { +170 draft }
-    function GetObtainValue: Integer; virtual;  { +174 draft }
-    function GetUnitSize: TUnitSize; virtual;  { +178 draft }
-    function GetUnitMoraleValue(Player, IndependentRelation: Shortint): Integer; virtual;  { +17C draft }
-    function CanActivate: Boolean; virtual;  { +180 draft }
-    procedure Activate; virtual;  { +184 draft }
-    procedure Deactivate; virtual;  { +188 draft }
-    procedure MovedTo(OldField, NewField: TMapField; MaxCost: Integer); virtual;  { +18C draft }
-    function CanDisband(var Reason: string): Boolean; virtual;  { +190 draft }
+    function GetIndependentRelation: Shortint; virtual;  { +170 }
+    function GetObtainValue: Integer; virtual;  { +174 }
+    function GetUnitSize: TUnitSize; virtual;  { +178 }
+    function GetUnitMoraleValue(Player, IndependentRelation: Shortint): Integer; virtual;  { +17C }
+    function CanActivate: Boolean; virtual;  { +180 }
+    procedure Activate; virtual;  { +184 }
+    procedure Deactivate; virtual;  { +188 }
+    procedure MovedTo(OldField, NewField: TMapField; MaxCost: Integer); virtual;  { +18C }
+    function CanDisband(var Reason: string): Boolean; virtual;  { +190 }
     function CanJoin(Player: Shortint): Boolean; virtual; { +194 }
     function JoinAmount(Player: Shortint): Integer; virtual; { $198 }
-    function OfferToJoin(Player: Shortint): Boolean; virtual;  { +19C draft }
-    procedure GetJoinMessage(Player: Shortint; Count, Amount: Integer; Mode: TJoinMode; Messages: TStrings); virtual;  { +1A0 draft }
-    function ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer; virtual;  { +1A4 draft }
-    procedure UnitKilled; virtual;  { +1A8 draft }
+    function OfferToJoin(Player: Shortint): Boolean; virtual;  { +19C }
+    procedure GetJoinMessage(Player: Shortint; Count, Amount: Integer; Mode: TJoinMode; Messages: TStrings); virtual;  { +1A0 }
+    function ShowEx(X,Y: Integer; const SD: TSurfaceDesc; const Info: TP2UnitShowInfo): Integer; virtual;  { +1A4 }
+    procedure UnitKilled; virtual;  { +1A8 signature guessed }
     procedure Killed; virtual;  { +1AC }
-    procedure Resurrect; virtual;  { +1B0 draft }
-    procedure Animate; virtual;  { +1B4 draft }
+    procedure Resurrect; virtual;  { +1B0 }
+    procedure Animate; virtual;  { +1B4 }
     procedure RetrieveDamageInfo(Attack, Damage: Shortint; DamageTypes: TDamageTypes;
       var DamageValue, ObtainValue: Integer);
     procedure GetLocation(var Xhx, Yhx, Lhx: Shortint);
     function GetRelationValue(Player, IndependentRelation: Shortint): Integer;
-    function GetRelation(Player, IndependentRelation: Shortint): TStatus;  { draft }
+    function GetRelation(Player, IndependentRelation: Shortint): TStatus;
     function UnitRelation(AUnit: TAbstractUnit): TStatus;
     function UpdateMoraleValue: Shortint;
     function GetMorale: TMorale;
-    procedure UpdateEnchanted;  { draft }
-    procedure RemoveEnchantments;  { draft }
-    procedure RemoveHandicaps;  { draft }
-    procedure RegisterEnchantments;  { draft }
-    procedure UnregisterEnchantments;  { draft }
+    procedure UpdateEnchanted;
+    procedure RemoveEnchantments;
+    procedure RemoveHandicaps;
+    procedure RegisterEnchantments;
+    procedure UnregisterEnchantments;
     function AbilityToEnchantment(AbilityID: Integer): TUnitEnchantment;
     function CanDispelEnchantment(Player: Shortint): Boolean;
     procedure ListEnchantments(List: TECustomNode);
-    procedure UpdateDefensiveStrength;  { draft }
-    procedure UpdateOffensiveStrength;  { draft }
+    procedure UpdateDefensiveStrength;
+    procedure UpdateOffensiveStrength;
     function GetStrength(DamageType: TDamageType): Integer;
     function GetStrengthMax(DamageTypes: TDamageTypes): Integer;
     function GetCombatValue(Target: TAbstractUnit; Mode: Byte): Integer;
     procedure ListAbilityInfo(Names, Types, Sources: TStrings);
     function GetManaUpkeep: Integer;
     function GetTransporting: Boolean;
-    procedure CreateMovePointTable(var Table: TP2MovePointTable);
+    procedure CreateMovePointTable(var Table: TUnitMovePointTable);
     function ValidTerrain(TerrainType, OverlayType: Shortint): Boolean;
     procedure ExecuteTrailOfDarkness(MapField: TMapField);
     procedure PathOfLifeTerrainChange(MapField: TMapField; var TerrainType, OverlayType: Shortint);
@@ -170,22 +170,22 @@
     function ConcealedOnMapF(Field: TAoWMapField): Boolean;
     function ExecuteStormDamage(Storm: TStormType; Distance: Integer): Integer; { 55790581..55790587 }
     function MovePointCost(TerrainType, OverlayType: Shortint): Integer;
-    procedure ResetEarthMasteryStoneSkin;  { draft }
-    procedure SetEarthMasteryStoneSkin;  { draft }
-    procedure ResetFireMasteryProtection;  { draft }
-    procedure SetFireMasteryProtection;  { draft }
-    procedure ResetLifeMasteryBlessing;  { draft }
-    procedure SetLifeMasteryBlessing;  { draft }
-    procedure ResetLifeMasteryFear;  { draft }
-    procedure ExecuteLifeMasteryFearRole;  { draft }
-    procedure ValidateLifeMastery;  { draft }
-    procedure ExecuteDeathMasteryCurseRole;  { draft }
-    procedure ValidateDeathMastery;  { draft }
+    procedure ResetEarthMasteryStoneSkin;
+    procedure SetEarthMasteryStoneSkin;
+    procedure ResetFireMasteryProtection;
+    procedure SetFireMasteryProtection;
+    procedure ResetLifeMasteryBlessing;
+    procedure SetLifeMasteryBlessing;
+    procedure ResetLifeMasteryFear;
+    procedure ExecuteLifeMasteryFearRole;
+    procedure ValidateLifeMastery;
+    procedure ExecuteDeathMasteryCurseRole;
+    procedure ValidateDeathMastery;
     function VisibilityRange: Integer;
     function TrueVisionRange: Integer;
     function CanPlace(X,Y,L: Integer; Player: Shortint; Mode: TUnitPlaceMode): Boolean;
     function Place(X,Y,L: Integer; Player: Shortint; Mode: TUnitPlaceMode): TArmyHS;
-    procedure ValidateCrusader;  { draft }
+    procedure ValidateCrusader;
     procedure Show(X,Y: Integer; const SD: TSurfaceDesc);
     procedure ShowFace(const R: TRect; const SD: TSurfaceDesc);
     function ExecuteDamageRole(Attack, Damage: Integer; DamageTypes: TDamageTypes): Integer;
@@ -207,7 +207,7 @@
     function GetCellImage: ImageLib.TLibraryImage; override;
     class function ResourceEditName: string; override;
     function DropUnit(Xhx, Yhx, Lhx: Integer): Boolean; virtual;
-    function GetPreviewImage: TLibraryImage; virtual;  { +068 draft }
+    function GetPreviewImage: TLibraryImage; virtual;  { +068 }
     function GetFace: TLibraryImage; virtual;
     function GetObtainValue: Integer; virtual;
     procedure SetUnitGFXResourceIndex(Value: Integer);
@@ -350,7 +350,7 @@
     function IndexOfGroup(Group: TAIGroup): Integer;
     function IndexOfGroupID(ID: Integer): Integer;
     function FindID(ID: Integer): TAbstractUnit;
-    function GetUnit(A1: Integer): TAbstractUnit;
+    function GetUnit(Index: Integer): TAbstractUnit;
     procedure SetUnit(Index: Integer; AUnit: TAbstractUnit);
   end;
   { TUnitUserList (instance size 16, VMT 55710FEC): inherited +08 FChildren. }

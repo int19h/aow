@@ -962,7 +962,7 @@ type
   TWorldFXHS = class(TFixedVisibleHS)
   public
     FDone: Boolean; { $0C; 55779027 }
-    { conflict: FFinished: Boolean; }
+
     F_WorldFXHS_0D: array[0..2] of Byte;
     FFrame: Integer; { $10 }
     FX: Integer; { $14; 557ED3B2 }

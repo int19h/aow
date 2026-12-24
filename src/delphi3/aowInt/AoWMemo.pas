@@ -25,7 +25,7 @@ type THashFit = record end;
 
   TMemoType = (mtNormal, mtBlank);
 
-  { AoWMemo.TAOWMemo (instance size 396). Fields: +$114 F114 (cleared by CheckMouseUp, not read),
+  { AoWMemo.TAOWMemo (instance size 396). Fields: +$114 FMouseDownState (cleared by CheckMouseUp, not read),
     +$118 FItems (the text, one paragraph a line), +$11C FColorList (TColorChange of every wrapped
     line), +$120 FVScrollBar, +$124 FNumVisible (lines that fit), +$128 FTopItem (the first line
     shown), +$12C FScrollSet, +$130 FOnDrawItem, +$138 FScrollWidth (the width taken at the right
@@ -40,7 +40,7 @@ type THashFit = record end;
     VMT (new): SetILFrame, SetILTexture }
   TAOWMemo = class(TAOWControl)
   public
-    F114: Integer;
+    FMouseDownState: Integer;
     FItems: TStringList;
     FColorList: TList;
     FVScrollBar: TAOWVScrollBar;
@@ -515,7 +515,7 @@ var Len, Left: Integer; Old: Boolean; Top, Bottom: Integer;
 begin
   FHandled := False;
   FMouseDown := False;
-  F114 := 0;
+  FMouseDownState := 0;
   Old := FRedraw;
   FRedraw := False;
   if FEditable and (FItems.Count = 0) then

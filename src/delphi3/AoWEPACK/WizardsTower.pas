@@ -23,9 +23,9 @@ type THashFit = record end;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     procedure NewDay; override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     procedure UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData); override;
     function CanDblClick: Boolean; override;
     function ValidAITarget(Player: Shortint): Boolean;
@@ -123,7 +123,7 @@ begin
     end;
 end;
 
-procedure TWizardsTower.ArmyPlaced(A1: TArmyHS);
+procedure TWizardsTower.ArmyPlaced(PlacedArmy: TArmyHS);
 var
   Army: TArmy;
   Group: TAIGroup;
@@ -133,12 +133,12 @@ var
   Found: Boolean;
   Location: Integer;
 begin
-  inherited ArmyPlaced(A1);
-  if (AoWE.AoWHSMap.FPlayers.GetPlayers(A1.FArmy.FPlayer).FPlayerType in
+  inherited ArmyPlaced(PlacedArmy);
+  if (AoWE.AoWHSMap.FPlayers.GetPlayers(PlacedArmy.FArmy.FPlayer).FPlayerType in
     [ptCPU1, ptCPU2, ptCPU3, ptCPU4, ptCPU5]) and
-    ValidAITarget(A1.FArmy.FPlayer) then
+    ValidAITarget(PlacedArmy.FArmy.FPlayer) then
   begin
-    Army := A1.FArmy;
+    Army := PlacedArmy.FArmy;
     Group := nil;
     I := 0;
     Cost := BuyCost;
@@ -193,18 +193,18 @@ begin
   else Result := False;
 end;
 
-function TWizardsTower.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TWizardsTower.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 var
   Player: TPlayer;
   Reason: string;
 begin
-  Result := inherited ExecuteTE(A1, Executer);
-  if (A1.FAction = 1) and CanBuy(A1.FParam, Reason) then
+  Result := inherited ExecuteTE(Event, Executer);
+  if (Event.FAction = 1) and CanBuy(Event.FParam, Reason) then
   begin
-    Player := AoWHSMap.FPlayers.GetPlayers(A1.FParam);
+    Player := AoWHSMap.FPlayers.GetPlayers(Event.FParam);
     Player.SetGems(Player.FGems - BuyCost);
     Player.FMagicControl.FSpells.Add(FSpellID);
-    if AoWHSMap.FSeatedPlayer = A1.FParam then
+    if AoWHSMap.FSeatedPlayer = Event.FParam then
     begin
       AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(TheyTaughtYouTheSpellXRStr),
         [AoWE.AoWHSSet.FSpellControl.GetSpell(FSpellID).FSpellName]));

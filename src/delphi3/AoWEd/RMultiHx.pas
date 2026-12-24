@@ -1,7 +1,7 @@
 unit RMultiHx;
 
-{ Draft declarations of RMultiHx, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ RMultiHx, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Multi-hex editor fields: $334 last selected hexagon; $338 tool (0 select, 1 drag, 2 main point). }
 
 {$R+,Q+}
@@ -37,9 +37,9 @@ type
     FTool: Byte; { $338 }
     procedure SetTool(Value: Byte);
     procedure ShowHexagonText(Hexagon, dX, dY: Integer; Text: string; Color: TColor; const SD: TSurfaceDesc);
-    procedure vmt88(Index, X, Y: Integer; SD: TSurfaceDesc); override;
-    procedure vmt98(const SD: TSurfaceDesc); virtual; { +098 }
-    function vmt9C(Hexagon: Integer): Boolean; virtual; { +09C }
+    procedure ShowImage(Index, X, Y: Integer; SD: TSurfaceDesc); override;
+    procedure ShowTerrainNames(const SD: TSurfaceDesc); virtual; { +098 }
+    function ToggleHexagon(Hexagon: Integer): Boolean; virtual; { +09C }
   end;
 
   { TMultiHexResourceEditor (instance size 8, VMT 00406020) }
@@ -72,7 +72,7 @@ begin
   FTool := Value;
 end;
 
-function TMultiHexResourceEditForm.vmt9C(Hexagon: Integer): Boolean;
+function TMultiHexResourceEditForm.ToggleHexagon(Hexagon: Integer): Boolean;
 var
   R: TMultiHexMOR;
 begin
@@ -104,7 +104,7 @@ begin
     if HSEditFont <> nil then HSEditFont.SetTextCentered(X, Y, Text, SD);
 end;
 
-procedure TMultiHexResourceEditForm.vmt98(const SD: TSurfaceDesc);
+procedure TMultiHexResourceEditForm.ShowTerrainNames(const SD: TSurfaceDesc);
 var
   I: Integer;
   TerrainType, OverlayType: Shortint;
@@ -128,7 +128,7 @@ begin
     end;
 end;
 
-procedure TMultiHexResourceEditForm.vmt88(Index, X, Y: Integer; SD: TSurfaceDesc);
+procedure TMultiHexResourceEditForm.ShowImage(Index, X, Y: Integer; SD: TSurfaceDesc);
 begin
   if FResource.ImageLibrary.ImageExist(Index) then
     FResource.ImageLibrary[Index].Show(X + TMultiHexMOR(FResource).dXImage,
@@ -147,7 +147,7 @@ begin
     DC.GetSurface(1).Cls(0);
     DC.GetSurface(1).Lock(SD);
     for J := 0 to FPreviewFrames.Count - 1 do
-      vmt90(FPreviewFrames[J], DC.GetSurface(1).Width div 2 - 16,
+      ShowPreview(FPreviewFrames[J], DC.GetSurface(1).Width div 2 - 16,
         DC.GetSurface(1).Height div 2 - 16, SD);
     for I := 160 downto 0 do
     begin
@@ -168,7 +168,7 @@ begin
          (FResource.TerrainList.Overlay[I] > -1) then
         HSEditModule.HSEditIL[2].ShowClipped(X - 8, Y, SD);
     end;
-    if FTool <> 2 then vmt98(SD)
+    if FTool <> 2 then ShowTerrainNames(SD)
     else
     begin
       X := (Display.Width shr 1) - 40;
@@ -203,7 +203,7 @@ begin
       dY := Y - dY;
       Hexagon := HPtoHN(dX, dY);
       if Hexagon <= 120 then
-        if vmt9C(Hexagon) then FSelectedHexagon := Hexagon;
+        if ToggleHexagon(Hexagon) then FSelectedHexagon := Hexagon;
     end;
     if MainPBtn.Down then
     begin

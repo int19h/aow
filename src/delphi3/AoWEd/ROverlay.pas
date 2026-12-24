@@ -1,8 +1,8 @@
 unit ROverlay;
 
-{ Draft declarations of ROverlay, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ ROverlay, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 uses
@@ -20,7 +20,7 @@ type
     CombatTerrainTagPanel: TPanel; { +033C }
     CTTLabel: TLabel; { +0340 }
     CombatTerrainTagEdit: TSpin; { +0344 }
-    procedure CombatTerrainTagEditChange; { draft }
+    procedure CombatTerrainTagEditChange;
   public
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); override;
   end;

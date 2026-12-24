@@ -1,8 +1,8 @@
 unit aowHelpWin;
 
-{ Partly recovered aowHelpWin handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ aowHelpWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -37,9 +37,9 @@ type
     FHelpEvent: THelpMessageEventLog; { $84 }
     procedure FinishDialog;
     procedure ShowHelpEvent(Event: THelpMessageEventLog; Unused: Boolean; Done: TExecuteDoneEvent);
-    published procedure CloseBtnClick; public  { draft }
-    published procedure HelpWinHide; public  { draft }
-    published procedure HelpWinResize; public  { draft }
+    published procedure CloseBtnClick; public
+    published procedure HelpWinHide; public
+    published procedure HelpWinResize; public
   end;
 
 

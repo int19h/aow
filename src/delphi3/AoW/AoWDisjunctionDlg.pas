@@ -1,8 +1,8 @@
 unit AoWDisjunctionDlg;
 
-{ Draft declarations of AoWDisjunctionDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWDisjunctionDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 

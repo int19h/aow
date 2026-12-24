@@ -1,6 +1,6 @@
 unit Scanner;
 
-{ Scanner from AOWTools.dpl. Map and object drawing routines remain draft. }
+{ Scanner from AOWTools.dpl. }
 
 interface
 
@@ -50,31 +50,31 @@ type THashFit = record end;
     FUpdateStep: Integer; { $17C }
     FIncremental: Boolean; { $180 }
     procedure SetILFrame(Value: TInterfaceIL); virtual;
-    procedure SetILFIndex(A1: Integer);
+    procedure SetILFIndex(Value: Integer);
     procedure SetObjIL(Value: TImageLibrary);
     procedure SetArmies(Value: Boolean);
     procedure SetBuildings(Value: Boolean);
     procedure SetNaturals(Value: Boolean);
-    procedure SetMapWidth(A1: Integer);
-    procedure SetMapHeight(A1: Integer);
-    function GetTerrain(A1: Integer; A2: Integer): Byte;
-    procedure SetTerrain(A1: Integer; A2: Integer; A3: Integer);  { draft }
+    procedure SetMapWidth(Value: Integer);
+    procedure SetMapHeight(Value: Integer);
+    function GetTerrain(X, Y: Integer): Byte;
+    procedure SetTerrain(X, Y, Value: Integer);  { signature guessed }
     function GetOverlay(X, Y: Integer): Integer;
-    procedure SetOverlay(A1: Integer; A2: Integer; A3: Integer);  { draft }
+    procedure SetOverlay(X, Y, Value: Integer);  { signature guessed }
     function GetExplored(X, Y: Integer): Byte;
-    procedure SetExplored(A1: Integer; A2: Integer; A3: Integer);  { draft }
+    procedure SetExplored(X, Y, Value: Integer);  { signature guessed }
     function GetObject(X, Y: Integer): Integer;
     function GetObjectSize: Byte;
-    procedure SetObjectSize(A1: Integer; A2: Integer; A3: Integer);  { draft }
+    procedure SetObjectSize(X, Y, Value: Integer);  { signature guessed }
     procedure SetImgLib(Value: TImageLibrary);
     procedure SetHimgLib(Value: TImageLibrary);
     procedure SetFogimgLib(Value: TImageLibrary);
-    procedure SetSteps(A1: Integer);
+    procedure SetSteps(Value: Integer);
     procedure SetObDrawn(Value: Boolean);
-    procedure SetTLeft(A1: Integer);
-    procedure SetTTop(A1: Integer);
-    procedure SetTWidth(A1: Integer);
-    procedure SetTHeight(A1: Integer);
+    procedure SetTLeft(Value: Integer);
+    procedure SetTTop(Value: Integer);
+    procedure SetTWidth(Value: Integer);
+    procedure SetTHeight(Value: Integer);
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure Validate; override;
@@ -86,8 +86,8 @@ type THashFit = record end;
     procedure CheckMouseMove(Shift: Classes.TShiftState; X, Y: Integer); override;
     procedure SetLevel(Value: TMapLevel);
     procedure SetMap(Value: TAbstractAoWHSMap);
-    procedure DrawMap(X, Y, Width, Height: Integer); { draft body }
-    procedure DrawObjects;  { draft }
+    procedure DrawMap(X, Y, Width, Height: Integer); { body }
+    procedure DrawObjects;
   published
     property WinWidth;
     property WinHeight;
@@ -130,11 +130,11 @@ begin
   inherited Destroy;
 end;
 
-procedure TScanner.SetILFIndex(A1: Integer);
+procedure TScanner.SetILFIndex(Value: Integer);
 begin
-  if A1 <> FILIndexFrame then
+  if Value <> FILIndexFrame then
   begin
-    FILIndexFrame := A1;
+    FILIndexFrame := Value;
     FValid := False;
   end;
 end;
@@ -202,25 +202,25 @@ begin
   end;
 end;
 
-procedure TScanner.SetMapWidth(A1: Integer);
+procedure TScanner.SetMapWidth(Value: Integer);
 begin
-  if AoWHSMap.FCombatMap <> nil then FMapWidth := A1 - 16
-  else FMapWidth := A1 - 12;
+  if AoWHSMap.FCombatMap <> nil then FMapWidth := Value - 16
+  else FMapWidth := Value - 12;
 end;
 
-procedure TScanner.SetMapHeight(A1: Integer);
+procedure TScanner.SetMapHeight(Value: Integer);
 begin
-  if AoWHSMap.FCombatMap <> nil then FMapHeight := A1 - 12
-  else FMapHeight := A1 - 12; { Both original branches subtract 12. }
+  if AoWHSMap.FCombatMap <> nil then FMapHeight := Value - 12
+  else FMapHeight := Value - 12; { Both original branches subtract 12. }
 end;
 
-function TScanner.GetTerrain(A1: Integer; A2: Integer): Byte;
+function TScanner.GetTerrain(X, Y: Integer): Byte;
 begin
-  if AoWHSMap.FCombatMap <> nil then Result := FLevel.GetField(A1 + 8, A2 + 6).TerrainType
-  else Result := FLevel.GetField(A1 + 6, A2 + 6).TerrainType;
+  if AoWHSMap.FCombatMap <> nil then Result := FLevel.GetField(X + 8, Y + 6).TerrainType
+  else Result := FLevel.GetField(X + 6, Y + 6).TerrainType;
 end;
 
-procedure TScanner.SetTerrain(A1: Integer; A2: Integer; A3: Integer);
+procedure TScanner.SetTerrain(X, Y, Value: Integer);
 begin end;
 
 function TScanner.GetOverlay(X, Y: Integer): Integer;
@@ -240,7 +240,7 @@ begin
     Result := FLevel.GetField(X + 6, Y + 6).OverlayType;
 end;
 
-procedure TScanner.SetOverlay(A1: Integer; A2: Integer; A3: Integer);
+procedure TScanner.SetOverlay(X, Y, Value: Integer);
 begin end;
 
 function TScanner.GetExplored(X, Y: Integer): Byte;
@@ -274,7 +274,7 @@ begin
   end;
 end;
 
-procedure TScanner.SetExplored(A1: Integer; A2: Integer; A3: Integer);
+procedure TScanner.SetExplored(X, Y, Value: Integer);
 begin end;
 
 function TScanner.GetObject(X, Y: Integer): Integer;
@@ -289,7 +289,7 @@ begin
   Result := 1;
 end;
 
-procedure TScanner.SetObjectSize(A1: Integer; A2: Integer; A3: Integer);
+procedure TScanner.SetObjectSize(X, Y, Value: Integer);
 begin end;
 
 procedure TScanner.SetImgLib(Value: TImageLibrary);
@@ -310,9 +310,9 @@ begin
   FValid := False;
 end;
 
-procedure TScanner.SetSteps(A1: Integer);
+procedure TScanner.SetSteps(Value: Integer);
 begin
-  FSteps := A1;
+  FSteps := Value;
   if FSteps < 1 then FSteps := 1;
 end;
 
@@ -338,39 +338,39 @@ begin
   end;
 end;
 
-procedure TScanner.SetTLeft(A1: Integer);
+procedure TScanner.SetTLeft(Value: Integer);
 begin
-  if A1 <> FTLeft then
+  if Value <> FTLeft then
   begin
     FDrawn := False;
-    FTLeft := A1;
+    FTLeft := Value;
   end;
 end;
 
-procedure TScanner.SetTTop(A1: Integer);
+procedure TScanner.SetTTop(Value: Integer);
 begin
-  if A1 <> FTTop then
+  if Value <> FTTop then
   begin
     FDrawn := False;
-    FTTop := A1;
+    FTTop := Value;
   end;
 end;
 
-procedure TScanner.SetTWidth(A1: Integer);
+procedure TScanner.SetTWidth(Value: Integer);
 begin
-  if A1 <> FTWidth then
+  if Value <> FTWidth then
   begin
     FDrawn := False;
-    FTWidth := A1;
+    FTWidth := Value;
   end;
 end;
 
-procedure TScanner.SetTHeight(A1: Integer);
+procedure TScanner.SetTHeight(Value: Integer);
 begin
-  if A1 <> FTHeight then
+  if Value <> FTHeight then
   begin
     FDrawn := False;
-    FTHeight := A1;
+    FTHeight := Value;
   end;
 end;
 

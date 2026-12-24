@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TRaceResource: size $48; $18 face library, $1C city library, $20 library name,
     $24 name, $28 race name, $2C description, $30 alignments, $34 references,
     $38 units, $3C hero unit, $40 special units, $44 hero names. VMT 55713838. }
@@ -6,7 +6,7 @@
   public
     FFaceLibrary: TCustomImageLibrary; { $18 }
     FImageLibrary: TCustomImageLibrary; { $1C }
-    { conflict: FImageLibrary: TImageLibrary; }
+
     FImageLibraryName: string; { $20 }
     FName: string; { $24 }
     FRaceName: string;  { $28 }
@@ -110,14 +110,14 @@
     function RazeEx(Player: Shortint): Boolean; virtual;  { $158 }
     procedure SetupRazeDefenderAG(Attackers, Defenders: TUnitList); virtual;
     function CreateTE: TStructureTE; virtual;
-    procedure SetupTE(A1: TStructureTE); virtual;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; virtual;
+    procedure SetupTE(Event: TStructureTE); virtual;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; virtual;
     function GetDefenseRequirements(Player: Shortint; var Requirements: TDefenseRequirements): Boolean; virtual;
     function GetDefensePriority: TDefensePriority; virtual;
     procedure NewDay; virtual;  { $174 }
     procedure NewTurn(Player: Shortint); virtual;
     procedure SeatedPlayerChanged; virtual;  { $17C }
-    procedure ArmyPlaced(A1: TArmyHS); virtual; { +180 }
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); virtual; { +180 }
     procedure ArmyRemoved(Army: TArmyHS); virtual;  { $184 }
     procedure ArmyChanged(Army: TArmyHS); virtual;  { $188 }
     procedure PlaySelectSample; virtual;  { $18C }
@@ -183,7 +183,7 @@
   TStructureResource = class(TFixedILTerrainMOR)
   public
     FTerrainBound: Boolean; { $44 }
-    { conflict: FUsePad: Boolean; }
+
     FConnectRoads: Boolean; { $45 }
     FFlagType: Byte; { $46 }
     F_StructureResource_47: array[0..0] of Byte;
@@ -198,7 +198,7 @@
     FRebuildDays: Byte; { $5B }
     FDefenders: TUnitIndexListCollection;  { $5C }
     FRazeDefenderBudget: Integer; { $60 }
-    { conflict: FRazeDefenderStrength: Integer; }
+
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
@@ -266,7 +266,7 @@
     procedure NewDay; override;
     procedure NewTurn(Player: Shortint); override;
     procedure SeatedPlayerChanged; override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     procedure ArmyChanged(Army: TArmyHS); override;
     procedure BuildingDone; override;
     function ExecuteRebuild(AUnit: TAbstractUnit): Boolean; override;

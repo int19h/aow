@@ -1,7 +1,7 @@
 unit HeroGrid;
 
-{ Draft declarations of HeroGrid, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ HeroGrid, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   List management, selection and cell rendering are recovered. }
 
 interface

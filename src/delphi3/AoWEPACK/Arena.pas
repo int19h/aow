@@ -31,7 +31,7 @@ type THashFit = record end;
   public
     class function ClassID: Integer; override;
     function CreateTE: TStructureTE; override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     function CanDblClick: Boolean; override;
     function UnitTrainCost(AUnit: TAbstractUnit): Integer;
     procedure ExecuteTrainUnit(AUnit: TAbstractUnit);
@@ -134,27 +134,27 @@ begin
     end;
 end;
 
-function TArena.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+function TArena.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
 var
   I: Integer;
   AUnit: TAbstractUnit;
   ErrorText: string;
 begin
-  Result := inherited ExecuteTE(A1, Executer);
-  if (A1.FAction = 1) and CanTrainUnits(A1.FParam, TArenaTE(A1).FUnitIDs, ErrorText) then
+  Result := inherited ExecuteTE(Event, Executer);
+  if (Event.FAction = 1) and CanTrainUnits(Event.FParam, TArenaTE(Event).FUnitIDs, ErrorText) then
   begin
-    for I := 0 to TArenaTE(A1).FUnitIDs.Count - 1 do
+    for I := 0 to TArenaTE(Event).FUnitIDs.Count - 1 do
     begin
-      AUnit := AoWHSMap.FUnitControl.FindUnit(TArenaTE(A1).FUnitIDs[I]);
+      AUnit := AoWHSMap.FUnitControl.FindUnit(TArenaTE(Event).FUnitIDs[I]);
       if AUnit <> nil then
       begin
-        AoWHSMap.FPlayers.GetPlayers(A1.FParam).SetGems(
-          AoWHSMap.FPlayers.GetPlayers(A1.FParam).FGems - UnitTrainCost(AUnit));
+        AoWHSMap.FPlayers.GetPlayers(Event.FParam).SetGems(
+          AoWHSMap.FPlayers.GetPlayers(Event.FParam).FGems - UnitTrainCost(AUnit));
         ExecuteTrainUnit(AUnit);
       end;
     end;
-    if AoWHSMap.FSeatedPlayer = A1.FParam then
-      with TArenaTE(A1) do
+    if AoWHSMap.FSeatedPlayer = Event.FParam then
+      with TArenaTE(Event) do
         if FUnitIDs.Count = 1 then AoWHSMap.ShowMessage(TranslateRStr(OneUnitTrainedRStr))
         else
           AoWHSMap.ShowMessage(SysUtils.Format(TranslateRStr(XUnitsTrainedRStr),

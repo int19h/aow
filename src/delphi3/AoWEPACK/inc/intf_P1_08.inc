@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
 
   { TUnitCategoryList (instance size 16, VMT 55711230) }
   TUnitCategoryList = class(TList)
@@ -59,12 +59,12 @@
     FOnCancel: TNotifyEvent;  { $24 }
     destructor Destroy; override;
     procedure SetSelection(Value: Byte); virtual;
-    function CanSelectUnit(A1: TAbstractUnit): Boolean; virtual; { +004 }
+    function CanSelectUnit(AUnit: TAbstractUnit): Boolean; virtual; { +004 }
     procedure Setup(Source: TAbstractUnit; Units: TUnitList); virtual; { 5574D804: Source+$18/$24. }
     function CanSelect(var Error: string): Boolean; virtual;
     function Select: Boolean; virtual; { +010 }
     procedure Cancel; virtual;
-    constructor Create;  { draft }
+    constructor Create;
     function AddRef: Integer;
     function Release: Integer;
     function GetSelectionCount: Integer;

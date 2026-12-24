@@ -1,8 +1,8 @@
 unit EventLog;
 
 { EventLog from AoWEPACK.dpl, recovered against Delphi 3.02.
-  Instance layouts and callback signatures follow the original code.
-  Remaining byte differences are register, branch, and Assert layout choices. }
+  Instance layouts and callback signatures follow the original code. }
+
 
 interface
 
@@ -72,8 +72,8 @@ type THashFit = record end;
     function GetRightIcon: Integer; virtual;  { $05C }
     function GetVisible: Boolean; virtual;  { $060 }
     procedure GetLocation(var X, Y, L: Shortint); virtual; { $064 }
-    procedure PlayLoggedSFX(A1: TEventLogbook); virtual; { $068 }
-    procedure NotifyLogged(A1: TEventLogbook); virtual; { $06C }
+    procedure PlayLoggedSFX(Logbook: TEventLogbook); virtual; { $068 }
+    procedure NotifyLogged(Logbook: TEventLogbook); virtual; { $06C }
     function Execute(Mode: Boolean; Trigger: TExecuteTrigger; Done: TExecuteDoneEvent): Boolean; virtual;
     procedure ViewLocation; virtual; { +074 }
     procedure CenterViewTo(X, Y, L: Shortint);
@@ -119,7 +119,7 @@ type THashFit = record end;
     function FindID(ID: Integer): TEventLog;
     function FindFirstLog(Player, Day: Integer): Integer;
     function FindFirstLogEx(AClassID: Integer; Player: Integer; Day: Integer): Integer;
-    { conflict: function FindFirstLogEx(ClassID, Player, Day: Integer): Integer; }
+
     procedure AddEvent(Event: TEventLog);
     procedure RemoveEvent(Event: TEventLog);
   end;
@@ -198,7 +198,7 @@ type THashFit = record end;
     function GetLeftIcon: Integer; override;
   public
     class function ClassID: Integer; override;
-    procedure PlayLoggedSFX(A1: TEventLogbook); override;
+    procedure PlayLoggedSFX(Logbook: TEventLogbook); override;
   end;
 
   { TShowBookEventLog: size $18; no additional fields. VMT 557FCB48. }
@@ -442,16 +442,16 @@ begin
   end;
 end;
 
-procedure TEventLog.PlayLoggedSFX(A1: TEventLogbook);
+procedure TEventLog.PlayLoggedSFX(Logbook: TEventLogbook);
 begin
   PlaySample('SFX\EVENTS\NEWEVENT.WAV');
 end;
 
-procedure TEventLog.NotifyLogged(A1: TEventLogbook);
+procedure TEventLog.NotifyLogged(Logbook: TEventLogbook);
 begin
-  if (AoWHSMap.FSeatedPlayer = A1.FPlayer) and
+  if (AoWHSMap.FSeatedPlayer = Logbook.FPlayer) and
     (AoWHSMap.FPlayers.GetPlayers(AoWHSMap.FSeatedPlayer).FGameOverStatus = goNone) then
-    PlayLoggedSFX(A1);
+    PlayLoggedSFX(Logbook);
 end;
 
 function TEventLogList.AddChild(Child: Engine.TEObject): Integer;
@@ -813,8 +813,8 @@ begin Result := $202E5; end;
 function TNewDayEventLog.GetLeftIcon: Integer;
 begin Result := 18; end;
 
-procedure TNewDayEventLog.PlayLoggedSFX(A1: TEventLogbook);
-begin if AoWHSMap.FDay > 1 then inherited PlayLoggedSFX(A1); end;
+procedure TNewDayEventLog.PlayLoggedSFX(Logbook: TEventLogbook);
+begin if AoWHSMap.FDay > 1 then inherited PlayLoggedSFX(Logbook); end;
 
 class function TShowBookEventLog.ClassID: Integer;
 begin Result := $202EA; end;

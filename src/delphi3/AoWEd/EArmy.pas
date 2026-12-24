@@ -83,7 +83,7 @@ end;
 
 class procedure TArmyHSEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TArmyEditForm.vmt90(Obj, Done);
+  TArmyEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TArmyHSEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

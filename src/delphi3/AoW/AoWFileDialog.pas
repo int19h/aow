@@ -1,8 +1,8 @@
 unit AoWFileDialog;
 
-{ Draft declarations of AoWFileDialog, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWFileDialog, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -93,19 +93,19 @@ type
     procedure FinishDialog;
     procedure ExitForLoad(Mode: TExitGameMode; Success: Boolean);
     procedure LoadSelectedGame(const Name: string);
-    published procedure CloseClick; public  { draft }
+    published procedure CloseClick; public
     published procedure FindDrives; public
     published procedure FindFiles; public
     published procedure FileDlgWindowCreate; public
     published procedure FileDlgWindowDestroy; public
-    published procedure OpenbutClick(Sender: TObject); public  { draft }
+    published procedure OpenbutClick(Sender: TObject); public
     published procedure UpDirBtnClick; public
     published procedure DriveCmbChange; public
     published procedure FileLBChange(Sender: TAOWListBox); procedure FileLBDrawItem(Sender: TAoWComponent; const DrawRect: TRect; DrawItem: Integer; var SurfDesc: TSurfaceDesc); public
     published procedure FileDialogShow; public
     published procedure mSBarChange(Sender: TAOWVScrollBar); public
     published procedure SFileNameReturn; public
-    published procedure SFileNameChange(A1: Integer); public
+    published procedure SFileNameChange(Sender: Integer); public
     published procedure SaveBtnClick(Sender: TObject); public
     published procedure DateBtnClick(Sender: TObject); public
     published procedure SSBarChange; public
@@ -540,7 +540,7 @@ begin
   OpenbutClick(Self);
 end;
 
-procedure TFileDlgWindow.SFileNameChange(A1: Integer);
+procedure TFileDlgWindow.SFileNameChange(Sender: Integer);
 begin
   FileLB.Selected := -1;
   FileLBChange(FileLB);

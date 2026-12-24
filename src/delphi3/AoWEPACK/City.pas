@@ -44,12 +44,12 @@ type
     function ExecuteProduction(Item: TProductionItem): Boolean; override;
     procedure GetLocation(var X, Y, L: Shortint); override;
     function GetPlayer: Shortint; override;
-    function LoopableProduction(A1: TProductionItem): Boolean; override;
-    function LockQueueProduction(A1: TProductionItem): Boolean; override;
+    function LoopableProduction(Item: TProductionItem): Boolean; override;
+    function LockQueueProduction(Item: TProductionItem): Boolean; override;
     function UnitProduced: Boolean; override;
     procedure UnitResearched; override;
     procedure Update; override;
-    function CreateUnitProduction(A1: Integer): TAbstractUnit; override;
+    function CreateUnitProduction(Index: Integer): TAbstractUnit; override;
     procedure NewTurn(Player: Shortint); override;
     function CanExecuteProduction(Item: TProductionItem; var Reason: string): Boolean; override;
     function GetProductionName(Item: TProductionItem): string; override;
@@ -156,18 +156,18 @@ type
     procedure SetRazed(Value: Boolean); override;
     function GetRazed: Boolean; override;
     procedure SetupRazeDefenderAG(Armies, Units: TUnitList); override;
-    function ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
+    function ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult; override;
     function GetDefenseRequirements(Player: Shortint; var Requirements: TDefenseRequirements): Boolean; override;
     function GetDefensePriority: TDefensePriority; override;
     procedure NewDay; override;
     procedure NewTurn(Player: Shortint); override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     procedure ArmyRemoved(Army: TArmyHS); override;
     procedure BuildingDone; override;
     function GenerateRazeDefenders(Player: Shortint; Units: TUnitList): Boolean; override;
     function ExecuteRaze(Player: Shortint): Boolean; override;
     function GetCurrentActivityText: string; override;
-    function ValidateMap(A1: TStrings): Boolean; override;
+    function ValidateMap(Messages: TStrings): Boolean; override;
     procedure UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData); override;
     procedure Update; override;
     function CanDblClick: Boolean; override;
@@ -254,7 +254,7 @@ type
     function GetBottomCityActionImage(Action: TCityAction): TLibraryImage;
 
 
-    { conflict: FEnchantmentIDs: TCityEnchantmentIDs; }
+
 
 
   private FHashFit_h3SWWZRQV: THashFit; public property HashFit: THashFit read FHashFit_h3SWWZRQV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -570,19 +570,19 @@ begin
   inherited ExecuteCancelProduction;
 end;
 
-function TCityProductionControl.LockQueueProduction(A1: TProductionItem): Boolean;
+function TCityProductionControl.LockQueueProduction(Item: TProductionItem): Boolean;
 begin
-  Result := inherited LockQueueProduction(A1);
-  case ProductionIDToCityAction(TProductionItem(A1).FProductionID) of
+  Result := inherited LockQueueProduction(Item);
+  case ProductionIDToCityAction(TProductionItem(Item).FProductionID) of
     caMigrate: Result := True;
     caLoot: Result := True;
   end;
 end;
 
-function TCityProductionControl.LoopableProduction(A1: TProductionItem): Boolean;
+function TCityProductionControl.LoopableProduction(Item: TProductionItem): Boolean;
 begin
-  Result := inherited LoopableProduction(A1);
-  case ProductionIDToCityAction(TProductionItem(A1).FProductionID) of
+  Result := inherited LoopableProduction(Item);
+  case ProductionIDToCityAction(TProductionItem(Item).FProductionID) of
     caMigrate: Result := False;
     caLoot: Result := False;
     caFortify: Result := False;
@@ -627,9 +627,9 @@ begin
   L := FCity.GetLhx;
 end;
 
-function TCityProductionControl.CreateUnitProduction(A1: Integer): TAbstractUnit;
+function TCityProductionControl.CreateUnitProduction(Index: Integer): TAbstractUnit;
 begin
-  Result := inherited CreateUnitProduction(A1);
+  Result := inherited CreateUnitProduction(Index);
   if (Result <> nil) and (ceiWarmonger in FCity.FEnchantments) then TUnit(Result).SetRank(urSilver);
 end;
 
@@ -839,8 +839,8 @@ begin
   else Result := caNone;
 end;
 
-function TCity.ExecuteTE(A1: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
-begin Result := inherited ExecuteTE(A1, Executer); end;
+function TCity.ExecuteTE(Event: TStructureTE; Executer: TTokenExecuter): TExecuteResult;
+begin Result := inherited ExecuteTE(Event, Executer); end;
 
 procedure TCity.Update;
 begin
@@ -851,12 +851,12 @@ begin
   end;
 end;
 
-function TCity.ValidateMap(A1: TStrings): Boolean;
+function TCity.ValidateMap(Messages: TStrings): Boolean;
 begin
-  Result := inherited ValidateMap(A1);
+  Result := inherited ValidateMap(Messages);
   if (CompareText(FName, TranslateRStr(NonameRStr)) = 0) or (FName = '') then
   begin
-    TStrings(A1).Add(TranslateRStr(AoWE.WarningRStr) + ': ' + TranslateRStr(NoNameSpecifiedRStr));
+    TStrings(Messages).Add(TranslateRStr(AoWE.WarningRStr) + ': ' + TranslateRStr(NoNameSpecifiedRStr));
     Result := False;
   end;
 end;
@@ -1312,9 +1312,9 @@ begin
   Result := True;
 end;
 
-procedure TCity.ArmyPlaced(A1: TArmyHS);
+procedure TCity.ArmyPlaced(PlacedArmy: TArmyHS);
 begin
-  inherited ArmyPlaced(A1);
+  inherited ArmyPlaced(PlacedArmy);
   if ceiFountainOfLife in FEnchantments then ExecuteFountainOfLife;
   if ceiAntiMagicShell in FEnchantments then FOverlay.PlayFadeShellAnimation;
 end;

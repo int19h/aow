@@ -900,7 +900,7 @@ type
   private
     function GetClasses(Index: Integer): TImageFileClass;
   public
-    function FindClass(Ext: string): TImageFileClass;
+    function FindClass(Extension: string): TImageFileClass;
     property Classes[Index: Integer]: TImageFileClass read GetClasses;
   end;
 
@@ -946,14 +946,14 @@ begin
   Result := TImageFileClass(P);
 end;
 
-function TImageFileClassList.FindClass(Ext: string): TImageFileClass;
+function TImageFileClassList.FindClass(Extension: string): TImageFileClass;
 var
   I: Integer;
 begin
   I := 0;
-  if (Ext <> '') and (Ext[1] = '.') then
-    Ext := Copy(Ext, 2, Length(Ext) - 1);
-  while (I <> Count) and (CompareText(TImageFileClass(List^[I]).GetExtension, Ext) <> 0) do
+  if (Extension <> '') and (Extension[1] = '.') then
+    Extension := Copy(Extension, 2, Length(Extension) - 1);
+  while (I <> Count) and (CompareText(TImageFileClass(List^[I]).GetExtension, Extension) <> 0) do
     Inc(I);
   if I <> Count then
     Result := TImageFileClass(List^[I])
@@ -2313,7 +2313,7 @@ var
   Order: array[0..3] of Byte;
   Pos: Integer;
   Masks: array[0..3] of Integer;
-  I, J, Bits, M: Integer;
+  I, J, Bits, ChannelMask: Integer;
 begin
   FillChar(Order, SizeOf(Order), 0);
   FillChar(Masks, SizeOf(Masks), 0);
@@ -2327,15 +2327,15 @@ begin
   begin
     Bits := (PixelFormatID shr (Order[I] * 4 + 16)) and $F;
     J := Bits;
-    M := 0;
+    ChannelMask := 0;
     while J <> 0 do
     begin
-      M := M * 2 + 1;
+      ChannelMask := ChannelMask * 2 + 1;
       Dec(J);
     end;
-    M := M shl Pos;
+    ChannelMask := ChannelMask shl Pos;
     Pos := Pos + Bits;
-    Masks[Order[I]] := M;
+    Masks[Order[I]] := ChannelMask;
   end;
   AMask := Masks[0];
   BMask := Masks[1];
@@ -7138,19 +7138,19 @@ end;
 procedure RemapSurface24to565(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
 var
   Y: Integer;
-  S: PByteArray;
-  D: PWord;
+  SourceRow: PByteArray;
+  DestinationRow: PWord;
   X: Integer;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      D^ := (S[2] and $F8) shl 8 + (S[1] and $FC) shl 3 + S[0] shr 3;
-      S := Pointer(Integer(S) + 3);
-      D := Pointer(Integer(D) + 2);
+      DestinationRow^ := (SourceRow[2] and $F8) shl 8 + (SourceRow[1] and $FC) shl 3 + SourceRow[0] shr 3;
+      SourceRow := Pointer(Integer(SourceRow) + 3);
+      DestinationRow := Pointer(Integer(DestinationRow) + 2);
     end;
   end;
 end;
@@ -7158,19 +7158,19 @@ end;
 procedure RemapSurface24to555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
 var
   Y: Integer;
-  S: PByteArray;
-  D: PWord;
+  SourceRow: PByteArray;
+  DestinationRow: PWord;
   X: Integer;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      D^ := (S[2] and $F8) shl 7 + (S[1] and $F8) shl 2 + S[0] shr 3;
-      S := Pointer(Integer(S) + 3);
-      D := Pointer(Integer(D) + 2);
+      DestinationRow^ := (SourceRow[2] and $F8) shl 7 + (SourceRow[1] and $F8) shl 2 + SourceRow[0] shr 3;
+      SourceRow := Pointer(Integer(SourceRow) + 3);
+      DestinationRow := Pointer(Integer(DestinationRow) + 2);
     end;
   end;
 end;
@@ -7178,20 +7178,20 @@ end;
 procedure RemapSurface555to24(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
 var
   X, Y: Integer;
-  D: PByteArray;
-  S: PWord;
+  DestinationRow: PByteArray;
+  SourceRow: PWord;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      D[2] := (S^ and $7C00) shr 7;
-      D[1] := (S^ and $03E0) shr 2;
-      D[0] := (S^ and $1F) shl 3;
-      D := Pointer(Integer(D) + 3);
-      S := Pointer(Integer(S) + 2);
+      DestinationRow[2] := (SourceRow^ and $7C00) shr 7;
+      DestinationRow[1] := (SourceRow^ and $03E0) shr 2;
+      DestinationRow[0] := (SourceRow^ and $1F) shl 3;
+      DestinationRow := Pointer(Integer(DestinationRow) + 3);
+      SourceRow := Pointer(Integer(SourceRow) + 2);
     end;
   end;
 end;
@@ -7199,20 +7199,20 @@ end;
 procedure RemapSurface565to24(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
 var
   X, Y: Integer;
-  D: PByteArray;
-  S: PWord;
+  DestinationRow: PByteArray;
+  SourceRow: PWord;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      D[2] := (S^ and $F800) shr 8;
-      D[1] := (S^ and $07E0) shr 3;
-      D[0] := (S^ and $1F) shl 3;
-      D := Pointer(Integer(D) + 3);
-      S := Pointer(Integer(S) + 2);
+      DestinationRow[2] := (SourceRow^ and $F800) shr 8;
+      DestinationRow[1] := (SourceRow^ and $07E0) shr 3;
+      DestinationRow[0] := (SourceRow^ and $1F) shl 3;
+      DestinationRow := Pointer(Integer(DestinationRow) + 3);
+      SourceRow := Pointer(Integer(SourceRow) + 2);
     end;
   end;
 end;
@@ -7241,19 +7241,19 @@ end;
 procedure RemapSurface32to555(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer); pascal;
 var
   Y: Integer;
-  S: PByteArray;
-  D: PWord;
+  SourceRow: PByteArray;
+  DestinationRow: PWord;
   X: Integer;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      D^ := (S[1] and $F8) shl 7 + (S[2] and $F8) shl 2 + S[3] shr 3;
-      S := Pointer(Integer(S) + 4);
-      D := Pointer(Integer(D) + 2);
+      DestinationRow^ := (SourceRow[1] and $F8) shl 7 + (SourceRow[2] and $F8) shl 2 + SourceRow[3] shr 3;
+      SourceRow := Pointer(Integer(SourceRow) + 4);
+      DestinationRow := Pointer(Integer(DestinationRow) + 2);
     end;
   end;
 end;
@@ -7303,22 +7303,22 @@ end;
 procedure RemapSurface08to24(Src, Dst: Pointer; SrcPitch, DstPitch, Width, Height: Integer; Palette: TGFXEPalette); pascal;
 var
   X, Y: Integer;
-  S: PByte;
-  D: PByteArray;
-  E: PPaletteEntry;
+  SourceRow: PByte;
+  DestinationRow: PByteArray;
+  Entry: PPaletteEntry;
 begin
   for Y := 0 to Height - 1 do
   begin
-    S := Pointer(Integer(Src) + SrcPitch * Y);
-    D := Pointer(Integer(Dst) + DstPitch * Y);
+    SourceRow := Pointer(Integer(Src) + SrcPitch * Y);
+    DestinationRow := Pointer(Integer(Dst) + DstPitch * Y);
     for X := 0 to Width - 1 do
     begin
-      E := @Palette.Entries[S^];
-      D[2] := E.R;
-      D[1] := E.G;
-      D[0] := E.B;
-      S := Pointer(Integer(S) + 1);
-      D := Pointer(Integer(D) + 3);
+      Entry := @Palette.Entries[SourceRow^];
+      DestinationRow[2] := Entry.R;
+      DestinationRow[1] := Entry.G;
+      DestinationRow[0] := Entry.B;
+      SourceRow := Pointer(Integer(SourceRow) + 1);
+      DestinationRow := Pointer(Integer(DestinationRow) + 3);
     end;
   end;
 end;
@@ -7935,18 +7935,18 @@ end;
 procedure GenerateLinearAlphaBlendTable(Table: TBlendTable; Alpha: Single);
 var
   I, J: Integer;
-  F: Single;
+  Opacity: Single;
 begin
   if Table is TBlendTable5Bit then
     for I := 0 to 31 do
     begin
       if Alpha > 0 then
-        F := I / (31 * Alpha)
+        Opacity := I / (31 * Alpha)
       else
-        F := 1;
-      if F > 1 then F := 1;
+        Opacity := 1;
+      if Opacity > 1 then Opacity := 1;
       for J := 0 to 31 do
-        TBlendTable5Bit(Table).Table[I, J] := Round(I * F + (1 - F) * J);
+        TBlendTable5Bit(Table).Table[I, J] := Round(I * Opacity + (1 - Opacity) * J);
     end
   else
     raise Exception.Create('BlendTable format not supported');
@@ -7954,51 +7954,51 @@ end;
 
 procedure GenerateIntensityBlendTable(Table: TBlendTable; Intensity: Single);
 var
-  I, J, V: Integer;
-  F: Single;
+  I, J, BlendedChannel: Integer;
+  Factor: Single;
 begin
   if Table is TBlendTable5Bit then
     for I := 0 to 31 do
       for J := 0 to 31 do
       begin
         if I = 0 then
-          F := 0
+          Factor := 0
         else
-          F := I * Intensity * 1.75 / (I + J);
-        V := Round(I * F) + J;
-        if V > 31 then V := 31;
-        TBlendTable5Bit(Table).Table[I, J] := V;
+          Factor := I * Intensity * 1.75 / (I + J);
+        BlendedChannel := Round(I * Factor) + J;
+        if BlendedChannel > 31 then BlendedChannel := 31;
+        TBlendTable5Bit(Table).Table[I, J] := BlendedChannel;
       end;
 end;
 
 procedure GenerateShadowBlendTable(Table: TBlendTable; Shadow: Single);
 var
-  I, J, V: Integer;
-  F: Single;
+  I, J, BlendedChannel: Integer;
+  Darkening: Single;
 begin
   if Table is TBlendTable5Bit then
     for I := 0 to 31 do
       for J := 0 to 31 do
       begin
-        F := (31 - I) * (1 / 31) * Shadow;
-        V := Round((1 - F) * J);
-        if V < 0 then V := 0;
-        if V > J then V := J;
-        TBlendTable5Bit(Table).Table[I, J] := V;
+        Darkening := (31 - I) * (1 / 31) * Shadow;
+        BlendedChannel := Round((1 - Darkening) * J);
+        if BlendedChannel < 0 then BlendedChannel := 0;
+        if BlendedChannel > J then BlendedChannel := J;
+        TBlendTable5Bit(Table).Table[I, J] := BlendedChannel;
       end;
 end;
 
 procedure GenerateBrightenBlendTable(Table: TBlendTable; Brighten: Single);
 var
-  I, J, V: Integer;
+  I, J, BlendedChannel: Integer;
 begin
   if Table is TBlendTable5Bit then
     for I := 0 to 31 do
       for J := 0 to 31 do
       begin
-        V := Round(I * Brighten + (1 - Brighten) * J);
-        if V < J then V := J;
-        TBlendTable5Bit(Table).Table[I, J] := V;
+        BlendedChannel := Round(I * Brighten + (1 - Brighten) * J);
+        if BlendedChannel < J then BlendedChannel := J;
+        TBlendTable5Bit(Table).Table[I, J] := BlendedChannel;
       end;
 end;
 
@@ -8103,8 +8103,8 @@ end;
 
 function TLookupBlendTableCollection100.GenerateLookupTables(Bits: Integer; Proc: TGenerateBlendTableProc; Count: Integer): Boolean;
 var
-  T: TBlendTable;
-  V: Single;
+  Table: TBlendTable;
+  Weight: Single;
   I, J: Integer;
 begin
   Clear;
@@ -8113,16 +8113,16 @@ begin
     for I := 0 to Count - 1 do
     begin
       case Bits of
-        5: T := TBlendTable5Bit.Create;
+        5: Table := TBlendTable5Bit.Create;
       else
-        T := nil;
+        Table := nil;
       end;
       if Count <> 1 then
-        V := I / (Count - 1)
+        Weight := I / (Count - 1)
       else
-        V := 0.5;
-      Proc(T, V);
-      FTables.Add(T);
+        Weight := 0.5;
+      Proc(Table, Weight);
+      FTables.Add(Table);
     end;
     for I := 0 to 100 do
     begin
@@ -10508,7 +10508,7 @@ end;
 function TSurface.BltStretch(Dest: TSurface; SrcRect, DestRect: PRect): HResult;
 var
   R: TRect;
-  DR: TRect;
+  WholeDestination: TRect;
 begin
   if SrcRect = nil then
   begin
@@ -10520,11 +10520,11 @@ begin
   end;
   if DestRect = nil then
   begin
-    DR.Left := 0;
-    DR.Right := Dest.GetWidth;
-    DR.Top := 0;
-    DR.Bottom := Dest.GetHeight;
-    DestRect := @DR;
+    WholeDestination.Left := 0;
+    WholeDestination.Right := Dest.GetWidth;
+    WholeDestination.Top := 0;
+    WholeDestination.Bottom := Dest.GetHeight;
+    DestRect := @WholeDestination;
   end;
   if (SrcRect.Right - SrcRect.Left = DestRect.Right - DestRect.Left) and
     (SrcRect.Bottom - SrcRect.Top = DestRect.Bottom - DestRect.Top) then
@@ -10852,7 +10852,7 @@ end;
 function TDataSurface.CaptureSurface(Surface: TSurface; R: PRect): HResult;
 var
   SD: TSurfaceDesc;
-  RR: TRect;
+  WholeRectangle: TRect;
   W, H: Integer;
 begin
   Result := Surface.Lock(SD);
@@ -10863,11 +10863,11 @@ begin
       FPixelFormatID := SD.PixelFormatID;
       if R = nil then
       begin
-        RR.Left := 0;
-        RR.Right := SD.Width;
-        RR.Top := 0;
-        RR.Bottom := SD.Height;
-        R := @RR;
+        WholeRectangle.Left := 0;
+        WholeRectangle.Right := SD.Width;
+        WholeRectangle.Top := 0;
+        WholeRectangle.Bottom := SD.Height;
+        R := @WholeRectangle;
       end;
       W := R.Right - R.Left;
       H := R.Bottom - R.Top;

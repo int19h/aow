@@ -1,7 +1,7 @@
 unit EAUnitRes;
 
-{ Draft declarations of EAUnitRes, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EAUnitRes, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   $214 FUnitResource is the selected abstract unit resource. }
 
 interface

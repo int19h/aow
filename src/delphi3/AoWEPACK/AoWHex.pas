@@ -1,7 +1,7 @@
 unit AoWHex;
 
-{ AoWHex of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ AoWHex of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -73,8 +73,8 @@ type
     Reserved: array[0..23] of Byte;
     Flags: Integer;
   end;
-  { needs: IsoHex private FDynamic +$10, FOpenSides +$14, FSides +$15,
-    and resource FDynamicLevel +$34. Preserve the original storage locally. }
+  { Overlay of private fields: IsoHex FDynamic +$10, FOpenSides +$14, FSides +$15,
+    and resource FDynamicLevel +$34. }
   TIsoFields = packed record
     Reserved: array[0..15] of Byte;
     Dynamic: TDynamicIsometricHexagon;
@@ -90,8 +90,8 @@ type
   end;
   PAoWHSMap = ^TAoWHSMap;
   PAoWHSSet = ^TAoWHSSet;
-  { needs: Hexagon.THexagon transition fields (+$10..$13) and
-    THexagonResource.FTransitionLibrary (+$34) are private in the recovered unit. }
+  { Overlay of private fields: Hexagon.THexagon transition fields (+$10..$13) and
+    THexagonResource.FTransitionLibrary (+$34). }
   THexagonFields = packed record
     Reserved: array[0..15] of Byte;
     Transitions: array[0..2] of Byte;

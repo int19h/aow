@@ -31,43 +31,43 @@ procedure TSpell.ReadWrite(Stream: Engine.TEStorageStream); begin
   Stream.rwData(FMagicSphere, 1, 16);
   Stream.rwByte(FSpellLevel, 17);
 end;
-function TSpell.CanActivate(A1: TAbstractUnit; var A2: string): Boolean; begin
+function TSpell.CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; begin
   if FSpellType = stGlobal then
     if getSpellWard in AoWHSMap.FGlobalMagicControl.FActiveEnchantments then
     begin
-      A2 := TranslateRStr(CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr);
+      MessageText := TranslateRStr(CannotCastGlobalEnchantmentWhenSpellWardIsActiveRStr);
       Result := False;
     end
     else Result := True
   else Result := True;
 end;
-function TSpell.Activate(A1: TAbstractUnit): Boolean; var X, Y, L: Shortint; begin
-  if AoWHSMap.FSeatedPlayer = A1.FPlayer then
+function TSpell.Activate(Source: TAbstractUnit): Boolean; var X, Y, L: Shortint; begin
+  if AoWHSMap.FSeatedPlayer = Source.FPlayer then
   begin
-    A1.GetLocation(X, Y, L);
+    Source.GetLocation(X, Y, L);
     if X <> -1 then AoWHSMap.MakeVisible(X, Y, L, 3);
   end;
   Result := False; { Original returns False after optionally centering the view. }
 end;
-function TSpell.CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean;
+function TSpell.CanActivateCombat(Source: TAbstractUnit; var Reason: string): Boolean;
 begin
   Result := AoWHSMap.FCombat <> nil;
 end;
 
 
-function TSpell.ActivateCombat(A1: TAbstractUnit): Boolean; var Caster: TCombatSpellCaster; Reason: string; begin
-  if CanActivateCombat(A1, Reason) then
+function TSpell.ActivateCombat(Source: TAbstractUnit): Boolean; var Caster: TCombatSpellCaster; Reason: string; begin
+  if CanActivateCombat(Source, Reason) then
   begin
     Caster := TCombatSpellCaster.Create(nil);
     Caster.FCombatCasterSpellID := FSpellID;
-    Caster.FCombatCasterSourceID := A1.FUnitID;
+    Caster.FCombatCasterSourceID := Source.FUnitID;
     AoWHSMap.FCombatMap.FCombatStartedEvents.TriggerNotifyEvents(Caster);
     Caster.Release;
     Result := True;
   end
   else Result := False;
 end;
-function TSpell.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TSpell.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 begin
   Result := nil;
 end;
@@ -87,17 +87,17 @@ end;
 
 
 
-function TSpell.GetCombatDamageValue(A1, A2: TCombatObject): Integer;
+function TSpell.GetCombatDamageValue(Source, Target: TCombatObject): Integer;
 begin
   Result := 0;
 end;
-procedure TSpell.GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TSpell.GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 begin
-  A3.SourceDamage := 0;
-  A3.SourceCost := 0;
-  A3.TargetDamage := 0;
-  A3.TargetCost := 0;
-  A3.DamageTypes := [];
+  Values.SourceDamage := 0;
+  Values.SourceCost := 0;
+  Values.TargetDamage := 0;
+  Values.TargetCost := 0;
+  Values.DamageTypes := [];
 end;
 procedure TSpell.CastingDone(Source: TAbstractUnit; Mana: Integer); begin
   if Source is THero then THero(Source).CastingDone(FSpellID, Mana);
@@ -139,19 +139,19 @@ procedure TSpell.PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); var Anim
     if (AoWHSMap.FSeatedPlayer = Player) or AoWHSMap.Watching(X, Y, Layer, 0) then AoWHSSet.FSpellControl.GetSpell(FSpellID).FCastSounds.Play(0);
   end;
 end;
-function TSpell.ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean;
+function TSpell.ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
   Result := False;
 end;
-procedure TSpell.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); begin FillChar(A4, 20, 0); end;
-procedure TSpell.fcPrefetchCombatCommands(A1: TFastCombatCommandList); begin end;
-function TSpell.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
+procedure TSpell.fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); begin FillChar(Values, 20, 0); end;
+procedure TSpell.fcPrefetchCombatCommands(Commands: TFastCombatCommandList); begin end;
+function TSpell.fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean;
 begin
   Result := False;
 end;
-procedure TSpell.tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TSpell.tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues);
 begin
-  GetCombatDamageValueEx(A1, A2, A3);
+  GetCombatDamageValueEx(Source, Target, Values);
 end;
 function TSpell.tcGetDamageValue(Source, Target: TCombatObject): Integer;
 begin
@@ -164,10 +164,10 @@ end;
 
 
 
-procedure TSpell.SetupCastSpellAction(A1: TAbstractUnit; A2: TAICastSpellAction);
+procedure TSpell.SetupCastSpellAction(Source: TAbstractUnit; Action: TAICastSpellAction);
 begin
-  A2.FSpellID := FSpellID;
-  A2.FSourceUnitID := A1.FUnitID;
+  Action.FSpellID := FSpellID;
+  Action.FSourceUnitID := Source.FUnitID;
 end;
 
 
@@ -212,8 +212,8 @@ function TSpell.AICastSpellExpenseMade(Source: TAbstractUnit; Budget, Mana, Upke
   end
   else Result := False;
 end;
-procedure TSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); begin end;
-function TSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+procedure TSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); begin end;
+function TSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 begin
   Result := False;
 end;
@@ -235,18 +235,18 @@ function TSpellTE.GetSource: TAbstractUnit;
 begin
   Result := AoWHSMap.FUnitControl.FindUnit(FEventSourceID);
 end;
-function TSpellTE.Validate(A1: TAbstractUnit): Boolean;
+function TSpellTE.Validate(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin
-  Result := (Byte(A1.FPlayer) = FEventPlayerIndex) and
-    THero(A1).CanCastSpellInstantly(FEventSpellID, FEventMana, Reason);
+  Result := (Byte(Source.FPlayer) = FEventPlayerIndex) and
+    THero(Source).CanCastSpellInstantly(FEventSpellID, FEventMana, Reason);
 end;
-function TSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  Result := AoWHSSet.FSpellControl.GetSpell(FEventSpellID).ExecuteTE(Self, A1, A2);
+  Result := AoWHSSet.FSpellControl.GetSpell(FEventSpellID).ExecuteTE(Self, Source, ExecuteCount);
 end;
-{ These adapters retain byte coordinates while the P1 interface has Integer drafts. }
+
 
 
 
@@ -267,7 +267,7 @@ begin
   end
   else Result := erDoneHalt;
 end;
-procedure TSpellTE.PlayDefaultCastEffects(A1: Integer; A2: Integer);
+procedure TSpellTE.PlayDefaultCastEffects(Unused1, Unused2: Integer);
 var
   X, Y, L: Shortint;
 begin
@@ -705,10 +705,10 @@ begin
   else
     raise Exception.Create('Invalid SpellID (' + Spell.ClassName + ')');
 end;
-procedure TSpellControl.UnregisterSpellID(A1: Integer);
+procedure TSpellControl.UnregisterSpellID(SpellID: Integer);
 begin
-  if FRegisteredSpells.List^[A1] <> nil then
-    UnregisterSpell(TSpell(FRegisteredSpells.List^[A1]));
+  if FRegisteredSpells.List^[SpellID] <> nil then
+    UnregisterSpell(TSpell(FRegisteredSpells.List^[SpellID]));
 end;
 procedure TSpellControl.UnregisterAll;
 var
@@ -787,7 +787,7 @@ procedure TSpellList.Clear;
 begin
   FSpells.Clear;
 end;
-function P4CompareSpellNames(Item1, Item2: Pointer): Integer;
+function CompareSpellNames(Item1, Item2: Pointer): Integer;
 begin
   Result := CompareText(TSpell(Item1).FSpellName, TSpell(Item2).FSpellName);
   if Result = 0 then
@@ -795,9 +795,9 @@ begin
 end;
 procedure TSpellList.SortOnName;
 begin
-  FSpells.Sort(P4CompareSpellNames);
+  FSpells.Sort(CompareSpellNames);
 end;
-function P4CompareSpellLevels(Item1, Item2: Pointer): Integer;
+function CompareSpellLevels(Item1, Item2: Pointer): Integer;
 begin
   Result := TSpell(Item1).FSpellLevel - TSpell(Item2).FSpellLevel;
   if Result = 0 then
@@ -805,7 +805,7 @@ begin
 end;
 procedure TSpellList.SortOnLevel;
 begin
-  FSpells.Sort(P4CompareSpellLevels);
+  FSpells.Sort(CompareSpellLevels);
 end;
 constructor TSpellCaster.Create(AOwner: Engine.TECustomNode);
 begin
@@ -999,7 +999,7 @@ begin
 end;
 function TUnitSpellCaster.CanCast(var Reason: string): Boolean;
 var Hero: THero; Mana: Integer;
-{ conflict: Caster: THero; }
+
 begin
   Hero := THero(AoWHSMap.FUnitControl.FindUnit(FCasterSourceID));
   if (Hero <> nil) and not (usKilled in Hero.FUnitStatus) then
@@ -1142,7 +1142,7 @@ function TUnitSpellCaster.Valid: Boolean;
 var
   Source: TAbstractUnit;
 begin
-  Source := TAbstractUnit(TObject(PP4MapUnitControl(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID)));
+  Source := TAbstractUnit(TObject(PMapUnitControlView(AoWHSMap)^.UnitControl.FindUnit(FCasterSourceID)));
   if (Source = nil) or ((Byte(Source.FUnitStatus) and $10) <> 0) then
     Result := False
   else
@@ -1161,13 +1161,13 @@ begin
   Stream.rwData(FSpellData, 8, 23);
   Stream.rwInteger(FMana, 24);
 end;
-procedure TUnitSpellCA.Execute(A1: TCombat);
+procedure TUnitSpellCA.Execute(Combat: TCombat);
 begin
-  TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FSpellID)).ExecuteCA(A1, Self);
+  TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FSpellID)).ExecuteCA(Combat, Self);
 end;
-function TUnitSpellCA.Play(A1: TCombatViewer): Boolean;
+function TUnitSpellCA.Play(Viewer: TCombatViewer): Boolean;
 begin
-  Execute(A1.FCombat);
+  Execute(Viewer.FCombat);
   Result := False;
 end;
 constructor TUnitSpellTE.Create(AOwner: Engine.TECustomNode);
@@ -1209,15 +1209,15 @@ begin
   end
   else FTargetPlayer := $FF;
 end;
-function TUnitSpellTE.Validate(A1: TAbstractUnit): Boolean;
+function TUnitSpellTE.Validate(Source: TAbstractUnit): Boolean;
 var
   OK: Boolean;
   I: Integer;
   Target: TAbstractUnit;
   X, Y, L, TargetX, TargetY, TargetL: Shortint;
 begin
-  Result := inherited Validate(A1);
-  A1.GetLocation(X, Y, L);
+  Result := inherited Validate(Source);
+  Source.GetLocation(X, Y, L);
   I := FTargetUnitIDs.Count;
   while Result and (I <> 0) do
   begin
@@ -1238,24 +1238,24 @@ begin
     else Result := False;
   end;
 end;
-function TUnitSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TUnitSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   X, Y, L: Shortint;
   Target: TAbstractUnit;
   I: Integer;
 begin
-  inherited Process(A1, A2);
+  inherited Process(Source, ExecuteCount);
   if FTargetUnits.GetCount <> 0 then
   begin
     FTargetUnits.GetUnit(0).GetLocation(X, Y, L);
-    AoWHSSet.FSpellControl.GetSpell(FEventSpellID).PlayDefaultCastEffects(A1.FPlayer, X, Y, L);
+    AoWHSSet.FSpellControl.GetSpell(FEventSpellID).PlayDefaultCastEffects(Source.FPlayer, X, Y, L);
     for I := 0 to FTargetUnits.GetCount - 1 do
     begin
       Target := FTargetUnits.GetUnit(I);
       Target.AddRef;
-      if TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).ExecuteSpell(A1, Target, FEventMana, FSpellData) then
+      if TUnitSpell(AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).ExecuteSpell(Source, Target, FEventMana, FSpellData) then
       begin
-        AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+        AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
         Target.Changed;
       end;
       Target.Release;
@@ -1408,37 +1408,37 @@ begin
   AoWHSMap.FCosmeticSurgeryEvents.TriggerNotifyEvents(Caster);
   Caster.Release;
 end;
-function TUnitSpell.Activate(A1: TAbstractUnit): Boolean;
+function TUnitSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   Caster: TUnitSpellCaster;
   Reason: string;
 begin
-  inherited Activate(A1);
-  if CanActivate(A1, Reason) then
+  inherited Activate(Source);
+  if CanActivate(Source, Reason) then
   begin
     if FTargetRange = 0 then
     begin
       Caster := TUnitSpellCaster.Create(nil);
-      SetupUSC(Caster, A1, TUnitList(A1.Owner));
+      SetupUSC(Caster, Source, TUnitList(Source.Owner));
       AoWHSMap.FCosmeticSurgeryEvents.TriggerNotifyEvents(Caster);
       Caster.Release;
     end
     else
     begin
-      SetupTargetSelection(A1, AoWHSMap.FTargetSelection);
+      SetupTargetSelection(Source, AoWHSMap.FTargetSelection);
       AoWHSMap.FTargetSelection.Activate;
     end;
     Result := True;
   end
   else Result := False;
 end;
-function TUnitSpell.CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean;
+function TUnitSpell.CanActivateCombat(Source: TAbstractUnit; var Reason: string): Boolean;
 begin
-  if not (sctCombat in FSpellControlTypes) or not inherited CanActivateCombat(A1, A2) then
+  if not (sctCombat in FSpellControlTypes) or not inherited CanActivateCombat(Source, Reason) then
     Result := False
   else Result := True;
 end;
-function TUnitSpell.CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction;
+function TUnitSpell.CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction;
 var
   Action: TUnitSpellCA;
 begin
@@ -1446,9 +1446,9 @@ begin
   begin
     Action := TUnitSpellCA.Create(nil);
     Action.FSpellID := FSpellID;
-    Action.FSourceID := A1.FID;
-    Action.FTargetID := A2.FID;
-    if A3 then Action.FMana := FBaseManaCost;
+    Action.FSourceID := Source.FID;
+    Action.FTargetID := Target.FID;
+    if ChargeMana then Action.FMana := FBaseManaCost;
     Result := Action;
   end
   else Result := nil;
@@ -1497,7 +1497,7 @@ begin
   else Result := False;
   List.Free;
 end;
-procedure TUnitSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
+procedure TUnitSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList);
 var
   Action: TAICastSpellAction;
   Reason: string;
@@ -1505,21 +1505,21 @@ var
   Target: TAbstractUnit;
   Valid: Boolean;
 begin
-  if (FAIValue <> -1) and (A1.Owner is TArmy) then
+  if (FAIValue <> -1) and (Source.Owner is TArmy) then
   begin
-    Valid := AIRequestCastSpellExpense(A1, FBaseManaCost, FManaUpkeep, 0);
-    Valid := Valid and (A1.Owner is TArmy);
-    Valid := Valid and THero(A1).CanCastSpell(FSpellID, Reason);
-    if Valid and AIRetrieveOptimalTargetUnit(A1, TUnitList(A1.Owner), Target, Priority) then
+    Valid := AIRequestCastSpellExpense(Source, FBaseManaCost, FManaUpkeep, 0);
+    Valid := Valid and (Source.Owner is TArmy);
+    Valid := Valid and THero(Source).CanCastSpell(FSpellID, Reason);
+    if Valid and AIRetrieveOptimalTargetUnit(Source, TUnitList(Source.Owner), Target, Priority) then
     begin
       Action := CreateCastSpellAction;
-      SetupCastSpellAction(A1, Action);
+      SetupCastSpellAction(Source, Action);
       Action.FPriority := Priority;
-      Action.SetOwner(A2);
+      Action.SetOwner(Actions);
     end;
   end;
 end;
-function TUnitSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+function TUnitSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
   Priority: Integer;
@@ -1527,27 +1527,27 @@ var
   Targets: TUnitList;
   Event: TUnitSpellTE;
 begin
-  if THero(A1).CanCastSpell(FSpellID, Reason) then
+  if THero(Source).CanCastSpell(FSpellID, Reason) then
   begin
-    AICastSpellExpenseMade(A1, FBaseManaCost, FManaUpkeep, 0);
-    if THero(A1).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
+    AICastSpellExpenseMade(Source, FBaseManaCost, FManaUpkeep, 0);
+    if THero(Source).CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
     begin
-      Targets := TUnitList(A1.Owner);
-      if AIRetrieveOptimalTargetUnit(A1, Targets, Target, Priority) then
+      Targets := TUnitList(Source.Owner);
+      if AIRetrieveOptimalTargetUnit(Source, Targets, Target, Priority) then
       begin
         Event := TUnitSpellTE.Create(nil);
-        Event.Initialize(FSpellID, A1, nil, FBaseManaCost);
-        Event.FTargetPlayer := Byte(A1.FPlayer);
+        Event.Initialize(FSpellID, Source, nil, FBaseManaCost);
+        Event.FTargetPlayer := Byte(Source.FPlayer);
         Event.FTargetUnitIDs.Add(Target.FUnitID);
-        AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+        AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
         Event.Release;
         Result := True;
       end
       else Result := False;
     end
-    else if THero(A1).FCastingSpellID <> FSpellID then
+    else if THero(Source).FCastingSpellID <> FSpellID then
     begin
-      THero(A1).ExecuteStartCasting(FSpellID);
+      THero(Source).ExecuteStartCasting(FSpellID);
       Result := True;
     end
     else Result := True;
@@ -1588,12 +1588,12 @@ begin
   Result := False;
 end;
 { TAICastSpellActionList: instance size 12; inherited $08 children. }
-function TAICastSpellActionList.GetCastSpellActions(A1: Integer): TAICastSpellAction;
-begin Result := TAICastSpellAction(FChildren.List^[A1]); end;
-function P4CompareCastSpellPriority(Item1, Item2: Pointer): Integer;
+function TAICastSpellActionList.GetCastSpellActions(Index: Integer): TAICastSpellAction;
+begin Result := TAICastSpellAction(FChildren.List^[Index]); end;
+function CompareCastSpellPriority(Item1, Item2: Pointer): Integer;
 begin Result := TAICastSpellAction(Item2).FPriority - TAICastSpellAction(Item1).FPriority; end;
 procedure TAICastSpellActionList.SortOnPriority;
-begin FChildren.Sort(P4CompareCastSpellPriority); end;
+begin FChildren.Sort(CompareCastSpellPriority); end;
 { TCastSpellAIPA: instance size 40; $14 state, $18 casting heroes,
   $1C idle heroes, $20 pending hero IDs, $24 candidate actions. }
 constructor TCastSpellAIPA.Create(AOwner: Engine.TECustomNode);
@@ -1745,7 +1745,7 @@ begin
   else Result := False;
 end;
 { TEnchantment: instance size 24; $08 ID, $0C source, $10 upkeep, $14 dispel resistance. }
-procedure P2RegisterSpells(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TSpellTE]); AEngine.RegisterEClasses([TSpellCastEventLog]); AEngine.RegisterEClasses([TUnitSpellTE, TUnitSpellCA]); end;
+procedure RegisterSpells(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TSpellTE]); AEngine.RegisterEClasses([TSpellCastEventLog]); AEngine.RegisterEClasses([TUnitSpellTE, TUnitSpellCA]); end;
 procedure UnregisterCoreSpells(AEngine:TAoWEngine);var Control:TSpellControl;begin Control:=AEngine.FGameSet.FSpellControl;AEngine.UnregisterEClasses([TSpellTE]);AEngine.UnregisterEClasses([TSpellCastEventLog]);AEngine.UnregisterEClasses([TUnitSpellTE,TUnitSpellCA]);Control.UnregisterAll;end; { $5577BE44 }
 constructor TEnchantment.Create(AOwner: Engine.TECustomNode);
 begin
@@ -1759,8 +1759,8 @@ function TEnchantment.GetName: string;
 begin Result := TranslateRStr(UndefinedRStr); end;
 function TEnchantment.GetBinding: string;
 begin Result := TranslateRStr(NoneRStr); end;
-procedure TEnchantment.GetLocation(var A1, A2, A3: Shortint);
-begin A1 := -1; A2 := -1; A3 := -1; end;
+procedure TEnchantment.GetLocation(var X, Y, L: Shortint);
+begin X := -1; Y := -1; L := -1; end;
 function TEnchantment.CenterToLocation: Boolean;
 var
   X, Y, L: Shortint;
@@ -1789,11 +1789,11 @@ begin
   Stream.rwInteger(FUpkeep, 12);
   Stream.rwInteger(FEnchantmentID, 13);
 end;
-procedure TEnchantment.SetUpkeep(A1: Integer);
+procedure TEnchantment.SetUpkeep(Value: Integer);
 begin
-  if A1 <> FUpkeep then
+  if Value <> FUpkeep then
   begin
-    FUpkeep := A1;
+    FUpkeep := Value;
     if FSource > -1 then AoWHSMap.FPlayers.GetPlayers(FSource).FMagicControl.Update;
   end;
 end;
@@ -1808,32 +1808,32 @@ begin
 end;
 function TEnchantment.Dispel: Boolean;
 begin Result := False; end;
-function TEnchantment.DispelChance(A1: Integer): Integer;
+function TEnchantment.DispelChance(Mana: Integer): Integer;
 begin
-  Result := A1 - FDispelResistance * 10 + 50;
+  Result := Mana - FDispelResistance * 10 + 50;
   if Result < 10 then Result := 10;
   if Result > 90 then Result := 90;
 end;
 function TEnchantment.GetAIUpkeepPriority: Integer;
 begin Result := 0; end;
 { TEnchantmentList: instance size 12; inherited $08 children. }
-function TEnchantmentList.GetEnchantments(A1: Integer): TEnchantment;
-begin Result := TEnchantment(FChildren.List^[A1]); end;
-function TEnchantmentList.IndexOfID(A1: Integer): Integer;
+function TEnchantmentList.GetEnchantments(Index: Integer): TEnchantment;
+begin Result := TEnchantment(FChildren.List^[Index]); end;
+function TEnchantmentList.IndexOfID(ID: Integer): Integer;
 begin
   Result := GetCount;
   while Result <> 0 do
   begin
     Dec(Result);
-    if TEnchantment(FChildren.List^[Result]).FEnchantmentID = A1 then Exit;
+    if TEnchantment(FChildren.List^[Result]).FEnchantmentID = ID then Exit;
   end;
   Result := -1;
 end;
-function TEnchantmentList.FindID(A1: Integer): TEnchantment;
+function TEnchantmentList.FindID(ID: Integer): TEnchantment;
 var
   Index: Integer;
 begin
-  Index := IndexOfID(A1);
+  Index := IndexOfID(ID);
   if Index <> -1 then Result := TEnchantment(FChildren.List^[Index])
   else Result := nil;
 end;
@@ -1845,11 +1845,11 @@ function TPowerSource.Power: Integer;
 begin
   Result := 0;
 end;
-procedure TPowerSource.GetLocation(var A1, A2, A3: Shortint);
+procedure TPowerSource.GetLocation(var X, Y, L: Shortint);
 begin
-  A1 := -1;
-  A2 := -1;
-  A3 := -1;
+  X := -1;
+  Y := -1;
+  L := -1;
 end;
 procedure TPowerSource.CenterToLocation;
 var
@@ -1883,8 +1883,8 @@ end;
 
 procedure TPowerSource.Select;
 begin end;
-function TPowerSourceList.GetItems(A1: Integer): TPowerSource;
-begin Result := TPowerSource(FChildren.List^[A1]); end;
+function TPowerSourceList.GetItems(Index: Integer): TPowerSource;
+begin Result := TPowerSource(FChildren.List^[Index]); end;
 
 
 
@@ -2056,12 +2056,12 @@ begin
     Inc(Result, FEnchantments.GetEnchantments(I).FUpkeep);
   Inc(Result, AoWHSMap.FGlobalMagicControl.GetEnchantmentUpkeep(FPlayer.FPlayerIndex));
 end;
-procedure TPlayerMagicControl.SetMana(A1: Integer);
+procedure TPlayerMagicControl.SetMana(Mana: Integer);
 begin
-  if A1 < 0 then A1 := 0;
-  if A1 <> FMana then
+  if Mana < 0 then Mana := 0;
+  if Mana <> FMana then
   begin
-    FMana := A1;
+    FMana := Mana;
     if (AoWHSMap.FVictoryCondition = vcAccumulateMana) and (AoWHSMap.FVictoryMana <= FMana) then
       AoWHSMap.GameOver(FPlayer.FPlayerIndex, goWon);
     Update;
@@ -2075,12 +2075,12 @@ begin
   for I := FPowerSources.GetCount - 1 downto 0 do
     Inc(Result, FPowerSources.GetItems(I).Power);
 end;
-procedure TPlayerMagicControl.OutOfMana(A1: Integer);
+procedure TPlayerMagicControl.OutOfMana(Mana: Integer);
 var
   I, Index: Integer;
   Log: TPlayerMagicEventLog;
 begin
-  while (A1 > 0) and (FEnchantments.GetCount <> 0) do
+  while (Mana > 0) and (FEnchantments.GetCount <> 0) do
   begin
     I := FEnchantments.GetCount;
     Index := I - 1;
@@ -2091,7 +2091,7 @@ begin
     end;
     if Index <> -1 then
     begin
-      Dec(A1, FEnchantments.GetEnchantments(Index).FUpkeep);
+      Dec(Mana, FEnchantments.GetEnchantments(Index).FUpkeep);
       Log := TPlayerMagicEventLog.Create(nil);
       Log.FPlayer := FPlayer.FPlayerIndex;
       Log.FMode := pmemOutOfMana;
@@ -2102,7 +2102,7 @@ begin
       ExecuteDispelEnchantment(Index);
     end;
   end;
-  if A1 > 0 then AoWHSMap.FGlobalMagicControl.OutOfMana(Byte(FPlayer.FPlayerIndex), A1);
+  if Mana > 0 then AoWHSMap.FGlobalMagicControl.OutOfMana(Byte(FPlayer.FPlayerIndex), Mana);
 end;
 procedure TPlayerMagicControl.RemoveEnchantments;
 begin
@@ -2116,10 +2116,10 @@ begin
   if (Balance < 0) and (GetManaUpkeep <> 0) then Result := False
   else Result := True;
 end;
-function TPlayerMagicControl.ExecuteSpellResearched(A1: Integer): Boolean;
+function TPlayerMagicControl.ExecuteSpellResearched(SpellID: Integer): Boolean;
 begin
-  if FSpells.IndexOf(A1) = -1 then FSpells.Add(A1);
-  if A1 = FResearchSpellID then
+  if FSpells.IndexOf(SpellID) = -1 then FSpells.Add(SpellID);
+  if SpellID = FResearchSpellID then
   begin
     FResearchPointsLeft := 0;
     FResearchSpellID := 0;
@@ -2723,20 +2723,20 @@ var Player: Shortint; begin
     Result := AoWHSMap.FPlayers.GetPlayers(FEnchantmentPlayer).FPlayerRace
   else Result := 12;
 end;
-function TGlobalEnchantmentList.GetEnchantments(A1: Integer): TGlobalEnchantment;
-begin Result := FChildren.List^[A1]; end;
+function TGlobalEnchantmentList.GetEnchantments(Index: Integer): TGlobalEnchantment;
+begin Result := FChildren.List^[Index]; end;
 constructor TGlobalMagicControl.Create(AOwner: Engine.TECustomNode);
 begin inherited Create(AOwner); FEnchantments := TGlobalEnchantmentList.Create(nil); FChangedEvents := TEventList.Create; FNextEnchantmentID := 1; end;
 destructor TGlobalMagicControl.Destroy;
 begin inherited Destroy; FEnchantments.Free; FChangedEvents.Free; end;
 procedure TGlobalMagicControl.ReadWrite(Stream: Engine.TEStorageStream);
 begin inherited ReadWrite(Stream); Stream.rwEObject(FEnchantments, 10); Stream.rwInteger(FNextEnchantmentID, 11); Stream.rwData(FDoubleSphereManaCount, SizeOf(FDoubleSphereManaCount), 0); UpdateActiveEnchantments; end;
-procedure TGlobalMagicControl.IncDoubleSphereManaCount(A1: TMagicSphere);
-begin Inc(FDoubleSphereManaCount[A1]); end;
-procedure TGlobalMagicControl.DecDoubleSphereManaCount(A1: TMagicSphere);
-begin Dec(FDoubleSphereManaCount[A1]); end;
-function TGlobalMagicControl.GetSphereManaDoubled(A1: TMagicSphere): Boolean;
-begin Result := FDoubleSphereManaCount[A1] <> 0; end;
+procedure TGlobalMagicControl.IncDoubleSphereManaCount(Sphere: TMagicSphere);
+begin Inc(FDoubleSphereManaCount[Sphere]); end;
+procedure TGlobalMagicControl.DecDoubleSphereManaCount(Sphere: TMagicSphere);
+begin Dec(FDoubleSphereManaCount[Sphere]); end;
+function TGlobalMagicControl.GetSphereManaDoubled(Sphere: TMagicSphere): Boolean;
+begin Result := FDoubleSphereManaCount[Sphere] <> 0; end;
 procedure TGlobalMagicControl.OutOfMana(Player: Shortint; Mana: Integer);
 var Index, I: Integer; Enchantment: TGlobalEnchantment; Log: TPlayerMagicEventLog; begin Index := 0; while (Index <> -1) and (Mana > 0) and (FEnchantments.GetCount <> 0) do begin I := FEnchantments.GetCount; Index := I - 1; { Original may select the last enchantment of another player. } while I <> 0 do begin Dec(I); if (FEnchantments.GetEnchantments(I).FPlayerIndex = Player) and (FEnchantments.GetEnchantments(I).GetUpkeep < FEnchantments.GetEnchantments(Index).GetUpkeep) then Index := I; end; if Index <> -1 then begin Enchantment := FEnchantments.GetEnchantments(Index); Dec(Mana, Enchantment.GetUpkeep); Log := TPlayerMagicEventLog.Create(nil); Log.FPlayer := Player; Log.FMode := pmemOutOfMana; Log.FEnchantmentName :=
 FEnchantments.GetEnchantments(Index).GetName; DistributeEventLog(Log, False); Log.Release; Enchantment.AddRef; Enchantment.Deactivate(Player); Enchantment.Release; end; end; end;
@@ -2756,8 +2756,8 @@ function TGlobalMagicControl.GetEnchantmentUpkeep(Player: Shortint): Integer;
 var I: Integer; begin Result := 0; for I := FEnchantments.GetCount - 1 downto 0 do if Player = FEnchantments.GetEnchantments(I).FPlayerIndex then Inc(Result, FEnchantments.GetEnchantments(I).GetUpkeep); end;
 procedure TGlobalMagicControl.UpdateActiveEnchantments;
 var I: Integer; begin FActiveEnchantments := []; for I := FEnchantments.GetCount - 1 downto 0 do FActiveEnchantments := FActiveEnchantments + [FEnchantments.GetEnchantments(I).FEnchantmentType]; end;
-function TGlobalMagicControl.IndexOfID(A1: Integer): Integer;
-var I: Integer; begin I := FEnchantments.GetCount; while I <> 0 do begin Dec(I); if A1 = FEnchantments.GetEnchantments(I).FEnchantmentID then begin Result := I; Exit; end; end; Result := -1; end;
+function TGlobalMagicControl.IndexOfID(ID: Integer): Integer;
+var I: Integer; begin I := FEnchantments.GetCount; while I <> 0 do begin Dec(I); if ID = FEnchantments.GetEnchantments(I).FEnchantmentID then begin Result := I; Exit; end; end; Result := -1; end;
 function TGlobalMagicControl.ValidateEnchantmentID(Enchantment: TGlobalEnchantment): Boolean;
 var ID: Integer; begin ID := Enchantment.FEnchantmentID; if ID > 0 then begin Enchantment.FEnchantmentID := 0; if IndexOfID(ID) <> -1 then ID := 0; end; if ID <= 0 then begin ID := FNextEnchantmentID; Inc(FNextEnchantmentID); if FNextEnchantmentID > $FFFFFFF then FNextEnchantmentID := 1; while IndexOfID(ID) <> -1 do begin ID := FNextEnchantmentID; Inc(FNextEnchantmentID); if FNextEnchantmentID > $FFFFFFF then FNextEnchantmentID := 1; end; end; Enchantment.FEnchantmentID := ID; Result := True; end;
 function TGlobalMagicControl.CreateChangeMagicTE: TChangeGlobalMagicTE;

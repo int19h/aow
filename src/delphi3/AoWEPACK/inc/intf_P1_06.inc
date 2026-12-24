@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TAbilityData (instance size $0C, +$08 FNext, VMT 5570F05C) }
   TAbilityData = class(TEObject)
   public
@@ -21,8 +21,8 @@
 
   TAbilityInfoMode = set of (aimID, aimDescription, aimStatistics, aimStrength); { ot=1 }
   { TAbility: size $24; $08 name, $0C ID, $10 description, $14 cost,
-    $18 SFX library, $1C image sequences, $20 selection types.
-    Procedure return-ABI adapters preserve unmarked overrides in other packages. }
+    $18 SFX library, $1C image sequences, $20 selection types. }
+
   TAbility = class(TEObject)
   public
     FAbilityName: string;  { $08 }
@@ -36,53 +36,53 @@
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure Execute; virtual;  { +04C draft }
-    function GetHidden: Boolean; virtual;  { +050 draft }
+    procedure Execute; virtual;  { +04C }
+    function GetHidden: Boolean; virtual;  { +050 }
     function GetAbilityType: TAbilityType; virtual;
-    function GetName(A1: TAbilityOwner): string; virtual;
-    function GetAttack(A1: TAbilityOwner): Shortint; virtual;
-    function GetDefense(A1: TAbilityOwner): Shortint; virtual;
-    function GetResistance(A1: TAbilityOwner): Shortint; virtual;  { +064 }
-    function GetDamage(A1: TAbilityOwner): Shortint; virtual;  { +068 }
-    function GetMoveTypes(A1: TAbilityOwner): TMoveTypes; virtual;  { +06C }
-    function GetLevel(A1: TAbilityOwner): Integer; virtual;
-    function GetEnabled(A1: TAbilityOwner): Boolean; virtual;  { +074 }
-    function GetImmunityTypes(A1: TAbilityOwner): TDamageTypes; virtual;  { +078 }
-    function GetProtectionTypes(A1: TAbilityOwner): TDamageTypes; virtual;  { +07C }
-    function GetSkillPoints(A1: TAbilityOwner): Integer; virtual; { +080 }
-    function GetCombatMode(A1: TAbilityOwner): TCombatMode; virtual;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; virtual;  { +088 }
-    function GetSourceName(A1: TAbilityOwner): string; virtual;
-    function GetInherent(A1: TAbilityOwner): Boolean; virtual;
+    function GetName(Owner: TAbilityOwner): string; virtual;
+    function GetAttack(Owner: TAbilityOwner): Shortint; virtual;
+    function GetDefense(Owner: TAbilityOwner): Shortint; virtual;
+    function GetResistance(Owner: TAbilityOwner): Shortint; virtual;  { +064 }
+    function GetDamage(Owner: TAbilityOwner): Shortint; virtual;  { +068 }
+    function GetMoveTypes(Owner: TAbilityOwner): TMoveTypes; virtual;  { +06C }
+    function GetLevel(Owner: TAbilityOwner): Integer; virtual;
+    function GetEnabled(Owner: TAbilityOwner): Boolean; virtual;  { +074 }
+    function GetImmunityTypes(Owner: TAbilityOwner): TDamageTypes; virtual;  { +078 }
+    function GetProtectionTypes(Owner: TAbilityOwner): TDamageTypes; virtual;  { +07C }
+    function GetSkillPoints(Owner: TAbilityOwner): Integer; virtual; { +080 }
+    function GetCombatMode(Owner: TAbilityOwner): TCombatMode; virtual;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; virtual;  { +088 }
+    function GetSourceName(Owner: TAbilityOwner): string; virtual;
+    function GetInherent(Owner: TAbilityOwner): Boolean; virtual;
     function GetInherentLevel(Owner: TAbilityOwner): Integer; virtual; { $094; AoW 0044719D }
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; virtual;
-    function fcValidRoundDistance(A1, A2: TCombatObject): Boolean; virtual;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); virtual;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; virtual;
-    procedure NewDay(A1: TAbilityOwner); virtual;  { +0A8 }
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); virtual;
-    function CanActivate(A1: TAbilityOwner; var A2: string): Boolean; virtual; { +0B0 }
-    function Activate(A1: TAbilityOwner; var A2: string): Boolean; virtual; { +0B4 }
-    function CanActivateCombat(A1: TAbilityOwner; var A2: string): Boolean; virtual; { +0B8; 5574EFDC }
+    function fcValidRoundDistance(Source, Target: TCombatObject): Boolean; virtual;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); virtual;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; virtual;
+    procedure NewDay(Owner: TAbilityOwner); virtual;  { +0A8 }
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); virtual;
+    function CanActivate(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; { +0B0 }
+    function Activate(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; { +0B4 }
+    function CanActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean; virtual; { +0B8; 5574EFDC }
     function ActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean; virtual;
-    procedure ListSpells; virtual;  { +0C0 draft }
-    function CanExpand(A1: TAbilityOwner): Boolean; virtual;
-    function ExpandCost(A1: TAbilityOwner): Integer; virtual; { +0C8 }
-    function ExpandName(A1: TAbilityOwner): string; virtual; { +0CC }
-    function Expand(A1: TAbilityOwner): Boolean; virtual;
-    function Remove(A1: TAbilityOwner): Boolean; virtual;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; virtual;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); virtual;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); virtual;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); virtual;
+    procedure ListSpells; virtual;  { +0C0 }
+    function CanExpand(Owner: TAbilityOwner): Boolean; virtual;
+    function ExpandCost(Owner: TAbilityOwner): Integer; virtual; { +0C8 }
+    function ExpandName(Owner: TAbilityOwner): string; virtual; { +0CC }
+    function Expand(Owner: TAbilityOwner): Boolean; virtual;
+    function Remove(Owner: TAbilityOwner): Boolean; virtual;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; virtual;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); virtual;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); virtual;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); virtual;
     function fcGetDamageValue(Source, Target: TCombatObject; Defensive: Boolean): Integer; virtual;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); virtual; { +0EC }
+    procedure tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues); virtual; { +0EC }
     function tcGetDamageValue(Source, Target: TCombatObject): Integer; virtual;
-    procedure CombatObjectDestroyed(A1: TCombatObject); virtual;  { +0F4 }
-    procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); virtual;
-    procedure CombatDone(A1: TCombatObject); virtual;
-    procedure ListInfo(A1: TStrings; A2: TAbilityInfoMode); virtual;  { +100 }
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); virtual;
+    procedure CombatObjectDestroyed(CombatObject: TCombatObject); virtual;  { +0F4 }
+    procedure NewCombatTurn(CombatObject: TCombatObject; Player: Shortint); virtual;
+    procedure CombatDone(CombatObject: TCombatObject); virtual;
+    procedure ListInfo(Text: TStrings; Mode: TAbilityInfoMode); virtual;  { +100 }
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); virtual;
     class function AbilityDataClass: TEObjectClass; virtual; { class receiver at 5576FE79 }
     procedure ShowInfo(Owner: TAbilityOwner; Font: TImageLibraryFont; X, Y: Integer; const Surface: TSurfaceDesc);
     procedure SetAb(Owner: TAbilityOwner; Index: Integer; Value: Byte);
@@ -96,10 +96,10 @@
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     procedure Clear; override;
-    function GetAbSet(A1: Integer): Boolean; virtual;
+    function GetAbSet(Index: Integer): Boolean; virtual;
     procedure SetAbSet(Index: Integer; Value: Byte); virtual;
     function GetAbCount: Integer; virtual;
-    procedure ListAbilitiesEx(A1: TStrings; A2: TAbilitySelectionTypes); virtual;  { +058 draft }
+    procedure ListAbilitiesEx(Text: TStrings; Types: TAbilitySelectionTypes); virtual;  { +058 }
     procedure SetAbCount(Value: Integer);
     procedure AssignAb(Source: TCustomAbilityList);
     function CompareAb(Source: TCustomAbilityList): Boolean;
@@ -121,8 +121,8 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure Clear; override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    procedure SetAbSet(A1: Integer; A2: Byte); override;
-    procedure ListAbilitiesEx(A1: TStrings; A2: TAbilitySelectionTypes); override;
+    procedure SetAbSet(Index: Integer; Value: Byte); override;
+    procedure ListAbilitiesEx(Text: TStrings; Types: TAbilitySelectionTypes); override;
     function Execute: Integer; virtual;  { +05C }
     function GetOwnerName: string; virtual;  { +060 }
     function GetAbName(AbilityID: Integer): string; virtual;  { +064 }
@@ -138,7 +138,7 @@
     function GetAbilitySelectionTypes: TAbilitySelectionTypes; virtual;  { +08C }
     procedure Changed; virtual;  { +090 }
     function ExpandAbility(AbilityID: Integer): Boolean; virtual;
-    function RemoveAbility(A1: Integer): Boolean; virtual;  { +098 }
+    function RemoveAbility(AbilityID: Integer): Boolean; virtual;  { +098 }
     procedure ValidateOwnerTypeAbilities;
     function GetAbilityData(AbilityID: Integer): TAbilityData;
     procedure AssignAb(Source: TAbilityOwner);
@@ -146,7 +146,7 @@
     procedure RemoveAbilityData(Data: TAbilityData);
     procedure RemoveAbilityDataID(AbilityID: Integer);
     procedure UpdateDefaultAbilities(Source: TAbilityOwner);
-    { conflict: procedure UpdateDefaultAbilities(A1: TCustomAbilityList); }
+
     function GetAbAttackAll: Shortint;
     function GetAbDefenseAll: Shortint;
     function GetAbResistanceAll: Shortint;
@@ -165,7 +165,7 @@
   { TAbilityTypeList (instance size 16, VMT 5570F698) }
   TAbilityTypeList = class(TList)
   private
-    function GetAbility(A1: Integer): TAbility;
+    function GetAbility(Index: Integer): TAbility;
   public
     property Ability[Index: Integer]: TAbility read GetAbility; default;
   end;
@@ -175,7 +175,7 @@
   public
     FAbilities: TList;  { $08 }
     FAbilitiesByType: array[TAbilityType] of TAbilityTypeList;  { $0C..$1C }
-    { conflict: FCombatAbilities: TAbilityTypeList; }
+
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;

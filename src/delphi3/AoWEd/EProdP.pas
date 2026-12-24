@@ -1,7 +1,7 @@
 unit EProdP;
 
-{ Draft declarations of EProdP, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EProdP, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Defender level uses TProductionPlace at inherited $20C FMapObject. }
 
 {$R+,Q+}
@@ -50,7 +50,7 @@ end;
 
 class procedure TProductionPlaceEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TProductionPlaceEditForm.vmt90(Obj, Done);
+  TProductionPlaceEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TProductionPlaceEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

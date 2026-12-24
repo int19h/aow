@@ -1,8 +1,8 @@
 unit AoWPOP3Dlg;
 
-{ Draft declarations of AoWPOP3Dlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWPOP3Dlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -47,11 +47,11 @@ type
     procedure UpdateSelection;
     function CheckAttachments: Integer;
     procedure ShowDialog;
-    published procedure CancelBtnClick; public  { draft }
-    published procedure DlgUpdate; public  { draft }
-    published procedure ExitBtnClick; public  { draft }
-    published procedure FoundEmailGamesChange; public  { draft }
-    published procedure StartBtnClick; public  { draft }
+    published procedure CancelBtnClick; public
+    published procedure DlgUpdate; public
+    published procedure ExitBtnClick; public
+    published procedure FoundEmailGamesChange; public
+    published procedure StartBtnClick; public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

@@ -1,8 +1,8 @@
 unit MoveOnEvents;
 
-{ Draft declarations of MoveOnEvents, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Bodies recovered from the original instruction stream; declaration workarounds are marked needs. }
+{ MoveOnEvents, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
+  Bodies recovered from the original instruction stream. }
 
 interface
 
@@ -270,7 +270,7 @@ end;
 
 procedure TChangeSongMoveOnEvent.MovedOnTrigger(Player: Shortint);
 begin
-  { needs: seated-player field at AoWHSMap +$A5 (557D3878). }
+
   if Player = AoWHSMap.FSeatedPlayer then
     if CompareText(PlayingSongFileName, FSongFileName) <> 0 then
       PlaySongEx(FSongFileName, 2, 0, False);
@@ -279,7 +279,7 @@ end;
 
 class function TChangeSongMoveOnEventResource.ResourceEditName: string;
 begin
-  { needs: TranslateRStr(const S: string): string; explicit hidden result. }
+
   Result := AoWE.TranslateRStr(ChangeSongEventRStr);
 end;
 
@@ -306,7 +306,7 @@ end;
 
 class function TPlaySampleMoveOnEventResource.ResourceEditName: string;
 begin
-  { needs: TranslateRStr(const S: string): string; explicit hidden result. }
+
   Result := AoWE.TranslateRStr(PlaySampleEventRStr);
 end;
 
@@ -353,7 +353,7 @@ end;
 
 class function TShowMessageMoveOnEventResource.ResourceEditName: string;
 begin
-  { needs: TranslateRStr(const S: string): string; explicit hidden result. }
+
   Result := AoWE.TranslateRStr(ShowMessageEventRStr);
 end;
 

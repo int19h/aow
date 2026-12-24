@@ -1,8 +1,8 @@
 unit AoWItemBanner;
 
-{ Draft declarations of AoWItemBanner, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWItemBanner, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -32,7 +32,7 @@ type
     AbVSB: TAOWVScrollBar; { +0074 }
     public
     published procedure IBannerPopupShow(Sender: TObject); public
-    published procedure IBannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; A4: Integer; A5: Integer); public
+    published procedure IBannerPopupMouseDown(Sender: Integer; Button: Byte; Shift, X, Y: Integer); public
     published procedure DrawBoxPreDraw(Sender: TObject; SurfDesc: TSurfaceDesc); public
   end;
 
@@ -137,9 +137,9 @@ begin
   end;
 end;
 
-procedure TItemBanner.IBannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; A4: Integer; A5: Integer);
+procedure TItemBanner.IBannerPopupMouseDown(Sender: Integer; Button: Byte; Shift, X, Y: Integer);
 begin
-  if A2 = 1 then ItemBanner.IBannerPopup.Visible := False;
+  if Button = 1 then ItemBanner.IBannerPopup.Visible := False;
 end;
 
 procedure TItemBanner.DrawBoxPreDraw(Sender: TObject; SurfDesc: TSurfaceDesc);

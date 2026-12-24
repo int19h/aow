@@ -1,8 +1,8 @@
 unit AoWUnitBanner;
 
-{ Draft declarations of AoWUnitBanner, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWUnitBanner, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -35,10 +35,10 @@ type
     AbLB: TAOWListBox; { +007C }
     AbVSB: TAOWVScrollBar; { +0080 }
     public
-    published procedure BannerPopupShow(Sender: TObject); public  { draft }
-    published procedure AbLBUpdate; public  { draft }
+    published procedure BannerPopupShow(Sender: TObject); public
+    published procedure AbLBUpdate; public
     published procedure AbLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer); public
-    published procedure BannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; A4: Integer; A5: Integer); public  { draft }
+    published procedure BannerPopupMouseDown(Sender: Integer; Button: Byte; Shift, X, Y: Integer); public
     published procedure AbLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
   end;
 
@@ -73,26 +73,26 @@ begin
       AbLB.Items.Add(AoWHSSet.FAbilityControl.GetAbility(A.Ability).GetName(General.FSelectedUnit));
     end;
     AbLB.Selected := -1;
-    with AbLB do begin F188 := -1; ListOffset := 0; end;
+    with AbLB do begin FHoverItem := -1; ListOffset := 0; end;
   end;
 end;
 
 procedure TUnitBanner.AbLBUpdate;
 begin
-  if AbLB.F188 <> AbLB.Selected then AbLB.Selected := AbLB.F188;
+  if AbLB.FHoverItem <> AbLB.Selected then AbLB.Selected := AbLB.FHoverItem;
 end;
 
 procedure TUnitBanner.AbLBMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if General.FSelectedUnit <> nil then
   begin
-    if AbLB.F188 >= General.FActiveAbilityCount then AbLB.F188 := -1;
+    if AbLB.FHoverItem >= General.FActiveAbilityCount then AbLB.FHoverItem := -1;
   end;
 end;
 
-procedure TUnitBanner.BannerPopupMouseDown(A1: Integer; A2: Byte; A3: Integer; A4: Integer; A5: Integer);
+procedure TUnitBanner.BannerPopupMouseDown(Sender: Integer; Button: Byte; Shift, X, Y: Integer);
 begin
-  if A2 = 1 then UnitBanner.BannerPopup.Visible := False;
+  if Button = 1 then UnitBanner.BannerPopup.Visible := False;
 end;
 
 procedure TUnitBanner.AbLBMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);

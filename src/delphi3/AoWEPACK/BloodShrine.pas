@@ -25,7 +25,7 @@ type THashFit = record end;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     procedure ShowBlessingAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure ExecuteBloodlust(ArmyHS: TArmyHS);
   private FHashFit_h6PPQTUUM: THashFit; public property HashFit: THashFit read FHashFit_h6PPQTUUM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -100,10 +100,10 @@ begin
   end;
 end;
 
-procedure TBloodShrine.ArmyPlaced(A1: TArmyHS);
+procedure TBloodShrine.ArmyPlaced(PlacedArmy: TArmyHS);
 begin
-  inherited ArmyPlaced(A1);
-  ExecuteBloodlust(A1);
+  inherited ArmyPlaced(PlacedArmy);
+  ExecuteBloodlust(PlacedArmy);
 end;
 
 constructor TBloodShrineResource.Create(AOwner: Engine.TECustomNode);

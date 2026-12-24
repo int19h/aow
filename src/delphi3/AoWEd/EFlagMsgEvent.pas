@@ -47,7 +47,7 @@ end;
 
 class procedure TFlagMessageEventEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TFlagMessageEventEditForm.vmt90(Obj, Done);
+  TFlagMessageEventEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TFlagMessageEventEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

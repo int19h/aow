@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   { TAoWEngine (instance size $80, VMT 557244F0): $58 FVersion, $5C FRegistry,
     $60 FGameMap, $64 FGameSet, $68 FCombatFont, $6C FDebugMode, $6D FAnimationDetail,
     $6E FDemo, $70 FCampaign, $74 FEmailGames, $78 FDictionary, $7C FLanguage. }
@@ -6,24 +6,24 @@
   public
     FVersion: Integer; { $58 }
     FRegistry: TAoWRegistry; { $5C }
-    { conflict: FRegistry: TRegistry; }
+
     FGameMap: TAoWHSMap; { $60 }
     FGameSet: TAoWHSSet; { $64 }
-    { conflict: FHSSet: TAoWHSSet; }
+
     FCombatFont: TImageLibraryFont; { $68 }
-    { conflict: FUnitFont: TImageLibraryFont; }
+
     FDebug: Boolean; { $6C; 55773E51 }
-    { conflict: FDebugMode: Boolean; }
-    { conflict: FDeveloper: Boolean; }
+
+
     FAnimationDetail: Byte; { $6D }
-    { conflict: FAnimationDetail: TDetailLevel; }
+
     FDemo: Boolean; { $6E; 5578B227 }
     F_AoWEngine_6F: array[0..0] of Byte;
     FCampaign: TAoWCampaign; { $70 }
     FEmailGames: TEmailGameControl; { $74 }
     FDictionary: TAoWDictionary; { $78 }
     FLanguage: Byte; { $7C; 55773B82 }
-    { conflict: FLanguage: TAoWLanguage; }
+
     F_AoWEngine_7D: array[0..2] of Byte;
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;

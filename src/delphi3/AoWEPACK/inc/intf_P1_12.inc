@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TStructureAIPA (instance size 28, VMT 5571999C) }
   TStructureAIPA = class(TAIPlayerAction)
   private

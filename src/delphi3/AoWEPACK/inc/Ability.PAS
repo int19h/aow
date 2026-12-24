@@ -641,7 +641,7 @@ begin
   if Assigned(FOnCancel) then FOnCancel(Self);
 end;
 
-function TUnitSelector.CanSelectUnit(A1: TAbstractUnit): Boolean;
+function TUnitSelector.CanSelectUnit(AUnit: TAbstractUnit): Boolean;
 begin
   Result := True;
 end;
@@ -966,8 +966,8 @@ asm
   JMP @@set
 end;
 
-function TCustomAbilityList.GetAbSet(A1: Integer): Boolean;
-{ needs: Boolean result; P2 has an unmarked procedure override. }
+function TCustomAbilityList.GetAbSet(Index: Integer): Boolean;
+
 asm
   CMP EDX,[EAX].FAbilityCount
   JAE @@none
@@ -1213,18 +1213,18 @@ begin
     P := Pos(',', S);
   end;
 end;
-procedure TCustomAbilityList.ListAbilitiesEx(A1: TStrings; A2: TAbilitySelectionTypes);
+procedure TCustomAbilityList.ListAbilitiesEx(Text: TStrings; Types: TAbilitySelectionTypes);
 var
   I: Integer;
   Ability: TAbility;
 begin
-  TStrings(A1).Clear;
+  TStrings(Text).Clear;
   for I := 0 to FAbilityCount - 1 do
     if GetAbSet(I) then
     begin
       Ability := AoWHSSet.FAbilityControl.GetAbility(I);
-      if TP1AbilityKinds(Ability.FSelectionTypes) * TP1AbilityKinds(A2) <> [] then
-        TStrings(A1).AddObject(Ability.GetName(nil), TObject(I));
+      if TAbilityKindBits(Ability.FSelectionTypes) * TAbilityKindBits(Types) <> [] then
+        TStrings(Text).AddObject(Ability.GetName(nil), TObject(I));
     end;
 end;
 function TAbilityData.GetAbilityID: Integer;
@@ -1253,9 +1253,9 @@ procedure TAbility.ShowInfo(Owner: TAbilityOwner; Font: TImageLibraryFont; X, Y:
 begin
   Font.SetText(X, Y, Self.GetName(Owner), Surface);
 end;
-function TAbility.GetSourceName(A1: TAbilityOwner): string;
+function TAbility.GetSourceName(Owner: TAbilityOwner): string;
 begin
-  Result := A1.GetOwnerName;
+  Result := Owner.GetOwnerName;
 end;
 procedure TAbility.SetAb(Owner: TAbilityOwner; Index: Integer; Value: Byte);
 begin
@@ -1265,43 +1265,43 @@ function TAbility.GetControlType(Owner: TAbilityOwner): TAbilityControlType;
 begin
   Result := [];
 end;
-function TAbility.GetCombatMode(A1: TAbilityOwner): TCombatMode;
+function TAbility.GetCombatMode(Owner: TAbilityOwner): TCombatMode;
 begin
   Result := Low(TCombatMode);
 end;
-function TAbility.GetDamageValue(A1, A2: TAbstractUnit): Integer;
+function TAbility.GetDamageValue(Attacker, Defender: TAbstractUnit): Integer;
 begin
   Result := 0;
 end;
-procedure TAbility.GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TAbility.GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues);
 begin
-  A4.SourceDamage := 0;
-  A4.TargetDamage := 0;
-  A4.SourceCost := 0;
-  A4.TargetCost := 0;
+  DamageValues.SourceDamage := 0;
+  DamageValues.TargetDamage := 0;
+  DamageValues.SourceCost := 0;
+  DamageValues.TargetCost := 0;
   { Original leaves Reserved untouched. }
 end;
-procedure TAbility.fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues);
+procedure TAbility.fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues);
 begin
-  A4.SourceDamage := 0;
-  A4.TargetDamage := 0;
-  A4.SourceCost := 0;
-  A4.TargetCost := 0;
+  DamageValues.SourceDamage := 0;
+  DamageValues.TargetDamage := 0;
+  DamageValues.SourceCost := 0;
+  DamageValues.TargetCost := 0;
   { Original leaves Reserved untouched. }
 end;
-function TAbility.fcValidRoundDistance(A1, A2: TCombatObject): Boolean;
+function TAbility.fcValidRoundDistance(Source, Target: TCombatObject): Boolean;
 var
   Distance: Integer;
   Value: Boolean;
 begin
-  Distance := TFastCombat(A1.FCombat).GetRoundDistance;
-  if A1.GetMoves >= 32 then Inc(Distance, 2);
-  Value := Distance >= A2.fcRoundDistance;
-  if Value and (A1 is TCombatUnit) and
-    (TCombatUnit(A1).FUnit is THero) then
-    Value := Value and (((Byte(A1.FStatus) and $10) <> 0) or
-      (A1.fcRoundDistance <=
-       TFastCombat(A1.FCombat).GetRoundDistance + 2));
+  Distance := TFastCombat(Source.FCombat).GetRoundDistance;
+  if Source.GetMoves >= 32 then Inc(Distance, 2);
+  Value := Distance >= Target.fcRoundDistance;
+  if Value and (Source is TCombatUnit) and
+    (TCombatUnit(Source).FUnit is THero) then
+    Value := Value and (((Byte(Source.FStatus) and $10) <> 0) or
+      (Source.fcRoundDistance <=
+       TFastCombat(Source.FCombat).GetRoundDistance + 2));
   Result := Value;
 end;
 function TAbility.fcGetDamageValue(Source, Target: TCombatObject; Defensive: Boolean): Integer;
@@ -1311,9 +1311,9 @@ begin
   fcGetDamageValueEx(Source, Target, TWallSituation(Defensive), Values);
   Result := Values.SourceDamage;
 end;
-procedure TAbility.tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues);
+procedure TAbility.tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues);
 begin
-  fcGetDamageValueEx(A1, A2, wsNone, A3);
+  fcGetDamageValueEx(Attacker, Defender, wsNone, DamageValues);
 end;
 function TAbility.tcGetDamageValue(Source, Target: TCombatObject): Integer;
 var
@@ -1322,9 +1322,9 @@ begin
   tcGetDamageValueEx(Source, Target, Values);
   Result := Values.SourceDamage;
 end;
-procedure TAbility.GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo);
+procedure TAbility.GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo);
 begin
-  with A2 do
+  with Info do
   begin
     Attack := -1;
     Damage := -1;
@@ -1332,14 +1332,14 @@ begin
     RepeatCount := -1;
   end;
 end;
-function TAbility.GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures;
+function TAbility.GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures;
 begin
   Result := [];
 end;
-function TAbility.CanExpand(A1: TAbilityOwner): Boolean;
+function TAbility.CanExpand(Owner: TAbilityOwner): Boolean;
 begin
-  Result := not A1.GetAbSet(FAbilityID) and
-    (A1.GetAbilitySelectionTypes * FSelectionTypes <> []);
+  Result := not Owner.GetAbSet(FAbilityID) and
+    (Owner.GetAbilitySelectionTypes * FSelectionTypes <> []);
 end;
 
 
@@ -1365,65 +1365,65 @@ end;
 
 
 
-function TAbility.ExpandName(A1: TAbilityOwner): string;
+function TAbility.ExpandName(Owner: TAbilityOwner): string;
 begin
   Result := FAbilityName;
 end;
-function TAbility.ExpandCost(A1: TAbilityOwner): Integer;
+function TAbility.ExpandCost(Owner: TAbilityOwner): Integer;
 begin
   Result := FSkillPointCost;
 end;
-function TAbility.Expand(A1: TAbilityOwner): Boolean;
+function TAbility.Expand(Owner: TAbilityOwner): Boolean;
 begin
-  A1.SetAbSet(FAbilityID, 1);
+  Owner.SetAbSet(FAbilityID, 1);
   Result := True;
 end;
-function TAbility.Remove(A1: TAbilityOwner): Boolean;
+function TAbility.Remove(Owner: TAbilityOwner): Boolean;
 begin
-  if A1.GetAbSet(FAbilityID) then
+  if Owner.GetAbSet(FAbilityID) then
   begin
-    A1.SetAbSet(FAbilityID, 0);
+    Owner.SetAbSet(FAbilityID, 0);
     Result := True;
   end
   else Result := False;
 end;
-function TAbility.GetInherent(A1: TAbilityOwner): Boolean;
+function TAbility.GetInherent(Owner: TAbilityOwner): Boolean;
 begin
-  Result := A1.GetAbSet(FAbilityID);
+  Result := Owner.GetAbSet(FAbilityID);
 end;
 function TAbility.GetInherentLevel(Owner: TAbilityOwner): Integer;
 begin
   Result := 0;
 end;
-function TAbility.GetSkillPoints(A1: TAbilityOwner): Integer;
+function TAbility.GetSkillPoints(Owner: TAbilityOwner): Integer;
 begin
-  if A1.GetAbSet(FAbilityID) then Result := FSkillPointCost else Result := 0;
+  if Owner.GetAbSet(FAbilityID) then Result := FSkillPointCost else Result := 0;
 end;
 class function TAbility.AbilityDataClass: TEObjectClass;
 begin
   Result := nil;
 end;
-function TAbility.GetName(A1: TAbilityOwner): string;
+function TAbility.GetName(Owner: TAbilityOwner): string;
 begin
   Result := FAbilityName;
 end;
-function TAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := 0;
 end;
-function TAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := 0;
 end;
-function TAbility.GetResistance(A1: TAbilityOwner): Shortint;
+function TAbility.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := 0;
 end;
-function TAbility.GetDamage(A1: TAbilityOwner): Shortint;
+function TAbility.GetDamage(Owner: TAbilityOwner): Shortint;
 begin
   Result := 0;
 end;
-function TAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
+function TAbility.GetMoveTypes(Owner: TAbilityOwner): TMoveTypes;
 begin
   Result := [];
 end;
@@ -1432,16 +1432,16 @@ function TAbility.GetHidden: Boolean;
 begin
   Result := False;
 end;
-function TAbility.GetLevel(A1: TAbilityOwner): Integer;
+function TAbility.GetLevel(Owner: TAbilityOwner): Integer;
 begin
   Result := 0;
 end;
-procedure TAbility.GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes);
+procedure TAbility.GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes);
 begin
-  A2 := 0;
-  A3 := [];
+  Strength := 0;
+  Types := [];
 end;
-procedure TAbility.ListInfo(A1: TStrings; A2: TAbilityInfoMode);
+procedure TAbility.ListInfo(Text: TStrings; Mode: TAbilityInfoMode);
 var
   Info: TAbilityCombatInfo;
   Types: TDamageTypes;
@@ -1449,31 +1449,31 @@ var
   DamageNames: string;
   DamageType_: TDamageType;
 begin
-  TStrings(A1).Add('Name: ' + Self.GetName(nil));
-  TStrings(A1).Add('-------------------------------------------------');
-  if aimID in A2 then TStrings(A1).Add('ID: ' + IntToStr(FAbilityID));
-  TStrings(A1).Add('Type: ' + TranslateRStr(TAbilityTypeRStr[Self.GetAbilityType]));
+  TStrings(Text).Add('Name: ' + Self.GetName(nil));
+  TStrings(Text).Add('-------------------------------------------------');
+  if aimID in Mode then TStrings(Text).Add('ID: ' + IntToStr(FAbilityID));
+  TStrings(Text).Add('Type: ' + TranslateRStr(TAbilityTypeRStr[Self.GetAbilityType]));
   if Self.GetAttack(nil) <> 0 then
-    TStrings(A1).Add('Attack modifier: ' + IntToStr(Self.GetAttack(nil)));
+    TStrings(Text).Add('Attack modifier: ' + IntToStr(Self.GetAttack(nil)));
   if Self.GetDefense(nil) <> 0 then
-    TStrings(A1).Add('Defense modifier: ' + IntToStr(Self.GetDefense(nil)));
+    TStrings(Text).Add('Defense modifier: ' + IntToStr(Self.GetDefense(nil)));
   if Self.GetDamage(nil) <> 0 then
-    TStrings(A1).Add('Damage modifier: ' + IntToStr(Self.GetDamage(nil)));
+    TStrings(Text).Add('Damage modifier: ' + IntToStr(Self.GetDamage(nil)));
   if Self.GetResistance(nil) <> 0 then
-    TStrings(A1).Add('Resistance modifier: ' + IntToStr(Self.GetResistance(nil)));
-  if aimDescription in A2 then
+    TStrings(Text).Add('Resistance modifier: ' + IntToStr(Self.GetResistance(nil)));
+  if aimDescription in Mode then
   begin
-    TStrings(A1).Add('Description: ');
-    TStrings(A1).AddStrings(FDescription);
+    TStrings(Text).Add('Description: ');
+    TStrings(Text).AddStrings(FDescription);
   end;
   if Self.GetCombatMode(nil) <> cmNone then
-    TStrings(A1).Add('Combat mode: ' + TranslateRStr(TCombatModeRStr[Self.GetCombatMode(nil)]));
-  if aimStatistics in A2 then
+    TStrings(Text).Add('Combat mode: ' + TranslateRStr(TCombatModeRStr[Self.GetCombatMode(nil)]));
+  if aimStatistics in Mode then
   begin
     Self.GetCombatInfo(nil, Info);
-    if Info.Attack <> -1 then TStrings(A1).Add('Attack: ' + IntToStr(Info.Attack));
-    if Info.Damage <> -1 then TStrings(A1).Add('Damage: ' + IntToStr(Info.Damage));
-    if Info.RepeatCount <> -1 then TStrings(A1).Add('Repeat: ' + IntToStr(Info.RepeatCount));
+    if Info.Attack <> -1 then TStrings(Text).Add('Attack: ' + IntToStr(Info.Attack));
+    if Info.Damage <> -1 then TStrings(Text).Add('Damage: ' + IntToStr(Info.Damage));
+    if Info.RepeatCount <> -1 then TStrings(Text).Add('Repeat: ' + IntToStr(Info.RepeatCount));
     if Info.DamageTypes <> [] then
     begin
       DamageNames := '';
@@ -1483,25 +1483,25 @@ begin
           if DamageNames <> '' then DamageNames := DamageNames + ',';
           DamageNames := DamageNames + TranslateRStr(TDamageTypeRStr[DamageType_]);
         end;
-      TStrings(A1).Add('Damage Types: ' + DamageNames);
+      TStrings(Text).Add('Damage Types: ' + DamageNames);
     end;
   end;
-  if aimStrength in A2 then
+  if aimStrength in Mode then
   begin
     Self.GetOffensiveStrength(nil, Strength, Types);
-    if Strength <> 0 then TStrings(A1).Add('Strength: ' + IntToStr(Strength));
+    if Strength <> 0 then TStrings(Text).Add('Strength: ' + IntToStr(Strength));
   end;
 end;
-function TAbility.GetEnabled(A1: TAbilityOwner): Boolean;
+function TAbility.GetEnabled(Owner: TAbilityOwner): Boolean;
 begin
-  Result := A1.GetAbSet(FAbilityID);
+  Result := Owner.GetAbSet(FAbilityID);
 end;
-function TAbility.GetImmunityTypes(A1: TAbilityOwner): TDamageTypes;
+function TAbility.GetImmunityTypes(Owner: TAbilityOwner): TDamageTypes;
 begin
   Result := [];
 end;
 
-function TAbility.GetProtectionTypes(A1: TAbilityOwner): TDamageTypes;
+function TAbility.GetProtectionTypes(Owner: TAbilityOwner): TDamageTypes;
 begin
   Result := [];
 end;
@@ -1513,29 +1513,29 @@ function TAbility.GetAbilityType: TAbilityType;
 begin
   Result := Low(TAbilityType);
 end;
-procedure TAbility.CombatObjectDestroyed(A1: TCombatObject);
+procedure TAbility.CombatObjectDestroyed(CombatObject: TCombatObject);
 begin
 end;
-procedure TAbility.fcPrefetchCombatCommands(A1: TFastCombatCommandList);
+procedure TAbility.fcPrefetchCombatCommands(Commands: TFastCombatCommandList);
 begin
 end;
-function TAbility.fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean;
+function TAbility.fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean;
 begin
   Result := False;
 end;
 procedure TAbility.Execute;
 begin
 end;
-procedure TAbility.NewDay(A1: TAbilityOwner);
+procedure TAbility.NewDay(Owner: TAbilityOwner);
 begin
 end;
-procedure TAbility.NewTurn(A1: TAbilityOwner; A2: Shortint);
+procedure TAbility.NewTurn(Owner: TAbilityOwner; Player: Shortint);
 begin
 end;
-procedure TAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint);
+procedure TAbility.NewCombatTurn(CombatObject: TCombatObject; Player: Shortint);
 begin
 end;
-procedure TAbility.CombatDone(A1: TCombatObject);
+procedure TAbility.CombatDone(CombatObject: TCombatObject);
 begin
 end;
 
@@ -1545,22 +1545,22 @@ end;
 
 
 
-function TAbility.CanActivate(A1: TAbilityOwner; var A2: string): Boolean;
+function TAbility.CanActivate(Owner: TAbilityOwner; var Reason: string): Boolean;
 begin
-  A2 := '';
-  Result := acAction in GetControlType(A1);
+  Reason := '';
+  Result := acAction in GetControlType(Owner);
 end;
-function TAbility.Activate(A1: TAbilityOwner; var A2: string): Boolean;
+function TAbility.Activate(Owner: TAbilityOwner; var Reason: string): Boolean;
 var
   Info: TActivateAbilityInfo;
 begin
   { The original reports successful activation after releasing the notification. }
-  if CanActivate(A1, A2) then
+  if CanActivate(Owner, Reason) then
   begin
     Info := TActivateAbilityInfo.Create(nil);
     Info.FAbilityID := FAbilityID;
-    if A1 is TAbstractUnit then
-      Info.FUnitID := TAbstractUnit(A1).FUnitID
+    if Owner is TAbstractUnit then
+      Info.FUnitID := TAbstractUnit(Owner).FUnitID
     else Info.FUnitID := 0;
     TEventList(AoWHSMap.FOnActivateAbility).TriggerNotifyEvents(Info);
     Info.Release;
@@ -1576,10 +1576,10 @@ end;
 
 
 
-function TAbility.CanActivateCombat(A1: TAbilityOwner; var A2: string): Boolean;
+function TAbility.CanActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean;
 begin
-  A2 := '';
-  Result := acCombatAction in GetControlType(A1);
+  Reason := '';
+  Result := acCombatAction in GetControlType(Owner);
 end;
 function TAbility.ActivateCombat(Owner: TAbilityOwner; var Reason: string): Boolean;
 var
@@ -1698,9 +1698,9 @@ begin
     Current.Free;
   end;
 end;
-procedure TAbilityOwner.SetAbSet(A1: Integer; A2: Byte);
+procedure TAbilityOwner.SetAbSet(Index: Integer; Value: Byte);
 begin
-  inherited SetAbSet(A1, A2);
+  inherited SetAbSet(Index, Value);
 end;
 function TAbilityOwner.Execute: Integer;
 begin
@@ -1763,7 +1763,7 @@ begin
   end;
 end;
 procedure TAbilityOwner.UpdateDefaultAbilities(Source: TAbilityOwner);
-{ conflict: procedure TAbilityOwner.UpdateDefaultAbilities(A1: TCustomAbilityList); }
+
 var
   I: Integer;
   Data: TAbilityData;
@@ -1789,9 +1789,9 @@ begin
   Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).Expand(Self);
   if Result then Changed;
 end;
-function TAbilityOwner.RemoveAbility(A1: Integer): Boolean;
+function TAbilityOwner.RemoveAbility(AbilityID: Integer): Boolean;
 begin
-  Result := AoWHSSet.FAbilityControl.GetAbility(A1).Remove(Self);
+  Result := AoWHSSet.FAbilityControl.GetAbility(AbilityID).Remove(Self);
   if Result then Changed;
 end;
 function TAbilityOwner.GetAbAttackAll: Shortint;
@@ -1948,18 +1948,18 @@ begin
   if Msg.MsgID = $20020001 then TriggerNewDay
   else if Msg.MsgID = $20020002 then TriggerNewTurn(Shortint(Msg.Value));
 end;
-procedure TAbilityOwner.ListAbilitiesEx(A1: TStrings; A2: TAbilitySelectionTypes);
+procedure TAbilityOwner.ListAbilitiesEx(Text: TStrings; Types: TAbilitySelectionTypes);
 var
   I: Integer;
   Ability: TAbility;
 begin
-  A1.Clear;
+  Text.Clear;
   for I := 0 to FAbilityCount - 1 do
     if GetAbSet(I) then
     begin
       Ability := AoWHSSet.FAbilityControl.GetAbility(I);
-      if Ability.FSelectionTypes * A2 <> [] then
-        A1.AddObject(Ability.GetName(Self), TObject(I));
+      if Ability.FSelectionTypes * Types <> [] then
+        Text.AddObject(Ability.GetName(Self), TObject(I));
     end;
 end;
 procedure TAbilityOwner.ListAbilities(Text: TStrings);
@@ -1977,8 +1977,8 @@ begin
       if Name <> '' then Text.AddObject(Name, TObject(I));
     end;
 end;
-function TAbilityTypeList.GetAbility(A1: Integer): TAbility;
-begin Result := TAbility(List^[A1]); end;
+function TAbilityTypeList.GetAbility(Index: Integer): TAbility;
+begin Result := TAbility(List^[Index]); end;
 constructor TAbilityControl.Create(AOwner: Engine.TECustomNode);
 var
   Kind: TAbilityType;

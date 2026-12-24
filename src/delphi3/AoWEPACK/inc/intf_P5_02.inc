@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TJoinEventLog (instance size $3C, VMT 55711C84).
     $18 FirstUnitID, $1C UnitIDs, $20 Location, $24 Selection,
     $28 JoinIndex, $2C JoinMessage, $30 Gold, $34 JoinMode, $38 Text. }

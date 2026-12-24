@@ -18,7 +18,7 @@ type
   published
   public
     destructor Destroy; override;
-    constructor vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
+    constructor CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent); override;
   end;
 
 
@@ -26,9 +26,9 @@ implementation
 uses
   TerTSFrm, MDIForm;
 
-constructor TAoWResourceEditForm.vmt80(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
+constructor TAoWResourceEditForm.CreateForm(AEngine: TEngine; Resource: TEResource; Done: TEditDoneEvent);
 begin
-  inherited vmt80(AEngine, Resource, Done);
+  inherited CreateForm(AEngine, Resource, Done);
   with MainForm do
     if HSMEdit.Activated then HSMEdit.PauseFrameUpdateLoop;
   ShowModal;

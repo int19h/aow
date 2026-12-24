@@ -21,7 +21,7 @@ type THashFit = record end;
     destructor Destroy; override;
     procedure Show(XhpSurf: Integer; YhpSurf: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
     procedure ShowShadow(X, Y: Integer; const SurfaceDesc: GFXE.TSurfaceDesc); override;
-    procedure SetU(U: TAbstractUnit);
+    procedure SetU(AUnit: TAbstractUnit);
   private FHashFit_h04PTWRJT: THashFit; public property HashFit: THashFit read FHashFit_h04PTWRJT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure PlaceOverviewUnit(Map: TAoWCombatMap; U: TAbstractUnit; Position, Index: Integer);
@@ -34,10 +34,10 @@ begin
   inherited Destroy;
 end;
 
-procedure TOverviewUnitHS.SetU(U: TAbstractUnit);
+procedure TOverviewUnitHS.SetU(AUnit: TAbstractUnit);
 begin
   if FUnit <> nil then FUnit.Release;
-  FUnit := U;
+  FUnit := AUnit;
   if FUnit <> nil then begin
     FUnit.AddRef;
     SetUnitGFXResourceIndex(FUnit.GetUnitGFXResourceIndex);
@@ -59,17 +59,17 @@ var
   HS: TOverviewUnitHS;
   Overlay: Shortint;
   Occupant: TTacticalCombatUnitHS;
-  X0, Y0, X, Y, I: Integer;
-  P: TXYL;
+  StartX, StartY, X, Y, I: Integer;
+  UnitLocation: TXYL;
 begin
   HS := TOverviewUnitHS.Create(nil);
   HS.SetU(U);
-  P := Map.FUnitPositions.UnitPosition[Position, Index];
-  X0 := P.X;
-  Y0 := P.Y;
+  UnitLocation := Map.FUnitPositions.UnitPosition[Position, Index];
+  StartX := UnitLocation.X;
+  StartY := UnitLocation.Y;
   I := 0;
   repeat
-    CenterHNtoHX(X0, Y0, I, X, Y);
+    CenterHNtoHX(StartX, StartY, I, X, Y);
     Overlay := AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].OverlayType;
     Occupant := TTacticalCombatUnitHS(AoWCombatMap.MapContainer.MapLevels[0].Field[X, Y].FindOwnedChild($220104));
     Inc(I);

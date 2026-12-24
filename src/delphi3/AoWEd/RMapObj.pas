@@ -141,11 +141,11 @@ type
     destructor Destroy; override;
     constructor Create(AOwner: Classes.TComponent); override;
     procedure WndProc(var Message: TMessage); override;
-    procedure vmt80; virtual;  { +080 }
-    procedure vmt84; virtual;  { +084 }
-    procedure vmt88(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +088 }
-    procedure vmt8C(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +08C }
-    procedure vmt90(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +090 }
+    procedure FillMORComboBox; virtual;  { +080 }
+    procedure EnableComplex; virtual;  { +084 }
+    procedure ShowImage(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +088 }
+    procedure ShowImageSequence(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +08C }
+    procedure ShowPreview(Index, X, Y: Integer; SD: TSurfaceDesc); virtual;  { +090 }
     constructor CreateForm(AEngine: THSEngine; Resource: TMapObjectResource; Done: TEditDoneEvent); virtual; { +094 }
     procedure DisableWindows;
     procedure EnableWindows;
@@ -242,9 +242,9 @@ begin
   end;
   FOnEditDone := Done;
   ComplexBox.Checked := FResource.ImageSequenceList <> nil;
-  if ComplexBox.Checked then vmt84 else DisableComplex;
+  if ComplexBox.Checked then EnableComplex else DisableComplex;
   DisableWindows;
-  vmt80;
+  FillMORComboBox;
   MORComboBox.Text := Resource.ResourceEditName;
 end;
 
@@ -271,7 +271,7 @@ begin
   end;
 end;
 
-procedure TMapObjectResourceEditForm.vmt80;
+procedure TMapObjectResourceEditForm.FillMORComboBox;
 var
   List: TEObjectClassList;
   I: Integer;
@@ -356,7 +356,7 @@ begin
   end;
 end;
 
-procedure TMapObjectResourceEditForm.vmt84;
+procedure TMapObjectResourceEditForm.EnableComplex;
 begin
   MainPageControl.Pages[1].TabVisible := True;
   if FResource.ImageSequenceList = nil then
@@ -371,13 +371,13 @@ begin
   ComplexBox.Checked := False;
 end;
 
-procedure TMapObjectResourceEditForm.vmt88(Index, X, Y: Integer; SD: TSurfaceDesc);
+procedure TMapObjectResourceEditForm.ShowImage(Index, X, Y: Integer; SD: TSurfaceDesc);
 begin
   if FResource.ImageLibrary.ImageExist(Index) then
     FResource.ImageLibrary[Index].Show(X, Y, SD);
 end;
 
-procedure TMapObjectResourceEditForm.vmt8C(Index, X, Y: Integer; SD: TSurfaceDesc);
+procedure TMapObjectResourceEditForm.ShowImageSequence(Index, X, Y: Integer; SD: TSurfaceDesc);
 var
   Sequence: TImageSequence;
   ImageIndex: Integer;
@@ -399,15 +399,15 @@ begin
   end;
 end;
 
-procedure TMapObjectResourceEditForm.vmt90(Index, X, Y: Integer; SD: TSurfaceDesc);
+procedure TMapObjectResourceEditForm.ShowPreview(Index, X, Y: Integer; SD: TSurfaceDesc);
 begin
-  if ComplexBox.Checked then vmt8C(Index, X, Y, SD)
-  else vmt88(Index, X, Y, SD);
+  if ComplexBox.Checked then ShowImageSequence(Index, X, Y, SD)
+  else ShowImage(Index, X, Y, SD);
 end;
 
 procedure TMapObjectResourceEditForm.ComplexBoxClick(Sender: TObject);
 begin
-  if ComplexBox.Checked then vmt84
+  if ComplexBox.Checked then EnableComplex
   else DisableComplex;
 end;
 
@@ -542,7 +542,7 @@ begin
     DC.GetSurface(1).Cls(0);
     DC.GetSurface(1).Lock(SD);
     for I := 0 to FPreviewFrames.Count - 1 do
-      vmt90(FPreviewFrames[I], DC.GetSurface(1).Width div 2 - 16, DC.GetSurface(1).Height div 2 - 16, SD);
+      ShowPreview(FPreviewFrames[I], DC.GetSurface(1).Width div 2 - 16, DC.GetSurface(1).Height div 2 - 16, SD);
     DC.GetSurface(1).Unlock;
   end;
 end;

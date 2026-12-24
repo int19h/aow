@@ -1,8 +1,8 @@
 unit AoWCityRebelDlg;
 
-{ Draft declarations of AoWCityRebelDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWCityRebelDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -35,9 +35,9 @@ type
     FOnClose: TExecuteDoneEvent; { $78 }
     FEvent: TCityRebellionEventLog; { $80 }
     procedure ClearEvent;
-    published procedure CloseClick; public  { draft }
-    published procedure CenterButClick; public  { draft }
-    published procedure RebelWinHide; public  { draft }
+    published procedure CloseClick; public
+    published procedure CenterButClick; public
+    published procedure RebelWinHide; public
     published procedure RebelWinKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 

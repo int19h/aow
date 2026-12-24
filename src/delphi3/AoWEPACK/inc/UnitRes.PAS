@@ -251,7 +251,7 @@ begin
   if Index >= Count then Count := Index + 1;
   List^[Index] := Value;
 end;
-function P2CompareUnitIndexes(Item1, Item2: Integer): Integer;
+function CompareUnitIndexes(Item1, Item2: Integer): Integer;
 begin
   Assert((AoWHSSet.FUnitResources.GetUnitResource(Item1) <> nil) and
     (AoWHSSet.FUnitResources.GetUnitResource(Item1) <> nil), 'Undefined UnitResource Used!');
@@ -265,7 +265,7 @@ begin
   begin
     Pack;
     try
-      Sort(P2CompareUnitIndexes);
+      Sort(CompareUnitIndexes);
     except
     end;
   end;

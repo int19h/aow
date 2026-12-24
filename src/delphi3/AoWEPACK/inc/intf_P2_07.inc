@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P2. }
+{ Part of the interface of AoWE. }
   { THeroJoinEventLog (instance size 60, VMT 55711D94) }
   THeroJoinEventLog = class(TJoinEventLog)
   protected
@@ -84,8 +84,8 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    function GetAbSet(A1: Integer): Boolean; override;
-    procedure SetAbSet(A1: Integer; A2: Byte); override;
+    function GetAbSet(Index: Integer): Boolean; override;
+    procedure SetAbSet(Index: Integer; Value: Byte); override;
     function GetAbilitySelectionTypes: TAbilitySelectionTypes; override;
     procedure Changed; override;
     function GetUpkeep: Byte; override;
@@ -209,7 +209,7 @@
     function CanCastCombatSpell(SpellID: Integer; var Reason: string): Boolean;
     function CastCombatSpell(SpellID: Integer; var Reason: string): Boolean;
     function CancelCasting: Boolean;
-    { conflict: procedure ExecutePlaceItem(ItemID: Integer; Position: THeroItemPosition); }
+
   end;
 
   { TLeader (instance size 164, VMT 55712238): +9C FSpherePicksMax; +A0 FSpheres. }
@@ -477,7 +477,7 @@
     function GetGroupSelection(GroupID: Integer): Byte;
     function GetBehavior(Selection: Byte): TGroupBehavior;
     procedure SetBehavior(Selection: Byte; Behavior: TGroupBehavior);
-    { conflict: procedure SetBehavior(Player: Shortint; Behavior: TGroupBehavior); }
+
     function GetOldAIBehavior: TGroupBehavior;
     procedure InitializeGroupBehavior;
     procedure UpdateGroupBehavior;
@@ -557,7 +557,7 @@
     function IncommingNegotiateOffer(Offer: TNegotiateTE): Boolean;
     procedure TriggerFireDamage;
     procedure RetrieveStormDamageInfo(Storm: TStormType; Distance: Integer; var Info: TStormDamageInfo);
-    procedure IncommingStorm(A1: TStormType; A2: Integer; A3: Shortint);
+    procedure IncommingStorm(Storm: TStormType; Distance: Integer; Player: Shortint);
     procedure UpdateAITarget(const Info: TAITargetInfo; var Data: TAITargetData);
     function AIMovePriority: Integer;
     procedure ResetMoveDone;

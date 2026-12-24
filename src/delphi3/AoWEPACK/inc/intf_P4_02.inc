@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P4. }
+{ Part of the interface of AoWE. }
   { TAbilityPlugIn (instance size 16, VMT 5571D8AC) }
   TAbilityPlugIn = class(TPlugIn)
   public
@@ -41,13 +41,13 @@
     FDurationMode: TDurationMode;
     FDurationPadding: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    procedure NewDay(A1: TAbilityOwner); override;
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); override;
-    procedure CombatDone(A1: TCombatObject); override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    procedure NewDay(Owner: TAbilityOwner); override;
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    procedure NewCombatTurn(CombatObject: TCombatObject; Player: Shortint); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
     function GetDuration(AbilityOwner: TAbilityOwner): Byte; virtual; { +10C }
     function GetTotalDuration: Integer; virtual;
@@ -71,24 +71,24 @@
     FLevelCosts: TIntegerList; { $2C }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    function GetLevel(A1: TAbilityOwner): Integer; override;
-    function GetSkillPoints(A1: TAbilityOwner): Integer; override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    function GetLevel(Owner: TAbilityOwner): Integer; override;
+    function GetSkillPoints(Owner: TAbilityOwner): Integer; override;
     function GetInherentLevel(Owner: TAbilityOwner): Integer; override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
-    function ExpandCost(A1: TAbilityOwner): Integer; override;
-    function ExpandName(A1: TAbilityOwner): string; override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
+    function ExpandCost(Owner: TAbilityOwner): Integer; override;
+    function ExpandName(Owner: TAbilityOwner): string; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
     class function AbilityDataClass: TEObjectClass; override;
-    function GetLevelName(A1: Integer): string; virtual;
+    function GetLevelName(Level: Integer): string; virtual;
   private FHashFit_h6YVNWJRK: THashFit; public property HashFit: THashFit read FHashFit_h6YVNWJRK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTransportAbility (instance size 48, VMT 5571E160) }
   TTransportAbility = class(TMultiLevelAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetLevelName(A1: Integer): string; override;
+    function GetLevelName(Level: Integer): string; override;
   end;
 
   TStrikeMode = set of (smCausedFear, smLifeStealing, smEntangled); { ot=1 }
@@ -99,9 +99,9 @@
     F_StrikeCA_19: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure Generate(A1, A2: TCombatObject; A3, A4: Shortint; A5: TDamageTypes); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure Generate(Source, Target: TCombatObject; Attack, Damage: Shortint; DamageTypes: TDamageTypes); override;
   private FHashFit_h6ULWWLTM: THashFit; public property HashFit: THashFit read FHashFit_h6ULWWLTM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TMeleeStrikeArray = array[0..$7FFFFFF div SizeOf(TMeleeStrike)] of TMeleeStrike;
@@ -124,17 +124,17 @@
     FAttackerDamageTypes, FDefenderDamageTypes: TDamageTypes; { $30/$32 }
     destructor Destroy; override;
     constructor Create;
-    procedure SetCapacity(A1: Integer);
-    procedure SetCount(A1: Integer);
-    procedure GetMeleeStrike(A1: Integer; var A2: TMeleeStrike);
+    procedure SetCapacity(NewCapacity: Integer);
+    procedure SetCount(NewCount: Integer);
+    procedure GetMeleeStrike(Index: Integer; var Strike: TMeleeStrike);
     procedure Reset;
-    procedure CalculateUnitStrikes(A1: TCombatSideIndex);
-    procedure CalculateFreeUnitSwing(A1, A2: TAbstractUnit);
-    procedure CalculateUnit(A1, A2: TAbstractUnit);
-    procedure CalculateStrikes(A1: TCombatSideIndex);
-    procedure Calculate(A1, A2: TCombatObject);
-    procedure CalculateSingleSide(A1, A2: TCombatObject);
-    function CreateStrikeCA(A1: Integer): TStrikeCA;
+    procedure CalculateUnitStrikes(FirstSide: TCombatSideIndex);
+    procedure CalculateFreeUnitSwing(Attacker, Defender: TAbstractUnit);
+    procedure CalculateUnit(Attacker, Defender: TAbstractUnit);
+    procedure CalculateStrikes(FirstSide: TCombatSideIndex);
+    procedure Calculate(Attacker, Defender: TCombatObject);
+    procedure CalculateSingleSide(Attacker, Defender: TCombatObject);
+    function CreateStrikeCA(Index: Integer): TStrikeCA;
     procedure CalculateDV;
     function GetAttackerDV: Integer;
     function GetDefenderDV: Integer;
@@ -144,7 +144,7 @@
   TStrikeEnhancementAbility = class(TAdjustableAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
   end;
 
   { TStrikeAbility (instance size 44, VMT 5571E668; $28 melee round) }
@@ -153,18 +153,18 @@
     FMeleeRound: TMeleeRound;  { $28 }
     destructor Destroy; override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetCombatMode(A1: TAbilityOwner): TCombatMode; override;
+    function GetCombatMode(Owner: TAbilityOwner): TCombatMode; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function CanExecuteMelee(A1, A2: TCombatObject): Boolean;
-    function GetDamageTypes(A1: TAbilityOwner): TDamageTypes;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(AOwner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function CanExecuteMelee(Source, Target: TCombatObject): Boolean;
+    function GetDamageTypes(Owner: TAbilityOwner): TDamageTypes;
   private FHashFit_h6TUJPLXN: THashFit; public property HashFit: THashFit read FHashFit_h6TUJPLXN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRangedAttackCA (instance size 28, VMT 5571E7EC; $18 ability ID) }
@@ -174,8 +174,8 @@
   protected
     function GetName: string; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    function Play(A1: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
   public
     class function ClassID: Integer; override;
     property AbilityID: Integer read FAbilityID;
@@ -192,23 +192,23 @@
     FAttackRepeatRA: Shortint; { $2D }
     F_RangedAttackAbility_2E: array[0..1] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetCombatMode(A1: TAbilityOwner): TCombatMode; override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
+    function GetCombatMode(Owner: TAbilityOwner): TCombatMode; override;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    function fcValidRoundDistance(A1, A2: TCombatObject): Boolean; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function GetRangeRA(A1: TAbilityOwner): TCombatRange; virtual; { +10C }
-    function GetDamageRA(A1: TAbilityOwner): Shortint; virtual; { +110 }
-    function GetAttackRA(A1: TAbilityOwner): Shortint; virtual; { +114 }
-    function GetAttackRepeatRA(A1: TAbilityOwner): Shortint; virtual; { +118 }
-    function GetDamageTypesRA(A1: TAbilityOwner): TDamageTypes; virtual; { +11C }
-    function CreateRangedAttackCA(A1, A2: TCombatObject; A3: Integer): TRangedAttackCA;
+    function fcValidRoundDistance(Source, Target: TCombatObject): Boolean; override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function GetRangeRA(Owner: TAbilityOwner): TCombatRange; virtual; { +10C }
+    function GetDamageRA(Owner: TAbilityOwner): Shortint; virtual; { +110 }
+    function GetAttackRA(Owner: TAbilityOwner): Shortint; virtual; { +114 }
+    function GetAttackRepeatRA(Owner: TAbilityOwner): Shortint; virtual; { +118 }
+    function GetDamageTypesRA(Owner: TAbilityOwner): TDamageTypes; virtual; { +11C }
+    function CreateRangedAttackCA(Source, Target: TCombatObject; AttackPenalty: Integer): TRangedAttackCA;
   private FHashFit_h0HRLOUYL: THashFit; public property HashFit: THashFit read FHashFit_h0HRLOUYL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TBoltsAbility (instance size 48, VMT 5571EA78) }
@@ -220,36 +220,36 @@
   { TBreathAbility (instance size 48, VMT 5571EC0C) }
   TBreathAbility = class(TRangedAttackAbility)
   protected
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues); override;
   end;
 
   { TFlameThrowingAbility (instance size 48, VMT 5571EDA4) }
   TFlameThrowingAbility = class(TBreathAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
   end;
 
   { TTouchAbility (instance size 40, VMT 5571EF48) }
   TTouchAbility = class(TAdjustableAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetCombatMode(A1: TAbilityOwner): TCombatMode; override;
+    function GetCombatMode(Owner: TAbilityOwner): TCombatMode; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function GetTouchAttack(A1: Integer): Shortint; virtual; { +10C }
-    function CombatTouchRole(A1: TCombatUnit; A2: TCombatObject): Boolean; virtual; { +110 }
-    function CombatTouchRoleProbability(A1: TCombatUnit; A2: TCombatObject): Single; virtual; { +114 }
-    function TouchRoleProbability(A1, A2: TAbstractUnit): Single; virtual; { +118 }
-    function CanTouch(A1, A2: TCombatObject): Boolean; virtual; { +11C }
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; virtual; { +120 }
-    procedure fcValidateMoveOutsideWall(A1, A2: TCombatObject);
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function GetTouchAttack(Level: Integer): Shortint; virtual; { +10C }
+    function CombatTouchRole(Source: TCombatUnit; Target: TCombatObject): Boolean; virtual; { +110 }
+    function CombatTouchRoleProbability(Source: TCombatUnit; Target: TCombatObject): Single; virtual; { +114 }
+    function TouchRoleProbability(Source, Target: TAbstractUnit): Single; virtual; { +118 }
+    function CanTouch(Source, Target: TCombatObject): Boolean; virtual; { +11C }
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; virtual; { +120 }
+    procedure fcValidateMoveOutsideWall(Source, Target: TCombatObject);
   private FHashFit_h2YJZXUZT: THashFit; public property HashFit: THashFit read FHashFit_h2YJZXUZT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessCA (instance size 20, VMT 5571F0E0; $10 possession succeeded) }
@@ -259,25 +259,25 @@
     F_PossessCA_11: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Initialize(A1, A2: Byte; A3: Boolean);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
   private FHashFit_h7ZRNRWVR: THashFit; public property HashFit: THashFit read FHashFit_h7ZRNRWVR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessAbility (instance size 40, VMT 5571F1B4) }
   TPossessAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    function CreatePossessCA(A1, A2: TCombatObject): TPossessCA;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    function CreatePossessCA(Source, Target: TCombatObject): TPossessCA;
   private FHashFit_h7JSOKNZJ: THashFit; public property HashFit: THashFit read FHashFit_h7JSOKNZJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPossessedAbilityData (instance size 16, VMT 5571F350; $0C source experience) }
@@ -293,9 +293,9 @@
   TPossessedAbility = class(TPossessAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    procedure CombatObjectDestroyed(A1: TCombatObject); override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    procedure CombatObjectDestroyed(CombatObject: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
   private FHashFit_h0HSXUTJL: THashFit; public property HashFit: THashFit read FHashFit_h0HSXUTJL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -306,24 +306,24 @@
     F_WebCA_11: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
   private FHashFit_h7QXQTWMY: THashFit; public property HashFit: THashFit read FHashFit_h7QXQTWMY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWebAbility (instance size 40, VMT 5571F690) }
   TWebAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CreateWebCA(A1, A2: TCombatObject): TWebCA;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CreateWebCA(Source, Target: TCombatObject): TWebCA;
   private FHashFit_h3QTJYLJW: THashFit; public property HashFit: THashFit read FHashFit_h3QTJYLJW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEntangleCA (instance size 20, VMT 5571F824; $10 successful) }
@@ -333,24 +333,24 @@
     F_EntangleCA_11: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
   private FHashFit_h5WSKTXOM: THashFit; public property HashFit: THashFit read FHashFit_h5WSKTXOM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEntangleAbility (instance size 40, VMT 5571F8F8) }
   TEntangleAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CreateEntangleCA(A1, A2: TCombatObject): TEntangleCA;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CreateEntangleCA(Source, Target: TCombatObject): TEntangleCA;
   private FHashFit_h0XTNVJKS: THashFit; public property HashFit: THashFit read FHashFit_h0XTNVJKS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TInvokeDeathCA (instance size 20, VMT 5571FA98; $10 successful) }
@@ -360,35 +360,35 @@
     F_InvokeDeathCA_11: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Initialize(A1: Byte; A2: Byte; A3: Boolean);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
   private FHashFit_h2WNTPYQM: THashFit; public property HashFit: THashFit read FHashFit_h2WNTPYQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TInvokeDeathAbility (instance size 40, VMT 5571FB74) }
   TInvokeDeathAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    function CreateCA(A1, A2: TCombatObject): TInvokeDeathCA;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    function CreateCA(Source, Target: TCombatObject): TInvokeDeathCA;
   private FHashFit_h6MZVLLLQ: THashFit; public property HashFit: THashFit read FHashFit_h6MZVLLLQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TTurnUndeadCA (instance size 24, VMT 5571FD18) }
   TTurnUndeadCA = class(TDamageCA)
   protected
     function GetSuccessfull: Boolean;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
   public
     class function ClassID: Integer; override;
     property Successfull: Boolean read GetSuccessfull;
@@ -398,40 +398,40 @@
   TTurnUndeadAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    function GetLevel(A1: TAbilityOwner): Integer; override;
-    function GetSkillPoints(A1: TAbilityOwner): Integer; override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
-    function ExpandCost(A1: TAbilityOwner): Integer; override;
-    function ExpandName(A1: TAbilityOwner): string; override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    function GetLevel(Owner: TAbilityOwner): Integer; override;
+    function GetSkillPoints(Owner: TAbilityOwner): Integer; override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
+    function ExpandCost(Owner: TAbilityOwner): Integer; override;
+    function ExpandName(Owner: TAbilityOwner): string; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
     class function AbilityDataClass: TEObjectClass; override;
-    function GetTouchAttack(A1: Integer): Shortint; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    function GetLevelName(A1: Integer): string;
-    function GetTurnUndeadDamage(A1: Integer): Shortint;
-    function CreateTurnUndeadCA(A1, A2: TCombatObject): TTurnUndeadCA;
+    function GetTouchAttack(Level: Integer): Shortint; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    function GetLevelName(Level: Integer): string;
+    function GetTurnUndeadDamage(Level: Integer): Shortint;
+    function CreateTurnUndeadCA(Source, Target: TCombatObject): TTurnUndeadCA;
   private FHashFit_h1ZVPJXKP: THashFit; public property HashFit: THashFit read FHashFit_h1ZVPJXKP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TRoundAttackAbility (instance size 40, VMT 5571FFA0) }
   TRoundAttackAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
   private FHashFit_h6YZTUKQP: THashFit; public property HashFit: THashFit read FHashFit_h6YZTUKQP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCommandedAbilityData (instance size 28, VMT 55720144;
@@ -453,9 +453,9 @@
   TCommandedAbility = class(TAdjustableAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    procedure CombatObjectDestroyed(A1: TCombatObject); override;
-    procedure CombatDone(A1: TCombatObject); override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    procedure CombatObjectDestroyed(CombatObject: TCombatObject); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
   private FHashFit_h3SZUWLZL: THashFit; public property HashFit: THashFit read FHashFit_h3SZUWLZL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -467,9 +467,9 @@
     F_CommandCA_15: array[0..2] of Byte;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
     procedure Initialize(SourceID, TargetID: Byte; Successful: Boolean);
   private FHashFit_h0JWQMRXU: THashFit; public property HashFit: THashFit read FHashFit_h0JWQMRXU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -494,22 +494,22 @@
     FCommandedAbilityID: Integer; { $28 }
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetAbilityType: TAbilityType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure CombatObjectDestroyed(A1: TCombatObject); override;
-    procedure CombatDone(A1: TCombatObject); override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure CombatObjectDestroyed(CombatObject: TCombatObject); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
     procedure Command(Source, Target: TCombatUnit); virtual; { +124 }
     function CreateCommandCA(Source, Target: TCombatUnit): TCommandCA; virtual; { +128 }
-    procedure ResetCommandedUnits(A1: TCombatUnit); virtual; { +12C }
-    procedure Uncommand(A1: TCombatUnit); virtual; { +130 }
+    procedure ResetCommandedUnits(Source: TCombatUnit); virtual; { +12C }
+    procedure Uncommand(Target: TCombatUnit); virtual; { +130 }
   private FHashFit_h08WWXZQW: THashFit; public property HashFit: THashFit read FHashFit_h08WWXZQW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDominatedAbility (instance size 40, VMT 557206F0) }
@@ -521,7 +521,7 @@
   { TDominateAbility (instance size 44, VMT 55720878) }
   TDominateAbility = class(TCommandAbility)
   protected
-    function GetTouchAttack(A1: Integer): Shortint; override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -535,11 +535,11 @@
   { TCharmAbility (instance size 44, VMT 55720BAC) }
   TCharmAbility = class(TCommandAbility)
   protected
-    function GetTouchAttack(A1: Integer): Shortint; override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
+    function CanTouch(Source, ATarget: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
   end;
 
   { TSeducedAbility (instance size 40, VMT 55720D54) }
@@ -551,18 +551,18 @@
   { TSeduceAbility (instance size 44, VMT 55720ED8) }
   TSeduceAbility = class(TCommandAbility)
   protected
-    function GetTouchAttack(A1: Integer): Shortint; override;
+    function GetTouchAttack(Level: Integer): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
+    function CanTouch(Source, ATarget: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
   end;
 
   { TSelfDestructCA (instance size 24, VMT 55721084) }
   TSelfDestructCA = class(TDamageCA)
   protected
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Execute(A1: TCombat); override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -571,42 +571,42 @@
   TSelfDestructAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    function CreateSelfDestructCA(A1, A2: TCombatObject): TSelfDestructCA;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    function CreateSelfDestructCA(Source, Target: TCombatObject): TSelfDestructCA;
   private FHashFit_h3ULPVQYP: THashFit; public property HashFit: THashFit read FHashFit_h3ULPVQYP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TWallCrushingAbility (instance size 40, VMT 55721314) }
   TWallCrushingAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetOffensiveStrength(A1: TAbilityOwner; var A2: Integer; var A3: TDamageTypes); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetOffensiveStrength(Owner: TAbilityOwner; var Strength: Integer; var Types: TDamageTypes); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
   private FHashFit_h6XKKTZNL: THashFit; public property HashFit: THashFit read FHashFit_h6XKKTZNL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THealingCA (instance size 16, VMT 557214BC) }
   THealingCA = class(TSingleTargetCA)
   protected
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
   public
     class function ClassID: Integer; override;
-    procedure Initialize(A1: Byte; A2: Byte);
+    procedure Initialize(SourceID, TargetID: Byte);
   end;
 
   { THealingAbilityData (instance size 16, VMT 55721590; $0C enabled) }
@@ -638,7 +638,7 @@
   { THealingUnitSelector (instance size 44, VMT 55721720) }
   THealingUnitSelector = class(TUnitSelector)
   public
-    function CanSelectUnit(A1: TAbstractUnit): Boolean; override;
+    function CanSelectUnit(AUnit: TAbstractUnit): Boolean; override;
     function Select: Boolean; override;
   end;
 
@@ -646,25 +646,25 @@
   THealingAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    function GetEnabled(A1: TAbilityOwner): Boolean; override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    function GetEnabled(Owner: TAbilityOwner): Boolean; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
-    function Activate(A1: TAbilityOwner; var A2: string): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); override;
+    function Activate(Owner: TAbilityOwner; var Reason: string): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
     class function AbilityDataClass: TEObjectClass; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    procedure SetEnabled(A1: TAbilityOwner; A2: Boolean);
-    function GetHealHitPoints(A1: TCombatObject): Integer;
-    function CreateHealingCA(A1, A2: TCombatObject): THealingCA;
-    function HealUnit(A1: TAbstractUnit): Boolean;
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    procedure SetEnabled(Owner: TAbilityOwner; Enabled: Boolean);
+    function GetHealHitPoints(Target: TCombatObject): Integer;
+    function CreateHealingCA(Source, Target: TCombatObject): THealingCA;
+    function HealUnit(AUnit: TAbstractUnit): Boolean;
   private FHashFit_h8STYWTXU: THashFit; public property HashFit: THashFit read FHashFit_h8STYWTXU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagicCA (instance size 20, VMT 55721958; $10 dispelled enchantment IDs) }
@@ -674,16 +674,16 @@
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
-    procedure ShowObject(A1: TCombatViewer; A2: TCombatObject; A3: Integer; A4: Integer; A5: Integer; A6: Integer; const A7: TSurfaceDesc); override;
-    procedure Generate(A1, A2: TCombatObject; A3: Integer);
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
+    procedure ShowObject(Viewer: TCombatViewer; CombatObject: TCombatObject; Frame, Direction, X, Y: Integer; const Surface: TSurfaceDesc); override;
+    procedure Generate(Source, Target: TCombatObject; DispelMana: Integer);
   private FHashFit_h2NQPSZNX: THashFit; public property HashFit: THashFit read FHashFit_h2NQPSZNX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDispelMagicAbilityCA (instance size 20, VMT 55721A34) }
   TDispelMagicAbilityCA = class(TDispelMagicCA)
   protected
-    procedure Execute(A1: TCombat); override;
+    procedure Execute(Combat: TCombat); override;
   public
     class function ClassID: Integer; override;
   end;
@@ -720,7 +720,7 @@
   { TDispelMagicAbilityUnitSelector (instance size 44, VMT 55721CC8) }
   TDispelMagicAbilityUnitSelector = class(TUnitSelector)
   public
-    function CanSelectUnit(A1: TAbstractUnit): Boolean; override;
+    function CanSelectUnit(AUnit: TAbstractUnit): Boolean; override;
     function Select: Boolean; override;
   end;
 
@@ -728,31 +728,31 @@
   TDispelMagicAbility = class(TTouchAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    function GetLevel(A1: TAbilityOwner): Integer; override;
-    function GetEnabled(A1: TAbilityOwner): Boolean; override;
-    function GetSkillPoints(A1: TAbilityOwner): Integer; override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    function GetLevel(Owner: TAbilityOwner): Integer; override;
+    function GetEnabled(Owner: TAbilityOwner): Boolean; override;
+    function GetSkillPoints(Owner: TAbilityOwner): Integer; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
-    function Activate(A1: TAbilityOwner; var A2: string): Boolean; override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
-    function ExpandCost(A1: TAbilityOwner): Integer; override;
-    function ExpandName(A1: TAbilityOwner): string; override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetDamageValue(A1, A2: TAbstractUnit): Integer; override;
-    procedure GetDamageValueEx(A1, A2: TAbstractUnit; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure GetCombatInfo(A1: TAbilityOwner; var A2: TAbilityCombatInfo); override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); override;
+    function Activate(Owner: TAbilityOwner; var Reason: string): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
+    function ExpandCost(Owner: TAbilityOwner): Integer; override;
+    function ExpandName(Owner: TAbilityOwner): string; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetDamageValue(Attacker, Defender: TAbstractUnit): Integer; override;
+    procedure GetDamageValueEx(Attacker, Defender: TAbstractUnit; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure GetCombatInfo(Owner: TAbilityOwner; var Info: TAbilityCombatInfo); override;
     class function AbilityDataClass: TEObjectClass; override;
-    function CanTouch(A1, A2: TCombatObject): Boolean; override;
-    function CanTouchUnit(A1, A2: TAbstractUnit): Boolean; override;
-    procedure SetEnabled(A1: TAbilityOwner; A2: Boolean);
-    function GetDispelMana(A1: TAbilityOwner): Integer;
-    function GetLevelName(A1: Integer): string;
-    function CreateCA(A1: TCombatUnit; A2: TCombatObject): TDispelMagicAbilityCA; { 5576D52C }
+    function CanTouch(Source, Target: TCombatObject): Boolean; override;
+    function CanTouchUnit(Source, Target: TAbstractUnit): Boolean; override;
+    procedure SetEnabled(Owner: TAbilityOwner; Enabled: Boolean);
+    function GetDispelMana(Owner: TAbilityOwner): Integer;
+    function GetLevelName(Level: Integer): string;
+    function CreateCA(ASource: TCombatUnit; Target: TCombatObject): TDispelMagicAbilityCA; { 5576D52C }
   private FHashFit_h7YYUMXVN: THashFit; public property HashFit: THashFit read FHashFit_h7YYUMXVN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TLeadershipAbilityData (instance size 24, VMT 55721F1C; $10 external level, $14 source name) }
@@ -769,16 +769,16 @@
   TLeadershipAbility = class(TMultiLevelAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetLevel(A1: TAbilityOwner): Integer; override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
-    function GetInherent(A1: TAbilityOwner): Boolean; override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetLevel(Owner: TAbilityOwner): Integer; override;
+    function GetSourceName(Owner: TAbilityOwner): string; override;
+    function GetInherent(Owner: TAbilityOwner): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
     class function AbilityDataClass: TEObjectClass; override;
-    function GetLevelName(A1: Integer): string; override;
-    procedure SetExternalSource(A1: TAbilityOwner; A2: Byte; SourceName: string);
-    procedure ResetExternalSource(A1: TAbilityOwner);
+    function GetLevelName(Level: Integer): string; override;
+    procedure SetExternalSource(Owner: TAbilityOwner; Level: Byte; SourceName: string);
+    procedure ResetExternalSource(Owner: TAbilityOwner);
   private FHashFit_h3ZWUVRZK: THashFit; public property HashFit: THashFit read FHashFit_h3ZWUVRZK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitEnchantment (instance size 32, VMT 55722198; $18 unit ID, $1C ability ID) }
@@ -792,7 +792,7 @@
     function GetName: string; override;
     function GetBinding: string; override;
     function GetAIUpkeepPriority: Integer; override;
-    procedure GetLocation(var A1, A2, A3: Shortint); override;
+    procedure GetLocation(var X, Y, L: Shortint); override;
     function Dispel: Boolean; override;
     procedure Select; override;
   private FHashFit_h0KOPMZTU: THashFit; public property HashFit: THashFit read FHashFit_h0KOPMZTU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -816,17 +816,17 @@
   TUnitEnchantmentAbility = class(TAdjustableAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetName(A1: TAbilityOwner): string; override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); override;
-    procedure CombatDone(A1: TCombatObject); override;
+    function GetName(Owner: TAbilityOwner): string; override;
+    function GetSourceName(Owner: TAbilityOwner): string; override;
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    procedure NewCombatTurn(CombatObject: TCombatObject; Player: Shortint); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
     class function AbilityDataClass: TEObjectClass; override;
     function GetDurationMode: TDurationMode; virtual;
-    function GetDuration(A1: TAbilityOwner): Byte; virtual; { +110 }
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; virtual;
+    function GetDuration(Owner: TAbilityOwner): Byte; virtual; { +110 }
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; virtual;
     function GetTotalDuration: Shortint; virtual;
     function CreateEnchantment: TUnitEnchantment; virtual;
   private FHashFit_h0WRSXWXW: THashFit; public property HashFit: THashFit read FHashFit_h0WRSXWXW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -835,7 +835,7 @@
   TConstructionControl = class(TEObject)
   public
     procedure GetInfo(AUnit: TAbstractUnit; var Text: string; var Gold, Days: Integer); virtual;  { +04C }
-    function CanConstruct(A1: TAbstractUnit; var A2: string): Boolean; virtual;
+    function CanConstruct(AUnit: TAbstractUnit; var Reason: string): Boolean; virtual;
     function Construct(AUnit: TAbstractUnit): Boolean; virtual;  { +054 }
     class function ID: Integer; virtual;  { +058 }
   end;
@@ -857,7 +857,7 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     destructor Destroy; override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    function CanActivate(A1: TAbilityOwner; var A2: string): Boolean; override;
+    function CanActivate(Owner: TAbilityOwner; var Reason: string): Boolean; override;
     procedure RegisterConstructionControl(Control: TConstructionControl);
     property ConstructionControls: TConstructionControlList read FConstructionControls;
   end;
@@ -884,16 +884,16 @@
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetControlType(Owner: TAbilityOwner): TAbilityControlType; override;
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); override;
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; override;
-    function CanActivate(A1: TAbilityOwner; var A2: string): Boolean; override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); override;
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); override;
-    function GetLevelName(A1: Integer): string; override;
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); override;
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; override;
+    function CanActivate(Owner: TAbilityOwner; var Reason: string): Boolean; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    procedure fcGetDamageValueEx(Attacker, Defender: TCombatObject; WallSituation: TWallSituation; var DamageValues: TAbilityDamageValues); override;
+    procedure tcGetDamageValueEx(Attacker, Defender: TCombatObject; var DamageValues: TAbilityDamageValues); override;
+    function GetLevelName(Level: Integer): string; override;
     function CanCastBreachWallSpell(AUnit: TAbstractUnit): Boolean;
-    function AICanCastCombatSpell(A1: TCombatUnit): Boolean;
+    function AICanCastCombatSpell(Source: TCombatUnit): Boolean;
   private FHashFit_h3JZQOSOY: THashFit; public property HashFit: THashFit read FHashFit_h3JZQOSOY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   TSpellControlType = set of (sctGlobal, sctCombat); { ot=1 }
@@ -934,31 +934,31 @@
     FSpellText: TStringList; { $24 }
     FCastSounds: TSFXLibrary; { $28 }
     FCastImages: TImageSequenceList; { $2C }
-    { conflict: FImageSequences: TImageSequenceList; }
+
     FCastDuration: Integer; { $30 }
     destructor Destroy; override;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure PlayDefaultCastEffects(Player, X, Y, Layer: Shortint); virtual; { +04C }
-    function ExecuteTE(A1: TSpellTE; A2: TAbstractUnit; A3: Integer): Boolean; virtual;  { +050 }
+    function ExecuteTE(Event: TSpellTE; Source: TAbstractUnit; ExecuteCount: Integer): Boolean; virtual;  { +050 }
     function CreateCastSpellAction: TAICastSpellAction; virtual;  { +054 }
-    procedure SetupCastSpellAction(A1: TAbstractUnit; A2: TAICastSpellAction); virtual;  { +058 }
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); virtual;  { +05C }
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; virtual;  { +060 }
+    procedure SetupCastSpellAction(Source: TAbstractUnit; Action: TAICastSpellAction); virtual;  { +058 }
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); virtual;  { +05C }
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; virtual;  { +060 }
     function GetEnabled: Boolean; virtual; { +064 }
-    function CanActivate(A1: TAbstractUnit; var A2: string): Boolean; virtual;  { +068 }
-    function Activate(A1: TAbstractUnit): Boolean; virtual;  { +06C }
-    function CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean; virtual; { $070 }
-    function ActivateCombat(A1: TAbstractUnit): Boolean; virtual; { $074 }
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; virtual;  { +078 }
+    function CanActivate(Source: TAbstractUnit; var MessageText: string): Boolean; virtual;  { +068 }
+    function Activate(Source: TAbstractUnit): Boolean; virtual;  { +06C }
+    function CanActivateCombat(Source: TAbstractUnit; var Reason: string): Boolean; virtual; { $070 }
+    function ActivateCombat(Source: TAbstractUnit): Boolean; virtual; { $074 }
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; virtual;  { +078 }
     procedure GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); virtual; { +07C }
-    function GetCombatDamageValue(A1, A2: TCombatObject): Integer; virtual;  { +080 }
-    procedure GetCombatDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); virtual;  { +084 }
-    procedure tcGetDamageValueEx(A1, A2: TCombatObject; var A3: TAbilityDamageValues); virtual;  { +088 draft }
+    function GetCombatDamageValue(Source, Target: TCombatObject): Integer; virtual;  { +080 }
+    procedure GetCombatDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); virtual;  { +084 }
+    procedure tcGetDamageValueEx(Source, Target: TCombatObject; var Values: TAbilityDamageValues); virtual;  { +088 }
     function tcGetDamageValue(Source, Target: TCombatObject): Integer; virtual; { +08C; 00418831 }
-    procedure fcPrefetchCombatCommands(A1: TFastCombatCommandList); virtual;  { +090 }
-    function fcExecuteCombatCommand(A1: TCombatObject; A2: TFastCombatCommand): Boolean; virtual;  { +094 }
-    procedure fcGetDamageValueEx(A1, A2: TCombatObject; A3: TWallSituation; var A4: TAbilityDamageValues); virtual;  { +098 }
+    procedure fcPrefetchCombatCommands(Commands: TFastCombatCommandList); virtual;  { +090 }
+    function fcExecuteCombatCommand(Source: TCombatObject; Command: TFastCombatCommand): Boolean; virtual;  { +094 }
+    procedure fcGetDamageValueEx(Source, Target: TCombatObject; WallSituation: TWallSituation; var Values: TAbilityDamageValues); virtual;  { +098 }
     procedure CastingDone(Source: TAbstractUnit; Mana: Integer);
     procedure CombatCastingDone(Source: TCombatObject; Mana: Integer);
     procedure CombatSpellCast(Source: TCombatUnit);
@@ -975,11 +975,11 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetCount: Integer;
     function GetSpell(Index: Integer): TSpell;
-    { conflict: function GetSpell(SpellID: Integer): TSpell; }
+
     procedure RegisterSpell(Spell: TSpell);
     procedure UnregisterSpell(Spell: TSpell);
-    procedure UnregisterSpellID(A1: Integer);  { draft }
-    procedure UnregisterAll;  { draft }
+    procedure UnregisterSpellID(SpellID: Integer);
+    procedure UnregisterAll;
     procedure ListSpells(SpellStrings: TStrings; Spheres: TMagicSpheres);
     function GetRandomSpell(MinLevel, MaxLevel: Integer; Spheres: TMagicSpheres): Integer;
   private FHashFit_h7MUSSVSQ: THashFit; public property HashFit: THashFit read FHashFit_h7MUSSVSQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -989,14 +989,14 @@
   public
     FSpells: TList; { $04 }
     destructor Destroy; override;
-    constructor Create;  { draft }
+    constructor Create;
     function GetSpell(Index: Integer): TSpell;
     function GetCount: Integer;
     procedure Add(Spell: TSpell);
     procedure Delete(Index: Integer);
-    procedure Clear;  { draft }
-    procedure SortOnName;  { draft }
-    procedure SortOnLevel;  { draft }
+    procedure Clear;
+    procedure SortOnName;
+    procedure SortOnLevel;
   end;
 
   { TSpellTE (instance size 32, VMT 55722FC4; $10 spell ID, $14 source ID, $18 player, $1C mana) }
@@ -1010,9 +1010,9 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
     function Execute(TE: NetworkE.TTokenExecuter): NetworkE.TExecuteResult; override;
-    function Validate(A1: TAbstractUnit): Boolean; virtual;  { +050 }
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; virtual;  { +054  }
-    procedure PlayDefaultCastEffects(A1: Integer; A2: Integer); virtual;  { +058 draft }
+    function Validate(Source: TAbstractUnit): Boolean; virtual;  { +050 }
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; virtual;  { +054  }
+    procedure PlayDefaultCastEffects(Unused1, Unused2: Integer); virtual;  { +058 }
     procedure Initialize(SpellID: Integer; PlayerIndex: Byte; SourceID, Mana: Integer);
     function GetSource: TAbstractUnit;
   end;
@@ -1088,8 +1088,8 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function Validate(A1: TAbstractUnit): Boolean; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Validate(Source: TAbstractUnit): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
     procedure Initialize(SpellID: Integer; Source: TAbstractUnit; Targets: TUnitList; Mana: Integer);
   private FHashFit_h8UVKORKZ: THashFit; public property HashFit: THashFit read FHashFit_h8UVKORKZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -1105,8 +1105,8 @@
     FMana: Integer; { $1C }
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     class function ClassID: Integer; override;
-    procedure Execute(A1: TCombat); override;
-    function Play(A1: TCombatViewer): Boolean; override;
+    procedure Execute(Combat: TCombat); override;
+    function Play(Viewer: TCombatViewer): Boolean; override;
   private FHashFit_h0MTKJRSU: THashFit; public property HashFit: THashFit read FHashFit_h0MTKJRSU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TUnitSpell (instance size 68, VMT 55723590;
@@ -1120,11 +1120,11 @@
     F_UnitSpell_3D: array[0..2] of Byte;
     FAIValue: Integer; { $40 }
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
-    function CanActivateCombat(A1: TAbstractUnit; var A2: string): Boolean; override;
-    function CreateCA(A1, A2: TCombatObject; A3: Boolean): TCombatAction; override;
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
+    function CanActivateCombat(Source: TAbstractUnit; var Reason: string): Boolean; override;
+    function CreateCA(Source, Target: TCombatObject; ChargeMana: Boolean): TCombatAction; override;
     procedure GetCombatInfo(Source: TAbstractUnit; var Info: TSpellCombatInfo); override;
     function ValidTargetUnit(Source, Target: TAbstractUnit): Boolean; virtual;  { +09C }
     procedure ValidateUnitSelection(Source: TAbstractUnit; Targets: TUnitList; var Selection: Byte); virtual; { +0A0; 5577ACB0 }
@@ -1159,7 +1159,7 @@
   { TAICastSpellActionList (instance size 12, VMT 55723874) }
   TAICastSpellActionList = class(TENode)
   protected
-    function GetCastSpellActions(A1: Integer): TAICastSpellAction; { 5577B8D4 }
+    function GetCastSpellActions(Index: Integer): TAICastSpellAction; { 5577B8D4 }
     procedure SortOnPriority; { 5577B8EC }
   public
     property CastSpellActions[Index: Integer]: TAICastSpellAction read GetCastSpellActions; default;

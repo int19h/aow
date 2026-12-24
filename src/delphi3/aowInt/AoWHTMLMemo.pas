@@ -35,7 +35,7 @@ type THashFit = record end;
     FSpacing: Integer;
   private FHashFit_h5TXWQTYQ: THashFit; public property HashFit: THashFit read FHashFit_h5TXWQTYQ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
-  { AoWHTMLMemo.TaowHTMLMemo (instance size 548). Fields: +$1EC F1EC (a list that is created and
+  { AoWHTMLMemo.TaowHTMLMemo (instance size 548). Fields: +$1EC FUnusedList (a list that is created and
     freed only), +$1F0 FChanges (TChangeInfo), +$1F4 FLines (the wrapped lines), +$1F8 FItems
     (the text), +$1FC FVScrollBar, +$200 FFilename, +$204 FScrollWidth, +$208 FBackDrawn (the
     back surface holds the text), +$20C FImages (the background textures), +$210 FTopItem (the
@@ -43,7 +43,7 @@ type THashFit = record end;
     +$21C FTextWidth, +$220 FTextHeight (the size of the back surface). }
   TaowHTMLMemo = class(TAOWBaseWindow)
   public
-    F1EC: TList;
+    FUnusedList: TList;
     FChanges: TList;
     FLines: TStringList;
     FItems: TStringList;
@@ -97,7 +97,7 @@ begin
   FItems := TStringList.Create;
   FItems.OnChange := OnChangeText;
   FChanges := TList.Create;
-  F1EC := TList.Create;
+  FUnusedList := TList.Create;
   FFonts := TList.Create;
   FImages := TInterfaceIL.Create(Self);
 end;
@@ -108,7 +108,7 @@ var
 begin
   FLines.Destroy;
   FItems.Destroy;
-  F1EC.Free;
+  FUnusedList.Free;
   for I := 0 to FChanges.Count - 1 do
     TChangeInfo(FChanges[I]).Free;
   for I := 0 to FFonts.Count - 1 do

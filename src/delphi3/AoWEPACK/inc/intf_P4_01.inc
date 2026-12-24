@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P4. }
+{ Part of the interface of AoWE. }
   THashFit_h8JPQNTTX = record end; TAbilityDamageValues = record
     SourceDamage, SourceCost, TargetDamage, TargetCost: Integer;
     DamageTypes: TDamageTypes;
@@ -28,23 +28,23 @@
     constructor Create(AOwner: Engine.TECustomNode); override;
     function GetName: string; virtual;
     function GetBinding: string; virtual;
-    procedure SetUpkeep(A1: Integer); virtual;
+    procedure SetUpkeep(Value: Integer); virtual;
     procedure SetSource(Player: Shortint); virtual;
     function GetAIUpkeepPriority: Integer; virtual;
-    procedure GetLocation(var A1, A2, A3: Shortint); virtual;
+    procedure GetLocation(var X, Y, L: Shortint); virtual;
     function CenterToLocation: Boolean; virtual; { +064; 5577BFA4 }
     function Dispel: Boolean; virtual;
     procedure Select; virtual; { +06C; 5577C0B4 }
-    function DispelChance(A1: Integer): Integer;
+    function DispelChance(Mana: Integer): Integer;
   private FHashFit_h7WLQKRLR: THashFit; public property HashFit: THashFit read FHashFit_h7WLQKRLR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TEnchantmentList (instance size 12, VMT 5570AA70) }
   TEnchantmentList = class(TENode)
   private
-    function GetEnchantments(A1: Integer): TEnchantment;
+    function GetEnchantments(Index: Integer): TEnchantment;
   public
-    function IndexOfID(A1: Integer): Integer; { 5577C1D8 }
-    function FindID(A1: Integer): TEnchantment;
+    function IndexOfID(ID: Integer): Integer; { 5577C1D8 }
+    function FindID(ID: Integer): TEnchantment;
     property Enchantments[Index: Integer]: TEnchantment read GetEnchantments; default;
   end;
 
@@ -86,7 +86,7 @@
   public
     function Name: string; virtual;
     function Power: Integer; virtual;
-    procedure GetLocation(var A1, A2, A3: Shortint); virtual;
+    procedure GetLocation(var X, Y, L: Shortint); virtual;
     procedure CenterToLocation; virtual; { $058; AoW.exe 0042D9D8 }
     procedure Select; virtual;
   end;
@@ -100,7 +100,7 @@
   { TPowerSourceList (instance size 12, VMT 5570AFD0) }
   TPowerSourceList = class(TENode)
   protected
-    function GetItems(A1: Integer): TPowerSource; { 5577CA19 }
+    function GetItems(Index: Integer): TPowerSource; { 5577CA19 }
   public
     property Items[Index: Integer]: TPowerSource read GetItems; default;
   end;
@@ -132,7 +132,7 @@
     FPowerSources: TPowerSourceList; { $40 }
     FActiveEnchantments: TPlayerEnchantmentTypes; { $44; 557EFE57 }
     FEnemyEnchantments: TPlayerEnchantmentTypes; { $45 }
-    { conflict: FGlobalEnchantmentFlags: Byte; }
+
     F_PlayerMagicControl_46: array[0..1] of Byte;
     FChangedEvents: TEventList; { $48 }
     destructor Destroy; override;
@@ -144,12 +144,12 @@
     procedure UpdateEnemyEnchantments;
     function GetManaIncome: Integer;
     function GetManaUpkeep: Integer;
-    procedure SetMana(A1: Integer);
+    procedure SetMana(Mana: Integer);
     function GetPower: Integer; { 5577CA00 }
-    procedure OutOfMana(A1: Integer); { 5577CA34 }
+    procedure OutOfMana(Mana: Integer); { 5577CA34 }
     procedure RemoveEnchantments; { 5577CB9C }
     function ValidateEnchantmentsUpkeep: Boolean; { 5577CBC4 }
-    function ExecuteSpellResearched(A1: Integer): Boolean; { 5577CBF8 }
+    function ExecuteSpellResearched(SpellID: Integer): Boolean; { 5577CBF8 }
     procedure NewTurn; { 5577CC2C }
     procedure SetSpheres(Value: TMagicSpheres); { 5577CE60 }
     function GetNetPower: Integer; { 5577CEC4 }
@@ -160,8 +160,8 @@
     function ValidResearchSpell(Spell: TSpell): Boolean; { 5577CFF0 }
     procedure ListResearchSpells(var List: TSpellList; SpellTypes: TSpellTypes);
     procedure ListSpells(var List: TSpellList; SpellTypes: TSpellTypes);
-    procedure BeginUpdate;  { draft }
-    procedure EndUpdate;  { draft }
+    procedure BeginUpdate;
+    procedure EndUpdate;
     procedure Update;
     procedure ValidateEnchantmentID(Enchantment: TEnchantment); { 5577D2A8 }
     function RegisterEnchantment(Enchantment: TEnchantment): Boolean;
@@ -194,7 +194,7 @@
     FDispelMana: Integer; { $14; 557EB619 }
     FEnchantmentType: TGlobalEnchantmentType; { $18 }
     FPlayerIndex: Shortint; { $19 }
-    { conflict: FEnchantmentPlayer: Shortint; }
+
     F_GlobalEnchantment_1A: array[0..1] of Byte;
     FName: string; { $1C; 557EFCFF }
     FEnchantmentManaUpkeep: Integer; { $20 }
@@ -232,7 +232,7 @@
   { TGlobalEnchantmentList (instance size 12, VMT 5570B5C0) }
   TGlobalEnchantmentList = class(TENode)
   private
-    function GetEnchantments(A1: Integer): TGlobalEnchantment;
+    function GetEnchantments(Index: Integer): TGlobalEnchantment;
   public
     property Enchantments[Index: Integer]: TGlobalEnchantment read GetEnchantments; default;
   end;
@@ -264,9 +264,9 @@
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     procedure MsgProc(var Msg: Engine.TEMsg; Sender: Engine.TEObject); override;
-    procedure IncDoubleSphereManaCount(A1: TMagicSphere);
-    procedure DecDoubleSphereManaCount(A1: TMagicSphere);
-    function GetSphereManaDoubled(A1: TMagicSphere): Boolean;
+    procedure IncDoubleSphereManaCount(Sphere: TMagicSphere);
+    procedure DecDoubleSphereManaCount(Sphere: TMagicSphere);
+    function GetSphereManaDoubled(Sphere: TMagicSphere): Boolean;
     procedure OutOfMana(Player: Shortint; Mana: Integer);
     procedure RemovePlayerEnchantments(Player: Shortint);
     procedure BeginUpdate;
@@ -275,7 +275,7 @@
     procedure Update;
     function GetEnchantmentUpkeep(Player: Shortint): Integer; { 5577C9A0 }
     procedure UpdateActiveEnchantments;
-    function IndexOfID(A1: Integer): Integer;
+    function IndexOfID(ID: Integer): Integer;
     function ValidateEnchantmentID(Enchantment: TGlobalEnchantment): Boolean; { 5577E4EC }
     function CreateChangeMagicTE: TChangeGlobalMagicTE;
     function ExecuteDispelEnchantment(Player: Shortint; EnchantmentID: Integer): Boolean;

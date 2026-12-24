@@ -1,7 +1,7 @@
 unit Sign;
 
-{ Sign of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Sign of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 

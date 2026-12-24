@@ -172,16 +172,16 @@ begin
     Result := False;
 end;
 
-{ needs: P2 TArmyID.RetrieveArmy(var Army: TArmyHS; var Selection: Byte):
-  Boolean, proved by 5572C3DF..5572C3F1 and 5578B894..5578B930. }
-
-{ needs: P1 TAoWMapField.GetPlayer: Shortint (5572C419..5572C421). }
 
 
 
-{ needs: P1 CreateArmyMoveTE(Army: TArmyHS; Selection: Byte; Path: TMovepath;
-  Action: TMoveAction; Mode: TArmyMoveMode): TMoveArmyTE.
-  5572C53A..5572C54A pushes MoveType before Mode; 5574A1B3 reads MoveType. }
+
+
+
+
+
+
+
 
 
 
@@ -260,7 +260,7 @@ begin
   Result := erDone;
 end;
 
-{ needs: P1 TPlayer.GetBusy: Boolean, tested in AL at 5572C813..5572C81A. }
+
 
 constructor TNegotiateRequestEventLog.Create(AOwner: Engine.TECustomNode);
 begin
@@ -369,9 +369,9 @@ begin
   else Result := False;
 end;
 
-{ needs: P2 TArmy.CreateID(Selection: Byte): TArmyID (5572C98A..5572C995). }
 
-{ needs: P1 TPlayer.GetLocal: Boolean (5572CA17..5572CA23). }
+
+
 
 
 
@@ -389,7 +389,7 @@ var
 begin
   if TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FPlayerType = ptHuman then
   begin
-    { needs: P1 current-player byte at $A5, inside the draft $A4 field. }
+
     if Player = AoWHSMap.FSeatedPlayer then
     begin
       Log := TNegotiateRequestEventLog.Create(nil);
@@ -805,7 +805,7 @@ begin
   end;
 end;
 
-{ needs: remaining P1 draft return types/parameters; typed tail adapters retain the register ABI. }
+
 
 procedure TDiplomaticAction.ExecuteAccept(TE: TDiplomaticActionTE);
 var
@@ -1210,7 +1210,7 @@ begin
   Stream.rwCreateEObject(FAction, nil, $14);
 end;
 
-procedure TDiplomaticActionEventLog.PlayLoggedSFX(A1: TEventLogbook);
+procedure TDiplomaticActionEventLog.PlayLoggedSFX(Logbook: TEventLogbook);
 begin
   case FAction.FActionType of
     daDeclareWar, daThreatenToAttack, daBreakAlliance: Sound.PlaySample('SFX\EVENTS\MESSAGE.WAV');
@@ -1219,10 +1219,10 @@ begin
   end;
 end;
 
-procedure TDiplomaticActionEventLog.NotifyLogged(A1: TEventLogbook);
+procedure TDiplomaticActionEventLog.NotifyLogged(Logbook: TEventLogbook);
 var Action: TDiplomaticAction;
 begin
-  inherited NotifyLogged(A1);
+  inherited NotifyLogged(Logbook);
   Action := FAction;
   if Action <> nil then Action.FEventLogID := FID;
 end;
@@ -1375,7 +1375,7 @@ begin
     else Result := -1;
 end;
 
-function P5DiplomaticExecute(Log: TDiplomaticActionEventLog; Immediate: Boolean;
+function DiplomaticExecute(Log: TDiplomaticActionEventLog; Immediate: Boolean;
   Trigger: TExecuteTrigger; Data, Done: Pointer): Boolean;
 begin
   Result := Trigger = etUser;
@@ -1851,7 +1851,7 @@ begin
   if AoWHSMap <> nil then
   begin
     Units := TUnitUserList.Create(nil);
-    Player := Shortint(TPlayerList(AoWHSMap.FPlayers).FLocalPlayers[0]);
+    Player := Shortint(TPlayerList(AoWHSMap.FPlayers).FHumanPlayers[0]);
     FLeader := TLeader(TPlayerList(AoWHSMap.FPlayers).GetPlayers(Player).FLeader.Copy(AoWEngine));
     FLeader.RemoveEnchantments;
     FLeader.RemoveHandicaps;

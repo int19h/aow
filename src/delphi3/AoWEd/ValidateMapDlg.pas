@@ -1,8 +1,8 @@
 unit ValidateMapDlg;
 
-{ Draft declarations of ValidateMapDlg, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ ValidateMapDlg, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 uses

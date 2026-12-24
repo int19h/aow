@@ -26,16 +26,16 @@ type
     published procedure TheMapArmyDestroyed(Army: TArmy); public
     published procedure TheMapArmySelected(Army: TArmy); public
     published procedure TheMapDayChanged(Day: Integer); public
-    published procedure TheMapDeactivateHSM; public  { draft }
+    published procedure TheMapDeactivateHSM; public
     published procedure TheMapEndTurn(Player: Shortint; Cancelled: Boolean); public
     published procedure TheMapExecuteEventLog(Event: TEventLog; Mode: Boolean; Done: TExecuteDoneEvent); public
-    published procedure TheMapGameOver; public  { draft }
+    published procedure TheMapGameOver; public  { signature guessed }
     published procedure TheMapGemsChanged(Player: Shortint); public
-    published procedure TheMapGlobalMagicChanged; public  { draft }
+    published procedure TheMapGlobalMagicChanged; public
     published procedure TheMapIncomeChanged(Player: Shortint); public
     published procedure TheMapLogbookChanged(Player: Shortint);
     published procedure TheMapMapChanged(var Info: TMapChangedInfo); public
-    published procedure TheMapPlayerMagicChanged(Player: Shortint); published procedure TheMapPlayerTerminated(Player: Shortint); public { $44FA8D } published procedure TheMapSeatedPlayerChanged(Player: Shortint); public  { draft }
+    published procedure TheMapPlayerMagicChanged(Player: Shortint); published procedure TheMapPlayerTerminated(Player: Shortint); public { $44FA8D } published procedure TheMapSeatedPlayerChanged(Player: Shortint); public
     published procedure TheMapShowMessage(var Info: TShowMessageInfo); public
     published procedure TheMapStructureChanged(Structure: TStructure); public
     published procedure TheMapStructureDeselected(Structure: TStructure); public
@@ -45,11 +45,11 @@ type
     published procedure TheMapUnitChanged(U: TAbstractUnit); public
     published procedure TheMapCastSpell(Caster: TSpellCaster); public
     published procedure TheMapScannerIconsChanged(var Info: TMapChangedInfo); public
-    published procedure TheMapItemsDeselected; public  { draft }
+    published procedure TheMapItemsDeselected; public
     published procedure TheMapItemsSelected(Items: TItemHS); public
     published procedure TheMapHSChanged(HS: THexagonSprite); public
-    published procedure TheMapRelationsChanged; public  { draft }
-    published procedure TheMapDiplomaticChange; public  { draft }
+    published procedure TheMapRelationsChanged; public
+    published procedure TheMapDiplomaticChange; public
     published procedure TheMapStructureDblClick(Structure: TStructure); public
   end;
 

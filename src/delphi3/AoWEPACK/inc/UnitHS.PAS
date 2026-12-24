@@ -123,7 +123,7 @@ begin
     Stream.rwString(FName, 7);
   end;
   Stream.rwInteger(FFaceIndex, 8);
-  Stream.rwData(F_UnitGFXResource_30, 1, 10);
+  Stream.rwData(FMoveAnimationSpeed, 1, 10);
   Stream.rwEObject(FSFXLibraries[0], 15);
   Stream.rwEObject(FSFXLibraries[1], 16);
   Stream.rwEObject(FSFXLibraries[2], 17);
@@ -594,13 +594,13 @@ end;
 
 procedure TUnitHS.SetUnitGFXResourceIndex(Value: Integer);
 var
-  Resource, Old: TUnitGFXResource;
+  Resource, PreviousResource: TUnitGFXResource;
 begin Self := Self; { This eliminated copy preserves the original saved registers. }
   Resource := FUnitGFXResource;
   if (Resource = nil) or (Value <> Resource.GetIndex) then
   begin
-    Old := FUnitGFXResource;
-    if Old <> nil then Old.Release;
+    PreviousResource := FUnitGFXResource;
+    if PreviousResource <> nil then PreviousResource.Release;
     Resource := AoWHSSet.FUnitGFXResources.GetUnitGFXResource(Value);
     FUnitGFXResource := Resource;
     if Resource <> nil then Resource.AddRef;
@@ -973,7 +973,7 @@ end;
 
 function TUnitHS.GetMoveSteps: Integer;
 begin
-  case FUnitGFXResource.F_UnitGFXResource_30 of
+  case FUnitGFXResource.FMoveAnimationSpeed of
     0: begin Result := 12; Exit; end;
     1: begin Result := 10; Exit; end;
     2: begin Result := 8; Exit; end;

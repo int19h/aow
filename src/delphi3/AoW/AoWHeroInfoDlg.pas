@@ -1,8 +1,8 @@
 unit AoWHeroInfoDlg;
 
-{ Partly recovered AoWHeroInfoDlg handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWHeroInfoDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -44,8 +44,8 @@ type
     published procedure FaceFramePreDraw(Sender: TObject; Surface: TSurfaceDesc); public
     published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
     published procedure U1MouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure CloseBtnClick; public  { draft }
-    published procedure DlgHide; public  { draft }
+    published procedure CloseBtnClick; public
+    published procedure DlgHide; public
     published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 procedure ShowHeroInfo(Dialog: THeroInfoDlg; Event: TArmyInfoEventLog; Done: TExecuteDoneEvent);

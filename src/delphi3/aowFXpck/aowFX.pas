@@ -78,13 +78,13 @@ type THashFit = record end;
   private FHashFit_h7RRTNZOV: THashFit; public property HashFit: THashFit read FHashFit_h7RRTNZOV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure ScatterPath(var List: TXYZList);
-procedure MakeLinePath(X1, Y1, X2, Y2, Steps: Integer; var List: TXYZList);
+procedure MakeLinePath(StartX, StartY, EndX, EndY, Steps: Integer; var List: TXYZList);
 procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TCircleDir;
   var List: TXYZList);
-procedure MakeLightningPath(X1, Y1, X2, Y2: Integer; var List: TXYZList);
+procedure MakeLightningPath(StartX, StartY, EndX, EndY: Integer; var List: TXYZList);
 procedure MakeArcPath(X, Y, Angle: Integer; var Z, Speed, VZ, Gravity: Single;
   var List: TXYZList);
-procedure MakeArcPathXY(X1, Y1, X2, Y2, StepSize, Height: SmallInt; var List: TXYZList);
+procedure MakeArcPathXY(StartX, StartY, EndX, EndY, StepSize, Height: SmallInt; var List: TXYZList);
 
 implementation
 
@@ -160,67 +160,67 @@ end;
 
 procedure ScatterPath(var List: TXYZList);
 var
-  I, RX, RY, DX, DY: Integer;
-  XYZ: TXYZ;
+  I, JitterX, JitterY, DX, DY: Integer;
+  Point: TXYZ;
 begin
   DX := 0;
   DY := 0;
   for I := 1 to List.Count - 2 do
   begin
-    XYZ := List[I];
-    RX := Random(3);
-    RY := Random(3);
-    if RX - DX > 1 then
-      RX := DX + 1;
-    if DX - RX > 1 then
-      RX := DX - 1;
-    if RY - DY > 1 then
-      RY := DY + 1;
-    if DY - RY > 1 then
-      RY := DY - 1;
-    XYZ.X := XYZ.X + RX - 1;
-    XYZ.Y := XYZ.Y + RY - 1;
-    DX := RX;
-    DY := RY;
+    Point := List[I];
+    JitterX := Random(3);
+    JitterY := Random(3);
+    if JitterX - DX > 1 then
+      JitterX := DX + 1;
+    if DX - JitterX > 1 then
+      JitterX := DX - 1;
+    if JitterY - DY > 1 then
+      JitterY := DY + 1;
+    if DY - JitterY > 1 then
+      JitterY := DY - 1;
+    Point.X := Point.X + JitterX - 1;
+    Point.Y := Point.Y + JitterY - 1;
+    DX := JitterX;
+    DY := JitterY;
   end;
 end;
 
-procedure MakeLinePath(X1, Y1, X2, Y2, Steps: Integer; var List: TXYZList);
+procedure MakeLinePath(StartX, StartY, EndX, EndY, Steps: Integer; var List: TXYZList);
 var
   I: Integer;
-  XYZ: TXYZ;
+  Point: TXYZ;
 begin
   if Steps < 2 then
     Steps := 2;
   for I := 0 to Steps - 1 do
   begin
-    XYZ := TXYZ.Create;
-    List.Add(XYZ);
-    XYZ.X := X1 + (X2 - X1) * I div (Steps - 1);
-    XYZ.Y := Y1 + (Y2 - Y1) * I div (Steps - 1);
+    Point := TXYZ.Create;
+    List.Add(Point);
+    Point.X := StartX + (EndX - StartX) * I div (Steps - 1);
+    Point.Y := StartY + (EndY - StartY) * I div (Steps - 1);
   end;
 end;
 
 procedure MakeSwarmPath(Step, Radius, Phase, Angle, X, Y: Integer; Direction: TCircleDir;
   var List: TXYZList);
 var
-  Total, B: Integer;
-  Rad, R: Single;
-  XYZ: TXYZ;
+  Total, PhaseAngle: Integer;
+  Rad, PointRadius: Single;
+  Point: TXYZ;
 begin
   Total := 0;
   repeat
     Rad := Angle * Pi / 180;
-    B := (Phase + Angle) mod 180;
-    case B of
-      0..89: R := Sqr(B / 90) * Radius + Radius;
+    PhaseAngle := (Phase + Angle) mod 180;
+    case PhaseAngle of
+      0..89: PointRadius := Sqr(PhaseAngle / 90) * Radius + Radius;
     else
-      R := Sqr((180 - B) / 90) * Radius + Radius;
+      PointRadius := Sqr((180 - PhaseAngle) / 90) * Radius + Radius;
     end;
-    XYZ := TXYZ.Create;
-    XYZ.X := Round(Sin(Rad) * R) + X;
-    XYZ.Y := Round(Cos(Rad) * R) + Y;
-    List.Add(XYZ);
+    Point := TXYZ.Create;
+    Point.X := Round(Sin(Rad) * PointRadius) + X;
+    Point.Y := Round(Cos(Rad) * PointRadius) + Y;
+    List.Add(Point);
     case Direction of
       dirClockwise:
         begin
@@ -242,47 +242,47 @@ end;
 
 { The direction of the line from (X1, Y1) to (X2, Y2) in radians, pointing backwards (the
   lightning path subtracts it). }
-function GetAngle(X1, Y1, X2, Y2: Integer): Single;
+function GetAngle(StartX, StartY, EndX, EndY: Integer): Single;
 begin
-  if X1 = X2 then
+  if StartX = EndX then
     Result := Pi / 2
   else
-    Result := ArcTan((Y2 - Y1) / (X2 - X1));
-  if X2 > X1 then
+    Result := ArcTan((EndY - StartY) / (EndX - StartX));
+  if EndX > StartX then
     Result := Result + Pi
-  else if (Y1 < Y2) and (X2 = X1) then
+  else if (StartY < EndY) and (EndX = StartX) then
     Result := Result + Pi;
 end;
 
-procedure MakeLightningPath(X1, Y1, X2, Y2: Integer; var List: TXYZList);
+procedure MakeLightningPath(StartX, StartY, EndX, EndY: Integer; var List: TXYZList);
 var
-  NX, NY, CX, CY, Len: Integer;
-  Angle, A2: Single;
-  Dist, Seg: Integer;
+  NX, NY, PreviousX, PreviousY, Len: Integer;
+  Angle, SegmentAngle: Single;
+  Dist, SegmentLength: Integer;
 begin
-  CX := X1;
-  CY := Y1;
-  Angle := GetAngle(X1, Y1, X2, Y2);
-  A2 := Angle;
-  Len := Round(Sqrt(Sqr(X2 - X1) + Sqr(Y2 - Y1)));
+  PreviousX := StartX;
+  PreviousY := StartY;
+  Angle := GetAngle(StartX, StartY, EndX, EndY);
+  SegmentAngle := Angle;
+  Len := Round(Sqrt(Sqr(EndX - StartX) + Sqr(EndY - StartY)));
   Dist := 0;
-  Seg := Random(15) + 5;
-  while Dist + Seg < Len do
+  SegmentLength := Random(15) + 5;
+  while Dist + SegmentLength < Len do
   begin
-    if A2 > Angle then
-      A2 := Angle - DegToRad(Random(40) + 40)
+    if SegmentAngle > Angle then
+      SegmentAngle := Angle - DegToRad(Random(40) + 40)
     else
-      A2 := Angle + DegToRad(Random(40) + 40);
-    NX := X1 - Round(Cos(Angle) * Dist) - Round(Cos(A2) * Seg);
-    NY := Y1 - Round(Sin(Angle) * Dist) - Round(Sin(A2) * Seg);
-    MakeLinePath(CX, CY, NX, NY, Seg, List);
-    CX := NX;
-    CY := NY;
-    Seg := Abs(Round(Cos(A2 - Angle) * Seg));
-    Dist := Dist + Seg;
-    Seg := Random(15) + 5;
+      SegmentAngle := Angle + DegToRad(Random(40) + 40);
+    NX := StartX - Round(Cos(Angle) * Dist) - Round(Cos(SegmentAngle) * SegmentLength);
+    NY := StartY - Round(Sin(Angle) * Dist) - Round(Sin(SegmentAngle) * SegmentLength);
+    MakeLinePath(PreviousX, PreviousY, NX, NY, SegmentLength, List);
+    PreviousX := NX;
+    PreviousY := NY;
+    SegmentLength := Abs(Round(Cos(SegmentAngle - Angle) * SegmentLength));
+    Dist := Dist + SegmentLength;
+    SegmentLength := Random(15) + 5;
   end;
-  MakeLinePath(CX, CY, X2, Y2, Len - Dist, List);
+  MakeLinePath(PreviousX, PreviousY, EndX, EndY, Len - Dist, List);
   List[List.Count - 1].Z := 1;
 end;
 
@@ -291,7 +291,7 @@ procedure MakeArcPath(X, Y, Angle: Integer; var Z, Speed, VZ, Gravity: Single;
   var List: TXYZList);
 var
   FX, FY, DX, DY: Single;
-  XYZ: TXYZ;
+  Point: TXYZ;
 begin
   FX := X;
   FY := Y;
@@ -300,11 +300,11 @@ begin
   if Gravity > 0 then
     while Z >= 0 do
     begin
-      XYZ := TXYZ.Create;
-      XYZ.X := Round(FX);
-      XYZ.Y := Round(FY);
-      XYZ.Z := Round(Z);
-      List.Add(XYZ);
+      Point := TXYZ.Create;
+      Point.X := Round(FX);
+      Point.Y := Round(FY);
+      Point.Z := Round(Z);
+      List.Add(Point);
       FX := FX + DX;
       FY := FY + DY;
       VZ := VZ - Gravity;
@@ -312,24 +312,24 @@ begin
     end;
 end;
 
-procedure MakeArcPathXY(X1, Y1, X2, Y2, StepSize, Height: SmallInt; var List: TXYZList);
+procedure MakeArcPathXY(StartX, StartY, EndX, EndY, StepSize, Height: SmallInt; var List: TXYZList);
 var
   I, Steps, DX, DY: Integer;
-  XYZ: TXYZ;
+  Point: TXYZ;
 begin
   I := 0;
-  DX := Abs(X2 - X1);
-  DY := Abs(Y2 - Y1);
+  DX := Abs(EndX - StartX);
+  DY := Abs(EndY - StartY);
   Steps := (DX + DY) div StepSize;
   if Steps < 2 then
     Steps := 2;
   while I <= Steps do
   begin
-    XYZ := TXYZ.Create;
-    List.Add(XYZ);
-    XYZ.X := X1 + (X2 - X1) * I div Steps;
-    XYZ.Y := Y1 + (Y2 - Y1) * I div Steps;
-    XYZ.Z := Round(Sin(I * Pi / Steps) * Height);
+    Point := TXYZ.Create;
+    List.Add(Point);
+    Point.X := StartX + (EndX - StartX) * I div Steps;
+    Point.Y := StartY + (EndY - StartY) * I div Steps;
+    Point.Z := Round(Sin(I * Pi / Steps) * Height);
     Inc(I);
   end;
 end;

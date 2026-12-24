@@ -1,8 +1,8 @@
 unit AOWControlWin;
 
-{ Draft declarations of AOWControlWin, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AOWControlWin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -100,21 +100,21 @@ type
     F_ControlWin_179: array[0..2] of Byte;
     procedure UpdateArmy;
     procedure DrawUnit(Index: Integer; const R: TRect; var SD: TSurfaceDesc); { 00405D98 }
-    published procedure CWMinIconClick; public  { draft }
+    published procedure CWMinIconClick; public
     published procedure CloseClick(Sender: TObject); public
-    published procedure ControlWindowResize; public  { draft }
+    published procedure ControlWindowResize; public
     published procedure Unit1FrameMouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
     published procedure Unit1ChkChange(Sender: TObject); public
-    published procedure CheckStart; public  { draft }
-    published procedure CheckEnd; public  { draft }
+    published procedure CheckStart; public
+    published procedure CheckEnd; public
     published procedure Unit1ChkMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
-    published procedure CenterClick; public  { draft }
+    published procedure CenterClick; public
     published procedure Unit1FramePreDraw(Sender: TAoWComponent; SurfDesc: TSurfaceDesc); public
-    published procedure HelpClick; public  { draft }
-    published procedure PPrevClick; public  { draft }
-    published procedure PNextClick; public  { draft }
-    published procedure PMoveClick; public  { draft }
-    published procedure PGuardChange; public  { draft }
+    published procedure HelpClick; public
+    published procedure PPrevClick; public
+    published procedure PNextClick; public
+    published procedure PMoveClick; public
+    published procedure PGuardChange; public
   end;
 
 

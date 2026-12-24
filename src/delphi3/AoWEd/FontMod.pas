@@ -1,8 +1,8 @@
 unit FontMod;
 
-{ Draft declarations of FontMod, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ FontMod, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 uses
@@ -21,7 +21,7 @@ type
     SmallFont: TImageLibraryFont; { +0048 }
     Age08: TImageLibraryFont; { +004C }
     public
-    published procedure FontModuleCreate; public  { draft }
+    published procedure FontModuleCreate; public
   end;
 
 

@@ -1,6 +1,6 @@
 unit ItemFlt;
 
-{ ItemFlt editor routines recovered from AoWEd.exe. Remaining stubs are marked draft. }
+{ ItemFlt editor routines recovered from AoWEd.exe. }
 
 {$R+,Q+}
 

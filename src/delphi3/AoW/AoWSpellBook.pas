@@ -1,8 +1,8 @@
 unit AoWSpellBook;
 
-{ Draft declarations of AoWSpellBook, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWSpellBook, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 

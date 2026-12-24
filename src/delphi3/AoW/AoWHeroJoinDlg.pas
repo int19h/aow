@@ -1,8 +1,8 @@
 unit AoWHeroJoinDlg;
 
-{ Partly recovered AoWHeroJoinDlg handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWHeroJoinDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -48,16 +48,16 @@ type
     function ValidateJoin: Boolean;
     procedure FinishDialog;
     procedure DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
-    published procedure HeroJoinDlgCreate; public  { draft }
-    published procedure HeroJoinDlgDestroy; public  { draft }
-    published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
-    published procedure LeftBtnClick; public  { draft }
-    published procedure RightBtnClick; public  { draft }
-    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public  { draft }
-    published procedure MiddleBtnClick; public  { draft }
-    published procedure DlgHide; public  { draft }
-    published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public  { draft }
+    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
+    published procedure HeroJoinDlgCreate; public
+    published procedure HeroJoinDlgDestroy; public
+    published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
+    published procedure LeftBtnClick; public
+    published procedure RightBtnClick; public
+    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure MiddleBtnClick; public
+    published procedure DlgHide; public
+    published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 
 

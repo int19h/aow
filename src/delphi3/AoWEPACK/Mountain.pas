@@ -1,7 +1,7 @@
 unit Mountain;
 
-{ Draft declarations of Mountain, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ Mountain, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   Mountain terrain and raised terrain bodies recovered from the original code. }
 
 interface
@@ -69,7 +69,7 @@ type THashFit = record end;
   TRaiseTerrainTE = class(TGlobalTargetSpellTE)
   protected
     procedure RaiseTerrain(Caster: TAbstractUnit);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -78,10 +78,10 @@ type THashFit = record end;
   TRaiseTerrain = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h5WJSTKUO: THashFit; public property HashFit: THashFit read FHashFit_h5WJSTKUO; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterMountain(AEngine: TEngine);
@@ -311,13 +311,13 @@ begin
   end;
 end;
 
-function TRaiseTerrainTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TRaiseTerrainTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
-  RaiseTerrain(A1);
-  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer,
+  inherited Process(Source, ExecuteCount);
+  RaiseTerrain(Source);
+  AoWE.AoWHSMap.ValidateTerrainObservation(Source.FPlayer,
     TLocation(FLocation).X, TLocation(FLocation).Y, TLocation(FLocation).Layer, 1);
-  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
   Result := False;
 end;
 
@@ -332,48 +332,48 @@ begin
   FAboveGroundOnly := True;
 end;
 
-function TRaiseTerrain.ValidTargetMapF(A1: TMapField): Boolean;
+function TRaiseTerrain.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and
-    not (TAoWMapField(A1).TerrainType in [0, 6, 10, 13]) and
-    not (TAoWMapField(A1).OverlayType in [0]) and
-    (TAoWMapField(A1).FindNoneTransparentHS(TStructure) = nil);
-  if Result then Result := TAoWMapField(A1).GetArmyHS = nil;
+  Result := inherited ValidTargetMapF(Field) and
+    not (TAoWMapField(Field).TerrainType in [0, 6, 10, 13]) and
+    not (TAoWMapField(Field).OverlayType in [0]) and
+    (TAoWMapField(Field).FindNoneTransparentHS(TStructure) = nil);
+  if Result then Result := TAoWMapField(Field).GetArmyHS = nil;
 end;
 
-function TRaiseTerrain.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TRaiseTerrain.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   Valid: Boolean;
   Army: TArmyHS;
 begin
-  Valid := inherited ValidTargetSelectionMapF(A1) and
-    not (TAoWMapField(A1).TerrainType in [0, 6, 10, 13]) and
-    not (TAoWMapField(A1).OverlayType in [0]) and
-    (TAoWMapField(A1).FindNoneTransparentHS(TStructure) = nil);
+  Valid := inherited ValidTargetSelectionMapF(Field) and
+    not (TAoWMapField(Field).TerrainType in [0, 6, 10, 13]) and
+    not (TAoWMapField(Field).OverlayType in [0]) and
+    (TAoWMapField(Field).FindNoneTransparentHS(TStructure) = nil);
   if Valid then
   begin
-    Army := TAoWMapField(A1).GetArmyHS;
+    Army := TAoWMapField(Field).GetArmyHS;
     if Army <> nil then Valid := not Army.VisibleForSeatedPlayer;
   end;
   Result := Valid;
 end;
 
-procedure TRaiseTerrain.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TRaiseTerrain.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var I: Integer;
 begin
-  inherited SetupTargetSelection(A1, A2);
-  A2.FHNs.Clear;
+  inherited SetupTargetSelection(Source, TargetSelection);
+  TargetSelection.FHNs.Clear;
   for I := 0 to RadToHN(2) - 1 do
-    A2.FHNs.Add(0);
+    TargetSelection.FHNs.Add(0);
 end;
 
-function TRaiseTerrain.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TRaiseTerrain.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var Event: TRaiseTerrainTE;
 begin
   Event := TRaiseTerrainTE.Create(nil);
-  Event.Initialize(FSpellID, TAbstractUnit(A1).FPlayer, TAbstractUnit(A1).FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
-  AoWE.AoWHSMap.FTokenManager.GetTokenControl(TAbstractUnit(A1).FPlayer).AddEvent(Event);
+  Event.Initialize(FSpellID, TAbstractUnit(Source).FPlayer, TAbstractUnit(Source).FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
+  AoWE.AoWHSMap.FTokenManager.GetTokenControl(TAbstractUnit(Source).FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;

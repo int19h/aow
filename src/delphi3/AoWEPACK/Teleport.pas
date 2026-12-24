@@ -1,7 +1,7 @@
 unit Teleport;
 
-{ Teleport of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Teleport of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -32,7 +32,7 @@ type THashFit = record end;
     procedure UpdateMapField(const Info: HSEngine.THSMapFieldInfo); override;
     procedure SetRazed(Value: Boolean); override;
     function GetRazed: Boolean; override;
-    function ValidateMap(A1: TStrings): Boolean; override;
+    function ValidateMap(Messages: TStrings): Boolean; override;
     procedure ShowTeleportAnimations;
     function CanTeleportArmy(ArmyHS: TArmyHS): Boolean;
     function CanTeleport(Player: Shortint): Boolean;
@@ -93,7 +93,7 @@ end;
 procedure TTeleport.SetRazed(Value: Boolean);
 begin
   if Value then FState := FState + [tmRazed] else FState := FState - [tmRazed];
-  { needs: ILTer.TILTerrainMO.FImageIndex is private. }
+  { ILTer.TILTerrainMO.FImageIndex is private. }
   TTeleportImageFields(Pointer(Self)^).ImageIndex := GetTerrainTypeImage(TerrainType);
 end;
 
@@ -253,11 +253,11 @@ begin
   end
   else Result := False;
 end;
-function TTeleport.ValidateMap(A1: TStrings): Boolean;
+function TTeleport.ValidateMap(Messages: TStrings): Boolean;
 begin
   if (FDestinationX = 0) or (FDestinationY = 0) then
   begin
-    A1.Add(TranslateRStr(WarningRStr) + ': ' + TranslateRStr(InvalidLocationSpecifiedRStr));
+    Messages.Add(TranslateRStr(WarningRStr) + ': ' + TranslateRStr(InvalidLocationSpecifiedRStr));
     Result := False;
   end
   else Result := True;

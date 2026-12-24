@@ -54,7 +54,7 @@ type THashFit = record end;
   TUnholyGroundSpellTE = class(TGlobalTargetSpellTE)
   protected
     procedure CreateUnholyGround(Source: TAbstractUnit);
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   public
     class function ClassID: Integer; override;
   end;
@@ -63,10 +63,10 @@ type THashFit = record end;
   TUnholyGroundSpell = class(TGlobalTargetSpell)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl); override;
-    function TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean; override;
-    function ValidTargetSelectionMapF(A1: TMapField): Boolean; override;
-    function ValidTargetMapF(A1: TMapField): Boolean; override;
+    procedure SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl); override;
+    function TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean; override;
+    function ValidTargetSelectionMapF(Field: TMapField): Boolean; override;
+    function ValidTargetMapF(Field: TMapField): Boolean; override;
   private FHashFit_h1PMNUNLY: THashFit; public property HashFit: THashFit read FHashFit_h1PMNUNLY; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure RegisterUnHolyGround(AEngine: TEngine);
@@ -328,12 +328,12 @@ begin
   end;
 end;
 
-function TUnholyGroundSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TUnholyGroundSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 begin
-  inherited Process(A1, A2);
-  CreateUnholyGround(A1);
-  AoWE.AoWHSMap.ValidateTerrainObservation(A1.FPlayer, FLocation.X, FLocation.Y, FLocation.L, 1);
-  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1, FEventMana);
+  inherited Process(Source, ExecuteCount);
+  CreateUnholyGround(Source);
+  AoWE.AoWHSMap.ValidateTerrainObservation(Source.FPlayer, FLocation.X, FLocation.Y, FLocation.L, 1);
+  AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source, FEventMana);
   Result := False;
 end;
 
@@ -348,46 +348,46 @@ begin
   FAboveGroundOnly := False;
 end;
 
-function TUnholyGroundSpell.ValidTargetMapF(A1: TMapField): Boolean;
+function TUnholyGroundSpell.ValidTargetMapF(Field: TMapField): Boolean;
 begin
-  Result := inherited ValidTargetMapF(A1) and (A1.TerrainType in [1..5, 12]);
+  Result := inherited ValidTargetMapF(Field) and (Field.TerrainType in [1..5, 12]);
   { Original precedence accepts these overlays without the terrain test. }
-  Result := Result and (A1.OverlayType = -1) or (A1.OverlayType in [1..4, 9]);
-  Result := Result and (A1.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(A1).GetArmyHS = nil);
+  Result := Result and (Field.OverlayType = -1) or (Field.OverlayType in [1..4, 9]);
+  Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil) and (TAoWMapField(Field).GetArmyHS = nil);
 end;
 
-function TUnholyGroundSpell.ValidTargetSelectionMapF(A1: TMapField): Boolean;
+function TUnholyGroundSpell.ValidTargetSelectionMapF(Field: TMapField): Boolean;
 var
   Army: TArmyHS;
 begin
-  Result := inherited ValidTargetMapF(A1) and (A1.TerrainType in [1..5, 12]);
+  Result := inherited ValidTargetMapF(Field) and (Field.TerrainType in [1..5, 12]);
   { Original precedence accepts these overlays without the terrain test. }
-  Result := Result and (A1.OverlayType = -1) or (A1.OverlayType in [1..4, 9]);
-  Result := Result and (A1.FindNoneTransparentHS(TStructure) = nil);
+  Result := Result and (Field.OverlayType = -1) or (Field.OverlayType in [1..4, 9]);
+  Result := Result and (Field.FindNoneTransparentHS(TStructure) = nil);
   if Result then
   begin
-    Army := TAoWMapField(A1).GetArmyHS;
+    Army := TAoWMapField(Field).GetArmyHS;
     if Army <> nil then Result := not Army.VisibleForSeatedPlayer;
   end;
 end;
 
-procedure TUnholyGroundSpell.SetupTargetSelection(A1: TAbstractUnit; A2: TTargetSelectionControl);
+procedure TUnholyGroundSpell.SetupTargetSelection(Source: TAbstractUnit; TargetSelection: TTargetSelectionControl);
 var
   I: Integer;
 begin
-  inherited SetupTargetSelection(A1, A2);
-  A2.FHNs.Clear;
-  for I := 0 to RadToHN(2) - 1 do A2.FHNs.Add(0);
+  inherited SetupTargetSelection(Source, TargetSelection);
+  TargetSelection.FHNs.Clear;
+  for I := 0 to RadToHN(2) - 1 do TargetSelection.FHNs.Add(0);
 end;
 
-function TUnholyGroundSpell.TargetSelected(A1: TAbstractUnit; A2: Integer; A3: Integer; A4: Integer): Boolean;
+function TUnholyGroundSpell.TargetSelected(Source: TAbstractUnit; X, Y, L: Integer): Boolean;
 var
   Event: TUnholyGroundSpellTE;
 begin
   Event := TUnholyGroundSpellTE.Create(nil);
-  Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
-  Event.SetLocation(A2, A3, A4);
-  AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+  Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
+  Event.SetLocation(X, Y, L);
+  AoWE.AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
   Event.Release;
   Result := True;
 end;

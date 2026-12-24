@@ -1,8 +1,8 @@
 unit AoWSoundDlg;
 
-{ Draft declarations of AoWSoundDlg, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ AoWSoundDlg, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -71,7 +71,7 @@ type
     public
     FSoundQuality: Integer; { $110 }
     FSettings: TSoundSettings; { $114..$12B }
-    { conflict: FSoundSettings: TSoundSettings; }
+
     published procedure CloseClick; public
     published procedure MusicVolumeChange; public
     published procedure SFXVolumeChange; public

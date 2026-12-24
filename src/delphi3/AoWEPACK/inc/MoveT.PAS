@@ -1,6 +1,6 @@
-procedure P2InitializeMovePoints; var Moves: TMoveTypes; Mask, Overlay, Terrain: Integer; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
-  if mtWalking in Moves then begin P := P2Move0[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := P2Move1[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := P2Move2[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := P2Move3[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
-  if mtCaveCrawling in Moves then begin P := P2Move4[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := P2Move5[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := P2Move6[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := P2Move7[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
+procedure InitializeMovePoints; var Moves: TMoveTypes; Mask, Overlay, Terrain: Integer; Points, P: Shortint; begin FillChar(MovePointTables, SizeOf(MovePointTables), $FF); for Mask := 0 to 255 do begin Moves := TMoveTypes(Pointer(@Mask)^); for Overlay := -1 to 11 do for Terrain := 0 to 15 do begin Points := 127;
+  if mtWalking in Moves then begin P := WalkingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtSwimming in Moves then begin P := SwimmingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtFlying in Moves then begin P := FlyingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtForestry in Moves then begin P := ForestryMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
+  if mtCaveCrawling in Moves then begin P := CaveCrawlingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtMountaineering in Moves then begin P := MountaineeringMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtLavaCrossing in Moves then begin P := LavaCrossingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end; if mtTunneling in Moves then begin P := TunnelingMovePoints[Terrain,Overlay]; if (P <> -1) and (P < Points) then Points := P; end;
   if Points = 127 then MovePointTables[Mask,Terrain,Overlay] := -1 else MovePointTables[Mask,Terrain,Overlay] := Points; end; end; end;
 procedure MaximizeMovePointTable(var Table: TMovePointTable; const Other: TMovePointTable);
 type
@@ -1531,14 +1531,14 @@ end;
 
 
 
-procedure TMoveControl.ProcessMove(A1: TMoveControlSettings);
+procedure TMoveControl.ProcessMove(Settings: TMoveControlSettings);
 begin
-  if (A1.FSourceX <> A1.FDestinationX) or (A1.FSourceY <> A1.FDestinationY) or
-    (A1.FSourceL <> A1.FDestinationL) then
+  if (Settings.FSourceX <> Settings.FDestinationX) or (Settings.FSourceY <> Settings.FDestinationY) or
+    (Settings.FSourceL <> Settings.FDestinationL) then
   begin
-    if Activate(A1) then
+    if Activate(Settings) then
     begin
-      Assert(AoWEngine.FDemo or (A1.FStatus <> mcssProcessed));
+      Assert(AoWEngine.FDemo or (Settings.FStatus <> mcssProcessed));
       repeat until not Process;
       if FDestinationX <> -1 then
       begin
@@ -1546,17 +1546,17 @@ begin
 
 
 
-        CalculatePathEx(A1.FPath, FDestinationX, FDestinationY, FDestinationL);
-        if A1.FPath.Count = 0 then A1.FStatus := mcssFailed;
+        CalculatePathEx(Settings.FPath, FDestinationX, FDestinationY, FDestinationL);
+        if Settings.FPath.Count = 0 then Settings.FStatus := mcssFailed;
       end;
       Deactivate;
     end;
   end
   else
   begin
-    A1.FPath.Clear;
-    A1.FPath.AddXYL(A1.FSourceX, A1.FSourceY, A1.FSourceL);
-    A1.FStatus := mcssProcessed;
+    Settings.FPath.Clear;
+    Settings.FPath.AddXYL(Settings.FSourceX, Settings.FSourceY, Settings.FSourceL);
+    Settings.FStatus := mcssProcessed;
   end;
 end;
 
@@ -2659,7 +2659,7 @@ begin
       else FCombatMode := cmRequestingCombatType;
   end
   else if (AoWHSMap.FConnectionType = pcLocal) and
-    ((not AoWHSMap.FRequestCombatType and (AoWHSMap.FPlayers.FLocalPlayers.Count = 1)) or
+    ((not AoWHSMap.FRequestCombatType and (AoWHSMap.FPlayers.FHumanPlayers.Count = 1)) or
      (AoWHSMap.FRequestCombatType and
       (AoWHSMap.FPlayers.GetPlayers(FArmyHS.FArmy.FPlayer).FPlayerType = ptHuman))) then
   begin
@@ -3619,7 +3619,7 @@ begin
   if cfmDisableTurnTimer in FMode then AoWHSMap.DisableTurnTimer;
   Result := erDone;
 end;
-procedure P2RegisterMoveEvents(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TEndTurnTE, TGameOverTE, TMultiMoveTE, TCheatTE, TDisbandUnitTE, TChangePlayerSettingsTE, TCombatFlowControlTE, TTerminatePlayerTE]); end;
+procedure RegisterMoveEvents(AEngine: TAoWEngine); begin AEngine.RegisterEClasses([TEndTurnTE, TGameOverTE, TMultiMoveTE, TCheatTE, TDisbandUnitTE, TChangePlayerSettingsTE, TCombatFlowControlTE, TTerminatePlayerTE]); end;
 constructor TPadControl.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);

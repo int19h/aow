@@ -53,7 +53,7 @@ begin Result := $203BE; end;
 
 class procedure TManaCrystalsEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TManaCrystalsEditForm.vmt90(Obj, Done);
+  TManaCrystalsEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TManaCrystalsEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);

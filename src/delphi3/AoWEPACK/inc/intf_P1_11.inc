@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P1. }
+{ Part of the interface of AoWE. }
   { TFire (instance size 44, VMT 557150AC) }
   TFireMode = set of (fmExpandable); { ot=1 }
   { TFire (instance size 44): $1C FMode, $1D FTurnsLeft, $1E FAge,

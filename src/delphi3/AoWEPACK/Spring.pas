@@ -1,7 +1,7 @@
 unit Spring;
 
-{ Spring of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Spring of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -26,7 +26,7 @@ type THashFit = record end;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
     procedure ShowBlessingAnimation(Anim: TAnimation; XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
     procedure ExecuteNaturesBlessing(ArmyHS: TArmyHS);
   private FHashFit_h1KKWQYOS: THashFit; public property HashFit: THashFit read FHashFit_h1KKWQYOS; end; { Name suffix fitted to the export hash: the original declaration is not known. }
@@ -102,10 +102,10 @@ begin
   end;
 end;
 
-procedure TSpringOfLife.ArmyPlaced(A1: TArmyHS);
+procedure TSpringOfLife.ArmyPlaced(PlacedArmy: TArmyHS);
 begin
-  inherited ArmyPlaced(A1);
-  if not (TMapField(Owner).TerrainType in [3, 5]) then ExecuteNaturesBlessing(TArmyHS(A1));
+  inherited ArmyPlaced(PlacedArmy);
+  if not (TMapField(Owner).TerrainType in [3, 5]) then ExecuteNaturesBlessing(TArmyHS(PlacedArmy));
 end;
 
 constructor TSpringOfLifeResource.Create(AOwner: Engine.TECustomNode);

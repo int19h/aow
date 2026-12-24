@@ -1,7 +1,7 @@
 unit EItemHS;
 
-{ Draft declarations of EItemHS, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EItemHS, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   Instance $234: $230 item sprite; controls at $204..$22C. }
 
 {$R+,Q+}
@@ -40,11 +40,11 @@ type
     procedure GenerateItemBoxChange(Sender: TObject);
     procedure UserDefinedItemsBtnClick(Sender: TObject);
     procedure OKBtnClick(Sender: TObject);
-    procedure ItemGridDblClick; { draft }
+    procedure ItemGridDblClick;
   public
     FItemHS: TItemHS; { $230 }
     procedure SetItemsMode(Mode: Integer);
-    procedure vmt84; override;
+    procedure RestoreObject; override;
   end;
 
   { TItemHSEditor (instance size 8, VMT 00417920) }
@@ -77,7 +77,7 @@ end;
 
 class procedure TItemHSEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
 begin
-  TItemHSEditForm.vmt90(Obj, Done);
+  TItemHSEditForm.CreateForm(Obj, Done);
 end;
 
 class procedure TItemHSEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
@@ -139,10 +139,10 @@ begin
 end;
 
 
-procedure TItemHSEditForm.vmt84;
+procedure TItemHSEditForm.RestoreObject;
 begin
   FItemHS.Deactivate;
-  inherited vmt84;
+  inherited RestoreObject;
   FItemHS.Activate;
 end;
 

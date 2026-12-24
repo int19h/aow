@@ -1,8 +1,8 @@
 unit AoWPartyJoin;
 
-{ Partly recovered AoWPartyJoin handlers, from AoW.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Any remaining stub bodies are placeholders for source recovery. }
+{ AoWPartyJoin, from AoW.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 interface
 
@@ -52,17 +52,17 @@ type
     function ValidateJoin: Boolean;
     procedure FinishDialog;
     procedure DrawUnit(Index: Integer; const R: TRect; var Surface: TSurfaceDesc);
-    published procedure LeftBtnClick; public  { draft }
-    published procedure MiddleBtnClick; public  { draft }
-    published procedure RightBtnClick; public  { draft }
-    published procedure PartyJoinDlgCreate; public  { draft }
-    published procedure PartyJoinDlgDestroy; public  { draft }
-    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public  { draft }
-    published procedure CloseClick; public  { draft }
-    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
-    published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public  { draft }
-    published procedure DlgHide; public  { draft }
-    published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public  { draft }
+    published procedure LeftBtnClick; public
+    published procedure MiddleBtnClick; public
+    published procedure RightBtnClick; public
+    published procedure PartyJoinDlgCreate; public
+    published procedure PartyJoinDlgDestroy; public
+    published procedure U1MouseDown(Sender: TAoWComponent; Button: TMouseButton; Shift: TShiftState; X, Y: Integer); public
+    published procedure CloseClick; public
+    published procedure FaceFramePreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
+    published procedure U1PreDraw(Sender: TAoWComponent; Surface: TSurfaceDesc); public
+    published procedure DlgHide; public
+    published procedure DlgKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState); public
   end;
 
 

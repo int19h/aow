@@ -2259,10 +2259,10 @@ function TPicture16.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
 var
   Y, I, X: Integer;
-  S: PByte;
-  D: PWord;
-  P: PPaletteEntry;
-  { RGB24 uses only offsets 0..2 of P, in BGR order, with a three-byte stride. }
+  SourceRow: PByte;
+  DestinationRow: PWord;
+  Entry: PPaletteEntry;
+  { RGB24 uses only offsets 0..2 of Entry, in BGR order, with a three-byte stride. }
 begin { The rectangle cast and pointer identities steer register allocation. }
   try
     Clear;
@@ -2281,14 +2281,14 @@ begin { The rectangle cast and pointer identities steer register allocation. }
         begin
           for Y := 0 to FHeight - 1 do
           begin
-            S := PByte(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left);
-            D := PWord(Integer(FData) + FPitch * Y);
+            SourceRow := PByte(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left);
+            DestinationRow := PWord(Integer(FData) + FPitch * Y);
             for X := 0 to FWidth - 1 do
             begin
-              P := @SD.Palette.Entries[S^];
-              D^ := (P^.R and $F8) shl 8 + (P^.G and $FC) shl 3 + P^.B shr 3;
-              Inc(S); S := S;
-              Inc(D); repeat D := D; until True;
+              Entry := @SD.Palette.Entries[SourceRow^];
+              DestinationRow^ := (Entry^.R and $F8) shl 8 + (Entry^.G and $FC) shl 3 + Entry^.B shr 3;
+              Inc(SourceRow); SourceRow := SourceRow;
+              Inc(DestinationRow); repeat DestinationRow := DestinationRow; until True;
             end;
           end;
           FStoredPixelFormatID := pfRGB565;
@@ -2304,13 +2304,13 @@ begin { The rectangle cast and pointer identities steer register allocation. }
         begin
           for Y := 0 to FHeight - 1 do
           begin
-            D := PWord(Integer(FData) + FPitch * Y);
-            P := PPaletteEntry(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left * 3);
+            DestinationRow := PWord(Integer(FData) + FPitch * Y);
+            Entry := PPaletteEntry(Integer(SD.Data) + (R^.Top + Y) * SD.Pitch + R^.Left * 3);
             for X := 0 to FWidth - 1 do
             begin
-              D^ := (P^.B and $F8) shl 8 + (P^.G and $FC) shl 3 + P^.R shr 3;
-              Inc(Integer(P), 3);
-              Inc(D); repeat D := D; until True;
+              DestinationRow^ := (Entry^.B and $F8) shl 8 + (Entry^.G and $FC) shl 3 + Entry^.R shr 3;
+              Inc(Integer(Entry), 3);
+              Inc(DestinationRow); repeat DestinationRow := DestinationRow; until True;
             end;
           end;
           FStoredPixelFormatID := pfRGB565;
@@ -2347,7 +2347,7 @@ end;
 
 procedure TPicture16.ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc);
 var
-  DX, Right, W, H, SX, SY, DY, Bottom: Integer;
+  DX, Right, W, H, SourceX, SourceY, DY, Bottom: Integer;
   Src, Dst: Pointer;
 begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
@@ -2355,12 +2355,12 @@ begin repeat { Runs once; it only sets the register use. }
   Right := FDataWidth + DX;
   if DX < SD.ClipRect.Left then
   begin
-    SX := SD.ClipRect.Left - X;
+    SourceX := SD.ClipRect.Left - X;
     DX := SD.ClipRect.Left;
-    Dec(W, SX);
+    Dec(W, SourceX);
   end
   else
-    SX := 0;
+    SourceX := 0;
   if Right > SD.ClipRect.Right then Dec(W, Right - SD.ClipRect.Right);
   if W > 0 then
   begin
@@ -2369,18 +2369,18 @@ begin repeat { Runs once; it only sets the register use. }
     Bottom := DY + FDataHeight;
     if DY < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - Y;
+      SourceY := SD.ClipRect.Top - Y;
       DY := SD.ClipRect.Top;
-      Dec(H, SY);
+      Dec(H, SourceY);
     end
     else
-      SY := 0;
+      SourceY := 0;
     if Bottom > SD.ClipRect.Bottom then Dec(H, Bottom - SD.ClipRect.Bottom);
     if H > 0 then
       if not FDataLoaded then
       begin
         LoadDiscardableImageData;
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           BltRect(Src, Dst, FPitch, SD.Pitch, W * 2, H)
@@ -2394,7 +2394,7 @@ begin repeat { Runs once; it only sets the register use. }
       end
       else
       begin
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           BltRect(Src, Dst, FPitch, SD.Pitch, W * 2, H)
@@ -2410,7 +2410,7 @@ until True; end;
 
 procedure TPicture16.ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable);
 var
-  DX, Right, W, H, SX, SY, DY, Bottom: Integer;
+  DX, Right, W, H, SourceX, SourceY, DY, Bottom: Integer;
   Src, Dst: Pointer;
 begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
@@ -2418,12 +2418,12 @@ begin repeat { Runs once; it only sets the register use. }
   Right := FDataWidth + DX;
   if DX < SD.ClipRect.Left then
   begin
-    SX := SD.ClipRect.Left - X;
+    SourceX := SD.ClipRect.Left - X;
     DX := SD.ClipRect.Left;
-    Dec(W, SX);
+    Dec(W, SourceX);
   end
   else
-    SX := 0;
+    SourceX := 0;
   if Right > SD.ClipRect.Right then Dec(W, Right - SD.ClipRect.Right);
   if W > 0 then
   begin
@@ -2432,18 +2432,18 @@ begin repeat { Runs once; it only sets the register use. }
     Bottom := DY + FDataHeight;
     if DY < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - Y;
+      SourceY := SD.ClipRect.Top - Y;
       DY := SD.ClipRect.Top;
-      Dec(H, SY);
+      Dec(H, SourceY);
     end
     else
-      SY := 0;
+      SourceY := 0;
     if Bottom > SD.ClipRect.Bottom then Dec(H, Bottom - SD.ClipRect.Bottom);
     if H > 0 then
       if not FDataLoaded then
       begin
         LoadDiscardableImageData;
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
         begin
@@ -2475,7 +2475,7 @@ begin repeat { Runs once; it only sets the register use. }
       end
       else
       begin
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
         begin
@@ -2509,7 +2509,7 @@ until True; end;
 
 procedure TPicture16.ShowTransparent(X, Y: Integer; const SD: TSurfaceDesc);
 var
-  DX, Right, W, H, SX, SY, DY, Bottom: Integer;
+  DX, Right, W, H, SourceX, SourceY, DY, Bottom: Integer;
   Src, Dst: Pointer;
 begin repeat { Runs once; it only sets the register use. }
   DX := X + FXshift;
@@ -2517,12 +2517,12 @@ begin repeat { Runs once; it only sets the register use. }
   Right := FDataWidth + DX;
   if DX < SD.ClipRect.Left then
   begin
-    SX := SD.ClipRect.Left - X;
+    SourceX := SD.ClipRect.Left - X;
     DX := SD.ClipRect.Left;
-    Dec(W, SX);
+    Dec(W, SourceX);
   end
   else
-    SX := 0;
+    SourceX := 0;
   if Right > SD.ClipRect.Right then Dec(W, Right - SD.ClipRect.Right);
   if W > 0 then
   begin
@@ -2531,18 +2531,18 @@ begin repeat { Runs once; it only sets the register use. }
     Bottom := DY + FDataHeight;
     if DY < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - Y;
+      SourceY := SD.ClipRect.Top - Y;
       DY := SD.ClipRect.Top;
-      Dec(H, SY);
+      Dec(H, SourceY);
     end
     else
-      SY := 0;
+      SourceY := 0;
     if Bottom > SD.ClipRect.Bottom then Dec(H, Bottom - SD.ClipRect.Bottom);
     if H > 0 then
       if not FDataLoaded then
       begin
         LoadDiscardableImageData;
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
         begin
@@ -2564,7 +2564,7 @@ begin repeat { Runs once; it only sets the register use. }
       end
       else
       begin
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
         begin
@@ -2601,9 +2601,9 @@ var
   W: Integer;
   Dst: Pointer;
   XPos, YPos, XStep, YStep: Integer;
-  SX, SY: Integer;
+  SkippedColumnCount, SkippedRowCount: Integer;
   XScale, YScale: Single;
-  H, L, T, Rt, B, I, C, D: Integer;
+  H, L, Top, Right, Bottom, I, SourceIndex, Overhang: Integer;
 begin
   W := R.Right - R.Left;
   H := R.Bottom - R.Top;
@@ -2614,53 +2614,53 @@ begin
     L := R.Left;
     if L < SD.ClipRect.Left then
     begin
-      SX := SD.ClipRect.Left - L;
-      Inc(L, SX);
+      SkippedColumnCount := SD.ClipRect.Left - L;
+      Inc(L, SkippedColumnCount);
     end
     else
-      SX := 0;
-    T := R.Top;
-    if T < SD.ClipRect.Top then
+      SkippedColumnCount := 0;
+    Top := R.Top;
+    if Top < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - T;
-      Inc(T, SY);
+      SkippedRowCount := SD.ClipRect.Top - Top;
+      Inc(Top, SkippedRowCount);
     end
     else
-      SY := 0;
-    Rt := R.Right;
-    if Rt > SD.ClipRect.Right then
+      SkippedRowCount := 0;
+    Right := R.Right;
+    if Right > SD.ClipRect.Right then
     begin
-      D := Rt - SD.ClipRect.Right;
-      Dec(Rt, D);
+      Overhang := Right - SD.ClipRect.Right;
+      Dec(Right, Overhang);
     end;
-    B := R.Bottom;
-    if B > SD.ClipRect.Bottom then
+    Bottom := R.Bottom;
+    if Bottom > SD.ClipRect.Bottom then
     begin
-      D := B - SD.ClipRect.Bottom;
-      Dec(B, D);
+      Overhang := Bottom - SD.ClipRect.Bottom;
+      Dec(Bottom, Overhang);
     end;
-    W := Rt - L;
-    H := B - T;
+    W := Right - L;
+    H := Bottom - Top;
     if (W > 0) and (H > 0) then
     begin
-      Dst := Pointer(Integer(SD.Data) + L * 2 + SD.Pitch * T);
+      Dst := Pointer(Integer(SD.Data) + L * 2 + SD.Pitch * Top);
       GetMem(RowTable, (W + H) * 4);
       ColTable := PIntArray(Integer(RowTable) + H * 4);
       XStep := Round(65535 / XScale);
-      if SX <> 0 then
-        XPos := Round(SX / XScale * 65535)
+      if SkippedColumnCount <> 0 then
+        XPos := Round(SkippedColumnCount / XScale * 65535)
       else
         XPos := 0;
       for I := 0 to W - 1 do
       begin
-        C := XPos shr 16;
-        if C >= FDataWidth then C := FDataWidth - 1;
-        ColTable^[I] := C;
+        SourceIndex := XPos shr 16;
+        if SourceIndex >= FDataWidth then SourceIndex := FDataWidth - 1;
+        ColTable^[I] := SourceIndex;
         Inc(XPos, XStep);
       end;
       YStep := Round(65535 / YScale);
-      if SY <> 0 then
-        YPos := Round(SY / YScale * 65535)
+      if SkippedRowCount <> 0 then
+        YPos := Round(SkippedRowCount / YScale * 65535)
       else
         YPos := 0;
       if not FDataLoaded then
@@ -2668,9 +2668,9 @@ begin
         LoadDiscardableImageData;
         for I := 0 to H - 1 do
         begin
-          C := YPos shr 16;
-          if C >= FDataHeight then C := FDataHeight - 1;
-          RowTable^[I] := C * FPitch + Integer(FData);
+          SourceIndex := YPos shr 16;
+          if SourceIndex >= FDataHeight then SourceIndex := FDataHeight - 1;
+          RowTable^[I] := SourceIndex * FPitch + Integer(FData);
           Inc(YPos, YStep);
         end;
         if SD.PixelFormatID = FPixelFormatID then
@@ -2687,9 +2687,9 @@ begin
       begin
         for I := 0 to H - 1 do
         begin
-          C := YPos shr 16;
-          if C >= FDataHeight then C := FDataHeight - 1;
-          RowTable^[I] := C * FPitch + Integer(FData);
+          SourceIndex := YPos shr 16;
+          if SourceIndex >= FDataHeight then SourceIndex := FDataHeight - 1;
+          RowTable^[I] := SourceIndex * FPitch + Integer(FData);
           Inc(YPos, YStep);
         end;
         if SD.PixelFormatID = FPixelFormatID then
@@ -2711,12 +2711,12 @@ procedure TPicture16.ShowBlendedStretched(const R: TRect; const SD: TSurfaceDesc
 var
   RowTable: PIntArray;
   ColTable: PIntArray;
-  W, H, Rt: Integer;
+  W, H, Right: Integer;
   Dst: Pointer;
   XPos, YPos, XStep, YStep: Integer;
-  SX, SY: Integer;
+  SkippedColumnCount, SkippedRowCount: Integer;
   XScale, YScale: Single;
-  L, T, B, I, C, D: Integer;
+  L, Top, Bottom, I, SourceIndex, Overhang: Integer;
 begin
   W := R.Right - R.Left;
   H := R.Bottom - R.Top;
@@ -2727,53 +2727,53 @@ begin
     L := R.Left;
     if L < SD.ClipRect.Left then
     begin
-      SX := SD.ClipRect.Left - L;
-      Inc(L, SX);
+      SkippedColumnCount := SD.ClipRect.Left - L;
+      Inc(L, SkippedColumnCount);
     end
     else
-      SX := 0;
-    T := R.Top;
-    if T < SD.ClipRect.Top then
+      SkippedColumnCount := 0;
+    Top := R.Top;
+    if Top < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - T;
-      Inc(T, SY);
+      SkippedRowCount := SD.ClipRect.Top - Top;
+      Inc(Top, SkippedRowCount);
     end
     else
-      SY := 0;
-    Rt := R.Right;
-    if Rt > SD.ClipRect.Right then
+      SkippedRowCount := 0;
+    Right := R.Right;
+    if Right > SD.ClipRect.Right then
     begin
-      D := Rt - SD.ClipRect.Right;
-      Dec(Rt, D);
+      Overhang := Right - SD.ClipRect.Right;
+      Dec(Right, Overhang);
     end;
-    B := R.Bottom;
-    if B > SD.ClipRect.Bottom then
+    Bottom := R.Bottom;
+    if Bottom > SD.ClipRect.Bottom then
     begin
-      D := B - SD.ClipRect.Bottom;
-      Dec(B, D);
+      Overhang := Bottom - SD.ClipRect.Bottom;
+      Dec(Bottom, Overhang);
     end;
-    W := Rt - L;
-    H := B - T;
+    W := Right - L;
+    H := Bottom - Top;
     if (W > 0) and (H > 0) then
     begin
-      Dst := Pointer(Integer(SD.Data) + L * 2 + SD.Pitch * T);
+      Dst := Pointer(Integer(SD.Data) + L * 2 + SD.Pitch * Top);
       GetMem(RowTable, (W + H) * 4);
       ColTable := PIntArray(Integer(RowTable) + H * 4);
       XStep := Round(65535 / XScale);
-      if SX <> 0 then
-        XPos := Round(SX / XScale * 65535)
+      if SkippedColumnCount <> 0 then
+        XPos := Round(SkippedColumnCount / XScale * 65535)
       else
         XPos := 0;
       for I := 0 to W - 1 do
       begin
-        C := XPos shr 16;
-        if C >= FDataWidth then C := FDataWidth - 1;
-        ColTable^[I] := C;
+        SourceIndex := XPos shr 16;
+        if SourceIndex >= FDataWidth then SourceIndex := FDataWidth - 1;
+        ColTable^[I] := SourceIndex;
         Inc(XPos, XStep);
       end;
       YStep := Round(65535 / YScale);
-      if SY <> 0 then
-        YPos := Round(SY / YScale * 65535)
+      if SkippedRowCount <> 0 then
+        YPos := Round(SkippedRowCount / YScale * 65535)
       else
         YPos := 0;
       if not FDataLoaded then
@@ -2781,9 +2781,9 @@ begin
         LoadDiscardableImageData;
         for I := 0 to H - 1 do
         begin
-          C := YPos shr 16;
-          if C >= FDataHeight then C := FDataHeight - 1;
-          RowTable^[I] := C * FPitch + Integer(FData);
+          SourceIndex := YPos shr 16;
+          if SourceIndex >= FDataHeight then SourceIndex := FDataHeight - 1;
+          RowTable^[I] := SourceIndex * FPitch + Integer(FData);
           Inc(YPos, YStep);
         end;
         if SD.PixelFormatID = FPixelFormatID then
@@ -2810,9 +2810,9 @@ begin
       begin
         for I := 0 to H - 1 do
         begin
-          C := YPos shr 16;
-          if C >= FDataHeight then C := FDataHeight - 1;
-          RowTable^[I] := C * FPitch + Integer(FData);
+          SourceIndex := YPos shr 16;
+          if SourceIndex >= FDataHeight then SourceIndex := FDataHeight - 1;
+          RowTable^[I] := SourceIndex * FPitch + Integer(FData);
           Inc(YPos, YStep);
         end;
         if SD.PixelFormatID = FPixelFormatID then
@@ -3093,8 +3093,8 @@ var
   Surface: TDataSurface;
   Row: Pointer;
   Y: Integer;
-  LSD: TSurfaceDesc;
-  GR, MR: TRect;
+  GrabSurface: TSurfaceDesc;
+  GrabRectangle, OpaqueRectangle: TRect;
   X, C, L, T, B: Integer;
 
   procedure AddWord(W: Word);
@@ -3137,44 +3137,44 @@ begin
       if SD.BitCount <> 16 then
       begin
         Surface := TDataSurface.Create(R^.Right - R^.Left, R^.Bottom - R^.Top, pfRGB565, nil);
-        GR.Left := 0;
-        GR.Top := 0;
-        GR.Right := Surface.GetWidth;
-        GR.Bottom := Surface.GetHeight;
-        Surface.Lock(LSD);
-        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
+        GrabRectangle.Left := 0;
+        GrabRectangle.Top := 0;
+        GrabRectangle.Right := Surface.GetWidth;
+        GrabRectangle.Bottom := Surface.GetHeight;
+        Surface.Lock(GrabSurface);
+        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, GrabSurface, 0, 0) <> 0 then
           raise Exception.Create('Invalid PixelFormat');
         FColorKey := RemapPixelInfo(GrabInfo.TransparentPixel, SD.PixelFormatID, SD.Palette,
-          LSD.PixelFormatID, nil);
+          GrabSurface.PixelFormatID, nil);
       end
       else
       begin
-        LSD := SD;
-        GR := R^;
+        GrabSurface := SD;
+        GrabRectangle := R^;
         FColorKey := GrabInfo.TransparentPixel;
       end;
       Clear;
       FDataLoaded := True;
-      FDataWidth := GR.Right - GR.Left;
-      FDataHeight := GR.Bottom - GR.Top;
+      FDataWidth := GrabRectangle.Right - GrabRectangle.Left;
+      FDataHeight := GrabRectangle.Bottom - GrabRectangle.Top;
       FWidth := FDataWidth;
       FHeight := FDataHeight;
       FFileName := ExtractFileName(GrabInfo.FileName);
       FFileIndex := GrabInfo.FileIndex;
-      FStoredPixelFormatID := LSD.PixelFormatID;
+      FStoredPixelFormatID := GrabSurface.PixelFormatID;
       FPixelFormatID := FStoredPixelFormatID;
       Pos := 0;
       Skip := 0;
-      repeat MR := MinimizeTransparentRect(LSD, @GR, FColorKey) until True;
-      L := MR.Left; FSpriteX := L - GR.Left;
-      T := MR.Top; FSpriteY := T - GR.Top;
-      FSpriteWidth := MR.Right - L;
-      B := MR.Bottom; FSpriteHeight := B - T;
+      repeat OpaqueRectangle := MinimizeTransparentRect(GrabSurface, @GrabRectangle, FColorKey) until True;
+      L := OpaqueRectangle.Left; FSpriteX := L - GrabRectangle.Left;
+      T := OpaqueRectangle.Top; FSpriteY := T - GrabRectangle.Top;
+      FSpriteWidth := OpaqueRectangle.Right - L;
+      B := OpaqueRectangle.Bottom; FSpriteHeight := B - T;
       for Y := T to B - 1 do
       begin
-        Row := Pointer(LSD.Pitch * Y + Integer(LSD.Data));
+        Row := Pointer(GrabSurface.Pitch * Y + Integer(GrabSurface.Data));
         StartRow;
-        for X := MR.Left to MR.Right - 1 do
+        for X := OpaqueRectangle.Left to OpaqueRectangle.Right - 1 do
         begin
           C := PWord(Integer(Row) + X + X)^;
           if C <> FColorKey then
@@ -4390,7 +4390,7 @@ end;
 
 procedure TSprite16.ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc);
 var
-  DX, Right, W, H, SX, SY, DY, Bottom: Integer;
+  DX, Right, W, H, SourceX, SourceY, DY, Bottom: Integer;
   Src, Dst: Pointer;
 begin
   Inc(X, FSpriteX);
@@ -4399,12 +4399,12 @@ begin
   Right := FSpriteWidth + DX;
   if DX < SD.ClipRect.Left then
   begin
-    SX := SD.ClipRect.Left - X;
+    SourceX := SD.ClipRect.Left - X;
     DX := SD.ClipRect.Left;
-    Dec(W, SX);
+    Dec(W, SourceX);
   end
   else
-    SX := 0;
+    SourceX := 0;
   if Right > SD.ClipRect.Right then Dec(W, Right - SD.ClipRect.Right);
   if W > 0 then
   begin
@@ -4414,18 +4414,18 @@ begin
     Bottom := DY + FSpriteHeight;
     if DY < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - Y;
+      SourceY := SD.ClipRect.Top - Y;
       DY := SD.ClipRect.Top;
-      Dec(H, SY);
+      Dec(H, SourceY);
     end
     else
-      SY := 0;
+      SourceY := 0;
     if Bottom > SD.ClipRect.Bottom then Dec(H, Bottom - SD.ClipRect.Bottom);
     if H > 0 then
       if not FDataLoaded then
       begin
         LoadDiscardableImageData;
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           BltColorKey16(Src, Dst, FPitch, SD.Pitch, W, H, FColorKey)
@@ -4439,7 +4439,7 @@ begin
       end
       else
       begin
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           BltColorKey16(Src, Dst, FPitch, SD.Pitch, W, H, FColorKey)
@@ -4455,7 +4455,7 @@ end;
 
 procedure TSprite16.ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable);
 var
-  DX, Right, W, H, SX, SY, DY, Bottom: Integer;
+  DX, Right, W, H, SourceX, SourceY, DY, Bottom: Integer;
   Src, Dst: Pointer;
 begin
   Inc(X, FSpriteX);
@@ -4464,12 +4464,12 @@ begin
   Right := FSpriteWidth + DX;
   if DX < SD.ClipRect.Left then
   begin
-    SX := SD.ClipRect.Left - X;
+    SourceX := SD.ClipRect.Left - X;
     DX := SD.ClipRect.Left;
-    Dec(W, SX);
+    Dec(W, SourceX);
   end
   else
-    SX := 0;
+    SourceX := 0;
   if Right > SD.ClipRect.Right then Dec(W, Right - SD.ClipRect.Right);
   if W > 0 then
   begin
@@ -4479,18 +4479,18 @@ begin
     Bottom := DY + FSpriteHeight;
     if DY < SD.ClipRect.Top then
     begin
-      SY := SD.ClipRect.Top - Y;
+      SourceY := SD.ClipRect.Top - Y;
       DY := SD.ClipRect.Top;
-      Dec(H, SY);
+      Dec(H, SourceY);
     end
     else
-      SY := 0;
+      SourceY := 0;
     if Bottom > SD.ClipRect.Bottom then Dec(H, Bottom - SD.ClipRect.Bottom);
     if H > 0 then
       if not FDataLoaded then
       begin
         LoadDiscardableImageData;
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           case FPixelFormatID of
@@ -4514,7 +4514,7 @@ begin
       end
       else
       begin
-        Src := Pointer(Integer(FData) + SX * 2 + SY * FPitch);
+        Src := Pointer(Integer(FData) + SourceX * 2 + SourceY * FPitch);
         Dst := Pointer(Integer(SD.Data) + DX shl 1 + SD.Pitch * DY);
         if SD.PixelFormatID = FPixelFormatID then
           case FPixelFormatID of
@@ -4559,12 +4559,12 @@ end;
 { GrabImage locks the conversion surface and never unlocks it (an original bug) }
 function TSprite16.GrabImage(const SD: TSurfaceDesc; R: PRect;
   GrabInfo: TGrabInfo): Boolean;
-var Surface: TDataSurface; LSD: TSurfaceDesc; GR, MR: TRect; Y: Integer;
+var Surface: TDataSurface; GrabSurface: TSurfaceDesc; GrabRectangle, OpaqueRectangle: TRect; Y: Integer;
   SA: TSprite16 absolute Self; RA: Boolean absolute Result;
   SU: TDataSurface absolute Surface;
-  LA: TSurfaceDesc absolute LSD;
-  G: TRect absolute GR; Left, Top, Bottom: Integer;
-begin { Absolute views preserve frame slots and the separate GR coordinate reads. }
+  LA: TSurfaceDesc absolute GrabSurface;
+  G: TRect absolute GrabRectangle; Left, Top, Bottom: Integer;
+begin { Absolute views preserve frame slots and the separate GrabRectangle coordinate reads. }
   Result := True;
   try
     Surface := nil;
@@ -4572,43 +4572,43 @@ begin { Absolute views preserve frame slots and the separate GR coordinate reads
       if SD.BitCount <> 16 then
       begin
         Surface := TDataSurface.Create(R^.Right - R^.Left, R^.Bottom - R^.Top, pfRGB565, nil);
-        GR.Left := 0;
-        GR.Top := 0;
-        GR.Right := Surface.GetWidth;
-        GR.Bottom := Surface.GetHeight;
-        Surface.Lock(LSD);
-        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, LSD, 0, 0) <> 0 then
+        GrabRectangle.Left := 0;
+        GrabRectangle.Top := 0;
+        GrabRectangle.Right := Surface.GetWidth;
+        GrabRectangle.Bottom := Surface.GetHeight;
+        Surface.Lock(GrabSurface);
+        if RemapSurfacePart(SD, R^.Left, R^.Top, Surface.GetWidth, Surface.GetHeight, GrabSurface, 0, 0) <> 0 then
           raise Exception.Create('Invalid PixelFormat');
         FTransparentColor := RemapPixelInfo(GrabInfo.TransparentPixel, SD.PixelFormatID,
-          SD.Palette, LSD.PixelFormatID, nil);
+          SD.Palette, GrabSurface.PixelFormatID, nil);
       end
       else
       begin
-        LSD := SD;
-        GR := R^;
+        GrabSurface := SD;
+        GrabRectangle := R^;
         FTransparentColor := GrabInfo.TransparentPixel;
       end;
       Clear;
       FDataLoaded := True;
-      FDataWidth := GR.Right - G.Left;
-      FDataHeight := GR.Bottom - G.Top;
+      FDataWidth := GrabRectangle.Right - G.Left;
+      FDataHeight := GrabRectangle.Bottom - G.Top;
       FWidth := FDataWidth;
       FHeight := FDataHeight;
       FFileName := ExtractFileName(GrabInfo.FileName);
       FFileIndex := GrabInfo.FileIndex;
-      FStoredPixelFormatID := LSD.PixelFormatID;
+      FStoredPixelFormatID := GrabSurface.PixelFormatID;
       FPixelFormatID := FStoredPixelFormatID;
       FColorKey := FTransparentColor;
-      MR := MinimizeTransparentRect(LSD, @GR, FTransparentColor);
-      Left := MR.Left; FSpriteX := Left - G.Left;
-      Top := MR.Top; FSpriteY := Top - G.Top;
-      FSpriteWidth := MR.Right - Left;
-      Bottom := MR.Bottom; FSpriteHeight := Bottom - Top;
+      OpaqueRectangle := MinimizeTransparentRect(GrabSurface, @GrabRectangle, FTransparentColor);
+      Left := OpaqueRectangle.Left; FSpriteX := Left - G.Left;
+      Top := OpaqueRectangle.Top; FSpriteY := Top - G.Top;
+      FSpriteWidth := OpaqueRectangle.Right - Left;
+      Bottom := OpaqueRectangle.Bottom; FSpriteHeight := Bottom - Top;
       FDataSize := FSpriteWidth * FSpriteHeight * 2;
       AllocateDiscardableImageData(FSpriteWidth, FSpriteHeight);
       for Y := Top to Bottom - 1 do
-        Move(Pointer(LSD.Pitch * Y + Integer(LSD.Data) + MR.Left * 2)^,
-          Pointer((Y - MR.Top) * FPitch + Integer(FData))^, FSpriteWidth * 2);
+        Move(Pointer(GrabSurface.Pitch * Y + Integer(GrabSurface.Data) + OpaqueRectangle.Left * 2)^,
+          Pointer((Y - OpaqueRectangle.Top) * FPitch + Integer(FData))^, FSpriteWidth * 2);
     finally
       if Surface <> nil then Surface.Destroy;
     end;
@@ -6099,7 +6099,7 @@ end;
 function UpdateImage(ImageLibrary: TCustomImageLibrary; Image: TLibraryImage): Integer;
 var
   I, J: Integer;
-  Sub, NewImage: TLibraryImage;
+  SubImage, NewImage: TLibraryImage;
 begin
   Result := 0;
   if Image <> nil then
@@ -6107,13 +6107,13 @@ begin
       if not ImageLibrary.IsReference(I) then
         for J := 0 to ImageLibrary.GetSubCount(I) - 1 do
         begin
-          Sub := ImageLibrary.GetSub(I, J);
-          if (Sub <> nil) and (CompareText(Sub.FFileName, Image.FFileName) = 0) and
-            (Sub.FFileIndex = Image.FFileIndex) then
+          SubImage := ImageLibrary.GetSub(I, J);
+          if (SubImage <> nil) and (CompareText(SubImage.FFileName, Image.FFileName) = 0) and
+            (SubImage.FFileIndex = Image.FFileIndex) then
           begin
             NewImage := Image.Copy;
-            NewImage.Xshift := Sub.Xshift;
-            NewImage.Yshift := Sub.Yshift;
+            NewImage.Xshift := SubImage.Xshift;
+            NewImage.Yshift := SubImage.Yshift;
             ImageLibrary.SetSubImage(I, J, NewImage);
             Inc(Result);
           end;
@@ -6996,17 +6996,17 @@ end;
 
 procedure TPaletteManager.LoadFromStream(Stream: TStream);
 var
-  I, N: Integer;
-  P: TLibraryImagePalette;
+  I, Count: Integer;
+  Palette: TLibraryImagePalette;
 begin
   Clear;
-  Stream.Read(N, 4);
-  for I := 0 to N - 1 do
+  Stream.Read(Count, 4);
+  for I := 0 to Count - 1 do
   begin
-    P := TLibraryImagePalette.Create;
-    P.LoadFromStream(Stream);
-    FPalettes.Add(P);
-    P.FIndex := I;
+    Palette := TLibraryImagePalette.Create;
+    Palette.LoadFromStream(Stream);
+    FPalettes.Add(Palette);
+    Palette.FIndex := I;
   end;
 end;
 
@@ -7036,7 +7036,7 @@ function TPaletteManager.RegisterPalette(Palette: TGFXEPalette): TLibraryImagePa
 var
   I: Integer;
   Found: Boolean;
-  P: TLibraryImagePalette;
+  NewPalette: TLibraryImagePalette;
 begin
   I := FPalettes.Count;
   Found := False;
@@ -7047,12 +7047,12 @@ begin
   end;
   if not Found then
   begin
-    P := TLibraryImagePalette.Create;
-    P.FPalette.Assign(Palette);
-    P.FIndex := FPalettes.Count;
-    P.FRefCount := 1;
-    FPalettes.Add(P);
-    Result := P;
+    NewPalette := TLibraryImagePalette.Create;
+    NewPalette.FPalette.Assign(Palette);
+    NewPalette.FIndex := FPalettes.Count;
+    NewPalette.FRefCount := 1;
+    FPalettes.Add(NewPalette);
+    Result := NewPalette;
   end
   else
   begin
@@ -7063,15 +7063,15 @@ end;
 
 procedure TPaletteManager.UnregisterPalette(Index: Integer);
 var
-  P: TLibraryImagePalette;
+  Palette: TLibraryImagePalette;
 begin
-  P := FPalettes[Index];
-  Dec(P.FRefCount);
-  if P.FRefCount <= 0 then
+  Palette := FPalettes[Index];
+  Dec(Palette.FRefCount);
+  if Palette.FRefCount <= 0 then
   begin
     FPalettes.Delete(Index);
     UpdateIndices;
-    P.Free;
+    Palette.Free;
   end;
 end;
 
@@ -7184,13 +7184,13 @@ end;
 
 procedure TImage08.RegisterPalette;
 var
-  Old: TLibraryImagePalette;
+  PreviousPalette: TLibraryImagePalette;
 begin
   if FOwnPalette and (FImagePalette <> nil) and (FOwner <> nil) then
   begin
-    Old := FImagePalette;
+    PreviousPalette := FImagePalette;
     FImagePalette := FOwner.FPaletteManager.RegisterPalette(FImagePalette.FPalette);
-    Old.Free;
+    PreviousPalette.Free;
     FRemapPalette := FImagePalette.FPalette;
     FOwnPalette := False;
   end;
@@ -7198,14 +7198,14 @@ end;
 
 procedure TImage08.UnregisterPalette;
 var
-  P: TLibraryImagePalette;
+  Palette: TLibraryImagePalette;
 begin
   if not FOwnPalette and (FImagePalette <> nil) then
   begin
-    P := TLibraryImagePalette.Create;
-    P.Assign(FImagePalette);
+    Palette := TLibraryImagePalette.Create;
+    Palette.Assign(FImagePalette);
     FOwner.FPaletteManager.UnregisterPalette(FImagePalette.FIndex);
-    FImagePalette := P;
+    FImagePalette := Palette;
     FRemapPalette := FImagePalette.FPalette;
     FOwnPalette := True;
   end;
@@ -7232,12 +7232,12 @@ end;
 
 function TImage08.RemapToPixelFormat(PixelFormatID: Integer): HResult;
 var
-  P: TGFXEPalette;
+  Palette: TGFXEPalette;
 begin
-  P := FImagePalette.RemapPalette(PixelFormatID);
-  if P <> nil then
+  Palette := FImagePalette.RemapPalette(PixelFormatID);
+  if Palette <> nil then
   begin
-    FRemapPalette := P;
+    FRemapPalette := Palette;
     Result := GFXE_OK;
   end
   else
@@ -7705,7 +7705,7 @@ var
   Temp: TObject;
   Line: Integer;
   MinRect: TRect;
-  X, Y, B, Left, Top, Bottom: Integer;
+  X, Y, EncodedByte, Left, Top, Bottom: Integer;
 begin
   if SD.BitCount = 8 then
   begin
@@ -7738,11 +7738,11 @@ begin
           StartLine;
           for X := MinRect.Left to MinRect.Right - 1 do
           begin
-            B := PByte(Line + X)^;
-            if B <> FTransparentColor then
+            EncodedByte := PByte(Line + X)^;
+            if EncodedByte <> FTransparentColor then
             begin
               FlushTransparent;
-              AddByte(B);
+              AddByte(EncodedByte);
             end
             else
               Inc(Count);
@@ -8224,12 +8224,12 @@ end;
 
 procedure TILManagerList.LoadFromStream(Stream: TStream);
 var
-  I, N: Integer;
+  I, Count: Integer;
   Name: string;
   IL: TCustomImageLibrary;
 begin
-  Stream.Read(N, 4);
-  for I := 0 to N - 1 do
+  Stream.Read(Count, 4);
+  for I := 0 to Count - 1 do
   begin
     ReadStringFromStream(Name, Stream);
     IL := TImageLibrary.Create(nil);
@@ -8617,7 +8617,7 @@ procedure TImageSequence.GetDimensions(var R: TRect);
 var
   I: Integer;
   Image: TLibraryImage;
-  IR: TRect;
+  ImageDimensions: TRect;
 begin
   R.Left := 0;
   R.Right := 0;
@@ -8632,8 +8632,8 @@ begin
           Image := FImageLibrary.GetSafe(FFrameTable[I]);
           if Image <> nil then
           begin
-            Image.GetVisualDimensions(IR);
-            UnionRect(R, R, IR);
+            Image.GetVisualDimensions(ImageDimensions);
+            UnionRect(R, R, ImageDimensions);
           end;
         end;
       smUp, smUpDown, smRandom:
@@ -8642,8 +8642,8 @@ begin
           Image := FImageLibrary.GetSafe(I);
           if Image <> nil then
           begin
-            Image.GetVisualDimensions(IR);
-            UnionRect(R, R, IR);
+            Image.GetVisualDimensions(ImageDimensions);
+            UnionRect(R, R, ImageDimensions);
           end;
         end;
       smNone:
@@ -9071,19 +9071,19 @@ end;
 { Original bug: a Sequence that is not in the chain runs past its end (nil dereference). }
 function TImageSequenceList.IndexOfSub(Index: Integer; Sequence: TImageSequence): Integer;
 var
-  S: TImageSequence;
+  CurrentSequence: TImageSequence;
 begin
   Result := 0;
   if Index < Count then
-    S := List^[Index]
+    CurrentSequence := List^[Index]
   else
-    S := nil;
-  while S <> Sequence do
+    CurrentSequence := nil;
+  while CurrentSequence <> Sequence do
   begin
-    S := S.FNext;
+    CurrentSequence := CurrentSequence.FNext;
     Inc(Result);
   end;
-  if S = nil then Result := -1;
+  if CurrentSequence = nil then Result := -1;
 end;
 
 function TImageSequenceList.GetSubImageSequence(Index, SubIndex: Integer): TImageSequence;
@@ -9106,31 +9106,31 @@ end;
   only detected after the first link, not at the head of the chain. }
 procedure TImageSequenceList.Add(Index: Integer; Sequence: TImageSequence);
 var
-  S, Prev: TImageSequence;
+  CurrentSequence, Prev: TImageSequence;
 begin
   if Index < Count then
-    S := List^[Index]
+    CurrentSequence := List^[Index]
   else
-    S := nil;
-  if S <> nil then
+    CurrentSequence := nil;
+  if CurrentSequence <> nil then
   begin
     Prev := nil;
-    while (S <> nil) and (S.FLayer < Sequence.FLayer) do
+    while (CurrentSequence <> nil) and (CurrentSequence.FLayer < Sequence.FLayer) do
     begin
-      Prev := S;
-      S := S.FNext;
+      Prev := CurrentSequence;
+      CurrentSequence := CurrentSequence.FNext;
     end;
     if Prev <> nil then
     begin
-      if (S <> nil) and (Sequence.FLayer = S.FLayer) then
+      if (CurrentSequence <> nil) and (Sequence.FLayer = CurrentSequence.FLayer) then
         raise Exception.Create('Layer does already exist');
       Prev.FNext := Sequence;
-      Sequence.FNext := S;
+      Sequence.FNext := CurrentSequence;
     end
     else
     begin
       List^[Index] := Sequence;
-      Sequence.FNext := S;
+      Sequence.FNext := CurrentSequence;
     end;
   end
   else
@@ -9140,24 +9140,24 @@ end;
 { Takes Sequence out of the chain of Index (it is not freed) }
 procedure TImageSequenceList.Delete(Index: Integer; Sequence: TImageSequence);
 var
-  S, Prev: TImageSequence;
+  CurrentSequence, Prev: TImageSequence;
 begin
   if Index < Count then
   begin
     Prev := nil;
-    S := List^[Index];
-    while (S <> nil) and (S <> Sequence) do
+    CurrentSequence := List^[Index];
+    while (CurrentSequence <> nil) and (CurrentSequence <> Sequence) do
     begin
-      Prev := S;
-      S := S.FNext;
+      Prev := CurrentSequence;
+      CurrentSequence := CurrentSequence.FNext;
     end;
-    if (S <> nil) and (S = Sequence) then
+    if (CurrentSequence <> nil) and (CurrentSequence = Sequence) then
     begin
       if Prev <> nil then
-        Prev.FNext := S.FNext
+        Prev.FNext := CurrentSequence.FNext
       else
-        List^[Index] := S.FNext;
-      S.FNext := nil;
+        List^[Index] := CurrentSequence.FNext;
+      CurrentSequence.FNext := nil;
     end;
   end;
 end;
@@ -9243,7 +9243,7 @@ end;
 procedure TImageSequenceList.GetDimensions(Index: Integer; var R: TRect);
 var
   Sequence: TImageSequence;
-  SR: TRect;
+  SequenceDimensions: TRect;
 begin
   R.Left := 0;
   R.Right := 0;
@@ -9254,8 +9254,8 @@ begin
     Sequence := List^[Index];
     while Sequence <> nil do
     begin
-      Sequence.GetDimensions(SR);
-      UnionRect(R, R, SR);
+      Sequence.GetDimensions(SequenceDimensions);
+      UnionRect(R, R, SequenceDimensions);
       Sequence := Sequence.FNext;
     end;
   end;
@@ -9289,7 +9289,7 @@ end;
 function TImageSequenceList.GetFramesCount(Index: Integer): Integer;
 var
   Sequence: TImageSequence;
-  N: Integer;
+  SequenceFrameCount: Integer;
 begin
   Result := 0;
   if Index < Count then
@@ -9297,8 +9297,8 @@ begin
     Sequence := List^[Index];
     while Sequence <> nil do
     begin
-      N := Sequence.GetTotalSequenceFrames;
-      if N > Result then Result := N;
+      SequenceFrameCount := Sequence.GetTotalSequenceFrames;
+      if SequenceFrameCount > Result then Result := SequenceFrameCount;
       Sequence := Sequence.FNext;
     end;
   end;
@@ -9520,7 +9520,7 @@ begin
   FCount := NewCount;
 end;
 
-procedure FrameTableQuickSort(SortList: PFrameTable; L, R: Integer;
+procedure FrameTableQuickSort(SortList: PFrameTable; L, Last: Integer;
   SCompare: TFrameTableSortCompare);
 var
   I, J: Integer;
@@ -9528,8 +9528,8 @@ var
 begin
   repeat
     I := L;
-    J := R;
-    P := SortList^[(L + R) shr 1];
+    J := Last;
+    P := SortList^[(L + Last) shr 1];
     repeat
       while SCompare(SortList^[I], P) < 0 do Inc(I);
       while SCompare(SortList^[J], P) > 0 do Dec(J);
@@ -9544,7 +9544,7 @@ begin
     until I > J;
     if L < J then FrameTableQuickSort(SortList, L, J, SCompare);
     L := I;
-  until I >= R;
+  until I >= Last;
 end;
 
 procedure TFrameTableList.Sort(Compare: TFrameTableSortCompare);
@@ -9561,14 +9561,14 @@ end;
 
 procedure TFrameTableList.LoadFromStream(Stream: TStream);
 var
-  N: Integer;
+  Count: Integer;
 begin
   Clear;
   Stream.Read(FDefaultValue, 4);
-  Stream.Read(N, 4);
-  SetCapacity(N);
-  Stream.Read(FList^, N * SizeOf(Integer));
-  FCount := N;
+  Stream.Read(Count, 4);
+  SetCapacity(Count);
+  Stream.Read(FList^, Count * SizeOf(Integer));
+  FCount := Count;
 end;
 
 procedure TFrameTableList.SaveToStream(Stream: TStream);
@@ -9592,7 +9592,7 @@ end;
   is 0 }
 procedure TFrameTableList.SetItemString(Value: string);
 var
-  I, N: Integer;
+  I, ImageIndex: Integer;
   S: string;
 begin
   for I := Length(Value) downto 1 do
@@ -9612,10 +9612,10 @@ begin
       Value := '';
     end;
     if S <> '' then
-      N := StrToInt(S)
+      ImageIndex := StrToInt(S)
     else
-      N := 0;
-    Add(N);
+      ImageIndex := 0;
+    Add(ImageIndex);
     I := Pos(',', Value);
   end;
 end;
@@ -9917,16 +9917,16 @@ end;
 
 function TCustomImageLibrary.ImageExist(Index: Integer): Boolean;
 var
-  R: Integer;
+  Reference: Integer;
 begin
   if (Index < FCount) and (Index >= 0) then
   begin
     Result := FImages^[Index].Image <> nil;
     if not Result then
     begin
-      R := FImages^[Index].Reference;
-      if (R >= 0) and (R < FCount) then
-        Result := FImages^[R].Image <> nil
+      Reference := FImages^[Index].Reference;
+      if (Reference >= 0) and (Reference < FCount) then
+        Result := FImages^[Reference].Image <> nil
       else
         Result := False;
     end;
@@ -10362,24 +10362,24 @@ end;
 
 procedure TCustomImageLibrary.SetSubImage(Index, SubIndex: Integer; Image: TLibraryImage);
 var
-  Old: TLibraryImage;
+  PreviousImage: TLibraryImage;
   Node: TImageNode;
 begin
   if Index < FCount then
   begin
-    Old := FImages^[Index].Image;
+    PreviousImage := FImages^[Index].Image;
   end
   else
-    Old := nil;
-  if Old <> nil then
+    PreviousImage := nil;
+  if PreviousImage <> nil then
   begin
-    if Old.ClassID = $100 then
+    if PreviousImage.ClassID = $100 then
     begin
-      Node := TImageNode(Old);
+      Node := TImageNode(PreviousImage);
       if (SubIndex >= 0) and (SubIndex < Node.FCount) then
       begin
-        Old := Node.FImages^[SubIndex];
-        if Old <> nil then Old.Destroy;
+        PreviousImage := Node.FImages^[SubIndex];
+        if PreviousImage <> nil then PreviousImage.Destroy;
         Node.FImages^[SubIndex] := Image;
         Image.SetOwner(Self);
         SetModified(True);
@@ -10394,7 +10394,7 @@ begin
     else if SubIndex <> 0 then
     begin
       Node := TImageNode.Create(Self);
-      Node.Add(Old);
+      Node.Add(PreviousImage);
       Node.Add(Image);
       FImages^[Index].Image := Node;
       Image.SetOwner(Self);
@@ -10436,19 +10436,19 @@ end;
 
 function TCustomImageLibrary.RemoveSub(Index: Integer; Image: TLibraryImage): Integer;
 var
-  Old: TLibraryImage; Node: TImageNode;
+  StoredImage: TLibraryImage; Node: TImageNode;
 begin
-  Old := FImages^[Index].Image;
-  if Old <> nil then
+  StoredImage := FImages^[Index].Image;
+  if StoredImage <> nil then
   begin
-    if Old.ClassID = $100 then
+    if StoredImage.ClassID = $100 then
     begin
-      Node := TImageNode(Old); Result := Node.IndexOf(Image);
+      Node := TImageNode(StoredImage); Result := Node.IndexOf(Image);
       if Result <> -1 then DeleteSub(Index, Result);
     end
-    else if Old = Image then
+    else if StoredImage = Image then
     begin
-      Old.Free;
+      StoredImage.Free;
       FImages^[Index].Image := nil;
       SetModified(True);
       Result := 0;
@@ -10462,14 +10462,14 @@ end;
 
 function TCustomImageLibrary.IndexOfSub(Index: Integer; Image: TLibraryImage): Integer;
 var
-  Old: TLibraryImage;
+  StoredImage: TLibraryImage;
 begin
-  Old := FImages^[Index].Image;
-  if Old <> nil then
+  StoredImage := FImages^[Index].Image;
+  if StoredImage <> nil then
   begin
-    if Old.ClassID = $100 then
-      Result := TImageNode(Old).IndexOf(Image)
-    else if Old = Image then
+    if StoredImage.ClassID = $100 then
+      Result := TImageNode(StoredImage).IndexOf(Image)
+    else if StoredImage = Image then
       Result := 0
     else
       Result := -1;
@@ -10480,22 +10480,22 @@ end;
 
 procedure TCustomImageLibrary.InsertSub(Index, SubIndex: Integer; Image: TLibraryImage);
 var
-  Old: TLibraryImage;
+  StoredImage: TLibraryImage;
   Node: TImageNode;
 begin
-  Old := FImages^[Index].Image;
-  if Old <> nil then
+  StoredImage := FImages^[Index].Image;
+  if StoredImage <> nil then
   begin
-    if Old.ClassID = $100 then
+    if StoredImage.ClassID = $100 then
     begin
-      TImageNode(Old).Insert(SubIndex, Image);
+      TImageNode(StoredImage).Insert(SubIndex, Image);
       Image.SetOwner(Self);
       SetModified(True);
     end
     else
     begin
       Node := TImageNode.Create(Self);
-      Node.Add(Old);
+      Node.Add(StoredImage);
       FImages^[Index].Image := Node;
       Node.Insert(SubIndex, Image);
       Image.SetOwner(Self);
@@ -10508,22 +10508,22 @@ end;
 
 procedure TCustomImageLibrary.AddSub(Index: Integer; Image: TLibraryImage);
 var
-  Old: TLibraryImage;
+  StoredImage: TLibraryImage;
   Node: TImageNode;
 begin
-  Old := FImages^[Index].Image;
-  if Old <> nil then
+  StoredImage := FImages^[Index].Image;
+  if StoredImage <> nil then
   begin
-    if Old.ClassID = $100 then
+    if StoredImage.ClassID = $100 then
     begin
-      TImageNode(Old).Add(Image);
+      TImageNode(StoredImage).Add(Image);
       Image.SetOwner(Self);
       SetModified(True);
     end
     else
     begin
       Node := TImageNode.Create(Self);
-      Node.Add(Old);
+      Node.Add(StoredImage);
       FImages^[Index].Image := Node;
       Image.SetOwner(Self);
       SetModified(True);

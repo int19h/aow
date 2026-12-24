@@ -607,9 +607,9 @@ begin
   end;
 end;
 
-procedure THeroPowerSource.GetLocation(var A1, A2, A3: Shortint);
+procedure THeroPowerSource.GetLocation(var X, Y, L: Shortint);
 begin
-  FHero.GetLocation(A1, A2, A3);
+  FHero.GetLocation(X, Y, L);
 end;
 
 constructor THero.Create(AOwner: Engine.TECustomNode);
@@ -1341,11 +1341,11 @@ begin
   end;
 end;
 
-procedure THero.SetAbSet(A1: Integer; A2: Byte);
-begin inherited SetAbSet(A1, A2); end;
+procedure THero.SetAbSet(Index: Integer; Value: Byte);
+begin inherited SetAbSet(Index, Value); end;
 
-function THero.GetAbSet(A1: Integer): Boolean;
-begin Result := inherited GetAbSet(A1); end;
+function THero.GetAbSet(Index: Integer): Boolean;
+begin Result := inherited GetAbSet(Index); end;
 
 function THero.GetUnitAbilityEnabled(AbilityID: Integer): Boolean;
 begin Result := inherited GetAbilityEnabled(AbilityID); end;

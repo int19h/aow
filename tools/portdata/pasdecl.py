@@ -292,9 +292,8 @@ class Model:
         full = [t for t in lst if not getattr(t, 'forward', False)]
         lst = full or lst
         def rank(t):
-            mt = 1 if 'matchtest' in (t.file or '').lower() or '/hosts/' in rel(t.file or '').lower() else 0
             imp = 1 if '/imports/' in rel(t.file or '').lower() else 0
-            return (mt, imp, rel(t.file or ''), t.line or 0)
+            return (imp, rel(t.file or ''), t.line or 0)
         return sorted(lst, key=rank)[0]
 
     def resolve(s, t, unit=None, depth=0):

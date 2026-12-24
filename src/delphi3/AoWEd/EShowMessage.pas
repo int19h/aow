@@ -1,7 +1,7 @@
 unit EShowMessage;
 
-{ Draft declarations of EShowMessage, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ EShowMessage, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json.
   TShowMessageEditForm edits the inherited $20C map object. }
 
 interface
@@ -40,7 +40,7 @@ class function TShowMessageEditor.EditorClassID: Integer;
 begin Result := $2054D; end;
 
 class procedure TShowMessageEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TShowMessageEditForm.vmt90(Obj, Done); end;
+begin TShowMessageEditForm.CreateForm(Obj, Done); end;
 
 class procedure TShowMessageEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

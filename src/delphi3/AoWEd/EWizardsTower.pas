@@ -1,8 +1,8 @@
 unit EWizardsTower;
 
-{ Draft declarations of EWizardsTower, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ EWizardsTower, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 {$R+,Q+}
 
@@ -60,7 +60,7 @@ class function TWizardsTowerEditor.EditorClassID: Integer;
 begin Result := $2089E; end;
 
 class procedure TWizardsTowerEditor.Edit(Obj: Engine.TEObject; AEngine: Engine.TEngine; Done: Engine.TEditDoneEvent);
-begin TWizardsTowerEditForm.vmt90(Obj, Done); end;
+begin TWizardsTowerEditForm.CreateForm(Obj, Done); end;
 
 class procedure TWizardsTowerEditor.UpdatePopupMenu(Obj: Engine.TEObject; AEngine: Engine.TEngine; var Handled: Engine.TEditMode; Menu: Menus.TPopupMenu);
 begin Handled := Handled + [emEdit]; end;

@@ -1,7 +1,7 @@
 unit Crops;
 
-{ Crops of AoWEPACK.dpl: recovered bodies and original instance layouts.
-  Remaining inherited declaration constraints are documented at local ABI adapters. }
+{ Crops of AoWEPACK.dpl: recovered bodies and original instance layouts. }
+
 
 interface
 
@@ -37,17 +37,17 @@ type THashFit = record end;
     function GetIncome: Integer; override;
     function CanPlaceCrop(Field: TMapField): Boolean; virtual;
     function CropsEnabled: Boolean; virtual;
-    procedure RegrowCrops; virtual;  { +22C draft }
+    procedure RegrowCrops; virtual;  { +22C }
     procedure UpdateIncome; virtual;
-    procedure UpdateCrops; virtual;  { +234 draft }
+    procedure UpdateCrops; virtual;  { +234 }
     function GetRace: Shortint; virtual;
-    procedure CropsChanged; virtual;  { +23C draft }
+    procedure CropsChanged; virtual;  { +23C }
     procedure CropTrampled(Player: Shortint); virtual;
-    procedure SetIncome(A1: Byte);  { draft }
+    procedure SetIncome(Income: Byte);
     procedure UpdateCropSettings;
     function GetCropCount: Integer;
-    procedure SetCropCount(A1: Integer);
-    procedure LinkToCrops;  { draft }
+    procedure SetCropCount(CropCount: Integer);
+    procedure LinkToCrops;
   private FHashFit_h5KZQKNQM: THashFit; public property HashFit: THashFit read FHashFit_h5KZQKNQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TPlayerCropStructureResource (instance size 120, VMT 557A58FC): +$74 FCropLocations. }
@@ -76,9 +76,9 @@ type THashFit = record end;
     function CanPlace(MapContainer: HSEngine.TMapContainer; Xhx, Yhx, Lhx: ShortInt): Boolean; override;
     function GetTerrainTypeImage(TerrainType: Integer): Integer; override;
     procedure SetCropOwner(Value: TPlayerCropStructure);
-    procedure UpdateSettings;  { draft }
+    procedure UpdateSettings;
     procedure EndTurn(Player: Shortint);
-    procedure LinkToCropOwner;  { draft }
+    procedure LinkToCropOwner;
   private FHashFit_h2YWUWSWZ: THashFit; public property HashFit: THashFit read FHashFit_h2YWUWSWZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TCropResource (instance size 68, VMT 557A5BB0) }
@@ -295,12 +295,12 @@ begin
   end;
 end;
 
-procedure TPlayerCropStructure.SetIncome(A1: Byte);
+procedure TPlayerCropStructure.SetIncome(Income: Byte);
 var Player: Shortint;
 begin
-  with TPlayerCropStructure(Self) do if (A1 <> FIncome) and (moActivated in FStatus) then
+  with TPlayerCropStructure(Self) do if (Income <> FIncome) and (moActivated in FStatus) then
   begin
-    FIncome := A1;
+    FIncome := Income;
     Player := FPlayer;
     if Player <> -1 then
       TPlayerList(AoWE.AoWHSMap.FPlayers).GetPlayers(Player).UpdateIncome;
@@ -456,7 +456,7 @@ begin
   else Result := False;
 end;
 
-procedure TPlayerCropStructure.SetCropCount(A1: Integer);
+procedure TPlayerCropStructure.SetCropCount(CropCount: Integer);
 var
   MapLevel: TMapLevel;
   I: Integer;
@@ -489,11 +489,11 @@ begin
       end
       else Locations.Delete(I);
     end;
-    if Crops.Count < A1 then
+    if Crops.Count < CropCount then
     begin
       Resource := TCropResource(FResource.Engine.HSSet.MapObjectResourceList.FindChild($2036B));
       if Resource <> nil then
-        while (Crops.Count <> A1) and (Locations.Count <> 0) do
+        while (Crops.Count <> CropCount) and (Locations.Count <> 0) do
         begin
           I := AoWE.AoWHSMap.Random(Locations.Count);
           CenterHNtoHX(FXhx, FYhx, Locations.List^[I], X, Y);
@@ -506,8 +506,8 @@ begin
           Locations.Delete(I);
         end;
     end
-    else if Crops.Count > A1 then
-      while (Crops.Count <> A1) and (Crops.Count <> 0) do
+    else if Crops.Count > CropCount then
+      while (Crops.Count <> CropCount) and (Crops.Count <> 0) do
       begin
         I := AoWE.AoWHSMap.Random(Crops.Count);
         TCrop(Crops.Items[I]).Destroy;

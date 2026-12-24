@@ -1348,7 +1348,7 @@ type
   and row) and the two diagonal axes (H, V). }
 
 function dHXtoRad(X1, Y1, X2, Y2: Integer): Integer;
-function ConnectingHX(X1, Y1, X2, Y2: Integer): Boolean;
+function ConnectingHX(X1, Y1, OtherX, OtherY: Integer): Boolean;
 function HXtoRad(Xhx, Yhx: Integer): Integer;
 function HXtoV(Xhx, Yhx: Integer): Integer;
 function HXtoH(Xhx, Yhx: Integer): Integer;
@@ -3878,16 +3878,16 @@ begin
   end;
 end;
 
-function ConnectingHX(X1, Y1, X2, Y2: Integer): Boolean;
+function ConnectingHX(X1, Y1, OtherX, OtherY: Integer): Boolean;
 begin
-  if X1 = X2 then
-    Result := (Y1 = Y2 + 1) or (Y1 = Y2 - 1)
-  else if (X1 = X2 - 1) or (X1 = X2 + 1) then
+  if X1 = OtherX then
+    Result := (Y1 = OtherY + 1) or (Y1 = OtherY - 1)
+  else if (X1 = OtherX - 1) or (X1 = OtherX + 1) then
   begin
     if not Odd(X1) then
-      Result := (Y1 = Y2) or (Y1 = Y2 + 1)
+      Result := (Y1 = OtherY) or (Y1 = OtherY + 1)
     else
-      Result := (Y1 = Y2) or (Y1 = Y2 - 1);
+      Result := (Y1 = OtherY) or (Y1 = OtherY - 1);
   end
   else
     Result := False;

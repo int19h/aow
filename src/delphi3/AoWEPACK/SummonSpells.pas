@@ -33,7 +33,7 @@ type THashFit = record end;
     procedure ReadWrite(Stream: Engine.TEStorageStream); override;
     constructor Create(AOwner: Engine.TECustomNode); override;
     class function ClassID: Integer; override;
-    function Process(A1: TAbstractUnit; A2: Integer): Boolean; override;
+    function Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean; override;
   private FHashFit_h03OVVYWN: THashFit; public property HashFit: THashFit read FHashFit_h03OVVYWN; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSummonSpell (instance size 60, VMT 557E3004): $34 FAIBasePriority, $38 FUnitIndices. }
@@ -45,12 +45,12 @@ type THashFit = record end;
     function GetDispelResistance(AUnit: TAbstractUnit): Integer;
     function GetAIUpkeepPriority: Integer;
     procedure SetupSummonSpellTE(Event: TSummonSpellTE); virtual; { +09C }
-    procedure AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList); override;
-    function AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean; override;
+    procedure AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList); override;
+    function AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     destructor Destroy; override;
-    function Activate(A1: TAbstractUnit): Boolean; override;
+    function Activate(Source: TAbstractUnit): Boolean; override;
     property DispelResistance[AUnit: TAbstractUnit]: Integer read GetDispelResistance;
   end;
 
@@ -169,7 +169,7 @@ begin
   Stream.rwStreamProc($1E, FUnitIndices.LoadFromStream, FUnitIndices.SaveToStream);
 end;
 
-function TSummonSpellTE.Process(A1: TAbstractUnit; A2: Integer): Boolean;
+function TSummonSpellTE.Process(Source: TAbstractUnit; ExecuteCount: Integer): Boolean;
 var
   Done: Boolean;
   X, Y, L: Shortint;
@@ -180,14 +180,14 @@ var
   Group: TAIGroup;
   Anim: TImageSequenceAnimation;
 begin
-  inherited Process(A1, A2);
+  inherited Process(Source, ExecuteCount);
   Done := False;
-  A1.GetLocation(X, Y, L);
+  Source.GetLocation(X, Y, L);
   for I := 0 to FUnitIndices.Count - 1 do
   begin
     U := TUnit.Create(nil);
     U.SetUnitResource(AoWE.AoWHSSet.FUnitResources.UnitResource[FUnitIndices[I]]);
-    Army := U.Place(X, Y, L, A1.FPlayer, [pmScanArea]);
+    Army := U.Place(X, Y, L, Source.FPlayer, [pmScanArea]);
     if Army <> nil then
       if dHXtoRad(X, Y, Army.GetXhx, Army.GetYhx) <= 2 then
       begin
@@ -195,9 +195,9 @@ begin
         begin
           Enchantment := TUnitEnchantmentAbilityData(U.GetAbilityData(155)).FEnchantment;
           Enchantment.SetUpkeep(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FManaUpkeep);
-          Enchantment.SetSource(A1.FPlayer);
+          Enchantment.SetSource(Source.FPlayer);
           Enchantment.FDispelResistance := TSummonSpell(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID)).GetDispelResistance(U);
-          Group := A1.FGroup;
+          Group := Source.FGroup;
           if Group <> nil then Group.AddUnit(U);
         end;
         Done := True;
@@ -207,8 +207,8 @@ begin
   end;
   if Done then
   begin
-    if A1.FPlayer = AoWHSMap.FSeatedPlayer then AoWHSMap.MakeVisible(X, Y, L, 3);
-    AoWHSMap.ValidateObservation(A1.FPlayer, X, Y, L, 0);
+    if Source.FPlayer = AoWHSMap.FSeatedPlayer then AoWHSMap.MakeVisible(X, Y, L, 3);
+    AoWHSMap.ValidateObservation(Source.FPlayer, X, Y, L, 0);
     if AoWHSMap.Visible(X, Y, L, 0) then
     begin
       if AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0] <> nil then
@@ -217,13 +217,13 @@ begin
         Anim.SetImageSequence(AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastImages.ImageSequences[0]);
         AoWHSMap.PlaceHX(Anim, X, Y, L);
       end;
-      if (A1.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, L, 0) then
+      if (Source.FPlayer = AoWHSMap.FSeatedPlayer) or AoWHSMap.Watching(X, Y, L, 0) then
         AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FCastSounds.Play(0);
     end;
-    AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(A1,
+    AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).CastingDone(Source,
       AoWE.AoWHSSet.FSpellControl.GetSpell(FEventSpellID).FBaseManaCost);
   end
-  else if A1.FPlayer = AoWHSMap.FSeatedPlayer then
+  else if Source.FPlayer = AoWHSMap.FSeatedPlayer then
     AoWHSMap.ShowMessage(TranslateRStr(AoWE.NoSummonLocationFoundRStr));
   Result := False;
 end;
@@ -253,17 +253,17 @@ begin
   Event.FUnitIndices.Add(FUnitIndices[Random(FUnitIndices.Count)]);
 end;
 
-function TSummonSpell.Activate(A1: TAbstractUnit): Boolean;
+function TSummonSpell.Activate(Source: TAbstractUnit): Boolean;
 var
   Event: TSummonSpellTE;
   Reason: string;
 begin
-  if CanActivate(A1, Reason) then
+  if CanActivate(Source, Reason) then
   begin
     Event := TSummonSpellTE.Create(nil);
-    Event.Initialize(FSpellID, A1.FPlayer, A1.FUnitID, FBaseManaCost);
+    Event.Initialize(FSpellID, Source.FPlayer, Source.FUnitID, FBaseManaCost);
     SetupSummonSpellTE(Event);
-    AoWE.AoWHSMap.FTokenManager.GetTokenControl(A1.FPlayer).AddEvent(Event);
+    AoWE.AoWHSMap.FTokenManager.GetTokenControl(Source.FPlayer).AddEvent(Event);
     Event.Release;
     Result := True;
   end
@@ -275,7 +275,7 @@ begin
   Result := TSummonedAbility(AoWE.AoWHSSet.FAbilityControl.GetAbility(155)).UnitIndexToAIUpkeepPriority(FUnitIndices[0]);
 end;
 
-procedure TSummonSpell.AIPrefetchCastSpellActions(A1: TAbstractUnit; A2: TAICastSpellActionList);
+procedure TSummonSpell.AIPrefetchCastSpellActions(Source: TAbstractUnit; Actions: TAICastSpellActionList);
 var
   CanCast: Boolean;
   Action: TAICastSpellAction;
@@ -283,28 +283,28 @@ var
 begin
   if FAIBasePriority <> -1 then
   begin
-    CanCast := AIRequestCastSpellExpense(A1, FBaseManaCost, FManaUpkeep, GetAIUpkeepPriority);
-    CanCast := CanCast and THero(A1).CanCastSpell(FSpellID, Reason);
+    CanCast := AIRequestCastSpellExpense(Source, FBaseManaCost, FManaUpkeep, GetAIUpkeepPriority);
+    CanCast := CanCast and THero(Source).CanCastSpell(FSpellID, Reason);
     if CanCast then
     begin
       Action := CreateCastSpellAction;
-      SetupCastSpellAction(A1, Action);
+      SetupCastSpellAction(Source, Action);
       Action.FPriority := FAIBasePriority;
-      Action.SetOwner(A2);
+      Action.SetOwner(Actions);
     end;
   end;
 end;
 
-function TSummonSpell.AIExecuteCastSpellAction(A1: TAbstractUnit): Boolean;
+function TSummonSpell.AIExecuteCastSpellAction(Source: TAbstractUnit): Boolean;
 var
   Reason: string;
 begin
-  with THero(A1) do
+  with THero(Source) do
     if CanCastSpell(FSpellID, Reason) then
     begin
-      AICastSpellExpenseMade(A1, FBaseManaCost, FManaUpkeep, GetAIUpkeepPriority);
+      AICastSpellExpenseMade(Source, FBaseManaCost, FManaUpkeep, GetAIUpkeepPriority);
       if CanCastSpellInstantly(FSpellID, FBaseManaCost, Reason) then
-        Result := Self.Activate(A1)
+        Result := Self.Activate(Source)
       else if FCastingSpellID <> FSpellID then
       begin
         ExecuteStartCasting(FSpellID);

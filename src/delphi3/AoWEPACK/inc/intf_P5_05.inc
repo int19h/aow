@@ -1,4 +1,4 @@
-{ Interface declaration run owned by P5. }
+{ Part of the interface of AoWE. }
   { TFastCombatCommand (instance size $1C, VMT 55715EDC). $04 ability ID,
     $08 source DV, $0C target DV, $10 expected DV, $14 move cost, $18 target. }
   TFastCombatCommand = class(TObject)
@@ -24,7 +24,7 @@
     procedure Clear;
     function GetCommands(Index: Integer): TFastCombatCommand;
     function GetCount: Integer;
-    procedure Add(A1: TFastCombatCommand);
+    procedure Add(Command: TFastCombatCommand);
     procedure Delete(Index: Integer);
     procedure Sort;
   end;

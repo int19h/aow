@@ -1,7 +1,7 @@
 unit PassiveAb;
 
-{ Draft declarations of PassiveAb, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ PassiveAb, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   All class bodies and the registration routines are recovered. }
 
 interface
@@ -63,7 +63,7 @@ type THashFit = record end;
   TVisionAbility = class(TMultiLevelAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetLevelName(A1: Integer): string; override;
+    function GetLevelName(Level: Integer): string; override;
   end;
 
   { THolyChampionAbility (instance size 40, VMT 557B51B8):
@@ -71,7 +71,7 @@ type THashFit = record end;
   THolyChampionAbility = class(TEnhancementAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
   end;
 
   { TUnholyChampionAbility (instance size 40, VMT 557B534C):
@@ -79,7 +79,7 @@ type THashFit = record end;
   TUnholyChampionAbility = class(TEnhancementAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function CanExpand(A1: TAbilityOwner): Boolean; override;
+    function CanExpand(Owner: TAbilityOwner): Boolean; override;
   end;
 
   { TNaturesBlessingAbility (instance size 44, VMT 557B54E4):
@@ -87,18 +87,18 @@ type THashFit = record end;
   TNaturesBlessingAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetResistance(A1: TAbilityOwner): Shortint; override;
-    function Expand(A1: TAbilityOwner): Boolean; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetResistance(Owner: TAbilityOwner): Shortint; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
   private FHashFit_h0RPUWTQM: THashFit; public property HashFit: THashFit read FHashFit_h0RPUWTQM; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { THighPrayerBlessingAbility (instance size 44; $08 name, $0C ID, $20 selection types, $24 ability type, $28 duration mode; VMT 557B5684) }
   THighPrayerBlessingAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetResistance(A1: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetResistance(Owner: TAbilityOwner): Shortint; override;
   end;
 
   { TCrusaderAbility (instance size 44, VMT 557B582C):
@@ -107,8 +107,8 @@ type THashFit = record end;
   TCrusaderAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure NewTurn(A1: TAbilityOwner; A2: Shortint); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    procedure NewTurn(Owner: TAbilityOwner; Player: Shortint); override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h0EUOSPPU: THashFit; public property HashFit: THashFit read FHashFit_h0EUOSPPU; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -117,9 +117,9 @@ type THashFit = record end;
   TBloodlustAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetDamage(A1: TAbilityOwner): Shortint; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetDamage(Owner: TAbilityOwner): Shortint; override;
   end;
 
   { TPoisonedAbility (instance size 44, VMT 557B5B58):
@@ -127,10 +127,10 @@ type THashFit = record end;
   TPoisonedAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetResistance(A1: TAbilityOwner): Shortint; override;
-    function GetDamage(A1: TAbilityOwner): Shortint; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetResistance(Owner: TAbilityOwner): Shortint; override;
+    function GetDamage(Owner: TAbilityOwner): Shortint; override;
   end;
 
   { TDecayAbility (instance size 44, VMT 557B5CEC):
@@ -138,8 +138,8 @@ type THashFit = record end;
   TDecayAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); override;
-    procedure CombatDone(A1: TCombatObject); override;
+    procedure NewCombatTurn(CombatObject: TCombatObject; Player: Shortint); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
   end;
 
   { TWebbedAbility (instance size 44, VMT 557B5E7C):
@@ -148,7 +148,7 @@ type THashFit = record end;
   TWebbedAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h6PNTRUPP: THashFit; public property HashFit: THashFit read FHashFit_h6PNTRUPP; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -157,7 +157,7 @@ type THashFit = record end;
   TStunnedAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h2ZWSZYZV: THashFit; public property HashFit: THashFit read FHashFit_h2ZWSZYZV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -166,7 +166,7 @@ type THashFit = record end;
   TBurningAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    procedure NewCombatTurn(A1: TCombatObject; A2: Shortint); override;
+    procedure NewCombatTurn(CombatObject: TCombatObject; Player: Shortint); override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h8QUUVQMV: THashFit; public property HashFit: THashFit read FHashFit_h8QUUVQMV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -175,8 +175,8 @@ type THashFit = record end;
   TVertigoAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h8NUWRNYV: THashFit; public property HashFit: THashFit read FHashFit_h8NUWRNYV; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -185,9 +185,9 @@ type THashFit = record end;
   TCursedAbility = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetResistance(A1: TAbilityOwner): Shortint; override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetResistance(Owner: TAbilityOwner): Shortint; override;
+    function GetSourceName(Owner: TAbilityOwner): string; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h7KXRLUJT: THashFit; public property HashFit: THashFit read FHashFit_h7KXRLUJT; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -196,7 +196,7 @@ type THashFit = record end;
   THolyFear = class(TDurationAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
+    function GetSourceName(AOwner: TAbilityOwner): string; override;
     function GetTotalDuration: Integer; override;
   private FHashFit_h0OXKKKKX: THashFit; public property HashFit: THashFit read FHashFit_h0OXKKKKX; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
@@ -204,7 +204,7 @@ type THashFit = record end;
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type, $28 duration mode. }
   TPanickedAbility = class(TDurationAbility)
   protected
-    function Expand(A1: TAbilityOwner): Boolean; override;
+    function Expand(Owner: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -213,7 +213,7 @@ type THashFit = record end;
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TWallClimbingAbility = class(TAdjustableAbility)
   protected
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -222,7 +222,7 @@ type THashFit = record end;
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TPassWallAbility = class(TAdjustableAbility)
   protected
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -251,7 +251,7 @@ type THashFit = record end;
   { TMarksmanshipAbility (instance size 48; $28 maximum level, $2C level costs; VMT 557B7144) }
   TMarksmanshipAbility = class(TMultiLevelAbility)
   protected
-    function GetLevelName(A1: Integer): string; override;
+    function GetLevelName(Level: Integer): string; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -262,8 +262,8 @@ type THashFit = record end;
     FMoveTypes: TMoveTypes; { $28 }
     F_MovementAbility_29: array[0..2] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetMoveTypes(A1: TAbilityOwner): TMoveTypes; override;
-    function GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures; override;
+    function GetMoveTypes(Owner: TAbilityOwner): TMoveTypes; override;
+    function GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures; override;
   private FHashFit_h2UXZLWYW: THashFit; public property HashFit: THashFit read FHashFit_h2UXZLWYW; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TImmunityAbility (instance size 44; $28 FImmunityTypes; VMT 557B7468) }
@@ -272,15 +272,15 @@ type THashFit = record end;
     FImmunityTypes: TDamageTypes; { $28 }
     F_ImmunityAbility_2A: array[0..1] of Byte;
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetMoveTypes(A1: TAbilityOwner): TMoveTypes; override;
-    function GetImmunityTypes(A1: TAbilityOwner): TDamageTypes; override;
+    function GetMoveTypes(Owner: TAbilityOwner): TMoveTypes; override;
+    function GetImmunityTypes(Owner: TAbilityOwner): TDamageTypes; override;
   private FHashFit_h4NRSOUWL: THashFit; public property HashFit: THashFit read FHashFit_h4NRSOUWL; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TProtectionAbility (instance size 44; $28 FProtectionTypes; VMT 557B75F4) }
   TProtectionAbility = class(TEnhancementAbility)
   protected
     FProtectionTypes: TDamageTypes; { $28 }
-    function GetProtectionTypes(A1: TAbilityOwner): TDamageTypes; override;
+    function GetProtectionTypes(Owner: TAbilityOwner): TDamageTypes; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
     property ProtectionTypes: TDamageTypes read FProtectionTypes write FProtectionTypes;
@@ -293,7 +293,7 @@ type THashFit = record end;
     function CreateEnchantment: TUnitEnchantment; override;
     function GetDurationMode: TDurationMode; override;
     function GetTotalDuration: Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -305,7 +305,7 @@ type THashFit = record end;
     function CreateEnchantment: TUnitEnchantment; override;
     function GetDurationMode: TDurationMode; override;
     function GetTotalDuration: Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -332,8 +332,8 @@ type THashFit = record end;
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TStoneSkinAbility = class(TUnitEnchantmentAbility)
   protected
-    function GetSourceName(A1: TAbilityOwner): string; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
+    function GetSourceName(AOwner: TAbilityOwner): string; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -343,9 +343,9 @@ type THashFit = record end;
   TEnchantedWeaponAbility = class(TUnitEnchantmentAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDamage(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDamage(Owner: TAbilityOwner): Shortint; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
   private FHashFit_h3OMSYSRZ: THashFit; public property HashFit: THashFit read FHashFit_h3OMSYSRZ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TSummonedAbility (instance size 40, VMT 557B8158):
@@ -353,11 +353,11 @@ type THashFit = record end;
   TSummonedAbility = class(TUnitEnchantmentAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function Remove(A1: TAbilityOwner): Boolean; override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function Remove(Owner: TAbilityOwner): Boolean; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
     function GetDefaultManaUpkeep(AUnit: TAbstractUnit): Integer;
     function GetDefaultDispelResistance(AUnit: TAbstractUnit): Integer;
-    function UnitIndexToAIUpkeepPriority(A1: Integer): Integer;
+    function UnitIndexToAIUpkeepPriority(UnitIndex: Integer): Integer;
   private FHashFit_h4QQKLRKK: THashFit; public property HashFit: THashFit read FHashFit_h4QQKLRKK; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFuryAbility (instance size 40, VMT 557B82F8):
@@ -365,9 +365,9 @@ type THashFit = record end;
   TFuryAbility = class(TUnitEnchantmentAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAttack(A1: TAbilityOwner): Shortint; override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function GetAttack(Owner: TAbilityOwner): Shortint; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
   private FHashFit_h3SSZYPTR: THashFit; public property HashFit: THashFit read FHashFit_h3SSZYPTR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TFreeMovementAbility (instance size 40, VMT 557B8490):
@@ -400,7 +400,7 @@ type THashFit = record end;
   { TFireAuraEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8B48) }
   TFireAuraEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    function Remove(AOwner: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -408,7 +408,7 @@ type THashFit = record end;
   { TWaterWalkingEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8CF0) }
   TWaterWalkingEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    function Remove(AOwner: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -416,7 +416,7 @@ type THashFit = record end;
   { TWindWalkingEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B8EA0) }
   TWindWalkingEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    function Remove(AOwner: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -424,10 +424,10 @@ type THashFit = record end;
   { TLiquidFormEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B904C) }
   TLiquidFormEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function Remove(A1: TAbilityOwner): Boolean; override;
+    function Remove(AOwner: TAbilityOwner): Boolean; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
   end;
 
   { TBlessedEnchantment (instance size 40, VMT 557B91F8):
@@ -435,17 +435,17 @@ type THashFit = record end;
   TBlessedEnchantment = class(TUnitEnchantmentAbility)
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
-    function GetDefense(A1: TAbilityOwner): Shortint; override;
-    function GetResistance(A1: TAbilityOwner): Shortint; override;
-    function GetSourceName(A1: TAbilityOwner): string; override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function GetDefense(Owner: TAbilityOwner): Shortint; override;
+    function GetResistance(Owner: TAbilityOwner): Shortint; override;
+    function GetSourceName(AOwner: TAbilityOwner): string; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
   private FHashFit_h0HZPMTSJ: THashFit; public property HashFit: THashFit read FHashFit_h0HZPMTSJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TDarkGiftEnchantment (instance size 40; $08 name, $0C ID, $20 selection types, $24 ability type; VMT 557B939C) }
   TDarkGiftEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function GetDamage(A1: TAbilityOwner): Shortint; override;
-    function GetAIUpkeepPriority(A1: TAbstractUnit): Integer; override;
+    function GetDamage(Owner: TAbilityOwner): Shortint; override;
+    function GetAIUpkeepPriority(Owner: TAbstractUnit): Integer; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -454,7 +454,7 @@ type THashFit = record end;
     inherited $08 name, $0C ability ID, $20 selection types, $24 ability type. }
   TFireProtectionEnchantment = class(TUnitEnchantmentAbility)
   protected
-    function GetSourceName(A1: TAbilityOwner): string; override;
+    function GetSourceName(AOwner: TAbilityOwner): string; override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -464,7 +464,7 @@ type THashFit = record end;
   TSlowEnchantmentAbility = class(TUnitEnchantmentAbility)
   protected
     function CreateEnchantment: TUnitEnchantment; override;
-    procedure CombatDone(A1: TCombatObject); override;
+    procedure CombatDone(CombatObject: TCombatObject); override;
   public
     constructor Create(AOwner: Engine.TECustomNode); override;
   end;
@@ -486,9 +486,9 @@ begin
   FLevelCosts[4] := 5;
 end;
 
-function TVisionAbility.GetLevelName(A1: Integer): string;
+function TVisionAbility.GetLevelName(Level: Integer): string;
 begin
-  case A1 of
+  case Level of
     0: Result := TranslateRStr(VisionRStr);
     1: Result := TranslateRStr(VisionRStr) + ' I';
     2: Result := TranslateRStr(VisionRStr) + ' II';
@@ -505,11 +505,11 @@ begin
   FSelectionTypes := [astUnit, astHeadItem, astTorsoItem, astDefenseItem, astRingItem, astEditor];
 end;
 
-function THolyChampionAbility.CanExpand(A1: TAbilityOwner): Boolean;
+function THolyChampionAbility.CanExpand(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited CanExpand(A1);
-  if Result and (A1 is TAbstractUnit) then
-    Result := TAbstractUnit(A1).GetAlignment in alsPureGood;
+  Result := inherited CanExpand(Owner);
+  if Result and (Owner is TAbstractUnit) then
+    Result := TAbstractUnit(Owner).GetAlignment in alsPureGood;
 end;
 
 constructor TUnholyChampionAbility.Create(AOwner: Engine.TECustomNode);
@@ -520,11 +520,11 @@ begin
   FSelectionTypes := [astUnit, astHeadItem, astTorsoItem, astDefenseItem, astRingItem, astEditor];
 end;
 
-function TUnholyChampionAbility.CanExpand(A1: TAbilityOwner): Boolean;
+function TUnholyChampionAbility.CanExpand(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited CanExpand(A1);
-  if Result and (A1 is TAbstractUnit) then
-    Result := TAbstractUnit(A1).GetAlignment in alsPureEvil;
+  Result := inherited CanExpand(Owner);
+  if Result and (Owner is TAbstractUnit) then
+    Result := TAbstractUnit(Owner).GetAlignment in alsPureEvil;
 end;
 
 constructor TNaturesBlessingAbility.Create(AOwner: Engine.TECustomNode);
@@ -537,26 +537,26 @@ begin
   FDurationMode := dmDay;
 end;
 
-function TNaturesBlessingAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TNaturesBlessingAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function TNaturesBlessingAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TNaturesBlessingAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function TNaturesBlessingAbility.GetResistance(A1: TAbilityOwner): Shortint;
+function TNaturesBlessingAbility.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function TNaturesBlessingAbility.Expand(A1: TAbilityOwner): Boolean;
+function TNaturesBlessingAbility.Expand(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited Expand(A1);
-  if A1 is TAbstractUnit then
-    with TAbstractUnit(A1) do SetHitPoints(GetHits);
+  Result := inherited Expand(Owner);
+  if Owner is TAbstractUnit then
+    with TAbstractUnit(Owner) do SetHitPoints(GetHits);
 end;
 
 constructor TBloodlustAbility.Create(AOwner: Engine.TECustomNode);
@@ -569,17 +569,17 @@ begin
   FDurationMode := dmDay;
 end;
 
-function TBloodlustAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TBloodlustAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function TBloodlustAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TBloodlustAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
 
-function TBloodlustAbility.GetDamage(A1: TAbilityOwner): Shortint;
+function TBloodlustAbility.GetDamage(Owner: TAbilityOwner): Shortint;
 begin
   Result := 2;
 end;
@@ -594,22 +594,22 @@ begin
   FSelectionTypes := [];
 end;
 
-function TPoisonedAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TPoisonedAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
 
-function TPoisonedAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TPoisonedAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
 
-function TPoisonedAbility.GetResistance(A1: TAbilityOwner): Shortint;
+function TPoisonedAbility.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
 
-function TPoisonedAbility.GetDamage(A1: TAbilityOwner): Shortint;
+function TPoisonedAbility.GetDamage(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
@@ -628,9 +628,9 @@ begin
   Result.FDispelResistance := 3;
 end;
 
-procedure TSlowEnchantmentAbility.CombatDone(A1: TCombatObject);
+procedure TSlowEnchantmentAbility.CombatDone(CombatObject: TCombatObject);
 begin
-  A1.GetAbilityOwner.RemoveAbility(FAbilityID);
+  CombatObject.GetAbilityOwner.RemoveAbility(FAbilityID);
 end;
 
 constructor TEntangledAbility.Create(AOwner: Engine.TECustomNode);
@@ -651,7 +651,7 @@ begin
   Result := 3;
 end;
 
-function TEntangledAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TEntangledAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -687,7 +687,7 @@ begin
   Result.FDispelResistance := 3;
 end;
 
-function TFrozenAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TFrozenAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -726,10 +726,10 @@ begin
   FSelectionTypes := [];
 end;
 
-function TCrusaderAbility.Remove(A1: TAbilityOwner): Boolean;
+function TCrusaderAbility.Remove(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited Remove(A1);
-  TAbstractUnit(A1).Killed;
+  Result := inherited Remove(Owner);
+  TAbstractUnit(Owner).Killed;
 end;
 
 function TCrusaderAbility.GetTotalDuration: Integer;
@@ -737,14 +737,14 @@ begin
   Result := 3;
 end;
 
-procedure TCrusaderAbility.NewTurn(A1: TAbilityOwner; A2: Shortint);
+procedure TCrusaderAbility.NewTurn(Owner: TAbilityOwner; Player: Shortint);
 var
   Data: TDurationAbilityData;
 begin
   if FDurationMode = dmDay then
   begin
-    Data := TDurationAbilityData(A1.GetAbilityData(FAbilityID));
-    if (Data <> nil) and (Data.FDuration <> 0) and (Data.FPlayerIndex = A2) then
+    Data := TDurationAbilityData(Owner.GetAbilityData(FAbilityID));
+    if (Data <> nil) and (Data.FDuration <> 0) and (Data.FPlayerIndex = Player) then
       Dec(Data.FDuration);
   end;
 end;
@@ -764,7 +764,7 @@ begin
   Result := 3;
 end;
 
-function TWebbedAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TWebbedAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -786,23 +786,23 @@ begin
 end;
 
 
-procedure TBurningAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint);
+procedure TBurningAbility.NewCombatTurn(CombatObject: TCombatObject; Player: Shortint);
 var
   Data: TDurationAbilityData;
 begin
-  Data := TDurationAbilityData(A1.GetAbilityOwner.GetAbilityData(FAbilityID));
+  Data := TDurationAbilityData(CombatObject.GetAbilityOwner.GetAbilityData(FAbilityID));
   if Data <> nil then
   begin
-    if (Data.FDuration <> 0) and (Data.FPlayerIndex = A2) then
+    if (Data.FDuration <> 0) and (Data.FPlayerIndex = Player) then
     begin
       Dec(Data.FDuration);
-      if Data.FDuration = 0 then A1.GetAbilityOwner.RemoveAbility(FAbilityID);
-      if A1.GetAbilityOwner is TAbstractUnit then
-        with TAbstractUnit(A1.GetAbilityOwner) do
-          if HitRole(4 - GetResistance) then A1.ExecuteDamage(1);
+      if Data.FDuration = 0 then CombatObject.GetAbilityOwner.RemoveAbility(FAbilityID);
+      if CombatObject.GetAbilityOwner is TAbstractUnit then
+        with TAbstractUnit(CombatObject.GetAbilityOwner) do
+          if HitRole(4 - GetResistance) then CombatObject.ExecuteDamage(1);
     end;
   end
-  else A1.GetAbilityOwner.RemoveAbility(FAbilityID);
+  else CombatObject.GetAbilityOwner.RemoveAbility(FAbilityID);
 end;
 
 
@@ -823,7 +823,7 @@ begin
 end;
 
 
-function TStunnedAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TStunnedAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -846,14 +846,14 @@ begin
 end;
 
 
-function THolyFear.GetSourceName(A1: TAbilityOwner): string;
+function THolyFear.GetSourceName(AOwner: TAbilityOwner): string;
 begin
   { Original assumes the ability data exists. }
-  with TDurationAbilityData(A1.GetAbilityData(FAbilityID)) do
+  with TDurationAbilityData(AOwner.GetAbilityData(FAbilityID)) do
     if FSource = 1 then
       Result := TranslateRStr(LifeMasteryRStr)
     else
-      Result := inherited GetSourceName(A1);
+      Result := inherited GetSourceName(AOwner);
 end;
 
 
@@ -868,22 +868,22 @@ begin
 end;
 
 
-procedure TDecayAbility.NewCombatTurn(A1: TCombatObject; A2: Shortint);
+procedure TDecayAbility.NewCombatTurn(CombatObject: TCombatObject; Player: Shortint);
 var
   Data: TDurationAbilityData;
 begin
-  with A1 do
+  with CombatObject do
   begin
     Data := TDurationAbilityData(GetAbilityOwner.GetAbilityData(FAbilityID));
-    if ((Data <> nil) and (Data.FPlayerIndex = A2)) and (GetAbilityOwner is TAbstractUnit) then
+    if ((Data <> nil) and (Data.FPlayerIndex = Player)) and (GetAbilityOwner is TAbstractUnit) then
       ExecuteDamage(1);
   end;
 end;
 
 
-procedure TDecayAbility.CombatDone(A1: TCombatObject);
+procedure TDecayAbility.CombatDone(CombatObject: TCombatObject);
 begin
-  A1.DestroyObject;
+  CombatObject.DestroyObject;
 end;
 
 
@@ -898,10 +898,10 @@ begin
 end;
 
 
-function TPanickedAbility.Expand(A1: TAbilityOwner): Boolean;
+function TPanickedAbility.Expand(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited Expand(A1);
-  if A1 is TAbstractUnit then TAbstractUnit(A1).Changed;
+  Result := inherited Expand(Owner);
+  if Owner is TAbstractUnit then TAbstractUnit(Owner).Changed;
 end;
 
 
@@ -944,7 +944,7 @@ begin
 end;
 
 
-function TWallClimbingAbility.GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures;
+function TWallClimbingAbility.GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures;
 begin
   Result := [wcWallPassing, wcParticipate];
 end;
@@ -959,7 +959,7 @@ begin
 end;
 
 
-function TPassWallAbility.GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures;
+function TPassWallAbility.GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures;
 begin
   Result := [wcWallPassing, wcParticipate];
 end;
@@ -982,13 +982,13 @@ begin
 end;
 
 
-function TVertigoAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TVertigoAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
 
 
-function TVertigoAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TVertigoAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -1004,15 +1004,15 @@ begin
 end;
 
 
-function TCursedAbility.GetSourceName(A1: TAbilityOwner): string;
+function TCursedAbility.GetSourceName(Owner: TAbilityOwner): string;
 var
   Data: TDurationAbilityData;
 begin
-  Data := TDurationAbilityData(A1.GetAbilityData(FAbilityID));
+  Data := TDurationAbilityData(Owner.GetAbilityData(FAbilityID));
   if (Data <> nil) and (Data.FSource = 1) then
     Result := TranslateRStr(DeathMasteryRStr)
   else
-    Result := inherited GetSourceName(A1);
+    Result := inherited GetSourceName(Owner);
 end;
 
 
@@ -1022,13 +1022,13 @@ begin
 end;
 
 
-function TCursedAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TCursedAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
 
 
-function TCursedAbility.GetResistance(A1: TAbilityOwner): Shortint;
+function TCursedAbility.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := -2;
 end;
@@ -1050,18 +1050,18 @@ begin
 end;
 
 
-function TStoneSkinAbility.GetSourceName(A1: TAbilityOwner): string;
+function TStoneSkinAbility.GetSourceName(AOwner: TAbilityOwner): string;
 begin
   { Original assumes the ability data and enchantment exist. }
-  with TUnitEnchantmentAbilityData(A1.GetAbilityData(FAbilityID)) do
+  with TUnitEnchantmentAbilityData(AOwner.GetAbilityData(FAbilityID)) do
     if FEnchantment.FSource = -2 then
       Result := TranslateRStr(EarthMasteryRStr)
     else
-      Result := inherited GetSourceName(A1);
+      Result := inherited GetSourceName(AOwner);
 end;
 
 
-function TStoneSkinAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TStoneSkinAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := 2;
 end;
@@ -1075,14 +1075,14 @@ begin
 end;
 
 
-function TFireProtectionEnchantment.GetSourceName(A1: TAbilityOwner): string;
+function TFireProtectionEnchantment.GetSourceName(AOwner: TAbilityOwner): string;
 begin
   { Original assumes the ability data and enchantment exist. }
-  with TUnitEnchantmentAbilityData(A1.GetAbilityData(FAbilityID)) do
+  with TUnitEnchantmentAbilityData(AOwner.GetAbilityData(FAbilityID)) do
     if FEnchantment.FSource = -2 then
       Result := TranslateRStr(FireMasteryRStr)
     else
-      Result := inherited GetSourceName(A1);
+      Result := inherited GetSourceName(AOwner);
 end;
 
 
@@ -1094,22 +1094,22 @@ begin
 end;
 
 
-function TEnchantedWeaponAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TEnchantedWeaponAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
 
-function TEnchantedWeaponAbility.GetDamage(A1: TAbilityOwner): Shortint;
+function TEnchantedWeaponAbility.GetDamage(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
 
-function TEnchantedWeaponAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TEnchantedWeaponAbility.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  Result := A1.GetUnitLevel + 225;
-  if A1 is TLeader then Inc(Result, 50);
+  Result := Owner.GetUnitLevel + 225;
+  if Owner is TLeader then Inc(Result, 50);
 end;
 
 
@@ -1135,11 +1135,11 @@ begin
 end;
 
 
-function TSummonedAbility.Remove(A1: TAbilityOwner): Boolean;
+function TSummonedAbility.Remove(Owner: TAbilityOwner): Boolean;
 begin
-  Result := inherited Remove(A1);
+  Result := inherited Remove(Owner);
   if Result then
-    with TAbstractUnit(A1) do
+    with TAbstractUnit(Owner) do
     begin
       Killed;
       SetOwner(nil);
@@ -1147,9 +1147,9 @@ begin
 end;
 
 
-function TSummonedAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TSummonedAbility.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  case A1.GetUnitLevel of
+  case Owner.GetUnitLevel of
     1: Result := 250;
     2: Result := 250;
     3: Result := 500;
@@ -1160,9 +1160,9 @@ begin
 end;
 
 
-function TSummonedAbility.UnitIndexToAIUpkeepPriority(A1: Integer): Integer;
+function TSummonedAbility.UnitIndexToAIUpkeepPriority(UnitIndex: Integer): Integer;
 begin
-  case AoWHSSet.FUnitResources.UnitResource[A1].FLevel of
+  case AoWHSSet.FUnitResources.UnitResource[UnitIndex].FLevel of
     1: Result := 250;
     2: Result := 250;
     3: Result := 500;
@@ -1181,22 +1181,22 @@ begin
 end;
 
 
-function TFuryAbility.GetAttack(A1: TAbilityOwner): Shortint;
+function TFuryAbility.GetAttack(Owner: TAbilityOwner): Shortint;
 begin
   Result := 2;
 end;
 
 
-function TFuryAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function TFuryAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := -1;
 end;
 
 
-function TFuryAbility.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TFuryAbility.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  Result := A1.GetUnitLevel + 200;
-  if A1 is TLeader then Dec(Result, 50);
+  Result := Owner.GetUnitLevel + 200;
+  if Owner is TLeader then Dec(Result, 50);
 end;
 
 
@@ -1232,33 +1232,33 @@ begin
 end;
 
 
-function TBlessedEnchantment.GetDefense(A1: TAbilityOwner): Shortint;
+function TBlessedEnchantment.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
 
-function TBlessedEnchantment.GetResistance(A1: TAbilityOwner): Shortint;
+function TBlessedEnchantment.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
 
-function TBlessedEnchantment.GetSourceName(A1: TAbilityOwner): string;
+function TBlessedEnchantment.GetSourceName(AOwner: TAbilityOwner): string;
 begin
   { Original assumes the ability data and enchantment exist. }
-  with TUnitEnchantmentAbilityData(A1.GetAbilityData(FAbilityID)) do
+  with TUnitEnchantmentAbilityData(AOwner.GetAbilityData(FAbilityID)) do
     if FEnchantment.FSource = -2 then
       Result := TranslateRStr(LifeMasteryRStr)
     else
-      Result := inherited GetSourceName(A1);
+      Result := inherited GetSourceName(AOwner);
 end;
 
 
-function TBlessedEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TBlessedEnchantment.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  Result := A1.GetUnitLevel + 200;
-  if A1 is TLeader then Inc(Result, 50);
+  Result := Owner.GetUnitLevel + 200;
+  if Owner is TLeader then Inc(Result, 50);
 end;
 
 
@@ -1269,15 +1269,15 @@ begin
   FAbilityID := 169;
 end;
 
-function TDarkGiftEnchantment.GetDamage(A1: TAbilityOwner): Shortint;
+function TDarkGiftEnchantment.GetDamage(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function TDarkGiftEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TDarkGiftEnchantment.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  Result := A1.GetUnitLevel + 200;
-  if A1 is TLeader then Inc(Result, 50);
+  Result := Owner.GetUnitLevel + 200;
+  if Owner is TLeader then Inc(Result, 50);
 end;
 
 constructor THighPrayerBlessingAbility.Create(AOwner: Engine.TECustomNode);
@@ -1290,12 +1290,12 @@ begin
   FSelectionTypes := [];
 end;
 
-function THighPrayerBlessingAbility.GetDefense(A1: TAbilityOwner): Shortint;
+function THighPrayerBlessingAbility.GetDefense(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
 
-function THighPrayerBlessingAbility.GetResistance(A1: TAbilityOwner): Shortint;
+function THighPrayerBlessingAbility.GetResistance(Owner: TAbilityOwner): Shortint;
 begin
   Result := 1;
 end;
@@ -1314,17 +1314,17 @@ begin
   FAbilityID := 163;
 end;
 
-function TFireAuraEnchantment.Remove(A1: TAbilityOwner): Boolean;
+function TFireAuraEnchantment.Remove(AOwner: TAbilityOwner): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  Result := inherited Remove(A1);
-  if Result and (A1.Owner is TArmy) then
+  Result := inherited Remove(AOwner);
+  if Result and (AOwner.Owner is TArmy) then
   begin
-    TAbstractUnit(A1).GetLocation(X, Y, L);
+    TAbstractUnit(AOwner).GetLocation(X, Y, L);
     if X <> -1 then
       with AoWHSMap.MapContainer.GetField(X, Y, L) do
-        TArmy(A1.Owner).ValidateTerrain(TerrainType, OverlayType);
+        TArmy(AOwner.Owner).ValidateTerrain(TerrainType, OverlayType);
   end;
 end;
 
@@ -1335,17 +1335,17 @@ begin
   FAbilityID := 164;
 end;
 
-function TWaterWalkingEnchantment.Remove(A1: TAbilityOwner): Boolean;
+function TWaterWalkingEnchantment.Remove(AOwner: TAbilityOwner): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  Result := inherited Remove(A1);
-  if Result and (A1.Owner is TArmy) then
+  Result := inherited Remove(AOwner);
+  if Result and (AOwner.Owner is TArmy) then
   begin
-    TAbstractUnit(A1).GetLocation(X, Y, L);
+    TAbstractUnit(AOwner).GetLocation(X, Y, L);
     if X <> -1 then
       with AoWHSMap.MapContainer.GetField(X, Y, L) do
-        TArmy(A1.Owner).ValidateTerrain(TerrainType, OverlayType);
+        TArmy(AOwner.Owner).ValidateTerrain(TerrainType, OverlayType);
   end;
 end;
 
@@ -1356,17 +1356,17 @@ begin
   FAbilityID := 165;
 end;
 
-function TWindWalkingEnchantment.Remove(A1: TAbilityOwner): Boolean;
+function TWindWalkingEnchantment.Remove(AOwner: TAbilityOwner): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  Result := inherited Remove(A1);
-  if Result and (A1.Owner is TArmy) then
+  Result := inherited Remove(AOwner);
+  if Result and (AOwner.Owner is TArmy) then
   begin
-    TAbstractUnit(A1).GetLocation(X, Y, L);
+    TAbstractUnit(AOwner).GetLocation(X, Y, L);
     if X <> -1 then
       with AoWHSMap.MapContainer.GetField(X, Y, L) do
-        TArmy(A1.Owner).ValidateTerrain(TerrainType, OverlayType);
+        TArmy(AOwner.Owner).ValidateTerrain(TerrainType, OverlayType);
   end;
 end;
 
@@ -1377,24 +1377,24 @@ begin
   FAbilityID := 166;
 end;
 
-function TLiquidFormEnchantment.Remove(A1: TAbilityOwner): Boolean;
+function TLiquidFormEnchantment.Remove(AOwner: TAbilityOwner): Boolean;
 var
   X, Y, L: Shortint;
 begin
-  Result := inherited Remove(A1);
-  if Result and (A1.Owner is TArmy) then
+  Result := inherited Remove(AOwner);
+  if Result and (AOwner.Owner is TArmy) then
   begin
-    TAbstractUnit(A1).GetLocation(X, Y, L);
+    TAbstractUnit(AOwner).GetLocation(X, Y, L);
     if X <> -1 then
       with AoWHSMap.MapContainer.GetField(X, Y, L) do
-        TArmy(A1.Owner).ValidateTerrain(TerrainType, OverlayType);
+        TArmy(AOwner.Owner).ValidateTerrain(TerrainType, OverlayType);
   end;
 end;
 
-function TLiquidFormEnchantment.GetAIUpkeepPriority(A1: TAbstractUnit): Integer;
+function TLiquidFormEnchantment.GetAIUpkeepPriority(Owner: TAbstractUnit): Integer;
 begin
-  Result := A1.GetUnitLevel + 300;
-  if A1 is TLeader then Inc(Result, 50);
+  Result := Owner.GetUnitLevel + 300;
+  if Owner is TLeader then Inc(Result, 50);
 end;
 
 constructor TMarksmanshipAbility.Create(AOwner: Engine.TECustomNode);
@@ -1411,9 +1411,9 @@ begin
   FLevelCosts[4] := 5;
 end;
 
-function TMarksmanshipAbility.GetLevelName(A1: Integer): string;
+function TMarksmanshipAbility.GetLevelName(Level: Integer): string;
 begin
-  case A1 of
+  case Level of
     0: Result := TranslateRStr(MarksmanshipRStr);
     1: Result := TranslateRStr(MarksmanshipRStr) + ' I';
     2: Result := TranslateRStr(MarksmanshipRStr) + ' II';
@@ -1430,12 +1430,12 @@ begin
   FSkillPointCost := 0;
 end;
 
-function TMovementAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
+function TMovementAbility.GetMoveTypes(Owner: TAbilityOwner): TMoveTypes;
 begin
   Result := FMoveTypes;
 end;
 
-function TMovementAbility.GetWallCombatFeatures(A1: TAbilityOwner): TWallCombatFeatures;
+function TMovementAbility.GetWallCombatFeatures(Owner: TAbilityOwner): TWallCombatFeatures;
 begin
   if FAbilityID = 1 then Result := [wcWallPassing, wcParticipate]
   else Result := [];
@@ -1462,12 +1462,12 @@ begin
   FAbilityType := atEnhancement;
 end;
 
-function TImmunityAbility.GetImmunityTypes(A1: TAbilityOwner): TDamageTypes;
+function TImmunityAbility.GetImmunityTypes(Owner: TAbilityOwner): TDamageTypes;
 begin
   Result := FImmunityTypes;
 end;
 
-function TImmunityAbility.GetMoveTypes(A1: TAbilityOwner): TMoveTypes;
+function TImmunityAbility.GetMoveTypes(Owner: TAbilityOwner): TMoveTypes;
 begin
   if dtFire in FImmunityTypes then Result := [mtLavaCrossing]
   else Result := [];
@@ -1499,7 +1499,7 @@ begin
   FAbilityType := atEnhancement;
 end;
 
-function TProtectionAbility.GetProtectionTypes(A1: TAbilityOwner): TDamageTypes;
+function TProtectionAbility.GetProtectionTypes(Owner: TAbilityOwner): TDamageTypes;
 begin
   Result := FProtectionTypes;
 end;

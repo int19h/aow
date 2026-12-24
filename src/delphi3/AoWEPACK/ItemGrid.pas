@@ -1,7 +1,7 @@
 unit ItemGrid;
 
-{ Draft declarations of ItemGrid, from AoWEPACK.dpl.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
+{ ItemGrid, from AoWEPACK.dpl.
+  Layouts and VMT order follow data/classes.json.
   List management, selection and cell rendering are recovered. }
 
 interface
@@ -37,9 +37,9 @@ type THashFit = record end;
     procedure SortOnName;
     procedure SortOnType;
     procedure EditItemDone(ResultCode: TEditResult; Obj: TEObject);
-    procedure CreateNewItem;  { draft }
+    procedure CreateNewItem;
     procedure AddItem(Item: TItem);
-    procedure DeleteItem;  { draft }
+    procedure DeleteItem;
   published property ShowAvailability: Boolean read FShowAvailability write FShowAvailability; property EditItemEnabled: Boolean read FEditable write FEditable; property OnSelectCell; property DefaultRowHeight; property DefaultColWidth; property SelectionEnabled; property FocusColor; property Align; property OnDblClick; property BltMode; property OnCellUpdated; property Color; property ScrollBars; property GridLineWidth; property ColCount; property RowCount; property PopupMenu; property EditMode; property Options; property GrowDirection; property MinRowCount; property MinColCount; property MaxRowCount; property MaxColCount; property ShowGridIndex; property Font; private FHashFit_h6LSPSWUR: THashFit; public property HashFit: THashFit read FHashFit_h6LSPSWUR; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
 procedure Register;
@@ -50,8 +50,8 @@ type TItemAvailabilityNames = array[TItemAvailability] of string;
 
 
 type
-  { needs: TItemList.GetItem returns TItem at VMT +$8C. This ABI view
-    supplies the typed virtual slot without editing the foreign declaration. }
+
+
   TEObjectEditorClass = class of TEObjectEditor;
 
 

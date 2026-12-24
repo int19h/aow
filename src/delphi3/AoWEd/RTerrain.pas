@@ -1,8 +1,8 @@
 unit RTerrain;
 
-{ Draft declarations of RTerrain, from AoWEd.exe.
-  Layouts and VMT order follow data/classes.json; guessed signatures are marked draft.
-  Stub bodies are placeholders for source recovery. }
+{ RTerrain, from AoWEd.exe.
+  Layouts and VMT order follow data/classes.json. }
+
 
 {$R+,Q+}
 

@@ -34,7 +34,7 @@ type THashFit = record end;
     class function ClassID: Integer; override;
     procedure MapFieldMsgProc(var Msg: HSEngine.TMapFieldMsg); override;
     procedure MakeVisible(VisibilityList: HSEngine.TVisibilityList); override;
-    procedure ArmyPlaced(A1: TArmyHS); override;
+    procedure ArmyPlaced(PlacedArmy: TArmyHS); override;
   private FHashFit_h6VRRMPOJ: THashFit; public property HashFit: THashFit read FHashFit_h6VRRMPOJ; end; { Name suffix fitted to the export hash: the original declaration is not known. }
 
   { TMagicSanctuaryResource (instance size 100, VMT 557D4464) }
@@ -140,9 +140,9 @@ begin
     if Msg.MsgID = $1129 then Msg.Param[0] := 1;
 end;
 
-procedure TMagicSanctuary.ArmyPlaced(A1: TArmyHS);
+procedure TMagicSanctuary.ArmyPlaced(PlacedArmy: TArmyHS);
 begin
-  inherited ArmyPlaced(A1);
+  inherited ArmyPlaced(PlacedArmy);
   FOverlayHS.FadeUp;
 end;
 
