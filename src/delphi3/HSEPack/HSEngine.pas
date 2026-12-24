@@ -18,7 +18,53 @@ uses
 type
   PInteger = ^Integer;
 
+  THSMID = array[0..3] of Char;
+
+  { a column and row offset (HNtoXYTable) }
+  XYTableEntry = record
+    X: Integer;
+    Y: Integer;
+  end;
+
   TWalkAroundRouteCallBack = function(X: Integer; Y: Integer; var Cancel: Boolean): Boolean of object;
+
+const
+  { the signature of a map file (THSEngine.SaveHSM, LoadPreviewHSM) }
+  HSMID: THSMID = 'HSM'#0;
+
+  { offsets of the neighbours (HN 1..6) by column parity; 7: none }
+  HNtoXYTable: array[0..1, 0..7] of XYTableEntry = (
+    ((X: 0; Y: 0), (X: 0; Y: -1), (X: 1; Y: -1), (X: 1; Y: 0),
+     (X: 0; Y: 1), (X: -1; Y: 0), (X: -1; Y: -1), (X: 0; Y: 0)),
+    ((X: 0; Y: 0), (X: 0; Y: -1), (X: 1; Y: 0), (X: 1; Y: 1),
+     (X: 0; Y: 1), (X: -1; Y: 1), (X: -1; Y: 0), (X: 0; Y: 0)));
+
+  HNtoRadTable: array[0..36] of Byte = (
+    0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+    2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3);
+
+  { the hexagon number on the opposite side of the centre }
+  InvHNTable: array[0..36] of Byte = (
+    0, 4, 5, 6, 1, 2, 3, 13, 14, 15, 16, 17, 18, 7, 8, 9, 10, 11,
+    12, 28, 29, 30, 31, 32, 33, 34, 35, 36, 19, 20, 21, 22, 23, 24, 25, 26,
+    27);
+
+  { the offsets of the hexagon numbers 0..36 (rings 0..3) from an even column }
+  HNtoHXTable: array[0..36, 0..1] of Integer = (
+    (0, 0), (0, -1), (1, -1), (1, 0),
+    (0, 1), (-1, 0), (-1, -1), (0, -2),
+    (1, -2), (2, -1), (2, 0), (2, 1),
+    (1, 1), (0, 2), (-1, 1), (-2, 1),
+    (-2, 0), (-2, -1), (-1, -2), (0, -3),
+    (1, -3), (2, -2), (3, -2), (3, -1),
+    (3, 0), (3, 1), (2, 2), (1, 2),
+    (0, 3), (-1, 2), (-2, 2), (-3, 1),
+    (-3, 0), (-3, -1), (-3, -2), (-2, -2),
+    (-1, -3));
+
+  { the number of hexagons inside the rings 0..10 (the first hexagon number of each ring) }
+  RadToHNTable: array[0..10] of Integer = (0, 1, 7, 19, 37, 61, 91, 127, 169, 217, 271);
 
 resourcestring
   TerrainStr = 'Terrain';
@@ -53,8 +99,6 @@ type
   TMapObjectResource = class;
   TMapObjectResourceList = class;
 
-  THSMID = array[0..3] of Char;
-
   { A map location: hexagon column X, row Y, map level L and a flag byte (LocationsConnected
     marks the locations it has reached with it); the items of TXYLList, made by PackXYL }
   TXYL = packed record
@@ -65,12 +109,6 @@ type
           Flag: Shortint);
       1: (XY: Word);
       2: (XYL: Integer);
-  end;
-
-  { a column and row offset (HNtoXYTable) }
-  XYTableEntry = record
-    X: Integer;
-    Y: Integer;
   end;
 
   { State of a walk around a centre hexagon (InitHNWalk, WalkToNextHN): the hexagon numbers
@@ -449,16 +487,16 @@ type
     function MouseUp: Boolean; virtual;
     function MouseMove: Boolean; virtual;
     function MouseDblClick: Boolean; virtual;
-    procedure Down(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); virtual;
-    procedure Up(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); virtual;
-    procedure Move(Shift: TShiftState; X, Y: Integer); virtual;
-    procedure DblClick; virtual;
     procedure Reset;
     function GetXhp: Integer;
     function GetYhp: Integer;
     function GetXhx: Integer;
     function GetYhx: Integer;
     procedure SetCapture(Value: TObject);
+    procedure Down(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); virtual;
+    procedure Up(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); virtual;
+    procedure Move(Shift: TShiftState; X, Y: Integer); virtual;
+    procedure DblClick; virtual;
     property HSMap: THSMap read FHSMap;
     property X: Integer read FX;
     property Y: Integer read FY;
@@ -555,6 +593,13 @@ type
     FViewWidthHX: Integer;
     FViewHeightHX: Integer;
   public
+    procedure RemoveMapLevel(Index: Integer);
+    procedure TerrainChanged(const R: TRect; L: Shortint);
+    procedure TerrainChangedRad(X, Y, L: Shortint; Radius: Integer);
+    procedure LockTerrainChangedEvent;
+    procedure UnlockTerrainChangedEvent;
+    procedure SetModified;
+    procedure ResetModified;
     destructor Destroy; override;
     function GetControlStyle: TEControlStyles; override;
     procedure ReadWrite(Stream: TEStorageStream); override;
@@ -567,6 +612,20 @@ type
     procedure NotifyProgress(const Progress: TMapProgress); virtual;
     procedure InitializeNewMap; virtual;
     procedure TriggerTerrainChangedEvent(const R: TRect; L: Shortint); virtual;
+    function GetMaxXhp: Integer;
+    function GetMaxYhp: Integer;
+    procedure SetHSSFileName(FileName: string);
+    procedure ClearTerrain(X, Y, L, Radius, TerrainType: Integer);
+    function CanChangeTerrain(MO: TMapObject; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
+    function PlaceHX(HS: THexagonSprite; Xhx, Yhx, L: Integer): Boolean;
+    function Place(HS: THexagonSprite; Xhp, Yhp, L: Integer): Boolean;
+    procedure Remove(HS: THexagonSprite);
+    function SetViewPort(Xhp, Yhp, Lhp, Width, Height: Integer): Boolean;
+    procedure ClearViewPort;
+    function Viewing(Xhx, Yhx, Lhx: Integer): Boolean;
+    procedure ResetVisibleStaticHS;
+    procedure ResetVisibleDynamicHS;
+    procedure InvalidateStaticScene(Xhx, Yhx, Lhx: Integer);
     procedure DrawStaticHS(var SD: TSurfaceDesc); virtual;
     procedure DrawDynamicHS(var SD: TSurfaceDesc); virtual;
     procedure DrawStaticHSEx(var SD: TSurfaceDesc); virtual;
@@ -589,27 +648,6 @@ type
     procedure DrawStaticScene(var SD: TSurfaceDesc); virtual;
     procedure DrawDynamicScene(var SD: TSurfaceDesc); virtual;
     procedure NewFrame; virtual;
-    procedure RemoveMapLevel(Index: Integer);
-    procedure TerrainChanged(const R: TRect; L: Shortint);
-    procedure TerrainChangedRad(X, Y, L: Shortint; Radius: Integer);
-    procedure LockTerrainChangedEvent;
-    procedure UnlockTerrainChangedEvent;
-    procedure SetModified;
-    procedure ResetModified;
-    function GetMaxXhp: Integer;
-    function GetMaxYhp: Integer;
-    procedure SetHSSFileName(FileName: string);
-    procedure ClearTerrain(X, Y, L, Radius, TerrainType: Integer);
-    function CanChangeTerrain(MO: TMapObject; X, Y, L: Integer; TerrainList: TTerrainList): Boolean;
-    function PlaceHX(HS: THexagonSprite; Xhx, Yhx, L: Integer): Boolean;
-    function Place(HS: THexagonSprite; Xhp, Yhp, L: Integer): Boolean;
-    procedure Remove(HS: THexagonSprite);
-    function SetViewPort(Xhp, Yhp, Lhp, Width, Height: Integer): Boolean;
-    procedure ClearViewPort;
-    function Viewing(Xhx, Yhx, Lhx: Integer): Boolean;
-    procedure ResetVisibleStaticHS;
-    procedure ResetVisibleDynamicHS;
-    procedure InvalidateStaticScene(Xhx, Yhx, Lhx: Integer);
     property Mouse: THSMapMouse read FMouse;
     property MapContainer: TMapContainer read FMapContainer;
     property Engine: THSEngine read FEngine;
@@ -1339,44 +1377,6 @@ procedure InitHNWalk(var Walk: THNWalkData; Xhx, Yhx, Radius: Integer);
 procedure WalkToNextHN(var Walk: THNWalkData);
 function PackXYL(X, Y, L: Shortint): TXYL;
 function LocationsConnected(List: TXYLList): Boolean;
-
-const
-  { the signature of a map file (THSEngine.SaveHSM, LoadPreviewHSM) }
-  HSMID: THSMID = 'HSM'#0;
-
-  { offsets of the neighbours (HN 1..6) by column parity; 7: none }
-  HNtoXYTable: array[0..1, 0..7] of XYTableEntry = (
-    ((X: 0; Y: 0), (X: 0; Y: -1), (X: 1; Y: -1), (X: 1; Y: 0),
-     (X: 0; Y: 1), (X: -1; Y: 0), (X: -1; Y: -1), (X: 0; Y: 0)),
-    ((X: 0; Y: 0), (X: 0; Y: -1), (X: 1; Y: 0), (X: 1; Y: 1),
-     (X: 0; Y: 1), (X: -1; Y: 1), (X: -1; Y: 0), (X: 0; Y: 0)));
-
-  HNtoRadTable: array[0..36] of Byte = (
-    0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-    2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
-    3);
-
-  { the hexagon number on the opposite side of the centre }
-  InvHNTable: array[0..36] of Byte = (
-    0, 4, 5, 6, 1, 2, 3, 13, 14, 15, 16, 17, 18, 7, 8, 9, 10, 11,
-    12, 28, 29, 30, 31, 32, 33, 34, 35, 36, 19, 20, 21, 22, 23, 24, 25, 26,
-    27);
-
-  { the offsets of the hexagon numbers 0..36 (rings 0..3) from an even column }
-  HNtoHXTable: array[0..36, 0..1] of Integer = (
-    (0, 0), (0, -1), (1, -1), (1, 0),
-    (0, 1), (-1, 0), (-1, -1), (0, -2),
-    (1, -2), (2, -1), (2, 0), (2, 1),
-    (1, 1), (0, 2), (-1, 1), (-2, 1),
-    (-2, 0), (-2, -1), (-1, -2), (0, -3),
-    (1, -3), (2, -2), (3, -2), (3, -1),
-    (3, 0), (3, 1), (2, 2), (1, 2),
-    (0, 3), (-1, 2), (-2, 2), (-3, 1),
-    (-3, 0), (-3, -1), (-3, -2), (-2, -2),
-    (-1, -3));
-
-  { the number of hexagons inside the rings 0..10 (the first hexagon number of each ring) }
-  RadToHNTable: array[0..10] of Integer = (0, 1, 7, 19, 37, 61, 91, 127, 169, 217, 271);
 
 var
   HSEngineDID: Integer;
@@ -3712,15 +3712,15 @@ begin
 end;
 function THexagonSpriteSelection.FindClass(AClass: TClass): THexagonSprite;
 var
-  HS: THexagonSprite;
   I: Integer;
-begin { Tried local order, receiver scope and TObject/Pointer item types; cached-item code still differs. }
+
+begin
   Result := nil;
   I := 0;
   while (I <> Count) and (Result = nil) do
   begin
-    HS := THexagonSprite(FChildren.List^[I]);
-    if HS is AClass then
+
+    if THexagonSprite(FChildren.List^[I]) is AClass then
       Result := THexagonSprite(FChildren.List^[I]);
     Inc(I);
   end;
@@ -4123,10 +4123,10 @@ end;
 procedure TranslateHX(FromXhx, FromYhx, ToXhx, ToYhx, Xhx, Yhx: Integer; var NewXhx, NewYhx: Integer);
 var
   dX, dY: Integer;
-begin { Tried local order, consumed parameter and integer identities; saved registers still differ. }
+begin { Keep parameter and delta lifetimes stable through the parity tests. }
   dX := ToXhx - FromXhx;
-  dY := ToYhx - FromYhx;
-  if Odd(dX) then
+  repeat dX := dX until True; dY := ToYhx - FromYhx;
+  repeat ToYhx := ToYhx until True; if Odd(dX) then
     if Odd(FromXhx) then
     begin
       if not Odd(Xhx) then Dec(dY);

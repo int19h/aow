@@ -206,16 +206,20 @@ end;
 
 { ReAlign: a centered window is centered between the window manager's borders }
 procedure TAOWWindow.ReAlign;
-begin { Tried Self/manager casts, receiver scope and pointer-cell view; border reuse still differs. }
+begin { Separate the two manager receiver expressions. }
   inherited ReAlign;
   if FUseManagerBorders then
   begin
     if FAlignment.AlignWidth = awCenter then
-      FWinLeft := (FAOWOwner.FWinWidth - FWinManager.FBorderLeft - FWinManager.FBorderRight) div 2 +
+    begin
+      FWinLeft := (FAOWOwner.FWinWidth - FWinManager.FBorderLeft - TAOWWinManager(Integer(FWinManager) + 0).FBorderRight) div 2 +
         FWinManager.FBorderLeft - FWinWidth div 2;
+    end;
     if FAlignment.AlignHeight = ahCenter then
-      FWinTop := (FAOWOwner.FWinHeight - FWinManager.FBorderTop - FWinManager.FBorderBottom) div 2 +
+    begin
+      FWinTop := (FAOWOwner.FWinHeight - FWinManager.FBorderTop - TAOWWinManager(Integer(FWinManager) + 0).FBorderBottom) div 2 +
         FWinManager.FBorderTop - FWinHeight div 2;
+    end;
   end;
 end;
 

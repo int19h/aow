@@ -343,7 +343,7 @@ const
 var
   DirectDrawCreate: function(lpGUID: PGUID; out lplpDD: IDirectDraw; pUnkOuter: IUnknown): HResult; stdcall;
   DirectDrawEnumerate: function(lpCallback: Pointer; lpContext: Pointer): HResult; stdcall;
-  DirectDrawCreateClipper: function(dwFlags: DWORD; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
+  DirectDrawCreateClipper: function(dwFlags: Cardinal; out lplpDDClipper: IDirectDrawClipper; pUnkOuter: IUnknown): HResult; stdcall;
 
 type
   { GFXE.TGFXEPalette (instance size 1032): +4 FPixelFormatID, +8 FEntries (256 x 4 bytes). }

@@ -9,6 +9,8 @@ unit ImageLib;
   fields and of implementation-only routines are invented. The editor units of the package
   (ILEdGrid, SubImgEd, ImgSetEd, SImgSEd, ILEdForm) are used by Register only. }
 
+{$L-}
+
 interface
 
 uses
@@ -204,7 +206,7 @@ type
   TImagesGrabbedEvent = procedure(GrabbedImages: TCustomImageLibrary; UsedGrabInfo: TGrabInfo) of object;
 
   { The progress event of TLibraryImage.GrabImages }
-  TGrabProgressEvent = procedure(Sender: TObject; Percent: Integer; const Msg: string) of object;
+
 
   { ImageLib.TShowMode, ImageLib.TBlendMode }
   TShowMode = (smOpaque, smTransparent, smBlended);
@@ -268,7 +270,11 @@ type
     procedure LoadFromStreamEx(Stream, DataStream: TStream); virtual;
     function RemapToPixelFormat(PixelFormatID: Integer): HResult; virtual;
     procedure Clear; virtual;
+    property DataLoaded: Boolean read FDataLoaded;
+    property DataPosition: Integer read FDataPosition;
+    property DataWidth: Integer read FDataWidth;
     constructor Create(AOwner: TCustomImageLibrary); virtual;
+    destructor Destroy; override;
     class function ClassID: Integer; virtual;
     class function Name: string; virtual;
     class function ClassVersion: Byte; virtual;
@@ -276,6 +282,7 @@ type
     function Copy: TLibraryImage; virtual;
     procedure SaveToStream(Stream: TStream); virtual;
     procedure LoadFromStream(Stream: TStream); virtual;
+    procedure GetDimensions(var R: TRect);
     procedure Show(X, Y: Integer; const SD: TSurfaceDesc); virtual;
     procedure ShowStretched(const R: TRect; const SD: TSurfaceDesc); virtual;
     procedure ShowOpaque(X, Y: Integer; const SD: TSurfaceDesc); virtual;
@@ -291,19 +298,13 @@ type
       OnImagesGrabbed: TImagesGrabbedEvent): TForm; virtual;
     function GrabImage(const SD: TSurfaceDesc; const R: TRect; GrabInfo: TGrabInfo): Boolean; virtual;
     class function GrabImages(const SD: TSurfaceDesc; GrabInfo: TGrabInfo;
-      ImageLibrary: TCustomImageLibrary; OnProgress: TGrabProgressEvent): HResult; virtual;
+      ImageLibrary: TCustomImageLibrary; OnProgress: GFXE.TOnProgressEvent): HResult; virtual;
     function CreateGrabInfo: TGrabInfo; virtual;
-    destructor Destroy; override;
-    procedure GetDimensions(var R: TRect);
     procedure ShowClipped(X, Y: Integer; const SD: TSurfaceDesc);
     property Owner: TCustomImageLibrary read FOwner write SetOwner;
-    property DataLoaded: Boolean read FDataLoaded;
-    property DataPosition: Integer read FDataPosition;
-    property DataSize: Integer read FDataSize;
     property ReloadingEnabled: Boolean read FReloadingEnabled write SetReloadingEnabled;
     property Version: Byte read FVersion;
     property LoadMode: TLoadMode read FLoadMode write SetLoadMode;
-    property DataWidth: Integer read FDataWidth;
     property DataHeight: Integer read FDataHeight;
     property Width: Integer read FWidth write SetWidth;
     property Height: Integer read FHeight write SetHeight;
@@ -478,8 +479,8 @@ type
     FPitch: Integer;
     FBuffer: Pointer;
     FData: Pointer;
-    procedure AllocateDiscardableImageData(AWidth, AHeight: Integer);
   public
+    procedure AllocateDiscardableImageData(AWidth, AHeight: Integer);
     class function ClassID: Integer; override;
     class function Name: string; override;
     procedure SetXshift(Value: Integer); override;
@@ -528,8 +529,8 @@ type
     FSpriteY: Integer;
     FSpriteWidth: Integer;
     FSpriteHeight: Integer;
-    procedure AllocateDiscardableImageData(AWidth, AHeight: Integer);
   public
+    procedure AllocateDiscardableImageData(AWidth, AHeight: Integer);
     constructor Create(AOwner: TCustomImageLibrary); override;
     class function ClassID: Integer; override;
     class function Name: string; override;
@@ -818,10 +819,14 @@ type
     procedure IndexToCell(Index: Integer; var ACol, ARow: Integer); virtual;
     procedure SelectIndex(Index: Integer);
     property Count: Integer read FCount write SetCount; property Selection; { AoWEd 0042D13C }
+    property Canvas;
+    property Col;
+    property Row;
   end;
 
   { ImageLib.TImageDrawGrid (instance size 476) }
   TImageDrawGrid = class(TCustomImageDrawGrid)
+  public
   published
     property SelectionEnabled;
     property FocusColor;
@@ -830,12 +835,12 @@ type
     property OnCellUpdated;
     property ScaleX;
     property ScaleY;
-    property Color; property Canvas; { AoWEd 00412B83 }
+    property Color;
     property ScrollBars;
     property DefaultRowHeight;
     property DefaultColWidth;
     property GridLineWidth;
-    property ColCount; property Col; property Row; { AoWEd 00412C80 }
+    property ColCount;
     property RowCount;
     property PopupMenu;
     property EditMode;
@@ -1223,15 +1228,6 @@ type
     HeaderSize: Integer;
     IndexEnd: Integer;
     Size: Integer;
-  end;
-
-  { TILFilenameProperty (instance size 16, declared in the implementation): the property editor
-    of TCustomImageLibrary.FileName. }
-  TILFilenameProperty = class(TStringProperty)
-  public
-    procedure Edit; override;
-    function GetAttributes: TPropertyAttributes; override;
-    function GetValue: string; override;
   end;
 
   { Access to the lookup tables of a GFXE blend table collection: the original reads the
@@ -1925,7 +1921,7 @@ end;
 { GrabImages: grabs the images of a surface into ImageLibrary, one per rectangle that
   GetSurfaceRectangles finds (or the whole surface). }
 class function TLibraryImage.GrabImages(const SD: TSurfaceDesc; GrabInfo: TGrabInfo;
-  ImageLibrary: TCustomImageLibrary; OnProgress: TGrabProgressEvent): HResult;
+  ImageLibrary: TCustomImageLibrary; OnProgress: GFXE.TOnProgressEvent): HResult;
 
   procedure Progress(Percent: Integer; Msg: string);
   begin
@@ -1993,23 +1989,23 @@ begin
   if SupportShowMode(Value.ShowMode, 0) then FShowInfo := Value;
 end;
 
-{ K81: never instantiated; 58 unused byte fields before the override give the original coordinate spills in Show and ShowEx. } type TBlendedImageView = class(TLibraryImage) private Pad01,Pad02,Pad03,Pad04,Pad05,Pad06,Pad07,Pad08,Pad09,Pad10,Pad11,Pad12,Pad13,Pad14,Pad15,Pad16,Pad17,Pad18,Pad19,Pad20,Pad21,Pad22,Pad23,Pad24,Pad25,Pad26,Pad27,Pad28,Pad29,Pad30,Pad31,Pad32,Pad33,Pad34,Pad35,Pad36,Pad37,Pad38,Pad39,Pad40,Pad41,Pad42,Pad43,Pad44,Pad45,Pad46,Pad47,Pad48,Pad49,Pad50,Pad51,Pad52,Pad53,Pad54,Pad55,Pad56,Pad57,Pad58: Byte; public procedure ShowBlended(X, Y: Integer; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end; procedure TLibraryImage.Show(X, Y: Integer; const SD: TSurfaceDesc);
+procedure TLibraryImage.Show(X, Y: Integer; const SD: TSurfaceDesc);
 begin
   case FShowInfo.ShowMode of
     smOpaque: ShowOpaque(X, Y, SD);
     smTransparent: ShowTransparent(X, Y, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if FShowInfo.BlendTable <> nil then TBlendedImageView(Self).ShowBlended(X, Y, SD, FShowInfo.BlendTable);
-        bmAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmUser: if FShowInfo.BlendTable <> nil then ShowBlended(X, Y, SD, FShowInfo.BlendTable);
+        bmAlpha: ShowBlended(X, Y, SD,
           AlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmBrighten: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmBrighten: ShowBlended(X, Y, SD,
           BrightenBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmIntensity: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmIntensity: ShowBlended(X, Y, SD,
           IntensityBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmShadow: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmShadow: ShowBlended(X, Y, SD,
           ShadowBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmLinearAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmLinearAlpha: ShowBlended(X, Y, SD,
           LinearAlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
       end;
   end;
@@ -2024,35 +2020,35 @@ begin
     smTransparent: ShowTransparent(X, Y, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if ShowInfo.BlendTable <> nil then TBlendedImageView(Self).ShowBlended(X, Y, SD, ShowInfo.BlendTable);
-        bmAlpha: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmUser: if ShowInfo.BlendTable <> nil then ShowBlended(X, Y, SD, ShowInfo.BlendTable);
+        bmAlpha: ShowBlended(X, Y, SD,
           AlphaBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmBrighten: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmBrighten: ShowBlended(X, Y, SD,
           BrightenBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmIntensity: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmIntensity: ShowBlended(X, Y, SD,
           IntensityBlendTable.Lookup[ShowInfo.BlendPercentage]);
-        bmShadow: TBlendedImageView(Self).ShowBlended(X, Y, SD,
+        bmShadow: ShowBlended(X, Y, SD,
           ShadowBlendTable.Lookup[ShowInfo.BlendPercentage]);
       end;
   end;
 end;
-type TStretchedBlendView = class(TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44,v45,v46,v47,v48,v49,v50,v51,v52,v53,v54,v55,v56,v57,v58: Byte; public procedure ShowBlendedStretched(const R: TRect; const SD: TSurfaceDesc; Table: TBlendTable); override; abstract; end; { K81: never instantiated; 58 unused byte fields before the override give the descriptor in ECX }
+
 procedure TLibraryImage.ShowStretched(const R: TRect; const SD: TSurfaceDesc);
 begin
   case FShowInfo.ShowMode of
     smOpaque: ShowOpaqueStretched(R, SD);
     smBlended:
       case FShowInfo.BlendMode of
-        bmUser: if FShowInfo.BlendTable <> nil then TStretchedBlendView(Self).ShowBlendedStretched(R, SD, FShowInfo.BlendTable);
-        bmAlpha: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
+        bmUser: if FShowInfo.BlendTable <> nil then ShowBlendedStretched(R, SD, FShowInfo.BlendTable);
+        bmAlpha: ShowBlendedStretched(R, SD,
           AlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmBrighten: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
+        bmBrighten: ShowBlendedStretched(R, SD,
           BrightenBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmIntensity: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
+        bmIntensity: ShowBlendedStretched(R, SD,
           IntensityBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmShadow: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
+        bmShadow: ShowBlendedStretched(R, SD,
           ShadowBlendTable.Lookup[FShowInfo.BlendPercentage]);
-        bmLinearAlpha: TStretchedBlendView(Self).ShowBlendedStretched(R, SD,
+        bmLinearAlpha: ShowBlendedStretched(R, SD,
           LinearAlphaBlendTable.Lookup[FShowInfo.BlendPercentage]);
       end;
   end;
@@ -3096,7 +3092,7 @@ var
   Y: Integer;
   LSD: TSurfaceDesc;
   GR, MR: TRect;
-  X, C: Integer;
+  X, C, L, T, B: Integer;
 
   procedure AddWord(W: Word);
   begin
@@ -3130,7 +3126,7 @@ var
     if Pos and 3 <> 0 then AddWord(FColorKey);
   end;
 
-begin { Tried Self identity, receiver scope and record rebasing; private rectangle/FS code still differs. }
+begin
   Result := True;
   try
     Surface := nil;
@@ -3166,12 +3162,12 @@ begin { Tried Self identity, receiver scope and record rebasing; private rectang
       FPixelFormatID := FStoredPixelFormatID;
       Pos := 0;
       Skip := 0;
-      MinimizeTransparentRect(LSD, GR, FColorKey, MR);
-      FSpriteX := MR.Left - GR.Left;
-      FSpriteY := MR.Top - GR.Top;
-      FSpriteWidth := MR.Right - MR.Left;
-      FSpriteHeight := MR.Bottom - MR.Top;
-      for Y := MR.Top to MR.Bottom - 1 do
+      repeat MinimizeTransparentRect(LSD, GR, FColorKey, MR) until True;
+      L := MR.Left; FSpriteX := L - GR.Left;
+      T := MR.Top; FSpriteY := T - GR.Top;
+      FSpriteWidth := MR.Right - L;
+      B := MR.Bottom; FSpriteHeight := B - T;
+      for Y := T to B - 1 do
       begin
         Row := Pointer(LSD.Pitch * Y + Integer(LSD.Data));
         StartRow;
@@ -5879,8 +5875,8 @@ begin { Tried Canvas/image/count identities; rectangle and dimension registers s
           H := Image.FHeight * ScaleY div 100;
           DestRect.Left := Rect.Left;
           DestRect.Top := Rect.Top;
-          DestRect.Right := W + DestRect.Left;
-          DestRect.Bottom := DestRect.Top + H;
+          DestRect.Right := W + Rect.Left;
+          DestRect.Bottom := Rect.Top + H;
           Rgn := CreateRectRgnIndirect(DestRect);
           Rgn2 := CreateRectRgnIndirect(Rect);
           CombineRgn(Rgn2, Rgn2, Rgn, RGN_DIFF);
@@ -5948,7 +5944,7 @@ var
   Rgn, Rgn2: HRGN;
   OldColor: TColor;
   ClipRgn: HRGN;
-begin { Tried record rebasing and pointer-cast bound reloads; two original rectangle reloads still absent. }
+begin
   if Sequence <> nil then
   begin
     Bounds.Left := 0;
@@ -6050,10 +6046,10 @@ begin { Tried record rebasing and pointer-cast bound reloads; two original recta
           DeleteObject(ClipRgn);
           if Selected then
           begin
-            if DestRect.Left > Rect.Left then Rect.Left := DestRect.Left;
-            if DestRect.Right < Rect.Right then Rect.Right := DestRect.Right;
-            if DestRect.Top > Rect.Top then Rect.Top := DestRect.Top;
-            if DestRect.Bottom < Rect.Bottom then Rect.Bottom := DestRect.Bottom;
+            if DestRect.Left > Rect.Left then repeat Rect.Left := DestRect.Left until True;
+            if DestRect.Right < Rect.Right then repeat Rect.Right := DestRect.Right until True;
+            if DestRect.Top > Rect.Top then repeat Rect.Top := DestRect.Top until True;
+            if DestRect.Bottom < Rect.Bottom then repeat Rect.Bottom := DestRect.Bottom until True;
           end;
         end;
       bmNone:
@@ -9941,13 +9937,13 @@ function TCustomImageLibrary.GetImageReference(Index: Integer): Integer;
 begin
   Result := FImages^[Index].Reference;
 end;
-type TOldView = class(TLibraryImage) private V01, V02, V03, V04, V05, V06, V07, V08, V09, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28, V29, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V40, V41, V42, V43, V44, V45, V46, V47, V48, V49, V50: Byte; public destructor Destroy; override; abstract; end; { 50 fields before the override select the register allocation of the destroy setters }
-procedure TCustomImageLibrary.SetImageReference(Index, Value: Integer); var Old: TLibraryImage; D: Integer;
-begin { Dead D load and +0 cast keep the old image in a register for Destroy }
+
+procedure TCustomImageLibrary.SetImageReference(Index, Value: Integer);
+begin
   if Index >= FCount then SetCount(Index + 1);
   if Value <> -1 then
   begin
-    Old := FImages^[Index].Image; if Old <> nil then begin D := Integer(FImages) - Integer(FImages); TOldView(Integer(Old) + 0).Destroy; end;
+    if FImages^[Index].Image <> nil then FImages^[Index].Image.Destroy;
     FImages^[Index].Image := nil;
   end;
   FImages^[Index].Reference := Value;
@@ -10227,10 +10223,10 @@ begin
     Result := nil;
 end;
 
-procedure TCustomImageLibrary.SetImage(Index: Integer; Image: TLibraryImage); var Old: TLibraryImage; D: Integer;
-begin { Dead D load and +0 cast keep the old image in a register for Destroy }
+procedure TCustomImageLibrary.SetImage(Index: Integer; Image: TLibraryImage);
+begin
   if Index >= FCount then SetCount(Index + 1);
-  Old := FImages^[Index].Image; if Old <> nil then begin D := Integer(FImages) - Integer(FImages); TOldView(Integer(Old) + 0).Destroy; end;
+  if FImages^[Index].Image <> nil then FImages^[Index].Image.Destroy;
   FImages^[Index].Image := Image;
   FImages^[Index].Reference := -1;
   UpdateImageItemSettings(Index);
@@ -10657,6 +10653,16 @@ begin
 end;
 
 { TILFilenameProperty }
+
+type
+  { TILFilenameProperty (instance size 16, declared in the implementation): the property editor
+    of TCustomImageLibrary.FileName. }
+  TILFilenameProperty = class(TStringProperty)
+  public
+    procedure Edit; override;
+    function GetAttributes: TPropertyAttributes; override;
+    function GetValue: string; override;
+  end;
 
 function TILFilenameProperty.GetValue: string;
 begin

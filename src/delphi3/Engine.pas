@@ -19,7 +19,12 @@ type
   { TEObject.GetControlStyle }
   TEControlStyle = set of (csSaveLoad, csFixedChild, csVerifyFixedChildren, csArrayMode);
   TEControlStyles = TEControlStyle;
-  PIntegerArray = ^TIntegerArray;
+resourcestring
+  EStreamReadErrorStr = 'Error Reading EObject';
+  EStreamWriteErrorStr = 'Error Writing EObject';
+  UserStr = 'User';
+
+  type PIntegerArray = ^TIntegerArray;
   TIntegerArray = array[0..MaxListSize - 1] of Integer;
   TIntegerSortCompare = function(Item1, Item2: Integer): Integer;
 
@@ -463,9 +468,9 @@ type
   { Engine.TIntegerHashList (instance size 16): items keyed by an integer }
   TIntegerHashList = class(THashList)
   public
+    function Find(Key: Integer): Pointer;
     procedure Add(Item: Pointer; Key: Integer);
     procedure Delete(Key: Integer);
-    function Find(Key: Integer): Pointer;
   end;
 
   { Engine.TIntegerHashTable256 (instance size 1028): 256 lists selected by the low key byte }
@@ -1435,12 +1440,338 @@ procedure StringsFromStream(Strings: TStrings; Stream: TStream);
 var
   VerifyEObjectEnabled: Boolean;
 
-resourcestring
-  EStreamReadErrorStr = 'Error Reading EObject';
-  EStreamWriteErrorStr = 'Error Writing EObject';
-  UserStr = 'User';
-
 implementation uses Forms, Clipbrd, Consts, zlib;
+
+{ CRC32 }
+
+var
+  CRC32Table: PIntegerArray;
+
+procedure BuildCRC32Table;
+var
+  I, J, C, Polynomial: Integer;
+begin
+  if CRC32Table = nil then
+  begin
+    GetMem(CRC32Table, 256 * SizeOf(Integer));
+    Polynomial := Integer($EDB88320);
+    for I := 0 to 255 do
+    begin
+      C := I;
+      for J := 7 downto 0 do
+      begin
+        if C and 1 <> 0 then C := (C shr 1) xor Polynomial else C := C shr 1;
+        CRC32Table^[I] := C;
+      end;
+    end;
+  end;
+end;
+
+procedure ReleaseCRC32Table;
+begin
+  FreeMem(CRC32Table);
+end;
+
+function GetCRC32(P: Pointer; Size: Integer): Integer;
+begin
+  if CRC32Table = nil then BuildCRC32Table;
+  Result := -1;
+  while Size <> 0 do
+  begin
+    Result := CRC32Table^[(PByte(P)^ xor Result) and $FF] xor ((Result shr 8) and $FFFFFF);
+    Inc(PByte(P));
+    Dec(Size);
+  end;
+  Result := Result xor $FFFFFFFF;
+end;
+
+function GetFileCRC32(const FileName: string): Integer;
+var
+  M: TMemoryStream;
+  F: TFileStream;
+begin
+  M := TMemoryStream.Create;
+  try
+    F := TFileStream.Create(FileName, fmOpenRead);
+    try
+      M.LoadFromStream(F);
+      Result := GetCRC32(M.Memory, M.Size);
+    finally
+      F.Free;
+    end;
+  finally
+    M.Free;
+  end;
+end;
+
+{ Strings }
+
+function ReplaceText(S, Old, New: string): string;
+var
+  P: Integer;
+begin
+  Result := '';
+  P := Pos(Old, S);
+  while P <> 0 do
+  begin
+    Result := Result + Copy(S, 1, P - 1) + New;
+    S := Copy(S, P + Length(Old), Length(S) - P - Length(Old) + 1);
+    P := Pos(Old, S);
+  end;
+  Result := Result + S;
+end;
+
+procedure StringToStream(const S: string; Stream: TStream);
+var
+  Len: Integer;
+begin
+  Len := Length(S);
+  Stream.Write(Len, SizeOf(Integer));
+  Stream.Write(PChar(S)^, Len);
+end;
+
+procedure StringFromStream(var S: string; Stream: TStream);
+var
+  Len: Integer;
+begin
+  Stream.Read(Len, SizeOf(Integer));
+  SetLength(S, Len);
+  Stream.Read(S[1], Len);
+end;
+
+type
+  TExchangeProc = procedure(Data: TList; I, J: Integer);
+  TSortStringsContext = record
+    Strings: TStrings;
+    Compare: TStringsSortCompare;
+    ExchangeProc: TExchangeProc;
+    ExchangeData: TList;
+  end;
+
+procedure QuickSortStrings(var Ctx: TSortStringsContext; L, R: Integer);
+var
+  I, J, M: Integer;
+  PO: TObject;
+  P: string;
+begin
+  repeat
+    I := L;
+    J := R;
+    M := (L + R) shr 1;
+    P := Ctx.Strings[M];
+    PO := Ctx.Strings.Objects[M];
+    repeat
+      while Ctx.Compare(Ctx.Strings[I], P, Ctx.Strings.Objects[I], PO) < 0 do Inc(I);
+      while Ctx.Compare(Ctx.Strings[J], P, Ctx.Strings.Objects[J], PO) > 0 do Dec(J);
+      if I <= J then
+      begin
+        Ctx.Strings.Exchange(I, J);
+        if Assigned(Ctx.ExchangeProc) then Ctx.ExchangeProc(Ctx.ExchangeData, I, J);
+        Inc(I);
+        Dec(J);
+      end;
+    until I > J;
+    if L < J then QuickSortStrings(Ctx, L, J);
+    L := I;
+  until I >= R;
+end;
+
+procedure SortStrings(Strings: TStrings; Compare: TStringsSortCompare);
+var
+  Ctx: TSortStringsContext;
+begin
+  if Strings.Count <> 0 then
+  begin
+    Ctx.Strings := Strings;
+    Ctx.Compare := Compare;
+    Ctx.ExchangeProc := nil;
+    QuickSortStrings(Ctx, 0, Strings.Count - 1);
+  end;
+end;
+
+procedure ExchangeLinkedStrings(Lists: TList; I, J: Integer);
+var
+  K: Integer;
+begin
+  for K := Lists.Count - 1 downto 0 do TStrings(Lists.List^[K]).Exchange(I, J);
+end;
+
+procedure SortStringsEx(Strings: TStrings; Compare: TStringsSortCompare; LinkedStrings: array of TStrings);
+var
+  Lists: TList;
+  I: Integer;
+  Ctx: TSortStringsContext;
+begin
+  if Strings.Count <> 0 then
+  begin
+    Strings.BeginUpdate;
+    Ctx.Strings := Strings;
+    Ctx.Compare := Compare;
+    if Cardinal(High(LinkedStrings)) >= Cardinal(0) then { Original unsigned test also takes an empty array. }
+    begin
+      Lists := TList.Create;
+      for I := 0 to High(LinkedStrings) do
+      begin
+        LinkedStrings[I].BeginUpdate;
+        Lists.Add(LinkedStrings[I]);
+      end;
+      Ctx.ExchangeProc := ExchangeLinkedStrings;
+      Ctx.ExchangeData := Lists;
+    end
+    else
+      Lists := nil;
+    QuickSortStrings(Ctx, 0, Strings.Count - 1);
+    if Lists <> nil then
+    begin
+      for I := 0 to High(LinkedStrings) do LinkedStrings[I].EndUpdate;
+      Lists.Free;
+    end;
+    Strings.EndUpdate;
+  end;
+end;
+
+function CompareAscending(const S1, S2: string; O1, O2: TObject): Integer;
+begin
+  Result := CompareText(S1, S2);
+  if Result = 0 then Result := Length(S1) - Length(S2);
+end;
+
+procedure SortStringsAscending(Strings: TStrings; LinkedStrings: array of TStrings);
+begin
+  SortStringsEx(Strings, CompareAscending, LinkedStrings);
+end;
+
+function CompareDescending(const S1, S2: string; O1, O2: TObject): Integer;
+begin
+  Result := CompareText(S2, S1);
+  if Result = 0 then Result := Length(S2) - Length(S1);
+end;
+
+procedure SortStringsDescending(Strings: TStrings; LinkedStrings: array of TStrings);
+begin
+  SortStringsEx(Strings, CompareDescending, LinkedStrings);
+end;
+
+function CompareNumericalAscending(const S1, S2: string; O1, O2: TObject): Integer;
+var
+  V1, V2: Integer;
+begin
+  V1 := StrToIntDef(S1, -1);
+  V2 := StrToIntDef(S2, -1);
+  Result := V1 - V2;
+end;
+
+procedure SortStringsNumericalAscending(Strings: TStrings; LinkedStrings: array of TStrings);
+begin
+  SortStringsEx(Strings, CompareNumericalAscending, LinkedStrings);
+end;
+
+function CompareNumericalDescending(const S1, S2: string; O1, O2: TObject): Integer;
+var
+  V1, V2: Integer;
+begin
+  V1 := StrToIntDef(S1, -1);
+  V2 := StrToIntDef(S2, -1);
+  Result := V2 - V1;
+end;
+
+procedure SortStringsNumericalDescending(Strings: TStrings; LinkedStrings: array of TStrings);
+begin
+  SortStringsEx(Strings, CompareNumericalDescending, LinkedStrings);
+end;
+
+{ TCallBackEventList }
+
+
+
+procedure FillInteger(var Buf; Count, Value: Integer);
+asm
+        PUSH    EDI
+        MOV     EDI,EAX
+        MOV     EAX,ECX
+        MOV     ECX,EDX
+        REP     STOSD
+        POP     EDI
+end;
+
+procedure FillWord(var Buf; Count: Integer; Value: Word);
+asm
+        PUSH    EDI
+        MOV     EDI,EAX
+        MOV     EAX,ECX
+        MOV     ECX,EDX
+        REP     STOSW
+        POP     EDI
+end;
+
+procedure FillLargeInteger(var Buf; Count: Integer; Value: TLargeInteger);
+asm
+        TEST    EDX,EDX
+        JE      @@Exit
+        PUSH    EDI
+        PUSH    EBX
+        MOV     EDI,EAX
+        MOV     EAX,[ECX]
+        MOV     EBX,[ECX+4]
+@@Loop:
+        MOV     [EDI],EAX
+        MOV     [EDI+4],EBX
+        ADD     EDI,8
+        DEC     EDX
+        JNE     @@Loop
+        POP     EBX
+        POP     EDI
+@@Exit:
+end;
+
+procedure FillQuadInteger(var Buf; Count: Integer; const Value: TQuadItem);
+asm
+        TEST    EDX,EDX
+        JE      @@Exit
+        PUSH    EDI
+        PUSH    EBX
+        PUSH    ESI
+        MOV     EDI,EAX
+        MOV     EAX,[ECX]
+        MOV     EBX,[ECX+4]
+        MOV     ESI,[ECX+12]
+        MOV     ECX,[ECX+8]
+@@Loop:
+        MOV     [EDI],EAX
+        MOV     [EDI+4],EBX
+        MOV     [EDI+8],ECX
+        MOV     [EDI+12],ESI
+        ADD     EDI,16
+        DEC     EDX
+        JNE     @@Loop
+        POP     ESI
+        POP     EBX
+        POP     EDI
+@@Exit:
+end;
+
+function HexToInt(const S: string): Integer;
+var
+  I, L, D: Integer;
+  C: Char;
+begin
+  Result := 0;
+  L := Length(S);
+  if L > 8 then L := 8;
+  for I := 0 to L - 1 do
+  begin
+    C := S[L - I];
+    if C in ['0'..'9'] then
+      D := Ord(C) - Ord('0')
+    else if C in ['A'..'F'] then
+      D := Ord(C) - Ord('A') + 10
+    else if C in ['a'..'f'] then
+      D := Ord(C) - Ord('a') + 10
+    else
+      D := 0;
+    Result := Result or (D shl (I * 4));
+  end;
+end;
 
 type
   PStringHashItem = ^TStringHashItem;
@@ -1707,113 +2038,6 @@ begin
   FControlStyle := Value;
 end;
 
-{ TCompressStream }
-
-const
-  CompressMagic: array[0..3] of Char = 'CFS'#0;
-
-procedure TCompressStream.LoadFromStream(Stream: TStream);
-var
-  Compressed: Boolean;
-  Magic: array[0..3] of Char;
-  D: TDecompressionStream;
-  Buffer: Pointer;
-  Count: Integer;
-begin
-  Stream.Read(Magic, SizeOf(Magic));
-  Stream.Read(Compressed, SizeOf(Compressed));
-  if Magic <> CompressMagic then
-  begin
-    Compressed := False;
-    Stream.Seek(0, soFromBeginning);
-  end;
-  if Compressed then
-  begin
-    Buffer := nil;
-    Count := -1;
-    ReallocMem(Buffer, 8096);
-    D := TDecompressionStream.Create(Stream);
-    try
-      while Count <> 0 do
-      begin
-        Count := D.Read(Buffer^, 8096);
-        if Count <> 0 then WriteBuffer(Buffer^, Count);
-      end;
-    finally
-      ReallocMem(Buffer, 0);
-      D.Free;
-    end;
-  end
-  else
-    CopyFrom(Stream, Stream.Size - Stream.Position);
-  Position := 0;
-end;
-
-function TCompressStream.SaveToStreamEx(Stream: TStream; Level: TCompressLevel): Integer;
-var
-  C: TCompressionStream;
-  StartSize: Integer; CompressionLevel: TCompressionLevel;
-begin
-  Position := 0;
-  Result := 100;
-  StartSize := Stream.Size;
-  Stream.Write(CompressMagic, SizeOf(CompressMagic));
-  Stream.Write(Level, SizeOf(Level));
-  if Level <> cpNone then
-  begin
-    CompressionLevel := TCompressionLevel(Level); C := TCompressionStream.Create(CompressionLevel, Stream);
-    try
-      C.CopyFrom(Self, 0);
-      Result := Round((1 - (Stream.Size - StartSize) / Size) * 100);
-    finally
-      C.Free;
-    end;
-  end
-  else
-    Stream.CopyFrom(Self, 0);
-end;
-
-procedure TCompressStream.SaveToStream(Stream: TStream);
-begin
-  SaveToStreamEx(Stream, cpDefault);
-end;
-
-function TCompressStream.SaveToFileEx(const FileName: string; Level: TCompressLevel): Integer;
-var
-  F: TFileStream;
-begin
-  F := TFileStream.Create(FileName, fmCreate);
-  try
-    Result := SaveToStreamEx(F, Level);
-  finally
-    F.Free;
-  end;
-end;
-
-procedure TCompressStream.SaveToFile(const FileName: string);
-var
-  F: TFileStream;
-begin
-  F := TFileStream.Create(FileName, fmCreate);
-  try
-    SaveToStreamEx(F, cpDefault);
-  finally
-    F.Free;
-  end;
-end;
-
-procedure TCompressStream.LoadFromFile(const FileName: string);
-var
-  F: TFileStream;
-begin
-  F := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
-  try
-    LoadFromStream(F);
-  finally
-    F.Free;
-  end;
-end;
-
 { TETimerNode }
 
 constructor TETimerNode.Create(AOwner: TECustomNode);
@@ -1948,203 +2172,111 @@ begin
   if FTick mod 10 = 0 then TriggerTimerListEvent(10);
 end;
 
-{ Strings }
+{ TCompressStream }
 
-function ReplaceText(S, Old, New: string): string;
+const
+  CompressMagic: array[0..3] of Char = 'CFS'#0;
+
+procedure TCompressStream.LoadFromStream(Stream: TStream);
 var
-  P: Integer;
+  Compressed: Boolean;
+  Magic: array[0..3] of Char;
+  D: TDecompressionStream;
+  Buffer: Pointer;
+  Count: Integer;
 begin
-  Result := '';
-  P := Pos(Old, S);
-  while P <> 0 do
+  Stream.Read(Magic, SizeOf(Magic));
+  Stream.Read(Compressed, SizeOf(Compressed));
+  if Magic <> CompressMagic then
   begin
-    Result := Result + Copy(S, 1, P - 1) + New;
-    S := Copy(S, P + Length(Old), Length(S) - P - Length(Old) + 1);
-    P := Pos(Old, S);
+    Compressed := False;
+    Stream.Seek(0, soFromBeginning);
   end;
-  Result := Result + S;
-end;
-
-type
-  TExchangeProc = procedure(Data: TList; I, J: Integer);
-  TSortStringsContext = record
-    Strings: TStrings;
-    Compare: TStringsSortCompare;
-    ExchangeProc: TExchangeProc;
-    ExchangeData: TList;
-  end;
-
-procedure QuickSortStrings(var Ctx: TSortStringsContext; L, R: Integer);
-var
-  I, J, M: Integer;
-  PO: TObject;
-  P: string;
-begin
-  repeat
-    I := L;
-    J := R;
-    M := (L + R) shr 1;
-    P := Ctx.Strings[M];
-    PO := Ctx.Strings.Objects[M];
-    repeat
-      while Ctx.Compare(Ctx.Strings[I], P, Ctx.Strings.Objects[I], PO) < 0 do Inc(I);
-      while Ctx.Compare(Ctx.Strings[J], P, Ctx.Strings.Objects[J], PO) > 0 do Dec(J);
-      if I <= J then
+  if Compressed then
+  begin
+    Buffer := nil;
+    Count := -1;
+    ReallocMem(Buffer, 8096);
+    D := TDecompressionStream.Create(Stream);
+    try
+      while Count <> 0 do
       begin
-        Ctx.Strings.Exchange(I, J);
-        if Assigned(Ctx.ExchangeProc) then Ctx.ExchangeProc(Ctx.ExchangeData, I, J);
-        Inc(I);
-        Dec(J);
+        Count := D.Read(Buffer^, 8096);
+        if Count <> 0 then WriteBuffer(Buffer^, Count);
       end;
-    until I > J;
-    if L < J then QuickSortStrings(Ctx, L, J);
-    L := I;
-  until I >= R;
-end;
-
-procedure SortStrings(Strings: TStrings; Compare: TStringsSortCompare);
-var
-  Ctx: TSortStringsContext;
-begin
-  if Strings.Count <> 0 then
-  begin
-    Ctx.Strings := Strings;
-    Ctx.Compare := Compare;
-    Ctx.ExchangeProc := nil;
-    QuickSortStrings(Ctx, 0, Strings.Count - 1);
-  end;
-end;
-
-procedure ExchangeLinkedStrings(Lists: TList; I, J: Integer);
-var
-  K: Integer;
-begin
-  for K := Lists.Count - 1 downto 0 do TStrings(Lists.List^[K]).Exchange(I, J);
-end;
-
-procedure SortStringsEx(Strings: TStrings; Compare: TStringsSortCompare; LinkedStrings: array of TStrings);
-var
-  Lists: TList;
-  I: Integer;
-  Ctx: TSortStringsContext;
-begin
-  if Strings.Count <> 0 then
-  begin
-    Strings.BeginUpdate;
-    Ctx.Strings := Strings;
-    Ctx.Compare := Compare;
-    if Cardinal(High(LinkedStrings)) >= Cardinal(0) then { Original unsigned test also takes an empty array. }
-    begin
-      Lists := TList.Create;
-      for I := 0 to High(LinkedStrings) do
-      begin
-        LinkedStrings[I].BeginUpdate;
-        Lists.Add(LinkedStrings[I]);
-      end;
-      Ctx.ExchangeProc := ExchangeLinkedStrings;
-      Ctx.ExchangeData := Lists;
-    end
-    else
-      Lists := nil;
-    QuickSortStrings(Ctx, 0, Strings.Count - 1);
-    if Lists <> nil then
-    begin
-      for I := 0 to High(LinkedStrings) do LinkedStrings[I].EndUpdate;
-      Lists.Free;
+    finally
+      ReallocMem(Buffer, 0);
+      D.Free;
     end;
-    Strings.EndUpdate;
-  end;
+  end
+  else
+    CopyFrom(Stream, Stream.Size - Stream.Position);
+  Position := 0;
 end;
 
-function CompareAscending(const S1, S2: string; O1, O2: TObject): Integer;
-begin
-  Result := CompareText(S1, S2);
-  if Result = 0 then Result := Length(S1) - Length(S2);
-end;
-
-procedure SortStringsAscending(Strings: TStrings; LinkedStrings: array of TStrings);
-begin
-  SortStringsEx(Strings, CompareAscending, LinkedStrings);
-end;
-
-function CompareDescending(const S1, S2: string; O1, O2: TObject): Integer;
-begin
-  Result := CompareText(S2, S1);
-  if Result = 0 then Result := Length(S2) - Length(S1);
-end;
-
-procedure SortStringsDescending(Strings: TStrings; LinkedStrings: array of TStrings);
-begin
-  SortStringsEx(Strings, CompareDescending, LinkedStrings);
-end;
-
-function CompareNumericalAscending(const S1, S2: string; O1, O2: TObject): Integer;
+function TCompressStream.SaveToStreamEx(Stream: TStream; Level: TCompressLevel): Integer;
 var
-  V1, V2: Integer;
+  C: TCompressionStream;
+  StartSize: Integer; CompressionLevel: TCompressionLevel;
 begin
-  V1 := StrToIntDef(S1, -1);
-  V2 := StrToIntDef(S2, -1);
-  Result := V1 - V2;
-end;
-
-procedure SortStringsNumericalAscending(Strings: TStrings; LinkedStrings: array of TStrings);
-begin
-  SortStringsEx(Strings, CompareNumericalAscending, LinkedStrings);
-end;
-
-function CompareNumericalDescending(const S1, S2: string; O1, O2: TObject): Integer;
-var
-  V1, V2: Integer;
-begin
-  V1 := StrToIntDef(S1, -1);
-  V2 := StrToIntDef(S2, -1);
-  Result := V2 - V1;
-end;
-
-procedure SortStringsNumericalDescending(Strings: TStrings; LinkedStrings: array of TStrings);
-begin
-  SortStringsEx(Strings, CompareNumericalDescending, LinkedStrings);
-end;
-
-function HexToInt(const S: string): Integer;
-var
-  I, L, D: Integer;
-  C: Char;
-begin
-  Result := 0;
-  L := Length(S);
-  if L > 8 then L := 8;
-  for I := 0 to L - 1 do
+  Position := 0;
+  Result := 100;
+  StartSize := Stream.Size;
+  Stream.Write(CompressMagic, SizeOf(CompressMagic));
+  Stream.Write(Level, SizeOf(Level));
+  if Level <> cpNone then
   begin
-    C := S[L - I];
-    if C in ['0'..'9'] then
-      D := Ord(C) - Ord('0')
-    else if C in ['A'..'F'] then
-      D := Ord(C) - Ord('A') + 10
-    else if C in ['a'..'f'] then
-      D := Ord(C) - Ord('a') + 10
-    else
-      D := 0;
-    Result := Result or (D shl (I * 4));
+    CompressionLevel := TCompressionLevel(Level); C := TCompressionStream.Create(CompressionLevel, Stream);
+    try
+      C.CopyFrom(Self, 0);
+      Result := Round((1 - (Stream.Size - StartSize) / Size) * 100);
+    finally
+      C.Free;
+    end;
+  end
+  else
+    Stream.CopyFrom(Self, 0);
+end;
+
+procedure TCompressStream.SaveToStream(Stream: TStream);
+begin
+  SaveToStreamEx(Stream, cpDefault);
+end;
+
+function TCompressStream.SaveToFileEx(const FileName: string; Level: TCompressLevel): Integer;
+var
+  F: TFileStream;
+begin
+  F := TFileStream.Create(FileName, fmCreate);
+  try
+    Result := SaveToStreamEx(F, Level);
+  finally
+    F.Free;
   end;
 end;
 
-procedure StringToStream(const S: string; Stream: TStream);
+procedure TCompressStream.SaveToFile(const FileName: string);
 var
-  Len: Integer;
+  F: TFileStream;
 begin
-  Len := Length(S);
-  Stream.Write(Len, SizeOf(Integer));
-  Stream.Write(PChar(S)^, Len);
+  F := TFileStream.Create(FileName, fmCreate);
+  try
+    SaveToStreamEx(F, cpDefault);
+  finally
+    F.Free;
+  end;
 end;
 
-procedure StringFromStream(var S: string; Stream: TStream);
+procedure TCompressStream.LoadFromFile(const FileName: string);
 var
-  Len: Integer;
+  F: TFileStream;
 begin
-  Stream.Read(Len, SizeOf(Integer));
-  SetLength(S, Len);
-  Stream.Read(S[1], Len);
+  F := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+  try
+    LoadFromStream(F);
+  finally
+    F.Free;
+  end;
 end;
 
 procedure SaveStringToStream(const S: string; Stream: TStream);
@@ -2270,63 +2402,6 @@ begin
   end;
 end;
 
-procedure TPropertyTable.Add(ID, Offset: Integer);
-begin
-  if FCapacity = FCount then
-    SetCapacity(FCapacity + 1);
-  FItems^[FCount].ID := ID;
-  FItems^[FCount].Offset := Offset;
-  Inc(FCount);
-  if ID > FMaxID then
-    FMaxID := ID;
-end;
-
-procedure TPropertyTable.Clear;
-begin
-  FNextIndex := 0;
-  FMaxID := 0;
-  SetCapacity(0);
-end;
-
-function TPropertyTable.FindOffset(ID: Integer): Integer;
-var
-  I: Integer;
-begin
-  I := FNextIndex;
-  if (I >= FCount) or (FItems^[I].ID <> ID) then
-  begin
-    I := FFirst;
-    Result := -1;
-    while (I < FCount) and (FItems^[I].ID <> ID) do
-      Inc(I);
-    if I <> FCount then
-    begin
-      Result := FItems^[I].Offset;
-      FNextIndex := I + 1;
-    end;
-  end
-  else
-  begin
-    Result := FItems^[I].Offset;
-    Inc(FNextIndex);
-  end;
-end;
-
-function TPropertyTable.PropertyExist(ID: Integer): Boolean;
-var
-  I: Integer;
-begin
-  if ID <= FMaxID then
-  begin
-    I := FFirst;
-    while (I < FCount) and (FItems^[I].ID <> ID) do
-      Inc(I);
-    Result := I <> FCount;
-  end
-  else
-    Result := False;
-end;
-
 procedure TPropertyTable.BackupSettings;
 begin
   if FStackCount = FStackCapacity then
@@ -2425,842 +2500,1695 @@ begin
       end;
 end;
 
-{ TEObject }
-
-constructor TEObject.Create(AOwner: TECustomNode);
-begin
-  inherited Create;
-  SetOwner(AOwner);
-end;
-
-destructor TEObject.Destroy;
-begin
-  SetOwner(nil);
-  inherited Destroy;
-end;
-
-function TEObject.ClassVersion: Integer;
-begin
-  Result := 0;
-end;
-
-function TEObject.AddRef: Integer;
-begin
-  raise Exception.Create('Reference counting not supported');
-end;
-
-function TEObject.Release: Integer;
-begin
-  raise Exception.Create('Reference counting not supported');
-end;
-
-procedure TEObject.Clear;
-begin
-end;
-
-class function TEObject.ClassID: Integer;
-begin
-  Result := 80;
-end;
-
-function TEObject.Editor: TClass;
-var
-  C: TClass;
-  E: TEngine;
-begin
-  Result := nil;
-  C := ClassType;
-  E := GetEngine;
-  if E <> nil then
-    while (C <> TEObject) and (Result = nil) do
-    begin
-      Result := E.FEditors.FindEditor(TEObjectClass(C).ClassID);
-      if Result = nil then C := C.ClassParent;
-    end;
-  if Result = nil then Result := TEObjectEditor;
-end;
-
-procedure TEObject.TimerEvent(Tick: Integer; Sender: TEObject);
-begin
-end;
-
-function TEObject.GetEObjectPath: string;
-var
-  P: TEObject;
-  S: string;
-begin
-  S := ClassName;
-  P := FOwner;
-  while P <> nil do
-  begin
-    S := P.ClassName + '' + S;
-    P := P.FOwner;
-  end;
-  Result := S;
-end;
-
-function TEObject.GetLastMsg: Integer;
-begin
-  Result := MaxInt;
-end;
-
-procedure TEObject.SetLastMsg(Value: Integer);
-begin
-end;
-
-function TEObject.Compare(Obj: TEObject; AEngine: TEngine): Boolean;
-var
-  S1, S2: TMemoryStream;
-begin
-  Result := False;
-  if ClassID <> Obj.ClassID then Exit;
-  S1 := TMemoryStream.Create;
-  S2 := TMemoryStream.Create;
-  try
-    AEngine.WriteEObject(S1, Self, nil);
-    AEngine.WriteEObject(S2, Obj, nil);
-    Result := (S1.Size = S2.Size) and CompareMem(S1.Memory, S2.Memory, S1.Size);
-  finally
-    S1.Free;
-    S2.Free;
-  end;
-end;
-
-procedure TEObject.Assign(Source: TEObject; AEngine: TEngine);
-var
-  S: TMemoryStream;
-begin
-  S := TMemoryStream.Create;
-  try
-    AEngine.WriteEObject(S, Source, nil);
-    S.Position := 0;
-    AEngine.ReadEObject(S, Self, nil);
-  finally
-    S.Destroy;
-  end;
-end;
-
-function TEObject.Copy(AEngine: TEngine): TEObject;
-var
-  S: TMemoryStream;
-begin
-  S := TMemoryStream.Create;
-  try
-    AEngine.WriteEObject(S, Self, nil);
-    S.Position := 0;
-    Result := TEObjectClass(ClassType).Create(nil);
-    AEngine.ReadEObject(S, Result, nil);
-  finally
-    S.Destroy;
-  end;
-end;
-
-function TEObject.GetEngine: TEngine;
-begin
-  Result := FOwner.GetEngine;
-end;
-
-function TEObject.GetControlStyle: TEControlStyles;
-begin
-  Result := [csStored];
-end;
-
-procedure TEObject.SetOwner(AOwner: TECustomNode);
-begin
-  if AOwner <> FOwner then
-  begin
-    if FOwner <> nil then FOwner.RemoveChild(Self);
-    FOwner := AOwner;
-    if FOwner <> nil then FOwner.AddChild(Self);
-  end;
-end;
-
-procedure TEObject.SetArrayOwner(AOwner: TECustomNode; Index: Integer);
-begin
-  if FOwner <> nil then FOwner.RemoveChild(Self);
-  FOwner := AOwner;
-  if FOwner <> nil then FOwner.SetChild(Index, Self);
-end;
-
-procedure TEObject.MsgProc(var Msg: TEMsg; Sender: TEObject);
-begin
-  if Msg.MsgID = 1 then SetLastMsg(MaxInt);
-end;
-
-procedure TEObject.ReadWrite(Stream: TEStorageStream);
-begin
-end;
-
-procedure TEObject.MainReadWrite(Stream: TEStorageStream);
-begin
-  if Stream.StorageMode * [smRead, smText, smCompare] = [smRead] then Clear;
-  ReadWrite(Stream);
-end;
-
-{ TECustomNode }
-
-destructor TECustomNode.Destroy;
-begin
-  DestroyAllChildren;
-  inherited Destroy;
-end;
-
-procedure TECustomNode.DestroyAllChildren;
-var
-  C: TEObject;
-  I: Integer;
-begin
-  for I := Count - 1 downto 0 do
-  begin
-    C := Children[I];
-    if (C <> nil) and (C.Owner = Self) then C.Destroy;
-  end;
-  if Count <> 0 then
-    for I := Count - 1 downto 0 do
-    begin
-      C := Children[I];
-      if C <> nil then RemoveChild(C);
-    end;
-end;
-
-procedure TECustomNode.Clear;
-var
-  I: Integer;
-  C: TEObject;
-begin
-  if Count <> 0 then
-  begin
-    for I := Count - 1 downto 0 do
-    begin
-      C := Children[I];
-      if (C <> nil) and (C.Owner = Self) then
-        if not (csShared in C.GetControlStyle) then C.Destroy else C.Clear;
-    end;
-    for I := Count - 1 downto 0 do
-    begin
-      C := Children[I];
-      if C <> nil then
-        if not ((C.Owner = Self) and (csShared in C.GetControlStyle)) then RemoveChild(C);
-    end;
-  end;
-end;
-
-procedure TECustomNode.Assign(Source: TEObject; AEngine: TEngine);
-begin
-  Clear;
-  inherited Assign(Source, AEngine);
-end;
-
-procedure TECustomNode.QuickClear;
+function TPropertyTable.PropertyExist(ID: Integer): Boolean;
 var
   I: Integer;
 begin
-  for I := Count - 1 downto 0 do RemoveChild(Children[I]);
-end;
-
-procedure TECustomNode.ReadWriteChildren(Stream: TEStorageStream);
-begin
-  Stream.rwChildren(Self, 1);
-end;
-
-procedure TECustomNode.MainReadWrite(Stream: TEStorageStream);
-begin
-  if smRead in Stream.StorageMode then
-    if Stream.StorageMode * [smText, smCompare] = [] then Clear;
-  ReadWrite(Stream);
-  ReadWriteChildren(Stream);
-end;
-
-procedure TECustomNode.SendMsg(var Msg: TEMsg; Sender: TEObject);
-var
-  I: Integer;
-  C: TEObject;
-begin
-  if Msg.MsgID and $10000000 <> 0 then
-    if Msg.MsgID and $20000000 = 0 then
-      for I := Count - 1 downto 0 do
-      begin
-        C := Children[I];
-        if (C <> nil) and (C.GetLastMsg <> Msg.Seq) then
-        begin
-          C.SetLastMsg(Msg.Seq);
-          C.MsgProc(Msg, Self);
-        end;
-      end
-    else
-      for I := Count - 1 downto 0 do
-      begin
-        C := Children[I];
-        if (C <> nil) and (C.GetLastMsg <> Msg.Seq) and (C.Owner = Self) then
-        begin
-          C.SetLastMsg(Msg.Seq);
-          C.MsgProc(Msg, Self);
-        end;
-      end
-  else
-    if Msg.MsgID and $20000000 = 0 then
-      for I := Count - 1 downto 0 do
-      begin
-        C := Children[I];
-        if C <> nil then C.MsgProc(Msg, Self);
-      end
-    else
-      for I := Count - 1 downto 0 do
-      begin
-        C := Children[I];
-        if (C <> nil) and (C.Owner = Self) then C.MsgProc(Msg, Self);
-      end;
-end;
-
-function TECustomNode.SendToChild(var Msg: TEMsg): Boolean;
-begin
-  Result := Msg.MsgID and $40000000 = 0;
-end;
-
-procedure TECustomNode.MsgProc(var Msg: TEMsg; Sender: TEObject);
-begin
-  inherited MsgProc(Msg, Sender);
-  if SendToChild(Msg) then SendMsg(Msg, Sender);
-end;
-
-function TECustomNode.FindChild(AClassID: Integer): TEObject;
-var
-  I: Integer;
-  Found: Boolean;
-  C: TEObject;
-begin
-  I := 0;
-  Found := False;
-  C := nil;
-  while not Found and (I < Count) do
+  if ID <= FMaxID then
   begin
-    C := Children[I];
-    Found := (C <> nil) and (C.ClassID = AClassID);
-    Inc(I);
-  end;
-  if Found then Result := C else Result := nil;
-end;
-
-function TECustomNode.FindOwnedChild(AClassID: Integer): TEObject;
-var
-  I: Integer;
-  Found: Boolean;
-  C: TEObject;
-begin
-  I := 0;
-  Found := False;
-  C := nil;
-  while not Found and (I < Count) do
-  begin
-    C := Children[I];
-    Found := (C <> nil) and (C.Owner = Self) and (AClassID = C.ClassID);
-    Inc(I);
-  end;
-  if Found then Result := C else Result := nil;
-end;
-
-function TECustomNode.FindChildIndex(Child: TEObject): Integer;
-begin
-  Result := Count - 1;
-  while (Result >= 0) and (Child <> Children[Result]) do Dec(Result);
-end;
-
-function TECustomNode.FindChildInTree(AClassID: Integer): TEObject;
-var
-  I: Integer;
-begin
-  Result := FindChild(AClassID);
-  if Result = nil then
-  begin
-    I := 0;
-    while (Result = nil) and (I < Count) do
-    begin
-      if Children[I] is TECustomNode then
-        Result := TECustomNode(Children[I]).FindChildInTree(AClassID);
+    I := FFirst;
+    while (I < FCount) and (FItems^[I].ID <> ID) do
       Inc(I);
-      { The original tests Result before the child-count call. }
-    end;
-  end;
-end;
-
-function TECustomNode.DestroyChildren(AClassID: Integer): Integer;
-var
-  I: Integer;
-  C: TEObject;
-  N: Integer;
-begin
-  N := 0;
-  for I := Count - 1 downto 0 do
-  begin
-    C := Children[I];
-    if (C <> nil) and (C.ClassID = AClassID) then
-    begin
-      C.Destroy;
-      Inc(N);
-    end;
-  end;
-  Result := N;
-end;
-
-{ TENode }
-
-constructor TENode.Create(AOwner: TECustomNode);
-begin
-  inherited Create(AOwner);
-  FChildren := TEObjectList.Create;
-end;
-
-destructor TENode.Destroy;
-begin
-  inherited Destroy;
-  FChildren.Free;
-end;
-
-procedure TENode.DestroyAllChildren;
-var
-  I: Integer;
-  C: TEObject;
-begin
-  Clear;
-  if FChildren.Count <> 0 then
-    for I := FChildren.Count - 1 downto 0 do
-    begin
-      C := TEObject(FChildren.List^[I]);
-      if (C <> nil) and (C.Owner = Self) then C.Destroy;
-    end;
-end;
-
-procedure TENode.Clear;
-var
-  I: Integer;
-  C: TEObject;
-begin
-  for I := Count - 1 downto 0 do
-  begin
-    C := TEObject(FChildren.List^[I]);
-    if (C <> nil) and (C.Owner = Self) then
-      if not (csShared in C.GetControlStyle) then C.Destroy else C.Clear;
-  end;
-  if Count <> 0 then
-  begin
-    for I := Count - 1 downto 0 do
-    begin
-      C := TEObject(FChildren.List^[I]);
-      if C <> nil then
-        if not ((C.Owner = Self) and (csShared in C.GetControlStyle)) then RemoveChild(C);
-    end;
-    I := FChildren.Count - 1;
-    while (I >= 0) and (FChildren.List^[I] = nil) do
-    begin
-      FChildren.Delete(I);
-      Dec(I);
-    end;
-  end;
-end;
-
-class function TENode.ClassID: Integer;
-begin
-  Result := 256;
-end;
-
-function TENode.GetChild(Index: Integer): TEObject;
-begin
-  Result := TEObject(FChildren.List^[Index]);
-end;
-
-procedure TENode.SetChild(Index: Integer; Child: TEObject);
-begin
-  while Index >= Count do FChildren.Add(nil);
-  if (FChildren.List^[Index] <> nil) and (TEObject(FChildren.List^[Index]).Owner = Self) then
-    TEObject(FChildren.List^[Index]).Destroy;
-  FChildren.List^[Index] := Child;
-end;
-
-function TENode.GetCount: Integer;
-begin
-  Result := FChildren.Count;
-end;
-
-procedure TENode.SendMsg(var Msg: TEMsg; Sender: TEObject);
-var
-  I: Integer;
-begin
-  with FChildren do
-    if csKeepIndex in GetControlStyle then
-      if Msg.MsgID and $10000000 <> 0 then
-        if Msg.MsgID and $20000000 = 0 then
-        begin
-          for I := Count - 1 downto 0 do
-            if List^[I] <> nil then
-              with TEObject(List^[I]) do
-              begin
-                if GetLastMsg <> Msg.Seq then
-                begin
-                  SetLastMsg(Msg.Seq);
-                  MsgProc(Msg, Self);
-                end;
-              end;
-        end
-        else
-        begin
-          for I := Count - 1 downto 0 do
-            if List^[I] <> nil then
-              with TEObject(Items[I]) do
-              begin
-                if (GetLastMsg <> Msg.Seq) and (Owner = Self) then
-                begin
-                  SetLastMsg(Msg.Seq);
-                  MsgProc(Msg, Self);
-                end;
-              end;
-        end
-      else
-        if Msg.MsgID and $20000000 = 0 then
-        begin
-          for I := Count - 1 downto 0 do
-            if List^[I] <> nil then
-              with TEObject(List^[I]) do
-              begin
-                MsgProc(Msg, Self);
-              end;
-        end
-        else
-        begin
-          for I := Count - 1 downto 0 do
-            if List^[I] <> nil then
-              with TEObject(Items[I]) do
-              begin
-                if Owner = Self then MsgProc(Msg, Self);
-              end;
-        end
-    else
-      if Msg.MsgID and $10000000 <> 0 then
-        if Msg.MsgID and $20000000 = 0 then
-        begin
-          for I := Count - 1 downto 0 do
-            with TEObject(List^[I]) do
-            begin
-                if GetLastMsg <> Msg.Seq then
-                begin
-                  SetLastMsg(Msg.Seq);
-                  MsgProc(Msg, Self);
-                end;
-            end;
-        end
-        else
-        begin
-          for I := Count - 1 downto 0 do
-            with TEObject(Items[I]) do
-            begin
-                if (GetLastMsg <> Msg.Seq) and (Owner = Self) then
-                begin
-                  SetLastMsg(Msg.Seq);
-                  MsgProc(Msg, Self);
-                end;
-            end;
-        end
-      else
-        if Msg.MsgID and $20000000 = 0 then
-        begin
-          for I := Count - 1 downto 0 do
-            with TEObject(List^[I]) do
-            begin
-                MsgProc(Msg, Self);
-            end;
-        end
-        else
-        begin
-          for I := Count - 1 downto 0 do
-            with TEObject(Items[I]) do
-            begin
-                if Owner = Self then MsgProc(Msg, Self);
-            end;
-        end;
-end;
-
-function TENode.RemoveChild(Child: TEObject): Integer;
-begin
-  if csKeepIndex in GetControlStyle then
-  begin
-    Result := FChildren.IndexOf(Child);
-    if Result <> -1 then FChildren.List^[Result] := nil;
+    Result := I <> FCount;
   end
   else
-    Result := FChildren.Remove(Child);
+    Result := False;
 end;
 
-function TENode.AddChild(Child: TEObject): Integer;
-begin
-  FChildren.Add(Child);
-  Result := FChildren.Count - 1;
-end;
-
-function TENode.FindChild(AClassID: Integer): TEObject;
+function TPropertyTable.FindOffset(ID: Integer): Integer;
 var
   I: Integer;
-  Found: Boolean;
-  C: TEObject;
 begin
-  I := 0;
-  Found := False;
-  C := nil;
-  while not Found and (I < FChildren.Count) do
+  I := FNextIndex;
+  if (I >= FCount) or (FItems^[I].ID <> ID) then
   begin
-    C := TEObject(FChildren.List^[I]);
-    Found := (C <> nil) and (AClassID = C.ClassID);
-    Inc(I);
-  end;
-  if Found then Result := C else Result := nil;
-end;
-
-function TENode.FindChildIndex(Child: TEObject): Integer;
-begin
-  Result := Count - 1;
-  while (Result >= 0) and (Child <> TEObject(FChildren.List^[Result])) do Dec(Result);
-end;
-
-procedure TENode.DestroyEObjects(AClassID: Integer);
-var
-  I: Integer;
-  C: TEObject;
-begin
-  for I := FChildren.Count - 1 downto 0 do
-  begin
-    C := TEObject(FChildren.List^[I]);
-    if (C <> nil) and (AClassID = C.ClassID) and (C.Owner = Self) then C.Destroy;
-  end;
-end;
-
-{ TEObjectEditor: stubs }
-
-class function TEObjectEditor.EditorClassID: Integer;
-begin
-  Result := 0;
-end;
-
-class procedure TEObjectEditor.Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent);
-begin
-  Done(erCancel, Obj);
-end;
-
-class procedure TEObjectEditor.UpdateMultiPopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
-  Menu: TPopupMenu; Objects: TEObjectList);
-begin
-end;
-
-class procedure TEObjectEditor.UpdatePopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
-  Menu: TPopupMenu);
-begin
-end;
-
-{ CRC32 }
-
-var
-  CRC32Table: PIntegerArray;
-
-procedure BuildCRC32Table;
-var
-  I, J, C, Polynomial: Integer;
-begin
-  if CRC32Table = nil then
-  begin
-    GetMem(CRC32Table, 256 * SizeOf(Integer));
-    Polynomial := Integer($EDB88320);
-    for I := 0 to 255 do
+    I := FFirst;
+    Result := -1;
+    while (I < FCount) and (FItems^[I].ID <> ID) do
+      Inc(I);
+    if I <> FCount then
     begin
-      C := I;
-      for J := 7 downto 0 do
-      begin
-        if C and 1 <> 0 then C := (C shr 1) xor Polynomial else C := C shr 1;
-        CRC32Table^[I] := C;
-      end;
+      Result := FItems^[I].Offset;
+      FNextIndex := I + 1;
     end;
-  end;
-end;
-
-procedure ReleaseCRC32Table;
-begin
-  FreeMem(CRC32Table);
-end;
-
-function GetCRC32(P: Pointer; Size: Integer): Integer;
-begin
-  if CRC32Table = nil then BuildCRC32Table;
-  Result := -1;
-  while Size <> 0 do
+  end
+  else
   begin
-    Result := CRC32Table^[(PByte(P)^ xor Result) and $FF] xor ((Result shr 8) and $FFFFFF);
-    Inc(PByte(P));
-    Dec(Size);
+    Result := FItems^[I].Offset;
+    Inc(FNextIndex);
   end;
-  Result := Result xor $FFFFFFFF;
 end;
 
-function GetFileCRC32(const FileName: string): Integer;
-var
-  M: TMemoryStream;
-  F: TFileStream;
+procedure TPropertyTable.Add(ID, Offset: Integer);
 begin
-  M := TMemoryStream.Create;
-  try
-    F := TFileStream.Create(FileName, fmOpenRead);
-    try
-      M.LoadFromStream(F);
-      Result := GetCRC32(M.Memory, M.Size);
-    finally
-      F.Free;
+  if FCapacity = FCount then
+    SetCapacity(FCapacity + 1);
+  FItems^[FCount].ID := ID;
+  FItems^[FCount].Offset := Offset;
+  Inc(FCount);
+  if ID > FMaxID then
+    FMaxID := ID;
+end;
+
+procedure TPropertyTable.Clear;
+begin
+  FNextIndex := 0;
+  FMaxID := 0;
+  SetCapacity(0);
+end;
+
+{ TEStorageStream }
+
+constructor TEStorageStream.Create(AStream: TStream; AEngine: TEngine);
+begin
+  inherited Create;
+  FEngine := AEngine;
+  FStream := AStream;
+  FErrorHandled := False;
+end;
+
+procedure TEStorageStream.ShowProgress(Sender: TEObject; const Msg: string; Percent: Integer);
+begin
+  if Assigned(FOnProgress) then FOnProgress(Sender, Msg, Percent);
+end;
+
+function TEStorageStream.OpenPropertyStream(ID: Integer): TStream;
+begin
+  Result := nil;
+end;
+
+procedure TEStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwString(var S: string; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwInteger(var I: Integer; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwByte(var B: Byte; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwShortint(var S: Shortint; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwWord(var W: Word; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwBool(var B: Boolean; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
+begin
+end;
+
+procedure TEStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
+begin
+end;
+
+{ TEWriteStorageStream }
+
+constructor TEWriteStorageStream.Create(AStream: TStream; AEngine: TEngine; APartial: Boolean);
+begin
+  inherited Create(AStream, AEngine);
+  FEngine := AEngine;
+  FStream := AStream;
+  FBuffer := TEBufferStream.Create;
+  FPropertyTable := TPropertyTable.Create;
+  FPartial := APartial;
+end;
+
+destructor TEWriteStorageStream.Destroy;
+begin
+  FPropertyTable.SaveToStream(FStream);
+  FBuffer.SaveToStream(FStream);
+  FPropertyTable.Free;
+  FBuffer.Free;
+  inherited Destroy;
+end;
+
+function TEWriteStorageStream.StorageMode: TStorageModes;
+begin
+  if FPartial then
+    Result := [smWrite, smPartial]
+  else
+    Result := [smWrite];
+end;
+
+procedure TEWriteStorageStream.PropertyExistError(ID: Integer);
+begin
+  raise EDoublePrioriyID.Create('PropertyID already in use (' + IntToStr(ID) + ' / ' + ClassName + ')');
+end;
+
+procedure TEWriteStorageStream.rwByte(var B: Byte; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if B <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(B, SizeOf(Byte));
     end;
-  finally
-    M.Free;
-  end;
+  end
+  else
+    PropertyExistError(ID);
 end;
 
-{ Clipboard: a registered format holding the format name, its length and the stream bytes }
-
-function CopyStreamToClipboard(Stream: TStream; const Format: string): Integer;
-var
-  SavedPosition: Integer;
-  H: THandle;
-  P: PChar; DataSize: Integer;
+procedure TEWriteStorageStream.rwWord(var W: Word; ID: Integer);
 begin
-  SavedPosition := Stream.Position;
-  Result := -1;
-  if OpenClipboard(Application.Handle) and (Format <> '') then
-  try
-    Stream.Position := 0;
-    DataSize := Length(Format) + 4 + 4 + Stream.Size; H := GlobalAlloc(GMEM_MOVEABLE, DataSize);
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if W <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(W, SizeOf(Word));
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwShortint(var S: Shortint; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if S <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(S, SizeOf(Shortint));
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwInteger(var I: Integer; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if I <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(I, SizeOf(Integer));
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('PropertyID already in use');
+end;
+
+procedure TEWriteStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if B <> Default then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(B, SizeOf(Byte));
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if W <> Default then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(W, SizeOf(Word));
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if S <> Default then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(S, SizeOf(Shortint));
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if I <> Default then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(I, SizeOf(Integer));
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('PropertyID already in use');
+end;
+
+procedure TEWriteStorageStream.rwString(var S: string; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if S <> '' then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      SaveStringToStream(S, FBuffer);
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if Strings.Count <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      StringsToStream(Strings, FBuffer);
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if Strings.Count <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      StringsToStreamEx(Strings, FBuffer);
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if Size <> 0 then
+    begin
+      FPropertyTable.Add(ID, FBuffer.Position);
+      FBuffer.Write(Buffer, Size);
+    end;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+procedure TEWriteStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    FPropertyTable.Add(ID, FBuffer.Position);
     try
-      P := GlobalLock(H);
-      try
-        PInteger(P)^ := Length(Format);
-        Move(PChar(Format)^, P[4], Length(Format));
-        PInteger(P + 4 + Length(Format))^ := Stream.Size;
-        { Buffer address contains both length words. }
-        Stream.ReadBuffer(PChar(Length(Format) + (Integer(P) + 4) + 4)^, Stream.Size);
-        SetClipboardData(ClipboardFormat, H);
-        Result := Stream.Size;
-      finally
-        GlobalUnlock(H);
-      end;
+      SaveProc(FBuffer);
     except
-      GlobalFree(H);
-      raise;
     end;
-  finally
-    Stream.Position := SavedPosition;
-    CloseClipboard;
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+function TEWriteStorageStream.OpenPropertyStream(ID: Integer): TStream;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    FPropertyTable.Add(ID, FBuffer.Position);
+    Result := FBuffer;
+  end
+  else
+  begin
+    PropertyExistError(ID);
+    Result := nil;
   end;
 end;
 
-function PasteStreamFromClipboard(Stream: TStream; const Format: string): Integer;
-var
-  H: THandle;
-  P: PChar;
-  L: Integer;
-  S: string; Size: Integer;
+procedure TEWriteStorageStream.rwBool(var B: Boolean; ID: Integer);
 begin
-  Result := -1;
-  if OpenClipboard(Application.Handle) then
-  try
-    H := GetClipboardData(ClipboardFormat);
-    if H <> 0 then
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if B then FPropertyTable.Add(ID, FBuffer.Position);
+  end
+  else
+    PropertyExistError(ID);
+end;
+
+function TEWriteStorageStream.HandleException(E: Exception): Boolean;
+var
+  Continue: Boolean;
+begin
+  if not FErrorHandled then
+  begin
+    Continue := True;
+    if Assigned(FOnError) then
+      if E.Message = '' then
+        FOnError(Self, EStreamWriteErrorStr, Continue)
+      else
+        FOnError(Self, E.Message, Continue);
+    if not Continue then FErrorHandled := True;
+  end;
+  Result := not FErrorHandled;
+end;
+
+procedure TEWriteStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var
+  Outer: TEBufferStream;
+  Start, AClassID: Integer;
+  O: TEObject;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    Start := FBuffer.Position;
+    O := Obj;
+    if O <> nil then AClassID := O.ClassID else AClassID := 0;
+    if AClassID <> 0 then
     begin
-      P := GlobalLock(H);
+      Outer := FBuffer;
+      FBuffer := TEBufferStream.Create;
+      FPropertyTable.BackupSettings;
       try
-        Size := GlobalSize(THandle(P)); if Size > 4 then
+        Obj.MainReadWrite(Self);
+        Outer.Write(AClassID, SizeOf(Integer));
+        FPropertyTable.SaveToStream(Outer);
+        FBuffer.SaveToStream(Outer);
+        FBuffer.Free;
+        FPropertyTable.RestoreSettings;
+        FBuffer := Outer;
+        FPropertyTable.Add(ID, Start);
+      except
+        on E: Exception do
         begin
-          L := PInteger(P)^;
-          SetLength(S, L);
-          Move(P[4], S[1], L);
-          if S = Format then
-          begin
-            Inc(P, 4);
-            P := PChar(L + Integer(P));
-            L := PInteger(P)^;
-            Stream.Position := 0;
-            Stream.Size := L;
-            Stream.WriteBuffer(P[4], L);
-            Result := L;
-            Stream.Position := 0;
-          end;
+          FPropertyTable.RestoreSettings;
+          FBuffer.Free;
+          FBuffer := Outer;
+          FBuffer.Position := Start;
+          if not HandleException(E) then raise;
         end;
-      finally
-        GlobalUnlock(H);
+      end;
+    end
+    else
+    begin
+      FBuffer.Write(AClassID, SizeOf(Integer));
+      FPropertyTable.Add(ID, Start);
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
+end;
+
+procedure TEWriteStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  Outer: TEBufferStream;
+  Start: Integer;
+  C: TEObject;
+  I: Integer;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    Start := FBuffer.Position;
+    Outer := FBuffer;
+    FBuffer := TEBufferStream.Create;
+    FPropertyTable.BackupSettings;
+    for I := 0 to Node.Count - 1 do
+    begin
+      C := Node.Children[I];
+      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
+        (csStored in C.GetControlStyle) then
+        rwCreateEObject(C, Node, I);
+    end;
+    FPropertyTable.SaveToStream(Outer);
+    FBuffer.SaveToStream(Outer);
+    FBuffer.Free;
+    FPropertyTable.RestoreSettings;
+    FBuffer := Outer;
+    FPropertyTable.Add(ID, Start);
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
+end;
+
+procedure TEWriteStorageStream.rwEObject(Obj: TEObject; ID: Integer);
+var
+  Outer: TEBufferStream;
+  Start: Integer;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    Start := FBuffer.Position;
+    Outer := FBuffer;
+    FBuffer := TEBufferStream.Create;
+    FPropertyTable.BackupSettings;
+    try
+      Obj.MainReadWrite(Self);
+      FPropertyTable.SaveToStream(Outer);
+      FBuffer.SaveToStream(Outer);
+      FPropertyTable.RestoreSettings;
+      FBuffer.Free;
+      FBuffer := Outer;
+      FPropertyTable.Add(ID, Start);
+    except
+      on E: Exception do
+      begin
+        FPropertyTable.RestoreSettings;
+        FBuffer.Free;
+        FBuffer := Outer;
+        FBuffer.Position := Start;
+        if not HandleException(E) then raise;
       end;
     end;
-  finally
-    CloseClipboard;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + Obj.ClassName + ':' + IntToStr(ID) + ')');
+end;
+
+procedure TEWriteStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+var
+  Outer: TEBufferStream;
+  Start, Len: Integer;
+begin
+  Start := FBuffer.Position;
+  Outer := FBuffer;
+  FBuffer := TEBufferStream.Create;
+  FPropertyTable.BackupSettings;
+  try
+    Obj.MainReadWrite(Self);
+    Outer.Write(Len, SizeOf(Integer));
+    FPropertyTable.SaveToStream(Outer);
+    FBuffer.SaveToStream(Outer);
+    Len := Outer.Position - Start - SizeOf(Integer);
+    Outer.Position := Start;
+    Outer.Write(Len, SizeOf(Integer));
+    Outer.Position := Start + Len + SizeOf(Integer);
+    FPropertyTable.RestoreSettings;
+    FBuffer.Free;
+    FBuffer := Outer;
+  except
+    on E: Exception do
+    begin
+      FBuffer.Free;
+      FBuffer := Outer;
+      FPropertyTable.RestoreSettings;
+      Len := 0;
+      FBuffer.Position := Start;
+      FBuffer.Write(Len, SizeOf(Integer));
+      if not HandleException(E) then raise;
+    end;
   end;
 end;
 
-{ TCallBackEventList }
+{ TEReadStorageStream }
 
-
-
-procedure FillInteger(var Buf; Count, Value: Integer);
-asm
-        PUSH    EDI
-        MOV     EDI,EAX
-        MOV     EAX,ECX
-        MOV     ECX,EDX
-        REP     STOSD
-        POP     EDI
+constructor TEReadStorageStream.Create(AStream: TStream; AEngine: TEngine; APartial: Boolean);
+begin
+  inherited Create(AStream, AEngine);
+  FPropertyTable := TPropertyTable.Create;
+  FPropertyTable.LoadFromStream(AStream);
+  FDataBase := FStream.Position;
+  FPartial := APartial;
 end;
 
-procedure FillWord(var Buf; Count: Integer; Value: Word);
-asm
-        PUSH    EDI
-        MOV     EDI,EAX
-        MOV     EAX,ECX
-        MOV     ECX,EDX
-        REP     STOSW
-        POP     EDI
+destructor TEReadStorageStream.Destroy;
+begin
+  FPropertyTable.Free;
+  inherited Destroy;
 end;
 
-procedure FillLargeInteger(var Buf; Count: Integer; Value: TLargeInteger);
-asm
-        TEST    EDX,EDX
-        JE      @@Exit
-        PUSH    EDI
-        PUSH    EBX
-        MOV     EDI,EAX
-        MOV     EAX,[ECX]
-        MOV     EBX,[ECX+4]
-@@Loop:
-        MOV     [EDI],EAX
-        MOV     [EDI+4],EBX
-        ADD     EDI,8
-        DEC     EDX
-        JNE     @@Loop
-        POP     EBX
-        POP     EDI
-@@Exit:
+function TEReadStorageStream.StorageMode: TStorageModes;
+begin
+  if FPartial then
+    Result := [smRead, smPartial]
+  else
+    Result := [smRead];
 end;
 
-procedure FillQuadInteger(var Buf; Count: Integer; const Value: TQuadItem);
-asm
-        TEST    EDX,EDX
-        JE      @@Exit
-        PUSH    EDI
-        PUSH    EBX
-        PUSH    ESI
-        MOV     EDI,EAX
-        MOV     EAX,[ECX]
-        MOV     EBX,[ECX+4]
-        MOV     ESI,[ECX+12]
-        MOV     ECX,[ECX+8]
-@@Loop:
-        MOV     [EDI],EAX
-        MOV     [EDI+4],EBX
-        MOV     [EDI+8],ECX
-        MOV     [EDI+12],ESI
-        ADD     EDI,16
-        DEC     EDX
-        JNE     @@Loop
-        POP     ESI
-        POP     EBX
-        POP     EDI
-@@Exit:
+procedure TEReadStorageStream.rwInteger(var I: Integer; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(I, SizeOf(Integer));
+  end
+  else
+    I := 0;
+end;
+
+procedure TEReadStorageStream.rwByte(var B: Byte; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(B, SizeOf(Byte));
+  end
+  else
+    B := 0;
+end;
+
+procedure TEReadStorageStream.rwShortint(var S: Shortint; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(S, SizeOf(Shortint));
+  end
+  else
+    S := 0;
+end;
+
+procedure TEReadStorageStream.rwWord(var W: Word; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(W, SizeOf(Word));
+  end
+  else
+    W := 0;
+end;
+
+procedure TEReadStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(I, SizeOf(Integer));
+  end
+  else
+    I := Default;
+end;
+
+procedure TEReadStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(B, SizeOf(Byte));
+  end
+  else
+    B := Default;
+end;
+
+procedure TEReadStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(S, SizeOf(Shortint));
+  end
+  else
+    S := Default;
+end;
+
+procedure TEReadStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(W, SizeOf(Word));
+  end
+  else
+    W := Default;
+end;
+
+procedure TEReadStorageStream.rwString(var S: string; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    LoadStringFromStream(S, FStream);
+  end
+  else
+    S := '';
+end;
+
+procedure TEReadStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    StringsFromStream(Strings, FStream);
+  end
+  else
+    Strings.Clear;
+end;
+
+procedure TEReadStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    StringsFromStreamEx(Strings, FStream);
+  end
+  else
+    Strings.Clear;
+end;
+
+procedure TEReadStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(Buffer, Size);
+  end;
+end;
+
+procedure TEReadStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    try
+      LoadProc(FStream);
+    except
+    end;
+  end;
+end;
+
+function TEReadStorageStream.OpenPropertyStream(ID: Integer): TStream;
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    Result := FStream;
+  end
+  else
+    Result := nil;
+end;
+
+procedure TEReadStorageStream.rwBool(var B: Boolean; ID: Integer);
+var Offset: Integer;
+begin Offset := FPropertyTable.FindOffset(ID); B := Offset <> -1;
+end;
+
+function TEReadStorageStream.HandleException(E: Exception): Boolean;
+var
+  Continue: Boolean;
+begin
+  if not FErrorHandled then
+  begin
+    Continue := True;
+    if Assigned(FOnError) then
+      if E.Message = '' then
+        FOnError(Self, EStreamReadErrorStr, Continue)
+      else
+        FOnError(Self, E.Message, Continue);
+    if not Continue then FErrorHandled := True;
+  end;
+  Result := not FErrorHandled;
+end;
+
+procedure TEReadStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var
+  Offset, SavedBase, AClassID: Integer;
+begin { Match trials (3): named temporaries, identity assignments, try-entry lifetimes; still differs. }
+  Obj := nil;
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(AClassID, SizeOf(Integer));
+    if AClassID <> 0 then
+    begin
+      SavedBase := FDataBase;
+      FPropertyTable.BackupSettings;
+      FPropertyTable.LoadFromStream(FStream);
+      FDataBase := FStream.Position;
+      try
+        Obj := FEngine.CreateEObject(AClassID, nil);
+        Obj.FOwner := AOwner;
+        Obj.MainReadWrite(Self);
+        Obj.FOwner := nil;
+        Obj.SetOwner(AOwner);
+        FPropertyTable.RestoreSettings;
+        FDataBase := SavedBase;
+      except
+        on E: Exception do
+        begin
+          Obj.Free;
+          Obj := nil;
+          FPropertyTable.RestoreSettings;
+          FDataBase := SavedBase;
+          if not HandleException(E) then raise;
+        end;
+      end;
+    end;
+  end;
+end;
+
+procedure TEReadStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  Offset, SavedBase, I, ChildID: Integer;
+  Child: TEObject;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    SavedBase := FDataBase;
+    FPropertyTable.BackupSettings;
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FPropertyTable.LoadFromStream(FStream);
+    FDataBase := FStream.Position;
+    if csKeepIndex in Node.GetControlStyle then
+      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
+      begin
+        ChildID := FPropertyTable.Items^[I].ID;
+        rwCreateEObject(Child, Node, ChildID);
+        if Child <> nil then Child.SetArrayOwner(Node, ChildID);
+      end
+    else
+      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
+      begin
+        ChildID := FPropertyTable.Items^[I].ID;
+        rwCreateEObject(Child, Node, ChildID);
+      end;
+    FPropertyTable.RestoreSettings;
+    FDataBase := SavedBase;
+  end;
+end;
+
+procedure TEReadStorageStream.rwEObject(Obj: TEObject; ID: Integer);
+var
+  Offset, SavedBase: Integer;
+begin
+  SavedBase := FDataBase;
+  Offset := FPropertyTable.FindOffset(ID);
+  FPropertyTable.BackupSettings;
+  if Offset <> -1 then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FPropertyTable.LoadFromStream(FStream);
+    FDataBase := FStream.Position;
+  end;
+  try
+    Obj.MainReadWrite(Self);
+    FPropertyTable.RestoreSettings;
+    FDataBase := SavedBase;
+  except
+    on E: Exception do
+    begin
+      FPropertyTable.RestoreSettings;
+      FDataBase := SavedBase;
+      if not HandleException(E) then raise;
+    end;
+  end;
+end;
+
+procedure TEReadStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+var
+  SavedBase, Start, Size: Integer;
+begin
+  Start := FStream.Position;
+  FStream.Read(Size, SizeOf(Integer));
+  if Size <> 0 then
+  begin
+    SavedBase := FDataBase;
+    FPropertyTable.BackupSettings;
+    try
+      FPropertyTable.LoadFromStream(FStream);
+      FDataBase := FStream.Position;
+      Obj.MainReadWrite(Self);
+      FPropertyTable.RestoreSettings;
+      FDataBase := SavedBase;
+      FStream.Position := Start + Size + SizeOf(Integer);
+    except
+      on E: Exception do
+      begin
+        FPropertyTable.RestoreSettings;
+        FDataBase := SavedBase;
+        FStream.Position := Start + Size + SizeOf(Integer);
+        if not HandleException(E) then raise;
+      end;
+    end;
+  end;
+end;
+
+{ TEWriteTextStorageStream }
+
+constructor TEWriteTextStorageStream.Create(AStream: TStream; AEngine: TEngine);
+begin
+  inherited Create(AStream, AEngine);
+  FPath := '';
+  FBuffer := TEBufferStream.Create;
+  FPropertyTable := TPropertyTable.Create;
+end;
+
+destructor TEWriteTextStorageStream.Destroy;
+begin
+  WriteTextBuffer(FStream);
+  FBuffer.Free;
+  FPropertyTable.Free;
+end;
+
+function TEWriteTextStorageStream.StorageMode: TStorageModes;
+begin
+  Result := [smWrite, smText];
+end;
+
+procedure TEWriteTextStorageStream.WriteTextBuffer(Stream: TStream);
+var
+  S: string;
+begin
+  if (FPropertyTable.Count <> 0) and (FBuffer.Size <> 0) then
+  begin
+    S := '[:' + FPath + ':]' + #13 + #10;
+    if FPath <> '' then S := #13#10 + S;
+    Stream.Write(S[1], Length(S));
+    FBuffer.SaveToStream(Stream);
+  end;
+end;
+
+procedure TEWriteTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var O: TEObject;
+begin
+  repeat O := Obj until True;
+  repeat Self := Self until True;
+  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+end;
+
+procedure TEWriteTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
+var
+  SavedBuffer: TEBufferStream;
+  SavedPath: string;
+  Continue: Boolean;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    SavedBuffer := FBuffer;
+    SavedPath := FPath;
+    FPropertyTable.BackupSettings;
+    FBuffer := TEBufferStream.Create;
+    if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
+    try
+      Obj.MainReadWrite(Self);
+      WriteTextBuffer(FStream);
+      FBuffer.Free;
+      FPropertyTable.RestoreSettings;
+      FBuffer := SavedBuffer;
+      FPath := SavedPath;
+      FPropertyTable.Add(ID, 0);
+    except
+      FBuffer.Free;
+      FBuffer := SavedBuffer;
+      FPropertyTable.RestoreSettings;
+      FPath := SavedPath;
+      Continue := True;
+      if Assigned(FOnError) then
+        FOnError(Self, 'Error writing object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
+      if not Continue then raise;
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found');
+end;
+
+procedure TEWriteTextStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+begin
+  rwEObject(Obj, ID);
+end;
+
+procedure TEWriteTextStorageStream.rwString(var S: string; ID: Integer);
+var
+  Line: string;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if S <> '' then
+    begin
+      Line := '[' + IntToStr(ID) + ']=' + S + #13 + #10;
+      FBuffer.Write(Line[1], Length(Line));
+      FPropertyTable.Add(ID, 0);
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found');
+end;
+
+procedure TEWriteTextStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+var
+  Line: string;
+  P: PChar;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    if Strings.Count <> 0 then
+    begin
+      P := Strings.GetText;
+      try
+        Line := '[' + IntToStr(ID) + ']=';
+        if P <> nil then Line := Line + P else Line := Line + #13 + #10;
+        FBuffer.Write(Line[1], Length(Line));
+        FPropertyTable.Add(ID, 0);
+      finally
+        StrDispose(P);
+      end;
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found');
+end;
+
+procedure TEWriteTextStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+begin
+  rwStrings(Strings, ID);
+end;
+
+procedure TEWriteTextStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  SavedPath: string;
+  I: Integer;
+  C: TEObject;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    SavedPath := FPath;
+    if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
+    for I := 0 to Node.Count - 1 do
+    begin
+      C := Node.Children[I];
+      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
+        (csStored in C.GetControlStyle) then
+        rwEObject(C, I);
+    end;
+    FPath := SavedPath;
+    FPropertyTable.Add(ID, 0);
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found');
+end;
+
+{ TEReadTextStorageStream }
+
+constructor TEReadTextStorageStream.Create(AStream: TStream; AEngine: TEngine; ASize: Integer);
+begin
+  inherited Create(AStream, AEngine);
+  FPath := '';
+  if ASize <= 0 then FSize := FStream.Size - FStream.Position else FSize := ASize;
+  FValues := TStringList.Create;
+  FPropertyTable := TPropertyTable.Create;
+  FText := TStringList.Create;
+  FSections := TStringList.Create;
+  ReadStreamText;
+  ReadTextBuffer;
+end;
+
+destructor TEReadTextStorageStream.Destroy;
+begin
+  FValues.Free;
+  FPropertyTable.Free;
+  FSections.Free;
+  FText.Free;
+end;
+
+procedure TEReadTextStorageStream.ReadStreamText;
+var
+  Buffer, Line: string;
+  Text: TStringList;
+  P, Start: PChar;
+  L: Integer;
+begin
+  Text := FText;
+  FSections.Clear;
+  Text.BeginUpdate;
+  try
+    SetString(Buffer, nil, FSize);
+    FStream.Read(Pointer(Buffer)^, FSize);
+    Text.Clear;
+    P := Pointer(Buffer);
+    if P <> nil then
+      while P^ <> #0 do
+      begin
+        Start := P;
+        while not (P^ in [#0, #10, #13]) do Inc(P);
+        SetString(Line, Start, P - Start);
+        if Line <> '' then
+        begin
+          L := Length(Line);
+          if (L >= 4) and (Copy(Line, 1, 2) = '[:') and (Copy(Line, L - 1, 2) = ':]') then
+            FSections.AddObject(Copy(Line, 3, L - 4), TObject(Text.Count))
+          else
+            Text.Add(Line);
+        end;
+        if P^ = #13 then Inc(P);
+        if P^ = #10 then Inc(P);
+      end;
+  finally
+    Text.EndUpdate;
+  end;
+end;
+
+function TEReadTextStorageStream.StorageMode: TStorageModes;
+begin
+  Result := [smRead, smText];
+end;
+
+{ "[id]=" at the start of a text line, or -1 }
+function GetLineID(S: string): Integer;
+var
+  I: Integer;
+begin
+  I := 1;
+  while S[I] in ['0'..'9', '['] do Inc(I);
+  if Copy(S, I, 2) = ']=' then Result := StrToInt(Copy(S, 2, I - 2)) else Result := -1;
+end;
+
+{ the text behind "[id]=" }
+function GetLineValue(S: string): string;
+var
+  I: Integer;
+begin
+  I := 1;
+  while S[I] in ['0'..'9', '[', ']'] do Inc(I);
+  Result := Copy(S, I + 1, Length(S) - I);
+end;
+
+procedure TEReadTextStorageStream.ReadTextBuffer;
+var
+  Index, First, Last, I, ID, NewID: Integer;
+  Value: string;
+begin
+  FValues.Clear;
+  Index := FSections.IndexOf(FPath);
+  if Index <> -1 then
+  begin
+    First := Integer(FSections.Objects[Index]);
+    if Index <> FSections.Count - 1 then
+      Last := Integer(FSections.Objects[Index + 1]) - 1
+    else
+      Last := FText.Count - 1;
+    I := First;
+    ID := -1;
+    Value := '';
+    while I <= Last do
+    begin
+      NewID := GetLineID(FText[I]);
+      if ID <> -1 then
+      begin
+        if (NewID <> ID) and (NewID <> -1) then
+        begin
+          FPropertyTable.Add(ID, FValues.Count);
+          FValues.Add(Value);
+          ID := NewID;
+          Value := GetLineValue(FText[I]);
+        end
+        else
+          Value := Value + #13 + #10 + FText[I];
+      end
+      else if NewID <> -1 then
+      begin
+        if ID = -1 then ID := NewID;
+        Value := GetLineValue(FText[I]);
+      end;
+      Inc(I);
+    end;
+    if ID <> -1 then
+    begin
+      FPropertyTable.Add(ID, FValues.Count);
+      FValues.Add(Value);
+    end;
+  end;
+end;
+
+procedure TEReadTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var O: TEObject;
+begin
+  repeat O := Obj until True;
+  repeat Self := Self until True;
+  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+end;
+
+procedure TEReadTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
+var
+  SavedValues: TStringList;
+  SavedPath: string;
+  Continue: Boolean;
+begin
+  SavedPath := FPath;
+  if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
+  SavedValues := FValues;
+  FPropertyTable.BackupSettings;
+  FValues := TStringList.Create;
+  try
+    ReadTextBuffer;
+    Obj.MainReadWrite(Self);
+    FValues.Free;
+    FPropertyTable.RestoreSettings;
+    FValues := SavedValues;
+    FPath := SavedPath;
+  except
+    FValues.Free;
+    FPropertyTable.RestoreSettings;
+    FValues := SavedValues;
+    FPath := SavedPath;
+    Continue := True;
+    if Assigned(FOnError) then
+      FOnError(Self, 'Error reading object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
+    if not Continue then raise;
+  end;
+end;
+
+procedure TEReadTextStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+begin
+  rwEObject(Obj, ID);
+end;
+
+procedure TEReadTextStorageStream.rwString(var S: string; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then S := FValues[Offset] else S := '';
+end;
+
+procedure TEReadTextStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+var
+  Offset: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then Strings.SetText(PChar(FValues[Offset])) else Strings.Clear;
+end;
+
+procedure TEReadTextStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+begin
+  rwStrings(Strings, ID);
+end;
+
+procedure TEReadTextStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  SavedPath: string;
+  I: Integer;
+  C: TEObject;
+begin
+  { the original saves the path and never restores it }
+  SavedPath := FPath;
+  if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
+  for I := 0 to Node.Count - 1 do
+  begin
+    C := Node.Children[I];
+    if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
+      (csStored in C.GetControlStyle) then
+      rwEObject(C, I);
+  end;
+end;
+
+{ TTranslateStorageStream }
+
+constructor TTranslateStorageStream.Create(AEngine: TEngine);
+begin
+  inherited Create(nil, AEngine);
+  FPropertyTable := TPropertyTable.Create;
+end;
+
+destructor TTranslateStorageStream.Destroy;
+begin
+  FPropertyTable.Free;
+  inherited Destroy;
+end;
+
+function TTranslateStorageStream.StorageMode: TStorageModes;
+begin
+  Result := [smRead, smText, smTranslate];
+end;
+
+procedure TTranslateStorageStream.rwString(var S: string; ID: Integer);
+begin
+  TranslateString(S);
+end;
+
+procedure TTranslateStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+begin
+  TranslateStrings(Strings);
+end;
+
+procedure TTranslateStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+begin
+  TranslateStrings(Strings);
+end;
+
+procedure TTranslateStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var O: TEObject;
+begin
+  repeat O := Obj until True;
+  repeat Self := Self until True;
+  if O <> nil then TEStorageStream(Self).rwEObject(TEObject(Integer(O) + 0), ID);
+end;
+
+procedure TTranslateStorageStream.rwEObject(Obj: TEObject; ID: Integer);
+var
+  Continue: Boolean;
+begin
+  try
+    FPropertyTable.BackupSettings;
+    Obj.MainReadWrite(Self);
+    FPropertyTable.RestoreSettings;
+  except
+    FPropertyTable.RestoreSettings;
+    { the original leaves Continue uninitialized here }
+    if Assigned(FOnError) then
+      FOnError(Self, 'Error reading object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
+    if not Continue then raise;
+  end;
+end;
+
+procedure TTranslateStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+begin
+  rwEObject(Obj, ID);
+end;
+
+procedure TTranslateStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  I: Integer;
+  C: TEObject;
+begin
+  for I := 0 to Node.Count - 1 do
+  begin
+    C := Node.Children[I];
+    if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
+      (csStored in C.GetControlStyle) then
+      rwEObject(C, I);
+  end;
+end;
+
+procedure TTranslateStorageStream.TranslateStrings(var Strings: TStrings);
+begin
+end;
+
+procedure TTranslateStorageStream.TranslateString(var S: string);
+begin
+end;
+
+{ TSetupCompareStorageStream }
+
+function TSetupCompareStorageStream.StorageMode: TStorageModes;
+begin
+  Result := [smRead, smSetupCompare];
+end;
+
+{ TCompareStorageStream }
+
+constructor TCompareStorageStream.Create(AStream: TStream; AEngine: TEngine);
+begin
+  inherited Create(AStream, AEngine, False);
+end;
+
+destructor TCompareStorageStream.Destroy;
+begin
+  inherited Destroy;
+end;
+
+function TCompareStorageStream.StorageMode: TStorageModes;
+begin
+  Result := [smRead, smCompare];
+end;
+
+procedure TCompareStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var
+  Offset, SavedBase, AClassID: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if (Offset <> -1) and (Obj <> nil) then
+  begin
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FStream.Read(AClassID, SizeOf(Integer));
+    if AClassID <> 0 then
+    begin
+      SavedBase := FDataBase;
+      FPropertyTable.BackupSettings;
+      FPropertyTable.LoadFromStream(FStream);
+      FDataBase := FStream.Position;
+      try { The original handles read errors by destroying and clearing Obj. }
+        Obj.MainReadWrite(Self); FPropertyTable.RestoreSettings; FDataBase := SavedBase;
+      except
+        on E: Exception do begin Obj.Free; Obj := nil; FPropertyTable.RestoreSettings;
+        FDataBase := SavedBase; if not HandleException(E) then raise; end;
+      end;
+    end;
+  end;
+end;
+
+procedure TCompareStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  SavedBase, I, Start: Integer;
+  C: TEObject;
+  Offset, Index: Integer;
+begin
+  Offset := FPropertyTable.FindOffset(ID);
+  if Offset <> -1 then
+  begin
+    SavedBase := FDataBase;
+    FPropertyTable.BackupSettings;
+    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
+    FPropertyTable.LoadFromStream(FStream);
+    FDataBase := FStream.Position;
+    if csKeepIndex in Node.GetControlStyle then
+    begin
+      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
+      begin
+        Index := FPropertyTable.Items^[I].ID;
+        C := Node.Children[Index];
+        if C <> nil then rwCreateEObject(C, Node, Index);
+      end;
+    end
+    else
+    begin
+      Start := 0;
+      while (Start < Node.Count) and (Node.Children[Start] <> nil) and
+        (Node.Children[Start].GetControlStyle * [csShared] <> []) do
+        Inc(Start);
+      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
+      begin
+        Index := FPropertyTable.Items^[I].ID;
+        if Index < Node.Count then
+        begin
+          C := Node.Children[I - FPropertyTable.First + Start];
+          if C <> nil then rwCreateEObject(C, Node, Index);
+        end;
+      end;
+    end;
+    FPropertyTable.RestoreSettings;
+    FDataBase := SavedBase;
+  end;
+end;
+
+procedure TCompareStorageStream.Mismatch(ID: Integer);
+begin
+  try
+    raise Exception.Create('Property Mismatch (PropertyID:' + IntToStr(ID) + ')');
+  except
+  end;
+end;
+
+procedure TCompareStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
+var
+  P: Pointer;
+begin
+  P := nil;
+  ReallocMem(P, Size);
+  FillChar(P^, Size, 0);
+  inherited rwData(P^, Size, ID);
+  if not CompareMem(P, @Buffer, Size) then Mismatch(ID);
+  ReallocMem(P, 0);
+end;
+
+procedure TCompareStorageStream.rwString(var S: string; ID: Integer);
+var
+  Value: string;
+begin
+  inherited rwString(Value, ID);
+  if Value <> S then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwStrings(Strings: TStrings; ID: Integer);
+var
+  L: TStringList;
+begin
+  { the original never frees L }
+  L := TStringList.Create;
+  inherited rwStrings(L, ID);
+  if CompareText(L.Text, Strings.Text) <> 0 then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
+var
+  L: TStringList;
+begin
+  L := TStringList.Create;
+  inherited rwStrings(L, ID);
+  if CompareText(L.Text, Strings.Text) <> 0 then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwInteger(var I: Integer; ID: Integer);
+var
+  Value: Integer;
+begin
+  inherited rwInteger(Value, ID);
+  if I <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwByte(var B: Byte; ID: Integer);
+var
+  Value: Byte;
+begin
+  inherited rwByte(Value, ID);
+  if B <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwShortint(var S: Shortint; ID: Integer);
+var
+  Value: Shortint;
+begin
+  inherited rwShortint(Value, ID);
+  if S <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwWord(var W: Word; ID: Integer);
+var
+  Value: Word;
+begin
+  inherited rwWord(Value, ID);
+  if W <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwBool(var B: Boolean; ID: Integer);
+var
+  Value: Boolean;
+begin
+  inherited rwBool(Value, ID);
+  if B <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
+var
+  Value: Integer;
+begin
+  inherited rwIntegerEx(Value, Default, ID);
+  if I <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
+var
+  Value: Byte;
+begin
+  inherited rwByteEx(Value, Default, ID);
+  if B <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
+var
+  Value: Shortint;
+begin
+  inherited rwShortintEx(Value, Default, ID);
+  if S <> Value then Mismatch(ID);
+end;
+
+procedure TCompareStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
+var
+  Value: Word;
+begin
+  inherited rwWordEx(Value, Default, ID);
+  if W <> Value then Mismatch(ID);
+end;
+
+{ TDebugWriteStream }
+
+constructor TDebugWriteStream.Create(AStream: TStream; AEngine: TEngine);
+begin
+  FEngine := AEngine;
+  FStream := AStream;
+  FBuffer := TEBufferStream(AStream);
+  FPropertyTable := TPropertyTable.Create;
+  FPartial := False;
+  FErrorHandled := False;
+end;
+
+destructor TDebugWriteStream.Destroy;
+begin
+  FPropertyTable.SaveToStream(FStream);
+  FPropertyTable.Free;
+end;
+
+procedure TDebugWriteStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
+var
+  AClassID: Integer;
+  O: TEObject; D: Pointer;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    O := Obj; D := @Obj; { The unused address copy moves Obj's address to ESI. }
+    if O <> nil then AClassID := O.ClassID else AClassID := 0;
+    if AClassID <> 0 then
+    begin
+      FPropertyTable.BackupSettings;
+      try
+        Obj.MainReadWrite(Self);
+        FBuffer.Write(AClassID, SizeOf(Integer));
+        FPropertyTable.SaveToStream(FBuffer);
+        FBuffer.Free;
+        FPropertyTable.RestoreSettings;
+        FPropertyTable.Add(ID, FBuffer.Position);
+      except
+        on E: Exception do
+        begin
+          FPropertyTable.RestoreSettings;
+          if not HandleException(E) then raise;
+        end;
+      end;
+    end
+    else
+    begin
+      FBuffer.Write(AClassID, SizeOf(Integer));
+      FPropertyTable.Add(ID, FBuffer.Position);
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
+end;
+
+procedure TDebugWriteStream.rwChildren(Node: TECustomNode; ID: Integer);
+var
+  C: TEObject;
+  I: Integer;
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    FPropertyTable.BackupSettings;
+    for I := 0 to Node.Count - 1 do
+    begin
+      C := Node.Children[I];
+      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
+        (csStored in C.GetControlStyle) then
+        rwCreateEObject(C, Node, I);
+    end;
+    FPropertyTable.SaveToStream(FBuffer);
+    FPropertyTable.RestoreSettings;
+    FPropertyTable.Add(ID, FBuffer.Position);
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
+end;
+
+procedure TDebugWriteStream.rwEObject(Obj: TEObject; ID: Integer);
+begin
+  if not FPropertyTable.PropertyExist(ID) then
+  begin
+    FPropertyTable.BackupSettings;
+    try
+      Obj.MainReadWrite(Self);
+      FPropertyTable.SaveToStream(FBuffer);
+      FPropertyTable.RestoreSettings;
+      FPropertyTable.Add(ID, FBuffer.Position);
+    except
+      on E: Exception do
+      begin
+        FPropertyTable.RestoreSettings;
+        if not HandleException(E) then raise;
+      end;
+    end;
+  end
+  else
+    raise EDoublePrioriyID.Create('Double priorityID found (' + Obj.ClassName + ':' + IntToStr(ID) + ')');
+end;
+
+procedure TDebugWriteStream.rwEObjectStream(Obj: TEObject; ID: Integer);
+var
+  Size: Integer;
+begin
+  FPropertyTable.BackupSettings;
+  try
+    Obj.MainReadWrite(Self);
+    FBuffer.Write(Size, SizeOf(Integer));
+    FPropertyTable.SaveToStream(FBuffer);
+    FBuffer.Write(Size, SizeOf(Integer));
+    FPropertyTable.RestoreSettings;
+  except
+    on E: Exception do
+    begin
+      FPropertyTable.RestoreSettings;
+      Size := 0;
+      FBuffer.Write(Size, SizeOf(Integer));
+      if not HandleException(E) then raise;
+    end;
+  end;
 end;
 
 { TIntegerList }
@@ -6176,1039 +7104,787 @@ end;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 {$I inc\HashTab.PAS}
 
-{ TEUser }
 
-destructor TEUser.Destroy;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{ Clipboard: a registered format holding the format name, its length and the stream bytes }
+function CopyStreamToClipboard(Stream: TStream; const Format: string): Integer;
+var
+  SavedPosition: Integer;
+  H: THandle;
+  P: PChar; DataSize: Integer;
 begin
-  Disconnect;
+  SavedPosition := Stream.Position;
+  Result := -1;
+  if OpenClipboard(Application.Handle) and (Format <> '') then
+  try
+    Stream.Position := 0;
+    DataSize := Length(Format) + 4 + 4 + Stream.Size; H := GlobalAlloc(GMEM_MOVEABLE, DataSize);
+    try
+      P := GlobalLock(H);
+      try
+        PInteger(P)^ := Length(Format);
+        Move(PChar(Format)^, P[4], Length(Format));
+        PInteger(P + 4 + Length(Format))^ := Stream.Size;
+        { Buffer address contains both length words. }
+        Stream.ReadBuffer(PChar(Length(Format) + (Integer(P) + 4) + 4)^, Stream.Size);
+        SetClipboardData(ClipboardFormat, H);
+        Result := Stream.Size;
+      finally
+        GlobalUnlock(H);
+      end;
+    except
+      GlobalFree(H);
+      raise;
+    end;
+  finally
+    Stream.Position := SavedPosition;
+    CloseClipboard;
+  end;
+end;
+function PasteStreamFromClipboard(Stream: TStream; const Format: string): Integer;
+var
+  H: THandle;
+  P: PChar;
+  L: Integer;
+  S: string; Size: Integer;
+begin
+  Result := -1;
+  if OpenClipboard(Application.Handle) then
+  try
+    H := GetClipboardData(ClipboardFormat);
+    if H <> 0 then
+    begin
+      P := GlobalLock(H);
+      try
+        Size := GlobalSize(THandle(P)); if Size > 4 then
+        begin
+          L := PInteger(P)^;
+          SetLength(S, L);
+          Move(P[4], S[1], L);
+          if S = Format then
+          begin
+            Inc(P, 4);
+            P := PChar(L + Integer(P));
+            L := PInteger(P)^;
+            Stream.Position := 0;
+            Stream.Size := L;
+            Stream.WriteBuffer(P[4], L);
+            Result := L;
+            Stream.Position := 0;
+          end;
+        end;
+      finally
+        GlobalUnlock(H);
+      end;
+    end;
+  finally
+    CloseClipboard;
+  end;
+end;
+{ TEObject }
+constructor TEObject.Create(AOwner: TECustomNode);
+begin
+  inherited Create;
+  SetOwner(AOwner);
+end;
+destructor TEObject.Destroy;
+begin
+  SetOwner(nil);
   inherited Destroy;
 end;
-
-procedure TEUser.Connect(Node: TECustomNode);
+function TEObject.ClassVersion: Integer;
 begin
-  Disconnect;
-  FNode := Node;
-  if Node <> nil then FNode.AddChild(Self);
+  Result := 0;
 end;
-
-procedure TEUser.Disconnect;
+function TEObject.AddRef: Integer;
 begin
-  if FNode <> nil then
+  raise Exception.Create('Reference counting not supported');
+end;
+function TEObject.Release: Integer;
+begin
+  raise Exception.Create('Reference counting not supported');
+end;
+procedure TEObject.Clear;
+begin
+end;
+class function TEObject.ClassID: Integer;
+begin
+  Result := 80;
+end;
+function TEObject.Editor: TClass;
+var
+  C: TClass;
+  E: TEngine;
+begin
+  Result := nil;
+  C := ClassType;
+  E := GetEngine;
+  if E <> nil then
+    while (C <> TEObject) and (Result = nil) do
+    begin
+      Result := E.FEditors.FindEditor(TEObjectClass(C).ClassID);
+      if Result = nil then C := C.ClassParent;
+    end;
+  if Result = nil then Result := TEObjectEditor;
+end;
+procedure TEObject.TimerEvent(Tick: Integer; Sender: TEObject);
+begin
+end;
+function TEObject.GetEObjectPath: string;
+var
+  P: TEObject;
+  S: string;
+begin
+  S := ClassName;
+  P := FOwner;
+  while P <> nil do
   begin
-    FNode.RemoveChild(Self);
-    FNode := nil;
+    S := P.ClassName + '\' + S;
+    P := P.FOwner;
+  end;
+  Result := S;
+end;
+function TEObject.GetLastMsg: Integer;
+begin
+  Result := MaxInt;
+end;
+procedure TEObject.SetLastMsg(Value: Integer);
+begin
+end;
+function TEObject.Compare(Obj: TEObject; AEngine: TEngine): Boolean;
+var
+  S1, S2: TMemoryStream;
+begin
+  Result := False;
+  if ClassID <> Obj.ClassID then Exit;
+  S1 := TMemoryStream.Create;
+  S2 := TMemoryStream.Create;
+  try
+    AEngine.WriteEObject(S1, Self, nil);
+    AEngine.WriteEObject(S2, Obj, nil);
+    Result := (S1.Size = S2.Size) and CompareMem(S1.Memory, S2.Memory, S1.Size);
+  finally
+    S1.Free;
+    S2.Free;
   end;
 end;
-
-{ TEObjectList }
-
-function TEObjectList.GetEObject(Index: Integer): TEObject;
+procedure TEObject.Assign(Source: TEObject; AEngine: TEngine);
+var
+  S: TMemoryStream;
 begin
-  Result := TEObject(Items[Index]);
+  S := TMemoryStream.Create;
+  try
+    AEngine.WriteEObject(S, Source, nil);
+    S.Position := 0;
+    AEngine.ReadEObject(S, Self, nil);
+  finally
+    S.Destroy;
+  end;
 end;
-
-procedure TEObjectList.SetEObject(Index: Integer; Value: TEObject);
+function TEObject.Copy(AEngine: TEngine): TEObject;
+var
+  S: TMemoryStream;
 begin
-  Items[Index] := Value;
+  S := TMemoryStream.Create;
+  try
+    AEngine.WriteEObject(S, Self, nil);
+    S.Position := 0;
+    Result := TEObjectClass(ClassType).Create(nil);
+    AEngine.ReadEObject(S, Result, nil);
+  finally
+    S.Destroy;
+  end;
 end;
-
-function TEObjectList.FindObject(AClassID: Integer): TEObject;
+function TEObject.GetEngine: TEngine;
+begin
+  Result := FOwner.GetEngine;
+end;
+function TEObject.GetControlStyle: TEControlStyles;
+begin
+  Result := [csStored];
+end;
+procedure TEObject.SetOwner(AOwner: TECustomNode);
+begin
+  if AOwner <> FOwner then
+  begin
+    if FOwner <> nil then FOwner.RemoveChild(Self);
+    FOwner := AOwner;
+    if FOwner <> nil then FOwner.AddChild(Self);
+  end;
+end;
+procedure TEObject.SetArrayOwner(AOwner: TECustomNode; Index: Integer);
+begin
+  if FOwner <> nil then FOwner.RemoveChild(Self);
+  FOwner := AOwner;
+  if FOwner <> nil then FOwner.SetChild(Index, Self);
+end;
+procedure TEObject.MsgProc(var Msg: TEMsg; Sender: TEObject);
+begin
+  if Msg.MsgID = 1 then SetLastMsg(MaxInt);
+end;
+procedure TEObject.ReadWrite(Stream: TEStorageStream);
+begin
+end;
+procedure TEObject.MainReadWrite(Stream: TEStorageStream);
+begin
+  if Stream.StorageMode * [smRead, smText, smCompare] = [smRead] then Clear;
+  ReadWrite(Stream);
+end;
+class procedure TEObjectEditor.Edit(Obj: TEObject; AEngine: TEngine; Done: TEditDoneEvent);
+begin
+  Done(erCancel, Obj);
+end;
+{ TEObjectEditor: stubs }
+class function TEObjectEditor.EditorClassID: Integer;
+begin
+  Result := 0;
+end;
+class procedure TEObjectEditor.UpdatePopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
+  Menu: TPopupMenu);
+begin
+end;
+class procedure TEObjectEditor.UpdateMultiPopupMenu(Obj: TEObject; AEngine: TEngine; var Handled: TEditMode;
+  Menu: TPopupMenu; Objects: TEObjectList);
+begin
+end;
+{ TEObjectEditorList }
+procedure TEObjectEditorList.RegisterClass(AClass: TEObjectEditorClass);
+begin
+  if FindEditor(AClass.EditorClassID) = nil then
+    Add(AClass)
+  else
+    raise Exception.Create('EObjectEditor Double Defined!');
+end;
+function TEObjectEditorList.FindEditor(AClassID: Integer): TEObjectEditorClass;
 var
   I: Integer;
-  Found: Boolean;
 begin
   I := 0;
-  Found := False;
-  while not Found and (I < Count) do
-  begin
-    Found := (List^[I] <> nil) and (AClassID = TEObject(List^[I]).ClassID);
-    Inc(I);
-  end;
-  if Found then Result := TEObject(List^[I - 1]) else Result := nil;
+  while (I <> Count) and (AClassID <> TEObjectEditorClass(List^[I]).EditorClassID) do Inc(I);
+  if I <> Count then
+    Result := TEObjectEditorClass(List^[I])
+  else
+    Result := nil;
 end;
-
-function TEObjectList.FindObjectIndex(AClassID: Integer): Integer;
-var
-  I: Integer;
-  Found: Boolean;
+{ TECustomNode }
+destructor TECustomNode.Destroy;
 begin
-  I := 0;
-  Found := False;
-  while not Found and (I < Count) do
-  begin
-    Found := (List^[I] <> nil) and (AClassID = TEObject(List^[I]).ClassID);
-    Inc(I);
-  end;
-  if Found then Result := I - 1 else Result := -1;
+  DestroyAllChildren;
+  inherited Destroy;
 end;
-
-procedure TEObjectList.ClearList;
+procedure TECustomNode.DestroyAllChildren;
 var
+  C: TEObject;
   I: Integer;
 begin
   for I := Count - 1 downto 0 do
   begin
-    { the original tests List^[Count], one past the end, not List^[I] }
-    if List^[Count] <> nil then TEObject(List^[I]).Destroy;
-    Delete(I);
+    C := Children[I];
+    if (C <> nil) and (C.Owner = Self) then C.Destroy;
   end;
+  if Count <> 0 then
+    for I := Count - 1 downto 0 do
+    begin
+      C := Children[I];
+      if C <> nil then RemoveChild(C);
+    end;
 end;
-
-function TEObjectList.AllHaveCID(AClassID: Integer): Boolean;
+procedure TECustomNode.Clear;
 var
   I: Integer;
-  OK: Boolean;
+  C: TEObject;
+begin
+  if Count <> 0 then
+  begin
+    for I := Count - 1 downto 0 do
+    begin
+      C := Children[I];
+      if (C <> nil) and (C.Owner = Self) then
+        if not (csShared in C.GetControlStyle) then C.Destroy else C.Clear;
+    end;
+    for I := Count - 1 downto 0 do
+    begin
+      C := Children[I];
+      if C <> nil then
+        if not ((C.Owner = Self) and (csShared in C.GetControlStyle)) then RemoveChild(C);
+    end;
+  end;
+end;
+procedure TECustomNode.Assign(Source: TEObject; AEngine: TEngine);
+begin
+  Clear;
+  inherited Assign(Source, AEngine);
+end;
+procedure TECustomNode.QuickClear;
+var
+  I: Integer;
+begin
+  for I := Count - 1 downto 0 do RemoveChild(Children[I]);
+end;
+procedure TECustomNode.ReadWriteChildren(Stream: TEStorageStream);
+begin
+  Stream.rwChildren(Self, 1);
+end;
+procedure TECustomNode.MainReadWrite(Stream: TEStorageStream);
+begin
+  if smRead in Stream.StorageMode then
+    if Stream.StorageMode * [smText, smCompare] = [] then Clear;
+  ReadWrite(Stream);
+  ReadWriteChildren(Stream);
+end;
+procedure TECustomNode.SendMsg(var Msg: TEMsg; Sender: TEObject);
+var
+  I: Integer;
+  C: TEObject;
+begin
+  if Msg.MsgID and $10000000 <> 0 then
+    if Msg.MsgID and $20000000 = 0 then
+      for I := Count - 1 downto 0 do
+      begin
+        C := Children[I];
+        if (C <> nil) and (C.GetLastMsg <> Msg.Seq) then
+        begin
+          C.SetLastMsg(Msg.Seq);
+          C.MsgProc(Msg, Self);
+        end;
+      end
+    else
+      for I := Count - 1 downto 0 do
+      begin
+        C := Children[I];
+        if (C <> nil) and (C.GetLastMsg <> Msg.Seq) and (C.Owner = Self) then
+        begin
+          C.SetLastMsg(Msg.Seq);
+          C.MsgProc(Msg, Self);
+        end;
+      end
+  else
+    if Msg.MsgID and $20000000 = 0 then
+      for I := Count - 1 downto 0 do
+      begin
+        C := Children[I];
+        if C <> nil then C.MsgProc(Msg, Self);
+      end
+    else
+      for I := Count - 1 downto 0 do
+      begin
+        C := Children[I];
+        if (C <> nil) and (C.Owner = Self) then C.MsgProc(Msg, Self);
+      end;
+end;
+function TECustomNode.SendToChild(var Msg: TEMsg): Boolean;
+begin
+  Result := Msg.MsgID and $40000000 = 0;
+end;
+procedure TECustomNode.MsgProc(var Msg: TEMsg; Sender: TEObject);
+begin
+  inherited MsgProc(Msg, Sender);
+  if SendToChild(Msg) then SendMsg(Msg, Sender);
+end;
+function TECustomNode.FindChild(AClassID: Integer): TEObject;
+var
+  I: Integer;
+  Found: Boolean;
+  C: TEObject;
 begin
   I := 0;
-  OK := True;
-  while I < Count do
+  Found := False;
+  C := nil;
+  while not Found and (I < Count) do
   begin
-    OK := (List^[I] = nil) or (AClassID = TEObject(List^[I]).ClassID);
+    C := Children[I];
+    Found := (C <> nil) and (C.ClassID = AClassID);
     Inc(I);
   end;
-  Result := OK and (Count <> 0);
+  if Found then Result := C else Result := nil;
 end;
-
+function TECustomNode.FindOwnedChild(AClassID: Integer): TEObject;
+var
+  I: Integer;
+  Found: Boolean;
+  C: TEObject;
+begin
+  I := 0;
+  Found := False;
+  C := nil;
+  while not Found and (I < Count) do
+  begin
+    C := Children[I];
+    Found := (C <> nil) and (C.Owner = Self) and (AClassID = C.ClassID);
+    Inc(I);
+  end;
+  if Found then Result := C else Result := nil;
+end;
+function TECustomNode.FindChildIndex(Child: TEObject): Integer;
+begin
+  Result := Count - 1;
+  while (Result >= 0) and (Child <> Children[Result]) do Dec(Result);
+end;
+function TECustomNode.FindChildInTree(AClassID: Integer): TEObject;
+var
+  I: Integer;
+begin
+  Result := FindChild(AClassID);
+  if Result = nil then
+  begin
+    I := 0;
+    while (Result = nil) and (I < Count) do
+    begin
+      if Children[I] is TECustomNode then
+        Result := TECustomNode(Children[I]).FindChildInTree(AClassID);
+      Inc(I);
+      { The original tests Result before the child-count call. }
+    end;
+  end;
+end;
+function TECustomNode.DestroyChildren(AClassID: Integer): Integer;
+var
+  I: Integer;
+  C: TEObject;
+  N: Integer;
+begin
+  N := 0;
+  for I := Count - 1 downto 0 do
+  begin
+    C := Children[I];
+    if (C <> nil) and (C.ClassID = AClassID) then
+    begin
+      C.Destroy;
+      Inc(N);
+    end;
+  end;
+  Result := N;
+end;
+{ TENode }
+constructor TENode.Create(AOwner: TECustomNode);
+begin
+  inherited Create(AOwner);
+  FChildren := TEObjectList.Create;
+end;
+destructor TENode.Destroy;
+begin
+  inherited Destroy;
+  FChildren.Free;
+end;
+procedure TENode.DestroyAllChildren;
+var
+  I: Integer;
+  C: TEObject;
+begin
+  Clear;
+  if FChildren.Count <> 0 then
+    for I := FChildren.Count - 1 downto 0 do
+    begin
+      C := TEObject(FChildren.List^[I]);
+      if (C <> nil) and (C.Owner = Self) then C.Destroy;
+    end;
+end;
+procedure TENode.Clear;
+var
+  I: Integer;
+  C: TEObject;
+begin
+  for I := Count - 1 downto 0 do
+  begin
+    C := TEObject(FChildren.List^[I]);
+    if (C <> nil) and (C.Owner = Self) then
+      if not (csShared in C.GetControlStyle) then C.Destroy else C.Clear;
+  end;
+  if Count <> 0 then
+  begin
+    for I := Count - 1 downto 0 do
+    begin
+      C := TEObject(FChildren.List^[I]);
+      if C <> nil then
+        if not ((C.Owner = Self) and (csShared in C.GetControlStyle)) then RemoveChild(C);
+    end;
+    I := FChildren.Count - 1;
+    while (I >= 0) and (FChildren.List^[I] = nil) do
+    begin
+      FChildren.Delete(I);
+      Dec(I);
+    end;
+  end;
+end;
+class function TENode.ClassID: Integer;
+begin
+  Result := 256;
+end;
+function TENode.GetChild(Index: Integer): TEObject;
+begin
+  Result := TEObject(FChildren.List^[Index]);
+end;
+procedure TENode.SetChild(Index: Integer; Child: TEObject);
+begin
+  while Index >= Count do FChildren.Add(nil);
+  if (FChildren.List^[Index] <> nil) and (TEObject(FChildren.List^[Index]).Owner = Self) then
+    TEObject(FChildren.List^[Index]).Destroy;
+  FChildren.List^[Index] := Child;
+end;
+function TENode.GetCount: Integer;
+begin
+  Result := FChildren.Count;
+end;
+procedure TENode.SendMsg(var Msg: TEMsg; Sender: TEObject);
+var
+  I: Integer;
+begin
+  with FChildren do
+    if csKeepIndex in GetControlStyle then
+      if Msg.MsgID and $10000000 <> 0 then
+        if Msg.MsgID and $20000000 = 0 then
+        begin
+          for I := Count - 1 downto 0 do
+            if List^[I] <> nil then
+              with TEObject(List^[I]) do
+              begin
+                if GetLastMsg <> Msg.Seq then
+                begin
+                  SetLastMsg(Msg.Seq);
+                  MsgProc(Msg, Self);
+                end;
+              end;
+        end
+        else
+        begin
+          for I := Count - 1 downto 0 do
+            if List^[I] <> nil then
+              with TEObject(Items[I]) do
+              begin
+                if (GetLastMsg <> Msg.Seq) and (Owner = Self) then
+                begin
+                  SetLastMsg(Msg.Seq);
+                  MsgProc(Msg, Self);
+                end;
+              end;
+        end
+      else
+        if Msg.MsgID and $20000000 = 0 then
+        begin
+          for I := Count - 1 downto 0 do
+            if List^[I] <> nil then
+              with TEObject(List^[I]) do
+              begin
+                MsgProc(Msg, Self);
+              end;
+        end
+        else
+        begin
+          for I := Count - 1 downto 0 do
+            if List^[I] <> nil then
+              with TEObject(Items[I]) do
+              begin
+                if Owner = Self then MsgProc(Msg, Self);
+              end;
+        end
+    else
+      if Msg.MsgID and $10000000 <> 0 then
+        if Msg.MsgID and $20000000 = 0 then
+        begin
+          for I := Count - 1 downto 0 do
+            with TEObject(List^[I]) do
+            begin
+                if GetLastMsg <> Msg.Seq then
+                begin
+                  SetLastMsg(Msg.Seq);
+                  MsgProc(Msg, Self);
+                end;
+            end;
+        end
+        else
+        begin
+          for I := Count - 1 downto 0 do
+            with TEObject(Items[I]) do
+            begin
+                if (GetLastMsg <> Msg.Seq) and (Owner = Self) then
+                begin
+                  SetLastMsg(Msg.Seq);
+                  MsgProc(Msg, Self);
+                end;
+            end;
+        end
+      else
+        if Msg.MsgID and $20000000 = 0 then
+        begin
+          for I := Count - 1 downto 0 do
+            with TEObject(List^[I]) do
+            begin
+                MsgProc(Msg, Self);
+            end;
+        end
+        else
+        begin
+          for I := Count - 1 downto 0 do
+            with TEObject(Items[I]) do
+            begin
+                if Owner = Self then MsgProc(Msg, Self);
+            end;
+        end;
+end;
+function TENode.RemoveChild(Child: TEObject): Integer;
+begin
+  if csKeepIndex in GetControlStyle then
+  begin
+    Result := FChildren.IndexOf(Child);
+    if Result <> -1 then FChildren.List^[Result] := nil;
+  end
+  else
+    Result := FChildren.Remove(Child);
+end;
+function TENode.AddChild(Child: TEObject): Integer;
+begin
+  FChildren.Add(Child);
+  Result := FChildren.Count - 1;
+end;
+function TENode.FindChild(AClassID: Integer): TEObject;
+var
+  I: Integer;
+  Found: Boolean;
+  C: TEObject;
+begin
+  I := 0;
+  Found := False;
+  C := nil;
+  while not Found and (I < FChildren.Count) do
+  begin
+    C := TEObject(FChildren.List^[I]);
+    Found := (C <> nil) and (AClassID = C.ClassID);
+    Inc(I);
+  end;
+  if Found then Result := C else Result := nil;
+end;
+function TENode.FindChildIndex(Child: TEObject): Integer;
+begin
+  Result := Count - 1;
+  while (Result >= 0) and (Child <> TEObject(FChildren.List^[Result])) do Dec(Result);
+end;
+procedure TENode.DestroyEObjects(AClassID: Integer);
+var
+  I: Integer;
+  C: TEObject;
+begin
+  for I := FChildren.Count - 1 downto 0 do
+  begin
+    C := TEObject(FChildren.List^[I]);
+    if (C <> nil) and (AClassID = C.ClassID) and (C.Owner = Self) then C.Destroy;
+  end;
+end;
+{ TEReferenceNode }
+procedure TEReferenceNode.Clear;
+var
+  I: Integer;
+begin
+  for I := Count - 1 downto 0 do TEObject(FChildren.List^[I]).Release;
+  FChildren.Clear;
+end;
+procedure TEReferenceNode.DestroyAllChildren;
+begin
+  Clear;
+end;
+procedure TEReferenceNode.ReadWriteChildren(Stream: TEStorageStream);
+var
+  I: Integer;
+begin
+  if smWrite in Stream.StorageMode then
+  begin
+    for I := 0 to FChildren.Count - 1 do
+      if TEObject(FChildren.List^[I]).FOwner = nil then TEObject(FChildren.List^[I]).FOwner := Self;
+    inherited ReadWriteChildren(Stream);
+    for I := 0 to FChildren.Count - 1 do
+      if TEObject(FChildren.List^[I]).FOwner = Self then TEObject(FChildren.List^[I]).FOwner := nil;
+  end
+  else
+  begin
+    inherited ReadWriteChildren(Stream);
+    if Stream.StorageMode * [smRead, smText, smCompare] = [smRead] then
+      for I := 0 to FChildren.Count - 1 do TEObject(FChildren.List^[I]).Release;
+  end;
+end;
+function TEReferenceNode.RemoveChild(Child: TEObject): Integer;
+begin
+  Result := FChildren.Remove(Child);
+  if Result <> -1 then Child.Release;
+end;
+function TEReferenceNode.AddChild(Child: TEObject): Integer;
+begin
+  if Child.FOwner = Self then Child.FOwner := nil;
+  FChildren.Add(Child);
+  if Child.AddRef = -1 then raise Exception.Create('EObject doesn''t support ReferenceCounting');
+  Result := FChildren.Count - 1;
+end;
 { TEChangeNotifyNode }
-
 constructor TEChangeNotifyNode.Create(AOwner: TECustomNode);
 begin
   inherited Create(AOwner);
   FChildren := TEObjectList.Create;
   FUpdateCount := 0;
 end;
-
 destructor TEChangeNotifyNode.Destroy;
 begin
   BeginUpdate;
@@ -7216,7 +7892,6 @@ begin
   FChildren.Free;
   FChildren := nil;
 end;
-
 procedure TEChangeNotifyNode.Clear;
 var
   I: Integer;
@@ -7242,717 +7917,42 @@ begin
   end;
   if FUpdateCount = 0 then Changed;
 end;
-
 class function TEChangeNotifyNode.ClassID: Integer;
 begin
   Result := $109;
 end;
-
 function TEChangeNotifyNode.GetChild(Index: Integer): TEObject;
 begin
   Result := TEObject(FChildren.List^[Index]);
 end;
-
 procedure TEChangeNotifyNode.SetChild(Index: Integer; Child: TEObject);
 begin
   while Index >= Count do FChildren.Add(nil);
   FChildren.Items[Index] := Child;
   if FUpdateCount = 0 then Changed;
 end;
-
 procedure TEChangeNotifyNode.Assign(Source: TEObject; AEngine: TEngine);
 begin
   BeginUpdate;
   inherited Assign(Source, AEngine);
   EndUpdate;
 end;
-
 procedure TEChangeNotifyNode.LockChanged;
 begin
   Inc(FUpdateCount);
 end;
-
 procedure TEChangeNotifyNode.UnlockChanged;
 begin
   Dec(FUpdateCount);
 end;
-
 procedure TEChangeNotifyNode.Changed;
 begin
 end;
-
 procedure TEChangeNotifyNode.BeginUpdate;
 begin
   Inc(FUpdateCount);
 end;
-
 { Original source line layout for EndUpdate.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 procedure TEChangeNotifyNode.EndUpdate;
 begin
@@ -7960,6 +7960,1618 @@ begin
   Dec(FUpdateCount);
   if FUpdateCount = 0 then Changed;
 end;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 procedure TEChangeNotifyNode.Sort(Compare: TListSortCompare);
 begin
@@ -8139,55 +9751,6 @@ begin
   FEvents.TriggerNotifyEvents(Self);
 end;
 
-{ TEReferenceNode }
-
-procedure TEReferenceNode.Clear;
-var
-  I: Integer;
-begin
-  for I := Count - 1 downto 0 do TEObject(FChildren.List^[I]).Release;
-  FChildren.Clear;
-end;
-
-procedure TEReferenceNode.DestroyAllChildren;
-begin
-  Clear;
-end;
-
-procedure TEReferenceNode.ReadWriteChildren(Stream: TEStorageStream);
-var
-  I: Integer;
-begin
-  if smWrite in Stream.StorageMode then
-  begin
-    for I := 0 to FChildren.Count - 1 do
-      if TEObject(FChildren.List^[I]).FOwner = nil then TEObject(FChildren.List^[I]).FOwner := Self;
-    inherited ReadWriteChildren(Stream);
-    for I := 0 to FChildren.Count - 1 do
-      if TEObject(FChildren.List^[I]).FOwner = Self then TEObject(FChildren.List^[I]).FOwner := nil;
-  end
-  else
-  begin
-    inherited ReadWriteChildren(Stream);
-    if Stream.StorageMode * [smRead, smText, smCompare] = [smRead] then
-      for I := 0 to FChildren.Count - 1 do TEObject(FChildren.List^[I]).Release;
-  end;
-end;
-
-function TEReferenceNode.RemoveChild(Child: TEObject): Integer;
-begin
-  Result := FChildren.Remove(Child);
-  if Result <> -1 then Child.Release;
-end;
-
-function TEReferenceNode.AddChild(Child: TEObject): Integer;
-begin
-  if Child.FOwner = Self then Child.FOwner := nil;
-  FChildren.Add(Child);
-  if Child.AddRef = -1 then raise Exception.Create('EObject doesn''t support ReferenceCounting');
-  Result := FChildren.Count - 1;
-end;
-
 { TEControlStyleNode }
 
 constructor TEControlStyleNode.Create(AOwner: TECustomNode);
@@ -8245,6 +9808,30 @@ begin
   Stream.rwData(FControlStyle, 1, 1);
 end;
 
+{ TEUser }
+
+destructor TEUser.Destroy;
+begin
+  Disconnect;
+  inherited Destroy;
+end;
+
+procedure TEUser.Connect(Node: TECustomNode);
+begin
+  Disconnect;
+  FNode := Node;
+  if Node <> nil then FNode.AddChild(Self);
+end;
+
+procedure TEUser.Disconnect;
+begin
+  if FNode <> nil then
+  begin
+    FNode.RemoveChild(Self);
+    FNode := nil;
+  end;
+end;
+
 { TECustomOwner }
 
 constructor TECustomOwner.Create(AOwner: TECustomNode);
@@ -8289,6 +9876,75 @@ procedure TECustomOwner.MsgProc(var Msg: TEMsg; Sender: TEObject);
 begin
   if Msg.MsgID = $20000008 then FEngine := Msg.Engine;
   inherited MsgProc(Msg, Sender);
+end;
+
+{ TEObjectList }
+
+function TEObjectList.GetEObject(Index: Integer): TEObject;
+begin
+  Result := TEObject(Items[Index]);
+end;
+
+procedure TEObjectList.SetEObject(Index: Integer; Value: TEObject);
+begin
+  Items[Index] := Value;
+end;
+
+function TEObjectList.FindObject(AClassID: Integer): TEObject;
+var
+  I: Integer;
+  Found: Boolean;
+begin
+  I := 0;
+  Found := False;
+  while not Found and (I < Count) do
+  begin
+    Found := (List^[I] <> nil) and (AClassID = TEObject(List^[I]).ClassID);
+    Inc(I);
+  end;
+  if Found then Result := TEObject(List^[I - 1]) else Result := nil;
+end;
+
+function TEObjectList.FindObjectIndex(AClassID: Integer): Integer;
+var
+  I: Integer;
+  Found: Boolean;
+begin
+  I := 0;
+  Found := False;
+  while not Found and (I < Count) do
+  begin
+    Found := (List^[I] <> nil) and (AClassID = TEObject(List^[I]).ClassID);
+    Inc(I);
+  end;
+  if Found then Result := I - 1 else Result := -1;
+end;
+
+procedure TEObjectList.ClearList;
+var
+  I: Integer;
+begin
+  for I := Count - 1 downto 0 do
+  begin
+    { the original tests List^[Count], one past the end, not List^[I] }
+    if List^[Count] <> nil then TEObject(List^[I]).Destroy;
+    Delete(I);
+  end;
+end;
+
+function TEObjectList.AllHaveCID(AClassID: Integer): Boolean;
+var
+  I: Integer;
+  OK: Boolean;
+begin
+  I := 0;
+  OK := True;
+  while I < Count do
+  begin
+    OK := (List^[I] = nil) or (AClassID = TEObject(List^[I]).ClassID);
+    Inc(I);
+  end;
+  Result := OK and (Count <> 0);
 end;
 
 { TEObjectClassList }
@@ -8349,28 +10005,6 @@ var
 begin
   I := FindClassIndex(AClass.ClassID);
   if I <> -1 then Delete(I);
-end;
-
-{ TEObjectEditorList }
-
-procedure TEObjectEditorList.RegisterClass(AClass: TEObjectEditorClass);
-begin
-  if FindEditor(AClass.EditorClassID) = nil then
-    Add(AClass)
-  else
-    raise Exception.Create('EObjectEditor Double Defined!');
-end;
-
-function TEObjectEditorList.FindEditor(AClassID: Integer): TEObjectEditorClass;
-var
-  I: Integer;
-begin
-  I := 0;
-  while (I <> Count) and (AClassID <> TEObjectEditorClass(List^[I]).EditorClassID) do Inc(I);
-  if I <> Count then
-    Result := TEObjectEditorClass(List^[I])
-  else
-    Result := nil;
 end;
 
 { TECopyComponent }
@@ -8628,21 +10262,6 @@ begin
     else
       GetResource(Index).FResourceID := ID;
   end;
-end;
-
-{ TEComponent }
-
-destructor TEComponent.Destroy;
-begin
-  if Assigned(FOnUnRegisterClasses) then FOnUnRegisterClasses(Self);
-  FEngine.Free;
-  inherited Destroy;
-end;
-
-procedure TEComponent.Loaded;
-begin
-  inherited Loaded;
-  if Assigned(FOnRegisterClasses) then FOnRegisterClasses(Self);
 end;
 
 { TEResourceEditSettings }
@@ -9139,6 +10758,69 @@ begin
   end;
 end;
 
+{ TEComponent }
+
+destructor TEComponent.Destroy;
+begin
+  if Assigned(FOnUnRegisterClasses) then FOnUnRegisterClasses(Self);
+  FEngine.Free;
+  inherited Destroy;
+end;
+
+procedure TEComponent.Loaded;
+begin
+  inherited Loaded;
+  if Assigned(FOnRegisterClasses) then FOnRegisterClasses(Self);
+end;
+
+{ Messages and engines }
+
+procedure InitMsg(var Msg: TEMsg; MsgID: Integer; Sender: TEObject);
+begin
+  FillChar(Msg, SizeOf(TEMsg), 0);
+  Msg.MsgID := MsgID;
+  Msg.Sender := Sender;
+  Msg.Result := -1;
+end;
+
+procedure InitMsgEx(var Msg: TEMsg; MsgID: Integer; Sender: TEObject; Seq: Integer);
+begin
+  FillChar(Msg, SizeOf(TEMsg), 0);
+  Msg.MsgID := MsgID;
+  Msg.Seq := Seq;
+  Msg.Sender := Sender;
+  Msg.Result := -1;
+end;
+
+function GetEngine(Index: Integer): TEngine;
+var P: Pointer;
+begin if (Engines <> nil) and (Index >= 0) and (Index < Engines.Count) then
+    begin P := Engines[Index]; Result := TEngine(P); end
+  else
+    Result := nil;
+end;
+
+function FindEngine(AClassID: Integer): TEngine;
+var
+  I: Integer;
+  Found: Boolean;
+begin
+  Found := False;
+  Result := nil;
+  if Engines <> nil then
+  begin
+    I := 0;
+    Found := False;
+    while not Found and (I < Engines.Count) do
+    begin
+      Found := AClassID = TEngine(Engines[I]).ClassID;
+      Inc(I);
+    end;
+    if Found then Result := TEngine(Engines[I - 1]);
+  end;
+  if not Found then raise Exception.Create('Cannot access Engine');
+end;
+
 { TPlugIn }
 
 constructor TPlugIn.Create;
@@ -9434,1688 +11116,6 @@ begin
     end;
   end;
   Packages.Clear;
-end;
-
-{ Messages and engines }
-
-procedure InitMsg(var Msg: TEMsg; MsgID: Integer; Sender: TEObject);
-begin
-  FillChar(Msg, SizeOf(TEMsg), 0);
-  Msg.MsgID := MsgID;
-  Msg.Sender := Sender;
-  Msg.Result := -1;
-end;
-
-procedure InitMsgEx(var Msg: TEMsg; MsgID: Integer; Sender: TEObject; Seq: Integer);
-begin
-  FillChar(Msg, SizeOf(TEMsg), 0);
-  Msg.MsgID := MsgID;
-  Msg.Seq := Seq;
-  Msg.Sender := Sender;
-  Msg.Result := -1;
-end;
-
-function GetEngine(Index: Integer): TEngine;
-var P: Pointer;
-begin if (Engines <> nil) and (Index >= 0) and (Index < Engines.Count) then
-    begin P := Engines[Index]; Result := TEngine(P); end
-  else
-    Result := nil;
-end;
-
-function FindEngine(AClassID: Integer): TEngine;
-var
-  I: Integer;
-  Found: Boolean;
-begin
-  Found := False;
-  Result := nil;
-  if Engines <> nil then
-  begin
-    I := 0;
-    Found := False;
-    while not Found and (I < Engines.Count) do
-    begin
-      Found := AClassID = TEngine(Engines[I]).ClassID;
-      Inc(I);
-    end;
-    if Found then Result := TEngine(Engines[I - 1]);
-  end;
-  if not Found then raise Exception.Create('Cannot access Engine');
-end;
-
-{ TEStorageStream }
-
-constructor TEStorageStream.Create(AStream: TStream; AEngine: TEngine);
-begin
-  inherited Create;
-  FEngine := AEngine;
-  FStream := AStream;
-  FErrorHandled := False;
-end;
-
-procedure TEStorageStream.ShowProgress(Sender: TEObject; const Msg: string; Percent: Integer);
-begin
-  if Assigned(FOnProgress) then FOnProgress(Sender, Msg, Percent);
-end;
-
-function TEStorageStream.OpenPropertyStream(ID: Integer): TStream;
-begin
-  Result := nil;
-end;
-
-procedure TEStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwString(var S: string; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwInteger(var I: Integer; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwByte(var B: Byte; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwShortint(var S: Shortint; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwWord(var W: Word; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwBool(var B: Boolean; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
-begin
-end;
-
-procedure TEStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
-begin
-end;
-
-{ TEWriteStorageStream }
-
-constructor TEWriteStorageStream.Create(AStream: TStream; AEngine: TEngine; APartial: Boolean);
-begin
-  inherited Create(AStream, AEngine);
-  FEngine := AEngine;
-  FStream := AStream;
-  FBuffer := TEBufferStream.Create;
-  FPropertyTable := TPropertyTable.Create;
-  FPartial := APartial;
-end;
-
-destructor TEWriteStorageStream.Destroy;
-begin
-  FPropertyTable.SaveToStream(FStream);
-  FBuffer.SaveToStream(FStream);
-  FPropertyTable.Free;
-  FBuffer.Free;
-  inherited Destroy;
-end;
-
-function TEWriteStorageStream.StorageMode: TStorageModes;
-begin
-  if FPartial then
-    Result := [smWrite, smPartial]
-  else
-    Result := [smWrite];
-end;
-
-procedure TEWriteStorageStream.PropertyExistError(ID: Integer);
-begin
-  raise EDoublePrioriyID.Create('PropertyID already in use (' + IntToStr(ID) + ' / ' + ClassName + ')');
-end;
-
-procedure TEWriteStorageStream.rwByte(var B: Byte; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if B <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(B, SizeOf(Byte));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwWord(var W: Word; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if W <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(W, SizeOf(Word));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwShortint(var S: Shortint; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if S <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(S, SizeOf(Shortint));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwInteger(var I: Integer; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if I <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(I, SizeOf(Integer));
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('PropertyID already in use');
-end;
-
-procedure TEWriteStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if B <> Default then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(B, SizeOf(Byte));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if W <> Default then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(W, SizeOf(Word));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if S <> Default then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(S, SizeOf(Shortint));
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if I <> Default then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(I, SizeOf(Integer));
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('PropertyID already in use');
-end;
-
-procedure TEWriteStorageStream.rwString(var S: string; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if S <> '' then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      SaveStringToStream(S, FBuffer);
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if Strings.Count <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      StringsToStream(Strings, FBuffer);
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if Strings.Count <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      StringsToStreamEx(Strings, FBuffer);
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if Size <> 0 then
-    begin
-      FPropertyTable.Add(ID, FBuffer.Position);
-      FBuffer.Write(Buffer, Size);
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-procedure TEWriteStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    FPropertyTable.Add(ID, FBuffer.Position);
-    try
-      SaveProc(FBuffer);
-    except
-    end;
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-function TEWriteStorageStream.OpenPropertyStream(ID: Integer): TStream;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    FPropertyTable.Add(ID, FBuffer.Position);
-    Result := FBuffer;
-  end
-  else
-  begin
-    PropertyExistError(ID);
-    Result := nil;
-  end;
-end;
-
-procedure TEWriteStorageStream.rwBool(var B: Boolean; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if B then FPropertyTable.Add(ID, FBuffer.Position);
-  end
-  else
-    PropertyExistError(ID);
-end;
-
-function TEWriteStorageStream.HandleException(E: Exception): Boolean;
-var
-  Continue: Boolean;
-begin
-  if not FErrorHandled then
-  begin
-    Continue := True;
-    if Assigned(FOnError) then
-      if E.Message = '' then
-        FOnError(Self, EStreamWriteErrorStr, Continue)
-      else
-        FOnError(Self, E.Message, Continue);
-    if not Continue then FErrorHandled := True;
-  end;
-  Result := not FErrorHandled;
-end;
-
-procedure TEWriteStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  Outer: TEBufferStream;
-  Start, AClassID: Integer;
-  O: TEObject;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    Start := FBuffer.Position;
-    O := Obj;
-    if O <> nil then AClassID := O.ClassID else AClassID := 0;
-    if AClassID <> 0 then
-    begin
-      Outer := FBuffer;
-      FBuffer := TEBufferStream.Create;
-      FPropertyTable.BackupSettings;
-      try
-        Obj.MainReadWrite(Self);
-        Outer.Write(AClassID, SizeOf(Integer));
-        FPropertyTable.SaveToStream(Outer);
-        FBuffer.SaveToStream(Outer);
-        FBuffer.Free;
-        FPropertyTable.RestoreSettings;
-        FBuffer := Outer;
-        FPropertyTable.Add(ID, Start);
-      except
-        on E: Exception do
-        begin
-          FPropertyTable.RestoreSettings;
-          FBuffer.Free;
-          FBuffer := Outer;
-          FBuffer.Position := Start;
-          if not HandleException(E) then raise;
-        end;
-      end;
-    end
-    else
-    begin
-      FBuffer.Write(AClassID, SizeOf(Integer));
-      FPropertyTable.Add(ID, Start);
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
-end;
-
-procedure TEWriteStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  Outer: TEBufferStream;
-  Start: Integer;
-  C: TEObject;
-  I: Integer;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    Start := FBuffer.Position;
-    Outer := FBuffer;
-    FBuffer := TEBufferStream.Create;
-    FPropertyTable.BackupSettings;
-    for I := 0 to Node.Count - 1 do
-    begin
-      C := Node.Children[I];
-      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
-        (csStored in C.GetControlStyle) then
-        rwCreateEObject(C, Node, I);
-    end;
-    FPropertyTable.SaveToStream(Outer);
-    FBuffer.SaveToStream(Outer);
-    FBuffer.Free;
-    FPropertyTable.RestoreSettings;
-    FBuffer := Outer;
-    FPropertyTable.Add(ID, Start);
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
-end;
-
-procedure TEWriteStorageStream.rwEObject(Obj: TEObject; ID: Integer);
-var
-  Outer: TEBufferStream;
-  Start: Integer;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    Start := FBuffer.Position;
-    Outer := FBuffer;
-    FBuffer := TEBufferStream.Create;
-    FPropertyTable.BackupSettings;
-    try
-      Obj.MainReadWrite(Self);
-      FPropertyTable.SaveToStream(Outer);
-      FBuffer.SaveToStream(Outer);
-      FPropertyTable.RestoreSettings;
-      FBuffer.Free;
-      FBuffer := Outer;
-      FPropertyTable.Add(ID, Start);
-    except
-      on E: Exception do
-      begin
-        FPropertyTable.RestoreSettings;
-        FBuffer.Free;
-        FBuffer := Outer;
-        FBuffer.Position := Start;
-        if not HandleException(E) then raise;
-      end;
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + Obj.ClassName + ':' + IntToStr(ID) + ')');
-end;
-
-procedure TEWriteStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-var
-  Outer: TEBufferStream;
-  Start, Len: Integer;
-begin
-  Start := FBuffer.Position;
-  Outer := FBuffer;
-  FBuffer := TEBufferStream.Create;
-  FPropertyTable.BackupSettings;
-  try
-    Obj.MainReadWrite(Self);
-    Outer.Write(Len, SizeOf(Integer));
-    FPropertyTable.SaveToStream(Outer);
-    FBuffer.SaveToStream(Outer);
-    Len := Outer.Position - Start - SizeOf(Integer);
-    Outer.Position := Start;
-    Outer.Write(Len, SizeOf(Integer));
-    Outer.Position := Start + Len + SizeOf(Integer);
-    FPropertyTable.RestoreSettings;
-    FBuffer.Free;
-    FBuffer := Outer;
-  except
-    on E: Exception do
-    begin
-      FBuffer.Free;
-      FBuffer := Outer;
-      FPropertyTable.RestoreSettings;
-      Len := 0;
-      FBuffer.Position := Start;
-      FBuffer.Write(Len, SizeOf(Integer));
-      if not HandleException(E) then raise;
-    end;
-  end;
-end;
-
-{ TEReadStorageStream }
-
-constructor TEReadStorageStream.Create(AStream: TStream; AEngine: TEngine; APartial: Boolean);
-begin
-  inherited Create(AStream, AEngine);
-  FPropertyTable := TPropertyTable.Create;
-  FPropertyTable.LoadFromStream(AStream);
-  FDataBase := FStream.Position;
-  FPartial := APartial;
-end;
-
-destructor TEReadStorageStream.Destroy;
-begin
-  FPropertyTable.Free;
-  inherited Destroy;
-end;
-
-function TEReadStorageStream.StorageMode: TStorageModes;
-begin
-  if FPartial then
-    Result := [smRead, smPartial]
-  else
-    Result := [smRead];
-end;
-
-procedure TEReadStorageStream.rwInteger(var I: Integer; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(I, SizeOf(Integer));
-  end
-  else
-    I := 0;
-end;
-
-procedure TEReadStorageStream.rwByte(var B: Byte; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(B, SizeOf(Byte));
-  end
-  else
-    B := 0;
-end;
-
-procedure TEReadStorageStream.rwShortint(var S: Shortint; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(S, SizeOf(Shortint));
-  end
-  else
-    S := 0;
-end;
-
-procedure TEReadStorageStream.rwWord(var W: Word; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(W, SizeOf(Word));
-  end
-  else
-    W := 0;
-end;
-
-procedure TEReadStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(I, SizeOf(Integer));
-  end
-  else
-    I := Default;
-end;
-
-procedure TEReadStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(B, SizeOf(Byte));
-  end
-  else
-    B := Default;
-end;
-
-procedure TEReadStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(S, SizeOf(Shortint));
-  end
-  else
-    S := Default;
-end;
-
-procedure TEReadStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(W, SizeOf(Word));
-  end
-  else
-    W := Default;
-end;
-
-procedure TEReadStorageStream.rwString(var S: string; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    LoadStringFromStream(S, FStream);
-  end
-  else
-    S := '';
-end;
-
-procedure TEReadStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    StringsFromStream(Strings, FStream);
-  end
-  else
-    Strings.Clear;
-end;
-
-procedure TEReadStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    StringsFromStreamEx(Strings, FStream);
-  end
-  else
-    Strings.Clear;
-end;
-
-procedure TEReadStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(Buffer, Size);
-  end;
-end;
-
-procedure TEReadStorageStream.rwStreamProc(ID: Integer; LoadProc, SaveProc: TStreamProc);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    try
-      LoadProc(FStream);
-    except
-    end;
-  end;
-end;
-
-function TEReadStorageStream.OpenPropertyStream(ID: Integer): TStream;
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    Result := FStream;
-  end
-  else
-    Result := nil;
-end;
-
-procedure TEReadStorageStream.rwBool(var B: Boolean; ID: Integer);
-var Offset: Integer;
-begin Offset := FPropertyTable.FindOffset(ID); B := Offset <> -1;
-end;
-
-function TEReadStorageStream.HandleException(E: Exception): Boolean;
-var
-  Continue: Boolean;
-begin
-  if not FErrorHandled then
-  begin
-    Continue := True;
-    if Assigned(FOnError) then
-      if E.Message = '' then
-        FOnError(Self, EStreamReadErrorStr, Continue)
-      else
-        FOnError(Self, E.Message, Continue);
-    if not Continue then FErrorHandled := True;
-  end;
-  Result := not FErrorHandled;
-end;
-
-procedure TEReadStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  Offset, SavedBase, AClassID: Integer;
-begin { Match trials (3): named temporaries, identity assignments, try-entry lifetimes; still differs. }
-  Obj := nil;
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(AClassID, SizeOf(Integer));
-    if AClassID <> 0 then
-    begin
-      SavedBase := FDataBase;
-      FPropertyTable.BackupSettings;
-      FPropertyTable.LoadFromStream(FStream);
-      FDataBase := FStream.Position;
-      try
-        Obj := FEngine.CreateEObject(AClassID, nil);
-        Obj.FOwner := AOwner;
-        Obj.MainReadWrite(Self);
-        Obj.FOwner := nil;
-        Obj.SetOwner(AOwner);
-        FPropertyTable.RestoreSettings;
-        FDataBase := SavedBase;
-      except
-        on E: Exception do
-        begin
-          Obj.Free;
-          Obj := nil;
-          FPropertyTable.RestoreSettings;
-          FDataBase := SavedBase;
-          if not HandleException(E) then raise;
-        end;
-      end;
-    end;
-  end;
-end;
-
-procedure TEReadStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  Offset, SavedBase, I, ChildID: Integer;
-  Child: TEObject;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    SavedBase := FDataBase;
-    FPropertyTable.BackupSettings;
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FPropertyTable.LoadFromStream(FStream);
-    FDataBase := FStream.Position;
-    if csKeepIndex in Node.GetControlStyle then
-      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
-      begin
-        ChildID := FPropertyTable.Items^[I].ID;
-        rwCreateEObject(Child, Node, ChildID);
-        if Child <> nil then Child.SetArrayOwner(Node, ChildID);
-      end
-    else
-      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
-      begin
-        ChildID := FPropertyTable.Items^[I].ID;
-        rwCreateEObject(Child, Node, ChildID);
-      end;
-    FPropertyTable.RestoreSettings;
-    FDataBase := SavedBase;
-  end;
-end;
-
-procedure TEReadStorageStream.rwEObject(Obj: TEObject; ID: Integer);
-var
-  Offset, SavedBase: Integer;
-begin
-  SavedBase := FDataBase;
-  Offset := FPropertyTable.FindOffset(ID);
-  FPropertyTable.BackupSettings;
-  if Offset <> -1 then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FPropertyTable.LoadFromStream(FStream);
-    FDataBase := FStream.Position;
-  end;
-  try
-    Obj.MainReadWrite(Self);
-    FPropertyTable.RestoreSettings;
-    FDataBase := SavedBase;
-  except
-    on E: Exception do
-    begin
-      FPropertyTable.RestoreSettings;
-      FDataBase := SavedBase;
-      if not HandleException(E) then raise;
-    end;
-  end;
-end;
-
-procedure TEReadStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-var
-  SavedBase, Start, Size: Integer;
-begin
-  Start := FStream.Position;
-  FStream.Read(Size, SizeOf(Integer));
-  if Size <> 0 then
-  begin
-    SavedBase := FDataBase;
-    FPropertyTable.BackupSettings;
-    try
-      FPropertyTable.LoadFromStream(FStream);
-      FDataBase := FStream.Position;
-      Obj.MainReadWrite(Self);
-      FPropertyTable.RestoreSettings;
-      FDataBase := SavedBase;
-      FStream.Position := Start + Size + SizeOf(Integer);
-    except
-      on E: Exception do
-      begin
-        FPropertyTable.RestoreSettings;
-        FDataBase := SavedBase;
-        FStream.Position := Start + Size + SizeOf(Integer);
-        if not HandleException(E) then raise;
-      end;
-    end;
-  end;
-end;
-
-{ TEWriteTextStorageStream }
-
-constructor TEWriteTextStorageStream.Create(AStream: TStream; AEngine: TEngine);
-begin
-  inherited Create(AStream, AEngine);
-  FPath := '';
-  FBuffer := TEBufferStream.Create;
-  FPropertyTable := TPropertyTable.Create;
-end;
-
-destructor TEWriteTextStorageStream.Destroy;
-begin
-  WriteTextBuffer(FStream);
-  FBuffer.Free;
-  FPropertyTable.Free;
-end;
-
-function TEWriteTextStorageStream.StorageMode: TStorageModes;
-begin
-  Result := [smWrite, smText];
-end;
-
-procedure TEWriteTextStorageStream.WriteTextBuffer(Stream: TStream);
-var
-  S: string;
-begin
-  if (FPropertyTable.Count <> 0) and (FBuffer.Size <> 0) then
-  begin
-    S := '[:' + FPath + ':]' + #13 + #10;
-    if FPath <> '' then S := #13#10 + S;
-    Stream.Write(S[1], Length(S));
-    FBuffer.SaveToStream(Stream);
-  end;
-end;
-
-procedure TEWriteTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  O: TEObject;
-begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  O := Obj;
-  if O <> nil then rwEObject(O, ID);
-end;
-
-procedure TEWriteTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
-var
-  SavedBuffer: TEBufferStream;
-  SavedPath: string;
-  Continue: Boolean;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    SavedBuffer := FBuffer;
-    SavedPath := FPath;
-    FPropertyTable.BackupSettings;
-    FBuffer := TEBufferStream.Create;
-    if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
-    try
-      Obj.MainReadWrite(Self);
-      WriteTextBuffer(FStream);
-      FBuffer.Free;
-      FPropertyTable.RestoreSettings;
-      FBuffer := SavedBuffer;
-      FPath := SavedPath;
-      FPropertyTable.Add(ID, 0);
-    except
-      FBuffer.Free;
-      FBuffer := SavedBuffer;
-      FPropertyTable.RestoreSettings;
-      FPath := SavedPath;
-      Continue := True;
-      if Assigned(FOnError) then
-        FOnError(Self, 'Error writing object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
-      if not Continue then raise;
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found');
-end;
-
-procedure TEWriteTextStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-begin
-  rwEObject(Obj, ID);
-end;
-
-procedure TEWriteTextStorageStream.rwString(var S: string; ID: Integer);
-var
-  Line: string;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if S <> '' then
-    begin
-      Line := '[' + IntToStr(ID) + ']=' + S + #13 + #10;
-      FBuffer.Write(Line[1], Length(Line));
-      FPropertyTable.Add(ID, 0);
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found');
-end;
-
-procedure TEWriteTextStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-var
-  Line: string;
-  P: PChar;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    if Strings.Count <> 0 then
-    begin
-      P := Strings.GetText;
-      try
-        Line := '[' + IntToStr(ID) + ']=';
-        if P <> nil then Line := Line + P else Line := Line + #13 + #10;
-        FBuffer.Write(Line[1], Length(Line));
-        FPropertyTable.Add(ID, 0);
-      finally
-        StrDispose(P);
-      end;
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found');
-end;
-
-procedure TEWriteTextStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-begin
-  rwStrings(Strings, ID);
-end;
-
-procedure TEWriteTextStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  SavedPath: string;
-  I: Integer;
-  C: TEObject;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    SavedPath := FPath;
-    if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
-    for I := 0 to Node.Count - 1 do
-    begin
-      C := Node.Children[I];
-      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
-        (csStored in C.GetControlStyle) then
-        rwEObject(C, I);
-    end;
-    FPath := SavedPath;
-    FPropertyTable.Add(ID, 0);
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found');
-end;
-
-{ TDebugWriteStream }
-
-constructor TDebugWriteStream.Create(AStream: TStream; AEngine: TEngine);
-begin
-  FEngine := AEngine;
-  FStream := AStream;
-  FBuffer := TEBufferStream(AStream);
-  FPropertyTable := TPropertyTable.Create;
-  FPartial := False;
-  FErrorHandled := False;
-end;
-
-destructor TDebugWriteStream.Destroy;
-begin
-  FPropertyTable.SaveToStream(FStream);
-  FPropertyTable.Free;
-end;
-
-procedure TDebugWriteStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  AClassID: Integer;
-  O: TEObject; D: Pointer;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    O := Obj; D := @Obj; { The unused address copy moves Obj's address to ESI. }
-    if O <> nil then AClassID := O.ClassID else AClassID := 0;
-    if AClassID <> 0 then
-    begin
-      FPropertyTable.BackupSettings;
-      try
-        Obj.MainReadWrite(Self);
-        FBuffer.Write(AClassID, SizeOf(Integer));
-        FPropertyTable.SaveToStream(FBuffer);
-        FBuffer.Free;
-        FPropertyTable.RestoreSettings;
-        FPropertyTable.Add(ID, FBuffer.Position);
-      except
-        on E: Exception do
-        begin
-          FPropertyTable.RestoreSettings;
-          if not HandleException(E) then raise;
-        end;
-      end;
-    end
-    else
-    begin
-      FBuffer.Write(AClassID, SizeOf(Integer));
-      FPropertyTable.Add(ID, FBuffer.Position);
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
-end;
-
-procedure TDebugWriteStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  C: TEObject;
-  I: Integer;
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    FPropertyTable.BackupSettings;
-    for I := 0 to Node.Count - 1 do
-    begin
-      C := Node.Children[I];
-      if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
-        (csStored in C.GetControlStyle) then
-        rwCreateEObject(C, Node, I);
-    end;
-    FPropertyTable.SaveToStream(FBuffer);
-    FPropertyTable.RestoreSettings;
-    FPropertyTable.Add(ID, FBuffer.Position);
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + IntToStr(ID) + ')');
-end;
-
-procedure TDebugWriteStream.rwEObject(Obj: TEObject; ID: Integer);
-begin
-  if not FPropertyTable.PropertyExist(ID) then
-  begin
-    FPropertyTable.BackupSettings;
-    try
-      Obj.MainReadWrite(Self);
-      FPropertyTable.SaveToStream(FBuffer);
-      FPropertyTable.RestoreSettings;
-      FPropertyTable.Add(ID, FBuffer.Position);
-    except
-      on E: Exception do
-      begin
-        FPropertyTable.RestoreSettings;
-        if not HandleException(E) then raise;
-      end;
-    end;
-  end
-  else
-    raise EDoublePrioriyID.Create('Double priorityID found (' + Obj.ClassName + ':' + IntToStr(ID) + ')');
-end;
-
-procedure TDebugWriteStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-var
-  Size: Integer;
-begin
-  FPropertyTable.BackupSettings;
-  try
-    Obj.MainReadWrite(Self);
-    FBuffer.Write(Size, SizeOf(Integer));
-    FPropertyTable.SaveToStream(FBuffer);
-    FBuffer.Write(Size, SizeOf(Integer));
-    FPropertyTable.RestoreSettings;
-  except
-    on E: Exception do
-    begin
-      FPropertyTable.RestoreSettings;
-      Size := 0;
-      FBuffer.Write(Size, SizeOf(Integer));
-      if not HandleException(E) then raise;
-    end;
-  end;
-end;
-
-{ TEReadTextStorageStream }
-
-constructor TEReadTextStorageStream.Create(AStream: TStream; AEngine: TEngine; ASize: Integer);
-begin
-  inherited Create(AStream, AEngine);
-  FPath := '';
-  if ASize <= 0 then FSize := FStream.Size - FStream.Position else FSize := ASize;
-  FValues := TStringList.Create;
-  FPropertyTable := TPropertyTable.Create;
-  FText := TStringList.Create;
-  FSections := TStringList.Create;
-  ReadStreamText;
-  ReadTextBuffer;
-end;
-
-destructor TEReadTextStorageStream.Destroy;
-begin
-  FValues.Free;
-  FPropertyTable.Free;
-  FSections.Free;
-  FText.Free;
-end;
-
-procedure TEReadTextStorageStream.ReadStreamText;
-var
-  Buffer, Line: string;
-  Text: TStringList;
-  P, Start: PChar;
-  L: Integer;
-begin
-  Text := FText;
-  FSections.Clear;
-  Text.BeginUpdate;
-  try
-    SetString(Buffer, nil, FSize);
-    FStream.Read(Pointer(Buffer)^, FSize);
-    Text.Clear;
-    P := Pointer(Buffer);
-    if P <> nil then
-      while P^ <> #0 do
-      begin
-        Start := P;
-        while not (P^ in [#0, #10, #13]) do Inc(P);
-        SetString(Line, Start, P - Start);
-        if Line <> '' then
-        begin
-          L := Length(Line);
-          if (L >= 4) and (Copy(Line, 1, 2) = '[:') and (Copy(Line, L - 1, 2) = ':]') then
-            FSections.AddObject(Copy(Line, 3, L - 4), TObject(Text.Count))
-          else
-            Text.Add(Line);
-        end;
-        if P^ = #13 then Inc(P);
-        if P^ = #10 then Inc(P);
-      end;
-  finally
-    Text.EndUpdate;
-  end;
-end;
-
-function TEReadTextStorageStream.StorageMode: TStorageModes;
-begin
-  Result := [smRead, smText];
-end;
-
-{ "[id]=" at the start of a text line, or -1 }
-function GetLineID(S: string): Integer;
-var
-  I: Integer;
-begin
-  I := 1;
-  while S[I] in ['0'..'9', '['] do Inc(I);
-  if Copy(S, I, 2) = ']=' then Result := StrToInt(Copy(S, 2, I - 2)) else Result := -1;
-end;
-
-{ the text behind "[id]=" }
-function GetLineValue(S: string): string;
-var
-  I: Integer;
-begin
-  I := 1;
-  while S[I] in ['0'..'9', '[', ']'] do Inc(I);
-  Result := Copy(S, I + 1, Length(S) - I);
-end;
-
-procedure TEReadTextStorageStream.ReadTextBuffer;
-var
-  Index, First, Last, I, ID, NewID: Integer;
-  Value: string;
-begin
-  FValues.Clear;
-  Index := FSections.IndexOf(FPath);
-  if Index <> -1 then
-  begin
-    First := Integer(FSections.Objects[Index]);
-    if Index <> FSections.Count - 1 then
-      Last := Integer(FSections.Objects[Index + 1]) - 1
-    else
-      Last := FText.Count - 1;
-    I := First;
-    ID := -1;
-    Value := '';
-    while I <= Last do
-    begin
-      NewID := GetLineID(FText[I]);
-      if ID <> -1 then
-      begin
-        if (NewID <> ID) and (NewID <> -1) then
-        begin
-          FPropertyTable.Add(ID, FValues.Count);
-          FValues.Add(Value);
-          ID := NewID;
-          Value := GetLineValue(FText[I]);
-        end
-        else
-          Value := Value + #13 + #10 + FText[I];
-      end
-      else if NewID <> -1 then
-      begin
-        if ID = -1 then ID := NewID;
-        Value := GetLineValue(FText[I]);
-      end;
-      Inc(I);
-    end;
-    if ID <> -1 then
-    begin
-      FPropertyTable.Add(ID, FValues.Count);
-      FValues.Add(Value);
-    end;
-  end;
-end;
-
-procedure TEReadTextStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  O: TEObject;
-begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  O := Obj;
-  if O <> nil then rwEObject(O, ID);
-end;
-
-procedure TEReadTextStorageStream.rwEObject(Obj: TEObject; ID: Integer);
-var
-  SavedValues: TStringList;
-  SavedPath: string;
-  Continue: Boolean;
-begin
-  SavedPath := FPath;
-  if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
-  SavedValues := FValues;
-  FPropertyTable.BackupSettings;
-  FValues := TStringList.Create;
-  try
-    ReadTextBuffer;
-    Obj.MainReadWrite(Self);
-    FValues.Free;
-    FPropertyTable.RestoreSettings;
-    FValues := SavedValues;
-    FPath := SavedPath;
-  except
-    FValues.Free;
-    FPropertyTable.RestoreSettings;
-    FValues := SavedValues;
-    FPath := SavedPath;
-    Continue := True;
-    if Assigned(FOnError) then
-      FOnError(Self, 'Error reading object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
-    if not Continue then raise;
-  end;
-end;
-
-procedure TEReadTextStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-begin
-  rwEObject(Obj, ID);
-end;
-
-procedure TEReadTextStorageStream.rwString(var S: string; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then S := FValues[Offset] else S := '';
-end;
-
-procedure TEReadTextStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-var
-  Offset: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then Strings.SetText(PChar(FValues[Offset])) else Strings.Clear;
-end;
-
-procedure TEReadTextStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-begin
-  rwStrings(Strings, ID);
-end;
-
-procedure TEReadTextStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  SavedPath: string;
-  I: Integer;
-  C: TEObject;
-begin
-  { the original saves the path and never restores it }
-  SavedPath := FPath;
-  if FPath <> '' then FPath := FPath + '\' + IntToStr(ID) else FPath := IntToStr(ID);
-  for I := 0 to Node.Count - 1 do
-  begin
-    C := Node.Children[I];
-    if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
-      (csStored in C.GetControlStyle) then
-      rwEObject(C, I);
-  end;
-end;
-
-{ TTranslateStorageStream }
-
-constructor TTranslateStorageStream.Create(AEngine: TEngine);
-begin
-  inherited Create(nil, AEngine);
-  FPropertyTable := TPropertyTable.Create;
-end;
-
-destructor TTranslateStorageStream.Destroy;
-begin
-  FPropertyTable.Free;
-  inherited Destroy;
-end;
-
-function TTranslateStorageStream.StorageMode: TStorageModes;
-begin
-  Result := [smRead, smText, smTranslate];
-end;
-
-procedure TTranslateStorageStream.rwString(var S: string; ID: Integer);
-begin
-  TranslateString(S);
-end;
-
-procedure TTranslateStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-begin
-  TranslateStrings(Strings);
-end;
-
-procedure TTranslateStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-begin
-  TranslateStrings(Strings);
-end;
-
-procedure TTranslateStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  O: TEObject;
-begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  O := Obj;
-  if O <> nil then rwEObject(O, ID);
-end;
-
-procedure TTranslateStorageStream.rwEObject(Obj: TEObject; ID: Integer);
-var
-  Continue: Boolean;
-begin
-  try
-    FPropertyTable.BackupSettings;
-    Obj.MainReadWrite(Self);
-    FPropertyTable.RestoreSettings;
-  except
-    FPropertyTable.RestoreSettings;
-    { the original leaves Continue uninitialized here }
-    if Assigned(FOnError) then
-      FOnError(Self, 'Error reading object (cid:' + IntToStr(Obj.ClassID) + ')', Continue);
-    if not Continue then raise;
-  end;
-end;
-
-procedure TTranslateStorageStream.rwEObjectStream(Obj: TEObject; ID: Integer);
-begin
-  rwEObject(Obj, ID);
-end;
-
-procedure TTranslateStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  I: Integer;
-  C: TEObject;
-begin
-  for I := 0 to Node.Count - 1 do
-  begin
-    C := Node.Children[I];
-    if (C <> nil) and (C.Owner = Node) and not (csShared in C.GetControlStyle) and
-      (csStored in C.GetControlStyle) then
-      rwEObject(C, I);
-  end;
-end;
-
-procedure TTranslateStorageStream.TranslateStrings(var Strings: TStrings);
-begin
-end;
-
-procedure TTranslateStorageStream.TranslateString(var S: string);
-begin
-end;
-
-{ TSetupCompareStorageStream }
-
-function TSetupCompareStorageStream.StorageMode: TStorageModes;
-begin
-  Result := [smRead, smSetupCompare];
-end;
-
-{ TCompareStorageStream }
-
-constructor TCompareStorageStream.Create(AStream: TStream; AEngine: TEngine);
-begin
-  inherited Create(AStream, AEngine, False);
-end;
-
-destructor TCompareStorageStream.Destroy;
-begin
-  inherited Destroy;
-end;
-
-function TCompareStorageStream.StorageMode: TStorageModes;
-begin
-  Result := [smRead, smCompare];
-end;
-
-procedure TCompareStorageStream.rwCreateEObject(var Obj: TEObject; AOwner: TECustomNode; ID: Integer);
-var
-  Offset, SavedBase, AClassID: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if (Offset <> -1) and (Obj <> nil) then
-  begin
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FStream.Read(AClassID, SizeOf(Integer));
-    if AClassID <> 0 then
-    begin
-      SavedBase := FDataBase;
-      FPropertyTable.BackupSettings;
-      FPropertyTable.LoadFromStream(FStream);
-      FDataBase := FStream.Position;
-      try { The original handles read errors by destroying and clearing Obj. }
-        Obj.MainReadWrite(Self); FPropertyTable.RestoreSettings; FDataBase := SavedBase;
-      except
-        on E: Exception do begin Obj.Free; Obj := nil; FPropertyTable.RestoreSettings;
-        FDataBase := SavedBase; if not HandleException(E) then raise; end;
-      end;
-    end;
-  end;
-end;
-
-procedure TCompareStorageStream.rwChildren(Node: TECustomNode; ID: Integer);
-var
-  SavedBase, I, Start: Integer;
-  C: TEObject;
-  Offset, Index: Integer;
-begin
-  Offset := FPropertyTable.FindOffset(ID);
-  if Offset <> -1 then
-  begin
-    SavedBase := FDataBase;
-    FPropertyTable.BackupSettings;
-    if FStream.Position <> FDataBase + Offset then FStream.Position := FDataBase + Offset;
-    FPropertyTable.LoadFromStream(FStream);
-    FDataBase := FStream.Position;
-    if csKeepIndex in Node.GetControlStyle then
-    begin
-      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
-      begin
-        Index := FPropertyTable.Items^[I].ID;
-        C := Node.Children[Index];
-        if C <> nil then rwCreateEObject(C, Node, Index);
-      end;
-    end
-    else
-    begin
-      Start := 0;
-      while (Start < Node.Count) and (Node.Children[Start] <> nil) and
-        (Node.Children[Start].GetControlStyle * [csShared] <> []) do
-        Inc(Start);
-      for I := FPropertyTable.First to FPropertyTable.Count - 1 do
-      begin
-        Index := FPropertyTable.Items^[I].ID;
-        if Index < Node.Count then
-        begin
-          C := Node.Children[I - FPropertyTable.First + Start];
-          if C <> nil then rwCreateEObject(C, Node, Index);
-        end;
-      end;
-    end;
-    FPropertyTable.RestoreSettings;
-    FDataBase := SavedBase;
-  end;
-end;
-
-procedure TCompareStorageStream.Mismatch(ID: Integer);
-begin
-  try
-    raise Exception.Create('Property Mismatch (PropertyID:' + IntToStr(ID) + ')');
-  except
-  end;
-end;
-
-procedure TCompareStorageStream.rwData(var Buffer; Size: Integer; ID: Integer);
-var
-  P: Pointer;
-begin
-  P := nil;
-  ReallocMem(P, Size);
-  FillChar(P^, Size, 0);
-  inherited rwData(P^, Size, ID);
-  if not CompareMem(P, @Buffer, Size) then Mismatch(ID);
-  ReallocMem(P, 0);
-end;
-
-procedure TCompareStorageStream.rwString(var S: string; ID: Integer);
-var
-  Value: string;
-begin
-  inherited rwString(Value, ID);
-  if Value <> S then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwStrings(Strings: TStrings; ID: Integer);
-var
-  L: TStringList;
-begin
-  { the original never frees L }
-  L := TStringList.Create;
-  inherited rwStrings(L, ID);
-  if CompareText(L.Text, Strings.Text) <> 0 then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwStringsEx(Strings: TStrings; ID: Integer);
-var
-  L: TStringList;
-begin
-  L := TStringList.Create;
-  inherited rwStrings(L, ID);
-  if CompareText(L.Text, Strings.Text) <> 0 then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwInteger(var I: Integer; ID: Integer);
-var
-  Value: Integer;
-begin
-  inherited rwInteger(Value, ID);
-  if I <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwByte(var B: Byte; ID: Integer);
-var
-  Value: Byte;
-begin
-  inherited rwByte(Value, ID);
-  if B <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwShortint(var S: Shortint; ID: Integer);
-var
-  Value: Shortint;
-begin
-  inherited rwShortint(Value, ID);
-  if S <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwWord(var W: Word; ID: Integer);
-var
-  Value: Word;
-begin
-  inherited rwWord(Value, ID);
-  if W <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwBool(var B: Boolean; ID: Integer);
-var
-  Value: Boolean;
-begin
-  inherited rwBool(Value, ID);
-  if B <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwIntegerEx(var I: Integer; Default: Integer; ID: Integer);
-var
-  Value: Integer;
-begin
-  inherited rwIntegerEx(Value, Default, ID);
-  if I <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwByteEx(var B: Byte; Default: Byte; ID: Integer);
-var
-  Value: Byte;
-begin
-  inherited rwByteEx(Value, Default, ID);
-  if B <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwShortintEx(var S: Shortint; Default: Shortint; ID: Integer);
-var
-  Value: Shortint;
-begin
-  inherited rwShortintEx(Value, Default, ID);
-  if S <> Value then Mismatch(ID);
-end;
-
-procedure TCompareStorageStream.rwWordEx(var W: Word; Default: Word; ID: Integer);
-var
-  Value: Word;
-begin
-  inherited rwWordEx(Value, Default, ID);
-  if W <> Value then Mismatch(ID);
 end;
 
 initialization

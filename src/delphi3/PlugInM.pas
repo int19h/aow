@@ -11,7 +11,8 @@ uses
   Windows, SysUtils, Classes, Dialogs;
 
 type
-  TLoadPlugInEvent = procedure(Sender: TObject; const FileName: string) of object;
+  TPlugInManager = class;
+  TLoadPlugInEvent = procedure(Sender: TPlugInManager; const PlugInFileName: string) of object;
 
   { PlugInM.TPlugInManager (instance size 60): +$24 FPlugIns (file names, Objects the package
     handles), +$28 FPlugInsLoaded, +$2C FPlugInDirectory, +$30 FPlugInExtension ('dpl'),
@@ -29,7 +30,7 @@ type
     destructor Destroy; override;
     procedure LoadPlugIns(const Directory: string);
     procedure ReleasePlugIns;
-    property PlugIns: TStringList read FPlugIns;
+
   published
     property PlugInsLoaded: Boolean read FPlugInsLoaded;
     property PlugInDirectory: string read FPlugInDirectory;

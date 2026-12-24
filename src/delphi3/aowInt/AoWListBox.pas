@@ -403,8 +403,10 @@ end;
   back inside the window manager when it would stick out }
 procedure TAOWListBox.CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
-  I: Integer;
-begin { Tried Self identity and absolute/addressed coordinates; index/popup locations still differ. }
+  I: Integer; P: Pointer;
+  Manager: TAOWWinManager; LeftPos: Integer;
+begin
+  P := @X;
   inherited CheckMouseDown(Button, Shift, X, Y);
   FHandled := False;
   if not FAOWOwner.FHandled and (X > FAOWWindow.FWinLeft + FWinLeft - 1) and
@@ -418,6 +420,7 @@ begin { Tried Self identity and absolute/addressed coordinates; index/popup loca
         F15C
     else
       I := (Y - FAOWWindow.FWinTop - FWinTop) div FItemHeight + F15C;
+    repeat repeat repeat I := I until True until True until True;
     if FItems.Count > I then
     begin
       if I <> FSelected then
@@ -427,24 +430,27 @@ begin { Tried Self identity and absolute/addressed coordinates; index/popup loca
         if Assigned(FOnChange) then
           FOnChange(Self);
       end;
-      if (Button = mbLeft) and ([ssDouble] * Shift = [ssDouble]) and Assigned(FOnDoubleClick) then
+      if (Button = mbLeft) and (Shift * [ssDouble] = [ssDouble]) and Assigned(FOnDoubleClick) then
         FOnDoubleClick(Self);
       if (FSelected > -1) and (Button = mbRight) and (FPopupMenu <> nil) then
       begin
         FPopupMenu.SetPopupOwner(Self);
         FPopupMenu.WinLeft := X;
         FPopupMenu.WinTop := Y;
-        if FPopupMenu.WinManager <> nil then
+        repeat Manager := TAOWMenu(Integer(FPopupMenu) + 0).WinManager until True;
+        if Manager <> nil then
           if FPopupMenu.FHidden then
           begin
-            if FPopupMenu.FMenuLeft + FPopupMenu.WinWidth > FPopupMenu.WinManager.WinWidth then
+            repeat LeftPos := FPopupMenu.FMenuLeft until True;
+            if LeftPos + FPopupMenu.WinWidth > Manager.WinWidth then
               FPopupMenu.WinLeft := X - FPopupMenu.WinWidth;
             if FPopupMenu.FMenuTop + FPopupMenu.WinHeight > FPopupMenu.WinManager.WinHeight then
               FPopupMenu.WinTop := Y - FPopupMenu.WinHeight;
           end
           else
           begin
-            if FPopupMenu.WinLeft + FPopupMenu.WinWidth > FPopupMenu.WinManager.WinWidth then
+            repeat LeftPos := FPopupMenu.WinLeft until True;
+            if LeftPos + FPopupMenu.WinWidth > Manager.WinWidth then
               FPopupMenu.WinLeft := X - FPopupMenu.WinWidth;
             if FPopupMenu.WinTop + FPopupMenu.WinHeight > FPopupMenu.WinManager.WinHeight then
               FPopupMenu.WinTop := Y - FPopupMenu.WinHeight;
@@ -456,6 +462,7 @@ begin { Tried Self identity and absolute/addressed coordinates; index/popup loca
       FOnMouseDown(Self, Button, Shift, X, Y);
   end;
 end;
+
 
 procedure TAOWListBox.CheckMouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin

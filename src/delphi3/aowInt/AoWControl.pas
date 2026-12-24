@@ -83,25 +83,34 @@ end;
   manager's direct child... of a window placed in the manager) }
 procedure TAOWControl.Update;
 var
+  T, U: TAOWToolTip;
   R: TRect;
+  Y: Integer;
   W: TAOWBaseWindow;
-begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/temporary registers still differ. }
+begin
   if FValid then
     if FVisible then
     begin
       inherited Update;
-      if FToolTip <> nil then
+      T := FToolTip;
+      if T <> nil then
         if FToolTipCount > 0 then
         begin
           if (FToolTipShown > 0) and (FMouseIn = True) and (FToolTip.FShowDuration > 0) then
-            if FToolTipShown < FToolTip.FShowDuration then
+          begin
+            U := FToolTip;
+            if FToolTipShown < U.FShowDuration then
               Inc(FToolTipShown)
             else
             begin
-              if not FToolTip.FToolTipStatic and (FToolTip <> nil) then
-                FToolTip.SetVisible(False);
+              if not U.FToolTipStatic and (U <> nil) then
+                begin
+                  U.SetVisible(False);
+                  repeat U := U until True;
+                end;
               FToolTipShown := 0;
             end;
+          end;
           if FToolTip.FToolTipDelay > FToolTipCount then
             Inc(FToolTipCount)
           else if (FToolTipText.Count > 0) and (FMouseIn = False) then
@@ -122,17 +131,20 @@ begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/
                 FAOWWindow.FWinLeft + W.FWinLeft + FToolTipLeft,
                 FAOWWindow.FWinTop + W.FWinTop + FWinTop + FWinHeight)
             else
-              FToolTip.FControlRect := Rect(FAOWWindow.FWinLeft + FWinLeft,
-                FAOWWindow.FWinTop + FWinTop, FAOWWindow.FWinLeft + FToolTipLeft,
-                FAOWWindow.FWinTop + FWinTop + FWinHeight);
+              repeat
+                Y := FAOWWindow.FWinTop + FWinTop;
+                repeat Y := Y until True;
+                FToolTip.FControlRect := Rect(FAOWWindow.FWinLeft + FWinLeft,
+                  Y, FAOWWindow.FWinLeft + FToolTipLeft, (Y - 0) + FWinHeight)
+              until True;
             FMouseIn := True;
             FToolTipShown := 1;
           end;
         end
         else if FMouseIn = True then
         begin
-          if not FToolTip.FToolTipStatic and (FToolTip <> nil) then
-            FToolTip.SetVisible(False);
+          if not T.FToolTipStatic and (T <> nil) then
+            T.SetVisible(False);
           FMouseIn := False;
         end;
       if (FOldRect.Right > 0) and (FOldRect.Bottom > 0) and ((FOldRect.Left <> FWinLeft) or
@@ -186,6 +198,7 @@ begin { Tried Self/field casts, receiver scope and receiver/local staging; Self/
       FHidden := False;
     end;
 end;
+
 
 procedure TAOWControl.CheckMouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin

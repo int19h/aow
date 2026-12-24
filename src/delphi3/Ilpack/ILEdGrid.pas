@@ -6,6 +6,8 @@ unit ILEdGrid;
   dialog (PerfDlg), cut, copy and paste through the clipboard, delete, insert and remove rows,
   and saving the selected images as 24-bit bitmaps. }
 
+{$L-}
+
 interface
 
 uses

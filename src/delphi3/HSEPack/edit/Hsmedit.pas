@@ -905,13 +905,13 @@ end;
 procedure THSMEdit.BuildDynamicScene;
 var
   SurfaceDesc: TSurfaceDesc;
-  HSMap: THSMap;
+  HSMap, MP: THSMap;
   T: Integer;
-begin { Tried identity/cast, receiver scope and separate map locals; original map copy still absent. }
+begin { Keep a typed snapshot of the map for the dynamic-scene calls. }
   if FActivated then
   begin
-    HSMap := FHSEngine.HSMap;
-    HSMap.NewFrame;
+    MP := FHSEngine.HSMap; HSMap := MP; repeat HSMap := HSMap until True;
+    MP.NewFrame; repeat MP := MP until True;
     if HSMap.StaticSceneInvalid then
       BuildStaticScene;
     T := timeGetTime;
@@ -1001,7 +1001,7 @@ begin
   else
     Result := 0;
 end;
-type TMousePosDCView = class(TAbstractDC) private Pad01, Pad02, Pad03, Pad04, Pad05, Pad06, Pad07, Pad08, Pad09, Pad10, Pad11, Pad12, Pad13, Pad14, Pad15, Pad16, Pad17, Pad18, Pad19, Pad20, Pad21, Pad22, Pad23, Pad24, Pad25, Pad26, Pad27, Pad28, Pad29, Pad30, Pad31, Pad32, Pad33, Pad34, Pad35, Pad36, Pad37, Pad38, Pad39, Pad40, Pad41, Pad42, Pad43, Pad44, Pad45, Pad46, Pad47, Pad48, Pad49, Pad50: Byte; public procedure GetMousePos(var X, Y: Integer); override; abstract; end;
+
 procedure THSMEdit.UpdateMouseCoordinates;
 var
   X, Y: Integer;
@@ -1009,7 +1009,7 @@ var
 begin ShiftAddr := @Shift; { Taking Shift's address and calling through a padded DC view give the original register and stack allocation. }
   if ActiveDC <> nil then
   begin
-    TMousePosDCView(ActiveDC).GetMousePos(X, Y);
+    ActiveDC.GetMousePos(X, Y);
     { Shift is never set (original) }
     if FViewMode = hvmDefault then
       FHSEngine.HSMap.Mouse.Move(Shift, X, Y); { Keep the original uninitialized stack byte. }
@@ -1312,9 +1312,18 @@ end;
 function THSMEdit.CanCloseMap: Boolean;
 var
   R: Integer;
-begin { Tried addressable dialog/engine locals, casts and receiver scope; private locations still differ. }
-  with FHSEngine do
-    if HSMap <> nil then
+  D: Pointer;
+  E, Temp, Saved: THSEngine;
+begin
+  D := @Result;
+  D := @Saved;
+  E := FHSEngine;
+  Temp := E;
+  repeat Temp := Temp until True;
+  if Temp.HSMap <> nil then
+  begin
+    Saved := E;
+    with Saved do
     begin
       PauseFrameUpdateLoop;
       if not (msModified in HSMap.Status) then
@@ -1333,9 +1342,10 @@ begin { Tried addressable dialog/engine locals, casts and receiver scope; privat
             R := mrCancel;
       Result := R <> mrCancel;
       ResumeFrameUpdateLoop;
-    end
-    else
-      Result := True;
+    end;
+  end
+  else
+    Result := True;
 end;
 
 procedure THSMEdit.ProgressEvent(Sender: TEObject; const Msg: string; Percent: Integer);

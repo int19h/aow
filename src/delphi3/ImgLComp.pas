@@ -12,17 +12,16 @@ uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Grids, ExtCtrls, ImageLib;
 
 type
+
+  { the edit events return False to veto the operation }
+  TGridEditEvent = function(Sender: TObject): Boolean of object;
+
   { what the user may do with the cells: emReadOnly allows copy, emWriteOnly paste and delete,
     emReadWrite everything (cut needs emReadWrite) }
   TEditMode = (emNone, emReadOnly, emWriteOnly, emReadWrite);
 
   { which dimension RecalcRowsColumns grows to hold CellCount cells }
   TGrowDirection = (gdNone, gdHorizontal, gdVertical);
-
-  { the edit events return False to veto the operation }
-  TGridEditEvent = function(Sender: TObject): Boolean of object;
-  TDrawImageEvent = procedure(ARect: TRect) of object;
-
   { ImgLComp.TDrawImageGrid (instance size 560): +$1E0 FScaleX, +$1E4 FScaleY, +$1E8 FBltMode,
     +$1EC FSelectColor, +$1F0 FBkColor, +$1F4 FCellCount, +$1F8 FMinRowCount, +$1FC FMinColCount,
     +$200 FMaxRowCount, +$204 FMaxColCount, +$208 FEditBeep, +$209 FEditMode, +$20C FOnCutCell,
@@ -148,6 +147,7 @@ type
     property ImageLibrary: TImageLibrary read FImageLibrary write SetImageLibrary;
   end;
 
+  TDrawImageEvent = procedure(ARect: TRect) of object;
   { ImgLComp.TDrawImagePanel (instance size 372): +$138 FOnDrawImage, +$140 FEditBeep,
     +$141 FEditMode, +$142 FBltMode, +$144 FFocusColor, +$148 FShowFocus, +$149 FMinimizeImage,
     +$14C FScaleX, +$150 FScaleY, +$154 FOnCutImage, +$15C FOnCopyImage, +$164 FOnPasteImage,
@@ -872,11 +872,11 @@ begin
     if FEditBeep then Beep;
   end;
 end;
-type TDestroyView = class(TLibraryImage) private v01,v02,v03,v04,v05,v06,v07,v08,v09,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40: Byte; public destructor Destroy; override; abstract; end; { K81: never instantiated; 40 unused byte fields before the override give the original registers for the same Destroy call }
+
 procedure TLibraryImagePanel.SetLibraryImage(Value: TLibraryImage);
 begin
 
-  if FLibraryImage <> nil then TDestroyView(FLibraryImage).Destroy;
+  if FLibraryImage <> nil then FLibraryImage.Destroy;
   FLibraryImage := Value;
   Refresh;
 end;

@@ -170,11 +170,11 @@ end;
 procedure TILTerrainMO.Show(XhpSurf, YhpSurf: Integer; const SurfaceDesc: TSurfaceDesc);
 var
   Xhp, Yhp: Integer;
-begin { Tried index shift/addition and receiver/Self casts; argument load order still differs. }
+begin
   HXtoHP(FXhx, FYhx, Xhp, Yhp);
   with FResource do
     if ImageSequenceList = nil then
-      ImageLibrary[FImageIndex].Show(
+      TImageLibrary(Integer(ImageLibrary) + 0)[FImageIndex].Show(
         Xhp - XhpSurf + TMultiHexMOR(Self.FResource).dXImage,
         Yhp - YhpSurf + TMultiHexMOR(Self.FResource).dYImage, SurfaceDesc)
     else

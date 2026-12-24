@@ -1738,7 +1738,7 @@ begin
         Inc(CurrentMove);
         FUnitIndex := 0;
         FUnitLimit := 0;
-      except MessageBox(0, 'Error - TCAI', 'Error during Create Unit List', 0); end;
+      except MessageBox(0, 'Error during Create Unit List', 'Error - TCAI', 0); end;
       1: try
         while (FUnitIndex < Units.Count) and (FUnitLimit < 1) do begin
           U := Units[FUnitIndex];
@@ -1845,10 +1845,10 @@ begin
             FUnitIndex := 0;
             AoWEngine.OutputDebugStr('AI calculated ' + IntToStr(Units.Count * Enemies.Count) + ' Attack paths.');
             AoWEngine.OutputDebugStr('AI calculated ' + IntToStr(Moves.Count) + ' Moves.');
-          except MessageBox(0, 'Error - TCAI ', 'Error during Eval Ending', 0); end;
+          except MessageBox(0, 'Error during Eval Ending', 'Error - TCAI ', 0); end;
         end;
         FUnitLimit := 0;
-      except MessageBox(0, 'Error - TCAI', 'Error during Create Move List', 0); end;
+      except MessageBox(0, 'Error during Create Move List', 'Error - TCAI', 0); end;
       2: try
         while (FUnitIndex < Units.Count) and (FUnitLimit < 1) do begin
           U := Units[FUnitIndex];
@@ -1929,7 +1929,7 @@ begin
           AoWEngine.OutputDebugStr('AI calculated ' + IntToStr(Moves.Count) + ' Moves.');
         end;
         FUnitLimit := 0;
-      except MessageBox(0, 'Error - TCAI', 'Error during Create WallCrush List', 0); end;
+      except MessageBox(0, 'Error during Create WallCrush List', 'Error - TCAI', 0); end;
       3: try
         Bonuses := TList.Create;
         for I := 0 to Units.Count - 1 do Bonuses.Add(nil);
@@ -1957,7 +1957,7 @@ begin
         if FUnitIndex >= Moves.Count then Inc(CurrentMove);
         FUnitLimit := 0;
         Bonuses.Free;
-      except MessageBox(0, 'Error - TCAI', 'Error during Build Group Bonuses', 0); end;
+      except MessageBox(0, 'Error during Build Group Bonuses', 'Error - TCAI', 0); end;
       4: try
         for I := 0 to Units.Count - 1 do begin
           U := Units[I];
@@ -2024,7 +2024,7 @@ begin
           if K > -1 then Moves.Move(I, K);
         end;
         Inc(CurrentMove);
-      except MessageBox(0, 'Error - TCAI', 'Error during Add Group Bonuses', 0); end;
+      except MessageBox(0, 'Error during Add Group Bonuses', 'Error - TCAI', 0); end;
       5: try
         Moved := False;
         while (Moves.Count > 0) and not Moved do begin
@@ -2090,7 +2090,7 @@ begin
                 PathCost := MakeTerrainPath(Settings, Path, TerrainCost, Move.UnitHS.FUnit, nil, False, False, 1);
                 if (Path.Count > 1) and (PathCost > -1) then
                   if Path[Path.Count - 2].Flag <= Move.UnitHS.FUnit.FMovePoints then begin
-                    AoWEngine.OutputDebugStr('AI touches at X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
+                    AoWEngine.OutputDebugStr('AI melees at X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
                     Moved := Move.UnitHS.MeleeMoveTC(TMovepath(Path));
                     if Move.UnitHS.FUnit.FCombatPlayer = AoWCombatMap.FSeatedPlayer then
                       AoWCombatMap.CenterViewTo(Move.UnitHS.GetXhx, Move.UnitHS.GetYhx, 0);
@@ -2116,7 +2116,7 @@ begin
                 if (Path.Count > 1) and (PathCost > -1) then
                   if Path[Path.Count - 2].Flag <= Move.UnitHS.FUnit.FMovePoints then begin
                     Move.UnitHS.FSelectedAbility := Move.Ability;
-                    AoWEngine.OutputDebugStr('AI melees at X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
+                    AoWEngine.OutputDebugStr('AI touches at X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
                     Moved := Move.UnitHS.AbTouchMoveTC(TMovepath(Path));
                     if Move.UnitHS.FUnit.FCombatPlayer = AoWCombatMap.FSeatedPlayer then
                       AoWCombatMap.CenterViewTo(Move.UnitHS.GetXhx, Move.UnitHS.GetYhx, 0);
@@ -2127,7 +2127,7 @@ begin
             aiRanged: begin
               Move.UnitHS.FSelectedAbility := Move.Ability;
               Move.UnitHS.FSelectedSpell := Move.Spell;
-              AoWEngine.OutputDebugStr('AI ranged at X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
+              AoWEngine.OutputDebugStr('AI range-attacks X: ' + IntToStr(Move.X) + ' Y: ' + IntToStr(Move.X)); { Original repeats X in the debug text. }
               Moved := Move.UnitHS.AbRangedTC(Move.X, Move.Y);
               if Move.UnitHS.FUnit.FCombatPlayer = AoWCombatMap.FSeatedPlayer then
                 AoWCombatMap.CenterViewTo(Move.UnitHS.GetXhx, Move.UnitHS.GetYhx, 0);
@@ -2140,7 +2140,7 @@ begin
         for I := 0 to Moves.Count - 1 do TObject(Moves[I]).Free;
         Moves.Clear;
         CurrentMove := 0;
-      except MessageBox(0, 'Error - TCAI', 'Error during Execute Moves', 0); end;
+      except MessageBox(0, 'Error during Pick Move', 'Error - TCAI', 0); end;
     end;
 end;
 

@@ -4,6 +4,8 @@ unit HashTabU;
   ones the Engine unit includes from inc\HashTab.PAS (Enginep.dpl). This version has no Assert
   calls, and TIntegerHashTable256 has neither DeleteSafe nor GetFreeID. }
 
+{$L-}
+
 interface
 
 uses
@@ -23,8 +25,8 @@ type
     FCount: Integer;
     FCapacity: Integer;
     FItems: PHashItemArray;
-  protected
     procedure SetCapacity(NewCapacity: Integer);
+  protected
     procedure Delete(Index: Integer);
     procedure Add(Item: THashItem);
   public
@@ -45,9 +47,9 @@ type
   { HashTabU.TIntegerHashList (instance size 16): items keyed by an integer }
   TIntegerHashList = class(THashList)
   public
+    function Find(Key: Integer): Pointer;
     procedure Add(Item: Pointer; Key: Integer);
     procedure Delete(Key: Integer);
-    function Find(Key: Integer): Pointer;
   end;
 
   { HashTabU.TIntegerHashTable256 (instance size 1028): 256 lists selected by the low key byte }
@@ -57,10 +59,10 @@ type
   public
     constructor Create;
     destructor Destroy; override;
-    procedure Clear; override;
     procedure Add(Item: Pointer; Key: Integer); override;
     procedure Delete(Key: Integer); override;
     function Find(Key: Integer): Pointer; override;
+    procedure Clear; override;
   end;
 
   { HashTabU.TStringHashTable (instance size 4): the abstract table interface }

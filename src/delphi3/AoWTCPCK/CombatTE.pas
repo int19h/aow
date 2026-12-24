@@ -537,7 +537,7 @@ begin
             end;
           end;
           FStep := tokFirstStrike;
-        except MessageBox(0, 'Error during Token Start', 'Error - TCMelMoveToken', 0); end;
+        except MessageBox(0, 'Error during Token Start', 'Error - TCMeleeToken', 0); end;
       tokFirstStrike:
         if FUnit.FUnitHS.FActionDone then ExecuteStrike;
       tokDelayStrike:
@@ -578,7 +578,7 @@ begin
             FStep := tokExeStrike;
           end;
           end;
-        except MessageBox(0, 'Error during Token InitStrike', 'Error - TCMelMoveToken', 0); end;
+        except MessageBox(0, 'Error during Token InitStrike', 'Error - TCMeleeToken', 0); end;
       tokExeStrike:
         try
           if FStrike.FDamage = 0 then NextStrike
@@ -601,7 +601,7 @@ begin
               if FUnit.GetEnabled then NextStrike else Result := msDone;
             end;
           end;
-        except MessageBox(0, 'Error during Token ExeStrike', 'Error - TCMelMoveToken', 0); end;
+        except MessageBox(0, 'Error during Token ExeStrike', 'Error - TCMeleeToken', 0); end;
       tokEnd:
         if FUnit.FUnitHS.FActionDone then Result := msDone else Result := msMoving;
     end;
@@ -620,7 +620,7 @@ begin
         end;
       end;
     end;
-  except MessageBox(0, 'Error during Token', 'Error - TCMelMoveToken', 0); end;
+  except MessageBox(0, 'Error during Token', 'Error - TCMeleeToken', 0); end;
 end;
 
 procedure MakeHitBlood(UnitObject: TTacticalCombatUnit; Damage: Integer);
@@ -1080,7 +1080,7 @@ begin
             Inc(FState);
           end;
         except
-          MessageBox(0, 'Error during Token Start', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + '/' + IntToStr(FSpellID)), 0);
+          MessageBox(0, 'Error during Token Start', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + ' ' + IntToStr(FSpellID)), 0);
         end;
       1:
         try
@@ -1431,7 +1431,7 @@ begin
               if FDelay = 0 then NextStrike;
             end;
         except
-          MessageBox(0, 'Error during Token Execute', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + '/' + IntToStr(FSpellID)), 0);
+          MessageBox(0, 'Error during Token Execute', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + ' ' + IntToStr(FSpellID)), 0);
         end;
     end;
     if Result = erDone then
@@ -1450,7 +1450,7 @@ begin
       end;
     end;
   except
-    MessageBox(0, 'Error during Token', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + '/' + IntToStr(FSpellID)), 0);
+    MessageBox(0, 'Error during Token', Pointer('Error - TCRangedToken ' + IntToStr(FAbilityID) + ' ' + IntToStr(FSpellID)), 0);
   end;
 end;
 

@@ -15,8 +15,6 @@ uses
 type
   TECustomResourceGrid = class;
 
-  TLinkResourceEvent = procedure(Sender: TECustomResourceGrid) of object;
-
   { EResGrid.TEResourceGridControl (instance size 16): +$C FGrid. The TEUser the grid connects
     to the engine's control node; messages $19..$23 activate and deactivate the grid. }
   TEResourceGridControl = class(TEUser)
@@ -98,6 +96,8 @@ type
     property Active: Boolean read FActive;
     property EditEnabled: Boolean read FEditEnabled;
   end;
+
+  TLinkResourceEvent = procedure(Sender: TECustomResourceGrid) of object;
 
   { EResGrid.TEResourceGrid (instance size 640): +$274 FResourceListCID,
     +$278 FOnLinkToResourceList. The published grid: InitializeResourceEditor finds the edit
@@ -280,8 +280,11 @@ begin
 end;
 
 function TECustomResourceGrid.GetResourceColRow(ACol, ARow: Integer): TEResource;
+var
+  Index: Integer;
 begin
-  Result := GetResource(GetEditIndex(ACol, ARow));
+  Index := GetEditIndex(ACol, ARow);
+  Result := GetResource(Index);
 end;
 
 function TECustomResourceGrid.CreateDefaultResource: TEResource;

@@ -238,14 +238,16 @@ end;
   Height). }
 procedure TAOWWinManager.DrawSurface(Surface: TSurface);
 var
+  P: Pointer;
   I, J: Integer;
   C: TAOWWindowControl;
   D: TaowRect;
   WasValid: Boolean;
   SD: TSurfaceDesc;
   R: TRect;
-begin { Tried Self identity, receiver scope and local/field staging; register/stack allocation still differs. }
+begin { Initialize C for the lock-success path. }
   try
+    P := @WasValid;
     Setup;
     Update;
     if FValid then
@@ -369,6 +371,7 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
     end
     else if Surface.Lock(SD) >= 0 then
     begin
+      C := nil;
       for J := 0 to FDrawCount - 1 do
       begin
         D := FDrawList[J];
@@ -388,7 +391,7 @@ begin { Tried Self identity, receiver scope and local/field staging; register/st
           FForegroundTexture.DrawILT(FILIndexTFore, Rect(FWinLeft, FWinTop, FWinWidth, FWinHeight), SD);
         InvalidateRect(0, D.R, nil);
       end;
-      FDrawCount := 0;
+      FDrawCount := Integer(C);
       Surface.Unlock;
     end;
     for I := 0 to FChildren.Count - 1 do

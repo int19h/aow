@@ -7,6 +7,8 @@ unit ILSpin;
   (or MinValue when 0 is out of range), and CheckValue always clips the value to the range.
   The image library editors use it for their numeric fields. }
 
+{$L-}
+
 interface
 
 uses Windows, Classes, StdCtrls, ExtCtrls, Controls, Messages, SysUtils,

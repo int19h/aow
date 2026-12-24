@@ -7,6 +7,8 @@ unit ILEdForm;
   the copy goes back into the component, or, when the library has a file, into that file. The
   form's components are plain published fields (no DFM is linked here). }
 
+{$L-}
+
 interface
 
 uses

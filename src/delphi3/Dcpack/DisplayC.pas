@@ -1066,14 +1066,14 @@ end;
 
 { TUpdateFrameThread }
 
+type TFrameUpdateView = class(TCustomDisplay) public procedure UpdateFrame; override; abstract; end;
 procedure TUpdateFrameThread.TriggerUpdateFrame;
-begin { Match trials (4): named temporaries, with scopes, Pointer casts, zero-shift scheduling; still differs. }
-  if not Terminated then
-    with FDisplay do
-      if not (dsFrameLoopPaused in FStatus) and not (csDestroying in ComponentState) and
-        (FActiveDC <> nil) then
-        UpdateFrame;
-end;
+begin if not Terminated then
+  begin if not (dsFrameLoopPaused in FDisplay.FStatus) and
+      not (csDestroying in FDisplay.ComponentState) and
+      (FDisplay.FActiveDC <> nil) then
+      TFrameUpdateView(FDisplay).UpdateFrame;
+  end; end;
 
 procedure TUpdateFrameThread.Execute;
 var

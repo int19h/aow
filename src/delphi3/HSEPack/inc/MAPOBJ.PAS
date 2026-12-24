@@ -680,11 +680,11 @@ end;
 function TAbstractHexagon.PlaceHX(MapContainer: TMapContainer; Xhx, Yhx, Lhx: Shortint): Boolean;
 var
   HS: THexagonSprite;
-begin { Tried identity assignment, receiver scope, object type and result casts; HS register still differs. }
+begin { Keep HS and Self live across the inherited placement. }
   HS := MapContainer.GetField(Xhx, Yhx, Lhx).FindOwnedHS(TAbstractHexagon);
   if HS <> nil then
     HS.Destroy;
-  Result := inherited PlaceHX(MapContainer, Xhx, Yhx, Lhx);
+  repeat HS := HS; Self := Self until True; Result := inherited PlaceHX(MapContainer, Xhx, Yhx, Lhx);
   if Result then
     UpdateTransitions;
 end;
@@ -1102,14 +1102,14 @@ end;
 procedure TMultiHexMO.SortMapFields;
 var
   MapLevel: TMapLevel;
-  Walk: THNWalkData;
+  Walk: THNWalkData; X: Integer;
 begin { Tried named X, record with, Integer casts and zero shifts; bounds temporary still differs. }
   MapLevel := TMapLevel(Owner.Owner);
   InitHNWalk(Walk, FXhx, FYhx, 0);
   while Walk.HN < GetTerrainCount do
-  begin
-    if (GetTerrain(Walk.HN) >= 0) or ((GetOverlay(Walk.HN) >= 0) and (Walk.X >= 0) and
-      (Walk.Y >= 0) and (Walk.X < MapLevel.FWidth) and (Walk.Y < MapLevel.FHeight)) then
+  begin X := Walk.X;
+    if (GetTerrain(Walk.HN) >= 0) or ((GetOverlay(Walk.HN) >= 0) and (X >= 0) and
+      (Walk.Y >= 0) and (X < MapLevel.FWidth) and (Walk.Y < MapLevel.FHeight)) then
       MapLevel.GetField(Walk.X, Walk.Y).Sort; { Original skips bounds for terrain. }
     WalkToNextHN(Walk);
   end;
