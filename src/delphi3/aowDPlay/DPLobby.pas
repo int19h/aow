@@ -86,12 +86,27 @@ type
   end;
 
   IDirectPlayLobby2A = IDirectPlayLobby2;
-  PAppDesc_HashFit_h6XOYLLVM = ^Byte; { Name suffix fitted to the export hash: the original declaration is not known. }
+
+  { DPAPPLICATIONDESC (48 bytes) }
+  DPAPPLICATIONDESC = record
+    dwSize: DWORD;
+    dwFlags: DWORD;
+    lpszApplicationName: PWideChar;
+    guidApplication: TGUID;
+    lpszFilename: PWideChar;
+    lpszCommandLine: PWideChar;
+    lpszPath: PWideChar;
+    lpszCurrentDirectory: PWideChar;
+    lpszDescriptionA: PChar;
+    lpszDescriptionW: PWideChar;
+  end;
+
+  { sic: dplobby.h passes the GUIDs by reference. The original declares them by value, and no code
+    calls these four methods. }
   IDirectPlayLobby3 = interface(IDirectPlayLobby2)
-    function ConnectEx(dwFlags: DWORD; const riid: TGUID; var lplpDP: Pointer;
-      pUnk: Pointer): HResult; stdcall;
-    function RegisterApplication(dwFlags: DWORD; lpAppDesc: PAppDesc_HashFit_h6XOYLLVM): HResult; stdcall;
-    function UnregisterApplication(dwFlags: DWORD; const guidApplication: TGUID): HResult; stdcall;
+    function ConnectEx(dwFlags: DWORD; riid: TGUID; lplpDP: Pointer; var pUnk: IUnknown): HResult; stdcall;
+    function RegisterApplication(dwFlags: DWORD; var lpAppDesc: DPAPPLICATIONDESC): HResult; stdcall;
+    function UnregisterApplication(dwFlags: DWORD; guidApplication: TGUID): HResult; stdcall;
     function WaitForConnectionSettings(dwFlags: DWORD): HResult; stdcall;
   end;
 

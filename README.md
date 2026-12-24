@@ -23,7 +23,7 @@ Equal files do not make the source the developers' text. This is what is not rec
   declaration is not known: the order or the section of a member, or the name of a type. Delphi puts
   a hash of the declaration into every export name. So 589 classes carry a computed name that makes
   the hash right; 39 of them do that for a whole group of classes that use each other. 11 records and
-  47 type names are treated in the same way. The computed names say nothing about the original.
+  46 type names are treated in the same way. The computed names say nothing about the original.
   `git grep HashFit_h` finds them all, and `data/hash-fits.json` lists the classes. See
   [tools/exporthash](tools/exporthash/README.md#fits-names-that-are-computed-not-recovered).
 - **Statement forms.** Many routines can be written in more than one way that gives the same code. We

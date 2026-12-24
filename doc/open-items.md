@@ -6,12 +6,36 @@ source reads or about the tools. After any change to the source, build and run
 
 ## Declarations that are not known
 
-589 classes, 11 records and 47 type names carry a computed name, because their original declaration is
+589 classes, 11 records and 46 type names carry a computed name, because their original declaration is
 not known. 39 of the classes carry it for a group of classes that use each other, 218 classes together.
 [../data/hash-fits.json](../data/hash-fits.json) lists the classes with what a search has tried, and
 [tools/exporthash/README.md](../tools/exporthash/README.md#fits-names-that-are-computed-not-recovered)
 explains how to replace one: write the declaration without the computed name and run the tool again. A
 right declaration needs no computed name any more.
+
+### The DirectPlay declarations (issue #54)
+
+The interfaces `IDirectPlayLobby2` and `IDirectPlayLobby3` have declarations that give the original's
+hash without a computed name, and so have the six methods that `IDirectPlay4` adds to `IDirectPlay3`.
+They read Microsoft's C headers word for word. `IDirectPlayLobby3` even takes two GUIDs by value where
+the header passes a reference; the game never calls these methods, so the mistake had no effect.
+
+Not known are `IDirectPlayLobby`, `IDirectPlay`, `IDirectPlay2`, `IDirectPlay3` (with it the first 44
+methods of `IDirectPlay4`) and the class `TGDPlay`. The same way of reading the C headers does not give
+their hashes, so these older parts were probably written from another text. It is none of the published
+Delphi editions that we found:
+
+- The JEDI headers of 1998 and 1999, and the copy in DelphiX, put the methods into other interfaces,
+  use other record names, and declare the solved methods differently.
+- Searches over a consistent translation of all methods found nothing, with the callbacks as untyped
+  pointers or as types with the usual names. For `IDirectPlayLobby` and
+  `IDirectPlay2` this includes one parameter that breaks the pattern.
+
+A mixed translation, unusual type names or a method with a wrong number of parameters are still
+possible. A search over those has more candidates than the hash has values, so a hit would prove nothing.
+Only the Delphi text that the authors used would settle it.
+
+### Adcpack
 
 `Adcpack.dpl` was linked against an older Gfxepack whose declarations are not known either
 ([why](../tools/exporthash/README.md#adcpack-was-linked-against-an-older-gfxe)).
