@@ -226,16 +226,16 @@ end;
 function TMoveControlSettings.GetMovePoints(X, Y, L: Integer): Integer;
 begin
   if FLevelData^[L] <> nil then
-    Result := PInteger(FRowOffsets^[Y] + X * 4 + Integer(FLevelData^[L]))^
+    Result := HSEngine.PInteger(FRowOffsets^[Y] + X * 4 + Integer(FLevelData^[L]))^
   else Result := $FFFFFF;
 end;
 
 procedure TMoveControlSettings.SetMovePoints(X, Y, L, Value: Integer);
 begin
-  PInteger(FRowOffsets^[Y] + X * 4 + Integer(FLevelData^[L]))^ := Value;
+  HSEngine.PInteger(FRowOffsets^[Y] + X * 4 + Integer(FLevelData^[L]))^ := Value;
 end;
 
-function TMoveControlSettings.GetMovePointLevelData(Level: Integer): PIntegerArray;
+function TMoveControlSettings.GetMovePointLevelData(Level: Integer): HSEngine.PIntegerArray;
 begin
   Result := FLevelData^[Level];
 end;
@@ -243,14 +243,14 @@ end;
 function TMoveControlSettings.GetMovePointsXYL(Location: Integer): Integer;
 begin
   if FLevelData^[TXYL(Location).L] <> nil then
-    Result := PInteger(FRowOffsets^[TXYL(Location).Y] + TXYL(Location).X * 4 +
+    Result := HSEngine.PInteger(FRowOffsets^[TXYL(Location).Y] + TXYL(Location).X * 4 +
       Integer(FLevelData^[TXYL(Location).L]))^
   else Result := $FFFFFF;
 end;
 
 procedure TMoveControlSettings.SetMovePointsXYL(Location, Value: Integer);
 begin
-  PInteger(FRowOffsets^[TXYL(Location).Y] + TXYL(Location).X * 4 +
+  HSEngine.PInteger(FRowOffsets^[TXYL(Location).Y] + TXYL(Location).X * 4 +
     Integer(FLevelData^[TXYL(Location).L]))^ := Value;
 end;
 
@@ -337,7 +337,7 @@ end;
 function TMoveControl.CalculateMovePointLine(MapF: TAoWMapField; Direction, MoveOverCode: Integer): Integer;
 var
   Count, Points, OverCode: Integer;
-  Data: PInteger;
+  Data: HSEngine.PInteger;
   Field: TAoWMapField;
   ContinueMove: Boolean;
   Cost: Integer;
@@ -345,13 +345,13 @@ begin
   Count := 0;
   ContinueMove := True;
   Field := MapF;
-  Data := PInteger(Integer(FSettings.FLevelData^[Field.Lhx]) +
+  Data := HSEngine.PInteger(Integer(FSettings.FLevelData^[Field.Lhx]) +
     FSettings.FRowOffsets^[Field.Yhx] + Field.Xhx * 4);
   Points := Data^;
   OverCode := MoveOverCode;
   while ContinueMove do
   begin
-    Data := PInteger(FPointOffsets[Integer(Field.Xhx) and 1, Direction] + Integer(Data));
+    Data := HSEngine.PInteger(FPointOffsets[Integer(Field.Xhx) and 1, Direction] + Integer(Data));
     Field := TAoWMapField(FFieldOffsets[Integer(Field.Xhx) and 1, Direction] + Integer(Field));
     Cost := FOnMovePoint(Field, OverCode);
     if Cost >= 0 then

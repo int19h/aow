@@ -38,7 +38,7 @@ type
     property ListObjects[Index: Integer]: TListObject read GetListObject write SetListObject; default;
   end;
 
-implementation
+implementation uses Engine;
 
 { TListObject }
 

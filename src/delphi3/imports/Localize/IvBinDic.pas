@@ -7,7 +7,7 @@ unit IvBinDic;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, IvAMulti;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, IvMLDFil, IvAMulti;
 
 type
   TIvBinaryDictionary = class;
@@ -32,7 +32,7 @@ type
   end;
 
 
-implementation uses IvReader, IvMlRead, IvMLDFil;
+implementation uses IvReader, IvMlRead;
 
 procedure TIvBinaryDictionary.ReadLanguages(A1: Integer);
 begin end;

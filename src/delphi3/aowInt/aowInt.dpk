@@ -2,7 +2,7 @@ package aowInt;
 
 {$DESCRIPTION 'AOW Interface pack'}
 
-{ Delphi emits PACKAGEINFO lists in reverse declaration order. Unit-specific switches live in the units. }
+{ Delphi lists the contained units in PACKAGEINFO by a pre-order walk of the contains list, followed by the implicitly contained units, from its end; a unit leads to the contained units of its implementation uses and then of its interface uses, each clause from its end. Unit-specific switches live in the units. }
 
 {$R '..\..\res\aowInt.res'}
 

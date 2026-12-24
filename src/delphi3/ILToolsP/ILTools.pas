@@ -7,7 +7,7 @@ unit ILTools;
 
 interface
 
-uses Windows, SysUtils, Classes, Controls, Forms, Dialogs, ComCtrls, GFXE, ImageLib, DisplayC;
+uses ImageLib, Windows, SysUtils, Classes, Controls, Forms, Dialogs, ComCtrls, GFXE, DisplayC;
 
 type
   TImageSequencer = class;

@@ -5,7 +5,7 @@ unit DPlay;
   its own (only the unit init/fini pair); its exported data are the GUID typed constants below
   and the type info of the interfaces. Only IDirectPlay3A and IDirectPlay4A carry a GUID in the
   original type info. Every method of IDirectPlay4A is declared because the component calls it
-  through its vtable slot; the ANSI string fields of the structures are declared as PChar. }
+  through its vtable slot. The records carry the C names, which the export hashes include. }
 
 interface
 
@@ -73,17 +73,18 @@ const
 
 type
   { DPNAME (16 bytes) }
-  PDPName = ^TDPName;
-  TDPName = record
+  PDPName = ^DPNAME;
+  DPNAME = record
     dwSize: DWORD;
     dwFlags: DWORD;
-    lpszShortNameA: PChar;
-    lpszLongNameA: PChar;
+    case Integer of
+      0: (lpszShortName: PWideChar; lpszLongName: PWideChar);
+      1: (lpszShortNameA: PChar; lpszLongNameA: PChar);
   end;
 
   { DPSESSIONDESC2 (80 bytes) }
-  PDPSessionDesc2 = ^TDPSessionDesc2;
-  TDPSessionDesc2 = record
+  PDPSessionDesc2 = ^DPSESSIONDESC2;
+  DPSESSIONDESC2 = record
     dwSize: DWORD;
     dwFlags: DWORD;
     guidInstance: TGUID;
@@ -101,8 +102,8 @@ type
   end;
 
   { DPCAPS (40 bytes) }
-  PDPCaps = ^TDPCaps;
-  TDPCaps = record
+  PDPCaps = ^DPCAPS;
+  DPCAPS = record
     dwSize: DWORD;
     dwFlags: DWORD;
     dwMaxBufferSize: DWORD;
@@ -123,7 +124,7 @@ type
     dwCurrentPlayers: DWORD;
     lpData: Pointer;
     dwDataSize: DWORD;
-    dpnName: TDPName;
+    dpnName: DPNAME;
     dpIdParent: DPID;
     dwFlags: DWORD;
   end;
@@ -137,7 +138,7 @@ type
     dwLocalDataSize: DWORD;
     lpRemoteData: Pointer;
     dwRemoteDataSize: DWORD;
-    dpnName: TDPName;
+    dpnName: DPNAME;
     dpIdParent: DPID;
     dwFlags: DWORD;
   end;
@@ -147,7 +148,7 @@ type
     dwType: DWORD;
     dwPlayerType: DWORD;
     dpId: DPID;
-    dpnName: TDPName;
+    dpnName: DPNAME;
   end;
 
   { DPMSG_SENDCOMPLETE (40 bytes) }
@@ -162,39 +163,6 @@ type
     dwMsgID: DWORD;
     hr: HResult;
     dwSendTime: DWORD;
-  end;
-
-  { the DirectX 3 interface (not used by the component) }
-  IDirectPlay = interface(IUnknown)
-    function AddPlayerToGroup(pidGroup, pidPlayer: DPID): HResult; stdcall;
-    function Close: HResult; stdcall;
-    function CreatePlayer(lppidID: PDPID; lpPlayerFriendlyName, lpPlayerFormalName: PChar;
-      lpEvent: PHandle): HResult; stdcall;
-    function CreateGroup(lppidID: PDPID; lpGroupFriendlyName, lpGroupFormalName: PChar): HResult; stdcall;
-    function DeletePlayerFromGroup(pidGroup, pidPlayer: DPID): HResult; stdcall;
-    function DestroyPlayer(pidID: DPID): HResult; stdcall;
-    function DestroyGroup(pidID: DPID): HResult; stdcall;
-    function EnableNewPlayers(bEnable: BOOL): HResult; stdcall;
-    function EnumGroupPlayers(pidGroupPID: DPID; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
-      dwFlags: DWORD): HResult; stdcall;
-    function EnumGroups(dwSessionID: DWORD; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
-      dwFlags: DWORD): HResult; stdcall;
-    function EnumPlayers(dwSessionID: DWORD; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
-      dwFlags: DWORD): HResult; stdcall;
-    function EnumSessions(lpSDesc: Pointer; dwTimeout: DWORD; lpEnumSessionsCallback: Pointer;
-      lpContext: Pointer; dwFlags: DWORD): HResult; stdcall;
-    function GetCaps(lpDPCaps: PDPCaps): HResult; stdcall;
-    function GetMessageCount(pidID: DPID; var lpdwCount: DWORD): HResult; stdcall;
-    function GetPlayerCaps(pidID: DPID; lpDPPlayerCaps: PDPCaps): HResult; stdcall;
-    function GetPlayerName(pidID: DPID; lpPlayerFriendlyName: PChar; var lpdwFriendlyNameLength: DWORD;
-      lpPlayerFormalName: PChar; var lpdwFormalNameLength: DWORD): HResult; stdcall;
-    function Initialize(lpGUID: PGUID): HResult; stdcall;
-    function Open(lpSDesc: Pointer): HResult; stdcall;
-    function Receive(var lppidFrom, lppidTo: DPID; dwFlags: DWORD; lpvBuffer: Pointer;
-      var lpdwSize: DWORD): HResult; stdcall;
-    function SaveSession(lpSessionName: PChar): HResult; stdcall;
-    function Send(pidFrom, pidTo: DPID; dwFlags: DWORD; lpvBuffer: Pointer; dwBuffSize: DWORD): HResult; stdcall;
-    function SetPlayerName(pidPlayer: DPID; lpPlayerFriendlyName, lpPlayerFormalName: PChar): HResult; stdcall;
   end;
 
   { the DirectX 5 interface: IDirectPlayLobby.Connect returns it }
@@ -379,15 +347,48 @@ type
     function GetGroupOwner(idGroup: DPID; var lpidOwner: DPID): HResult; stdcall;
     function SetGroupOwner(idGroup, idOwner: DPID): HResult; stdcall;
     function SendEx(idFrom, idTo: DPID; dwFlags: DWORD; lpData: Pointer; dwDataSize: DWORD;
-      dwPriority: DWORD; dwTimeout: DWORD; lpContext: Pointer; lpdwMsgID: PDWORD): HResult; stdcall;
-    function GetMessageQueue(idFrom, idTo: DPID; dwFlags: DWORD; lpdwNumMsgs: PDWORD;
-      lpdwNumBytes: PDWORD): HResult; stdcall;
+      dwPriority: DWORD; dwTimeout: DWORD; lpContext: Pointer; var lpdwMsgID: DWORD): HResult; stdcall;
+    function GetMessageQueue(idFrom, idTo: DPID; dwFlags: DWORD; var lpdwNumMsgs: DWORD;
+      var lpdwNumBytes: DWORD): HResult; stdcall;
     function CancelMessage(dwMsgID: DWORD; dwFlags: DWORD): HResult; stdcall;
     function CancelPriority(dwMinPriority, dwMaxPriority: DWORD; dwFlags: DWORD): HResult; stdcall;
   end;
 
   IDirectPlay4A = interface(IDirectPlay4)
     ['{0AB1C531-4745-11D1-A7A1-0000F803ABFC}']
+  end;
+
+  { the DirectX 3 interface (not used by the component) }
+  IDirectPlay = interface(IUnknown)
+    function AddPlayerToGroup(pidGroup, pidPlayer: DPID): HResult; stdcall;
+    function Close: HResult; stdcall;
+    function CreatePlayer(lppidID: PDPID; lpPlayerFriendlyName, lpPlayerFormalName: PChar;
+      lpEvent: PHandle): HResult; stdcall;
+    function CreateGroup(lppidID: PDPID; lpGroupFriendlyName, lpGroupFormalName: PChar): HResult; stdcall;
+    function DeletePlayerFromGroup(pidGroup, pidPlayer: DPID): HResult; stdcall;
+    function DestroyPlayer(pidID: DPID): HResult; stdcall;
+    function DestroyGroup(pidID: DPID): HResult; stdcall;
+    function EnableNewPlayers(bEnable: BOOL): HResult; stdcall;
+    function EnumGroupPlayers(pidGroupPID: DPID; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
+      dwFlags: DWORD): HResult; stdcall;
+    function EnumGroups(dwSessionID: DWORD; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
+      dwFlags: DWORD): HResult; stdcall;
+    function EnumPlayers(dwSessionID: DWORD; lpEnumPlayersCallback: Pointer; lpContext: Pointer;
+      dwFlags: DWORD): HResult; stdcall;
+    function EnumSessions(lpSDesc: Pointer; dwTimeout: DWORD; lpEnumSessionsCallback: Pointer;
+      lpContext: Pointer; dwFlags: DWORD): HResult; stdcall;
+    function GetCaps(lpDPCaps: PDPCaps): HResult; stdcall;
+    function GetMessageCount(pidID: DPID; var lpdwCount: DWORD): HResult; stdcall;
+    function GetPlayerCaps(pidID: DPID; lpDPPlayerCaps: PDPCaps): HResult; stdcall;
+    function GetPlayerName(pidID: DPID; lpPlayerFriendlyName: PChar; var lpdwFriendlyNameLength: DWORD;
+      lpPlayerFormalName: PChar; var lpdwFormalNameLength: DWORD): HResult; stdcall;
+    function Initialize(lpGUID: PGUID): HResult; stdcall;
+    function Open(lpSDesc: Pointer): HResult; stdcall;
+    function Receive(var lppidFrom, lppidTo: DPID; dwFlags: DWORD; lpvBuffer: Pointer;
+      var lpdwSize: DWORD): HResult; stdcall;
+    function SaveSession(lpSessionName: PChar): HResult; stdcall;
+    function Send(pidFrom, pidTo: DPID; dwFlags: DWORD; lpvBuffer: Pointer; dwBuffSize: DWORD): HResult; stdcall;
+    function SetPlayerName(pidPlayer: DPID; lpPlayerFriendlyName, lpPlayerFormalName: PChar): HResult; stdcall;
   end;
 
 implementation

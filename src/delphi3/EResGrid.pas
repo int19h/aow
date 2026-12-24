@@ -9,8 +9,8 @@ unit EResGrid;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, Menus,
-  Grids, ImageLib, ImgLComp, Engine;
+  Classes, ImageLib, Windows, Messages, SysUtils, Graphics, Controls, Forms, Dialogs, StdCtrls,
+  Menus, Grids, ImgLComp, Engine;
 
 type
   TECustomResourceGrid = class;

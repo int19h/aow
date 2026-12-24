@@ -5,7 +5,7 @@ unit Animation;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, NetworkE, HSEngine;
 
 type
   TAnimation = class;
@@ -122,7 +122,7 @@ type
 
 implementation
 
-uses AoWE, Pad;
+uses AoWE;
 
 constructor TAnimation.Create(AOwner: Engine.TECustomNode);
 begin

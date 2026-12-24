@@ -18,7 +18,7 @@ unit DisplayC;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE;
+  SysUtils, Classes, Controls, GFXE, Windows, Messages, Graphics, Forms, Dialogs;
 
 const
   { HResult codes of the display controllers }

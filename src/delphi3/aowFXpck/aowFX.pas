@@ -20,7 +20,7 @@ unit aowFX;
 interface
 
 uses
-  Classes, Math;
+  Classes, ImageLib, Math;
 
 type
   TSwarmDirection = (sdForward, sdBackward);

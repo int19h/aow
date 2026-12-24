@@ -8,8 +8,8 @@ unit SImgSEd;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, StdCtrls, ExtCtrls, ComCtrls,
-  ImageLib, ILSpin, ILEdGrid;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, StdCtrls, ExtCtrls, ImageLib,
+  ILSpin, ILEdGrid, ComCtrls;
 
 type
   { SImgSEd.TSubImageSettingsEditor (instance size 444): +$138 the sub controls (a page control
@@ -88,7 +88,7 @@ type
   end;
 
 implementation
-uses ImgSetEd;
+
 
 { TSubImageSettingsEditor }
 

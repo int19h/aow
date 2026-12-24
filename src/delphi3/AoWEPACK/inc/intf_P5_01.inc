@@ -24,7 +24,7 @@
     $64 points clear, $70/$74/$78 map size, $7C source, $88 destination,
     $98 move limit, $9C army, $A0 selection, $A8 units, $AC move point table. }
   PMovePointLevelArray = ^TMovePointLevelArray;
-  TMovePointLevelArray = array[0..16383] of PIntegerArray;
+  TMovePointLevelArray = array[0..16383] of HSEngine.PIntegerArray;
   TMoveControlSettings = class(TEObject)
   public
     FRefCount: Integer; { $08 }
@@ -32,7 +32,7 @@
     FSubMoves: TSubMoveList; { $10 }
     FSubMoveIndex: Integer; { $14 }
     FProcessedMapFields: TList; { $18; 557D7BF9 }
-    FRowOffsets: PIntegerArray; { $1C }
+    FRowOffsets: HSEngine.PIntegerArray; { $1C }
     FLevelData: PMovePointLevelArray; { $20 }
     FEvenOffsets: array[0..7] of Integer; { $24 }
     FOddOffsets: array[0..7] of Integer; { $44 }
@@ -74,7 +74,7 @@
     procedure ClearMovePoints;
     function GetMovePoints(X, Y, L: Integer): Integer;
     procedure SetMovePoints(X, Y, L, Value: Integer);
-    function GetMovePointLevelData(Level: Integer): PIntegerArray;
+    function GetMovePointLevelData(Level: Integer): HSEngine.PIntegerArray;
     function GetMovePointsXYL(Location: Integer): Integer;
     procedure SetMovePointsXYL(Location, Value: Integer);
   end;

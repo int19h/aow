@@ -44,7 +44,7 @@ uses
   AoWE,
   AoWReg,
   AoWTCReg,
-  HSEdMod,
+  
   AoWCampaignSettings,
   AoWWinMan,
   AoWUnit,

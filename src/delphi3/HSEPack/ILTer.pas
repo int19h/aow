@@ -1,4 +1,4 @@
-unit ILTer;
+unit ILTer; {$DEFINE RUNTIME_PACKAGES} { compiled into the runtime package HSEPack }
 
 { The ILTer unit of HSEPack.dpl: image library terrain, multi-hexagon objects that show one image
   per terrain type (TILTerrainMO, ClassID $20186; resource TILTerrainMOR, $20187), and the fixed
@@ -66,7 +66,7 @@ type
 
 procedure RegisterILTerrain(Engine: TEngine);
 
-implementation {$IFDEF RUNTIME_PACKAGES} uses Bridge; {$ENDIF}
+implementation
 
 { TILTerrainMO }
 

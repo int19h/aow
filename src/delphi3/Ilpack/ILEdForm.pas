@@ -10,8 +10,8 @@ unit ILEdForm;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
-  ComCtrls, DsgnIntf, GFXE, ImageLib, ILEdGrid, ImgSetEd, SImgSEd, SubImgEd;
+  ExptIntf, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls,
+  ExtCtrls, ComCtrls, DsgnIntf, GFXE, ImageLib, ImgSetEd, SImgSEd, SubImgEd, ILEdGrid;
 
 type
   { ILEdForm.TImageLibraryEditForm (instance size 584): +$1DC the components, +$244

@@ -32,7 +32,7 @@ type
   end;
 
 
-implementation
+implementation uses CheckLst;
 
 
 initialization

@@ -9,8 +9,8 @@ unit AoWDialogForm;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ComCtrls,
-  DsgnIntf, GFXE, DisplayC, AoWComp, AOWInterfaceImgLib, AoWWinControl;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls,
+  ComCtrls, DsgnIntf, GFXE, DisplayC, AoWComp, AoWWinControl, AOWInterfaceImgLib;
 
 type
   { AoWDialogForm.TDialog (instance size 664). The components (+$1DC Display1 .. +$22C

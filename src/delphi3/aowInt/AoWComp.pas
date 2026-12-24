@@ -11,7 +11,7 @@ unit AoWComp;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, DisplayC, GFXE, ImageLib;
 
 type
   TButtonType = (btText, btIcon);

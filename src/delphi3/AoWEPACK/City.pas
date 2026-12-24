@@ -7,7 +7,7 @@ unit City;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, EventLog, Animation, AoWReg, AoWE, Crops, Pad;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, EventLog, Animation, AoWReg, AoWE, Crops;
 
 type
   TCityProductionControl = class;
@@ -348,7 +348,7 @@ function UnitLevelToCityLevel(Level, Size: Integer): Integer;
 function PlayerCities(Player: Shortint): Integer;
 function CityIncome(Player: Shortint): Integer; const TCityActionRStr: array[TCityAction] of string = (NoneRStr, ProducingMerchandiseRStr, UpgradeRStr, FortifyRStr, MigrateRStr, LootRStr, RazeRStr, InstallRStr, ProduceRStr); { export $558E8DEC } TCivilStatusRStr: array[TCivilStatus] of string = (UnrulyRStr, UnrestRStr, StableRStr, ContentRStr, CheerfulRStr, OppressedRStr, SlaveryRStr); { export $558E8E10; AoW 0043B208 } TCityEnchantmentIDRStr: array[TCityEnchantmentID] of string = (FountainOfLifeRStr, GoldRushRStr, AntiMagicShellRStr, WarmongerRStr); { export $558E8E2C }
 
-implementation
+implementation uses Pad;
 
 
 const

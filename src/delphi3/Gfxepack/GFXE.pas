@@ -13,8 +13,8 @@ unit GFXE;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, ExtCtrls, ActiveX,
-  MMSystem;
+  Classes, Windows, Messages, SysUtils, Graphics, ExtCtrls, Dialogs, Forms, Controls,
+  ActiveX;
 
 const
   { HResult codes returned by the surfaces (GetErrorMsg) }
@@ -889,7 +889,7 @@ procedure Register;
 implementation
 
 uses
-  GFXDiag, Grids;
+  MMSystem, GFXDiag, Grids;
 
 const
   MaxBltProcs = 20;

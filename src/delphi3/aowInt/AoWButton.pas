@@ -9,7 +9,7 @@ unit AoWButton;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, DisplayC, ImageLib,
   AOWMenuBar, AOWMenu, AOWToolTip, AoWControl, AOWWinManager, AoWComp,
   AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 

@@ -7,7 +7,7 @@ interface
 
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, PlugInM, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, MapCtrl, AoWE, EventLog, City, WizardsTower, Arena, FlagEvents, Dungeon, ItemExpS,
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, MapCtrl, AoWE, EventLog, City, WizardsTower, Arena, FlagEvents, Dungeon, ItemExpS,
   AoWArmyEventDlg, AoWCityRebelDlg, AoWMsgReceiveDlg, AoWTutorialWin, AoWArmyInfoDlg, AoWWizardsTowerDlg, AoWArenaDlg, FastCombatWin, AoWPartyJoin, AoWHeroJoinDlg, AoWHeroInfoDlg, AoWHeroUpgradeDlg, AoWMessageDlg, AoWFileDialog, AoWPasswordDlg, AoWMagic, AoWRelations, AoWCastUnitSpellDlg, AoWTargetSelection, AoWCityJoinDlg, AoWItemsFoundDlg;
 
 type

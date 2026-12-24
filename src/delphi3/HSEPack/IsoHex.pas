@@ -1,4 +1,4 @@
-unit IsoHex;
+unit IsoHex; {$DEFINE RUNTIME_PACKAGES} { compiled into the runtime package HSEPack }
 
 { The IsoHex unit of HSEPack.dpl: isometric hexagons, terrain hexagons drawn from the first image
   sequence of their resource with the walls towards the neighbours that are not hexagons of the
@@ -10,7 +10,7 @@ unit IsoHex;
 interface
 
 uses
-  Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine, BorderHx;
+  Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine, Bridge, BorderHx;
 
 type
   TIsometricHexagon = class;

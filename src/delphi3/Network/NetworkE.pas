@@ -19,7 +19,7 @@ unit NetworkE;
 interface
 
 uses
-  Windows, SysUtils, Classes, Dialogs, Engine;
+  Windows, Engine, SysUtils, Classes, Dialogs;
 
 const
   { TRemotePCC.SendPackageData / TTokenControl.TokenEventsPrefetched: the package goes to every

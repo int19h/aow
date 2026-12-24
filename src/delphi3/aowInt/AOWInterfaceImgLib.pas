@@ -9,7 +9,7 @@ unit AOWInterfaceImgLib;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, DisplayC, ImageLib;
 
 type
   { AOWInterfaceImgLib.TInterfaceIL (instance size 80): no fields or virtual methods of its own }

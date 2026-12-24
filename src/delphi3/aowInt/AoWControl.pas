@@ -6,8 +6,8 @@ unit AoWControl;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
-  AOWToolTip, AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, AoWWindow, AOWWinManager,
+  AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, GFXE, ImageLib, AOWToolTip;
 
 type
   { AoWControl.TAOWControl (instance size 276). Fields: +$104 FToolTipText, +$108 FToolTipShown

@@ -4,7 +4,7 @@ unit AoWSetup;
   Setup, synchronization and map selection bodies are recovered. }
 interface
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, AoWE;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, AoWE;
 type
   TSetupPackage = class;
   TSetupPlayerBehavior = record
@@ -209,7 +209,7 @@ type
     property OnEjectPlayer: TEjectPlayerEvent read FOnEjectPlayer write FOnEjectPlayer; property OnIncompatibleVersion: TIncompatibleVersionEvent read FOnIncompatibleVersion write FOnIncompatibleVersion; property OnSendingMaps: TSetupControlEvent read FOnSendingMaps write FOnSendingMaps; end;
 procedure RegisterSetupClasses(AEngine: TEngine);
 procedure Register;
-implementation uses BehaviorAG;
+implementation
 type
   TLeaderSetupView = class(TObject)
     Reserved04: array[4..$B] of Byte;

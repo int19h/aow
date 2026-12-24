@@ -10,7 +10,7 @@ unit AoWTC;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, PlugInM, GFXE, ImageLib, DisplayC, Sound, NetworkE, aowFX, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, IvMulti, AoWE;
+  Engine, HSEngine, AoWE, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, GFXE, ImageLib, Sound, NetworkE, aowFX, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, IvDictio, IvAMulti, IvBinDic, CombatObstacle, FleeLoc;
 
 type
   TTCAbility = class;
@@ -622,7 +622,7 @@ resourcestring
 
 implementation
 
-uses FleeLoc, CombatHex, CombatTE, AoWReg, CombatTerrain, HxBridge, City, CombatRoad, CombatObstacle, CityWall, CombatFire;
+uses CombatHex, CombatTE, AoWReg, CombatTerrain, HxBridge, City, CombatRoad, CityWall, CombatFire;
 type
   PCombatMapBytes = ^TCombatMapBytes;
   TCombatMapBytes = array[0..3769] of Byte;

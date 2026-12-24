@@ -7,7 +7,7 @@ unit AoWE;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx, EventLog, Animation, AoWEReg, AoWReg, IvBinDic, IvDictio, aowFX;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, HSEngine, Pad, EventLog, Animation, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, ILTer, AoWEReg, NetworkE, Sound, AoWReg, IvBinDic, IvDictio, aowFX;
 
 {$I inc\intf_P1_01.inc}
 {$I inc\intf_P2_01.inc}
@@ -54,7 +54,7 @@ resourcestring LiquidFormRStr = 'Liquid Form';
 
 implementation
 
-uses ExptIntf;
+uses ExptIntf, Terrain;
 
 
 {$I inc\Combat.pas}

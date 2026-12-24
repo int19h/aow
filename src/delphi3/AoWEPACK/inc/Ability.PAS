@@ -2064,12 +2064,12 @@ begin
 end;
 function TAbilityControl.GetAbility(Index: Integer): TAbility;
 var
-  Items: PIntegerArray;
+  Items: HSEngine.PIntegerArray;
 begin
   Assert(Index >= 0, 'Invalid AbilityID');
   if Index < FAbilities.Count then
   begin
-    Items := PIntegerArray(FAbilities.List);
+    Items := HSEngine.PIntegerArray(FAbilities.List);
     Result := TAbility(Items^[Index]);
   end
   else Result := nil;

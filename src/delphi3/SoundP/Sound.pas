@@ -25,8 +25,8 @@ unit Sound;
 interface
 
 uses
-  Windows, SysUtils, Classes, Controls, StdCtrls, Forms, Dialogs, MMSystem, ExptIntf, ToolIntf,
-  Engine, EList;
+  Classes, Controls, StdCtrls, Engine, Windows, SysUtils, Forms, Dialogs, MMSystem, ExptIntf,
+  ToolIntf;
 
 type
   TSampleCallBackMode = (scRestartLoop, scDone);

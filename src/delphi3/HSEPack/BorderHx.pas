@@ -1,4 +1,4 @@
-unit BorderHx;
+unit BorderHx; {$DEFINE RUNTIME_PACKAGES} { compiled into the runtime package HSEPack }
 
 { The BorderHx unit of HSEPack.dpl: the border hexagon (TBorderHexagon, ClassID $20557) drawn at
   level 11 over the map edge; it also adds itself to the hexagon above (HN 1) of its map field.
@@ -32,7 +32,7 @@ type
 
 procedure RegisterBorderHexagon(Engine: TEngine);
 
-implementation {$IFDEF RUNTIME_PACKAGES} uses Road; {$ENDIF}
+implementation {$IFDEF RUNTIME_PACKAGES} uses Road, Hexagon; {$ENDIF}
 
 { TBorderHexagon }
 

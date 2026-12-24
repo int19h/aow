@@ -12,8 +12,8 @@ unit ImageLib;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, StdCtrls, ExtCtrls, Grids,
-  IniFiles, GFXE, HashTabU;
+  Classes, DsgnIntf, Windows, Messages, SysUtils, Graphics, Controls, Forms, StdCtrls, GFXE,
+  ExtCtrls, Grids, IniFiles, HashTabU;
 
 type
   { ImageLib.TBltMode: how BltLibraryImage fits an image into a rectangle }
@@ -1203,7 +1203,7 @@ var
 implementation
 
 uses
-  Consts, Clipbrd, Dialogs, DsgnIntf, ExptIntf, ToolIntf, ILEdGrid, SubImgEd, ImgSetEd, SImgSEd,
+  Consts, Clipbrd, Dialogs, ILEdGrid, ExptIntf, ToolIntf, ImgSetEd, SubImgEd, SImgSEd,
   ILEdForm;
 
 type

@@ -21,7 +21,7 @@ unit Video;
 interface
 
 uses
-  Windows, SysUtils, Classes, MMSystem, GFXE, VFW;
+  Classes, VFW, Windows, SysUtils, GFXE, MMSystem;
 
 type
   TVideoPlayerStatus = set of (vpsInitialized, vpsLoaded, vpsPlaying, vpsPaused);

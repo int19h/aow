@@ -10,7 +10,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
-  GFXE, ImageLib;
+  GFXE, ImageLib, Buttons;
 
 type
   TPerformanceThread = class;

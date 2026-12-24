@@ -9,7 +9,7 @@ unit Engine;
 interface
 
 uses
-  Windows, SysUtils, Classes, Graphics, Menus, Forms, Clipbrd, Consts, FMemStr, ImageLib, zlib;
+  Classes, ImageLib, Menus, Windows, SysUtils, IniFiles, FMemStr, Graphics;
 
 const
   MaxListSize = Maxint div 16;
@@ -1440,7 +1440,7 @@ resourcestring
   EStreamWriteErrorStr = 'Error Writing EObject';
   UserStr = 'User';
 
-implementation
+implementation uses Forms, Clipbrd, Consts, zlib;
 
 type
   PStringHashItem = ^TStringHashItem;
@@ -11125,7 +11125,7 @@ initialization
   PlugIns := TList.Create;
   Packages := TStringList.Create;
   ClipboardFormat := RegisterClipboardFormat('ECLIPBOARD FORMAT');
-  RegisterClass(TECopyComponent);
+  Classes.RegisterClass(TECopyComponent);
 finalization
   ReleaseCRC32Table;
   UnloadExternalPlugIns;

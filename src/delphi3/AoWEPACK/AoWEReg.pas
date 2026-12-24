@@ -6,8 +6,8 @@ interface
 
 implementation
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, IsoHex, ILTer, Terrain, Hexagon, Road, BorderHx,
-  HxBridge, AoWHex, AoWRoad, RndHex, AoWTer, Mountain, Spring, Bridge, Sign, Teleport, CitySpells, Farm, Cave, Mine, ManaCrystals, FireNode, EarthNode, DeathNode, LifeNode, WaterNode, AirNode, MonsterL, Tower, PoisonP, Gems, Dungeon, Crypt, Ruin, Pyramid, Shipyard, HolyG, UnHolyG, Merchant, PrdPlace, BldGuild, AltFire, AltIce, PowerNode, FlagEvents, AltLight, AltLife, AltDeath, AltPest, MoveOnEvents, OverlayObject, MagicSanctuary, ReflectingPool, WizardsTower, Arena, Crops, Pad, AoWSetup, ExploreS, ItemExpS, BloodShrine, Storms, PoisonC, SummonSpells, UnitSpells, GlobalSpells, SmokeCloud, GlobalTargetSpells, GlobalEnchantmentSpells, CombatSpells, PassiveAb, AoWE;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls, ExtCtrls, ComCtrls, Grids, Registry, Engine, GFXE, ImageLib, Sound, NetworkE, HSEngine, ILTer, AoWE, HxBridge, AoWHex, RndHex, AoWRoad, AoWTer, Mountain, Bridge, Spring, Sign, Teleport, City, CitySpells, Farm, Cave, Mine, ManaCrystals, FireNode, EarthNode, DeathNode, LifeNode, WaterNode, AirNode, ExploreS, MonsterL, Tower, PoisonP, Gems, Dungeon, Crypt, Ruin,
+  Pyramid, Shipyard, HolyG, UnHolyG, Merchant, PrdPlace, BldGuild, AltFire, AltIce, PowerNode, FlagEvents, AltLight, AltLife, AltDeath, AltPest, MoveOnEvents, OverlayObject, MagicSanctuary, ReflectingPool, WizardsTower, Arena, Crops, Pad, IndependentAG, MainAG, BehaviorAG, AoWSetup, ItemExpS, BloodShrine, Storms, PoisonC, SummonSpells, UnitSpells, GlobalSpells, SmokeCloud, GlobalTargetSpells, GlobalEnchantmentSpells, CombatSpells, PassiveAb;
 
 
 

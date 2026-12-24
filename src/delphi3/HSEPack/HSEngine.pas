@@ -1,4 +1,4 @@
-unit HSEngine;
+unit HSEngine; {$DEFINE RUNTIME_PACKAGES} { compiled into the runtime package HSEPack }
 
 { The HSEngine unit of HSEPack.dpl (the hexagon map engine of Age of Wonders: maps, levels, fields,
   hexagon sprites, map objects and their resources, the hex coordinate routines) written for the
@@ -13,7 +13,7 @@ interface
 
 uses
   Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, Menus, StdCtrls,
-  ExtCtrls, GFXE, Engine, ImageLib, {$IFNDEF RUNTIME_PACKAGES} DisplayC, {$ENDIF} Sound;
+  ExtCtrls, ImageLib, {$IFNDEF RUNTIME_PACKAGES} DisplayC, {$ENDIF} Sound, GFXE, Engine, EList;
 
 type
   PInteger = ^Integer;

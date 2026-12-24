@@ -1,8 +1,12 @@
 package HSEPack;
 
+{$I-}
+{$MINSTACKSIZE $00000000}
+{$MAXSTACKSIZE $00000000}
 {$DESCRIPTION 'Hexagon Sprite Engine Pack'}
 
-{ Delphi emits PACKAGEINFO lists in reverse declaration order. Unit-specific switches live in the units. }
+{ Delphi lists the contained units in PACKAGEINFO by a pre-order walk of the contains list, followed by the implicitly contained units, from its end; a unit leads to the contained units of its implementation uses and then of its interface uses, each clause from its end. Unit-specific switches live in the units. The
+  project switch and stack sizes are those that the original's PACKAGEOPTIONS resource records. }
 
 {$R '..\..\res\HSEPack.res'}
 
@@ -20,10 +24,10 @@ contains
   HSSEdit,
   HSEdData,
   Terrain,
+  Bridge,
   ILTer,
   IsoHex,
   RndHex,
-  Bridge,
   Road,
   BorderHx,
   HSLib,

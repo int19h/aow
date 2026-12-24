@@ -6,8 +6,8 @@ unit TerCBox;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, Engine,
-  HSEngine;
+  Classes, Forms, ImageLib, Sound, Windows, Messages, SysUtils, Graphics, Controls, Dialogs,
+  StdCtrls, Engine, HSEngine;
 
 type
   TTerrainComboBoxMode = (tmTerrain, tmDecoration, tmOverlay);

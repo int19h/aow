@@ -90,22 +90,22 @@ type
   { aowDPlayComp.TGDSession (instance size 124): a session description. +4 FDesc, +$54 FCaps. }
   TGDSession = class(TObject)
   public
-    FDesc: TDPSessionDesc2;
-    FCaps: TDPCaps;
+    FDesc: DPSESSIONDESC2;
+    FCaps: DPCAPS;
   end;
 
   { aowDPlayComp.TGDPlayer (instance size 52): +4 FID, +8 FCaps, +$30 FPing (round trip in ms). }
   TGDPlayer = class(TObject)
   public
     FID: DPID;
-    FCaps: TDPCaps;
+    FCaps: DPCAPS;
     FPing: Integer;
   end;
 
   { aowDPlayComp.TCapsItem (instance size 44): +4 FCaps. }
   TCapsItem = class(TObject)
   public
-    FCaps: TDPCaps;
+    FCaps: DPCAPS;
   end;
 
   { aowDPlayComp.TGDFile (instance size 24): a file being sent or received. +4 FData, +8 FSize,
@@ -236,7 +236,7 @@ type
     FDisconnect: Boolean;
     FPlayerID: DPID;
     FAppGUID: TGUID;
-    FComPort: TDPComPortAddress;
+    FComPort: DPCOMPORTADDRESS;
     FConnectionType: TConnectionType;
     procedure SetGMsgs(Value: Boolean);
     procedure SetUseCodes(Value: Boolean);
@@ -284,7 +284,7 @@ type
     property ConnectionType: TConnectionType read FConnectionType;
     property ServiceProvider: TGUID read FServiceProvider;
     property AppGUID: TGUID read FAppGUID write FAppGUID;
-    property ComPort: TDPComPortAddress read FComPort write FComPort;
+    property ComPort: DPCOMPORTADDRESS read FComPort write FComPort;
     property DPlay: IDirectPlay4A read FDPlay;
   published
     property SessionName: string read FSessionName write FSessionName;
@@ -321,10 +321,10 @@ type
 { The DirectPlay enumeration callbacks (stdcall, called back from EnumConnections, EnumSessions
   and EnumPlayers): each adds a name to the string list and an item to the object list. }
 function GotConnection(const lpguidSP: TGUID; lpConnection: Pointer; dwConnectionSize: DWORD;
-  lpName: PDPName; dwFlags: DWORD; lpContext: Pointer): BOOL; stdcall;
-function GotSession(const lpThisSD: TDPSessionDesc2; lpdwTimeOut: PDWORD; dwFlags: DWORD;
+  const lpName: DPNAME; dwFlags: DWORD; lpContext: Pointer): BOOL; stdcall;
+function GotSession(const lpThisSD: DPSESSIONDESC2; var lpdwTimeOut: DWORD; dwFlags: DWORD;
   lpContext: Pointer): BOOL; stdcall;
-function GotPlayer(dpId: DPID; dwPlayerType: DWORD; lpName: PDPName; dwFlags: DWORD;
+function GotPlayer(dpId: DPID; dwPlayerType: DWORD; const lpName: DPNAME; dwFlags: DWORD;
   lpContext: Pointer): BOOL; stdcall;
 
 procedure Register;
@@ -376,7 +376,7 @@ begin
   FFiles := TList.Create;
   FSentMsgs := TList.Create;
   FCaps := TCapsItem.Create;
-  FCaps.FCaps.dwSize := SizeOf(TDPCaps);
+  FCaps.FCaps.dwSize := SizeOf(DPCAPS);
   FSession := TGDSession.Create;
   FMaxPlayers := 2;
   FGauranteeMsgs := True;
@@ -457,14 +457,14 @@ end;
 procedure TGDPlay.SetPlayerName(Value: string);
 var
   P: PChar;
-  Name: TDPName;
+  Name: DPNAME;
 begin
   if Value <> FPlayerName then
   begin
     FPlayerName := Value;
     if FConnected and FInSession then
     begin
-      Name.dwSize := SizeOf(TDPName);
+      Name.dwSize := SizeOf(DPNAME);
       Name.dwFlags := 0;
       P := Pointer(FPlayerName);
       Name.lpszShortNameA := P;
@@ -568,7 +568,7 @@ var
 begin
   if FConnected then
   begin
-    FSession.FDesc.dwSize := SizeOf(TDPSessionDesc2);
+    FSession.FDesc.dwSize := SizeOf(DPSESSIONDESC2);
     FSession.FDesc.dwFlags := DPSESSION_DIRECTPLAYPROTOCOL or DPSESSION_KEEPALIVE or
       DPSESSION_MIGRATEHOST;
     FSession.FDesc.dwMaxPlayers := FMaxPlayers;
@@ -615,7 +615,7 @@ begin
     for I := 0 to SDescs.Count - 1 do
       TGDSession(SDescs[I]).Free;
     SDescs.Clear;
-    FSession.FDesc.dwSize := SizeOf(TDPSessionDesc2);
+    FSession.FDesc.dwSize := SizeOf(DPSESSIONDESC2);
     FSession.FDesc.guidApplication := FAppGUID;
     if not FAsyncEnum then
       I := 0
@@ -711,7 +711,7 @@ begin
           begin
             Size := FAddressSize;
             Result := FLobby.CreateAddress(DPSPGUID_SERIAL, DPAID_ComPort, @FComPort,
-              SizeOf(TDPComPortAddress), FAddress, Size);
+              SizeOf(DPCOMPORTADDRESS), FAddress, Size);
             if Result = DPERR_BUFFERTOOSMALL then
             begin
               if FAddress <> nil then
@@ -719,7 +719,7 @@ begin
               FAddressSize := Size;
               FAddress := AllocMem(FAddressSize);
               Result := FLobby.CreateAddress(DPSPGUID_SERIAL, DPAID_ComPort, @FComPort,
-                SizeOf(TDPComPortAddress), FAddress, Size);
+                SizeOf(DPCOMPORTADDRESS), FAddress, Size);
             end;
             if Result = DP_OK then
             begin
@@ -812,13 +812,13 @@ function TGDPlay.CreatePlayer(Name: string): HResult;
 var
   Player: TGDPlayer;
   P: PChar;
-  DPName: TDPName;
+  PlayerName: DPNAME;
 begin
   Player := TGDPlayer.Create;
-  DPName.dwSize := SizeOf(TDPName);
+  PlayerName.dwSize := SizeOf(DPNAME);
   P := Pointer(Name);
-  DPName.lpszShortNameA := P;
-  Result := FDPlay.CreatePlayer(@Player.FID, @DPName, 0, nil, 0, 0);
+  PlayerName.lpszShortNameA := P;
+  Result := FDPlay.CreatePlayer(@Player.FID, @PlayerName, 0, nil, 0, 0);
   if Result = DP_OK then
   begin
     FPlayerID := Player.FID;
@@ -828,7 +828,7 @@ begin
     FPlayerItems := SPlayers;
     PlayerItem := SPlayers[SPlayers.Count - 1];
     PlayerItem.FID := Player.FID;
-    PlayerItem.FCaps.dwSize := SizeOf(TDPCaps);
+    PlayerItem.FCaps.dwSize := SizeOf(DPCAPS);
     PlayerItem := nil;
     if Assigned(FOnCreatePlayer) then
       FOnCreatePlayer(FCreateMsg.dpId, FCreateMsg.dwCurrentPlayers + 1);
@@ -939,7 +939,7 @@ begin
       Msg.FSize := Size;
     end;
     Result := FDPlay.SendEx(FPlayerID, ToID, DPSEND_GUARANTEED or DPSEND_ASYNC, Msg.FData, Msg.FSize,
-      0, 0, nil, @MsgID);
+      0, 0, nil, MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ToID, Result);
     Msg.Free;
@@ -957,7 +957,7 @@ begin
   begin
     Msg := CreateMsg(ToID, Pointer(Text), gdcChat, Length(Text) + 1);
     Result := FDPlay.SendEx(FPlayerID, ToID, DPSEND_GUARANTEED or DPSEND_ASYNC, Msg.FData, Msg.FSize,
-      0, 0, nil, @MsgID);
+      0, 0, nil, MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ToID, Result);
     Msg.Free;
@@ -981,7 +981,7 @@ begin
     Msg := CreateMsg(ToID, P, gdcPing, 6);
     FreeMem(P);
     Result := FDPlay.SendEx(FPlayerID, ToID, DPSEND_GUARANTEED or DPSEND_ASYNC, Msg.FData, Msg.FSize,
-      0, 0, nil, @MsgID);
+      0, 0, nil, MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ToID, Result);
     Msg.Free;
@@ -1018,7 +1018,7 @@ begin
     S := Chr(GDFile.FID) + Chr(Length(IntToStr(GDFile.FSize))) + IntToStr(GDFile.FSize) + GDFile.FName;
     Msg := CreateMsg(ToID, Pointer(S), gdcFileStart, Length(S) + 1);
     Result := FDPlay.SendEx(FPlayerID, ToID, DPSEND_GUARANTEED or DPSEND_ASYNC, Msg.FData, Msg.FSize,
-      0, 0, nil, @MsgID);
+      0, 0, nil, MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ToID, Result);
     Msg.Free;
@@ -1054,7 +1054,7 @@ begin
     S := Chr(GDFile.FID) + Chr(Length(IntToStr(GDFile.FSize))) + IntToStr(GDFile.FSize) + GDFile.FName;
     Msg := CreateMsg(ToID, Pointer(S), gdcFileStart, Length(S) + 1);
     Result := FDPlay.SendEx(FPlayerID, ToID, DPSEND_GUARANTEED or DPSEND_ASYNC, Msg.FData, Msg.FSize,
-      0, 0, nil, @MsgID);
+      0, 0, nil, MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ToID, Result);
     Msg.Free;
@@ -1140,7 +1140,7 @@ begin
                     FPlayerItems := SPlayers;
                     PlayerItem := SPlayers[SPlayers.Count - 1];
                     PlayerItem.FID := FCreateMsg.dpId;
-                    PlayerItem.FCaps.dwSize := SizeOf(TDPCaps);
+                    PlayerItem.FCaps.dwSize := SizeOf(DPCAPS);
                     PlayerItem := nil;
                     if Assigned(FOnCreatePlayer) then
                       FOnCreatePlayer(FCreateMsg.dpId, FCreateMsg.dwCurrentPlayers + 1);
@@ -1262,7 +1262,7 @@ begin
                     begin
                       P^ := Chr(gdcPingReply);
                       Result := FDPlay.SendEx(FPlayerID, FFromID, DPSEND_GUARANTEED or DPSEND_ASYNC,
-                        P, 8, 0, 0, nil, @MsgID);
+                        P, 8, 0, 0, nil, MsgID);
                       if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
                         FOnMessageError(FFromID, Result);
                     end;
@@ -1294,7 +1294,7 @@ begin
                         GDFile.FStatus := fsRecieve;
                         Msg := CreateMsg(FFromID, Pointer(S2), gdcFileAccept, Length(S2) + 1);
                         Result := FDPlay.SendEx(FPlayerID, FFromID, DPSEND_GUARANTEED or DPSEND_ASYNC,
-                          Msg.FData, Msg.FSize, 0, 0, nil, @MsgID);
+                          Msg.FData, Msg.FSize, 0, 0, nil, MsgID);
                         if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
                           FOnMessageError(FFromID, Result);
                         Msg.Free;
@@ -1343,7 +1343,7 @@ begin
                               Msg := CreateMsg(FFromID, Buf, gdcFileData, J + Len);
                             end;
                             Result := FDPlay.SendEx(FPlayerID, FFromID, DPSEND_GUARANTEED or DPSEND_ASYNC,
-                              Msg.FData, Msg.FSize, 0, 0, nil, @MsgID);
+                              Msg.FData, Msg.FSize, 0, 0, nil, MsgID);
                             if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
                               FOnMessageError(FFromID, Result);
                             FreeMem(Buf, J + Len);
@@ -1428,7 +1428,7 @@ begin
                             IntToStr(GDFile.FPosition);
                         Msg := CreateMsg(FFromID, Pointer(S2), gdcFileNext, Length(S2) + 1);
                         Result := FDPlay.SendEx(FPlayerID, FFromID, DPSEND_GUARANTEED or DPSEND_ASYNC,
-                          Msg.FData, Msg.FSize, 0, 0, nil, @MsgID);
+                          Msg.FData, Msg.FSize, 0, 0, nil, MsgID);
                         if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
                           FOnMessageError(FFromID, Result);
                         Msg.Free;
@@ -1449,7 +1449,7 @@ begin
       end;
       if FCloseSession or FDisconnect then
       begin
-        Result := FDPlay.GetMessageQueue(0, 0, DPMESSAGEQUEUE_SEND, @MsgID, @NumBytes);
+        Result := FDPlay.GetMessageQueue(0, 0, DPMESSAGEQUEUE_SEND, MsgID, NumBytes);
         if (Result = DP_OK) and (MsgID = 0) then
         begin
           Result := FDPlay.Close;
@@ -1488,7 +1488,7 @@ begin
   begin
     Code := gdcEject;
     Result := FDPlay.SendEx(FPlayerID, ID, DPSEND_GUARANTEED or DPSEND_ASYNC, @Code, 1, 0, 0, nil,
-      @MsgID);
+      MsgID);
     if (Result <> DP_OK) and (Result <> DPERR_PENDING) and Assigned(FOnMessageError) then
       FOnMessageError(ID, Result);
   end;
@@ -1500,7 +1500,7 @@ begin
   Result := E_FAIL;
   if FInSession then
   begin
-    FSession.FCaps.dwSize := SizeOf(TDPCaps);
+    FSession.FCaps.dwSize := SizeOf(DPCAPS);
     Result := FDPlay.GetCaps(@FSession.FCaps, 0);
   end;
 end;
@@ -1519,7 +1519,7 @@ end;
 { EnumConnections callback: keeps a copy of the connection data and classifies the service
   provider. }
 function GotConnection(const lpguidSP: TGUID; lpConnection: Pointer; dwConnectionSize: DWORD;
-  lpName: PDPName; dwFlags: DWORD; lpContext: Pointer): BOOL; stdcall;
+  const lpName: DPNAME; dwFlags: DWORD; lpContext: Pointer): BOOL; stdcall;
 var
   Data: Pointer;
 begin
@@ -1527,7 +1527,7 @@ begin
     Result := False
   else
   begin
-    Cons.Add(lpName^.lpszShortNameA);
+    Cons.Add(lpName.lpszShortNameA);
     Data := AllocMem(dwConnectionSize);
     Move(lpConnection^, Data^, dwConnectionSize);
     ConItems.Add(TGDConnection.Create);
@@ -1550,7 +1550,7 @@ end;
 
 { EnumSessions callback (lpThisSD is nil when an enumeration timed out). The copied description
   keeps the pointer to the session name, which is only valid during the callback. }
-function GotSession(const lpThisSD: TDPSessionDesc2; lpdwTimeOut: PDWORD; dwFlags: DWORD;
+function GotSession(const lpThisSD: DPSESSIONDESC2; var lpdwTimeOut: DWORD; dwFlags: DWORD;
   lpContext: Pointer): BOOL; stdcall;
 begin
   if @lpThisSD = nil then
@@ -1567,17 +1567,17 @@ begin
 end;
 
 { EnumPlayers callback. }
-function GotPlayer(dpId: DPID; dwPlayerType: DWORD; lpName: PDPName; dwFlags: DWORD;
+function GotPlayer(dpId: DPID; dwPlayerType: DWORD; const lpName: DPNAME; dwFlags: DWORD;
   lpContext: Pointer): BOOL; stdcall;
 var
   P: PChar;
 begin
-  P := lpName^.lpszShortNameA;
+  P := lpName.lpszShortNameA;
   Plays.Add(P);
   SPlayers.Add(TGDPlayer.Create);
   PlayerItem := SPlayers[SPlayers.Count - 1];
   PlayerItem.FID := dpId;
-  PlayerItem.FCaps.dwSize := SizeOf(TDPCaps);
+  PlayerItem.FCaps.dwSize := SizeOf(DPCAPS);
   PlayerItem := nil;
   Result := True;
 end;

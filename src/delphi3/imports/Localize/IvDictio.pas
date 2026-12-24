@@ -7,7 +7,7 @@ unit IvDictio;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, IvCommon;
 
 type
   TIvDictionary = class;
@@ -58,7 +58,7 @@ type
   end;
 
 
-implementation uses IvParser, IvDemoD, IvStamp, IvCommon;
+implementation uses IvParser, IvDemoD, IvStamp;
 
 constructor TIvDictionary.Create(AOwner: TComponent);
 begin end;

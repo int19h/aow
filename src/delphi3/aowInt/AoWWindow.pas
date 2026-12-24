@@ -7,8 +7,8 @@ unit AoWWindow;
 interface
 
 uses
-  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, GFXE, ImageLib,
-  AOWWinManager, AoWComp, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
+  Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs, AoWComp, AoWDialogForm,
+  AOWWinManager, GFXE, ImageLib, AOWInterfaceImgLib, AoWWinControl, AoWBaseWin, AoWWinGeneric;
 
 type
   { AoWWindow.TAOWWindow (instance size 492): no fields of its own. It uses the dragging fields of

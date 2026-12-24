@@ -6,7 +6,7 @@ unit Bridge;
 interface
 
 uses
-  Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine, BorderHx;
+  Windows, SysUtils, Classes, Engine, GFXE, ImageLib, HSEngine;
 
 type
   { Bridge.TBridge (instance size 20): +$10 FTransitions (two bits per side HN 1..6: 0 none, 1 a
@@ -36,7 +36,7 @@ type
 
 procedure RegisterBridge(Engine: TEngine);
 
-implementation
+implementation uses BorderHx, Road;
 
 { TBridge }
 

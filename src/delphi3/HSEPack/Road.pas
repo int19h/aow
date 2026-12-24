@@ -35,7 +35,7 @@ type
 
 procedure RegisterRoad(Engine: TEngine);
 
-implementation
+implementation uses Bridge, BorderHx;
 
 { TRoad }
 
